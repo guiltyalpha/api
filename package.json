@@ -1,0 +1,19 @@
+{
+  "name": "cnlp",
+  "version": "1.0.0",
+  "description": "Collectible: NFT Launchpad",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoC-Web/CNLP.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MoC-Web/CNLP/issues"
+  },
+  "homepage": "https://github.com/MoC-Web/CNLP#readme"
+}
