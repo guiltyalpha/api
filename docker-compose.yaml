@@ -1,0 +1,12 @@
+version: '3'
+services:
+  shopify-layer:
+    container_name: server
+    build:
+      context: .
+      dockerfile: ./dockerfile
+    command: sh -c "npm run start:dev"
+    env_file:
+      - .env
+    volumes:
+      - ./src/:/usr/src/app/src/:ro
