@@ -1,14 +1,15 @@
 version: '3'
 services:
-  shopify-layer:
+  cnlp-server:
     container_name: server
     build:
       context: .
       dockerfile: ./dockerfile
-    command: sh -c "npm run start:dev"
+    command: sh -c "npm run start:dev & npm run client:start"
     env_file:
       - .env
     ports:
       - '${APP_PORT}:${APP_PORT}'
+      - '${CLIENT_PORT}:${CLIENT_PORT}'
     volumes:
       - ./src/:/usr/src/app/src/:ro

@@ -1,4 +1,4 @@
-FROM node:16.13.2-alpine3.15
+FROM node:16.13.2-alpine3.15 as builder
 
 WORKDIR /usr/src/app
 
@@ -12,6 +12,7 @@ COPY tsconfig.json ./
 # 3) src/cache/
 # 4) <other stuff>
 COPY src/server/ src/server/
+COPY src/client/ src/client/
 RUN npm run build
 
 CMD npm run start
