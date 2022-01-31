@@ -1,13 +1,16 @@
-import express, { Application, NextFunction, Request, Response } from 'express';
+import express, { Application } from 'express';
 
 import { getConfig } from './config';
 import { router } from './routes';
 import { logger } from './logger';
+import { initDBConnection } from './db/initDBConnection';
 
 const log = logger(__filename);
 
 const init = async () => {
-  const { APP_PORT } = await getConfig();
+  const dbConnection = await initDBConnection();
+
+  const { APP_PORT } = getConfig();
 
   const app: Application = express();
 
@@ -19,7 +22,7 @@ const init = async () => {
 
   const gracefulShutdown = async () => {
     try {
-      // await dbConnection.close();
+      await dbConnection.close();
       log.info('DB connection closed.');
     } catch (err) {
       log.error(`Server shutdown error: ${err.message}`);

@@ -39,7 +39,7 @@ class ConfigDto {
 
 let config: ConfigDto;
 
-export const getConfig = async () => {
+export const getConfig = () => {
   if (config) return config;
 
   config = plainToClass(ConfigDto, process.env, {
@@ -47,11 +47,11 @@ export const getConfig = async () => {
     excludeExtraneousValues: true,
   });
 
-  const validationErrors = await validate(config, { validationError: { target: false, value: false } });
-
-  if (validationErrors.length) {
-    throw new Error(JSON.stringify(validationErrors));
-  }
+  validate(config, { validationError: { target: false, value: false } }).then((validationErrors) => {
+    if (validationErrors.length) {
+      throw new Error(JSON.stringify(validationErrors));
+    }
+  });
 
   return config;
 };

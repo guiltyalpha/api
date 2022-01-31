@@ -8,8 +8,10 @@
     "client:build": "node src/client/scripts/build.js",
     "client:test": "node src/client/scripts/test.js",
     "build": "tsc",
-    "start": "NO_MIGRATIONS=1 node dist/server/index.js",
-    "start:dev": "NO_MIGRATIONS=1 nodemon --config nodemon.server.json src/server/index.ts"
+    "start": "ts-node src/index.ts",
+    "start:dev": "NO_MIGRATIONS=1 nodemon --config nodemon.server.json src/server/index.ts",
+    "typeorm": "DB_HOST_MIGRATION=localhost node --require ts-node/register ./node_modules/typeorm/cli.js --config ./src/server/db/configCli.ts",
+    "dev:typeorm": "ts-node ./node_modules/.bin/typeorm --config ./src/server/db/configCli.ts"
   },
   "repository": {
     "type": "git",
@@ -23,6 +25,7 @@
   "devDependencies": {
     "@tsconfig/node16": "^1.0.2",
     "@types/express": "^4.17.13",
+    "@types/node": "^8.0.29",
     "eslint": "^8.7.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-prettier": "^8.3.0",
@@ -78,8 +81,8 @@
     "react-dev-utils": "^12.0.0",
     "react-dom": "^17.0.2",
     "react-refresh": "^0.11.0",
-    "reflect-metadata": "^0.1.13",
     "react-router-dom": "^6.2.1",
+    "reflect-metadata": "^0.1.10",
     "resolve": "^1.20.0",
     "resolve-url-loader": "^4.0.0",
     "sass-loader": "^12.3.0",
@@ -88,6 +91,7 @@
     "style-loader": "^3.3.1",
     "tailwindcss": "^3.0.2",
     "terser-webpack-plugin": "^5.2.5",
+    "typeorm": "0.2.41",
     "web-vitals": "^2.1.4",
     "webpack": "^5.64.4",
     "webpack-dev-server": "^4.6.0",
