@@ -43,7 +43,6 @@ const init = async () => {
 
   process.on('unhandledRejection', (reason, p) => {
     log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
-    console.log();
   });
 };
 

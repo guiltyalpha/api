@@ -1,6 +1,8 @@
 import * as express from 'express';
 import bodyParser from 'body-parser';
 
+import { errorRequestHandler } from './errorHandler';
+
 import { getConfig } from '../config';
 
 export const router = express.Router();
@@ -17,3 +19,5 @@ router.post('/pong', async (req, res, next) => {
   console.log(req.body);
   return res.send('ok');
 });
+
+router.use(errorRequestHandler);
