@@ -1,4 +1,4 @@
-FROM node:16.13.2-alpine3.15 as builder
+FROM public.ecr.aws/f2g8j8i0/node:16.13.2-alpine3.15 as builder
 
 WORKDIR /usr/src/app
 
