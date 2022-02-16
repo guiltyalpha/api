@@ -19,6 +19,12 @@ export class Presale {
   @PrimaryGeneratedColumn()
   id!: number;
 
+  @Column('boolean', {
+    unique: false,
+    default: true,
+  })
+  visible!: boolean;
+
   @Column('varchar', {
     unique: false,
   })

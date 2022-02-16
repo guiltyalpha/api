@@ -1,6 +1,7 @@
 import { Expose, Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDateString,
   IsInstance,
   IsInt,
@@ -54,6 +55,10 @@ class TierConditionDto {
 }
 
 export class CreatePresaleDto {
+  @Expose()
+  @IsBoolean()
+  visible!: boolean;
+
   @Expose()
   @IsString()
   projectName!: string;

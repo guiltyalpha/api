@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import { Presale } from '../../db/entity/Presale';
 import { CreatePresaleDto } from '../types/dto/CreatePresaleDto';
 
-export const createPresale = async (data: CreatePresaleDto) => {
+const dataToPresale = (data: CreatePresaleDto) => {
   const presale = new Presale();
   presale.accessType = data.accessType;
   presale.avatar = data.avatar;
@@ -27,8 +27,31 @@ export const createPresale = async (data: CreatePresaleDto) => {
   presale.tokenSymbol = data.tokenSymbol;
   presale.totalSupply = data.totalSupply;
   presale.vesting = data.vesting;
+  presale.visible = data.visible;
+
+  return presale;
+};
+
+export const createPresale = async (data: CreatePresaleDto) => {
+  const presale = dataToPresale(data);
 
   const savedPresale = await getRepository(Presale).save(presale);
 
   return savedPresale.id;
+};
+
+export const changeVisibleStatus = async (id: Presale['id'], status: boolean) => {
+  await getRepository(Presale).update(id, { visible: status });
+};
+
+export const getPresale = async (id: Presale['id']) => {
+  const presale = await getRepository(Presale).findOne(id);
+
+  return presale;
+};
+
+export const updatePresale = async (id: Presale['id'], data: CreatePresaleDto) => {
+  const presale = dataToPresale(data);
+
+  await getRepository(Presale).update(id, presale);
 };
