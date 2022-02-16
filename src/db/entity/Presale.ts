@@ -1,5 +1,19 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
+export interface Media {
+  discord?: string;
+  telegram?: string;
+  instagram?: string;
+  twitter?: string;
+  whitepaper?: string;
+  projectSite?: string;
+}
+
+export interface TierCondition {
+  tier: number;
+  price: number;
+}
+
 @Entity()
 export class Presale {
   @PrimaryGeneratedColumn()
@@ -65,14 +79,7 @@ export class Presale {
   @Column('jsonb', {
     unique: false,
   })
-  media?: {
-    discord?: string;
-    telegram?: string;
-    instagram?: string;
-    twitter?: string;
-    whitepaper?: string;
-    projectSite?: string;
-  };
+  media?: Media;
 
   @Column('varchar', {
     unique: false,
@@ -82,15 +89,11 @@ export class Presale {
   @Column('numeric', {
     unique: false,
   })
-  softCap!: number;
-
-  @Column('numeric', {
-    unique: false,
-  })
   hardCap!: number;
 
   @Column('numeric', {
     unique: false,
+    default: 0,
   })
   raised!: number;
 
@@ -128,10 +131,5 @@ export class Presale {
   @Column('jsonb', {
     unique: false,
   })
-  tierCondition?: {
-    tier: number;
-    price: number;
-    minAllocation: number;
-    maxAllocation: number;
-  }[];
+  tierCondition?: TierCondition[];
 }
