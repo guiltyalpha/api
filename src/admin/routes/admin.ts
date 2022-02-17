@@ -3,32 +3,32 @@ import { validate } from 'class-validator';
 import express from 'express';
 
 import { saveImage } from '../services/image';
-import { createPresale, changeVisibleStatus, getPresale, updatePresale } from '../services/presale';
-import { CreatePresaleDto } from '../types/dto/CreatePresaleDto';
+import { createProject, changeVisibleStatus, getProject, updateProject } from '../services/project';
+import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { ImageDto } from '../types/dto/ImageDto';
 
 export const admin = express.Router();
 
-admin.get('/presale/:id', async (req, res, next) => {
+admin.get('/project/:id', async (req, res, next) => {
   try {
-    const presaleId = parseInt(req.params.id, 10);
+    const projectId = parseInt(req.params.id, 10);
 
-    const presale = await getPresale(presaleId);
+    const project = await getProject(projectId);
 
-    res.send(presale);
+    res.send(project);
   } catch (err) {
     next(err);
   }
 });
 
-admin.post('/presale', async (req, res, next) => {
+admin.post('/project', async (req, res, next) => {
   try {
-    const createPresaleDto = plainToClass(CreatePresaleDto, req.body, {
+    const createProjectDto = plainToClass(CreateProjectDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
-    const validationErrors = await validate(createPresaleDto, {
+    const validationErrors = await validate(createProjectDto, {
       validationError: { target: false, value: false },
     });
 
@@ -36,22 +36,22 @@ admin.post('/presale', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const presaleId = await createPresale(createPresaleDto);
+    const projectId = await createProject(createProjectDto);
 
-    res.send({ id: presaleId });
+    res.send({ id: projectId });
   } catch (err) {
     next(err);
   }
 });
 
-admin.put('/presale/:id/update', async (req, res, next) => {
+admin.put('/project/:id/update', async (req, res, next) => {
   try {
-    const createPresaleDto = plainToClass(CreatePresaleDto, req.body, {
+    const createProjectDto = plainToClass(CreateProjectDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
-    const validationErrors = await validate(createPresaleDto, {
+    const validationErrors = await validate(createProjectDto, {
       validationError: { target: false, value: false },
     });
 
@@ -59,9 +59,9 @@ admin.put('/presale/:id/update', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const presaleId = parseInt(req.params.id, 10);
+    const projectId = parseInt(req.params.id, 10);
 
-    await updatePresale(presaleId, createPresaleDto);
+    await updateProject(projectId, createProjectDto);
 
     res.send({ success: true });
   } catch (err) {
@@ -69,12 +69,12 @@ admin.put('/presale/:id/update', async (req, res, next) => {
   }
 });
 
-admin.put('/presale/:id', async (req, res, next) => {
+admin.put('/project/:id', async (req, res, next) => {
   try {
-    const presaleId = parseInt(req.params.id, 10);
+    const projectId = parseInt(req.params.id, 10);
     const { status } = req.body;
 
-    await changeVisibleStatus(presaleId, status);
+    await changeVisibleStatus(projectId, status);
 
     res.send({ success: true });
   } catch (err) {

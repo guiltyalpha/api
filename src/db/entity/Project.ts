@@ -15,7 +15,7 @@ export interface TierCondition {
 }
 
 @Entity()
-export class Presale {
+export class Project {
   @PrimaryGeneratedColumn()
   id!: number;
 
@@ -38,12 +38,12 @@ export class Presale {
   @Column('varchar', {
     unique: false,
   })
-  presaleType!: 'IDO' | 'INO';
+  projectType!: 'IDO' | 'INO';
 
   @Column('varchar', {
     unique: false,
   })
-  presaleAddress!: string;
+  projectAddress!: string;
 
   @Column('varchar', {
     unique: false,
@@ -111,7 +111,7 @@ export class Presale {
   @Column('varchar', {
     unique: false,
   })
-  presaleCurrency!: string;
+  projectCurrency!: string;
 
   @Column('varchar', {
     unique: false,
@@ -129,10 +129,10 @@ export class Presale {
   maxAllocation!: number;
 
   @Column('timestamp', { nullable: true })
-  presaleStartAt!: Date | null;
+  projectStartAt!: Date | null;
 
   @Column('timestamp', { nullable: true })
-  presaleEndAt!: Date | null;
+  projectEndAt!: Date | null;
 
   @Column('jsonb', {
     unique: false,

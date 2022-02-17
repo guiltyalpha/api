@@ -10,7 +10,6 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-import { TierCondition } from '../../../db/entity/Presale';
 
 class MediaDto {
   @Expose()
@@ -54,7 +53,7 @@ class TierConditionDto {
   price!: number;
 }
 
-export class CreatePresaleDto {
+export class CreateProjectDto {
   @Expose()
   @IsBoolean()
   visible!: boolean;
@@ -69,11 +68,11 @@ export class CreatePresaleDto {
 
   @Expose()
   @IsString()
-  presaleType!: 'IDO' | 'INO';
+  projectType!: 'IDO' | 'INO';
 
   @Expose()
   @IsString()
-  presaleAddress!: string;
+  projectAddress!: string;
 
   @Expose()
   @IsString()
@@ -130,7 +129,7 @@ export class CreatePresaleDto {
 
   @Expose()
   @IsString()
-  presaleCurrency!: string;
+  projectCurrency!: string;
 
   @Expose()
   @IsString()
@@ -147,12 +146,12 @@ export class CreatePresaleDto {
   @Expose()
   @IsOptional()
   @IsDateString()
-  presaleStartAt!: Date | null;
+  projectStartAt!: Date | null;
 
   @Expose()
   @IsOptional()
   @IsDateString()
-  presaleEndAt!: Date | null;
+  projectEndAt!: Date | null;
 
   @Expose()
   @IsOptional()
