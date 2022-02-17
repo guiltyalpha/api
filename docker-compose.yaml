@@ -14,6 +14,19 @@ services:
     volumes:
       - ./src/:/usr/src/app/src/:ro
 
+  cnlp-admin:
+    container_name: admin
+    build:
+      context: .
+      dockerfile: ./admin.dockerfile
+    command: sh -c "npm run admin:dev"
+    env_file:
+      - .env
+    ports:
+      - '${ADMIN_PORT}:${ADMIN_PORT}'
+    volumes:
+      - ./src/:/usr/src/app/src/:ro
+
   postgresql:
     container_name: postgres
     image: postgres:14.1-alpine

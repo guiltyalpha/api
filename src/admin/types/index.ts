@@ -1,0 +1,15 @@
+export enum ImageMimeType {
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  GIF = 'image/gif',
+}
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    export interface Request {
+      context: Record<string, any> & { formData: Record<string, any> };
+      file: { buffer: Buffer };
+    }
+  }
+}

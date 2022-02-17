@@ -1,40 +1,13 @@
-require('dotenv').config();
-
-import 'reflect-metadata';
-
 import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
-class ConfigDto {
+import { MainConfigDto } from '../../shared/config';
+
+class ConfigDto extends MainConfigDto {
   @Expose()
   @IsInt()
   @IsNotEmpty()
   APP_PORT!: number;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DB_HOST!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DB_NAME!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DB_PASSWORD!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DB_USER!: string;
-
-  @Expose()
-  @IsInt()
-  @IsNotEmpty()
-  DB_PORT!: number;
 }
 
 let config: ConfigDto;

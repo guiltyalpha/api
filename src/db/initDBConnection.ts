@@ -3,7 +3,6 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { createHash } from 'crypto';
 import { resolve } from 'path';
 
-import { getConfig } from '../config';
 import { entities } from './entity';
 
 export const indexMigrations = (migrationsPath: string): string => {
@@ -28,32 +27,40 @@ export const indexMigrations = (migrationsPath: string): string => {
   return filePath;
 };
 
-export const getDbConfig = async (host?: string): Promise<ConnectionOptions> => {
-  const config = getConfig();
+export interface DBConfig {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  database: string;
+}
+
+export const getConnectionOptions = async (dbConfig: DBConfig, host?: string): Promise<ConnectionOptions> => {
+  const config = dbConfig;
   const migrations: ConnectionOptions['migrations'] = [indexMigrations(resolve(__dirname, './migration/'))];
 
   let connectionOptions: ConnectionOptions = {
     type: 'postgres',
-    host: host || config.DB_HOST,
-    port: config.DB_PORT,
-    database: config.DB_NAME,
-    username: config.DB_USER,
-    password: config.DB_PASSWORD,
+    host: host || config.host,
+    port: config.port,
+    database: config.database,
+    username: config.username,
+    password: config.password,
     logging: false,
     synchronize: false,
     migrationsRun: false,
     entities,
     migrations,
     cli: {
-      entitiesDir: 'src/server/db/entity',
-      migrationsDir: 'src/server/db/migration',
+      entitiesDir: 'src/db/entity',
+      migrationsDir: 'src/db/migration',
     },
   };
   return connectionOptions;
 };
 
-export const initDBConnection = async () => {
-  const connectionOptions = await getDbConfig();
+export const initDBConnection = async (dbConfig: DBConfig) => {
+  const connectionOptions = await getConnectionOptions(dbConfig);
 
   const connection = await createConnection(connectionOptions);
 

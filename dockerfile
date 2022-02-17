@@ -7,12 +7,11 @@ COPY package*.json ./
 RUN npm ci
 
 COPY tsconfig.json ./
-# 1) src/shared-components/
-# 2) src/db/
-# 3) src/cache/
-# 4) <other stuff>
 COPY src/server/ src/server/
+COPY src/db/ src/db/
 COPY src/client/ src/client/
+COPY src/shared src/shared
+
 RUN npm run build
 
 CMD npm run start

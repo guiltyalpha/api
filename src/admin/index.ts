@@ -1,0 +1,55 @@
+import express, { Application } from 'express';
+
+import { initDBConnection } from '../db/initDBConnection';
+import { getConfig } from './config';
+import { logger } from './../shared/logger';
+import { router } from './routes';
+
+const log = logger(__filename);
+
+const initAdmin = async () => {
+  const config = getConfig();
+
+  const dbConnection = await initDBConnection({
+    database: config.DB_NAME,
+    host: config.DB_HOST,
+    password: config.DB_PASSWORD,
+    port: config.DB_PORT,
+    username: config.DB_USER,
+  });
+
+  const app: Application = express();
+
+  const httpServer = app.listen(config.ADMIN_PORT); //for websocket connection
+
+  log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
+
+  app.use(router);
+
+  const gracefulShutdown = async () => {
+    try {
+      await dbConnection.close();
+      log.info('DB connection closed.');
+    } catch (err) {
+      log.error(`Server shutdown error: ${err.message}`);
+    }
+  };
+
+  process.on('SIGINT', async () => {
+    log.info('SIGINT signal received.');
+    await gracefulShutdown();
+    process.exit(1);
+  });
+
+  process.on('SIGTERM', async () => {
+    log.info('SIGTERM signal received.');
+    await gracefulShutdown();
+    process.exit(0);
+  });
+
+  process.on('unhandledRejection', (reason, p) => {
+    log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
+  });
+};
+
+initAdmin();
