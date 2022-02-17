@@ -9,7 +9,7 @@ export const router = express.Router();
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
 
-router.get('/healthckeck', async (req, res, next) => {
+router.get('/healthcheck', async (req, res, next) => {
   return res.send({ success: true });
 });
 

@@ -9,7 +9,7 @@ import { auth } from './auth';
 
 export const router = express.Router();
 
-router.get('/healthckeck', async (req, res, next) => {
+router.get('/healthcheck', async (req, res, next) => {
   return res.send({ success: true });
 });
 
