@@ -6,7 +6,7 @@ export class EmailSubscription {
   id!: number;
 
   @Column('varchar', {
-    unique: false,
+    unique: true,
   })
   email!: string;
 
