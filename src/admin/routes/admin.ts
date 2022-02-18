@@ -44,7 +44,7 @@ admin.post('/project', async (req, res, next) => {
   }
 });
 
-admin.put('/project/:id/update', async (req, res, next) => {
+admin.put('/project/:id', async (req, res, next) => {
   try {
     const createProjectDto = plainToClass(CreateProjectDto, req.body, {
       enableImplicitConversion: true,
@@ -69,18 +69,18 @@ admin.put('/project/:id/update', async (req, res, next) => {
   }
 });
 
-admin.put('/project/:id', async (req, res, next) => {
-  try {
-    const projectId = parseInt(req.params.id, 10);
-    const { status } = req.body;
+// admin.put('/project/:id', async (req, res, next) => {
+//   try {
+//     const projectId = parseInt(req.params.id, 10);
+//     const { status } = req.body;
 
-    await changeVisibleStatus(projectId, status);
+//     await changeVisibleStatus(projectId, status);
 
-    res.send({ success: true });
-  } catch (err) {
-    next(err);
-  }
-});
+//     res.send({ success: true });
+//   } catch (err) {
+//     next(err);
+//   }
+// });
 
 admin.post('/image', async (req, res, next) => {
   try {
