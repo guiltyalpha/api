@@ -28,6 +28,11 @@ export class Project {
   @Column('varchar', {
     unique: false,
   })
+  shortDescription!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
   projectName!: string;
 
   @Column('varchar', {
@@ -65,6 +70,11 @@ export class Project {
     unique: false,
   })
   avatar!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  previewImage!: string;
 
   @Column('varchar', {
     unique: false,
