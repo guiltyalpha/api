@@ -1,9 +1,18 @@
+import pg from 'pg';
 import { ConnectionOptions, createConnection } from 'typeorm';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { createHash } from 'crypto';
 import { resolve } from 'path';
 
 import { entities } from './entity';
+
+// Set type parser for numeric (includes decimal) types
+pg.types.setTypeParser(
+  // 1700 is a numeric type oid
+  1700,
+  // Convert to float
+  (v) => parseFloat(v),
+);
 
 export const indexMigrations = (migrationsPath: string): string => {
   const code = readdirSync(migrationsPath)

@@ -1,0 +1,59 @@
+.c-navigation {
+  height: 60px;
+  font-size: 16px;
+  line-height: 21px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  .c-coming-soon {
+    position: relative;
+    color: #BBB;
+
+    &:before {
+      content: "COMING SOON";
+      display: block;
+      color: #FF6533;
+      font-size: 10px;
+      line-height: 18px;
+      letter-spacing: 2px;
+      position: absolute;
+      top: 4px;
+      left: -12px;
+      right: -12px;
+      text-align: center;
+    }
+  }
+
+  li {
+    margin-left: 34px;
+    margin-right: 6px;
+
+    a {
+      height: 100%;
+      color: #222222;
+      text-decoration: none;
+
+      &:hover,
+      &:active {
+        color: #EE501B;
+      }
+
+      &.active {
+        box-shadow: inset 0 -2px 0 #FF6533;
+      }
+    }
+  }
+}
+
+.c-theme-dark {
+  li {
+    a {
+      color: #ffffff;
+
+      &.active {
+        box-shadow: none;
+      }
+    }
+  }
+}

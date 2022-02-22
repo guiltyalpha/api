@@ -1,0 +1,62 @@
+@import "variables";
+
+.c-container {
+  padding: 0 10%;
+}
+
+.c-flex {
+  display: flex;
+}
+
+.c-flex-wrap {
+  flex-wrap: wrap;
+}
+
+.c-flex-between {
+  display: flex;
+  justify-content: space-between;
+}
+
+.c-flex-center {
+  display: flex;
+  justify-content: center;
+}
+
+.c-flex-items-center {
+  display: flex;
+  align-items: center;
+}
+
+.c-flex-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.c-vertical-middle {
+  vertical-align: middle;
+}
+
+.c-text-center {
+  text-align: center;
+}
+
+.c-text-orange {
+  color: $color-y1;
+}
+
+.c-text-error {
+  color: $color-y2;
+}
+
+.c-text-green {
+  color: $color-green;
+}
+
+.c-text-no-decoration {
+  text-decoration: none;
+}
+
+.c-margin-auto {
+  display: block;
+  margin: auto;
+}

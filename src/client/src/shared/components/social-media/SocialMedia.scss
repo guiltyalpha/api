@@ -1,0 +1,14 @@
+.c-social-network {
+  padding: 0 40px 0 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    margin-left: 25px;
+
+    svg:hover,
+    svg:active {
+      fill: #EE501B;
+    }
+  }
+}

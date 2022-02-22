@@ -1,0 +1,37 @@
+import React from 'react';
+import './HeroSection.scss';
+import {Grid} from "@mui/material";
+import {Button} from "@shared/components";
+
+function HeroSections() {
+  return (
+    <Grid container
+      className="c-container c-hero-section"
+      columnSpacing={{ xs: 1, md: 3 }}
+      justifyContent="center"
+      alignItems="center"
+    >
+      <Grid item md={6} className="c-hero-section-info">
+        <h2 className="c-font-bold c-font-48-51">Marketplace for ideas of the future</h2>
+        <p className="c-font-16-22">
+          Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis
+          enim velit mollit. Exercitation veniam consequat sunt
+        </p>
+        <a href="#upcoming-project" className="c-text-no-decoration">
+          <Button type="primary" className="c-button">See UpComing Sales</Button>
+        </a>
+      </Grid>
+      <Grid item md={6} className="c-hero-section-img">
+        <img src="Img.png" alt="Full Belly Club: a new concept around NFT collections"/>
+        <div className="c-hero-section-img-description">
+          <p className="c-text-orange c-font-bold c-font-14-20">FEATURED PROJECT:</p>
+          <p className="c-font-24-31">Full Belly Club: a new concept around NFT collections</p>
+        </div>
+      </Grid>
+    </Grid>
+  );
+}
+
+
+
+export default HeroSections;

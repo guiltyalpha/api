@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 export interface Media {
   discord?: string;
@@ -24,6 +24,11 @@ export class Project {
     default: true,
   })
   visible!: boolean;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  shortDescription!: string;
 
   @Column('varchar', {
     unique: false,
@@ -65,6 +70,11 @@ export class Project {
     unique: false,
   })
   avatar!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  previewImage!: string;
 
   @Column('varchar', {
     unique: false,
@@ -138,4 +148,10 @@ export class Project {
     unique: false,
   })
   tierCondition?: TierCondition[];
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
 }
