@@ -1,0 +1,37 @@
+[
+  {
+  "name": "frontend",
+      "image": "${ecr_url}:latest",
+      "environmentFiles": [
+        { 
+          "type": "s3",
+          "value": "${s3_env_url}"
+        }
+      ],
+      "cpu": 0,
+      "entryPoint": [
+            "sh",
+            "-c"
+      ],
+      "command": [
+        "npm run client:start"
+      ],
+      "portMappings": [ 
+            { 
+               "containerPort": 3000,
+               "protocol": "tcp"
+            }
+         ],
+      "essential": true,
+      "mountPoints": [],
+      "volumesFrom": [],
+      "logConfiguration": {
+          "logDriver": "awslogs",
+              "options": { 
+              "awslogs-group": "/ecs/${project_name}-frontend-${env}",
+              "awslogs-region": "${region}",
+              "awslogs-stream-prefix": "ecs"
+            }
+          }
+  }
+]
