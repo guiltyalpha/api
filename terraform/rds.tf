@@ -18,11 +18,13 @@ resource "aws_db_instance" "default" {
   username             = "postgres"
   password             = "${random_password.password.result}"
   skip_final_snapshot  = true
-  apply_immediately    = true
+  apply_immediately    = "${var.env == "prod" ? "false" : "true"}"
   db_subnet_group_name = "${aws_db_subnet_group.default.name}"
   kms_key_id           = "${var.kms_key_arn}"
   storage_encrypted    = true
   storage_type         = "gp2"
+  backup_retention_period = 7
+  backup_window        = "00:00-01:00"
   vpc_security_group_ids = [ aws_security_group.rds-sg.id ]
   timeouts {
     create = "15m"
