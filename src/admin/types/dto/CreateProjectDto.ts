@@ -11,6 +11,8 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import { Project } from '../../../db/entity/Project';
+
 class MediaDto {
   @Expose()
   @IsOptional()
@@ -53,7 +55,7 @@ class TierConditionDto {
   price!: number;
 }
 
-export class CreateProjectDto {
+export class CreateProjectDto extends Project {
   @Expose()
   @IsBoolean()
   visible!: boolean;
@@ -159,4 +161,12 @@ export class CreateProjectDto {
   @ValidateNested({ each: true })
   @Type(() => TierConditionDto)
   tierCondition?: TierConditionDto[];
+
+  @Expose()
+  @IsString()
+  shortDescription!: string;
+
+  @Expose()
+  @IsString()
+  previewImage!: string;
 }

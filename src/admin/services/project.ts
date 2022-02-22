@@ -28,6 +28,8 @@ const dataToProject = (data: CreateProjectDto) => {
   project.totalSupply = data.totalSupply;
   project.vesting = data.vesting;
   project.visible = data.visible;
+  project.shortDescription = data.shortDescription;
+  project.previewImage = data.previewImage;
 
   return project;
 };
