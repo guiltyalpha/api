@@ -118,3 +118,14 @@ dist
 # IDE
 .idea/
 data_volumes
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform*
