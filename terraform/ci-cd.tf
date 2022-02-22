@@ -1,5 +1,5 @@
 //S3 for CodePipeline
-resource "aws_s3_bucket" "codepipeline_bucket" {
+resource "aws_s3_bucket" "codepipeline_bucket" { # Sensitive
   bucket = "codepipeline-bucket-${var.env}-${random_id.s3_bucket.dec}"
   acl    = "private"
   force_destroy = true

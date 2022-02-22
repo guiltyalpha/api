@@ -1,7 +1,7 @@
 //S3 for public content
-resource "aws_s3_bucket" "s3-public" {
+resource "aws_s3_bucket" "s3-public" { # Sensitive
   bucket = "cnlp-public-${var.env}-${random_id.s3_content_bucket.dec}"
-  force_destroy = true //change to false on the production env
+  force_destroy = "${var.env == "prod" ? "false" : "true"}"
   server_side_encryption_configuration {
     rule {
       apply_server_side_encryption_by_default {
