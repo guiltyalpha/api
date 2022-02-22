@@ -5,7 +5,7 @@ import { GetProjects } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
 export const getProjects = async () => {
-  const projects = await getRepository(Project).find({ where: { visible: true } });
+  const projects = await getRepository(Project).find({ where: { visible: true }, order: { projectStartAt: 'ASC' } });
 
   const formatedProject = projects.map((x) => {
     const resp: GetProjects = {
