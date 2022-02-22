@@ -17,7 +17,9 @@ function HeroSections() {
           Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis
           enim velit mollit. Exercitation veniam consequat sunt
         </p>
-        <Button type="primary" className="c-button">See UpComing Sales</Button>
+        <a href="#upcoming-project" className="c-text-no-decoration">
+          <Button type="primary" className="c-button">See UpComing Sales</Button>
+        </a>
       </Grid>
       <Grid item md={6} className="c-hero-section-img">
         <img src="Img.png" alt="Full Belly Club: a new concept around NFT collections"/>

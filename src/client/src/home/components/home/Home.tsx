@@ -33,7 +33,7 @@ function Home() {
     <div>
       <HeroSections />
       <Features />
-      <h3 className="c-container c-font-40-48">Upcoming projects</h3>
+      <h3 id="upcoming-project" className="c-container c-font-40-48">Upcoming projects</h3>
       <Grid container
             className="c-container"
             columnSpacing={{ xs: 1, md: 3 }}
