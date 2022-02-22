@@ -5,13 +5,15 @@ import {Box} from "@mui/material";
 import {ProjectCardParams} from "@home/models";
 
 function ProjectCard(props: ProjectCardParams) {
+  const status = props.inProgress ? 'c-text-green' : '';
+  const statusClasses = `${status} c-font-14-20 c-letter-spacing-2`;
   return (
     <Link to={`/project/${props.id}`} className="c-project-card">
       <div className="c-project-card-img c-flex-center c-flex-items-center">
         <img src={props.img} alt="project image"/>
       </div>
       <div className="c-project-card-info">
-        <p className="c-text-green c-font-14-20 c-letter-spacing-2">{props.inProgress ? 'WHITELISTING OPEN' : 'WHITELISTING CLOSED'}</p>
+        <p className={statusClasses}>{props.inProgress ? 'WHITELISTING OPEN' : 'WHITELISTING CLOSED'}</p>
         <Box mt={1}>
           <p className="c-font-bold c-font-20-28">{props.projectName}</p>
         </Box>
