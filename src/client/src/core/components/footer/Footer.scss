@@ -1,0 +1,76 @@
+.c-footer {
+  background-color: #222;
+
+  .c-footer-nav {
+    width: 100%;
+    margin: 50px 0;
+
+    .c-logo,
+    .c-social-network {
+      width: 30%;
+    }
+
+    .c-logo {
+      text-align: left;
+      color: #ffffff;
+    }
+
+    .c-social-network {
+      padding-right: 0;
+    }
+
+    .c-navigation {
+      justify-content: center;
+    }
+
+    nav {
+      width: 40%;
+    }
+  }
+
+  .c-subscribe-form {
+    width: 100%;
+    padding-bottom: 70px;
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .c-subscribe-title {
+    margin: 70px 0 30px 0;
+    font-size: 28px;
+    line-height: 36px;
+    color: #fff;
+    text-align: center;
+  }
+
+  .c-input {
+    height: 48px;
+    width: 340px;
+    border: none;
+    padding: 0 20px;
+    margin: 0;
+    vertical-align: middle;
+  }
+
+  .c-button {
+    height: 48px;
+    width: 120px;
+    background-color: #FF764A;
+    font-size: 16px;
+    line-height: 21px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    color: #fff;
+    vertical-align: middle;
+    cursor: pointer;
+  }
+
+  .c-meta {
+    font-size: 12px;
+    line-height: 140%;
+    color: #909090;
+    margin-bottom: 70px;
+  }
+}
+
+

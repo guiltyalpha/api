@@ -1,0 +1,17 @@
+@import "../../../styles/_variables.scss";
+
+.c-icon {
+  transition: fill .2s;
+}
+
+.c-icon-color-black {
+  fill: $color-black;
+}
+
+.c-icon-color-white {
+  fill: $color-white;
+}
+
+.c-icon-color-orange {
+  fill: $color-y1;
+}

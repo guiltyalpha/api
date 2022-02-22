@@ -1,0 +1,36 @@
+@import "../../../styles/variables";
+
+.c-hero-section {
+  margin: 110px 0 150px 0;
+
+  h2 {
+    margin: 0;
+  }
+
+  p {
+    margin: 15px 0 0 0;
+  }
+
+  .c-button {
+    margin-top: 30px;
+  }
+
+  .c-hero-section-img {
+    position: relative;
+    margin: 20px 0;
+
+    img {
+      max-width: 100%;
+    }
+
+    .c-hero-section-img-description {
+      position: absolute;
+      left: 44px;
+      bottom: 20px;
+      width: 60%;
+      max-width: 360px;
+      padding: 5px 20px 20px 20px;
+      background: #fff;
+    }
+  }
+}
