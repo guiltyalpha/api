@@ -1,11 +1,13 @@
 import * as express from 'express';
 import bodyParser from 'body-parser';
+import cors from 'cors';
 
 import { errorRequestHandler } from './errorHandler';
 import { project } from './project';
 
 export const router = express.Router();
 
+router.use(cors());
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
 
