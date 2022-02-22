@@ -1,0 +1,72 @@
+[
+  {
+  "name": "backend",
+      "image": "${ecr_url}:latest",
+      "environmentFiles": [
+        { 
+          "type": "s3",
+          "value": "${s3_env_url}"
+        }
+      ],
+      "cpu": 0,
+      "entryPoint": [
+            "sh",
+            "-c"
+      ],
+      "command": [
+        "npm run start:dev"
+      ],
+      "portMappings": [ 
+            { 
+               "containerPort": 3030,
+               "protocol": "tcp"
+            }
+         ],
+      "essential": true,
+      "dependsOn": [
+        {
+          "containerName": "migration",
+          "condition": "COMPLETE"
+        }
+      ],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "logConfiguration": {
+          "logDriver": "awslogs",
+              "options": { 
+              "awslogs-group": "/ecs/${project_name}-backend-${env}",
+              "awslogs-region": "${region}",
+              "awslogs-stream-prefix": "ecs"
+            }
+          }
+  },
+  {
+  "name": "migration",
+      "image": "${ecr_url}:latest",
+      "environmentFiles": [
+        { 
+          "type": "s3",
+          "value": "${s3_env_url}"
+        }
+      ],
+      "cpu": 0,
+      "entryPoint": [
+            "sh",
+            "-c"
+      ],
+      "command": [
+        "npm run dev:typeorm migration:run"
+      ],
+      "essential": false,
+      "mountPoints": [],
+      "volumesFrom": [],
+      "logConfiguration": {
+          "logDriver": "awslogs",
+              "options": { 
+              "awslogs-group": "/ecs/${project_name}-migration-${env}",
+              "awslogs-region": "${region}",
+              "awslogs-stream-prefix": "ecs"
+            }
+          }
+  }
+]
