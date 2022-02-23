@@ -18,7 +18,7 @@ function ApplySection() {
           <p className="c-font-20-28 c-text-center">CPAD is a community governed launchpad to help you launch your projects in a way that is fair for all.</p>
         </Box>
         <Box mt={5}>
-          <a className="c-button-link" href="https://docs.google.com/forms/d/1TvH8ZBsD3ZDwQdFIGJP8iO4QlB5dqEHylNDSdUvHPqE/edit" target="_blank">
+          <a className="c-button-link" href="https://docs.google.com/forms/d/e/1FAIpQLSdkyjlbqQti9UV90z40F_mNkcH4exwaL-oXPWWUZlH3QiVyAQ/viewform" target="_blank">
             <Button type="secondary" className="c-button">Apply for INO/IDO</Button>
           </a>
         </Box>
