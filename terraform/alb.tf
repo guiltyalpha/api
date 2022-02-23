@@ -33,7 +33,8 @@ resource "aws_lb_target_group" "frontend" {
   health_check {
     enabled             = true
     unhealthy_threshold = 5
-    timeout             = 20
+    timeout             = 60
+    interval            = 70
     path                = "/"
   }
 }

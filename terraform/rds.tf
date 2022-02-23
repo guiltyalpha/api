@@ -25,6 +25,7 @@ resource "aws_db_instance" "default" {
   storage_type         = "gp2"
   backup_retention_period = 7
   backup_window        = "00:00-01:00"
+  maintenance_window   = "Sat:01:10-Sat:02:10"
   vpc_security_group_ids = [ aws_security_group.rds-sg.id ]
   timeouts {
     create = "15m"
