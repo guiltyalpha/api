@@ -8,7 +8,7 @@ import { email } from './email';
 
 export const router = express.Router();
 
-router.use(cors());
+router.use(cors({ origin: '*' }));
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
 
