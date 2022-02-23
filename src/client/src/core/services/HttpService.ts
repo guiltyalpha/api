@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const client = axios.create({
-  baseURL: 'http://localhost:3030/api/',
+  baseURL: process.env.REACT_APP_API_HOST,
 });
 
 console.log(process.env.REACT_APP_API_HOST);
