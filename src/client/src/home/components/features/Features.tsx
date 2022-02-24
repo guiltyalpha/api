@@ -10,7 +10,7 @@ function Features() {
       mb={18}
       className="c-container c-features"
       columnSpacing={{ xs: 1, md: 3 }}
-      alignItems="center"
+      alignItems="flex-start"
     >
       <Grid item md={4} mt={2.5}>
         <Icon name="feature" color="orange" size="28"/>

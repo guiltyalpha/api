@@ -21,7 +21,7 @@ ReactDOM.render(
         {/*<Route path="balance" element={<Balance />} />*/}
       </Routes>
       <Footer />
-    </BrowserRouter>,
+    </BrowserRouter>
   </React.StrictMode>,
   document.getElementById('root')
 );

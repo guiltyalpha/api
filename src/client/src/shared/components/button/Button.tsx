@@ -4,7 +4,7 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { Button as Btn } from '@mui/material';
 import {ButtonType} from "@shared/models";
 
-function Button(props: {className?: string; children: string, type: ButtonType}) {
+function Button(props: {className?: string; children: string, type: ButtonType, onClick?: () => void}) {
   const theme = createTheme({
     components: {
       MuiButton: {
@@ -30,10 +30,12 @@ function Button(props: {className?: string; children: string, type: ButtonType})
             background: '#ffffff',
             color: '#222222',
             ":hover": {
-              background: '#e9e9e9',
+              color: '#ffffff',
+              background: '#222222',
             },
             ":active": {
-              background: '#e9e9e9',
+              color: '#ffffff',
+              background: '#222222',
             }
           },
         },
@@ -43,7 +45,7 @@ function Button(props: {className?: string; children: string, type: ButtonType})
 
   return (
     <ThemeProvider theme={theme}>
-      <Btn variant="text" color={props.type} className={props.className}>{props.children}</Btn>
+      <Btn variant="text" onClick={props.onClick} color={props.type} className={props.className}>{props.children}</Btn>
     </ThemeProvider>
   );
 }
