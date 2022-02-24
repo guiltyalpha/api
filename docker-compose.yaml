@@ -10,9 +10,21 @@ services:
       - .env
     ports:
       - '${APP_PORT}:${APP_PORT}'
-      - '${PORT}:${PORT}'
     volumes:
       - ./src/:/usr/src/app/src/:ro
+
+#  cnlp-client:
+#    container_name: client
+#    build:
+#      context: .
+#      args:
+#        REACT_APP_API_HOST: "http://localhost:3030/api"
+##        REACT_APP_API_HOST: "http://cnlp-api-dev.mocstage.com/api"
+#      dockerfile: ./prod.dockerfile
+#    ports:
+#      - '3000:80'
+#    volumes:
+#      - ./src/:/usr/src/app/src/:ro
 
   cnlp-admin:
     container_name: admin
