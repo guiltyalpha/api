@@ -1,10 +1,10 @@
 import { getRepository } from 'typeorm';
 
 import { Project } from '../../db/entity/Project';
-import { GetProjects } from '../../shared/interfaces';
+import { GetProject, GetProjects } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
-export const getProjects = async () => {
+export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({ where: { visible: true }, order: { projectStartAt: 'ASC' } });
 
   const formatedProject = projects.map((x) => {
@@ -20,21 +20,31 @@ export const getProjects = async () => {
       shortDescription: x.shortDescription,
       previewImage: generateS3Path(x.previewImage),
     };
-    // x.backgroundImage = generateS3Path(x.backgroundImage);
-    // x.avatar = generateS3Path(x.avatar);
 
     return resp;
   });
   return formatedProject;
 };
 
-export const getProject = async (id: Project['id']) => {
-  const project = await getRepository(Project).findOne({ id, visible: true });
+export const getProject = async (id: Project['id']): Promise<GetProject> => {
+  const project = await getRepository(Project).findOneOrFail({ where: { id, visible: true } });
 
-  if (project) {
-    project.backgroundImage = generateS3Path(project.backgroundImage);
-    project.avatar = generateS3Path(project.avatar);
-  }
+  const resp: GetProject = {
+    backgroundImage: generateS3Path(project.backgroundImage),
+    id: project.id,
+    media: project.media,
+    projectDescription: project.projectDescription.map((x) => {
+      if (x.type !== 'image') return x;
 
-  return project;
+      x.content = generateS3Path(x.content);
+
+      return x;
+    }),
+    projectName: project.projectName,
+    shortDescription: project.shortDescription,
+    subscribeEndAt: project.subscribeEndAt,
+    subscribeStartAt: project.subscribeStartAt,
+  };
+
+  return resp;
 };
