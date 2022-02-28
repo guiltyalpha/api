@@ -35,10 +35,6 @@
       text-decoration: none;
 
       &:hover,
-      &:active {
-        color: #EE501B;
-      }
-
       &.active {
         box-shadow: inset 0 -2px 0 #FF6533;
       }
@@ -50,6 +46,12 @@
   li {
     a {
       color: #ffffff;
+
+      &:hover,
+      &:active {
+        color: #EE501B;
+        box-shadow: none;
+      }
 
       &.active {
         box-shadow: none;

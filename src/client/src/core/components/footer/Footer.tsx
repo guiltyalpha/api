@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import './Footer.scss';
-import {Navigation, SocialMedia} from "@shared/components";
+import {Button, Icon, Navigation, SocialMedia} from "@shared/components";
 import {Link} from "react-router-dom";
 import {api} from "@core/services";
 
@@ -8,6 +8,9 @@ function Footer() {
   const [email, setEmail] = useState('');
   const [isError, setIsError] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const errorClass = isError ? 'c-input-error' : '';
+  const inputClasses = `c-input ${errorClass}`;
 
   const submit = () => {
     api.post('/email', {email: email})
@@ -31,8 +34,8 @@ function Footer() {
         {!isSuccess &&
         <div>
           <div className="c-flex-center">
-            <input className="c-input" type="text" placeholder="Email address" value={email} onChange={change}/>
-            <button className="c-button" onClick={submit}>Subscribe</button>
+            <input className={inputClasses} type="text" placeholder="Email address" value={email} onChange={change}/>
+            <Button type="primary" className="c-button" onClick={submit}>Subscribe</Button>
           </div>
         </div>
         }
@@ -50,7 +53,9 @@ function Footer() {
         </p>}
       </div>
       <div className="c-footer-nav c-flex-items-center">
-        <Link to="/" className="c-logo c-text-center">CPAD</Link>
+        <Link to="/" className="c-logo c-text-center">
+          <Icon name="logo-white" height="22" width="80" />
+        </Link>
         <Navigation theme="dark"/>
         <SocialMedia color="white"/>
       </div>

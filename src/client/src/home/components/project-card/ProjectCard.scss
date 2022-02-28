@@ -9,6 +9,11 @@
   color: $color-black;
   border: 1px solid $color-black;
 
+  &:hover,
+  &:active {
+    box-shadow: 0 0 0 1px $color-black;
+  }
+
   &-img {
     height: 230px;
     width: 100%;
