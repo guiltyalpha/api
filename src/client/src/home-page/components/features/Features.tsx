@@ -7,7 +7,7 @@ import Box from "@mui/material/Box";
 function Features() {
   return (
     <Grid container
-      mb={18}
+      mt={18}
       className="c-container c-features"
       columnSpacing={{ xs: 1, md: 3 }}
       alignItems="flex-start"
