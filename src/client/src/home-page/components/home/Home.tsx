@@ -5,6 +5,7 @@ import { api } from '@core/services';
 import {Box, Grid} from "@mui/material";
 import {GetProjects} from "@common/interfaces";
 import {HeroSections, Features, ProjectCard, ApplySection} from "@home-page/components";
+import {getProjectStatus} from "@home-page/services";
 
 function Home() {
   const [projects, setProjects] = useState<Array<GetProjects> | null>(null);
@@ -41,7 +42,12 @@ function Home() {
               <ProjectCard id={data.id}
                 img={data.previewImage}
                 goal={`${data.hardcap} ${data.projectCurrency}`}
-                inProgress={data.subscribeStartAt && +data.subscribeStartAt < Date.now() && data.subscribeEndAt && +data.subscribeEndAt > Date.now() || false}
+                status={getProjectStatus({
+                  subscribeStartAt: data.subscribeStartAt,
+                  subscribeEndAt: data.subscribeEndAt,
+                  projectStartAt: data.projectStartAt,
+                  projectEndAt: data.projectEndAt
+                })}
                 saleDate={formatDate(data.projectStartAt)}
                 projectDescription={data.shortDescription}
                 projectName={data.projectName}/>
