@@ -1,46 +1,17 @@
 @import "../../../styles/styles";
 
-.blend {
-
-  mix-blend-mode: exclusion;
-  color: white;
-  display: block;
-  height: 100%;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  font-size: 6vw;
-}
-
-.red {
-  color: red;
-}
-
-.blue {
-  color: blue;
-}
-
-.green {
-  color: green;
-}
-
-blockquote {
-  margin-bottom: 100px;
-  line-height: 1.1;
-}
-
 .c-project {
   background-color: $color-white;
   background-repeat: no-repeat;
   background-size: cover;
 
+  &-tint {
+    background-color: rgba($color-black, 0.3);
+  }
+
   &-info {
     color: $color-white;
     text-shadow: 0 2px 2px rgba($color-black, 0.15);
-    mix-blend-mode: exclusion;
   }
 
   &-container {
