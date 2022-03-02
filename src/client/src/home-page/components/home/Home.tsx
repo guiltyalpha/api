@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import './Home.css';
+import './Home.scss';
 import { api } from '@core/services';
 
 import {Grid} from "@mui/material";

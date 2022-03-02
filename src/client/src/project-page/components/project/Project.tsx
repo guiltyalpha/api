@@ -19,26 +19,35 @@ function Project() {
     api.get(`project/${id}`)
       .then((data: GetProject) => {
         setProject(data);
-        setInProgress(data.subscribeStartAt && +data.subscribeStartAt < Date.now() && data.subscribeEndAt && +data.subscribeEndAt > Date.now() || false)
-        console.log(data);
+        setInProgress(data.subscribeStartAt && +data.subscribeStartAt < Date.now() && data.subscribeEndAt && +data.subscribeEndAt > Date.now() || false);
       });
   }
 
+  // @ts-ignore
   return (
     <div>
-      <div className="c-project c-flex-column c-flex-items-center" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
-        <div className="c-project-container">
-          <Box className="c-project-status c-font-14-20 c-font-bold" mt={27.5}>{inProgress ? 'WHITELISTING OPEN' : 'WHITELISTING CLOSED'}</Box>
-          <div className="c-project-info">
-            <Box mt={3}>
-              <h3 className="c-font-48-51">{project?.projectName}</h3>
-            </Box>
-            <Box mt={2}>
-              <p className="c-font-20-28">{project?.shortDescription}</p>
-            </Box>
-            <Box mt={5} pb={28}>
-              <SocialMedia color="white" align="left" />
-            </Box>
+      <div className="c-project" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
+        <div className="c-project-tint c-flex-column c-flex-items-center">
+          <div className="c-project-container">
+            <Box className="c-project-status c-font-14-20 c-font-bold" mt={27.5}>{inProgress ? 'WHITELISTING OPEN' : 'WHITELISTING CLOSED'}</Box>
+            <div className="c-project-info">
+              <Box mt={3}>
+                <h3 className="c-font-48-51">{project?.projectName}</h3>
+              </Box>
+              <Box mt={2}>
+                <p className="c-font-20-28">{project?.shortDescription}</p>
+              </Box>
+              <Box mt={5} pb={28}>
+                <SocialMedia
+                  color="black"
+                  align="left"
+                  telegram={project?.media?.telegram || "hidden"}
+                  discord={project?.media?.discord || "hidden"}
+                  instagram={project?.media?.instagram || "hidden"}
+                  twitter={project?.media?.twitter || "hidden"}
+                  web={project?.media?.projectSite || "hidden"} />
+              </Box>
+            </div>
           </div>
         </div>
       </div>
@@ -58,7 +67,8 @@ function Project() {
               telegram={project?.media?.telegram || "hidden"}
               discord={project?.media?.discord || "hidden"}
               instagram={project?.media?.instagram || "hidden"}
-              twitter={project?.media?.twitter || "hidden"} />
+              twitter={project?.media?.twitter || "hidden"}
+              web={project?.media?.projectSite || "hidden"} />
           </Box>
         </Box>
       </div>
