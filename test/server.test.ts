@@ -1,22 +1,19 @@
 import 'jest';
 
+import { getRepository, Connection, getManager } from 'typeorm';
+
 import { initDBConnection } from '../src/db/initDBConnection';
 import { generateS3Path } from '../src/server/services/generateS3Path';
 import { subscribeEmail } from '../src/server/services/emailSubscription';
-import { getRepository, Connection } from 'typeorm';
 import { EmailSubscription } from '../src/db/entity/EmailSubscription';
 import { entities } from '../src/db/entity';
+import { generateToken } from '../src/admin/services/generateToken';
 
 let connection: Connection;
 
 const clearDb = async () => {
-  try {
-    for (const entity of entities) {
-      console.log(JSON.stringify(entity));
-      await connection.query(`TRUNCATE TABLE ${entity.name} CASCADE;`);
-    }
-  } catch (error) {
-    // throw new Err
+  for (const entity of entities) {
+    await connection.query(`TRUNCATE TABLE ${getManager().getRepository(entity.name).metadata.tableName} CASCADE;`);
   }
 };
 
@@ -45,18 +42,45 @@ describe('test server functions', () => {
     expect(generateS3Path(fileName)).toBe(realS3Path);
   });
 
-  // test('email from subscription is saved in DB', async () => {
-  //   const emailForSubscribing = 'email@gmail.com';
+  test('email from subscription is saved in DB once', async () => {
+    const emailForSubscribing = 'email@gmail.com';
 
-  //   await subscribeEmail({ email: emailForSubscribing });
+    await subscribeEmail({ email: emailForSubscribing });
 
-  //   const res = await getRepository(EmailSubscription).find({
-  //     where: {
-  //       email: emailForSubscribing,
-  //     },
-  //   });
+    const res = await getRepository(EmailSubscription).find({
+      where: {
+        email: emailForSubscribing,
+      },
+    });
 
-  //   expect(res.length).toBe(1);
-  //   expect(res[0].email).toBe(emailForSubscribing);
-  // });
+    expect(res.length).toBe(1);
+    expect(res[0].email).toBe(emailForSubscribing);
+
+    await subscribeEmail({ email: emailForSubscribing });
+
+    const res2 = await getRepository(EmailSubscription).find({
+      where: {
+        email: emailForSubscribing,
+      },
+    });
+
+    expect(res2.length).toBe(1);
+    expect(res2[0].email).toBe(emailForSubscribing);
+  });
+});
+
+describe('test admin api', () => {
+  test('successful token generate', async () => {
+    expect(typeof generateToken(process.env.ADMIN_LOGIN as string, process.env.ADMIN_REAL_PASSWORD as string)).toBe(
+      'string',
+    );
+  });
+
+  test('error token generate', async () => {
+    function generateTokenError() {
+      generateToken('hacker', 'qwe123');
+    }
+
+    expect(generateTokenError).toThrowError(new Error('Bad login or password'));
+  });
 });
