@@ -10,9 +10,10 @@
     "jsx": "react",
     "tsx": "react",
     "paths": {
+      "@common/*": ["./../shared/*"],
       "@styles/*": ["./src/styles/*"],
       "@core/*": ["./src/core/*"],
-      "@home/*": ["./src/home/*"],
+      "@home-page/*": ["./src/home-page/*"],
       "@base/*": ["./src/*"],
       "@shared/*": ["./src/shared/*"]
     }

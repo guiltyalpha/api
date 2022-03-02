@@ -1,7 +1,7 @@
 @import "../../../styles/variables";
 
 .c-hero-section {
-  margin: 110px 0 150px 0;
+  margin: 150px 0;
 
   h2 {
     margin: 0;
@@ -16,6 +16,7 @@
   }
 
   .c-hero-section-link {
+    display: inline-block;
     border: 1px solid $color-black;
 
     &:hover,

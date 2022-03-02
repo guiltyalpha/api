@@ -2,7 +2,7 @@ import React from 'react';
 import './ProjectCard.scss';
 import {Link} from "react-router-dom";
 import {Box} from "@mui/material";
-import {ProjectCardParams} from "@home/models";
+import {ProjectCardParams} from "@home-page/models";
 
 function ProjectCard(props: ProjectCardParams) {
   const status = props.inProgress ? 'c-text-green' : '';

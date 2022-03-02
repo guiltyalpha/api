@@ -22,8 +22,8 @@ function HeroSections() {
         </a>
       </Grid>
       <Grid item md={6} className="c-hero-section-img">
-        <a href="#" className="c-hero-section-link c-flex c-text-no-decoration">
-          <img src="Img.png" alt="Full Belly Club: a new concept around NFT collections"/>
+        <a href="#" className="c-hero-section-link c-text-no-decoration">
+          <img className="c-vertical-middle" src="Img.png" alt="Full Belly Club: a new concept around NFT collections"/>
           <div className="c-hero-section-img-description">
             <p className="c-text-orange c-font-bold c-font-14-20">FEATURED PROJECT:</p>
             <p className="c-font-24-31">Full Belly Club: a new concept around NFT collections</p>

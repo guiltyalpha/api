@@ -10,6 +10,7 @@ services:
       - .env
     ports:
       - '${APP_PORT}:${APP_PORT}'
+      - '${PORT}:${PORT}'
     volumes:
       - ./src/:/usr/src/app/src/:ro
 
