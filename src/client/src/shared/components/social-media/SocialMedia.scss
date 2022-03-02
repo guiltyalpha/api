@@ -3,9 +3,21 @@
   margin: 0;
   list-style: none;
 
-  li {
-    margin-left: 25px;
+  &.c-align-left {
+    li {
+      margin-right: 25px;
+    }
+  }
 
+  &.c-align-right {
+    justify-content: flex-end;
+
+    li {
+      margin-left: 25px;
+    }
+  }
+
+  li {
     svg:hover,
     svg:active {
       fill: #EE501B;

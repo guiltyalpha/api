@@ -3,15 +3,17 @@ import {
   IsArray,
   IsBoolean,
   IsDateString,
+  IsEnum,
   IsInstance,
   IsInt,
+  IsNotEmptyObject,
   IsNumber,
   IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
 
-import { Project } from '../../../db/entity/Project';
+import { Project, ProjectDescriptionType } from '../../../db/entity/Project';
 
 class MediaDto {
   @Expose()
@@ -53,6 +55,16 @@ class TierConditionDto {
   @Expose()
   @IsNumber()
   price!: number;
+}
+
+class ProjectDescriptionDto {
+  @Expose()
+  @IsEnum(ProjectDescriptionType)
+  type!: ProjectDescriptionType;
+
+  @Expose()
+  @IsString()
+  content!: string;
 }
 
 export class CreateProjectDto extends Project {
@@ -118,8 +130,11 @@ export class CreateProjectDto extends Project {
   media?: MediaDto;
 
   @Expose()
-  @IsString()
-  projectDescription!: string;
+  @IsArray()
+  @Type(() => ProjectDescriptionDto)
+  @IsNotEmptyObject({ nullable: false }, { each: true })
+  @ValidateNested({ each: true })
+  projectDescription!: ProjectDescriptionDto[];
 
   @Expose()
   @IsNumber()

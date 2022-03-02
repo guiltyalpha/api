@@ -12,6 +12,11 @@
   flex-wrap: wrap;
 }
 
+.c-flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
 .c-flex-between {
   display: flex;
   justify-content: space-between;
@@ -25,11 +30,6 @@
 .c-flex-items-center {
   display: flex;
   align-items: center;
-}
-
-.c-flex-right {
-  display: flex;
-  justify-content: flex-end;
 }
 
 .c-vertical-middle {

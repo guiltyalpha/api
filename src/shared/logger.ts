@@ -22,3 +22,6 @@ export const logger = (name = '', options = { base: null } as LoggerOptions): pi
 
   return pino({ ...options, ...config, name: ns, prettyPrint });
 };
+
+export const errorToLoggerProps = (error: Error, obj?: Record<string, any>) =>
+  Object.assign({ error: pino.stdSerializers.err(error) }, obj);
