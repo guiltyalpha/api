@@ -165,8 +165,8 @@ resource "aws_ecs_task_definition" "task-frontend" {
   family                   = "${var.project_name}-frontend-${var.env}"
   execution_role_arn       = aws_iam_role.ecs-task-execution-role.arn
   requires_compatibilities = ["FARGATE"]
-  cpu                      = var.cpu_time
-  memory                   = var.ram
+  cpu                      = 1024
+  memory                   = 2048
   network_mode             = "awsvpc"
   container_definitions    = data.template_file.frontend.rendered
 }

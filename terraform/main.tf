@@ -1,6 +1,5 @@
 terraform {
   backend "s3" {
-    bucket  = "terraform-cnlp"
     key     = "terraform.tfstate"
     region  = "eu-central-1"
     encrypt = true
@@ -45,7 +44,7 @@ variable "kms_key_arn" {
 resource "random_password" "password" {
   length           = 16
   special          = true
-  override_special = "_%@"
+  override_special = "_!%^/@"
 }
 
 resource "random_id" "s3_content_bucket" {
