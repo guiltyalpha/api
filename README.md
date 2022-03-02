@@ -11,3 +11,9 @@ To run test network do the following steps:
 Note: all these steps will be added in docker-compose file soon
 
 create migration - npm run typeorm -- migration:generate -n 'init'
+
+How to run tests:
+
+1. sudo docker-compose -f docker-compose.test.yml up --build
+2. npm run typeormTest -- migration:run
+3. npm run test
