@@ -46,7 +46,7 @@ function Project() {
               </Box>
               <Box mt={5} pb={28}>
                 <SocialMedia
-                  color="black"
+                  color="white"
                   align="left"
                   telegram={project?.media?.telegram || "hidden"}
                   discord={project?.media?.discord || "hidden"}

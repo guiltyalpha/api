@@ -16,7 +16,10 @@
       "@home-page/*": ["./src/home-page/*"],
       "@base/*": ["./src/*"],
       "@shared/*": ["./src/shared/*"]
-    }
+    },
+    "lib": [
+      "dom"
+    ]
   },
   "include": [
     "src/**/*.ts",
