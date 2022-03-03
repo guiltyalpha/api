@@ -1,7 +1,7 @@
 export interface ProjectStatusParams {
-  subscribeStartAt?: string;
-  subscribeEndAt?: string;
-  projectStartAt?: string;
-  projectEndAt?: string;
+  subscribeStartAt?: Date | null;
+  subscribeEndAt?: Date | null;
+  projectStartAt?: Date | null;
+  projectEndAt?: Date | null;
 }
 

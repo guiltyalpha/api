@@ -30,7 +30,7 @@ function Home() {
     <div>
       <HeroSections />
       <Features />
-      {projects && <Box mt={18}>
+      {projects?.length && <Box mt={18}>
         <h3 id="upcoming-project" className="c-container c-font-40-48">Upcoming projects</h3>
         <Grid container
               className="c-container"
