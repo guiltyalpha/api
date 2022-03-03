@@ -5,11 +5,12 @@ import './Project.scss';
 import {SocialMedia} from "@shared/components";
 import {api} from "@core/services";
 import {GetProject} from "@common/interfaces";
+import {getProjectStatus, transformStatus} from "@home-page/services";
 
 function Project() {
   let { id } = useParams();
   const [project, setProject] = useState<GetProject | null>();
-  const [inProgress, setInProgress] = useState<boolean | null>();
+  const [status, setStatus] = useState<string>('');
 
   useEffect(() => {
     getProject(id);
@@ -19,17 +20,23 @@ function Project() {
     api.get(`project/${id}`)
       .then((data: GetProject) => {
         setProject(data);
-        setInProgress(data.subscribeStartAt && +data.subscribeStartAt < Date.now() && data.subscribeEndAt && +data.subscribeEndAt > Date.now() || false);
+        setStatus(getProjectStatus({
+          subscribeStartAt: project?.subscribeStartAt,
+          subscribeEndAt: project?.subscribeEndAt,
+          projectStartAt: project?.projectStartAt,
+          projectEndAt: project?.projectEndAt
+        }))
       });
   }
 
-  // @ts-ignore
   return (
     <div>
       <div className="c-project" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
         <div className="c-project-tint c-flex-column c-flex-items-center">
           <div className="c-project-container">
-            <Box className="c-project-status c-font-14-20 c-font-bold" mt={27.5}>{inProgress ? 'WHITELISTING OPEN' : 'WHITELISTING CLOSED'}</Box>
+            <Box className={`c-project-status c-font-14-20 c-font-bold c-status-${transformStatus(status)}`} mt={27.5}>
+              {status}
+            </Box>
             <div className="c-project-info">
               <Box mt={3}>
                 <h3 className="c-font-48-51">{project?.projectName}</h3>
