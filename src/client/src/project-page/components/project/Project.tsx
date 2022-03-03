@@ -9,7 +9,7 @@ import {getProjectStatus, transformStatus} from "@home-page/services";
 
 function Project() {
   let { id } = useParams();
-  const [project, setProject] = useState<GetProject | null>();
+  const [project, setProject] = useState<GetProject>();
   const [status, setStatus] = useState<string>('');
 
   useEffect(() => {
@@ -21,10 +21,10 @@ function Project() {
       .then((data: GetProject) => {
         setProject(data);
         setStatus(getProjectStatus({
-          subscribeStartAt: project?.subscribeStartAt,
-          subscribeEndAt: project?.subscribeEndAt,
-          projectStartAt: project?.projectStartAt,
-          projectEndAt: project?.projectEndAt
+          subscribeStartAt: data.subscribeStartAt,
+          subscribeEndAt: data.subscribeEndAt,
+          projectStartAt: data.projectStartAt,
+          projectEndAt: data.projectEndAt
         }))
       });
   }
