@@ -1,7 +1,7 @@
 import React from 'react';
 import './HeroSection.scss';
-import {Grid} from "@mui/material";
-import {Button} from "@shared/components";
+import {Box, Grid} from "@mui/material";
+import {Button, Icon, Link} from "@shared/components";
 
 function HeroSections() {
   return (
@@ -27,6 +27,14 @@ function HeroSections() {
           <div className="c-hero-section-img-description">
             <p className="c-text-orange c-font-bold c-font-14-20">FEATURED PROJECT:</p>
             <p className="c-font-24-31">Full Belly Club: a new concept around NFT collections</p>
+            <Box mt={1}>
+              <Link>
+                <span>
+                  View More
+                  <Icon className="c-hero-section-icon c-vertical-middle" name="link-arrow-left" color="light-orange" />
+                </span>
+              </Link>
+            </Box>
           </div>
         </a>
       </Grid>
