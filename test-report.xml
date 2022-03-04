@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testExecutions version="1">
+  <file path="/home/anarx/Projects/Blockchain Projects/CNLP/test/server.test.ts">
+    <testCase name="test server functions generated s3 path is valid" duration="5"/>
+    <testCase name="test server functions email from subscription is saved in DB once" duration="41"/>
+    <testCase name="test admin api successful token generate" duration="2"/>
+    <testCase name="test admin api error token generate" duration="13"/>
+    <testCase name="test server and admin api server api healthcheck" duration="63"/>
+    <testCase name="test server and admin api admin api healthcheck" duration="19"/>
+    <testCase name="test server and admin api error get bearer" duration="20"/>
+    <testCase name="test server and admin api get bearer" duration="12"/>
+    <testCase name="test server and admin api create project" duration="39"/>
+    <testCase name="test server and admin api server api get projects" duration="18"/>
+    <testCase name="test server and admin api server api get project" duration="18"/>
+    <testCase name="test server and admin api server api update project" duration="20"/>
+    <testCase name="test server and admin api server api get project with new name" duration="17"/>
+  </file>
+</testExecutions>
