@@ -6,7 +6,7 @@ import {Link as Lnk} from '@mui/material';
 function Link(
   props: {
     className?: string,
-    href: string,
+    href?: string,
     underline?: 'none' | 'hover' | 'always',
     target?: HTMLAttributeAnchorTarget,
     children: string | ReactElement,

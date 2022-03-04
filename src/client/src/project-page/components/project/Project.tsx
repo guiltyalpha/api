@@ -55,7 +55,7 @@ function Project() {
                   web={project?.media?.projectSite || "hidden"} />
               </Box>
               <Box mt={5}>
-                <Link href="#" target="_blank" underline="none">
+                <Link href="https://sad-noether-ac9fbb.netlify.app/" target="_blank" underline="none">
                   <Button type="secondary">Buy Now</Button>
                 </Link>
               </Box>
@@ -83,7 +83,7 @@ function Project() {
               web={project?.media?.projectSite || "hidden"} />
           </Box>
           <Box mt={3}>
-            <Link href="#" target="_blank" underline="none">
+            <Link href="https://sad-noether-ac9fbb.netlify.app/" target="_blank" underline="none">
               <Button type="primary">Buy Now</Button>
             </Link>
           </Box>
