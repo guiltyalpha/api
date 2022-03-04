@@ -7,6 +7,8 @@ import { router } from './routes';
 
 const log = logger(__filename);
 
+export const admin: Application = express();
+
 const initAdmin = async () => {
   const config = getConfig();
 
@@ -18,13 +20,11 @@ const initAdmin = async () => {
     username: config.DB_USER,
   });
 
-  const app: Application = express();
-
-  const httpServer = app.listen(config.ADMIN_PORT); //for websocket connection
+  const httpServer = admin.listen(config.ADMIN_PORT); //for websocket connection
 
   log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
 
-  app.use(router);
+  admin.use(router);
 
   const gracefulShutdown = async () => {
     try {
