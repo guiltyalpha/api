@@ -27,7 +27,7 @@ function HeroSections() {
           <img className="c-vertical-middle" src="blazon.webp" alt="NFT collection that supports Armed Forces of Ukraine"/>
           <div className="c-hero-section-img-description">
             <p className="c-text-orange c-font-bold c-font-14-20">FEATURED PROJECT:</p>
-            <p className="c-font-24-31">NFT collection that supports Armed Forces of Ukraine</p>
+            <p className="c-font-24-31">I am Ukraine</p>
             <Box mt={1}>
               <Link underline="hover">
                 <span>
