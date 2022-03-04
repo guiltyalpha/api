@@ -15,6 +15,7 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
             padding: '14px 24px',
             fontSize: '16px',
             lineHeight: '20px',
+            minWidth: '200px',
           },
           textPrimary: {
             background: '#ff6633',

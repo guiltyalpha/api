@@ -2,7 +2,7 @@ import React, {useEffect, useState} from "react";
 import {useParams} from "react-router-dom";
 import {Box} from "@mui/material";
 import './Project.scss';
-import {SocialMedia} from "@shared/components";
+import {Button, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
 import {GetProject} from "@common/interfaces";
 import {getProjectStatus, transformStatus} from "@home-page/services";
@@ -37,14 +37,14 @@ function Project() {
             <Box className={`c-project-status c-font-14-20 c-font-bold c-status-${transformStatus(status)}`} mt={27.5}>
               {status}
             </Box>
-            <div className="c-project-info">
+            <Box className="c-project-info" pb={28}>
               <Box mt={3}>
                 <h3 className="c-font-48-51">{project?.projectName}</h3>
               </Box>
               <Box mt={2}>
                 <p className="c-font-20-28">{project?.shortDescription}</p>
               </Box>
-              <Box mt={5} pb={28}>
+              <Box mt={5}>
                 <SocialMedia
                   color="white"
                   align="left"
@@ -54,7 +54,10 @@ function Project() {
                   twitter={project?.media?.twitter || "hidden"}
                   web={project?.media?.projectSite || "hidden"} />
               </Box>
-            </div>
+              <Box mt={5}>
+                <Button type="secondary">Buy Now</Button>
+              </Box>
+            </Box>
           </div>
         </div>
       </div>
@@ -76,6 +79,9 @@ function Project() {
               instagram={project?.media?.instagram || "hidden"}
               twitter={project?.media?.twitter || "hidden"}
               web={project?.media?.projectSite || "hidden"} />
+          </Box>
+          <Box mt={3}>
+            <Button type="primary">Buy Now</Button>
           </Box>
         </Box>
       </div>
