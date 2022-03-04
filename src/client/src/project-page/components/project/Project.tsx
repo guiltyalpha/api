@@ -2,7 +2,7 @@ import React, {useEffect, useState} from "react";
 import {useParams} from "react-router-dom";
 import {Box} from "@mui/material";
 import './Project.scss';
-import {Button, SocialMedia} from "@shared/components";
+import {Button, Link, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
 import {GetProject} from "@common/interfaces";
 import {getProjectStatus, transformStatus} from "@home-page/services";
@@ -55,14 +55,16 @@ function Project() {
                   web={project?.media?.projectSite || "hidden"} />
               </Box>
               <Box mt={5}>
-                <Button type="secondary">Buy Now</Button>
+                <Link href="#" target="_blank" underline="none">
+                  <Button type="secondary">Buy Now</Button>
+                </Link>
               </Box>
             </Box>
           </div>
         </div>
       </div>
       <div className="c-flex-column c-flex-items-center">
-        <Box className="c-project-description c-project-container">
+        <Box className="c-project-description c-project-container" mb={5}>
           {project?.projectDescription.map((data, index) => (
             <div key={index}>
               {data.type === 'title' && <Box mt={11}><h5 className="c-font-40-48 c-font-bold">{data.content}</h5></Box>}
@@ -81,7 +83,9 @@ function Project() {
               web={project?.media?.projectSite || "hidden"} />
           </Box>
           <Box mt={3}>
-            <Button type="primary">Buy Now</Button>
+            <Link href="#" target="_blank" underline="none">
+              <Button type="primary">Buy Now</Button>
+            </Link>
           </Box>
         </Box>
       </div>

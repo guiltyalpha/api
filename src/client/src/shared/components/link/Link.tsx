@@ -1,9 +1,17 @@
-import React, {ReactElement} from 'react';
+import React, {HTMLAttributeAnchorTarget, ReactElement} from 'react';
 import './Link.scss';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import {Link as Lnk} from '@mui/material';
 
-function Link(props: {className?: string; children: string | ReactElement, onClick?: () => void}) {
+function Link(
+  props: {
+    className?: string,
+    href: string,
+    underline?: 'none' | 'hover' | 'always',
+    target?: HTMLAttributeAnchorTarget,
+    children: string | ReactElement,
+    onClick?: () => void
+  }) {
   const theme = createTheme({
     components: {
       MuiLink: {
@@ -20,7 +28,7 @@ function Link(props: {className?: string; children: string | ReactElement, onCli
 
   return (
     <ThemeProvider theme={theme}>
-      <Lnk onClick={props.onClick} underline="hover" className={props.className}>{props.children}</Lnk>
+      <Lnk onClick={props.onClick} href={props.href} target={props.target} underline={props.underline} className={props.className}>{props.children}</Lnk>
     </ThemeProvider>
   );
 }

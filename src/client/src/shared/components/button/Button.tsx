@@ -10,6 +10,7 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
       MuiButton: {
         styleOverrides: {
           root: {
+            fontFamily: 'DM Sans, sans-serif',
             borderRadius: 0,
             textTransform: 'none',
             padding: '14px 24px',
