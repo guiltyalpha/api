@@ -1,5 +1,4 @@
 import React from 'react';
-import './Features.scss';
 import {Grid} from "@mui/material";
 import {Icon} from "@shared/components";
 import Box from "@mui/material/Box";

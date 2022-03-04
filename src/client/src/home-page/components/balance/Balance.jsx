@@ -1,9 +1,8 @@
 import React, {useState} from "react";
-import './Balance.css';
 import * as ethers from "ethers";
 import MCCToken from '../../../../contracts/artifacts/contracts/MCCToken.sol/MCCToken.json';
 
-// const contractAddress = '0xAB675cF8be299D48145f2fF754f43f5A69522B8A';
+const contractAddress = '0xAB675cF8be299D48145f2fF754f43f5A69522B8A';
 const contractAddressErc20 = '0x119b7daf752f07b27a5b0e06ffa5a35d6da1859a'; // Erc20
 const contractAddressErc721 = '0xc7d7f4dce6a85b0835054d7ecb86bd496585fcd0'; // Erc721
 
@@ -15,8 +14,8 @@ function Balance() {
   const getBalance = async () => {
     const [account] = await window.ethereum.request({ method: 'eth_requestAccounts' });
     const provider = new ethers.providers.Web3Provider(window.ethereum);
-    const balance = await provider.getBalance(account);
-    setBalance(ethers.utils.formatEther(balance));
+    const accountBalance = await provider.getBalance(account);
+    setBalance(ethers.utils.formatEther(accountBalance));
 
     const signer = provider.getSigner();
     const address = await signer.getAddress();

@@ -1,5 +1,4 @@
 import React from 'react';
-import './Button.scss';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { Button as Btn } from '@mui/material';
 import {ButtonType} from "@shared/models";

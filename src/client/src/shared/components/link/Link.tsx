@@ -1,5 +1,4 @@
 import React, {HTMLAttributeAnchorTarget, ReactElement} from 'react';
-import './Link.scss';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import {Link as Lnk} from '@mui/material';
 

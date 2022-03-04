@@ -1,5 +1,4 @@
 import React, {useEffect, useState} from 'react';
-import './Home.scss';
 import { api } from '@core/services';
 
 import {Box, Grid} from "@mui/material";
