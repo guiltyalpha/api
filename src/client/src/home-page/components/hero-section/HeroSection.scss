@@ -1,0 +1,51 @@
+@import "../../../styles/variables";
+
+.c-hero-section {
+  margin-top: 150px;
+
+  h2 {
+    margin: 0;
+  }
+
+  p {
+    margin: 15px 0 0 0;
+  }
+
+  .c-button {
+    margin-top: 30px;
+  }
+
+  .c-hero-section-link {
+    display: inline-block;
+    border: 1px solid $color-black;
+
+    &:hover,
+    &:active {
+      box-shadow: 0 0 0 1px $color-black;
+    }
+  }
+
+  .c-hero-section-img {
+    position: relative;
+    margin: 20px 0;
+
+    img {
+      max-width: 100%;
+    }
+
+    .c-hero-section-img-description {
+      position: absolute;
+      left: 44px;
+      bottom: 20px;
+      width: 60%;
+      max-width: 360px;
+      padding: 5px 20px 20px 20px;
+      background: $color-white;
+      color: $color-black;
+    }
+  }
+
+  .c-hero-section-icon {
+    margin-left: 10px;
+  }
+}

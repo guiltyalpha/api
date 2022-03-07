@@ -1,0 +1,43 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "/home/michael/Develop/CNLP/src/client/contracts/MCCToken.sol": {
+      "lastModificationDate": 1645037746766,
+      "contentHash": "0a7066db4b265d1392195ceea0b068b3",
+      "sourceName": "contracts/MCCToken.sol",
+      "solcConfig": {
+        "version": "0.4.24",
+        "settings": {
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.4.24"
+      ],
+      "artifacts": [
+        "ApproveAndCallFallBack",
+        "ERC20Interface",
+        "MCCToken",
+        "SafeMath"
+      ]
+    }
+  }
+}

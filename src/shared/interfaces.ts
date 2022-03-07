@@ -1,0 +1,27 @@
+import { Project } from '../db/entity/Project';
+
+export interface GetProjects {
+  id: number;
+  previewImage: string;
+  subscribeStartAt: Date | null;
+  subscribeEndAt: Date | null;
+  projectName: string;
+  shortDescription: string;
+  projectStartAt: Date | null;
+  projectEndAt: Date | null;
+  hardcap: number;
+  projectCurrency: string;
+}
+
+export interface GetProject {
+  id: number;
+  backgroundImage: string;
+  subscribeStartAt: Date | null;
+  subscribeEndAt: Date | null;
+  projectName: string;
+  shortDescription: string;
+  media: Project['media'];
+  projectDescription: Project['projectDescription'];
+  projectStartAt: Date | null;
+  projectEndAt: Date | null;
+}

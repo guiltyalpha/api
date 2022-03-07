@@ -1,0 +1,13 @@
+region = "us-east-1"
+project_name = "cnlp"
+env          = "prod"
+cpu_time = "512" //ECS Fargate unit recousrces. Checkout link:
+ram      = "1024" // https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+domain = "cpadnft.io" //Domain for ALB redirects
+//domain = "mocstage.com" 
+//kms_key_arn = "arn:aws:kms:eu-central-1:763217659621:key/e89dfd06-5743-4d28-9463-c2232eef37f8" //For dev/stage KMS encryption
+kms_key_arn = "arn:aws:kms:us-east-1:763217659621:key/8fb146e7-e5fd-43c3-9c1a-188cfe0e7cfa" //For Prod
+github_repo_id = "MoC-Web/CNLP" //For CodePipeline setup
+branch = "main" //Default branch for CodePipeline
+certificate_arn = "arn:aws:acm:us-east-1:730249492631:certificate/2f1b423d-5086-4ff2-831e-f2ea92f4ccb2"// *.cpadnft.io
+//certificate_arn = "arn:aws:acm:eu-central-1:047633881922:certificate/e64389d0-8e29-4389-b195-3baca7303a00" //For ALB Dev/Stage entrypoint

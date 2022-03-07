@@ -1,0 +1,28 @@
+.c-social-network {
+  padding: 0 40px 0 0;
+  margin: 0;
+  list-style: none;
+
+  &.c-align-left {
+    li {
+      margin-right: 25px;
+    }
+  }
+
+  &.c-align-right {
+    justify-content: flex-end;
+
+    li {
+      margin-left: 25px;
+    }
+  }
+
+  li {
+    a {
+      svg:hover,
+      svg:active {
+        fill: #EE501B;
+      }
+    }
+  }
+}

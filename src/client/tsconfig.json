@@ -1,0 +1,31 @@
+{
+  "extends": "@tsconfig/node16/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "./",
+    "target": "es2021",
+    "noUnusedParameters": true,
+    "noUnusedLocals": true,
+    "noImplicitReturns": true,
+    "noImplicitAny": true,
+    "jsx": "react",
+    "tsx": "react",
+    "paths": {
+      "@common/*": ["./../shared/*"],
+      "@styles/*": ["./src/styles/*"],
+      "@core/*": ["./src/core/*"],
+      "@home-page/*": ["./src/home-page/*"],
+      "@base/*": ["./src/*"],
+      "@shared/*": ["./src/shared/*"]
+    },
+    "lib": [
+      "dom"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.jsx",
+    "src/**/*.js"
+  ],
+  "exclude": ["node_modules"]
+}
