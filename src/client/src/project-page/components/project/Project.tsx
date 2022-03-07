@@ -77,6 +77,7 @@ function Project() {
               {data.type === 'title' && <Box mt={11}><h5 className="c-font-40-48 c-font-bold">{data.content}</h5></Box>}
               {data.type === 'image' && <Box mt={7.5}><img src={data.content} alt="content image"/></Box>}
               {data.type === 'text' && <Box mt={7.5}><p className="c-font-20-28">{data.content}</p></Box>}
+              {data.type === 'paragraph' && <p className="c-font-20-28">{data.content}</p>}
             </div>
           ))}
           <Box mt={3}>
