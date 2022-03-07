@@ -40,10 +40,10 @@ function Project() {
       {isError && <Navigate to="/404" />}
       <div className="c-project" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
         <div className="c-project-tint c-flex-column c-flex-items-center">
-          <div className="c-project-container">
-            <Box className={`c-project-status c-font-14-20 c-font-bold c-status-${transformStatus(status)}`} mt={27.5}>
+          <Box className="c-project-container" mt={27.5}>
+            {false && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${transformStatus(status)}`}>
               {status}
-            </Box>
+            </div>}
             <Box className="c-project-info" pb={28}>
               <Box mt={3}>
                 <h3 className="c-font-48-51">{project?.projectName}</h3>
@@ -67,7 +67,7 @@ function Project() {
                 </Link>
               </Box>
             </Box>
-          </div>
+          </Box>
         </div>
       </div>
       <div className="c-flex-column c-flex-items-center">

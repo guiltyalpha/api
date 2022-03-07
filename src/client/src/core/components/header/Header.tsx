@@ -10,7 +10,7 @@ function Header() {
       <Link to="/" className="c-logo c-text-center">
         <Icon name="logo-black" height="22" width="80" />
       </Link>
-      <SocialMedia color="black" web="hidden" twitter="disabled" instagram="disabled" discord="disabled" telegram="disabled"/>
+      <SocialMedia color="black" web="hidden" instagram="hidden" discord="hidden"/>
     </header>
   );
 }
