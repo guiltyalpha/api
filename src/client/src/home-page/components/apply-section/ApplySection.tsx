@@ -5,7 +5,7 @@ import {Button} from "@shared/components";
 
 function ApplySection() {
   return (
-    <Grid container mt={16}
+    <Grid container mt={17.5} mb={17.5}
       className="c-container"
       justifyContent="center"
       alignItems="center"
