@@ -32,6 +32,8 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
 
+  console.log('getProject');
+
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
     id: project.id,
