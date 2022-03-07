@@ -14,28 +14,32 @@ function Features() {
       <Grid item md={4} mt={2.5}>
         <Icon name="feature" color="orange" size="28"/>
         <Box mt={4}>
-          <p className="c-font-24-31">Feature</p>
+          <p className="c-font-24-31">Marketing</p>
         </Box>
         <Box mt={2.5}>
-          <p className="c-font-16-22">Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis </p>
+          <p className="c-font-16-22">CPAD is a platform that helps young artists to promote their projects.</p>
         </Box>
       </Grid>
       <Grid item md={4} mt={2.5}>
         <Icon name="feature" color="orange" size="28"/>
         <Box mt={4}>
-          <p className="c-font-24-31">Feature</p>
+          <p className="c-font-24-31">Marketplace <span className="c-text-orange c-font-12-18">COMING SOON</span></p>
         </Box>
         <Box mt={2.5}>
-          <p className="c-font-16-22">Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis </p>
+          <p className="c-font-16-22">
+            A place where investors can get digital creations and support talented artists.
+          </p>
         </Box>
       </Grid>
       <Grid item md={4} mt={2.5}>
         <Icon name="feature" color="orange" size="28"/>
         <Box mt={4}>
-          <p className="c-font-24-31">Feature</p>
+          <p className="c-font-24-31">CPAD Community <span className="c-text-orange c-font-12-18">COMING SOON</span></p>
         </Box>
         <Box mt={2.5}>
-          <p className="c-font-16-22">Amet minim mollit non deserunt ullamco est sit aliqua dolor do amet sint. Velit officia consequat duis </p>
+          <p className="c-font-16-22">
+            CPAD plan is to unite NFT evangelists and become a community governed platform that will help to develop it.
+          </p>
         </Box>
       </Grid>
     </Grid>
