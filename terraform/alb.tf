@@ -96,7 +96,7 @@ resource "aws_lb_listener_rule" "backend" {
   condition {
     host_header {
       values = [
-        "cnlp-api-${var.env}.${var.domain}"
+        "${var.env == "prod" ? "api.${var.domain}" : "cnlp-api-${var.env}.${var.domain}"}"
       ]
     }
   }
@@ -114,7 +114,7 @@ resource "aws_lb_listener_rule" "admin" {
   condition {
     host_header {
       values = [
-        "cnlp-admin-${var.env}.${var.domain}"
+       "${var.env == "prod" ? "admin.${var.domain}" : "cnlp-admin-${var.env}.${var.domain}"}"
       ]
     }
   }
