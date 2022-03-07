@@ -27,7 +27,6 @@ const dataToProject = (data: CreateProjectDto) => {
   project.tokenSymbol = data.tokenSymbol;
   project.totalSupply = data.totalSupply;
   project.vesting = data.vesting;
-  project.visible = data.visible;
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
 
@@ -42,8 +41,8 @@ export const createProject = async (data: CreateProjectDto) => {
   return savedProject.id;
 };
 
-export const changeVisibleStatus = async (id: Project['id'], status: boolean) => {
-  await getRepository(Project).update(id, { visible: status });
+export const deleteProject = async (id: Project['id']) => {
+  await getRepository(Project).update(id, { deletedAt: new Date() });
 };
 
 export const getProject = async (id: Project['id']) => {

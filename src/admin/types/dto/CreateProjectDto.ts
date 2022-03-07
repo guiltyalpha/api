@@ -69,10 +69,6 @@ class ProjectDescriptionDto {
 
 export class CreateProjectDto extends Project {
   @Expose()
-  @IsBoolean()
-  visible!: boolean;
-
-  @Expose()
   @IsString()
   projectName!: string;
 

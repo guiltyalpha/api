@@ -1,11 +1,14 @@
-import { getRepository } from 'typeorm';
+import { getRepository, IsNull } from 'typeorm';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
-  const projects = await getRepository(Project).find({ where: { visible: true }, order: { projectStartAt: 'ASC' } });
+  const projects = await getRepository(Project).find({
+    where: { deletedAt: IsNull() },
+    order: { projectStartAt: 'ASC' },
+  });
 
   const formatedProject = projects.map((x) => {
     const resp: GetProjects = {
@@ -27,7 +30,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 };
 
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
-  const project = await getRepository(Project).findOneOrFail({ where: { id, visible: true } });
+  const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),

@@ -3,7 +3,7 @@ import { validate } from 'class-validator';
 import express from 'express';
 
 import { saveImage } from '../services/image';
-import { createProject, changeVisibleStatus, getProject, updateProject } from '../services/project';
+import { createProject, deleteProject, getProject, updateProject } from '../services/project';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { ImageDto } from '../types/dto/ImageDto';
 
@@ -69,18 +69,17 @@ admin.put('/project/:id', async (req, res, next) => {
   }
 });
 
-// admin.put('/project/:id', async (req, res, next) => {
-//   try {
-//     const projectId = parseInt(req.params.id, 10);
-//     const { status } = req.body;
+admin.delete('/project/:id', async (req, res, next) => {
+  try {
+    const projectId = parseInt(req.params.id, 10);
 
-//     await changeVisibleStatus(projectId, status);
+    await deleteProject(projectId);
 
-//     res.send({ success: true });
-//   } catch (err) {
-//     next(err);
-//   }
-// });
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 admin.post('/image', async (req, res, next) => {
   try {

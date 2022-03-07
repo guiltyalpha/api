@@ -34,5 +34,4 @@ export interface ProjectApiData {
   tokenSymbol: string;
   totalSupply: number;
   vesting: string;
-  visible: boolean;
 }

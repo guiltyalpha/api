@@ -118,6 +118,7 @@ dist
 # IDE
 .idea/
 data_volumes
+data_volumes_test
 
 # Terraform
 **/.terraform/*

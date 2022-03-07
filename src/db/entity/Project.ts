@@ -30,12 +30,6 @@ export class Project {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('boolean', {
-    unique: false,
-    default: true,
-  })
-  visible!: boolean;
-
   @Column('varchar', {
     unique: false,
   })
@@ -165,4 +159,7 @@ export class Project {
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @Column('timestamp', { nullable: true })
+  deletedAt!: Date | null;
 }
