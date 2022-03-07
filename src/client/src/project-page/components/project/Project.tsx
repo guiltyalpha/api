@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from "react";
-import {useParams} from "react-router-dom";
+import {useParams, Navigate} from "react-router-dom";
 import {Box} from "@mui/material";
 import './Project.scss';
 import {Button, Link, SocialMedia} from "@shared/components";
@@ -11,6 +11,7 @@ function Project() {
   let { id } = useParams();
   const [project, setProject] = useState<GetProject>();
   const [status, setStatus] = useState<string>('');
+  const [isError, setIsError] = useState<boolean>(false);
 
   useEffect(() => {
     getProject(id);
@@ -26,11 +27,17 @@ function Project() {
           projectStartAt: data.projectStartAt,
           projectEndAt: data.projectEndAt
         }))
+      })
+      .catch((error) => {
+        if (error?.data?.success === false) {
+          setIsError(true);
+        }
       });
   }
 
   return (
     <div>
+      {isError && <Navigate to="/404" />}
       <div className="c-project" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
         <div className="c-project-tint c-flex-column c-flex-items-center">
           <div className="c-project-container">
