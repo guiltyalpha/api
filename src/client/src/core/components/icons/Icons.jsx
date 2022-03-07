@@ -49,9 +49,7 @@ function Icons() {
             </defs>
           </symbol>
           <symbol id="link-arrow-left" width="24" height="24" viewBox="0 2 26 26">
-            <path d="M24 0H0V24H24V0Z" fill="white" fillOpacity="0.01"/>
-            <path d="M20 12H3" stroke="#FF764A" strokeWidth="1.5" strokeLinecap="square"/>
-            <path d="M15 6L21 12L15 18" stroke="#FF764A" strokeWidth="1.5" strokeLinecap="square"/>
+            <path fillRule="evenodd" clipRule="evenodd" d="M15.5303 5.46978L15 4.93945L13.9393 6.00011L14.4697 6.53044L19.1893 11.2501H3H2.25V12.7501H3H19.1893L14.4697 17.4698L13.9393 18.0001L15 19.0608L15.5303 18.5304L21.5303 12.5304L22.0607 12.0001L21.5303 11.4698L15.5303 5.46978Z" fill="#FF764A"/>
           </symbol>
           <symbol id="Ukraine" width="21" height="20" viewBox="0 0 21 20" fill="none">
             <path d="M20.4214 16.798C13.757 13.2721 7.09262 21.0651 0.428223 17.5395C0.428223 12.9202 0.428223 8.30099 0.428223 3.68182C7.09262 7.20752 13.7571 -0.585573 20.4214 2.94038C20.4214 7.55961 20.4214 12.1788 20.4214 16.798Z" fill="#FFD500"/>

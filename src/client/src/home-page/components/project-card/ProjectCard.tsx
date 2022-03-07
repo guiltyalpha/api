@@ -7,7 +7,7 @@ import {transformStatus} from "@home-page/services";
 
 function ProjectCard(props: ProjectCardParams) {
   const status = transformStatus(props.status);
-  const statusClasses = `c-status-${status} c-font-14-20 c-letter-spacing-2`;
+  const statusClasses = `c-status-${status} c-font-12-18 c-letter-spacing-2`;
   return (
     <Link to={`/project/${props.id}`} className="c-project-card">
       <div className="c-project-card-img c-flex-center c-flex-items-center">
