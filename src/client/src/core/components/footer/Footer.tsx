@@ -57,7 +57,7 @@ function Footer() {
           <Icon name="logo-white" height="22" width="80" />
         </Link>
         <Navigation theme="dark"/>
-        <SocialMedia color="white" web="hidden"/>
+        <SocialMedia color="white" web="hidden" twitter="disabled" instagram="disabled" discord="disabled" telegram="disabled"/>
       </div>
       <div className="c-meta">© 2022 CPAD.  All rights reserved.</div>
     </footer>

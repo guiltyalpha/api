@@ -18,9 +18,11 @@
   }
 
   li {
-    svg:hover,
-    svg:active {
-      fill: #EE501B;
+    a {
+      svg:hover,
+      svg:active {
+        fill: #EE501B;
+      }
     }
   }
 }

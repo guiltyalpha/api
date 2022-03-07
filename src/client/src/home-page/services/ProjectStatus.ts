@@ -20,6 +20,5 @@ export function getProjectStatus(dates: ProjectStatusParams): string {
 }
 
 export function transformStatus(status: string): string {
-  console.log(status.toLowerCase().replace(' ', "-"));
   return status.toLowerCase().replace(' ', "-");
 }

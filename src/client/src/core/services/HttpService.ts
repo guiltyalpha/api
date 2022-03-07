@@ -4,8 +4,6 @@ const client = axios.create({
   baseURL: process.env.REACT_APP_API_HOST,
 });
 
-console.log(process.env.REACT_APP_API_HOST);
-
 const request = function(options: any) {
   const onSuccess = function(response: any) {
     console.debug('Request Successful!', response);
