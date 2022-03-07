@@ -1,4 +1,3 @@
-import './Install.css';
 
 function Install() {
   return (

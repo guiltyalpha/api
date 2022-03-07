@@ -1,14 +1,13 @@
 import React, {useEffect, useState} from 'react';
-import './Home.scss';
 import { api } from '@core/services';
 
-import {Grid} from "@mui/material";
+import {Box, Grid} from "@mui/material";
 import {GetProjects} from "@common/interfaces";
 import {HeroSections, Features, ProjectCard, ApplySection} from "@home-page/components";
+import {getProjectStatus} from "@home-page/services";
 
 function Home() {
   const [projects, setProjects] = useState<Array<GetProjects> | null>(null);
-
 
   useEffect(() => {
     api.get('project')
@@ -30,24 +29,31 @@ function Home() {
     <div>
       <HeroSections />
       <Features />
-      <h3 id="upcoming-project" className="c-container c-font-40-48">Upcoming projects</h3>
-      <Grid container
-            className="c-container"
-            columnSpacing={{ xs: 1, md: 3 }}
-            alignItems="stretch"
-      >
-          {projects && projects.map((data) => (
+      {projects?.length && <Box id="upcoming-project" mt={8} pt={10}>
+        <h3 className="c-container c-font-40-48">Upcoming projects</h3>
+        <Grid container
+              className="c-container"
+              columnSpacing={{xs: 1, md: 3}}
+              alignItems="stretch"
+        >
+          {projects.map((data) => (
             <Grid item xl={3} lg={4} md={6} key={data.id} mt={3}>
               <ProjectCard id={data.id}
-               img={data.previewImage}
-               goal={`${data.hardcap} ${data.projectCurrency}`}
-               inProgress={data.subscribeStartAt && +data.subscribeStartAt < Date.now() && data.subscribeEndAt && +data.subscribeEndAt > Date.now() || false}
-               saleDate={formatDate(data.projectStartAt)}
-               projectDescription={data.shortDescription}
-               projectName={data.projectName}/>
+                img={data.previewImage}
+                goal={`${data.hardcap} ${data.projectCurrency}`}
+                status={getProjectStatus({
+                  subscribeStartAt: data.subscribeStartAt,
+                  subscribeEndAt: data.subscribeEndAt,
+                  projectStartAt: data.projectStartAt,
+                  projectEndAt: data.projectEndAt
+                })}
+                saleDate={formatDate(data.projectStartAt)}
+                projectDescription={data.shortDescription}
+                projectName={data.projectName}/>
             </Grid>
           ))}
-      </Grid>
+        </Grid>
+      </Box>}
       <ApplySection />
     </div>
   );

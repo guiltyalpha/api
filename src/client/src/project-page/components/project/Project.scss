@@ -24,4 +24,10 @@
     color: $color-white;
     background-color: $color-green;
   }
+
+  &-description {
+    img {
+      max-width: 100%;
+    }
+  }
 }

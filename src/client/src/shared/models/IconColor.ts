@@ -1,1 +1,1 @@
-export type IconColor = 'white' | 'black' | 'orange';
+export type IconColor = 'white' | 'black' | 'orange' | 'light-orange';

@@ -1,5 +1,4 @@
 import React from 'react';
-import './Button.scss';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { Button as Btn } from '@mui/material';
 import {ButtonType} from "@shared/models";
@@ -10,11 +9,13 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
       MuiButton: {
         styleOverrides: {
           root: {
+            fontFamily: 'DM Sans, sans-serif',
             borderRadius: 0,
             textTransform: 'none',
             padding: '14px 24px',
             fontSize: '16px',
             lineHeight: '20px',
+            minWidth: '200px',
           },
           textPrimary: {
             background: '#ff6633',
