@@ -29,7 +29,7 @@ function HeroSections() {
             <p className="c-text-orange c-font-bold c-font-14-20">FEATURED PROJECT:</p>
             <p className="c-font-24-31">I am Ukraine</p>
             <Box mt={1}>
-              <Link underline="hover">
+              <Link underline="none">
                 <span>
                   View More
                   <Icon className="c-hero-section-icon c-vertical-middle" name="link-arrow-left" color="light-orange" />
