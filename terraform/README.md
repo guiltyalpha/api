@@ -1,3 +1,14 @@
+## Switching between prod and dev
+Need to use:
+```
+terraform init -reconfigure -backend-config prod-backend-config.tfvars
+```
+and
+```
+terraform init -reconfigure -backend-config dev-backend-config.tfvars
+```
+Before run `init` command export AWS credentials to the console.
+
 ## How to start work with a template?
 1. Download and install the latest terraform
 2. Expose into the local environment of terminal AWS access key and secret key or AWS SSO keys:

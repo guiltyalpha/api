@@ -48,6 +48,11 @@ function Icons() {
               </filter>
             </defs>
           </symbol>
+          <symbol id="link-arrow-left" width="24" height="24" viewBox="0 2 26 26">
+            <path d="M24 0H0V24H24V0Z" fill="white" fillOpacity="0.01"/>
+            <path d="M20 12H3" stroke="#FF764A" strokeWidth="1.5" strokeLinecap="square"/>
+            <path d="M15 6L21 12L15 18" stroke="#FF764A" strokeWidth="1.5" strokeLinecap="square"/>
+          </symbol>
         </defs>
       </svg>
     </div>

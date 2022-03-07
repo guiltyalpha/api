@@ -1,7 +1,7 @@
 @import "../../../styles/variables";
 
 .c-hero-section {
-  margin: 150px 0;
+  margin-top: 150px;
 
   h2 {
     margin: 0;
@@ -43,5 +43,9 @@
       background: $color-white;
       color: $color-black;
     }
+  }
+
+  .c-hero-section-icon {
+    margin-left: 10px;
   }
 }

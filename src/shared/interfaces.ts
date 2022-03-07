@@ -22,4 +22,6 @@ export interface GetProject {
   shortDescription: string;
   media: Project['media'];
   projectDescription: Project['projectDescription'];
+  projectStartAt: Date | null;
+  projectEndAt: Date | null;
 }

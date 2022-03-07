@@ -1,3 +1,5 @@
+@import "../../../styles/variables";
+
 .c-navigation {
   height: 60px;
   font-size: 16px;
@@ -9,6 +11,7 @@
   .c-coming-soon {
     position: relative;
     color: #BBB;
+    text-shadow: 0 0 rgba($color-black, 0.3);
 
     &:before {
       content: "COMING SOON";

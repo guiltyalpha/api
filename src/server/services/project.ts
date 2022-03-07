@@ -47,6 +47,8 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     shortDescription: project.shortDescription,
     subscribeEndAt: project.subscribeEndAt,
     subscribeStartAt: project.subscribeStartAt,
+    projectStartAt: project.projectStartAt,
+    projectEndAt: project.projectEndAt,
   };
 
   return resp;

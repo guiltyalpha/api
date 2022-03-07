@@ -1,7 +1,7 @@
 export interface ProjectCardParams {
   id: number;
   img: string;
-  inProgress: boolean;
+  status: string;
   projectName: string;
   projectDescription: string;
   saleDate: string;
