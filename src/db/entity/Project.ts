@@ -23,6 +23,7 @@ export enum ProjectDescriptionType {
   text = 'text',
   image = 'image',
   title = 'title',
+  paragraph = 'paragraph',
 }
 
 @Entity()
