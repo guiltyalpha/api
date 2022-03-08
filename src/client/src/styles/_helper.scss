@@ -60,3 +60,19 @@
   display: block;
   margin: auto;
 }
+
+@media (max-width: $sm) {
+  .c-container {
+    padding: 0;
+  }
+
+  .c-sm-container {
+    padding: 0 20px;
+  }
+
+  .c-sm-flex-column {
+    display: flex;
+    flex-direction: column;
+  }
+
+}

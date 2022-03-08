@@ -10,6 +10,7 @@ function Icon(
     size?: string;
     height?: string;
     width?: string;
+    onClick?: () => void;
   }) {
   const name = "#" + props.name;
   const size = props.size ? `${props.size}px` : '20px';
@@ -17,7 +18,7 @@ function Icon(
   const width = `${props.width}px`;
   const classes = `c-icon ${props.className} c-icon-color-${props.color || 'dark'}`;
   return (
-    <svg className={classes} style={{ width: props.width ? width : size, height: props.height ? height : size }}>
+    <svg className={classes} style={{ width: props.width ? width : size, height: props.height ? height : size }} onClick={props.onClick}>
       <use xlinkHref={name}/>
     </svg>
   );

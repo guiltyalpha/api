@@ -43,8 +43,6 @@
 
   .c-subscribe-title {
     margin: 70px 0 30px 0;
-    font-size: 28px;
-    line-height: 36px;
     color: $color-white;
     text-align: center;
   }
@@ -83,6 +81,16 @@
     line-height: 140%;
     color: #909090;
     margin-bottom: 70px;
+  }
+
+  @media (max-width: $sm) {
+    .c-input {
+      width: 100%;
+    }
+
+    .c-button {
+      margin-top: 8px;
+    }
   }
 }
 

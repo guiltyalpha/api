@@ -4,6 +4,7 @@ import { Button as Btn } from '@mui/material';
 import {ButtonType} from "@shared/models";
 
 function Button(props: {className?: string; children: string, type: ButtonType, onClick?: () => void}) {
+  const defaultTheme = createTheme();
   const theme = createTheme({
     components: {
       MuiButton: {
@@ -16,6 +17,10 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
             fontSize: '16px',
             lineHeight: '20px',
             minWidth: '200px',
+            [defaultTheme.breakpoints.down('sm')]: {
+              minWidth: '100%',
+              width: '100%',
+            },
           },
           textPrimary: {
             background: '#ff6633',

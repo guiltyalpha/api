@@ -28,19 +28,19 @@ function Footer() {
   }
 
   return (
-    <footer className="c-footer c-container c-flex-center c-flex-wrap">
+    <footer className="c-footer c-container c-sm-container c-flex-center c-flex-wrap">
       <div className="c-subscribe-form">
-        <div className="c-subscribe-title">Subscribe to our newsletter</div>
+        <div className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</div>
         {!isSuccess &&
         <div>
-          <div className="c-flex-center">
+          <div className="c-flex-center c-sm-flex-column">
             <input className={inputClasses} type="text" placeholder="Email address" value={email} onChange={change}/>
             <Button type="primary" className="c-button" onClick={submit}>Subscribe</Button>
           </div>
         </div>
         }
         {isSuccess &&
-        <p className="c-text-green c-font-28-36 c-text-center">Thanks! We’ll email soon.</p>
+        <p className="c-text-green c-font-28-36 c-sm-font-20-26 c-text-center">Thanks! We’ll email soon.</p>
         }
         {isError &&
         <p className="c-error c-text-error c-font-14-20">
