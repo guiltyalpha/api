@@ -22,7 +22,7 @@ function SocialMedia(
       {props.instagram === 'disabled' && <li><Icon className="c-vertical-middle" color={props.color} name="instagram"/></li>}
       {props.telegram !== 'hidden' && props.telegram !== 'disabled' && <li><a href={props.telegram || 'https://t.me/CPAD_launch'} target="_blank"><Icon className="c-vertical-middle" color={props.color} name="telegram"/></a></li>}
       {props.telegram === 'disabled' && <li><Icon className="c-vertical-middle" color={props.color} name="telegram"/></li>}
-      {props.discord !== 'hidden' && props.discord !== 'disabled' && <li><a href={props.discord || '#'} target="_blank"><Icon className="c-vertical-middle" color={props.color} name="discord"/></a></li>}
+      {props.discord !== 'hidden' && props.discord !== 'disabled' && <li><a href={props.discord || 'https://discord.com/invite/5qK2qtzU'} target="_blank"><Icon className="c-vertical-middle" color={props.color} name="discord"/></a></li>}
       {props.discord === 'disabled' && <li><Icon className="c-vertical-middle" color={props.color} name="discord"/></li>}
       {props.twitter !== 'hidden' && props.twitter !== 'disabled' && <li><a href={props.twitter || 'https://twitter.com/CPAD_launch'} target="_blank"><Icon className="c-vertical-middle" color={props.color} name="twitter"/></a></li>}
       {props.twitter === 'disabled' && <li><Icon className="c-vertical-middle" color={props.color} name="twitter"/></li>}
