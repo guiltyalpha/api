@@ -206,6 +206,10 @@ resource "aws_ecs_service" "service-frontend" {
     assign_public_ip = true
     security_groups  = [aws_security_group.ecs-sg.id]
   }
+
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 }
 
 resource "aws_ecs_service" "service-backend" {
@@ -231,6 +235,10 @@ resource "aws_ecs_service" "service-backend" {
     assign_public_ip = true
     security_groups  = [aws_security_group.ecs-sg.id]
   }
+
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 }
 
 resource "aws_ecs_service" "service-admin" {
@@ -239,7 +247,7 @@ resource "aws_ecs_service" "service-admin" {
   task_definition = aws_ecs_task_definition.task-admin.arn
   desired_count   = 1
   launch_type     = "FARGATE"
-
+  
   deployment_circuit_breaker {
     enable = true
     rollback = true
@@ -255,5 +263,9 @@ resource "aws_ecs_service" "service-admin" {
     subnets          = [aws_default_subnet.default_az1.id, aws_default_subnet.default_az2.id, aws_default_subnet.default_az3.id]
     assign_public_ip = true
     security_groups  = [aws_security_group.ecs-sg.id]
+  }
+
+  lifecycle {
+    ignore_changes = [task_definition]
   }
 }
