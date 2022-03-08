@@ -123,13 +123,13 @@ resource "aws_iam_policy" "ecs-task-policy-S3" {
             "Sid": "ListObjectsInBucket",
             "Effect": "Allow",
             "Action": ["s3:ListBucket"],
-            "Resource": ["arn:aws:s3:::${aws_s3_bucket.s3-public.arn}"]
+            "Resource": ["${aws_s3_bucket.s3-public.arn}"]
         },
         {
             "Sid": "AllObjectActions",
             "Effect": "Allow",
             "Action": "s3:*Object",
-            "Resource": ["arn:aws:s3:::${aws_s3_bucket.s3-public.arn}/*"]
+            "Resource": ["${aws_s3_bucket.s3-public.arn}/*"]
         }
     ]
 }
