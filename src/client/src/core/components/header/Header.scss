@@ -52,3 +52,15 @@
     }
   }
 }
+
+@media (min-width: $sm) {
+  .c-header {
+    .c-header-actions {
+      .c-social-network {
+        .c-icon {
+          padding: 2px;
+        }
+      }
+    }
+  }
+}

@@ -48,7 +48,7 @@ function MobileMenu() {
               <a className="c-mobile-link c-font-24-31 c-text-no-decoration" href="https://collectible.to/" target="_blank" >Analytics</a>
             </ListItem>
             <ListItem className="c-social-wrap">
-              <SocialMedia color="black" align="left" size="24" web="hidden" instagram="hidden" />
+              <SocialMedia color="black" align="left" web="hidden" instagram="hidden" size="24" />
             </ListItem>
           </Drawer>
         </Box>

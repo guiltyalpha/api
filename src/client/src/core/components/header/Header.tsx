@@ -22,7 +22,7 @@ function Header() {
         <Icon name="logo-black" height="22" width="80" />
       </Link>
       <Box className="c-header-actions" sx={{ display: { md: 'block', sm: 'none', xs: 'none' } }} >
-        <SocialMedia color="black" web="hidden" instagram="hidden" />
+        <SocialMedia color="black" web="hidden" instagram="hidden" size="24" />
       </Box>
       <Box className="c-menu-icon" sx={{ display: { md: 'none', sm: 'block' } }}>
         {!isMenuOpened && <Icon name="menu-open" size="30" onClick={toggleMenu}/>}

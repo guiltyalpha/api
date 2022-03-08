@@ -61,6 +61,13 @@
   margin: auto;
 }
 
+@media (max-width: $md) {
+  .c-md-flex-center {
+    display: flex;
+    justify-content: center;
+  }
+}
+
 @media (max-width: $sm) {
   .c-container {
     padding: 0;
@@ -74,5 +81,4 @@
     display: flex;
     flex-direction: column;
   }
-
 }
