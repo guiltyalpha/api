@@ -104,16 +104,6 @@
   }
 }
 
-@media (min-width: $sm) {
-  .c-footer {
-    .c-social-network {
-      .c-icon {
-        padding: 2px;
-      }
-    }
-  }
-}
-
 @media (max-width: $md) {
   .c-footer {
     .c-footer-nav {
@@ -134,7 +124,9 @@
 }
 
 @media (max-width: $sm) {
-  .c-social-network {
-    margin-top: 40px;
+  .c-footer {
+    .c-social-network {
+      margin-top: 40px;
+    }
   }
 }

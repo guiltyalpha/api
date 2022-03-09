@@ -29,7 +29,6 @@
 
 @media (max-width: $md) {
   .c-header {
-    background-color: $color-white;
     height: 70px;
 
     .c-logo,
@@ -48,18 +47,6 @@
 
       svg {
         cursor: pointer;
-      }
-    }
-  }
-}
-
-@media (min-width: $sm) {
-  .c-header {
-    .c-header-actions {
-      .c-social-network {
-        .c-icon {
-          padding: 2px;
-        }
       }
     }
   }
