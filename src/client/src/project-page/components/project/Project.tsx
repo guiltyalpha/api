@@ -1,11 +1,13 @@
 import React, {useEffect, useState} from "react";
 import {useParams, Navigate} from "react-router-dom";
-import {Box, useMediaQuery, useTheme} from "@mui/material";
+import {Box} from "@mui/material";
+
 import './Project.scss';
+import {GetProject} from "@common/interfaces";
 import {Button, Link, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
-import {GetProject} from "@common/interfaces";
 import {getProjectStatus, transformStatus} from "@home-page/services";
+import {isSmallBP} from "@shared/services";
 
 function Project() {
   let { id } = useParams();
@@ -13,8 +15,7 @@ function Project() {
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
-  const theme = useTheme();
-  const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
+  const isSmall = isSmallBP();
 
   useEffect(() => {
     getProject(id);

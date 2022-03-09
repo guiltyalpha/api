@@ -1,12 +1,13 @@
 import React from 'react';
-import './HeroSection.scss';
-import {Box, Grid, useMediaQuery, useTheme} from "@mui/material";
-import {Button, Icon} from "@shared/components";
 import {Link} from "react-router-dom";
+import {Box, Grid} from "@mui/material";
+
+import './HeroSection.scss';
+import {Button, Icon} from "@shared/components";
+import {isSmallBP} from "@shared/services";
 
 function HeroSections() {
-  const theme = useTheme();
-  const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
+  const isSmall = isSmallBP();
 
   return (
     <Grid container

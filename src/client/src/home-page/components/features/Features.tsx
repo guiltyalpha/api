@@ -1,11 +1,11 @@
 import React from 'react';
-import {Grid, useMediaQuery, useTheme} from "@mui/material";
+import {Grid, Box} from "@mui/material";
+
 import {Icon} from "@shared/components";
-import Box from "@mui/material/Box";
+import {isSmallBP} from "@shared/services";
 
 function Features() {
-  const theme = useTheme();
-  const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
+  const isSmall = isSmallBP();
 
   return (
     <Grid container

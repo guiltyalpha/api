@@ -1,11 +1,15 @@
 import React from 'react';
-import './ApplySection.scss';
 import {Box, Grid} from "@mui/material";
+
+import './ApplySection.scss';
 import {Button} from "@shared/components";
+import {isSmallBP} from "@shared/services";
 
 function ApplySection() {
+  const isSmall = isSmallBP();
+
   return (
-    <Grid container mt={17.5} mb={17.5}
+    <Grid container mt={isSmall ? 10 : 17.5} mb={isSmall ? 10 : 17.5}
       className="c-container"
       justifyContent="center"
       alignItems="center"
@@ -26,7 +30,5 @@ function ApplySection() {
     </Grid>
   );
 }
-
-
 
 export default ApplySection;
