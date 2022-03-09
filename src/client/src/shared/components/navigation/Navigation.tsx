@@ -17,7 +17,7 @@ function Navigation(props: { theme: Theme }) {
           <span>Dashboard</span>
         </li>
         <li>
-          <a className="c-flex-items-center c-md-flex-center" href="https://collectible.to/" target="_blank" >Analytics</a>
+          <a className="c-flex-items-center c-md-flex-center" href="https://collectible.to/" target="_blank" rel="noreferrer" >Analytics</a>
         </li>
       </ul>
     </nav>

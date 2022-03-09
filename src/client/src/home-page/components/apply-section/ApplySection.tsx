@@ -1,7 +1,7 @@
 import React from 'react';
 import './ApplySection.scss';
 import {Box, Grid} from "@mui/material";
-import {Button} from "@shared/components";
+import {Button, Link} from "@shared/components";
 
 function ApplySection() {
   return (
@@ -18,7 +18,7 @@ function ApplySection() {
           <p className="c-font-20-28 c-sm-font-16-22 c-text-center">CPAD is a community governed launchpad to help you launch your projects in a way that is fair for all.</p>
         </Box>
         <Box mt={5}>
-          <a className="c-button-link" href="https://docs.google.com/forms/d/e/1FAIpQLSdkyjlbqQti9UV90z40F_mNkcH4exwaL-oXPWWUZlH3QiVyAQ/viewform" target="_blank">
+          <a className="c-button-link" href="https://docs.google.com/forms/d/e/1FAIpQLSdkyjlbqQti9UV90z40F_mNkcH4exwaL-oXPWWUZlH3QiVyAQ/viewform" target="_blank" rel="noreferrer" >
             <Button type="secondary" className="c-button">Apply for INO/IDO</Button>
           </a>
         </Box>
