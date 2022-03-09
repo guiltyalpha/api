@@ -1,7 +1,7 @@
 import React from 'react';
 import './ApplySection.scss';
 import {Box, Grid} from "@mui/material";
-import {Button, Link} from "@shared/components";
+import {Button} from "@shared/components";
 
 function ApplySection() {
   return (

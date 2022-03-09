@@ -17,7 +17,7 @@ function SocialMedia(
   const classes = `c-social-network c-flex c-align-${props.align || 'right'}`;
   return (
     <ul className={classes}>
-      {props.web !== 'hidden' && props.web !== 'disabled' && <li><a href={props.web || '#'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} width="22" name="web"/></a></li>}
+      {props.web !== 'hidden' && props.web !== 'disabled' && <li><a href={props.web || '#'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="web"/></a></li>}
       {props.web === 'disabled' && <li><Icon className="c-vertical-middle" size={props.size} color={props.color} width="22" name="web"/></li>}
       {props.instagram !== 'hidden' && props.instagram !== 'disabled' && <li><a href={props.instagram || '#'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="instagram"/></a></li>}
       {props.instagram === 'disabled' && <li><Icon className="c-vertical-middle" size={props.size} color={props.color} name="instagram"/></li>}

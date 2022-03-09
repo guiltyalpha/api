@@ -7,7 +7,7 @@
 
   &.c-align-left {
     li {
-      margin-right: 25px;
+      margin-right: 21px;
     }
   }
 
@@ -15,7 +15,7 @@
     justify-content: flex-end;
 
     li {
-      margin-left: 25px;
+      margin-left: 21px;
     }
   }
 
@@ -33,6 +33,24 @@
   .c-social-network {
     .c-icon {
       padding: 2px;
+    }
+  }
+}
+
+@media (max-width: $sm) {
+  .c-social-network {
+    &.c-align-left {
+      li {
+        margin-right: 25px;
+      }
+    }
+
+    &.c-align-right {
+      justify-content: flex-end;
+
+      li {
+        margin-left: 25px;
+      }
     }
   }
 }

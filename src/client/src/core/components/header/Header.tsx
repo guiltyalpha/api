@@ -3,7 +3,7 @@ import {Link} from "react-router-dom";
 import {Box} from "@mui/material";
 import './Header.scss';
 import {Icon, Navigation, SocialMedia} from "@shared/components";
-import MobileMenu from "@core/components/mobile-menu/MobileMenu";
+import MobileMenu from "@core/components/header/mobile-menu/MobileMenu";
 
 function Header() {
   const [isMenuOpened, setIsMenuOpened] = useState<boolean>(false);
@@ -27,7 +27,7 @@ function Header() {
         {!isMenuOpened && <Icon name="menu-open" size="30" onClick={toggleMenu}/>}
         {isMenuOpened && <Icon name="menu-close" size="30" onClick={toggleMenu}/>}
       </Box>
-      {isMenuOpened && <MobileMenu />}
+      {isMenuOpened && <MobileMenu onClick={toggleMenu}/>}
     </header>
   );
 }

@@ -5,7 +5,7 @@ import {Box} from "@mui/material";
 
 function NotFound() {
   return (
-    <section className="c-container">
+    <section className="c-container c-sm-container">
       <Box className="c-font-48-51" mt={36}>
         404
         <div>Page not found..</div>

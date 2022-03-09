@@ -1,10 +1,13 @@
 import React from 'react';
 import './HeroSection.scss';
-import {Box, Grid} from "@mui/material";
+import {Box, Grid, useMediaQuery, useTheme} from "@mui/material";
 import {Button, Icon} from "@shared/components";
 import {Link} from "react-router-dom";
 
 function HeroSections() {
+  const theme = useTheme();
+  const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
+
   return (
     <Grid container
       className="c-container c-sm-container c-hero-section"
@@ -22,7 +25,7 @@ function HeroSections() {
           <Button type="primary" className="c-button">See Upcoming Sales</Button>
         </a>
       </Grid>
-      <Grid item md={6} className="c-hero-section-img">
+      <Grid item md={6} mt={isSmall ? 10 : 2.5} className="c-hero-section-img">
         <Link to="project/1" className="c-hero-section-link c-text-no-decoration">
           <img className="c-vertical-middle" src="blazon.webp" alt="NFT collection that supports Armed Forces of Ukraine"/>
           <div className="c-hero-section-img-description">
