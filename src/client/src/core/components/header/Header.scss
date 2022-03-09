@@ -10,8 +10,7 @@
   box-shadow: inset 0 -1px 0 rgba($color-black, 0.1);
   z-index: 1000;
 
-  nav,
-  .c-social-network {
+  .c-header-actions {
     width: 40%;
   }
 }
@@ -25,5 +24,43 @@
   &:hover,
   &:active {
     color: $color-y4;
+  }
+}
+
+@media (max-width: $md) {
+  .c-header {
+    background-color: $color-white;
+    height: 70px;
+
+    .c-logo,
+    .c-menu-icon {
+      width: 50%;
+    }
+
+    .c-logo {
+      margin-left: 20px;
+      text-align: left;
+    }
+
+    .c-menu-icon {
+      margin-right: 20px;
+      text-align: right;
+
+      svg {
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+@media (min-width: $sm) {
+  .c-header {
+    .c-header-actions {
+      .c-social-network {
+        .c-icon {
+          padding: 2px;
+        }
+      }
+    }
   }
 }

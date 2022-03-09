@@ -30,9 +30,9 @@ function Home() {
       <HeroSections />
       <Features />
       {projects?.length && <Box id="upcoming-project" mt={8} pt={10}>
-        <h3 className="c-container c-font-40-48">Upcoming projects</h3>
+        <h3 className="c-container c-sm-container c-font-40-48 c-sm-font-28-34">Upcoming projects</h3>
         <Grid container
-              className="c-container"
+              className="c-container c-sm-container"
               columnSpacing={{xs: 1, md: 3}}
               alignItems="stretch"
         >
