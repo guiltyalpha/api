@@ -10,11 +10,10 @@ function Header() {
 
   const toggleMenu = () => {
     setIsMenuOpened(!isMenuOpened);
-    console.log(isMenuOpened);
   }
 
   return (
-    <header className="c-header c-flex-items-center">
+    <header className="c-header c-flex-items-center" style={isMenuOpened && { backgroundColor: '#fff'} || undefined} >
       <Box className="c-header-actions" sx={{ display: { md: 'block', sm: 'none', xs: 'none' } }} >
         <Navigation theme="light"/>
       </Box>
