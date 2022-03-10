@@ -71,7 +71,7 @@
   .c-error {
     display: block;
     margin: 10px auto;
-    width: 500px;
+    width: 540px;
   }
 
   .c-meta {
@@ -94,6 +94,10 @@
       margin-top: 8px;
     }
 
+    .c-error {
+      width: 100%;
+    }
+
     .c-footer-nav {
       display: flex;
       flex-direction: column;
@@ -101,6 +105,10 @@
 
     .c-meta {
       margin-bottom: 40px;
+    }
+
+    .c-social-network {
+      margin-top: 40px;
     }
   }
 }
@@ -120,14 +128,6 @@
       li {
         margin: 0 15px;
       }
-    }
-  }
-}
-
-@media (max-width: $sm) {
-  .c-footer {
-    .c-social-network {
-      margin-top: 40px;
     }
   }
 }
