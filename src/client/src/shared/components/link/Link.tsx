@@ -6,6 +6,7 @@ function Link(
   props: {
     className?: string,
     href?: string,
+    rel?: 'noreferrer',
     underline?: 'none' | 'hover' | 'always',
     target?: HTMLAttributeAnchorTarget,
     children: string | ReactElement,
@@ -27,7 +28,7 @@ function Link(
 
   return (
     <ThemeProvider theme={theme}>
-      <Lnk onClick={props.onClick} href={props.href} target={props.target} underline={props.underline} className={props.className}>{props.children}</Lnk>
+      <Lnk onClick={props.onClick} href={props.href} target={props.target} rel={props.rel} underline={props.underline} className={props.className}>{props.children}</Lnk>
     </ThemeProvider>
   );
 }
