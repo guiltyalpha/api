@@ -14,11 +14,31 @@ function Wallet() {
 
   const theme = createTheme({
     components: {
+      MuiMenu: {
+        styleOverrides: {
+          root: {
+            "& .MuiPaper-root": {
+              marginTop: '1px',
+              borderRadius: 0,
+              boxShadow: '0px 12px 20px -5px rgba(0, 0, 0, 0.1), 0 0 0 1px #dddddd',
+            }
+          },
+          list: {
+            padding: 0,
+          }
+        }
+      },
       MuiMenuItem: {
         styleOverrides: {
           root: {
-            margin: '0 8px',
+            borderRadius: 0,
+            margin: '8px 8px',
             padding: '12px 16px',
+            fontFamily: '"DM Sans", sans-serif',
+            "&.Mui-disabled": {
+              margin: '0',
+              padding: '20px 24px',
+            }
           },
         },
       },
@@ -122,17 +142,17 @@ function Wallet() {
           anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
           transformOrigin={{ vertical: "top", horizontal: "right" }}
         >
-          <MenuItem className="c-flex-between c-menu-item" style={{opacity: 1}} disabled={true} onClick={handleClose}>
-            <Box className="c-flex-items-center" mr={4.5}>
+          <MenuItem className="c-flex-between" style={{opacity: 1}} divider={true} disabled={true} onClick={handleClose}>
+            <Box className="c-flex-items-center" mr={5}>
               <Icon name="wallet" size="20" />
-              <Box ml={0.5}>My wallet</Box>
+              <Box ml={1}>My wallet</Box>
             </Box>
             <Box>{shortAddress}</Box>
           </MenuItem>
-          <MenuItem className="c-menu-item" onClick={disconnect}>
-            <Box className="c-flex-items-center" mr={4.5}>
+          <MenuItem onClick={disconnect}>
+            <Box className="c-flex-items-center" mr={5}>
               <Icon name="exit" size="20" />
-              <Box ml={0.5}>Disconnect</Box>
+              <Box ml={1}>Disconnect</Box>
             </Box>
           </MenuItem>
         </Menu>
