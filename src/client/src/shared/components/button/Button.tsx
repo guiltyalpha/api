@@ -42,8 +42,8 @@ function Button(
             minWidth: '200px',
           },
           sizeSmall: {
-            paddingTop: '9px',
-            paddingBottom: '9px',
+            paddingTop: '8px',
+            paddingBottom: '8px',
             minWidth: '150px',
           },
           containedPrimary: {
