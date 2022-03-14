@@ -4,6 +4,7 @@ import {Box} from "@mui/material";
 import './Header.scss';
 import {Icon, Navigation, SocialMedia} from "@shared/components";
 import MobileMenu from "@core/components/header/mobile-menu/MobileMenu";
+import Wallet from "@core/components/header/wallet/Wallet";
 
 function Header() {
   const [isMenuOpened, setIsMenuOpened] = useState<boolean>(false);
@@ -20,8 +21,11 @@ function Header() {
       <Link to="/" className="c-logo c-text-center">
         <Icon name="logo-black" height="22" width="80" />
       </Link>
-      <Box className="c-header-actions" sx={{ display: { md: 'block', sm: 'none', xs: 'none' } }} >
+      <Box className="c-header-actions c-flex-items-center c-flex-end" sx={{ display: { md: 'flex', sm: 'none', xs: 'none' } }} >
         <SocialMedia color="black" web="hidden" instagram="hidden" size="24" />
+        <Box mr={5}>
+          <Wallet />
+        </Box>
       </Box>
       <Box className="c-menu-icon" sx={{ display: { md: 'none', sm: 'block' } }}>
         {!isMenuOpened && <Icon name="menu-open" size="30" onClick={toggleMenu}/>}
