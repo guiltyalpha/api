@@ -14,7 +14,7 @@ export class ImageDto {
 
   @Expose()
   @IsNumber()
-  @Max(config.maxImageSize, { context: { value: config.maxImageSize } })
+  @Max(config.maxImageSize - 1, { context: { value: config.maxImageSize - 1 } })
   size!: number;
 
   @Expose()

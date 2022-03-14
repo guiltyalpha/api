@@ -1,7 +1,10 @@
 import Busboy from 'busboy';
 import { RequestHandler } from 'express';
+import { getConfig } from '../config';
 
 import { ImageDto } from '../types/dto/ImageDto';
+
+const config = getConfig();
 
 export const parseFormData: RequestHandler = (req, res, next) => {
   try {
@@ -9,9 +12,12 @@ export const parseFormData: RequestHandler = (req, res, next) => {
       return next();
     }
 
+    if (req.headers['content-length'] && parseInt(req.headers['content-length'], 10) > config.maxImageSize)
+      return next(new Error('File size bigger than limit'));
+
     let formData: Record<string, any> = {};
 
-    const busboy = Busboy({ headers: req.headers });
+    const busboy = Busboy({ headers: req.headers, limits: { fileSize: config.maxImageSize } });
 
     busboy.on('field', (fieldName, value: any) => {
       formData.image = value;
