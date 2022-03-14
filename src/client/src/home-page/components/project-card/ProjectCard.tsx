@@ -14,14 +14,14 @@ function ProjectCard(props: ProjectCardParams) {
         <img src={props.img} alt="project image"/>
       </div>
       <div className="c-project-card-info">
-        <p className={statusClasses}>{props.status}</p>
+        {false && <p className={statusClasses}>{props.status}</p>}
         <Box mt={1}>
           <p className="c-font-bold c-font-20-28">{props.projectName}</p>
         </Box>
         <Box mt={1} className="c-project-card-description">
           <p className="c-font-16-22">{props.projectDescription}</p>
         </Box>
-        <div className="c-project-card-details c-flex">
+        {false && <div className="c-project-card-details c-flex">
           <div className="c-project-card-detail">
             <div className="c-font-12-18 c-letter-spacing-2">SALE DATE:</div>
             <div className="c-font-bold c-font-20-28">{props.saleDate || 'TBA'}</div>
@@ -30,7 +30,7 @@ function ProjectCard(props: ProjectCardParams) {
             <div className="c-font-12-18 c-letter-spacing-2">GOAL:</div>
             <div className="c-font-bold c-font-20-28">{props.goal}</div>
           </div>
-        </div>
+        </div>}
       </div>
     </Link>
   );

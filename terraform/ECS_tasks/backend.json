@@ -25,7 +25,7 @@
       "essential": true,
       "dependsOn": [
         {
-          "containerName": "migration",
+          "containerName": "migrations",
           "condition": "COMPLETE"
         }
       ],
@@ -41,7 +41,7 @@
           }
   },
   {
-  "name": "migration",
+  "name": "migrations",
       "image": "${ecr_url}:latest",
       "environmentFiles": [
         { 

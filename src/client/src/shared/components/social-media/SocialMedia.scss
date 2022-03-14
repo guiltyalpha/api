@@ -1,11 +1,13 @@
+@import "../../../styles/variables";
+
 .c-social-network {
-  padding: 0 40px 0 0;
+  padding: 1px 38px 0 0;
   margin: 0;
   list-style: none;
 
   &.c-align-left {
     li {
-      margin-right: 25px;
+      margin-right: 21px;
     }
   }
 
@@ -13,7 +15,7 @@
     justify-content: flex-end;
 
     li {
-      margin-left: 25px;
+      margin-left: 21px;
     }
   }
 
@@ -22,6 +24,32 @@
       svg:hover,
       svg:active {
         fill: #EE501B;
+      }
+    }
+  }
+}
+
+@media (min-width: $sm) {
+  .c-social-network {
+    .c-icon {
+      padding: 2px;
+    }
+  }
+}
+
+@media (max-width: $sm) {
+  .c-social-network {
+    &.c-align-left {
+      li {
+        margin-right: 25px;
+      }
+    }
+
+    &.c-align-right {
+      justify-content: flex-end;
+
+      li {
+        margin-left: 25px;
       }
     }
   }

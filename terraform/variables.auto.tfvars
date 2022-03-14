@@ -9,5 +9,5 @@ domain = "cpadnft.io" //Domain for ALB redirects
 kms_key_arn = "arn:aws:kms:us-east-1:763217659621:key/8fb146e7-e5fd-43c3-9c1a-188cfe0e7cfa" //For Prod
 github_repo_id = "MoC-Web/CNLP" //For CodePipeline setup
 branch = "main" //Default branch for CodePipeline
-certificate_arn = "arn:aws:acm:us-east-1:730249492631:certificate/2f1b423d-5086-4ff2-831e-f2ea92f4ccb2"// *.cpadnft.io
+certificate_arn = "arn:aws:acm:us-east-1:730249492631:certificate/852ae75e-7886-46e7-95d4-e33299248a6a"// *.cpadnft.io
 //certificate_arn = "arn:aws:acm:eu-central-1:047633881922:certificate/e64389d0-8e29-4389-b195-3baca7303a00" //For ALB Dev/Stage entrypoint

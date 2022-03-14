@@ -3,6 +3,7 @@
 .c-project {
   background-color: $color-white;
   background-repeat: no-repeat;
+  background-position: center;
   background-size: cover;
 
   &-tint {
@@ -29,5 +30,12 @@
     img {
       max-width: 100%;
     }
+  }
+}
+
+@media (max-width: $sm) {
+  .c-project-container {
+    width: 100%;
+    padding: 0 20px;
   }
 }
