@@ -1,6 +1,9 @@
+import { plainToClass } from 'class-transformer';
+import { validate } from 'class-validator';
 import express from 'express';
 
-import { getProject, getProjects } from '../services/project';
+import { getProject, getProjects, getTransactionData } from '../services/project';
+import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 
 export const project = express.Router();
 
@@ -25,3 +28,28 @@ project.get('/project/:id', async (req, res, next) => {
     next(err);
   }
 });
+
+// project.post('/project/:id/transaction', async (req, res, next) => {
+//   try {
+//     const projectId = parseInt(req.params.id, 10);
+
+//     const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
+//       enableImplicitConversion: true,
+//       excludeExtraneousValues: true,
+//     });
+
+//     const validationErrors = await validate(transactionDto, {
+//       validationError: { target: false, value: false },
+//     });
+
+//     if (validationErrors.length) {
+//       return next(validationErrors);
+//     }
+
+//     const result = await getTransactionData(transactionDto, projectId);
+
+//     return res.send(result);
+//   } catch (err) {
+//     next(err);
+//   }
+// });

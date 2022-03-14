@@ -1,7 +1,9 @@
 import { Expose } from 'class-transformer';
-import { IsEnum, IsInstance, IsNumber } from 'class-validator';
+import { IsEnum, IsInstance, IsNumber, Max } from 'class-validator';
 import { ImageMimeType } from '../';
+import { getConfig } from '../../config';
 
+const config = getConfig();
 export class ImageDto {
   @Expose()
   name!: string;
@@ -12,6 +14,7 @@ export class ImageDto {
 
   @Expose()
   @IsNumber()
+  @Max(config.maxImageSize, { context: { value: config.maxImageSize } })
   size!: number;
 
   @Expose()
