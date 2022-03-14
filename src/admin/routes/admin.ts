@@ -1,6 +1,7 @@
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
+import { getEmails } from '../services/email';
 
 import { saveImage } from '../services/image';
 import { createProject, deleteProject, getProject, updateProject } from '../services/project';
@@ -99,6 +100,16 @@ admin.post('/image', async (req, res, next) => {
     const imageUrl = await saveImage(saveImageDto);
 
     res.send({ url: imageUrl });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/email', async (req, res, next) => {
+  try {
+    const emails = await getEmails();
+
+    res.send(emails);
   } catch (err) {
     next(err);
   }
