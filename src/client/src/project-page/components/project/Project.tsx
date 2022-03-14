@@ -52,21 +52,6 @@ function Project() {
     }
   }
 
-  const q = () => {
-    return [
-      {"type": "title", "content": "Some awesome title"},
-      {"type": "title", "content": ["Title with ", {"title": "some link", "url": "http://link.to.anywhere.com"}]},
-      {"type": "image", "content": "tsEf1_PfXg.jpeg"},
-      {"type": "text", "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean blandit commodo nisl ut iaculis. Phasellus euismod commodo neque id viverra. Maecenas mattis dolor id lacinia dapibus."},
-      {"type": "bold", "content": "Any bold text"},
-      {"type": "bold", "content": ["Any bold text ", {"title": "with a link", "url": "http://link.to.anywhere.com"}]},
-      {"type": "text", "content": ["Description at the beginning ", {"title": "then some link", "url": "http://link.to.anywhere.com"}, " description at the end"]},
-      {"type": "italic", "content": "Any italic text"},
-      {"type": "italic", "content": ["Any italic text ", {"title": "with a link", "url": "http://link.to.anywhere.com"}]},
-      {"type": "text", "content": [{"title": "A link", "url": "http://link.to.anywhere.com"}, " and then some description"]}
-    ]
-  }
-
   return (
     <div>
       {isError && <Navigate to="/404" />}
