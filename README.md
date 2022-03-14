@@ -2,6 +2,8 @@
 
 Collectible: NFT Launchpad
 
+For SonraCloud trigger
+
 To run test network do the following steps:
 
 - open new terminal in the root directory of the project and run "npm run vipe". It runs frontend part.

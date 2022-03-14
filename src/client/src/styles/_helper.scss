@@ -32,6 +32,10 @@
   align-items: center;
 }
 
+.c-flex-end {
+  justify-content: flex-end;
+}
+
 .c-vertical-middle {
   vertical-align: middle;
 }
@@ -41,11 +45,11 @@
 }
 
 .c-text-orange {
-  color: $color-y1;
+  color: $color-y2;
 }
 
 .c-text-error {
-  color: $color-y2;
+  color: $color-y3;
 }
 
 .c-text-green {
@@ -59,4 +63,26 @@
 .c-margin-auto {
   display: block;
   margin: auto;
+}
+
+@media (max-width: $md) {
+  .c-md-flex-center {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+@media (max-width: $sm) {
+  .c-container {
+    padding: 0;
+  }
+
+  .c-sm-container {
+    padding: 0 20px;
+  }
+
+  .c-sm-flex-column {
+    display: flex;
+    flex-direction: column;
+  }
 }

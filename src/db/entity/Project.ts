@@ -14,27 +14,29 @@ export interface TierCondition {
   price: number;
 }
 
+export interface ProjectDescriptionLink {
+  title: string;
+  url: string;
+}
+
 export interface ProjectDescription {
   type: ProjectDescriptionType;
-  content: string;
+  content: string | Array<string | ProjectDescriptionLink>;
 }
 
 export enum ProjectDescriptionType {
   text = 'text',
   image = 'image',
   title = 'title',
+  paragraph = 'paragraph',
+  bold = 'bold',
+  italic = 'italic',
 }
 
 @Entity()
 export class Project {
   @PrimaryGeneratedColumn()
   id!: number;
-
-  @Column('boolean', {
-    unique: false,
-    default: true,
-  })
-  visible!: boolean;
 
   @Column('varchar', {
     unique: false,
@@ -165,4 +167,7 @@ export class Project {
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @Column('timestamp', { nullable: true })
+  deletedAt!: Date | null;
 }

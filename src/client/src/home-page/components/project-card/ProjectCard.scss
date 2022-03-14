@@ -44,4 +44,18 @@
     max-height: 230px;
     max-width: 100%;
   }
+
+  .c-status-tba,
+  .c-status-ended,
+  .c-status-whitelisting-closed {
+    color: $color-black;
+  }
+
+  .c-status-sale {
+    color: $color-gray;
+  }
+
+  .c-status-whitelisting-open {
+    color: $color-green;
+  }
 }

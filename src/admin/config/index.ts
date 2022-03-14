@@ -1,6 +1,6 @@
 import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
-import { MainConfigDto } from '../../shared/config';
+import { Constants, constants, MainConfigDto } from '../../shared/config';
 
 class ConfigDto extends MainConfigDto {
   @Expose()
@@ -29,12 +29,14 @@ class ConfigDto extends MainConfigDto {
   ADMIN_LOGIN!: string;
 }
 
-let config: ConfigDto;
+interface MergedConfig extends Constants, ConfigDto {}
 
-export const getConfig = () => {
-  if (config) return config;
+let mergedConfig: MergedConfig;
 
-  config = plainToClass(ConfigDto, process.env, {
+export const getConfig = (): MergedConfig => {
+  if (mergedConfig) return mergedConfig;
+
+  const config = plainToClass(ConfigDto, process.env, {
     enableImplicitConversion: true,
     excludeExtraneousValues: true,
   });
@@ -45,5 +47,7 @@ export const getConfig = () => {
     }
   });
 
-  return config;
+  mergedConfig = Object.assign(config, constants);
+
+  return mergedConfig;
 };

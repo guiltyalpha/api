@@ -1,7 +1,7 @@
 export interface ProjectCardParams {
   id: number;
   img: string;
-  inProgress: boolean;
+  status: string;
   projectName: string;
   projectDescription: string;
   saleDate: string;
@@ -34,5 +34,4 @@ export interface ProjectApiData {
   tokenSymbol: string;
   totalSupply: number;
   vesting: string;
-  visible: boolean;
 }

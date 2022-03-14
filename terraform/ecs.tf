@@ -123,13 +123,13 @@ resource "aws_iam_policy" "ecs-task-policy-S3" {
             "Sid": "ListObjectsInBucket",
             "Effect": "Allow",
             "Action": ["s3:ListBucket"],
-            "Resource": ["arn:aws:s3:::${aws_s3_bucket.s3-public.arn}"]
+            "Resource": ["${aws_s3_bucket.s3-public.arn}"]
         },
         {
             "Sid": "AllObjectActions",
             "Effect": "Allow",
             "Action": "s3:*Object",
-            "Resource": ["arn:aws:s3:::${aws_s3_bucket.s3-public.arn}/*"]
+            "Resource": ["${aws_s3_bucket.s3-public.arn}/*"]
         }
     ]
 }
@@ -165,8 +165,8 @@ resource "aws_ecs_task_definition" "task-frontend" {
   family                   = "${var.project_name}-frontend-${var.env}"
   execution_role_arn       = aws_iam_role.ecs-task-execution-role.arn
   requires_compatibilities = ["FARGATE"]
-  cpu                      = var.cpu_time
-  memory                   = var.ram
+  cpu                      = 1024
+  memory                   = 2048
   network_mode             = "awsvpc"
   container_definitions    = data.template_file.frontend.rendered
 }
@@ -206,6 +206,10 @@ resource "aws_ecs_service" "service-frontend" {
     assign_public_ip = true
     security_groups  = [aws_security_group.ecs-sg.id]
   }
+
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 }
 
 resource "aws_ecs_service" "service-backend" {
@@ -231,6 +235,10 @@ resource "aws_ecs_service" "service-backend" {
     assign_public_ip = true
     security_groups  = [aws_security_group.ecs-sg.id]
   }
+
+  lifecycle {
+    ignore_changes = [task_definition]
+  }
 }
 
 resource "aws_ecs_service" "service-admin" {
@@ -239,7 +247,7 @@ resource "aws_ecs_service" "service-admin" {
   task_definition = aws_ecs_task_definition.task-admin.arn
   desired_count   = 1
   launch_type     = "FARGATE"
-
+  
   deployment_circuit_breaker {
     enable = true
     rollback = true
@@ -255,5 +263,9 @@ resource "aws_ecs_service" "service-admin" {
     subnets          = [aws_default_subnet.default_az1.id, aws_default_subnet.default_az2.id, aws_default_subnet.default_az3.id]
     assign_public_ip = true
     security_groups  = [aws_security_group.ecs-sg.id]
+  }
+
+  lifecycle {
+    ignore_changes = [task_definition]
   }
 }

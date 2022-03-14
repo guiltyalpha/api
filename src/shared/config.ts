@@ -2,8 +2,8 @@ require('dotenv').config();
 
 import 'reflect-metadata';
 
-import { IsInt, IsNotEmpty, IsString } from 'class-validator';
-import { Expose } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
+import { Expose, plainToClass } from 'class-transformer';
 
 export class MainConfigDto {
   @Expose()
@@ -35,4 +35,46 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   S3_BUCKET!: string;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  IV_LENGTH!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ENCRYPTION_KEY!: string;
 }
+export interface Constants {
+  algorithm: string;
+  maxImageSize: number;
+}
+
+export const constants: Constants = {
+  algorithm: 'aes-256-ctr',
+  maxImageSize: Math.floor(20 * 1024 * 1024),
+};
+
+interface MergedConfig extends Constants, MainConfigDto {}
+
+let mergedConfig: MergedConfig;
+
+export const getConfig = (): MergedConfig => {
+  if (mergedConfig) return mergedConfig;
+
+  const config = plainToClass(MainConfigDto, process.env, {
+    enableImplicitConversion: true,
+    excludeExtraneousValues: true,
+  });
+
+  validate(config, { validationError: { target: false, value: false } }).then((validationErrors) => {
+    if (validationErrors.length) {
+      throw new Error(JSON.stringify(validationErrors));
+    }
+  });
+
+  mergedConfig = Object.assign(config, constants);
+
+  return mergedConfig;
+};

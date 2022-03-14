@@ -23,10 +23,19 @@ output "rds-endpoint" {
   description = "rds endpoint:"
 }
 
+output "rds-db-name" {
+  value       = aws_db_instance.default.name
+  description = "rds db name:"
+}
+
 output "rds-password" {
   value       = random_password.password.result
   description = "rds password:"
   sensitive   = "true"
 }
 
+output "s3-public-bucket" {
+  value       = aws_s3_bucket.s3-public.bucket
+  description = "public bucket s3:"
+}
 

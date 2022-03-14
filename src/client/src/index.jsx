@@ -7,17 +7,22 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Header from "./core/components/header/Header";
 import Icons from "./core/components/icons/Icons";
 import Footer from "./core/components/footer/Footer";
+import ScrollToTop from "./core/services/ScrollToTop";
 import Home from './home-page/components/home/Home';
 import Project from "./project-page/components/project/Project";
+import NotFound from "./core/components/not-found/NotFound";
 
 ReactDOM.render(
   <React.StrictMode>
     <BrowserRouter>
       <Icons />
       <Header />
+      <ScrollToTop />
       <Routes>
         <Route path="/" exact element={<Home />} />
         <Route path="/project/:id" exact element={<Project />} />
+        <Route path="/404" element={<NotFound />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </BrowserRouter>

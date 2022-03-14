@@ -1,3 +1,5 @@
+@import "../../../styles/variables";
+
 .c-navigation {
   height: 60px;
   font-size: 16px;
@@ -9,11 +11,12 @@
   .c-coming-soon {
     position: relative;
     color: #BBB;
+    text-shadow: 0 0 rgba($color-black, 0.3);
 
     &:before {
       content: "COMING SOON";
       display: block;
-      color: #FF6533;
+      color: $color-y2;
       font-size: 10px;
       line-height: 18px;
       letter-spacing: 2px;
@@ -36,7 +39,7 @@
 
       &:hover,
       &.active {
-        box-shadow: inset 0 -2px 0 #FF6533;
+        box-shadow: inset 0 -2px 0 $color-y2;
       }
     }
   }
@@ -56,6 +59,23 @@
       &.active {
         box-shadow: none;
       }
+    }
+  }
+}
+
+@media (max-width: $sm) {
+  .c-navigation {
+    height: auto;
+    flex-direction: column;
+    margin-top: 20px;
+
+    .c-coming-soon,
+    li a {
+      padding: 18px 0;
+    }
+
+    li {
+      margin: 0;
     }
   }
 }
