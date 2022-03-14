@@ -14,9 +14,14 @@ export interface TierCondition {
   price: number;
 }
 
+export interface ProjectDescriptionLink {
+  title: string;
+  url: string;
+}
+
 export interface ProjectDescription {
   type: ProjectDescriptionType;
-  content: string;
+  content: string | Array<string | ProjectDescriptionLink>;
 }
 
 export enum ProjectDescriptionType {
@@ -24,6 +29,8 @@ export enum ProjectDescriptionType {
   image = 'image',
   title = 'title',
   paragraph = 'paragraph',
+  bold = 'bold',
+  italic = 'italic',
 }
 
 @Entity()

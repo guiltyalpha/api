@@ -8,6 +8,7 @@ import {Button, Link, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
 import {getProjectStatus, transformStatus} from "@home-page/services";
 import {isSmallBP} from "@shared/services";
+import {ProjectDescriptionLink} from "../../../../../db/entity/Project";
 
 function Project() {
   let { id } = useParams();
@@ -37,6 +38,33 @@ function Project() {
           setIsError(true);
         }
       });
+  }
+
+  const getContent = (content: string | Array<string | ProjectDescriptionLink>) => {
+    if (typeof content === "string") {
+      return content;
+    } else {
+      return content.map((item) =>
+        typeof item === "string" ?
+          item :
+          <Link href={item.url} target="_blank" rel="noreferrer" underline="hover">{item.title}</Link>
+      )
+    }
+  }
+
+  const q = () => {
+    return [
+      {"type": "title", "content": "Some awesome title"},
+      {"type": "title", "content": ["Title with ", {"title": "some link", "url": "http://link.to.anywhere.com"}]},
+      {"type": "image", "content": "tsEf1_PfXg.jpeg"},
+      {"type": "text", "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean blandit commodo nisl ut iaculis. Phasellus euismod commodo neque id viverra. Maecenas mattis dolor id lacinia dapibus."},
+      {"type": "bold", "content": "Any bold text"},
+      {"type": "bold", "content": ["Any bold text ", {"title": "with a link", "url": "http://link.to.anywhere.com"}]},
+      {"type": "text", "content": ["Description at the beginning ", {"title": "then some link", "url": "http://link.to.anywhere.com"}, " description at the end"]},
+      {"type": "italic", "content": "Any italic text"},
+      {"type": "italic", "content": ["Any italic text ", {"title": "with a link", "url": "http://link.to.anywhere.com"}]},
+      {"type": "text", "content": [{"title": "A link", "url": "http://link.to.anywhere.com"}, " and then some description"]}
+    ]
   }
 
   return (
@@ -79,10 +107,12 @@ function Project() {
         <Box className="c-project-description c-project-container" mb={isSmall ? 1.25 : 5}>
           {project?.projectDescription.map((data, index) => (
             <div key={index}>
-              {data.type === 'title' && <Box mt={isSmall ? 7.5 : 11}><h5 className="c-font-40-48 c-sm-font-28-34 c-font-bold">{data.content}</h5></Box>}
-              {data.type === 'image' && <Box mt={isSmall ? 5 : 7.5}><img src={data.content} alt="content image"/></Box>}
-              {data.type === 'text' && <Box mt={isSmall ? 5 : 7.5}><p className="c-font-20-28 c-sm-font-16-22">{data.content}</p></Box>}
-              {data.type === 'paragraph' && <p className="c-font-20-28 c-sm-font-16-22">{data.content}</p>}
+              {data.type === 'title' && <Box mt={isSmall ? 7.5 : 11}><h5 className="c-font-40-48 c-sm-font-28-34 c-font-bold">{getContent(data.content)}</h5></Box>}
+              {data.type === 'image' && <Box mt={isSmall ? 5 : 7.5}><img src={data.content as string} alt="content image"/></Box>}
+              {data.type === 'text' && <Box mt={isSmall ? 5 : 7.5}><p className="c-font-20-28 c-sm-font-16-22">{getContent(data.content)}</p></Box>}
+              {data.type === 'paragraph' && <p className="c-font-20-28 c-sm-font-16-22">{getContent(data.content)}</p>}
+              {data.type === 'bold' && <p className="c-font-20-28 c-sm-font-16-22 c-font-bold">{getContent(data.content)}</p>}
+              {data.type === 'italic' && <p className="c-font-20-28 c-sm-font-16-22 c-font-italic">{getContent(data.content)}</p>}
             </div>
           ))}
           <Box mt={isSmall ? 2 : 3}>
