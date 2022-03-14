@@ -105,7 +105,7 @@ function Wallet() {
   }
 
   const getShortAddress = (address: string) => {
-    return `${address.substring(0, 5)}...${address.substring(address.length - 3)}`
+    return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`
   }
 
   const handleNetworkChange = (ethereum: any) => {
@@ -125,7 +125,7 @@ function Wallet() {
 
   return (
     <ThemeProvider theme={theme}>
-      {!isConnected && <Button type="primary" size="small" onClick={getWalletData}>Connect</Button>}
+      {!isConnected && <Button type="primary" size="small" onClick={getWalletData}>Connect Wallet</Button>}
       {isConnected && <>
         <Button id="connect-wallet-btn" type="secondary" variant="outlined" size="small" onClick={handleClick}>
           <Box className="c-flex-items-center">
