@@ -5,8 +5,9 @@ import {Box, Grid} from "@mui/material";
 import './HeroSection.scss';
 import {Button, Icon} from "@shared/components";
 import {isSmallBP} from "@shared/services";
+import {HeroSectionData} from "@home-page/models";
 
-function HeroSections() {
+function HeroSections(props: {data: HeroSectionData}) {
   const isSmall = isSmallBP();
 
   return (
@@ -27,12 +28,12 @@ function HeroSections() {
         </a>
       </Grid>
       <Grid item md={6} mt={isSmall ? 10 : 2.5} className="c-hero-section-img">
-        <Link to="project/1" className="c-hero-section-link c-text-no-decoration">
-          <img className="c-vertical-middle" src="blazon.webp" alt="NFT collection that supports Armed Forces of Ukraine"/>
+        <Link to={`project/${props.data.id}`} className="c-hero-section-link c-text-no-decoration">
+          <img className="c-vertical-middle" src={props.data.image} alt="NFT collection that supports Armed Forces of Ukraine"/>
           <div className="c-hero-section-img-description">
             <p className="c-font-bold c-font-14-20 c-sm-font-12-16">FEATURED PROJECT:</p>
             <p className="c-font-24-31 c-sm-font-20-26">
-              "I am Ukraine" - NFT collection that supports Armed Forces of Ukraine <Icon name="Ukraine" />
+              {props.data.description}
             </p>
             <Box mt={1}>
               <span className="c-text-orange">
@@ -46,7 +47,5 @@ function HeroSections() {
     </Grid>
   );
 }
-
-
 
 export default HeroSections;

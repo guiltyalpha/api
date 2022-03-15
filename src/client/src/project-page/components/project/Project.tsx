@@ -6,7 +6,7 @@ import './Project.scss';
 import {GetProject} from "@common/interfaces";
 import {Button, Link, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
-import {getProjectStatus, transformStatus} from "@home-page/services";
+import {ProjectStatusService} from "@home-page/services";
 import {isSmallBP} from "@shared/services";
 import {ProjectDescriptionLink} from "../../../../../db/entity/Project";
 
@@ -25,8 +25,9 @@ function Project() {
   const getProject = (id: string | undefined) => {
     api.get(`project/${id}`)
       .then((data: GetProject) => {
+        console.log(data);
         setProject(data);
-        setStatus(getProjectStatus({
+        setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: data.subscribeStartAt,
           subscribeEndAt: data.subscribeEndAt,
           projectStartAt: data.projectStartAt,
@@ -44,10 +45,10 @@ function Project() {
     if (typeof content === "string") {
       return content;
     } else {
-      return content.map((item) =>
+      return content.map((item, index) =>
         typeof item === "string" ?
           item :
-          <Link href={item.url} target="_blank" rel="noreferrer" underline="hover">{item.title}</Link>
+          <Link key={index} href={item.url} target="_blank" rel="noreferrer" underline="hover">{item.title}</Link>
       )
     }
   }
@@ -58,7 +59,7 @@ function Project() {
       <div className="c-project" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
         <div className="c-project-tint c-flex-column c-flex-items-center">
           <Box className="c-project-container" mt={isSmall ? 16.25 : 27.5}>
-            {false && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${transformStatus(status)}`}>
+            {false && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`}>
               {status}
             </div>}
             <Box className="c-project-info" pb={isSmall ? 15 : 28}>
