@@ -54,6 +54,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     subscribeStartAt: project.subscribeStartAt,
     projectStartAt: project.projectStartAt,
     projectEndAt: project.projectEndAt,
+    participateButton: project.participateButton,
   };
 
   return resp;
