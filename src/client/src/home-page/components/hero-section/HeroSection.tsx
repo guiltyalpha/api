@@ -28,9 +28,9 @@ function HeroSections(props: {data: HeroSectionData}) {
         </a>
       </Grid>
       <Grid item md={6} mt={isSmall ? 10 : 2.5} className="c-hero-section-img">
-        <Link to={`project/${props.data.id}`} className="c-hero-section-link c-text-no-decoration">
-          <img className="c-vertical-middle" src={props.data.image} alt="NFT collection that supports Armed Forces of Ukraine"/>
-          <div className="c-hero-section-img-description">
+        <Link to={`project/${props.data.projectId}`} className="c-hero-section-link c-text-no-decoration">
+          {props.data.image && <img className="c-vertical-middle" src={props.data.image} alt="NFT collection that supports Armed Forces of Ukraine"/>}
+          {props.data.description && <div className="c-hero-section-img-description">
             <p className="c-font-bold c-font-14-20 c-sm-font-12-16">FEATURED PROJECT:</p>
             <p className="c-font-24-31 c-sm-font-20-26">
               {props.data.description}
@@ -38,10 +38,10 @@ function HeroSections(props: {data: HeroSectionData}) {
             <Box mt={1}>
               <span className="c-text-orange">
                 View More
-                <Icon className="c-hero-section-icon c-vertical-middle" name="link-arrow-left" color="light-orange" />
+                <Icon className="c-hero-section-icon c-vertical-middle" name="link-arrow-left" color="light-orange"/>
               </span>
             </Box>
-          </div>
+          </div>}
         </Link>
       </Grid>
     </Grid>
