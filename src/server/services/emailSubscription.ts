@@ -1,4 +1,4 @@
-import { createQueryBuilder, getRepository } from 'typeorm';
+import { createQueryBuilder } from 'typeorm';
 import { EmailSubscription } from '../../db/entity/EmailSubscription';
 import { EmailSubscriptionDto } from '../types/dto/EmailSubscriptionDto';
 
@@ -8,6 +8,4 @@ export const subscribeEmail = async (data: EmailSubscriptionDto) => {
   emailSubsription.email = data.email;
 
   await createQueryBuilder().insert().into(EmailSubscription).values(emailSubsription).orIgnore(true).execute();
-
-  // await getRepository(EmailSubscription).save(emailSubsription);
 };
