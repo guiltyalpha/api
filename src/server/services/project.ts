@@ -41,13 +41,14 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     backgroundImage: generateS3Path(project.backgroundImage),
     id: project.id,
     media: project.media,
-    projectDescription: project.projectDescription.map((x) => {
-      if (x.type !== 'image') return x;
+    projectDescription: project.projectDescription,
+    //  project.projectDescription.map((x) => {
+    //   if (x.type !== 'image') return x;
 
-      x.content = generateS3Path(x.content as string);
+    //   x.content = generateS3Path(x.content as string);
 
-      return x;
-    }),
+    //   return x;
+    // }),
     projectName: project.projectName,
     shortDescription: project.shortDescription,
     subscribeEndAt: project.subscribeEndAt,

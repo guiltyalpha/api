@@ -125,12 +125,16 @@ export class CreateProjectDto extends Project {
   @Type(() => MediaDto)
   media?: MediaDto;
 
+  // @Expose()
+  // @IsArray()
+  // @Type(() => ProjectDescriptionDto)
+  // @IsNotEmptyObject({ nullable: false }, { each: true })
+  // @ValidateNested({ each: true })
+  // projectDescription!: ProjectDescriptionDto[];
+
   @Expose()
-  @IsArray()
-  @Type(() => ProjectDescriptionDto)
-  @IsNotEmptyObject({ nullable: false }, { each: true })
-  @ValidateNested({ each: true })
-  projectDescription!: ProjectDescriptionDto[];
+  @IsString()
+  projectDescription!: string;
 
   @Expose()
   @IsNumber()

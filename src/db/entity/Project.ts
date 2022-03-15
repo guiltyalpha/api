@@ -110,10 +110,11 @@ export class Project {
   })
   media?: Media;
 
-  @Column('jsonb', {
+  @Column('varchar', {
     unique: false,
+    default: '',
   })
-  projectDescription!: ProjectDescription[];
+  projectDescription!: string;
 
   @Column('numeric', {
     unique: false,
