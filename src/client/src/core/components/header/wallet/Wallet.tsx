@@ -142,7 +142,7 @@ function Wallet() {
           anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
           transformOrigin={{ vertical: "top", horizontal: "right" }}
         >
-          <MenuItem className="c-flex-between" style={{opacity: 1}} divider={true} disabled={true} onClick={handleClose}>
+          <MenuItem className="c-flex-between" style={{opacity: 1}} divider={true} disabled={true}>
             <Box className="c-flex-items-center" mr={5}>
               <Icon name="wallet" size="20" />
               <Box ml={1}>My wallet</Box>
