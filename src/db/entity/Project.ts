@@ -162,6 +162,9 @@ export class Project {
   })
   tierCondition?: TierCondition[];
 
+  @Column('boolean', { default: false })
+  participateButton!: boolean;
+
   @CreateDateColumn()
   createdAt!: Date;
 

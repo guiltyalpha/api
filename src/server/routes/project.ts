@@ -2,7 +2,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 
-import { getProject, getProjects, getTransactionData } from '../services/project';
+import { getProject, getProjects, getTransactionData, heroSection } from '../services/project';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 
 export const project = express.Router();
@@ -53,3 +53,13 @@ project.get('/project/:id', async (req, res, next) => {
 //     next(err);
 //   }
 // });
+
+project.get('/main', async (req, res, next) => {
+  try {
+    const result = await heroSection();
+
+    res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});

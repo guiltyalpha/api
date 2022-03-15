@@ -180,4 +180,8 @@ export class CreateProjectDto extends Project {
   @Expose()
   @IsString()
   previewImage!: string;
+
+  @Expose()
+  @IsBoolean()
+  participateButton!: boolean;
 }
