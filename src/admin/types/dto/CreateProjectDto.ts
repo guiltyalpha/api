@@ -182,6 +182,7 @@ export class CreateProjectDto extends Project {
   previewImage!: string;
 
   @Expose()
-  @IsBoolean()
-  participateButton!: boolean;
+  @IsOptional()
+  @IsString()
+  participateButton!: string;
 }
