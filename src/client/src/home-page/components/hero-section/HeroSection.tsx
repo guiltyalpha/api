@@ -16,7 +16,7 @@ function HeroSections() {
       justifyContent="center"
       alignItems="center"
     >
-      <Grid item md={6} className="c-hero-section-info">
+      <Grid item md={6}>
         <h2 className="c-font-bold c-font-48-51 c-sm-font-36-42">Marketplace for ideas of the future</h2>
         <p className="c-font-16-22">
           Our goal is to create a platform that will help to cover fundraising and marketing activities
