@@ -1,6 +1,7 @@
-import {getProjectStatus, transformStatus} from './ProjectStatus';
+import ProjectStatusService from './ProjectStatusService';
+import HomeService from './HomeService';
 
 export {
-  getProjectStatus,
-  transformStatus
+  HomeService,
+  ProjectStatusService,
 }

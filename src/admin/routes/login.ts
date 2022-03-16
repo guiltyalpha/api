@@ -1,12 +1,10 @@
 import express from 'express';
-import crypto from 'crypto';
-import { sign } from 'jsonwebtoken';
 
-import { getConfig } from '../config';
+import { generateToken } from '../services/generateToken';
 
 export const login = express.Router();
 
-login.post('/login', async (req, res, next) => {
+login.post('/login', (req, res, next) => {
   try {
     const { login, password } = req.body;
 
@@ -16,23 +14,12 @@ login.post('/login', async (req, res, next) => {
       return;
     }
 
-    const config = getConfig();
-
-    const hashPassword = crypto
-      .createHmac('sha256', config.ADMIN_SECRET)
-      .update(password + config.ADMIN_SALT)
-      .digest('hex');
-
-    if (hashPassword !== config.ADMIN_PASSWORD || login !== config.ADMIN_LOGIN) {
-      res.status(401);
-      res.send({ success: false });
-      return;
-    }
-
-    const token = sign({ login: config.ADMIN_LOGIN }, config.ADMIN_SECRET, { expiresIn: '10m' });
+    const token = generateToken(login, password);
 
     res.send({ token });
   } catch (err) {
-    next(err);
+    res.status(401);
+    res.send({ success: false });
+    return;
   }
 });
