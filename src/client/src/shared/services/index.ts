@@ -1,5 +1,5 @@
-import {isSmallBP} from "./Helper";
+import HelperService from "./HelperService";
 
 export {
-  isSmallBP
+  HelperService,
 }

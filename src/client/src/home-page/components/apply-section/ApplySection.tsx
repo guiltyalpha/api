@@ -3,10 +3,10 @@ import {Box, Grid} from "@mui/material";
 
 import './ApplySection.scss';
 import {Button} from "@shared/components";
-import {isSmallBP} from "@shared/services";
+import {HelperService} from "@shared/services";
 
 function ApplySection() {
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   return (
     <Grid container mt={isSmall ? 10 : 17.5} mb={isSmall ? 10 : 17.5}
@@ -22,7 +22,7 @@ function ApplySection() {
           <p className="c-font-20-28 c-sm-font-16-22 c-text-center">CPAD is a community governed launchpad to help you launch your projects in a way that is fair for all.</p>
         </Box>
         <Box mt={5}>
-          <a className="c-button-link" href="https://docs.google.com/forms/d/e/1FAIpQLSdkyjlbqQti9UV90z40F_mNkcH4exwaL-oXPWWUZlH3QiVyAQ/viewform" target="_blank" rel="noreferrer" >
+          <a className="c-button-link" href="https://forms.gle/71jfBWkr2rj7qrU28" target="_blank" rel="noreferrer" >
             <Button type="secondary" className="c-button">Apply for INO/IDO</Button>
           </a>
         </Box>

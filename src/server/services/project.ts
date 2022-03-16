@@ -1,8 +1,13 @@
+import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
+import { getConfig } from '../config';
+import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
+import { callContract, ContractMethod } from './contract';
 import { generateS3Path } from './generateS3Path';
+import { HeroSection } from '../../db/entity/HeroSection';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
@@ -32,8 +37,6 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
 
-  console.log('getProject');
-
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
     id: project.id,
@@ -41,7 +44,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectDescription: project.projectDescription.map((x) => {
       if (x.type !== 'image') return x;
 
-      x.content = generateS3Path(x.content);
+      x.content = generateS3Path(x.content as string);
 
       return x;
     }),
@@ -51,7 +54,66 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     subscribeStartAt: project.subscribeStartAt,
     projectStartAt: project.projectStartAt,
     projectEndAt: project.projectEndAt,
+    participateButton: project.participateButton,
   };
 
   return resp;
+};
+
+export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
+  const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
+
+  const price = project.hardCap / project.totalSupply;
+
+  const messageHash = await callContract({
+    contract: project.projectAddress,
+    method: ContractMethod.getMessageHash,
+    params: {
+      $1investorWallet: transactionDto.wallet,
+      $2amount: transactionDto.amount,
+      $3price: price,
+      $4saleName: project.projectName,
+    },
+  });
+
+  const signatureData = getSignature(messageHash);
+
+  const verifyResult = await callContract({
+    contract: project.projectAddress,
+    method: ContractMethod.verify,
+    params: {
+      $1mainAddress: signatureData.signWallet,
+      $2investorWallet: transactionDto.wallet,
+      $3amount: transactionDto.amount,
+      $4price: price,
+      $5saleName: project.projectName,
+      $6signature: signatureData.signature,
+    },
+  });
+
+  if (!verifyResult) throw new Error('verifyResult false');
+
+  return messageHash;
+};
+
+const getSignature = (messageHash: string) => {
+  const config = getConfig();
+
+  const web3 = new Web3(config.ETH_NODE);
+
+  const account = web3.eth.accounts.privateKeyToAccount(config.WALLET_PRIVATE_KEY);
+
+  const signature = account.sign(messageHash).signature;
+
+  return { signature, signWallet: account.address };
+};
+
+export const heroSection = async () => {
+  const hero = await getRepository(HeroSection).findOne({ status: true });
+
+  if (!hero) return { success: false };
+
+  hero.image = generateS3Path(hero.image);
+
+  return hero;
 };

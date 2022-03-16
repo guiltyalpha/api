@@ -17,8 +17,6 @@ function Link(
       MuiLink: {
         styleOverrides: {
           root: {
-            fontSize: '16px',
-            lineHeight: '20px',
             color: '#FF764A',
           },
         },

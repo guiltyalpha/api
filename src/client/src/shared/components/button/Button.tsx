@@ -1,9 +1,18 @@
-import React from 'react';
+import React, {ReactElement} from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { Button as Btn } from '@mui/material';
 import {ButtonType} from "@shared/models";
 
-function Button(props: {className?: string; children: string, type: ButtonType, onClick?: () => void}) {
+function Button(
+  props: {
+    id?: string,
+    className?: string,
+    children: ReactElement | string,
+    size?: 'small' | 'medium' | 'large',
+    variant?: 'text' | 'outlined' | 'contained',
+    type: ButtonType,
+    onClick?: (event: any) => void,
+  }) {
   const defaultTheme = createTheme();
   const theme = createTheme({
     components: {
@@ -13,16 +22,31 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
             fontFamily: 'DM Sans, sans-serif',
             borderRadius: 0,
             textTransform: 'none',
-            padding: '14px 24px',
+            paddingLeft: '24px',
+            paddingRight: '24px',
             fontSize: '16px',
             lineHeight: '20px',
             minWidth: '200px',
+            boxShadow: 'none',
             [defaultTheme.breakpoints.down('sm')]: {
               minWidth: '100%',
               width: '100%',
             },
+            ":hover": {
+              boxShadow: 'none',
+            }
           },
-          textPrimary: {
+          sizeMedium: {
+            paddingTop: '14px',
+            paddingBottom: '14px',
+            minWidth: '200px',
+          },
+          sizeSmall: {
+            paddingTop: '8px',
+            paddingBottom: '8px',
+            minWidth: '150px',
+          },
+          containedPrimary: {
             background: '#ff6633',
             color: '#ffffff',
             ":hover": {
@@ -32,7 +56,7 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
               background: '#ee501b',
             }
           },
-          textSecondary: {
+          containedSecondary: {
             background: '#ffffff',
             color: '#222222',
             ":hover": {
@@ -44,6 +68,20 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
               background: '#222222',
             }
           },
+          outlinedSecondary: {
+            borderColor: '#222222',
+            color: '#222222',
+            ":hover": {
+              boxShadow: '0 0 0 1px #222222',
+              borderColor: '#222222',
+              backgroundColor: 'transparent',
+            },
+            ":active": {
+              boxShadow: '0 0 0 1px #222222',
+              borderColor: '#222222',
+              backgroundColor: 'transparent',
+            }
+          },
         },
       },
     },
@@ -51,7 +89,15 @@ function Button(props: {className?: string; children: string, type: ButtonType, 
 
   return (
     <ThemeProvider theme={theme}>
-      <Btn variant="text" onClick={props.onClick} color={props.type} className={props.className}>{props.children}</Btn>
+      <Btn variant={props.variant || 'contained'}
+        size={props.size || 'medium'}
+        id={props.id}
+        onClick={props.onClick}
+        color={props.type}
+        className={props.className}
+      >
+        {props.children}
+      </Btn>
     </ThemeProvider>
   );
 }
