@@ -2,10 +2,10 @@ import React from 'react';
 import {Grid, Box} from "@mui/material";
 
 import {Icon} from "@shared/components";
-import {isSmallBP} from "@shared/services";
+import {HelperService} from "@shared/services";
 
 function Features() {
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   return (
     <Grid container
