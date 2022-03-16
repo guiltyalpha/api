@@ -2,22 +2,28 @@ import React, {useEffect, useState} from 'react';
 import {Box, Grid} from "@mui/material";
 
 import {GetProjects} from "@common/interfaces";
-import { api } from '@core/services';
 import {HeroSections, Features, ProjectCard, ApplySection} from "@home-page/components";
-import {getProjectStatus} from "@home-page/services";
+import {ProjectStatusService, HomeService} from "@home-page/services";
 import {isSmallBP} from "@shared/services";
+import {HeroSectionData} from "@home-page/models";
+
 
 function Home() {
   const [projects, setProjects] = useState<Array<GetProjects> | null>(null);
+  const [heroSection, setHeroSection] = useState<HeroSectionData | null>(null);
 
   const isSmall = isSmallBP();
 
   useEffect(() => {
-    api.get('project')
+    HomeService.getProjects()
       .then((data: Array<GetProjects>) => {
         setProjects(data);
       });
 
+    HomeService.getHeroSection()
+      .then((data: HeroSectionData) => {
+        setHeroSection(data);
+      });
   }, [])
 
   const formatDate = (date: Date | null) => {
@@ -30,7 +36,7 @@ function Home() {
 
   return (
     <div>
-      <HeroSections />
+      {heroSection && <HeroSections data={heroSection}/>}
       <Features />
       {projects?.length && <Box id="upcoming-project" mt={isSmall ? 0 : 8} pt={10}>
         <h3 className="c-container c-sm-container c-font-40-48 c-sm-font-28-34">Upcoming projects</h3>
@@ -44,7 +50,7 @@ function Home() {
               <ProjectCard id={data.id}
                 img={data.previewImage}
                 goal={`${data.hardcap} ${data.projectCurrency}`}
-                status={getProjectStatus({
+                status={ProjectStatusService.getProjectStatus({
                   subscribeStartAt: data.subscribeStartAt,
                   subscribeEndAt: data.subscribeEndAt,
                   projectStartAt: data.projectStartAt,

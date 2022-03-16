@@ -162,6 +162,9 @@ export class Project {
   })
   tierCondition?: TierCondition[];
 
+  @Column('varchar', { default: null, nullable: true })
+  participateButton!: string | null;
+
   @CreateDateColumn()
   createdAt!: Date;
 

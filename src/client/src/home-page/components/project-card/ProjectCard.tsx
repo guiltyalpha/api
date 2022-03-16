@@ -3,10 +3,10 @@ import './ProjectCard.scss';
 import {Link} from "react-router-dom";
 import {Box} from "@mui/material";
 import {ProjectCardParams} from "@home-page/models";
-import {transformStatus} from "@home-page/services";
+import {ProjectStatusService} from "@home-page/services";
 
 function ProjectCard(props: ProjectCardParams) {
-  const status = transformStatus(props.status);
+  const status = ProjectStatusService.transformStatus(props.status);
   const statusClasses = `c-status-${status} c-font-12-18 c-letter-spacing-2`;
   return (
     <Link to={`/project/${props.id}`} className="c-project-card">

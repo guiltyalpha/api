@@ -7,6 +7,7 @@ import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callContract, ContractMethod } from './contract';
 import { generateS3Path } from './generateS3Path';
+import { HeroSection } from '../../db/entity/HeroSection';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
@@ -53,6 +54,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     subscribeStartAt: project.subscribeStartAt,
     projectStartAt: project.projectStartAt,
     projectEndAt: project.projectEndAt,
+    participateButton: project.participateButton,
   };
 
   return resp;
@@ -104,4 +106,14 @@ const getSignature = (messageHash: string) => {
   const signature = account.sign(messageHash).signature;
 
   return { signature, signWallet: account.address };
+};
+
+export const heroSection = async () => {
+  const hero = await getRepository(HeroSection).findOne({ status: true });
+
+  if (!hero) return { success: false };
+
+  hero.image = generateS3Path(hero.image);
+
+  return hero;
 };
