@@ -3,10 +3,10 @@ import {Link} from "react-router-dom";
 import {Box} from "@mui/material";
 
 import {Button} from "@shared/components";
-import {isSmallBP} from "@shared/services";
+import {HelperService} from "@shared/services";
 
 function NotFound() {
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   return (
     <section className="c-container c-sm-container">

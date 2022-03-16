@@ -1,14 +1,14 @@
 import React, {useEffect, useState} from "react";
 import {useParams, Navigate} from "react-router-dom";
 import {Box} from "@mui/material";
+import ReactMarkdown from 'react-markdown'
 
 import './Project.scss';
 import {GetProject} from "@common/interfaces";
 import {Button, Link, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
 import {ProjectStatusService} from "@home-page/services";
-import {isSmallBP} from "@shared/services";
-import ReactMarkdown from 'react-markdown'
+import {HelperService} from "@shared/services";
 
 function Project() {
   let { id } = useParams();
@@ -16,7 +16,7 @@ function Project() {
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   useEffect(() => {
     getProject(id);

@@ -3,10 +3,10 @@ import {Box, Grid} from "@mui/material";
 
 import './ApplySection.scss';
 import {Button} from "@shared/components";
-import {isSmallBP} from "@shared/services";
+import {HelperService} from "@shared/services";
 
 function ApplySection() {
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   return (
     <Grid container mt={isSmall ? 10 : 17.5} mb={isSmall ? 10 : 17.5}

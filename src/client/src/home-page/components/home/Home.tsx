@@ -4,7 +4,7 @@ import {Box, Grid} from "@mui/material";
 import {GetProjects} from "@common/interfaces";
 import {HeroSections, Features, ProjectCard, ApplySection} from "@home-page/components";
 import {ProjectStatusService, HomeService} from "@home-page/services";
-import {isSmallBP} from "@shared/services";
+import {HelperService} from "@shared/services";
 import {HeroSectionData} from "@home-page/models";
 
 
@@ -12,7 +12,7 @@ function Home() {
   const [projects, setProjects] = useState<Array<GetProjects> | null>(null);
   const [heroSection, setHeroSection] = useState<HeroSectionData | null>(null);
 
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   useEffect(() => {
     HomeService.getProjects()

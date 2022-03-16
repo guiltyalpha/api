@@ -4,11 +4,11 @@ import {Box, Grid} from "@mui/material";
 
 import './HeroSection.scss';
 import {Button, Icon} from "@shared/components";
-import {isSmallBP} from "@shared/services";
+import {HelperService} from "@shared/services";
 import {HeroSectionData} from "@home-page/models";
 
 function HeroSections(props: {data: HeroSectionData}) {
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   return (
     <Grid container
