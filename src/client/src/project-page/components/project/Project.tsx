@@ -7,8 +7,8 @@ import {GetProject} from "@common/interfaces";
 import {Button, Link, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
 import {ProjectStatusService} from "@home-page/services";
-import {isSmallBP} from "@shared/services";
 import {ProjectDescriptionLink} from "../../../../../db/entity/Project";
+import {HelperService} from "@shared/services";
 
 function Project() {
   let { id } = useParams();
@@ -16,7 +16,7 @@ function Project() {
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
-  const isSmall = isSmallBP();
+  const isSmall = HelperService.isSmallBP();
 
   useEffect(() => {
     getProject(id);
