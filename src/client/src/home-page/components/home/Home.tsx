@@ -46,7 +46,7 @@ function Home() {
           alignItems="stretch"
         >
           {projects.map((data) => (
-            <Grid item xl={3} lg={4} md={6} key={data.id} mt={3}>
+            <Grid item xl={3} lg={4} sm={6} xs={12} key={data.id} mt={3}>
               <ProjectCard id={data.id}
                 img={data.previewImage}
                 goal={`${data.hardcap} ${data.projectCurrency}`}
