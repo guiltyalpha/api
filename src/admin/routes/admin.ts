@@ -131,9 +131,9 @@ admin.post('/main', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const heroId = await createHeroSection(heroSectionDto);
+    await createHeroSection(heroSectionDto);
 
-    res.send({ id: heroId });
+    res.send({ succes: true });
   } catch (err) {
     next(err);
   }

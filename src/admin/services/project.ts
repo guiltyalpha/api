@@ -62,6 +62,8 @@ export const updateProject = async (id: Project['id'], data: CreateProjectDto) =
 };
 
 export const createHeroSection = async (heroDto: HeroSectionDto) => {
+  const heroExist = await getRepository(HeroSection).findOne({ where: { projectId: heroDto.projectId } });
+
   const hero = new HeroSection();
 
   hero.description = heroDto.description;
@@ -69,9 +71,10 @@ export const createHeroSection = async (heroDto: HeroSectionDto) => {
   hero.projectId = heroDto.projectId;
   hero.status = true;
 
-  const res = await getRepository(HeroSection).save(hero);
-
-  await getRepository(HeroSection).update({ id: Not(In([res.id])) }, { status: false });
-
-  return res.id;
+  if (heroExist) {
+    await getRepository(HeroSection).update(heroExist.id, hero);
+  } else {
+    const res = await getRepository(HeroSection).save(hero);
+    await getRepository(HeroSection).update({ id: Not(In([res.id])) }, { status: false });
+  }
 };
