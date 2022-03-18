@@ -5,10 +5,11 @@ import {Box} from "@mui/material";
 import './Project.scss';
 import {GetProject} from "@common/interfaces";
 import {Button, Link, SocialMedia} from "@shared/components";
-import {api} from "@core/services";
 import {ProjectStatusService} from "@home-page/services";
 import {ProjectDescriptionLink} from "../../../../../db/entity/Project";
 import {HelperService} from "@shared/services";
+import {StickyMenu} from "@base/project-page/components";
+import {ProjectService} from "@base/project-page/services";
 
 function Project() {
   let { id } = useParams();
@@ -19,13 +20,12 @@ function Project() {
   const isSmall = HelperService.isSmallBP();
 
   useEffect(() => {
-    getProject(id);
+    id ? getProject(id) : setIsError(true);
   }, []);
 
-  const getProject = (id: string | undefined) => {
-    api.get(`project/${id}`)
+  const getProject = (id: string) => {
+    ProjectService.getProject(id)
       .then((data: GetProject) => {
-        console.log(data);
         setProject(data);
         setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: data.subscribeStartAt,
@@ -56,6 +56,7 @@ function Project() {
   return (
     <>
       {isError && <Navigate to="/404" />}
+      <StickyMenu />
       <div className="c-project c-flex-column c-flex-items-center" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
         <Box className="c-project-container" mt={isSmall ? 16.25 : 27.5}>
           {false && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`}>

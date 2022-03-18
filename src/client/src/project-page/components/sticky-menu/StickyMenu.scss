@@ -1,0 +1,11 @@
+@import "../../../styles/variables";
+
+.c-sticky-menu {
+  position: fixed;
+  top: 210px;
+  right: 150px;
+  width: 362px;
+  padding: 20px;
+  border: 1px solid $color-black;
+  background-color: $color-white;
+}
