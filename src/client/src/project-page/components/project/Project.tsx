@@ -13,7 +13,7 @@ import {Markdown} from "@base/project-page/components";
 function Project() {
   let { id } = useParams();
   const [project, setProject] = useState<GetProject>();
-  const [markdown, setMarkdown] = useState<any>('');
+  const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
@@ -27,7 +27,10 @@ function Project() {
     api.get(`project/${id}`)
       .then((data: GetProject) => {
         console.log(data);
-        setMarkdown(data.projectDescription);
+        setMarkdownData({
+          md: data.projectDescription,
+          bucket: data.bucket,
+        });
         setProject(data);
         setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: data.subscribeStartAt,
@@ -79,7 +82,7 @@ function Project() {
       </div>
       <div className="c-flex-column c-flex-items-center">
         <Box className="c-project-description c-project-container" mb={isSmall ? 1.25 : 5}>
-          {markdown && <Markdown>{markdown}</Markdown> }
+          {markdownData && <Markdown bucket={markdownData.bucket}>{markdownData.md}</Markdown> }
           <Box mt={isSmall ? 2 : 3}>
             <SocialMedia
               color="black"
