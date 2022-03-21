@@ -1,5 +1,6 @@
 import { getRepository, In, Not } from 'typeorm';
 import Web3 from 'web3';
+import { DeployHistory } from '../../db/entity/DeployHistory';
 
 import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
@@ -85,7 +86,7 @@ export const createHeroSection = async (heroDto: HeroSectionDto) => {
 export const deployProject = async (projectId: Project['id']) => {
   const project = await getRepository(Project).findOne({ where: { id: projectId } });
 
-  if (!project) throw new Error();
+  if (!project || project.deployed) throw new Error();
 
   const transactionData = await callContract(
     {
@@ -114,7 +115,20 @@ export const deployProject = async (projectId: Project['id']) => {
 
   if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
 
-  // const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction);
+  const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction);
 
-  // return txResult;
+  let status = false;
+
+  if (txResult.status) {
+    await getRepository(Project).update(project.id, { deployed: true });
+    status = true;
+  }
+
+  await getRepository(DeployHistory).save({
+    projectId: project.id,
+    status,
+    transactionHash: txResult.transactionHash,
+  });
+
+  return txResult;
 };

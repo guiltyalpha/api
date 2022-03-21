@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { DeployHistory } from './DeployHistory';
 
 export interface Media {
   discord?: string;
@@ -155,4 +156,10 @@ export class Project {
 
   @Column('timestamp', { nullable: true })
   deletedAt!: Date | null;
+
+  @Column('boolean', { default: false })
+  deployed!: boolean;
+
+  @OneToMany(() => DeployHistory, (s) => s.project)
+  segments!: DeployHistory[];
 }
