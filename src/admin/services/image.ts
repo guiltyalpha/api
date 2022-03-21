@@ -3,7 +3,6 @@ import { nanoid } from 'nanoid';
 
 import { ImageDto } from '../types/dto/ImageDto';
 import { getConfig } from '../config';
-import { generateS3Path } from '../../server/services/generateS3Path';
 
 export const saveImage = async (saveImageDto: ImageDto) => {
   const { S3_BUCKET } = getConfig();
@@ -20,5 +19,5 @@ export const saveImage = async (saveImageDto: ImageDto) => {
 
   const res = await s3.upload(params).promise();
 
-  return { url: res.Key, urlForMarkdown: generateS3Path(res.Key) };
+  return res.Key;
 };

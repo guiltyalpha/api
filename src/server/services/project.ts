@@ -35,6 +35,8 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 };
 
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
+  const { S3_BUCKET } = getConfig();
+
   const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
 
   const resp: GetProject = {
@@ -56,6 +58,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectStartAt: project.projectStartAt,
     projectEndAt: project.projectEndAt,
     participateButton: project.participateButton,
+    bucket: S3_BUCKET,
   };
 
   return resp;

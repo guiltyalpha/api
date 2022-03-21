@@ -98,9 +98,9 @@ admin.post('/image', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const result = await saveImage(saveImageDto);
+    const imageUrl = await saveImage(saveImageDto);
 
-    res.send(result);
+    res.send({ url: imageUrl });
   } catch (err) {
     next(err);
   }
@@ -131,9 +131,9 @@ admin.post('/main', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const heroId = await createHeroSection(heroSectionDto);
+    await createHeroSection(heroSectionDto);
 
-    res.send({ id: heroId });
+    res.send({ succes: true });
   } catch (err) {
     next(err);
   }
