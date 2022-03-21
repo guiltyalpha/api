@@ -1,11 +1,13 @@
 import React, {ReactElement} from "react";
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm'
-import remarkGemoji from 'remark-gemoji'
+import remarkGfm from 'remark-gfm';
+import remarkGemoji from 'remark-gemoji';
 
 import './Markdown.scss';
 
 function Markdown(props: {children: string, bucket: string}) {
+  const md = props.children ? props.children.replace(/\\n/g, '\n') : '';
+
   const customCodeBlock = ({node, inline, className, children, ...props}: any): ReactElement => {
     const match = /(^#\w{6})\s(.*)/.exec(children.toString());
     return inline && match ? (
@@ -23,7 +25,7 @@ function Markdown(props: {children: string, bucket: string}) {
   return (
     <ReactMarkdown className="c-markdown"
                    rehypePlugins={[remarkGfm, remarkGemoji]}
-                   children={props.children}
+                   children={md}
                    components={{code: customCodeBlock, img: customImageBlock}} />
   );
 }
