@@ -2,15 +2,24 @@ import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
 
 import { abi } from './abi';
-import { Project } from '../../db/entity/Project';
-import { getConfig } from '../config';
+import { Project } from '../db/entity/Project';
+import { getConfig } from './config';
 
-export const callContract = async <TContractMethod extends ContractMethod>(data: ContractEvent<TContractMethod>) => {
+export const callContract = async <TContractMethod extends ContractMethod>(
+  data: ContractEvent<TContractMethod>,
+  type: 'call' | 'abi',
+) => {
   const config = getConfig();
 
   const web3 = new Web3(config.ETH_NODE);
 
   const contract = new web3.eth.Contract(abi as AbiItem[], data.contract);
+
+  if (type === 'abi') {
+    const result = await contract.methods[data.method](...Object.values(data.params)).encodeABI();
+
+    return result;
+  }
 
   const result = await contract.methods[data.method](...Object.values(data.params)).call();
 
@@ -20,6 +29,7 @@ export const callContract = async <TContractMethod extends ContractMethod>(data:
 export enum ContractMethod {
   getMessageHash = 'getMessageHash',
   verify = 'verify',
+  setupProject = 'setupProject',
 }
 
 interface GetMessageHashData {
@@ -38,11 +48,17 @@ interface VerifyHashData {
   $6signature: string;
 }
 
+interface SetupProjectData {
+  $1id: number;
+}
+
 export type ContractMethodInput<TContractMethod extends ContractMethod = ContractMethod> =
   TContractMethod extends ContractMethod.getMessageHash
     ? GetMessageHashData
     : TContractMethod extends ContractMethod.verify
     ? VerifyHashData
+    : TContractMethod extends ContractMethod.setupProject
+    ? SetupProjectData
     : null;
 
 export interface ContractEvent<TContractMethod extends ContractMethod = ContractMethod> {

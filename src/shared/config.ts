@@ -45,6 +45,16 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   ENCRYPTION_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ETH_NODE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  WALLET_PRIVATE_KEY!: string;
 }
 export interface Constants {
   algorithm: string;

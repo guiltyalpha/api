@@ -1,7 +1,10 @@
 import { getRepository, In, Not } from 'typeorm';
+import Web3 from 'web3';
 
 import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
+import { callContract, ContractMethod } from '../../shared/contract';
+import { getConfig } from '../config';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 
@@ -77,4 +80,41 @@ export const createHeroSection = async (heroDto: HeroSectionDto) => {
     const res = await getRepository(HeroSection).save(hero);
     await getRepository(HeroSection).update({ id: Not(In([res.id])) }, { status: false });
   }
+};
+
+export const deployProject = async (projectId: Project['id']) => {
+  const project = await getRepository(Project).findOne({ where: { id: projectId } });
+
+  if (!project) throw new Error();
+
+  const transactionData = await callContract(
+    {
+      contract: project.projectAddress,
+      method: ContractMethod.setupProject,
+      params: {
+        $1id: project.id,
+      },
+    },
+    'abi',
+  );
+
+  const config = getConfig();
+
+  const web3 = new Web3(config.ETH_NODE);
+
+  const account = web3.eth.accounts.privateKeyToAccount(config.WALLET_PRIVATE_KEY);
+
+  const signedTransaction = await account.signTransaction({
+    from: account.address,
+    to: project.projectAddress,
+    gasPrice: 5, //TO DO
+    gas: 400000, //TO DO
+    data: transactionData,
+  });
+
+  if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
+
+  // const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction);
+
+  // return txResult;
 };

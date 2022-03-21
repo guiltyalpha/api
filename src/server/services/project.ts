@@ -5,7 +5,7 @@ import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callContract, ContractMethod } from './contract';
+import { callContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
 
@@ -65,31 +65,37 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const price = project.hardCap / project.totalSupply;
 
-  const messageHash = await callContract({
-    contract: project.projectAddress,
-    method: ContractMethod.getMessageHash,
-    params: {
-      $1investorWallet: transactionDto.wallet,
-      $2amount: transactionDto.amount,
-      $3price: price,
-      $4saleName: project.projectName,
+  const messageHash = await callContract(
+    {
+      contract: project.projectAddress,
+      method: ContractMethod.getMessageHash,
+      params: {
+        $1investorWallet: transactionDto.wallet,
+        $2amount: transactionDto.amount,
+        $3price: price,
+        $4saleName: project.projectName,
+      },
     },
-  });
+    'call',
+  );
 
   const signatureData = getSignature(messageHash);
 
-  const verifyResult = await callContract({
-    contract: project.projectAddress,
-    method: ContractMethod.verify,
-    params: {
-      $1mainAddress: signatureData.signWallet,
-      $2investorWallet: transactionDto.wallet,
-      $3amount: transactionDto.amount,
-      $4price: price,
-      $5saleName: project.projectName,
-      $6signature: signatureData.signature,
+  const verifyResult = await callContract(
+    {
+      contract: project.projectAddress,
+      method: ContractMethod.verify,
+      params: {
+        $1mainAddress: signatureData.signWallet,
+        $2investorWallet: transactionDto.wallet,
+        $3amount: transactionDto.amount,
+        $4price: price,
+        $5saleName: project.projectName,
+        $6signature: signatureData.signature,
+      },
     },
-  });
+    'call',
+  );
 
   if (!verifyResult) throw new Error('verifyResult false');
 

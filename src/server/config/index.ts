@@ -8,16 +8,6 @@ class ConfigDto extends MainConfigDto {
   @IsInt()
   @IsNotEmpty()
   APP_PORT!: number;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  WALLET_PRIVATE_KEY!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ETH_NODE!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

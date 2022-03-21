@@ -4,7 +4,14 @@ import express from 'express';
 import { getEmails } from '../services/email';
 
 import { saveImage } from '../services/image';
-import { createHeroSection, createProject, deleteProject, getProject, updateProject } from '../services/project';
+import {
+  createHeroSection,
+  createProject,
+  deleteProject,
+  deployProject,
+  getProject,
+  updateProject,
+} from '../services/project';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
@@ -73,6 +80,8 @@ admin.put('/project/:id', async (req, res, next) => {
 
 admin.delete('/project/:id', async (req, res, next) => {
   try {
+    if (!req.params.id) next(new Error('No project id'));
+
     const projectId = parseInt(req.params.id, 10);
 
     await deleteProject(projectId);
@@ -134,6 +143,20 @@ admin.post('/main', async (req, res, next) => {
     await createHeroSection(heroSectionDto);
 
     res.send({ succes: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/project/:id/deploy', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+
+    const projectId = parseInt(req.params.id, 10);
+
+    const result = await deployProject(projectId);
+
+    res.send(result);
   } catch (err) {
     next(err);
   }
