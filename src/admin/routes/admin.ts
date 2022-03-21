@@ -98,9 +98,9 @@ admin.post('/image', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const imageUrl = await saveImage(saveImageDto);
+    const result = await saveImage(saveImageDto);
 
-    res.send({ url: imageUrl });
+    res.send(result);
   } catch (err) {
     next(err);
   }
