@@ -26,10 +26,10 @@ function ProjectCard(props: ProjectCardParams) {
             <div className="c-font-12-18 c-letter-spacing-2">SALE DATE:</div>
             <div className="c-font-bold c-font-20-28">{props.saleDate || 'TBA'}</div>
           </div>
-          {props.rise && <div className="c-project-card-detail">
+          <div className="c-project-card-detail">
             <div className="c-font-12-18 c-letter-spacing-2">RISE:</div>
-            <div className="c-font-bold c-font-20-28">{props.rise}</div>
-          </div>}
+            <div className="c-font-bold c-font-20-28">{props.rise || 'TBA'}</div>
+          </div>
         </div>
       </div>
     </Link>

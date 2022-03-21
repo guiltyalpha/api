@@ -30,7 +30,7 @@ function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
           <Grid item xl={3} lg={4} sm={6} xs={12} key={data.id} mt={3}>
             <ProjectCard id={data.id}
               img={data.previewImage}
-              rise={`${data.hardcap} ${data.projectCurrency}`}
+              rise={data.hardcap ? `${data.hardcap} ${data.projectCurrency}` : ''}
               status={ProjectStatusService.getProjectStatus({
                 subscribeStartAt: data.subscribeStartAt,
                 subscribeEndAt: data.subscribeEndAt,
