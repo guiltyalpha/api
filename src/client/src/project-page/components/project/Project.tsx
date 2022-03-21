@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {useParams, Navigate} from "react-router-dom";
 import {Box} from "@mui/material";
-import ReactMarkdown from 'react-markdown'
 
 import './Project.scss';
 import {GetProject} from "@common/interfaces";
@@ -9,10 +8,12 @@ import {Button, Link, SocialMedia} from "@shared/components";
 import {api} from "@core/services";
 import {ProjectStatusService} from "@home-page/services";
 import {HelperService} from "@shared/services";
+import {Markdown} from "@base/project-page/components";
 
 function Project() {
   let { id } = useParams();
   const [project, setProject] = useState<GetProject>();
+  const [markdown, setMarkdown] = useState<any>('');
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
@@ -26,6 +27,7 @@ function Project() {
     api.get(`project/${id}`)
       .then((data: GetProject) => {
         console.log(data);
+        setMarkdown(data.projectDescription);
         setProject(data);
         setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: data.subscribeStartAt,
@@ -39,7 +41,7 @@ function Project() {
           setIsError(true);
         }
       });
-  }
+  };
 
   return (
     <div>
@@ -79,7 +81,7 @@ function Project() {
       </div>
       <div className="c-flex-column c-flex-items-center">
         <Box className="c-project-description c-project-container" mb={isSmall ? 1.25 : 5}>
-          {project?.projectDescription && <ReactMarkdown children={project.projectDescription} className="markdown-body"/>}
+          {markdown && <Markdown>{markdown}</Markdown> }
           <Box mt={isSmall ? 2 : 3}>
             <SocialMedia
               color="black"
