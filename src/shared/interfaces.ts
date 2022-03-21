@@ -24,4 +24,6 @@ export interface GetProject {
   projectDescription: Project['projectDescription'];
   projectStartAt: Date | null;
   projectEndAt: Date | null;
+  participateButton: string | null;
+  bucket: string;
 }

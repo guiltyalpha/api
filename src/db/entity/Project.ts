@@ -14,18 +14,6 @@ export interface TierCondition {
   price: number;
 }
 
-export interface ProjectDescription {
-  type: ProjectDescriptionType;
-  content: string;
-}
-
-export enum ProjectDescriptionType {
-  text = 'text',
-  image = 'image',
-  title = 'title',
-  paragraph = 'paragraph',
-}
-
 @Entity()
 export class Project {
   @PrimaryGeneratedColumn()
@@ -103,10 +91,11 @@ export class Project {
   })
   media?: Media;
 
-  @Column('jsonb', {
+  @Column('varchar', {
     unique: false,
+    default: '',
   })
-  projectDescription!: ProjectDescription[];
+  projectDescription!: string;
 
   @Column('numeric', {
     unique: false,
@@ -154,6 +143,9 @@ export class Project {
     unique: false,
   })
   tierCondition?: TierCondition[];
+
+  @Column('varchar', { default: null, nullable: true })
+  participateButton!: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;

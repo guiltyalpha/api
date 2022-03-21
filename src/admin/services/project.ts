@@ -1,6 +1,9 @@
-import { getRepository } from 'typeorm';
+import { getRepository, In, Not } from 'typeorm';
+
+import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
+import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 
 const dataToProject = (data: CreateProjectDto) => {
   const project = new Project();
@@ -29,6 +32,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.vesting = data.vesting;
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
+  project.participateButton = data.participateButton;
 
   return project;
 };
@@ -55,4 +59,22 @@ export const updateProject = async (id: Project['id'], data: CreateProjectDto) =
   const project = dataToProject(data);
 
   await getRepository(Project).update(id, project);
+};
+
+export const createHeroSection = async (heroDto: HeroSectionDto) => {
+  const heroExist = await getRepository(HeroSection).findOne({ where: { projectId: heroDto.projectId } });
+
+  const hero = new HeroSection();
+
+  hero.description = heroDto.description;
+  hero.image = heroDto.image;
+  hero.projectId = heroDto.projectId;
+  hero.status = true;
+
+  if (heroExist) {
+    await getRepository(HeroSection).update(heroExist.id, hero);
+  } else {
+    const res = await getRepository(HeroSection).save(hero);
+    await getRepository(HeroSection).update({ id: Not(In([res.id])) }, { status: false });
+  }
 };

@@ -1,10 +1,12 @@
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
+import { getEmails } from '../services/email';
 
 import { saveImage } from '../services/image';
-import { createProject, deleteProject, getProject, updateProject } from '../services/project';
+import { createHeroSection, createProject, deleteProject, getProject, updateProject } from '../services/project';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
+import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
 
 export const admin = express.Router();
@@ -99,6 +101,39 @@ admin.post('/image', async (req, res, next) => {
     const imageUrl = await saveImage(saveImageDto);
 
     res.send({ url: imageUrl });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/email', async (req, res, next) => {
+  try {
+    const emails = await getEmails();
+
+    res.send(emails);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/main', async (req, res, next) => {
+  try {
+    const heroSectionDto = plainToClass(HeroSectionDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(heroSectionDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await createHeroSection(heroSectionDto);
+
+    res.send({ succes: true });
   } catch (err) {
     next(err);
   }

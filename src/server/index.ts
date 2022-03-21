@@ -7,9 +7,10 @@ import { initDBConnection } from '../db/initDBConnection';
 
 const log = logger(__filename);
 
+export const server: Application = express();
+
 const init = async () => {
   const config = getConfig();
-
   const dbConnection = await initDBConnection({
     database: config.DB_NAME,
     host: config.DB_HOST,
@@ -18,13 +19,11 @@ const init = async () => {
     username: config.DB_USER,
   });
 
-  const app: Application = express();
-
-  const httpServer = app.listen(config.APP_PORT); //for websocket connection
+  const httpServer = server.listen(config.APP_PORT); //for websocket connection
 
   log.info(`APP Server is running on port: ${config.APP_PORT}`);
 
-  app.use(router);
+  server.use(router);
 
   const gracefulShutdown = async () => {
     try {
