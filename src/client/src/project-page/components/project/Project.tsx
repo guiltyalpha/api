@@ -51,7 +51,7 @@ function Project() {
       {isError && <Navigate to="/404" />}
       <div className="c-project c-flex-column c-flex-items-center" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
         <Box className="c-project-container" mt={isSmall ? 16.25 : 27.5}>
-          {false && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`}>
+          {status && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`}>
             {status}
           </div>}
           <Box className="c-project-info" pb={isSmall ? 15 : 28}>
