@@ -145,7 +145,7 @@ function Wallet() {
           <MenuItem className="c-flex-between" style={{opacity: 1}} divider={true} disabled={true}>
             <Box className="c-flex-items-center" mr={5}>
               <Icon name="wallet" size="20" />
-              <Box ml={1}>My wallet</Box>
+              <Box ml={1}>My Wallet</Box>
             </Box>
             <Box>{shortAddress}</Box>
           </MenuItem>

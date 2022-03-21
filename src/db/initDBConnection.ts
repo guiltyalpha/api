@@ -48,7 +48,7 @@ export const getConnectionOptions = async (dbConfig: DBConfig, host?: string): P
   const config = dbConfig;
   const migrations: ConnectionOptions['migrations'] = [indexMigrations(resolve(__dirname, './migration/'))];
 
-  let connectionOptions: ConnectionOptions = {
+  const connectionOptions: ConnectionOptions = {
     type: 'postgres',
     host: host || config.host,
     port: config.port,

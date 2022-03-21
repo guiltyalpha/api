@@ -1,14 +1,10 @@
 @import "../../../styles/styles";
 
 .c-project {
-  background-color: $color-white;
+  background-color: rgba($color-black, 0.3);
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
-
-  &-tint {
-    background-color: rgba($color-black, 0.3);
-  }
 
   &-info {
     color: $color-white;
@@ -28,6 +24,9 @@
 
   &-description {
     img {
+      display: block;
+      margin: 0 auto;
+      max-height: 450px;
       max-width: 100%;
     }
   }
