@@ -6,14 +6,15 @@ import './Project.scss';
 import {GetProject} from "@common/interfaces";
 import {Button, Link, SocialMedia} from "@shared/components";
 import {ProjectStatusService} from "@home-page/services";
-import {ProjectDescriptionLink} from "../../../../../db/entity/Project";
 import {HelperService} from "@shared/services";
 import {StickyMenu} from "@base/project-page/components";
 import {ProjectService} from "@base/project-page/services";
+import {Markdown} from "@base/project-page/components";
 
 function Project() {
   let { id } = useParams();
   const [project, setProject] = useState<GetProject>();
+  const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
@@ -26,6 +27,11 @@ function Project() {
   const getProject = (id: string) => {
     ProjectService.getProject(id)
       .then((data: GetProject) => {
+        console.log(data);
+        setMarkdownData({
+          md: data.projectDescription,
+          bucket: data.bucket,
+        });
         setProject(data);
         setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: data.subscribeStartAt,
@@ -39,19 +45,7 @@ function Project() {
           setIsError(true);
         }
       });
-  }
-
-  const getContent = (content: string | Array<string | ProjectDescriptionLink>) => {
-    if (typeof content === "string") {
-      return content;
-    } else {
-      return content.map((item, index) =>
-        typeof item === "string" ?
-          item :
-          <Link key={index} href={item.url} target="_blank" rel="noreferrer" underline="hover">{item.title}</Link>
-      )
-    }
-  }
+  };
 
   return (
     <>
@@ -59,7 +53,7 @@ function Project() {
       <StickyMenu />
       <div className="c-project c-flex-column c-flex-items-center" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
         <Box className="c-project-container" mt={isSmall ? 16.25 : 27.5}>
-          {false && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`}>
+          {status && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`}>
             {status}
           </div>}
           <Box className="c-project-info" pb={isSmall ? 15 : 28}>
@@ -90,16 +84,7 @@ function Project() {
       </div>
       <div className="c-flex-column c-flex-items-center">
         <Box className="c-project-description c-project-container" mb={isSmall ? 1.25 : 5}>
-          {project?.projectDescription.map((data, index) => (
-            <div key={index}>
-              {data.type === 'title' && <Box mt={isSmall ? 7.5 : 11}><h5 className="c-font-40-48 c-sm-font-28-34 c-font-bold">{getContent(data.content)}</h5></Box>}
-              {data.type === 'image' && <Box mt={isSmall ? 5 : 7.5}><img src={data.content as string} alt="content image"/></Box>}
-              {data.type === 'text' && <Box mt={isSmall ? 5 : 7.5}><p className="c-font-20-28 c-sm-font-16-22">{getContent(data.content)}</p></Box>}
-              {data.type === 'paragraph' && <p className="c-font-20-28 c-sm-font-16-22">{getContent(data.content)}</p>}
-              {data.type === 'bold' && <p className="c-font-20-28 c-sm-font-16-22 c-font-bold">{getContent(data.content)}</p>}
-              {data.type === 'italic' && <p className="c-font-20-28 c-sm-font-16-22 c-font-italic">{getContent(data.content)}</p>}
-            </div>
-          ))}
+          {markdownData && <Markdown bucket={markdownData.bucket}>{markdownData.md}</Markdown> }
           <Box mt={isSmall ? 2 : 3}>
             <SocialMedia
               color="black"

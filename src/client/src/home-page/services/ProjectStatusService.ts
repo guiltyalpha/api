@@ -18,6 +18,8 @@ export default class ProjectStatusService {
         return 'WHITELISTING CLOSED';
       case subscribeStartAt && subscribeEndAt && subscribeStartAt < new Date() && subscribeEndAt > new Date():
         return 'WHITELISTING OPEN';
+      case !subscribeStartAt && !subscribeEndAt && !projectStartAt && !projectEndAt:
+        return '';
       default:
         return 'TBA';
     }
