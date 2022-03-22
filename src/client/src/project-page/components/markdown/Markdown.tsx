@@ -6,8 +6,6 @@ import remarkGemoji from 'remark-gemoji';
 import './Markdown.scss';
 
 function Markdown(props: {children: string, bucket: string}) {
-  const md = props.children ? props.children.replace(/\\n/g, '&nbsp;\n\r') : '';
-
   const customCodeBlock = ({node, inline, className, children, ...props}: any): ReactElement => {
     const match = /(^#\w{6})\s(.*)/.exec(children.toString());
     return inline && match ? (
@@ -25,7 +23,7 @@ function Markdown(props: {children: string, bucket: string}) {
   return (
     <ReactMarkdown className="c-markdown"
                    rehypePlugins={[remarkGfm, remarkGemoji]}
-                   children={md}
+                   children={props.children}
                    components={{code: customCodeBlock, img: customImageBlock}} />
   );
 }
