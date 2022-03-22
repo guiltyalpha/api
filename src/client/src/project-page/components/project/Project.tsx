@@ -19,6 +19,15 @@ function Project() {
 
   const isSmall = HelperService.isSmallBP();
 
+  const parseMd = (text: string): string => {
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      console.warn('Error during parsing JSON', e);
+    }
+    return text;
+  }
+
   useEffect(() => {
     getProject(id);
   }, []);
@@ -26,9 +35,8 @@ function Project() {
   const getProject = (id: string | undefined) => {
     api.get(`project/${id}`)
       .then((data: GetProject) => {
-        console.log(data);
         setMarkdownData({
-          md: data.projectDescription,
+          md: parseMd(data.projectDescription),
           bucket: data.bucket,
         });
         setProject(data);
