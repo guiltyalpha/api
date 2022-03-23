@@ -4,8 +4,19 @@
   position: fixed;
   top: 210px;
   right: 150px;
-  width: 362px;
+  min-width: 362px;
   padding: 20px;
   border: 1px solid $color-black;
   background-color: $color-white;
+
+  .c-progress-bar {
+    height: 5px;
+    width: 100%;
+    background-color: $color-g2;
+
+    .c-progress {
+      height: 5px;
+      background-color: $color-y2;
+    }
+  }
 }

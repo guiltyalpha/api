@@ -1,8 +1,8 @@
 import React from 'react';
-import {Grid, Box} from "@mui/material";
+import { Grid, Box } from '@mui/material';
 
-import {Icon} from "@shared/components";
-import {HelperService} from "@shared/services";
+import { Icon } from '@shared/components';
+import { HelperService } from '@shared/services';
 
 function Features() {
   const isSmall = HelperService.isSmallBP();
@@ -48,7 +48,5 @@ function Features() {
     </Grid>
   );
 }
-
-
 
 export default Features;

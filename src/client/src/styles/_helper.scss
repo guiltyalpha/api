@@ -56,6 +56,10 @@
   color: $color-green;
 }
 
+.c-text-gray {
+  color: $color-g4;
+}
+
 .c-text-no-decoration {
   text-decoration: none;
 }
@@ -63,6 +67,10 @@
 .c-margin-auto {
   display: block;
   margin: auto;
+}
+
+.c-full-width {
+  width: 100%;
 }
 
 .c-clamp-four-lines {

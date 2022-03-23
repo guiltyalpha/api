@@ -1,13 +1,14 @@
 import React from 'react';
 import './ProjectCard.scss';
-import {Link} from "react-router-dom";
-import {Box} from "@mui/material";
-import {ProjectCardParams} from "@home-page/models";
-import {ProjectStatusService} from "@home-page/services";
+import { Link } from 'react-router-dom';
+import { Box } from '@mui/material';
+import { ProjectCardParams } from '@home-page/models';
+import { ProjectStatusService } from '@home-page/services';
 
 function ProjectCard(props: ProjectCardParams) {
   const status = ProjectStatusService.transformStatus(props.status);
   const statusClasses = `c-status-${status} c-font-12-18 c-letter-spacing-2`;
+
   return (
     <Link to={`/project/${props.id}`} className="c-project-card">
       <div className="c-project-card-img c-flex-center c-flex-items-center">
@@ -35,7 +36,5 @@ function ProjectCard(props: ProjectCardParams) {
     </Link>
   );
 }
-
-
 
 export default ProjectCard;
