@@ -90,5 +90,17 @@
   table {
     width: 100%;
     table-layout: fixed;
+
+    td {
+      padding: 0 20px;
+
+      &:first-child {
+        padding-left: 0;
+      }
+
+      &:last-child {
+        padding-right: 0;
+      }
+    }
   }
 }
