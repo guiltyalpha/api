@@ -95,6 +95,7 @@ function Project() {
             <SocialMedia
               color="black"
               align="left"
+              size="24"
               telegram={project?.media?.telegram || "hidden"}
               discord={project?.media?.discord || "hidden"}
               instagram={project?.media?.instagram || "hidden"}
