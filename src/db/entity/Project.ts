@@ -14,25 +14,6 @@ export interface TierCondition {
   price: number;
 }
 
-export interface ProjectDescriptionLink {
-  title: string;
-  url: string;
-}
-
-export interface ProjectDescription {
-  type: ProjectDescriptionType;
-  content: string | Array<string | ProjectDescriptionLink>;
-}
-
-export enum ProjectDescriptionType {
-  text = 'text',
-  image = 'image',
-  title = 'title',
-  paragraph = 'paragraph',
-  bold = 'bold',
-  italic = 'italic',
-}
-
 @Entity()
 export class Project {
   @PrimaryGeneratedColumn()
@@ -110,15 +91,17 @@ export class Project {
   })
   media?: Media;
 
-  @Column('jsonb', {
+  @Column('varchar', {
     unique: false,
+    default: '',
   })
-  projectDescription!: ProjectDescription[];
+  projectDescription!: string;
 
   @Column('numeric', {
     unique: false,
+    nullable: true,
   })
-  hardCap!: number;
+  hardCap!: number | null;
 
   @Column('numeric', {
     unique: false,
@@ -133,8 +116,9 @@ export class Project {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
-  projectCurrency!: string;
+  projectCurrency!: string | null;
 
   @Column('varchar', {
     unique: false,
