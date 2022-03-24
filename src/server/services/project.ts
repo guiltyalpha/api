@@ -67,7 +67,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
   const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
 
-  const price = project.hardCap / project.totalSupply;
+  // const price = project.hardCap / project.totalSupply;
 
   const messageHash = await callContract({
     contract: project.projectAddress,
@@ -75,7 +75,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     params: {
       $1investorWallet: transactionDto.wallet,
       $2amount: transactionDto.amount,
-      $3price: price,
+      $3price: 0,
       $4saleName: project.projectName,
     },
   });
@@ -89,7 +89,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       $1mainAddress: signatureData.signWallet,
       $2investorWallet: transactionDto.wallet,
       $3amount: transactionDto.amount,
-      $4price: price,
+      $4price: 0,
       $5saleName: project.projectName,
       $6signature: signatureData.signature,
     },

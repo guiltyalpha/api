@@ -9,8 +9,8 @@ export interface GetProjects {
   shortDescription: string;
   projectStartAt: Date | null;
   projectEndAt: Date | null;
-  hardcap: number;
-  projectCurrency: string;
+  hardcap: number | null;
+  projectCurrency: string | null;
 }
 
 export interface GetProject {
