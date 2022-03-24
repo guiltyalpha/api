@@ -35,19 +35,22 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 };
 
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
+  const { S3_BUCKET } = getConfig();
+
   const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
     id: project.id,
     media: project.media,
-    projectDescription: project.projectDescription.map((x) => {
-      if (x.type !== 'image') return x;
+    projectDescription: project.projectDescription,
+    //  project.projectDescription.map((x) => {
+    //   if (x.type !== 'image') return x;
 
-      x.content = generateS3Path(x.content as string);
+    //   x.content = generateS3Path(x.content as string);
 
-      return x;
-    }),
+    //   return x;
+    // }),
     projectName: project.projectName,
     shortDescription: project.shortDescription,
     subscribeEndAt: project.subscribeEndAt,
@@ -55,6 +58,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectStartAt: project.projectStartAt,
     projectEndAt: project.projectEndAt,
     participateButton: project.participateButton,
+    bucket: S3_BUCKET,
   };
 
   return resp;
@@ -63,7 +67,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
   const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
 
-  const price = project.hardCap / project.totalSupply;
+  // const price = project.hardCap / project.totalSupply;
 
   const messageHash = await callContract({
     contract: project.projectAddress,
@@ -71,7 +75,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     params: {
       $1investorWallet: transactionDto.wallet,
       $2amount: transactionDto.amount,
-      $3price: price,
+      $3price: 0,
       $4saleName: project.projectName,
     },
   });
@@ -85,7 +89,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       $1mainAddress: signatureData.signWallet,
       $2investorWallet: transactionDto.wallet,
       $3amount: transactionDto.amount,
-      $4price: price,
+      $4price: 0,
       $5saleName: project.projectName,
       $6signature: signatureData.signature,
     },
