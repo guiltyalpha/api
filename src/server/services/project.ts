@@ -59,6 +59,15 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectEndAt: project.projectEndAt,
     participateButton: project.participateButton,
     bucket: S3_BUCKET,
+    hardcap: project.hardCap,
+    isNFT: project.projectType === 'INO',
+    maxAllocation: project.maxAllocation,
+    minAllocation: project.minAllocation,
+    pricePerToken: project.pricePerToken,
+    projectCurrency: project.projectCurrency,
+    projectCurrencyAddress: project.projectCurrency === 'ETH' ? null : '0xe9e7cea3dedca5984780bafc599bd69add087d56', //BUSD
+    tokenAvatar: generateS3Path(project.avatar),
+    tokenSymbol: project.tokenSymbol,
   };
 
   return resp;
