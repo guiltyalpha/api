@@ -26,8 +26,8 @@ export interface GetProject {
   projectEndAt: Date | null;
   participateButton: string | null;
   bucket: string;
-  hardcap: number;
-  projectCurrency: string;
+  hardcap: number | null;
+  projectCurrency: string | null;
   tokenSymbol: string;
   pricePerToken: number;
   minAllocation: number;
