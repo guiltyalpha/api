@@ -117,7 +117,8 @@ export class CreateProjectDto extends Project {
 
   @Expose()
   @IsNumber()
-  hardCap!: number;
+  @IsOptional()
+  hardCap!: number | null;
 
   @Expose()
   @IsString()
@@ -125,7 +126,8 @@ export class CreateProjectDto extends Project {
 
   @Expose()
   @IsString()
-  projectCurrency!: string;
+  @IsOptional()
+  projectCurrency!: string | null;
 
   @Expose()
   @IsString()

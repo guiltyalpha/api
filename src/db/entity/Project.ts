@@ -99,8 +99,9 @@ export class Project {
 
   @Column('numeric', {
     unique: false,
+    nullable: true,
   })
-  hardCap!: number;
+  hardCap!: number | null;
 
   @Column('numeric', {
     unique: false,
@@ -115,8 +116,9 @@ export class Project {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
-  projectCurrency!: string;
+  projectCurrency!: string | null;
 
   @Column('varchar', {
     unique: false,
