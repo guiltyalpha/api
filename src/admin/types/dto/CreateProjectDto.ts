@@ -117,6 +117,7 @@ export class CreateProjectDto extends Project {
 
   @Expose()
   @IsNumber()
+  @IsOptional()
   hardCap!: number;
 
   @Expose()
