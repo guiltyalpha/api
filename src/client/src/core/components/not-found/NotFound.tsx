@@ -1,9 +1,9 @@
 import React from 'react';
-import {Link} from "react-router-dom";
-import {Box} from "@mui/material";
+import { Link } from 'react-router-dom';
+import { Box } from '@mui/material';
 
-import {Button} from "@shared/components";
-import {HelperService} from "@shared/services";
+import { Button } from '@shared/components';
+import { HelperService } from '@shared/services';
 
 function NotFound() {
   const isSmall = HelperService.isSmallBP();

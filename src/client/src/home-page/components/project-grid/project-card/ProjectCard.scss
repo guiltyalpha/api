@@ -1,4 +1,4 @@
-@import "../../../styles/variables";
+@import "../../../../styles/variables";
 
 .c-project-card {
   display: flex;
@@ -33,7 +33,7 @@
   &-details {
     margin-top: 20px;
     padding-top: 20px;
-    border-top: 1px solid $color-gray;
+    border-top: 1px solid $color-g3;
   }
 
   &-detail {
@@ -52,7 +52,7 @@
   }
 
   .c-status-sale {
-    color: $color-gray;
+    color: $color-g3;
   }
 
   .c-status-whitelisting-open {

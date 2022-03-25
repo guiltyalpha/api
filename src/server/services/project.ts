@@ -59,6 +59,15 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectEndAt: project.projectEndAt,
     participateButton: project.participateButton,
     bucket: S3_BUCKET,
+    hardcap: project.hardCap,
+    isNFT: project.projectType === 'INO',
+    maxAllocation: project.maxAllocation,
+    minAllocation: project.minAllocation,
+    pricePerToken: project.pricePerToken,
+    projectCurrency: project.projectCurrency,
+    projectCurrencyAddress: project.projectCurrency === 'ETH' ? null : '0xe9e7cea3dedca5984780bafc599bd69add087d56', //BUSD
+    tokenAvatar: generateS3Path(project.avatar),
+    tokenSymbol: project.tokenSymbol,
   };
 
   return resp;
@@ -67,8 +76,6 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
   const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
 
-  const price = project.hardCap / project.totalSupply;
-
   const messageHash = await callContract(
     {
       contract: project.projectAddress,
@@ -76,7 +83,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       params: {
         $1investorWallet: transactionDto.wallet,
         $2amount: transactionDto.amount,
-        $3price: price,
+        $3price: project.pricePerToken,
         $4saleName: project.projectName,
       },
     },
@@ -93,7 +100,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
         $1mainAddress: signatureData.signWallet,
         $2investorWallet: transactionDto.wallet,
         $3amount: transactionDto.amount,
-        $4price: price,
+        $4price: project.pricePerToken,
         $5saleName: project.projectName,
         $6signature: signatureData.signature,
       },

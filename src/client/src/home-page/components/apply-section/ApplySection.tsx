@@ -1,9 +1,9 @@
 import React from 'react';
-import {Box, Grid} from "@mui/material";
+import { Box, Grid } from '@mui/material';
 
 import './ApplySection.scss';
-import {Button} from "@shared/components";
-import {HelperService} from "@shared/services";
+import { Button } from '@shared/components';
+import { HelperService } from '@shared/services';
 
 function ApplySection() {
   const isSmall = HelperService.isSmallBP();

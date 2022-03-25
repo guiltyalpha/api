@@ -5,7 +5,7 @@ export interface ProjectCardParams {
   projectName: string;
   projectDescription: string;
   saleDate: string;
-  goal: string;
+  rise: string;
 }
 
 export interface ProjectApiData {
