@@ -109,10 +109,11 @@ export class Project {
   })
   raised!: number;
 
-  @Column('varchar', {
+  @Column('jsonb', {
     unique: false,
+    default: [100, 0],
   })
-  vesting!: string;
+  vesting!: number[];
 
   @Column('varchar', {
     unique: false,

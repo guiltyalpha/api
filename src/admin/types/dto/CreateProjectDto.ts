@@ -120,8 +120,8 @@ export class CreateProjectDto extends Project {
   hardCap!: number;
 
   @Expose()
-  @IsString()
-  vesting!: string;
+  @IsArray()
+  vesting!: number[];
 
   @Expose()
   @IsString()

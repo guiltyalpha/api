@@ -93,7 +93,15 @@ export const deployProject = async (projectId: Project['id']) => {
       contract: project.projectAddress,
       method: ContractMethod.setupProject,
       params: {
-        $1id: project.id,
+        $1saleId: project.id.toString(),
+        $2name: project.projectName,
+        $3tokenAddress: project.tokenAddress as string, //add validation
+        $4totalSupply: project.totalSupply,
+        $5tokenPrice: project.hardCap / project.totalSupply,
+        $6startDate: project.projectStartAt?.getTime() as number,
+        $7endDate: project.projectEndAt?.getTime() as number,
+        $8claimPeriods: project.vesting, //add validation
+        $9IsNFT: project.projectType === 'INO',
       },
     },
     'abi',
@@ -108,8 +116,6 @@ export const deployProject = async (projectId: Project['id']) => {
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: project.projectAddress,
-    gasPrice: 5, //TO DO
-    gas: 400000, //TO DO
     data: transactionData,
   });
 
