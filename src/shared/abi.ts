@@ -1,121 +1,18 @@
 export const abi = [
   {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'owner',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'spender',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'value',
-        type: 'uint256',
-      },
-    ],
-    name: 'Approval',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'from',
-        type: 'address',
-      },
-      {
-        indexed: true,
-        internalType: 'address',
-        name: 'to',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'value',
-        type: 'uint256',
-      },
-    ],
-    name: 'Transfer',
-    type: 'event',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'spender',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'approve',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    inputs: [],
     stateMutability: 'nonpayable',
-    type: 'function',
+    type: 'constructor',
   },
   {
     inputs: [
       {
-        internalType: 'address',
-        name: 'spender',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'holder',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
+        internalType: 'string',
+        name: 'id',
+        type: 'string',
       },
     ],
-    name: 'approveFor',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'burner',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'burn',
+    name: 'claim',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
@@ -124,178 +21,12 @@ export const abi = [
     inputs: [
       {
         internalType: 'address',
-        name: 'spender',
+        name: 'account',
         type: 'address',
       },
-      {
-        internalType: 'uint256',
-        name: 'subtractedValue',
-        type: 'uint256',
-      },
     ],
-    name: 'decreaseAllowance',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'spender',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'addedValue',
-        type: 'uint256',
-      },
-    ],
-    name: 'increaseAllowance',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: '_signer',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'buyer',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'price',
-        type: 'uint256',
-      },
-      {
-        internalType: 'string',
-        name: 'sale',
-        type: 'string',
-      },
-      {
-        internalType: 'bytes',
-        name: 'signature',
-        type: 'bytes',
-      },
-    ],
-    name: 'participateSale',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
-    stateMutability: 'payable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'string',
-        name: 'name',
-        type: 'string',
-      },
-      {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'supply',
-        type: 'uint256',
-      },
-      {
-        internalType: 'bool',
-        name: 'isNFT',
-        type: 'bool',
-      },
-    ],
-    name: 'setupSale',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'to',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'transfer',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'from',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'to',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'transferFrom',
-    outputs: [
-      {
-        internalType: 'bool',
-        name: '',
-        type: 'bool',
-      },
-    ],
+    name: 'flipAdminStatus',
+    outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
   },
@@ -303,32 +34,16 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'name',
+        name: 'id',
         type: 'string',
       },
       {
-        internalType: 'string',
-        name: 'symbol',
-        type: 'string',
-      },
-    ],
-    stateMutability: 'nonpayable',
-    type: 'constructor',
-  },
-  {
-    inputs: [
-      {
         internalType: 'address',
-        name: 'owner',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'spender',
+        name: 'account',
         type: 'address',
       },
     ],
-    name: 'allowance',
+    name: 'getClaimableAmount',
     outputs: [
       {
         internalType: 'uint256',
@@ -346,57 +61,6 @@ export const abi = [
         name: 'account',
         type: 'address',
       },
-    ],
-    name: 'balanceOf',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [],
-    name: 'decimals',
-    outputs: [
-      {
-        internalType: 'uint8',
-        name: '',
-        type: 'uint8',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'bytes32',
-        name: '_messageHash',
-        type: 'bytes32',
-      },
-    ],
-    name: 'getEthSignedMessageHash',
-    outputs: [
-      {
-        internalType: 'bytes32',
-        name: '',
-        type: 'bytes32',
-      },
-    ],
-    stateMutability: 'pure',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'buyer',
-        type: 'address',
-      },
       {
         internalType: 'uint256',
         name: 'amount',
@@ -404,12 +68,12 @@ export const abi = [
       },
       {
         internalType: 'uint256',
-        name: 'price',
+        name: 'maxAmount',
         type: 'uint256',
       },
       {
         internalType: 'string',
-        name: 'sale',
+        name: 'id',
         type: 'string',
       },
     ],
@@ -428,27 +92,57 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'hash',
+        name: 'id',
         type: 'string',
       },
     ],
-    name: 'getSale',
+    name: 'getTokenSaleInfo',
     outputs: [
       {
         components: [
-          {
-            internalType: 'string',
-            name: 'name',
-            type: 'string',
-          },
           {
             internalType: 'address',
             name: 'token',
             type: 'address',
           },
           {
+            internalType: 'address',
+            name: 'tokenHolder',
+            type: 'address',
+          },
+          {
             internalType: 'uint256',
-            name: 'supply',
+            name: 'tokenPrice',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'totalAllocation',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'remainingAllocation',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'startDate',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'endDate',
+            type: 'uint256',
+          },
+          {
+            internalType: 'address[]',
+            name: 'participants',
+            type: 'address[]',
+          },
+          {
+            internalType: 'uint256',
+            name: 'periodsNumber',
             type: 'uint256',
           },
           {
@@ -457,7 +151,7 @@ export const abi = [
             type: 'bool',
           },
         ],
-        internalType: 'struct CollectiblePad.Sale',
+        internalType: 'struct CollectiblePad.TokenSale',
         name: '',
         type: 'tuple',
       },
@@ -466,13 +160,36 @@ export const abi = [
     type: 'function',
   },
   {
-    inputs: [],
-    name: 'name',
-    outputs: [
+    inputs: [
       {
         internalType: 'string',
-        name: '',
+        name: 'id',
         type: 'string',
+      },
+      {
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+    ],
+    name: 'getTokenSaleParticipantInfo',
+    outputs: [
+      {
+        components: [
+          {
+            internalType: 'uint256',
+            name: 'boughtAllocation',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'claimedAllocation',
+            type: 'uint256',
+          },
+        ],
+        internalType: 'struct CollectiblePad.User',
+        name: '',
+        type: 'tuple',
       },
     ],
     stateMutability: 'view',
@@ -481,40 +198,46 @@ export const abi = [
   {
     inputs: [
       {
-        internalType: 'bytes32',
-        name: '_ethSignedMessageHash',
-        type: 'bytes32',
-      },
-      {
-        internalType: 'bytes',
-        name: '_signature',
-        type: 'bytes',
+        internalType: 'string',
+        name: 'id',
+        type: 'string',
       },
     ],
-    name: 'recoverSigner',
+    name: 'getTokenSaleParticipants',
     outputs: [
       {
-        internalType: 'address',
+        internalType: 'address[]',
         name: '',
-        type: 'address',
+        type: 'address[]',
       },
     ],
-    stateMutability: 'pure',
+    stateMutability: 'view',
     type: 'function',
   },
   {
     inputs: [
       {
         internalType: 'string',
-        name: '',
+        name: 'id',
         type: 'string',
       },
     ],
-    name: 'sales',
+    name: 'getVestingPeriods',
     outputs: [
       {
+        internalType: 'uint256[]',
+        name: '',
+        type: 'uint256[]',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
         internalType: 'string',
-        name: 'name',
+        name: 'id',
         type: 'string',
       },
       {
@@ -523,9 +246,34 @@ export const abi = [
         type: 'address',
       },
       {
+        internalType: 'address',
+        name: 'tokenHolder',
+        type: 'address',
+      },
+      {
         internalType: 'uint256',
-        name: 'supply',
+        name: 'totalAllocation',
         type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'tokenPrice',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'startDate',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'endDate',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256[]',
+        name: 'periods',
+        type: 'uint256[]',
       },
       {
         internalType: 'bool',
@@ -533,76 +281,13 @@ export const abi = [
         type: 'bool',
       },
     ],
-    stateMutability: 'view',
+    name: 'newTokenSale',
+    outputs: [],
+    stateMutability: 'nonpayable',
     type: 'function',
   },
   {
     inputs: [
-      {
-        internalType: 'bytes',
-        name: 'sig',
-        type: 'bytes',
-      },
-    ],
-    name: 'splitSignature',
-    outputs: [
-      {
-        internalType: 'bytes32',
-        name: 'r',
-        type: 'bytes32',
-      },
-      {
-        internalType: 'bytes32',
-        name: 's',
-        type: 'bytes32',
-      },
-      {
-        internalType: 'uint8',
-        name: 'v',
-        type: 'uint8',
-      },
-    ],
-    stateMutability: 'pure',
-    type: 'function',
-  },
-  {
-    inputs: [],
-    name: 'symbol',
-    outputs: [
-      {
-        internalType: 'string',
-        name: '',
-        type: 'string',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [],
-    name: 'totalSupply',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'signer',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'buyer',
-        type: 'address',
-      },
       {
         internalType: 'uint256',
         name: 'amount',
@@ -610,29 +295,131 @@ export const abi = [
       },
       {
         internalType: 'uint256',
-        name: 'price',
+        name: 'maxAmount',
         type: 'uint256',
       },
       {
         internalType: 'string',
-        name: 'sale',
+        name: 'id',
         type: 'string',
       },
-      {
-        internalType: 'bytes',
-        name: 'signature',
-        type: 'bytes',
-      },
     ],
-    name: 'verify',
-    outputs: [
+    name: 'participate',
+    outputs: [],
+    stateMutability: 'payable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
       {
         internalType: 'bool',
-        name: '',
+        name: 'approved',
         type: 'bool',
       },
     ],
-    stateMutability: 'pure',
+    name: 'setApprovalForAll',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+    ],
+    name: 'setSigner',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+    ],
+    name: 'setStablecoin',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount',
+        type: 'uint256',
+      },
+    ],
+    name: 'transferERC20',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'tokenId',
+        type: 'uint256',
+      },
+    ],
+    name: 'transferERC721',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount',
+        type: 'uint256',
+      },
+    ],
+    name: 'transferEther',
+    outputs: [],
+    stateMutability: 'nonpayable',
     type: 'function',
   },
 ];

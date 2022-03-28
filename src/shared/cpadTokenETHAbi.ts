@@ -101,14 +101,19 @@ export const abi = [
       {
         components: [
           {
-            internalType: 'string',
-            name: 'title',
-            type: 'string',
-          },
-          {
             internalType: 'address',
             name: 'token',
             type: 'address',
+          },
+          {
+            internalType: 'address',
+            name: 'tokenHolder',
+            type: 'address',
+          },
+          {
+            internalType: 'uint256',
+            name: 'tokenPrice',
+            type: 'uint256',
           },
           {
             internalType: 'uint256',
@@ -118,11 +123,6 @@ export const abi = [
           {
             internalType: 'uint256',
             name: 'remainingAllocation',
-            type: 'uint256',
-          },
-          {
-            internalType: 'uint256',
-            name: 'tokenPrice',
             type: 'uint256',
           },
           {
@@ -241,13 +241,13 @@ export const abi = [
         type: 'string',
       },
       {
-        internalType: 'string',
-        name: 'title',
-        type: 'string',
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
       },
       {
         internalType: 'address',
-        name: 'token',
+        name: 'tokenHolder',
         type: 'address',
       },
       {

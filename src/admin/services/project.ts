@@ -37,6 +37,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
   project.participateButton = data.participateButton;
+  project.tokenHolder = data.tokenHolder;
 
   return project;
 };
@@ -86,18 +87,18 @@ export const createHeroSection = async (heroDto: HeroSectionDto) => {
 export const deployProject = async (projectId: Project['id']) => {
   const project = await getRepository(Project).findOne({ where: { id: projectId } });
 
-  if (!project || project.deployed) throw new Error();
+  if (!project || project.deployed) throw new Error('already deployed');
 
   const transactionData = await callContract(
     {
       contract: project.projectAddress,
-      method: ContractMethod.setupProject,
+      method: ContractMethod.newTokenSale,
       params: {
         $1saleId: project.id.toString(),
-        $2name: project.projectName,
-        $3tokenAddress: project.tokenAddress as string, //add validation
+        $3tokenHolder: project.tokenHolder,
+        $2tokenAddress: project.tokenAddress as string, //add validation
         $4totalSupply: project.totalSupply,
-        $5tokenPrice: project.hardCap / project.totalSupply,
+        $5tokenPrice: project.pricePerToken,
         $6startDate: project.projectStartAt?.getTime() as number,
         $7endDate: project.projectEndAt?.getTime() as number,
         $8claimPeriods: project.vesting, //add validation
@@ -113,15 +114,19 @@ export const deployProject = async (projectId: Project['id']) => {
 
   const account = web3.eth.accounts.privateKeyToAccount(config.WALLET_PRIVATE_KEY);
 
+  const gasPrice = await web3.eth.getGasPrice();
+
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: project.projectAddress,
+    gas: 50000,
+    gasPrice,
     data: transactionData,
   });
 
   if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
 
-  const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction);
+  const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction).catch((err) => err.receipt);
 
   let status = false;
 

@@ -47,6 +47,12 @@ export class Project {
 
   @Column('varchar', {
     unique: false,
+    default: '',
+  })
+  tokenHolder!: string;
+
+  @Column('varchar', {
+    unique: false,
     nullable: true,
   })
   tokenAddress!: string | null;

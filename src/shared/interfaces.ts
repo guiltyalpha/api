@@ -35,4 +35,5 @@ export interface GetProject {
   tokenAvatar: string;
   isNFT: boolean;
   projectCurrencyAddress: string | null;
+  projectAddress: Project['projectAddress'];
 }

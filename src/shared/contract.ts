@@ -29,7 +29,7 @@ export const callContract = async <TContractMethod extends ContractMethod>(
 export enum ContractMethod {
   getMessageHash = 'getMessageHash',
   verify = 'verify',
-  setupProject = 'setupProject',
+  newTokenSale = 'newTokenSale',
 }
 
 interface GetMessageHashData {
@@ -50,8 +50,8 @@ interface VerifyHashData {
 
 interface SetupProjectData {
   $1saleId: string;
-  $2name: string;
-  $3tokenAddress: string;
+  $2tokenAddress: string;
+  $3tokenHolder: string;
   $4totalSupply: number;
   $5tokenPrice: number;
   $6startDate: number; //timestamp
@@ -65,7 +65,7 @@ export type ContractMethodInput<TContractMethod extends ContractMethod = Contrac
     ? GetMessageHashData
     : TContractMethod extends ContractMethod.verify
     ? VerifyHashData
-    : TContractMethod extends ContractMethod.setupProject
+    : TContractMethod extends ContractMethod.newTokenSale
     ? SetupProjectData
     : null;
 

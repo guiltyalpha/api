@@ -72,6 +72,10 @@ export class CreateProjectDto extends Project {
 
   @Expose()
   @IsString()
+  tokenHolder!: string;
+
+  @Expose()
+  @IsString()
   tokenAddress!: string | null;
 
   @Expose()
