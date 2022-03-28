@@ -163,4 +163,7 @@ export class Project {
 
   @Column('timestamp', { nullable: true })
   deletedAt!: Date | null;
+
+  @Column('boolean', { default: false })
+  showStickyMenu!: boolean;
 }

@@ -68,6 +68,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectCurrencyAddress: project.projectCurrency === 'ETH' ? null : '0xe9e7cea3dedca5984780bafc599bd69add087d56', //BUSD
     tokenAvatar: generateS3Path(project.avatar),
     tokenSymbol: project.tokenSymbol,
+    showStickyMenu: project.showStickyMenu,
   };
 
   return resp;
