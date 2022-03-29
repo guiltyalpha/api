@@ -7,6 +7,7 @@ import { Button, Icon } from '@shared/components';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { RootState } from '@store/store';
 import { resetAddress, fetchPosts } from '@store/reducers/wallet';
+import { WalletService } from '@shared/services';
 
 function Wallet() {
   const wallet = useSelector((state: RootState) => state.wallet);
@@ -81,9 +82,7 @@ function Wallet() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const ethereum: any = window.ethereum;
+    const ethereum: any = WalletService.ethereum;
 
     if (!ethereum) return;
 

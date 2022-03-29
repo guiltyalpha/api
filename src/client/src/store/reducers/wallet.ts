@@ -1,12 +1,13 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { WalletService } from '@shared/services';
-import { LoadingStatus, WalletData } from '@shared/models';
+import { LoadingStatus, NetworkData, WalletData } from '@shared/models';
 
 interface WalletState {
   isConnected: boolean;
   address: string;
   balance: string;
   status: LoadingStatus;
+  network: NetworkData;
 }
 
 const initialState: WalletState = {
@@ -14,6 +15,11 @@ const initialState: WalletState = {
   address: '',
   balance: '',
   status: 'idle',
+  network: {
+    chainId: null,
+    name: '',
+    ensAddress: '',
+  },
 };
 
 export const fetchPosts = createAsyncThunk('wallet/fetchWalletData', async (): Promise<WalletData> => {
@@ -25,6 +31,11 @@ const reset = (state: WalletState) => {
   state.balance = '';
   state.status = 'idle';
   state.isConnected = false;
+  state.network = {
+    chainId: null,
+      name: '',
+      ensAddress: '',
+  };
 };
 
 export const walletSlice = createSlice({
@@ -43,6 +54,7 @@ export const walletSlice = createSlice({
         state.balance = action.payload.balance;
         state.status = 'fulfilled';
         state.isConnected = !!action.payload.address;
+        state.network = action.payload.network;
       })
       .addCase(fetchPosts.rejected, reset);
   },
