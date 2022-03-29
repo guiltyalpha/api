@@ -38,6 +38,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.previewImage = data.previewImage;
   project.participateButton = data.participateButton;
   project.tokenHolder = data.tokenHolder;
+  project.showStickyMenu = data.showStickyMenu;
 
   return project;
 };

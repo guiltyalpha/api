@@ -4,7 +4,7 @@
   position: fixed;
   top: 210px;
   right: 150px;
-  min-width: 362px;
+  width: 362px;
   padding: 20px;
   border: 1px solid $color-black;
   background-color: $color-white;
@@ -18,5 +18,25 @@
       height: 5px;
       background-color: $color-y2;
     }
+  }
+
+  .c-text-field input {
+    padding-right: 100px;
+  }
+
+  .c-text-field-wrap {
+    position: relative;
+  }
+
+  .c-text-field-currency {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 1;
+  }
+
+  .c-token-avatar {
+    max-height: 20px;
+    max-width: 20px;
   }
 }

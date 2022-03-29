@@ -1,6 +1,6 @@
-import React, {HTMLAttributeAnchorTarget, ReactElement} from 'react';
+import React, { HTMLAttributeAnchorTarget, ReactElement } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import {Link as Lnk} from '@mui/material';
+import { Link as Lnk } from '@mui/material';
 
 function Link(
   props: {

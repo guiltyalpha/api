@@ -177,4 +177,7 @@ export class Project {
 
   @OneToMany(() => DeployHistory, (s) => s.project)
   segments!: DeployHistory[];
+
+  @Column('boolean', { default: false })
+  showStickyMenu!: boolean;
 }

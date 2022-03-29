@@ -1,6 +1,7 @@
 import { Expose, Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDateString,
   IsInstance,
   IsInt,
@@ -174,4 +175,8 @@ export class CreateProjectDto extends Project {
   @IsOptional()
   @IsString()
   participateButton!: string;
+
+  @Expose()
+  @IsBoolean()
+  showStickyMenu!: boolean;
 }
