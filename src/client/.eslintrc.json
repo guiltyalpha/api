@@ -1,5 +1,6 @@
 {
   "extends": ["eslint:recommended", "plugin:react/recommended"],
+  "root": false,
   "plugins": ["react"],
   "parserOptions": {
     "ecmaVersion": 8,
