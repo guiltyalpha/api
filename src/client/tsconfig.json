@@ -15,6 +15,7 @@
       "@core/*": ["./src/core/*"],
       "@home-page/*": ["./src/home-page/*"],
       "@base/*": ["./src/*"],
+      "@store/*": ["./src/store/*"],
       "@shared/*": ["./src/shared/*"]
     },
     "lib": [

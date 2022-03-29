@@ -1,56 +1,130 @@
 import React from 'react';
+import { Box } from '@mui/material';
+import { NumberFormatValues } from 'react-number-format';
 
 import './StickyMenu.scss';
 import { Button, Icon } from '@shared/components';
-import { Box } from '@mui/material';
-import { GetProject } from '@common/interfaces';
-import { DateService } from '@shared/services';
+import { NumberInput } from '@base/project-page/components';
+import { LoadingStatus } from '@shared/models';
 
-function StickyMenu(props: { data: GetProject }) {
-  const { projectStartAt } = props.data;
+function StickyMenu(
+  props: {
+    saleDate: string,
+    minMaxAllocation: string,
+    availableAllocation: string,
+    tokenAvatar: string,
+    tokenSymbol: string
+    hardcap: string,
+    collected: string,
+    currency: string | null,
+    progress: string,
+    pricePerToken: number,
+    isNFT: boolean,
+    status: LoadingStatus,
+    balance: string,
+    isWalletConnected: boolean,
+    isSaleDateEnded: boolean,
+    onClick: () => void,
+  }) {
+  const itemCurrency = props.isNFT ? 'NFT' : props.tokenSymbol;
+  const balanceFontSizeClass = props.balance?.length < 11 ? 'c-font-40-48' : 'c-font-20-28';
+  const balanceClasses = `${balanceFontSizeClass} c-flex c-flex-items-center`;
 
-  const onBuy = () => {
-    // eslint-disable-next-line no-console
-    console.log('Buy button');
+  const tokenInput: React.RefObject<HTMLInputElement> = React.createRef();
+  const currencyInput: React.RefObject<HTMLInputElement> = React.createRef();
+
+  const inputChange = (input: React.RefObject<HTMLInputElement>, value: number) => {
+    if (input.current) {
+      input.current.value = value.toString();
+    }
+  };
+
+  const onTokenChange = (data: NumberFormatValues) => {
+    const { floatValue = 0 } = data;
+    const value = props.pricePerToken * floatValue;
+
+    inputChange(currencyInput, value);
+    console.log(data, currencyInput);
+  };
+
+  const onCurrencyChange = (data: NumberFormatValues) => {
+    const { floatValue = 0 } = data;
+    const value = props.pricePerToken ? floatValue / props.pricePerToken : 0;
+
+    inputChange(tokenInput, value);
   };
 
   return (
     <div className="c-sticky-menu">
-      <div className="c-font-40-48 c-flex c-flex-items-center c-flex-end">
-        <Icon name="busd" size="36" />
-        <Box ml={1.25}>100 BUSD</Box>
+      <div className={balanceClasses}>
+        <Icon name="busd" size="36"/>
+        <Box ml={1.25}>{props.hardcap} {props.isNFT ? 'NFT' : props.currency}</Box>
       </div>
       <Box mt={2}>
-        {projectStartAt && (
+        {props.saleDate && (
           <Box mt={1.25} className="c-flex-between">
             <span className="c-text-gray c-font-16-22">Sale date:</span>
-            <span className="c-font-16-22">{DateService.formatDate(projectStartAt)}</span>
+            <span className="c-font-16-22">{props.saleDate}</span>
           </Box>
         )}
         <Box mt={1.25} className="c-flex-between">
           <span className="c-text-gray c-font-16-22">Price:</span>
-          <span className="c-font-16-22">{'1 {TKN} = 10.44 BUSD'}</span>
+          <span className="c-font-16-22">{`1 ${itemCurrency} = ${props.pricePerToken} ${props.currency}`}</span>
         </Box>
         <Box mt={1.25} className="c-flex-between">
           <span className="c-text-gray c-font-16-22">Min/Max allocation:</span>
-          <span className="c-font-16-22">1,000 / 10,000 BUSD</span>
+          <span className="c-font-16-22">{props.minMaxAllocation} {props.currency}</span>
         </Box>
-        <Box mt={1.25} className="c-flex-between">
-          <span className="c-text-gray c-font-16-22">Available allocation:</span>
-          <span className="c-font-16-22">5,000 BUSD</span>
-        </Box>
+        {props.availableAllocation && props.isWalletConnected && (
+          <Box mt={1.25} className="c-flex-between">
+            <span className="c-text-gray c-font-16-22">Available allocation:</span>
+            <span className="c-font-16-22">{props.availableAllocation} {props.currency}</span>
+          </Box>
+        )}
         <>
           <Box mt={3.75} className="c-flex-between">
-            <span className="c-font-16-22">75,200 / 100,000 BUSD</span>
-            <span className="c-font-16-22">75.2%</span>
+            <span className="c-font-16-22">{props.collected} / {props.hardcap}</span>
+            <span className="c-font-16-22">{props.progress}</span>
           </Box>
           <Box mt={0.5} className="c-progress-bar">
-            <div className="c-progress" style={{ width: '75.2%', }} />
+            <div className="c-progress" style={{ width: props.progress }} />
           </Box>
         </>
+        {props.isWalletConnected &&
+          <>
+            <Box mt={2.5} className="c-text-field-wrap">
+              <div className="c-text-field-currency c-font-20-28">
+                {!props.isNFT &&
+                  <img className="c-token-avatar c-vertical-middle" src={props.tokenAvatar} alt={itemCurrency} />
+                } <span className="c-vertical-middle">{itemCurrency}</span>
+              </div>
+              <NumberInput className="c-text-field c-full-width" inputRef={tokenInput} onValueChange={onTokenChange} />
+            </Box>
+            <Box mt={0.5} className="c-text-center">
+              {!props.isNFT &&
+                <Icon name="arrows-exchange" className="c-vertical-middle"/>
+              }
+              {props.isNFT &&
+                <Icon name="arrow-down-exchange" className="c-vertical-middle"/>
+              }
+            </Box>
+            <Box mt={0.5} className="c-text-field-wrap">
+              <div className="c-text-field-currency c-font-20-28">
+                <Icon name="busd" className="c-vertical-middle" /> <span className="c-vertical-middle">{props.currency}</span>
+              </div>
+              <NumberInput disabled={props.isNFT} className="c-text-field c-full-width" inputRef={currencyInput} onValueChange={onCurrencyChange} />
+            </Box>
+          </>
+        }
         <Box mt={2.5}>
-          <Button className="c-full-width" type="primary" onClick={onBuy}>
-            Buy
+          <Button
+            className="c-full-width"
+            type="primary"
+            loading={props.status === 'pending'}
+            disabled={props.isSaleDateEnded && props.status === 'fulfilled'}
+            onClick={props.onClick}
+          >
+            {props.status === 'fulfilled' ? 'Buy' : 'Connect Wallet'}
           </Button>
         </Box>
       </Box>
