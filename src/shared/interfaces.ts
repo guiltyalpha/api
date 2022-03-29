@@ -36,4 +36,5 @@ export interface GetProject {
   isNFT: boolean;
   projectCurrencyAddress: string | null;
   showStickyMenu: boolean;
+  chainId: number;
 }
