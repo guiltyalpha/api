@@ -1,8 +1,10 @@
-import Icon from "./icon/Icon";
-import Navigation from "./navigation/Navigation";
-import SocialMedia from "./social-media/SocialMedia";
-import Button from "./button/Button";
-import Link from "./link/Link";
+import Icon from './icon/Icon';
+import Navigation from './navigation/Navigation';
+import SocialMedia from './social-media/SocialMedia';
+import Button from './button/Button';
+import Link from './link/Link';
+import TextInput from './input/TextInput';
+import NumberFormatInput from './input/NumberFormatInput';
 
 export {
   Icon,
@@ -10,4 +12,6 @@ export {
   Navigation,
   SocialMedia,
   Link,
-}
+  TextInput,
+  NumberFormatInput,
+};

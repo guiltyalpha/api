@@ -27,8 +27,7 @@ function Markdown(props: {children: string, bucket: string}) {
     <ReactMarkdown className="c-markdown"
       rehypePlugins={[remarkGfm, remarkGemoji, remarkExtendedTable]}
       remarkRehypeOptions={{ handlers: Object.assign({}, extendedTableHandlers) }}
-      components={{ code: customCodeBlock, img: customImageBlock }}
-    >
+      components={{ code: customCodeBlock, img: customImageBlock }}>
       {props.children}
     </ReactMarkdown>
   );

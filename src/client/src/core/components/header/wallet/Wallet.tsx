@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Menu, MenuItem } from '@mui/material';
 import * as ethers from 'ethers';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { Button, Icon } from '@shared/components';
-import { BigNumber } from '@ethersproject/bignumber';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { RootState } from '@store/store';
+import { resetAddress, fetchPosts } from '@store/reducers/wallet';
 
 function Wallet() {
-  const [shortAddress, setShortAddress] = useState('');
-  const [isConnected, setIsConnected] = useState(false);
+  const wallet = useSelector((state: RootState) => state.wallet);
+  const dispatch = useDispatch();
+
   const [anchorEl, setAnchorEl] = useState<Element | null>(null);
-  let timer: NodeJS.Timer;
 
   const theme = createTheme({
     components: {
@@ -34,7 +36,7 @@ function Wallet() {
             borderRadius: 0,
             margin: '8px 8px',
             padding: '12px 16px',
-            fontFamily: '"DM Sans", sans-serif',
+            fontFamily: 'DM Sans, sans-serif',
             '&.Mui-disabled': {
               margin: '0',
               padding: '20px 24px',
@@ -45,59 +47,6 @@ function Wallet() {
     },
   });
 
-  const getShortAddress = (address: string) => {
-    return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
-  };
-
-  const getWalletData = async () => {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    const ethereum: any = window.ethereum;
-
-    if (!ethereum) return;
-
-    if (timer) {
-      clearInterval(timer);
-    }
-
-    const [account] = await ethereum.request({ method: 'eth_requestAccounts' });
-    const provider = new ethers.providers.Web3Provider(ethereum);
-
-    const accountBalance: BigNumber = await provider.getBalance(account);
-    const formatBalance = ethers.utils.formatUnits(accountBalance);
-
-    const signer = provider.getSigner();
-    const address = await signer.getAddress();
-
-    if (address) {
-      setShortAddress(getShortAddress(address));
-      setIsConnected(true);
-
-      // eslint-disable-next-line no-console
-      console.log(`Balance: ${formatBalance}`);
-      timer = setInterval(() => {
-        // eslint-disable-next-line no-console
-        console.log(`Balance: ${formatBalance}`);
-      }, 6000);
-    }
-  };
-
-  const handleNetworkChange = (ethereum: any) => {
-    const provider = new ethers.providers.Web3Provider(ethereum, 'any');
-
-    provider.on('network', (_, oldNetwork) => {
-      if (oldNetwork) {
-        getWalletData();
-      }
-    });
-  };
-
-  const handleWalletChange = (ethereum: any) => {
-    ethereum.on('accountsChanged', function () {
-      getWalletData();
-    });
-  };
-
   const handleClick = () => {
     setAnchorEl(document.querySelector('#connect-wallet-btn'));
   };
@@ -106,11 +55,29 @@ function Wallet() {
     setAnchorEl(null);
   };
 
+  const connect = async () => {
+    await dispatch(fetchPosts());
+  };
+
   const disconnect = () => {
-    setShortAddress('');
-    setIsConnected(false);
+    dispatch(resetAddress());
     handleClose();
-    clearInterval(timer);
+  };
+
+  const handleNetworkChange = (ethereum: any) => {
+    const provider = new ethers.providers.Web3Provider(ethereum, 'any');
+
+    provider.on('network', (_, oldNetwork) => {
+      if (oldNetwork) {
+        connect();
+      }
+    });
+  };
+
+  const handleWalletChange = (ethereum: any) => {
+    ethereum.on('accountsChanged', function () {
+      connect();
+    });
   };
 
   useEffect(() => {
@@ -124,19 +91,13 @@ function Wallet() {
     handleWalletChange(ethereum);
   }, []);
 
-  useEffect(() => {
-    return function cleanup() {
-      clearInterval(timer);
-    };
-  });
-
   return (
     <ThemeProvider theme={theme}>
-      {!isConnected && <Button type="primary" size="small" onClick={getWalletData}>Connect Wallet</Button>}
-      {isConnected && <>
+      {!wallet.isConnected && <Button type="primary" size="small" loading={wallet.status === 'pending'} onClick={connect}>Connect Wallet</Button>}
+      {wallet.isConnected && <>
         <Button id="connect-wallet-btn" type="secondary" variant="outlined" size="small" onClick={handleClick}>
           <Box className="c-flex-items-center">
-            <Box className="c-font-16-22" mr={2}>{shortAddress}</Box>
+            <Box className="c-font-16-22" mr={2}>{wallet.address}</Box>
             {!anchorEl && <Icon name="dropdown-up" size="12"/>}
             {!!anchorEl && <Icon name="dropdown-down" size="12"/>}
           </Box>
@@ -154,7 +115,7 @@ function Wallet() {
               <Icon name="wallet" size="20" />
               <Box ml={1}>My Wallet</Box>
             </Box>
-            <Box>{shortAddress}</Box>
+            <Box>{wallet.address}</Box>
           </MenuItem>
           <MenuItem onClick={disconnect}>
             <Box className="c-flex-items-center" mr={5}>
