@@ -73,6 +73,10 @@
   width: 100%;
 }
 
+.c-nowrap {
+  white-space: nowrap;
+}
+
 .c-clamp-four-lines {
   overflow: hidden;
   display: -webkit-box;

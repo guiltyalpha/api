@@ -3,7 +3,7 @@ import { BigNumber } from '@ethersproject/bignumber';
 import { NetworkData, WalletData } from '@shared/models';
 
 export default class WalletService {
-  public static readonly ethereum = window.ethereum;
+  public static readonly ethereum = (window as any).ethereum;
 
   public static async getData(): Promise<WalletData> {
     const ethereum: any = WalletService.ethereum;
