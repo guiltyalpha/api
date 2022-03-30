@@ -66,12 +66,13 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     minAllocation: project.minAllocation,
     pricePerToken: project.pricePerToken,
     projectCurrency: project.projectCurrency,
-    projectCurrencyAddress: project.projectCurrency === 'ETH' ? null : '0xe9e7cea3dedca5984780bafc599bd69add087d56', //BUSD
+    projectCurrencyAddress: project.projectCurrencyAddress,
     tokenAvatar: generateS3Path(project.avatar),
     tokenSymbol: project.tokenSymbol,
     projectAddress: project.projectAddress,
     showStickyMenu: project.showStickyMenu,
     chainId: getChainId(project.projectCurrency),
+    projectCurrencyIcon: project.projectCurrencyIcon,
   };
 
   return resp;

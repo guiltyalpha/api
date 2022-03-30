@@ -12,12 +12,17 @@ export const validateABI = () => {
       inputs: [
         {
           internalType: 'string',
-          name: 'id',
+          name: 'saleId',
           type: 'string',
         },
         {
           internalType: 'address',
           name: 'token',
+          type: 'address',
+        },
+        {
+          internalType: 'address',
+          name: 'stablecoin',
           type: 'address',
         },
         {

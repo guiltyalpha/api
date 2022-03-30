@@ -130,6 +130,18 @@ export class Project {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
+  })
+  projectCurrencyAddress!: string | null;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  projectCurrencyIcon!: string;
+
+  @Column('varchar', {
+    unique: false,
   })
   accessType!: string;
 
