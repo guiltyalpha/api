@@ -179,4 +179,12 @@ export class CreateProjectDto extends Project {
   @Expose()
   @IsBoolean()
   showStickyMenu!: boolean;
+
+  @Expose()
+  @IsString()
+  projectCurrencyAddress!: string;
+
+  @Expose()
+  @IsString()
+  projectCurrencyIcon!: string;
 }

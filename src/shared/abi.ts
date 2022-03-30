@@ -8,7 +8,7 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
     ],
@@ -21,7 +21,7 @@ export const abi = [
     inputs: [
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
     ],
@@ -34,12 +34,12 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
     ],
@@ -58,7 +58,7 @@ export const abi = [
     inputs: [
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
       {
@@ -73,7 +73,7 @@ export const abi = [
       },
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
     ],
@@ -92,7 +92,7 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
     ],
@@ -103,6 +103,11 @@ export const abi = [
           {
             internalType: 'address',
             name: 'token',
+            type: 'address',
+          },
+          {
+            internalType: 'address',
+            name: 'stablecoin',
             type: 'address',
           },
           {
@@ -122,7 +127,7 @@ export const abi = [
           },
           {
             internalType: 'uint256',
-            name: 'remainingAllocation',
+            name: 'fulfilledAllocation',
             type: 'uint256',
           },
           {
@@ -163,12 +168,12 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
     ],
@@ -199,7 +204,7 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
     ],
@@ -218,7 +223,7 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
     ],
@@ -237,12 +242,17 @@ export const abi = [
     inputs: [
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
       {
         internalType: 'address',
         name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'stablecoin',
         type: 'address',
       },
       {
@@ -300,7 +310,7 @@ export const abi = [
       },
       {
         internalType: 'string',
-        name: 'id',
+        name: 'saleId',
         type: 'string',
       },
     ],
@@ -318,7 +328,7 @@ export const abi = [
       },
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
       {
@@ -336,24 +346,11 @@ export const abi = [
     inputs: [
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
     ],
     name: 'setSigner',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'account',
-        type: 'address',
-      },
-    ],
-    name: 'setStablecoin',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
@@ -367,7 +364,7 @@ export const abi = [
       },
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
       {
@@ -390,7 +387,7 @@ export const abi = [
       },
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
       {
@@ -408,7 +405,7 @@ export const abi = [
     inputs: [
       {
         internalType: 'address',
-        name: 'account',
+        name: 'walletAddress',
         type: 'address',
       },
       {

@@ -39,6 +39,8 @@ const dataToProject = (data: CreateProjectDto) => {
   project.participateButton = data.participateButton;
   project.tokenHolder = data.tokenHolder;
   project.showStickyMenu = data.showStickyMenu;
+  project.projectCurrencyAddress = data.projectCurrencyAddress;
+  project.projectCurrencyIcon = data.projectCurrencyIcon;
 
   return project;
 };
@@ -96,14 +98,15 @@ export const deployProject = async (projectId: Project['id']) => {
       method: ContractMethod.newTokenSale,
       params: {
         $1saleId: project.id.toString(),
-        $3tokenHolder: project.tokenHolder,
         $2tokenAddress: project.tokenAddress as string, //add validation
-        $4totalSupply: project.totalSupply,
-        $5tokenPrice: project.pricePerToken,
-        $6startDate: project.projectStartAt?.getTime() as number,
-        $7endDate: project.projectEndAt?.getTime() as number,
-        $8claimPeriods: project.vesting, //add validation
-        $9IsNFT: project.projectType === 'INO',
+        $3stablecoin: project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
+        $4tokenHolder: project.tokenHolder,
+        $5totalSupply: project.totalSupply,
+        $6tokenPrice: project.pricePerToken,
+        $7startDate: project.projectStartAt?.getTime() as number,
+        $8endDate: project.projectEndAt?.getTime() as number,
+        $9claimPeriods: project.vesting, //add validation
+        $10IsNFT: project.projectType === 'INO',
       },
     },
     'abi',

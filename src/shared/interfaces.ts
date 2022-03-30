@@ -38,6 +38,7 @@ export interface GetProject {
   projectAddress: Project['projectAddress'];
   showStickyMenu: boolean;
   chainId: number;
+  projectCurrencyIcon: string;
 }
 
 export interface Dashboard {

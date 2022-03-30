@@ -51,13 +51,14 @@ interface VerifyHashData {
 interface SetupProjectData {
   $1saleId: string;
   $2tokenAddress: string;
-  $3tokenHolder: string;
-  $4totalSupply: number;
-  $5tokenPrice: number;
-  $6startDate: number; //timestamp
-  $7endDate: number; //timestamp
-  $8claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
-  $9IsNFT: boolean;
+  $3stablecoin: string;
+  $4tokenHolder: string;
+  $5totalSupply: number;
+  $6tokenPrice: number;
+  $7startDate: number; //timestamp
+  $8endDate: number; //timestamp
+  $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
+  $10IsNFT: boolean;
 }
 
 export type ContractMethodInput<TContractMethod extends ContractMethod = ContractMethod> =
