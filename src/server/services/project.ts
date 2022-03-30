@@ -8,6 +8,7 @@ import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHash
 import { callContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
+import { getChainId } from '../../shared/chainId';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
@@ -32,19 +33,6 @@ export const getProjects = async (): Promise<GetProjects[]> => {
     return resp;
   });
   return formatedProject;
-};
-
-const getChainId = (projectCurrency: string | null) => {
-  const ETH_CHAIN_ID = 1;
-  const BSC_CHAIN_ID = 56;
-
-  if (!projectCurrency) return ETH_CHAIN_ID;
-
-  if (['BUSD'].includes(projectCurrency)) return BSC_CHAIN_ID;
-
-  if (['ETH'].includes(projectCurrency)) return ETH_CHAIN_ID;
-
-  return ETH_CHAIN_ID;
 };
 
 export const getProject = async (id: Project['id']): Promise<GetProject> => {

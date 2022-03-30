@@ -39,3 +39,13 @@ export interface GetProject {
   showStickyMenu: boolean;
   chainId: number;
 }
+
+export interface Dashboard {
+  projectId: number;
+  projectName: string;
+  vesting: number[];
+  previewImage: string;
+  chainId: number;
+  projectAddress: string;
+  tokenSymbol: string;
+}
