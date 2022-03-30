@@ -7,11 +7,12 @@ import './Project.scss';
 import { GetProject } from '@common/interfaces';
 import { Button, Link, SocialMedia } from '@shared/components';
 import { ProjectStatusService } from '@home-page/services';
-import { DateService, HelperService } from '@shared/services';
+import { DateService, HelperService, WalletService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { RootState } from '@store/store';
 import { fetchPosts } from '@store/reducers/wallet';
+import { NumberFormatValues } from 'react-number-format';
 
 function Project() {
   const { id } = useParams();
@@ -23,6 +24,8 @@ function Project() {
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
   const [collected, setCollected] = useState<number>(0);
+  const [availableAllocation, setAvailableAllocation] = useState<number>(0);
+  const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
 
   const isSmall = HelperService.isSmallBP();
@@ -40,11 +43,15 @@ function Project() {
   const getProject = (id: string) => {
     ProjectService.getProject(id)
       .then((data: GetProject) => {
+        //TODO Need to add smart contract logic
+        setAvailableAllocation((+data.maxAllocation));
+        //TODO Need to add smart contract logic
+        setCollected(1000);
+
         setMarkdownData({
           md: parseMd(data.projectDescription),
           bucket: data.bucket,
         });
-        console.log(data);
         setProject(data);
         setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: data.subscribeStartAt,
@@ -52,9 +59,6 @@ function Project() {
           projectStartAt: data.projectStartAt,
           projectEndAt: data.projectEndAt,
         }));
-
-        //TODO Need to add smart contract logic
-        setCollected(1000);
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -78,7 +82,7 @@ function Project() {
   };
 
   const addNumberSeparator = (data: number | string | null): string | null => {
-    if (!data) return null;
+    if (data == null) return null;
 
     const n = typeof data === 'string' ? parseFloat(data) : data;
 
@@ -89,16 +93,103 @@ function Project() {
     return project && project.hardcap ? Math.round((collected / project.hardcap) * 100) : 0;
   };
 
-  const isSaleDateEnded = (): boolean => {
-    return project?.projectEndAt ? new Date() > new Date(project.projectEndAt) : true;
-  }
+  const isSaleUnavailable = (): boolean => {
+    return project?.projectStartAt && project.projectEndAt
+      ? (new Date(project.projectStartAt) > new Date() || new Date() > new Date(project.projectEndAt))
+      : true;
+  };
+
+  const continuePurchasing = () => {
+    console.log('Buy clicked');
+  };
 
   const onBuy = () => {
-    console.log('Buy clicked');
+    if (project?.chainId && project.chainId !== wallet.network.chainId) {
+      WalletService.switchNetwork(project.chainId)
+        .then(() => {
+          continuePurchasing();
+        })
+        .catch((data: any) => {
+          console.warn(data);
+        });
+    }
+    continuePurchasing();
   };
 
   const onClick = () => {
     wallet.isConnected ? onBuy() : dispatch(fetchPosts());
+  };
+
+  const inputChangeAndValidate = (input: React.RefObject<HTMLInputElement>, value: number, errorTag: React.RefObject<HTMLElement>, text: string) => {
+    if (input.current) {
+      input.current.value = value.toString();
+    }
+
+    if (errorTag?.current) {
+      errorTag.current.textContent = text;
+    }
+  };
+
+  const validate = (value: number | null, currency: number): string => {
+    if (!project || value === null) return '';
+
+    if (project.minAllocation && value < +project.minAllocation) {
+      setIsStickyMenuInvalid(true);
+      return 'The allocation you’ve entered is not enough. Please check the amount for minimum allocation.';
+    }
+
+    if (value > availableAllocation) {
+      setIsStickyMenuInvalid(true);
+      return 'Available allocation exceeded';
+    }
+
+    if (currency > parseFloat(wallet.balance)) {
+      setIsStickyMenuInvalid(true);
+      return 'Not enough money on balance to participate in pre-sale';
+    }
+
+    setIsStickyMenuInvalid(false);
+    return '';
+  };
+
+  const validateCurrency = (value: number | null): string => {
+    if (!project || value === null) return '';
+
+    if (project.minAllocation && value < +project.minAllocation) {
+      setIsStickyMenuInvalid(true);
+      return 'The allocation you’ve entered is not enough. Please check the amount for minimum allocation.';
+    }
+
+    if (value > availableAllocation) {
+      setIsStickyMenuInvalid(true);
+      return 'Available allocation exceeded';
+    }
+
+    if (value > parseFloat(wallet.balance)) {
+      setIsStickyMenuInvalid(true);
+      return 'Not enough money on balance to participate in pre-sale';
+    }
+
+    setIsStickyMenuInvalid(false);
+    return '';
+  };
+
+  const onTokenChange = (input: React.RefObject<HTMLInputElement>, errorTag: React.RefObject<HTMLElement>) => {
+    return (data: NumberFormatValues) => {
+      const { floatValue = 0 } = data;
+      const value = project?.pricePerToken ? project.pricePerToken * floatValue : 0;
+
+      inputChangeAndValidate(input, value, errorTag, validate(data.floatValue, value));
+    };
+  };
+
+  const onCurrencyChange = (input: React.RefObject<HTMLInputElement>, errorTag: React.RefObject<HTMLElement>) => {
+    return (data: NumberFormatValues) => {
+      const { floatValue = 0 } = data;
+      const value = project?.pricePerToken ? floatValue / project.pricePerToken : 0;
+
+      inputChangeAndValidate(input, value, errorTag, validateCurrency(data.floatValue));
+    };
   };
 
   useEffect(() => {
@@ -112,7 +203,7 @@ function Project() {
         <StickyMenu
           saleDate={`${getSaleDate(project.projectStartAt, project.projectEndAt)} UTC`}
           minMaxAllocation={`${addNumberSeparator(project.minAllocation)} / ${addNumberSeparator(project.maxAllocation)}`}
-          availableAllocation={''}
+          availableAllocation={availableAllocation}
           tokenSymbol={project.tokenSymbol}
           tokenAvatar={project.tokenAvatar}
           hardcap={`${addNumberSeparator(project.hardcap)}`}
@@ -124,8 +215,10 @@ function Project() {
           balance={wallet.balance}
           isNFT={project.isNFT}
           isWalletConnected={wallet.isConnected}
-          isSaleDateEnded={isSaleDateEnded()}
-          onClick={onClick}
+          disabled={isSaleUnavailable() || isStickyMenuInvalid || !availableAllocation}
+          onButtonClick={onClick}
+          onTokenChange={onTokenChange}
+          onCurrencyChange={onCurrencyChange}
         />
       }
       <div className="c-project" style={{ backgroundImage: `url(${project?.backgroundImage})` }}>

@@ -11,7 +11,7 @@ function StickyMenu(
   props: {
     saleDate: string,
     minMaxAllocation: string,
-    availableAllocation: string,
+    availableAllocation: number,
     tokenAvatar: string,
     tokenSymbol: string
     hardcap: string,
@@ -23,42 +23,25 @@ function StickyMenu(
     status: LoadingStatus,
     balance: string,
     isWalletConnected: boolean,
-    isSaleDateEnded: boolean,
-    onClick: () => void,
+    disabled: boolean,
+    onButtonClick: () => void,
+    onTokenChange: (input: React.RefObject<HTMLInputElement>, error: React.RefObject<HTMLElement>) => (data: NumberFormatValues) => void,
+    onCurrencyChange: (input: React.RefObject<HTMLInputElement>, error: React.RefObject<HTMLElement>) => (data: NumberFormatValues) => void,
   }) {
-  const itemCurrency = props.isNFT ? 'NFT' : props.tokenSymbol;
+  const currency = props.isNFT ? 'NFT' : props.currency;
   const balanceFontSizeClass = props.balance?.length < 11 ? 'c-font-40-48' : 'c-font-20-28';
   const balanceClasses = `${balanceFontSizeClass} c-flex c-flex-items-center`;
 
   const tokenInput: React.RefObject<HTMLInputElement> = React.createRef();
+  const tokenError: React.RefObject<HTMLElement> = React.createRef();
   const currencyInput: React.RefObject<HTMLInputElement> = React.createRef();
-
-  const inputChange = (input: React.RefObject<HTMLInputElement>, value: number) => {
-    if (input.current) {
-      input.current.value = value.toString();
-    }
-  };
-
-  const onTokenChange = (data: NumberFormatValues) => {
-    const { floatValue = 0 } = data;
-    const value = props.pricePerToken * floatValue;
-
-    inputChange(currencyInput, value);
-    console.log(data, currencyInput);
-  };
-
-  const onCurrencyChange = (data: NumberFormatValues) => {
-    const { floatValue = 0 } = data;
-    const value = props.pricePerToken ? floatValue / props.pricePerToken : 0;
-
-    inputChange(tokenInput, value);
-  };
+  const currencyError: React.RefObject<HTMLElement> = React.createRef();
 
   return (
     <div className="c-sticky-menu">
       <div className={balanceClasses}>
         <Icon name="busd" size="36"/>
-        <Box ml={1.25}>{props.hardcap} {props.isNFT ? 'NFT' : props.currency}</Box>
+        <Box ml={1.25}>{props.hardcap} {currency}</Box>
       </div>
       <Box mt={2}>
         {props.saleDate && (
@@ -69,16 +52,16 @@ function StickyMenu(
         )}
         <Box mt={1.25} className="c-flex-between">
           <span className="c-text-gray c-font-16-22">Price:</span>
-          <span className="c-font-16-22">{`1 ${itemCurrency} = ${props.pricePerToken} ${props.currency}`}</span>
+          <span className="c-font-16-22">{`1 ${currency} = ${props.pricePerToken} ${props.currency}`}</span>
         </Box>
         <Box mt={1.25} className="c-flex-between">
           <span className="c-text-gray c-font-16-22">Min/Max allocation:</span>
-          <span className="c-font-16-22">{props.minMaxAllocation} {props.currency}</span>
+          <span className="c-font-16-22">{props.minMaxAllocation} {currency}</span>
         </Box>
-        {props.availableAllocation && props.isWalletConnected && (
+        {!!props.availableAllocation && props.isWalletConnected && (
           <Box mt={1.25} className="c-flex-between">
             <span className="c-text-gray c-font-16-22">Available allocation:</span>
-            <span className="c-font-16-22">{props.availableAllocation} {props.currency}</span>
+            <span className="c-font-16-22">{props.availableAllocation} {currency}</span>
           </Box>
         )}
         <>
@@ -95,10 +78,17 @@ function StickyMenu(
             <Box mt={2.5} className="c-text-field-wrap">
               <div className="c-text-field-currency c-font-20-28">
                 {!props.isNFT &&
-                  <img className="c-token-avatar c-vertical-middle" src={props.tokenAvatar} alt={itemCurrency} />
-                } <span className="c-vertical-middle">{itemCurrency}</span>
+                  <img className="c-token-avatar c-vertical-middle" src={props.tokenAvatar} alt={currency} />
+                } <span className="c-vertical-middle">{currency}</span>
               </div>
-              <NumberInput className="c-text-field c-full-width" inputRef={tokenInput} onValueChange={onTokenChange} />
+              <NumberInput
+                className="c-text-field c-full-width"
+                inputRef={tokenInput}
+                onValueChange={props.onTokenChange(currencyInput, tokenError)}
+              />
+              {props.isNFT &&
+                <Box mt={0.5} className="c-font-14-20 c-text-error" ref={tokenError}/>
+              }
             </Box>
             <Box mt={0.5} className="c-text-center">
               {!props.isNFT &&
@@ -112,7 +102,15 @@ function StickyMenu(
               <div className="c-text-field-currency c-font-20-28">
                 <Icon name="busd" className="c-vertical-middle" /> <span className="c-vertical-middle">{props.currency}</span>
               </div>
-              <NumberInput disabled={props.isNFT} className="c-text-field c-full-width" inputRef={currencyInput} onValueChange={onCurrencyChange} />
+              <NumberInput
+                disabled={props.isNFT}
+                className="c-text-field c-full-width"
+                inputRef={currencyInput}
+                onValueChange={props.onCurrencyChange(tokenInput, currencyError)}
+              />
+              {!props.isNFT &&
+                <Box mt={0.5} className="c-font-14-20 c-text-error" ref={currencyError}/>
+              }
             </Box>
           </>
         }
@@ -121,8 +119,8 @@ function StickyMenu(
             className="c-full-width"
             type="primary"
             loading={props.status === 'pending'}
-            disabled={props.isSaleDateEnded && props.status === 'fulfilled'}
-            onClick={props.onClick}
+            disabled={props.disabled && props.status === 'fulfilled'}
+            onClick={props.onButtonClick}
           >
             {props.status === 'fulfilled' ? 'Buy' : 'Connect Wallet'}
           </Button>

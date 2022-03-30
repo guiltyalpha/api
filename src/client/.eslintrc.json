@@ -1,5 +1,6 @@
 {
   "extends": ["eslint:recommended", "plugin:react/recommended"],
+  "ignorePatterns": ["**/src/server/**/*.ts", "**/src/shared/**/*.ts", "**/src/db/**/*.ts", "**/src/admin/**/*.ts"],
   "plugins": ["react"],
   "parserOptions": {
     "ecmaVersion": 8,
