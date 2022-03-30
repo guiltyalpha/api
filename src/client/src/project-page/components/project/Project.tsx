@@ -26,6 +26,7 @@ function Project() {
   const [collected, setCollected] = useState<number>(0);
   const [availableAllocation, setAvailableAllocation] = useState<number>(0);
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
+  const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [isError, setIsError] = useState<boolean>(false);
 
   const isSmall = HelperService.isSmallBP();
@@ -103,7 +104,16 @@ function Project() {
     console.log('Buy clicked');
   };
 
-  const onBuy = () => {
+  const onBuy = (errorTag: React.RefObject<HTMLElement>) => {
+    if (isSaleUnavailable() || collected === project.hardcap) {
+      setIsStickyMenuInvalid(true);
+      setSubmitButtonName('Sale Ended');
+
+      if (errorTag?.current) {
+        errorTag.current.textContent = 'Goal of pre-sale has been reached';
+      }
+    }
+
     if (project?.chainId && project.chainId !== wallet.network.chainId) {
       WalletService.switchNetwork(project.chainId)
         .then(() => {
@@ -116,13 +126,25 @@ function Project() {
     continuePurchasing();
   };
 
-  const onClick = () => {
-    wallet.isConnected ? onBuy() : dispatch(fetchPosts());
+  const connectWallet = () => {
+    dispatch(fetchPosts());
+    if (isSaleUnavailable() || collected === project.hardcap) {
+      setIsStickyMenuInvalid(true);
+      setSubmitButtonName('Sale Ended');
+    } else {
+      setSubmitButtonName('Buy Now');
+    }
+  };
+
+  const onClick = (errorTag: React.RefObject<HTMLElement>) => {
+    return () => {
+      wallet.isConnected ? onBuy(errorTag) : connectWallet();
+    };
   };
 
   const inputChangeAndValidate = (input: React.RefObject<HTMLInputElement>, value: number, errorTag: React.RefObject<HTMLElement>, text: string) => {
     if (input.current) {
-      input.current.value = value.toString();
+      input.current.value = addNumberSeparator(value);
     }
 
     if (errorTag?.current) {
@@ -203,18 +225,18 @@ function Project() {
         <StickyMenu
           saleDate={`${getSaleDate(project.projectStartAt, project.projectEndAt)} UTC`}
           minMaxAllocation={`${addNumberSeparator(project.minAllocation)} / ${addNumberSeparator(project.maxAllocation)}`}
-          availableAllocation={availableAllocation}
+          availableAllocation={`${addNumberSeparator(availableAllocation)}`}
           tokenSymbol={project.tokenSymbol}
           tokenAvatar={project.tokenAvatar}
           hardcap={`${addNumberSeparator(project.hardcap)}`}
           collected={`${addNumberSeparator(collected)}`}
           currency={project.projectCurrency}
           progress={`${getProgressStatus()}%`}
-          pricePerToken={project.pricePerToken}
+          pricePerToken={`${addNumberSeparator(project.pricePerToken)}`}
           status={wallet.status}
-          balance={wallet.balance}
           isNFT={project.isNFT}
-          isWalletConnected={wallet.isConnected}
+          showInputs={wallet.isConnected && !isSaleUnavailable() && collected !== project.hardcap}
+          buttonName={submitButtonName}
           disabled={isSaleUnavailable() || isStickyMenuInvalid || !availableAllocation}
           onButtonClick={onClick}
           onTokenChange={onTokenChange}
