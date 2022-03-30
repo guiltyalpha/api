@@ -3,14 +3,16 @@
 //
 // When running the script with `npx hardhat run <script>` you'll find the Hardhat
 // Runtime Environment's members available in the global scope.
-const hre = require("hardhat");
+const hre = require('hardhat');
 
 async function main() {
   const [deployer] = await hre.ethers.getSigners();
 
-  console.log("Deploying contracts with the account:", deployer.address);
+  // eslint-disable-next-line no-console
+  console.log('Deploying contracts with the account:', deployer.address);
 
-  console.log("Account balance:", (await deployer.getBalance()).toString());
+  // eslint-disable-next-line no-console
+  console.log('Account balance:', (await deployer.getBalance()).toString());
   // Hardhat always runs the compile task when running scripts with its command
   // line interface.
   //
@@ -19,12 +21,13 @@ async function main() {
   // await hre.run('compile');
 
   // We get the contract to deploy
-  const Token = await hre.ethers.getContractFactory("MCCToken");
+  const Token = await hre.ethers.getContractFactory('MCCToken');
   const token = await Token.deploy();
 
   await token.deployed();
 
-  console.log("Smart contract deployed to:", token.address);
+  // eslint-disable-next-line no-console
+  console.log('Smart contract deployed to:', token.address);
 }
 
 // We recommend this pattern to be able to use async/await everywhere

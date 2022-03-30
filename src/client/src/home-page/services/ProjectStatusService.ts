@@ -4,7 +4,7 @@ export default class ProjectStatusService {
   constructor() {
   }
 
-  static getProjectStatus(dates: ProjectStatusParams): string {
+  public static getProjectStatus(dates: ProjectStatusParams): string {
     const subscribeStartAt = dates.subscribeStartAt ? new Date(dates.subscribeStartAt) : null;
     const subscribeEndAt = dates.subscribeEndAt ? new Date(dates.subscribeEndAt) : null;
     const projectStartAt = dates.projectStartAt ? new Date(dates.projectStartAt) : null;
@@ -25,7 +25,7 @@ export default class ProjectStatusService {
     }
   }
 
-  static transformStatus(status: string): string {
+  public static transformStatus(status: string): string {
     return status.toLowerCase().replace(' ', "-");
   }
 }

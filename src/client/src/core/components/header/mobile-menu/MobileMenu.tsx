@@ -1,14 +1,9 @@
-import React from "react";
-import {
-  Box,
-  createTheme,
-  Drawer,
-  ListItem,
-  ThemeProvider,
-} from "@mui/material";
-import "./MobileMenu.scss";
-import {NavLink} from "react-router-dom";
-import {SocialMedia} from "@shared/components";
+import React from 'react';
+import { Box, createTheme, Drawer, ListItem, ThemeProvider } from '@mui/material';
+import { NavLink } from 'react-router-dom';
+
+import './MobileMenu.scss';
+import { SocialMedia } from '@shared/components';
 
 function MobileMenu(props: {onClick?: () => void}) {
   const theme = createTheme({
@@ -24,10 +19,10 @@ function MobileMenu(props: {onClick?: () => void}) {
       MuiListItem: {
         styleOverrides: {
           padding: {
-            padding: '0'
-          }
-        }
-      }
+            padding: '0',
+          },
+        },
+      },
     },
   });
 

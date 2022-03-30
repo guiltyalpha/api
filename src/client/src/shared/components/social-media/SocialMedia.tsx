@@ -1,7 +1,7 @@
 import React from 'react';
 import './SocialMedia.scss';
-import {Icon} from "@shared/components";
-import {IconColor} from "@shared/models";
+import { Icon } from '@shared/components';
+import { IconColor } from '@shared/models';
 
 function SocialMedia(
   props: {
@@ -15,6 +15,7 @@ function SocialMedia(
     size?: string,
   }) {
   const classes = `c-social-network c-flex c-align-${props.align || 'right'}`;
+
   return (
     <ul className={classes}>
       {props.web !== 'hidden' && props.web !== 'disabled' && <li><a href={props.web || '#'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="web"/></a></li>}

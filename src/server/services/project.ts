@@ -34,6 +34,19 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   return formatedProject;
 };
 
+const getChainId = (projectCurrency: string | null) => {
+  const ETH_CHAIN_ID = 1;
+  const BSC_CHAIN_ID = 56;
+
+  if (!projectCurrency) return ETH_CHAIN_ID;
+
+  if (['BUSD'].includes(projectCurrency)) return BSC_CHAIN_ID;
+
+  if (['ETH'].includes(projectCurrency)) return ETH_CHAIN_ID;
+
+  return ETH_CHAIN_ID;
+};
+
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
@@ -59,6 +72,17 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectEndAt: project.projectEndAt,
     participateButton: project.participateButton,
     bucket: S3_BUCKET,
+    hardcap: project.hardCap,
+    isNFT: project.projectType === 'INO',
+    maxAllocation: project.maxAllocation,
+    minAllocation: project.minAllocation,
+    pricePerToken: project.pricePerToken,
+    projectCurrency: project.projectCurrency,
+    projectCurrencyAddress: project.projectCurrency === 'ETH' ? null : '0xe9e7cea3dedca5984780bafc599bd69add087d56', //BUSD
+    tokenAvatar: generateS3Path(project.avatar),
+    tokenSymbol: project.tokenSymbol,
+    showStickyMenu: project.showStickyMenu,
+    chainId: getChainId(project.projectCurrency),
   };
 
   return resp;

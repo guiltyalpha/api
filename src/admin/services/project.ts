@@ -33,6 +33,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
   project.participateButton = data.participateButton;
+  project.showStickyMenu = data.showStickyMenu;
 
   return project;
 };

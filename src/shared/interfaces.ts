@@ -26,4 +26,15 @@ export interface GetProject {
   projectEndAt: Date | null;
   participateButton: string | null;
   bucket: string;
+  hardcap: number | null;
+  projectCurrency: string | null;
+  tokenSymbol: string;
+  pricePerToken: number;
+  minAllocation: number;
+  maxAllocation: number;
+  tokenAvatar: string;
+  isNFT: boolean;
+  projectCurrencyAddress: string | null;
+  showStickyMenu: boolean;
+  chainId: number;
 }

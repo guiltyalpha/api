@@ -1,20 +1,20 @@
-import React, {useState} from 'react';
-import {Link} from "react-router-dom";
-import {Box} from "@mui/material";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Box } from '@mui/material';
 import './Header.scss';
-import {Icon, Navigation, SocialMedia} from "@shared/components";
-import MobileMenu from "@core/components/header/mobile-menu/MobileMenu";
-import Wallet from "@core/components/header/wallet/Wallet";
+import { Icon, Navigation, SocialMedia } from '@shared/components';
+import MobileMenu from '@core/components/header/mobile-menu/MobileMenu';
+import Wallet from '@core/components/header/wallet/Wallet';
 
 function Header() {
   const [isMenuOpened, setIsMenuOpened] = useState<boolean>(false);
 
   const toggleMenu = () => {
     setIsMenuOpened(!isMenuOpened);
-  }
+  };
 
   return (
-    <header className="c-header c-flex-items-center" style={isMenuOpened && { backgroundColor: '#fff'} || undefined} >
+    <header className="c-header c-flex-items-center" style={isMenuOpened && { backgroundColor: '#fff' } || undefined} >
       <Box className="c-header-actions" sx={{ display: { md: 'block', sm: 'none', xs: 'none' } }} >
         <Navigation theme="light"/>
       </Box>

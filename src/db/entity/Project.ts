@@ -149,6 +149,12 @@ export class Project {
   @Column('varchar', { default: null, nullable: true })
   participateButton!: string | null;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  pricePerToken!: number;
+
   @CreateDateColumn()
   createdAt!: Date;
 
@@ -157,4 +163,7 @@ export class Project {
 
   @Column('timestamp', { nullable: true })
   deletedAt!: Date | null;
+
+  @Column('boolean', { default: false })
+  showStickyMenu!: boolean;
 }
