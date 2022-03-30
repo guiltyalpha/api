@@ -43,21 +43,22 @@ function Project() {
   const getProject = (id: string) => {
     ProjectService.getProject(id)
       .then((data: GetProject) => {
+        //TODO Need to add smart contract logic
+        setAvailableAllocation((+data.maxAllocation));
+        //TODO Need to add smart contract logic
+        setCollected(1000);
+
         setMarkdownData({
           md: parseMd(data.projectDescription),
           bucket: data.bucket,
         });
         setProject(data);
-        setAvailableAllocation(+project.maxAllocation);
         setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: data.subscribeStartAt,
           subscribeEndAt: data.subscribeEndAt,
           projectStartAt: data.projectStartAt,
           projectEndAt: data.projectEndAt,
         }));
-
-        //TODO Need to add smart contract logic
-        setCollected(1000);
       })
       .catch((error) => {
         if (error?.data?.success === false) {
