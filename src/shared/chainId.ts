@@ -1,12 +1,16 @@
-export const getChainId = (projectCurrency: string | null) => {
+import { getConfig } from './config';
+
+export const getChain = (projectCurrency: string | null) => {
+  const config = getConfig();
+
   const ETH_CHAIN_ID = 1;
   const BSC_CHAIN_ID = 56;
 
-  if (!projectCurrency) return ETH_CHAIN_ID;
+  const ethObj = { chaindId: ETH_CHAIN_ID, node: config.ethNode };
+  const bscObj = { chaindId: BSC_CHAIN_ID, node: config.bscNode };
 
-  if (['BUSD'].includes(projectCurrency)) return BSC_CHAIN_ID;
-
-  if (['ETH'].includes(projectCurrency)) return ETH_CHAIN_ID;
-
-  return ETH_CHAIN_ID;
+  if (!projectCurrency) return ethObj;
+  if (['BUSD'].includes(projectCurrency)) return bscObj;
+  if (['ETH'].includes(projectCurrency)) return ethObj;
+  return ethObj;
 };

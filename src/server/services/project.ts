@@ -8,7 +8,7 @@ import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHash
 import { callContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
-import { getChainId } from '../../shared/chainId';
+import { getChain } from '../../shared/chainId';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
@@ -39,6 +39,8 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
   const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
+
+  const chain = getChain(project.projectCurrency);
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
@@ -71,8 +73,9 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     tokenSymbol: project.tokenSymbol,
     projectAddress: project.projectAddress,
     showStickyMenu: project.showStickyMenu,
-    chainId: getChainId(project.projectCurrency),
+    chainId: chain.chaindId,
     projectCurrencyIcon: project.projectCurrencyIcon,
+    node: chain.node,
   };
 
   return resp;

@@ -39,6 +39,7 @@ export interface GetProject {
   showStickyMenu: boolean;
   chainId: number;
   projectCurrencyIcon: string;
+  node: string;
 }
 
 export interface Dashboard {
@@ -49,4 +50,5 @@ export interface Dashboard {
   chainId: number;
   projectAddress: string;
   tokenSymbol: string;
+  node: string;
 }
