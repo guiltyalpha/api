@@ -22,7 +22,7 @@ const initialState: WalletState = {
   },
 };
 
-export const fetchPosts = createAsyncThunk('wallet/fetchWalletData', async (): Promise<WalletData> => {
+export const fetchWalletData = createAsyncThunk('wallet/fetchWalletData', async (): Promise<WalletData> => {
   return WalletService.getData();
 });
 
@@ -46,17 +46,17 @@ export const walletSlice = createSlice({
   },
   extraReducers(builder) {
     builder
-      .addCase(fetchPosts.pending, (state) => {
+      .addCase(fetchWalletData.pending, (state) => {
         state.status = 'pending';
       })
-      .addCase(fetchPosts.fulfilled, (state, action) => {
+      .addCase(fetchWalletData.fulfilled, (state, action) => {
         state.address = WalletService.getShortAddress(action.payload.address);
         state.balance = action.payload.balance;
         state.status = 'fulfilled';
         state.isConnected = !!action.payload.address;
         state.network = action.payload.network;
       })
-      .addCase(fetchPosts.rejected, reset);
+      .addCase(fetchWalletData.rejected, reset);
   },
 });
 

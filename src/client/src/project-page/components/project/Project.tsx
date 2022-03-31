@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
+import * as ethers from 'ethers';
 
 import './Project.scss';
 import { GetProject } from '@common/interfaces';
@@ -11,16 +12,22 @@ import { DateService, HelperService, WalletService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { RootState } from '@store/store';
-import { fetchPosts } from '@store/reducers/wallet';
+import { fetchWalletData } from '@store/reducers/wallet';
 import { NumberFormatValues } from 'react-number-format';
+import { BigNumber } from '@ethersproject/bignumber';
+import { NetworkData } from '@shared/models';
 
 function Project() {
   const { id } = useParams();
+
+  const rinkebyProvider = new ethers.providers.JsonRpcProvider('https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7');
 
   const wallet = useSelector((state: RootState) => state.wallet);
   const dispatch = useDispatch();
 
   const [project, setProject] = useState<GetProject>();
+  const [abi, setAbi] = useState<any>();
+  const [tokenAmount, setTokenAmount] = useState<number>();
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
   const [collected, setCollected] = useState<number>(0);
@@ -42,6 +49,12 @@ function Project() {
   };
 
   const getProject = (id: string) => {
+    ProjectService.getAbi()
+      .then((abi) => {
+        console.log(abi);
+        setAbi(abi);
+      });
+
     ProjectService.getProject(id)
       .then((data: GetProject) => {
         //TODO Need to add smart contract logic
@@ -102,9 +115,32 @@ function Project() {
 
   const continuePurchasing = () => {
     console.log('Buy clicked');
+    ProjectService.postGetSignature(1, { wallet: wallet.address, amount: 2 })
+      .then((signature) => {
+        const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+
+        provider.sendTransaction(signature).then((r) => {
+          console.log('sendTransaction result', r);
+        });
+        console.log(signature);
+      });
   };
 
-  const onBuy = (errorTag: React.RefObject<HTMLElement>) => {
+  const checkNetwork = (chainId?: number) => {
+    const id = chainId || project?.chainId;
+
+    if (id && id !== wallet.network.chainId) {
+      WalletService.switchNetwork(project.chainId)
+        .then(() => {
+          continuePurchasing();
+        })
+        .catch((data: any) => {
+          console.warn(data);
+        });
+    }
+  };
+
+  const onBuy = async (errorTag: React.RefObject<HTMLElement>) => {
     if (isSaleUnavailable() || collected === project.hardcap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
@@ -114,27 +150,42 @@ function Project() {
       }
     }
 
-    if (project?.chainId && project.chainId !== wallet.network.chainId) {
-      WalletService.switchNetwork(project.chainId)
-        .then(() => {
-          continuePurchasing();
-        })
-        .catch((data: any) => {
-          console.warn(data);
-        });
-    }
+    const provider = new ethers.providers.JsonRpcProvider('https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7');
+    const network = await provider.getNetwork();
+
+    checkNetwork(network.chainId);
     continuePurchasing();
   };
 
-  const connectWallet = () => {
-    dispatch(fetchPosts());
+  const connectWallet = async () => {
+    dispatch(fetchWalletData());
     if (isSaleUnavailable() || collected === project.hardcap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
     } else {
       setSubmitButtonName('Buy Now');
     }
+
+    const contract = new ethers.Contract('0x924529cEdA2ecf47B35f8201367b2bE90318fe22', abi, rinkebyProvider);
+    const network = await rinkebyProvider.getNetwork();
+
+    const [account] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+    const providerEth = new ethers.providers.Web3Provider(WalletService.ethereum);
+    const { chainId } = await providerEth.getNetwork();
+
+    if (network.chainId && network.chainId !== chainId) {
+      await WalletService.switchNetwork(network.chainId);
+    }
+
+    contract.getTokenSaleInfo(1).then((d: any) => {
+      console.log(d);
+    });
+    contract.getTokenSaleParticipantInfo(1, account).then((d: any) => {
+      console.log(d);
+    });
   };
+
+
 
   const onClick = (errorTag: React.RefObject<HTMLElement>) => {
     return () => {
@@ -201,6 +252,7 @@ function Project() {
       const { floatValue = 0 } = data;
       const value = project?.pricePerToken ? project.pricePerToken * floatValue : 0;
 
+      setTokenAmount(data.floatValue);
       inputChangeAndValidate(input, value, errorTag, validate(data.floatValue, value));
     };
   };
