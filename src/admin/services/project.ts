@@ -123,7 +123,7 @@ export const deployProject = async (projectId: Project['id']) => {
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: project.projectAddress,
-    gas: 50000,
+    gas: 500000,
     gasPrice,
     data: transactionData,
   });
