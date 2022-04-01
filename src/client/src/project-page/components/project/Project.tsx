@@ -3,6 +3,7 @@ import { useParams, Navigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
+import { NumberFormatValues } from 'react-number-format';
 
 import './Project.scss';
 import { GetProject } from '@common/interfaces';
@@ -13,20 +14,15 @@ import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { RootState } from '@store/store';
 import { fetchWalletData } from '@store/reducers/wallet';
-import { NumberFormatValues } from 'react-number-format';
-import { BigNumber } from '@ethersproject/bignumber';
-import { NetworkData } from '@shared/models';
 
 function Project() {
   const { id } = useParams();
-
-  const rinkebyProvider = new ethers.providers.JsonRpcProvider('https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7');
 
   const wallet = useSelector((state: RootState) => state.wallet);
   const dispatch = useDispatch();
 
   const [project, setProject] = useState<GetProject>();
-  const [abi, setAbi] = useState<any>();
+  // const [abi, setAbi] = useState<any>();
   const [tokenAmount, setTokenAmount] = useState<number>();
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
@@ -35,6 +31,8 @@ function Project() {
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [isError, setIsError] = useState<boolean>(false);
+  const [contract, setContract] = useState<ethers.ethers.Contract>();
+  const [accountAddress, setAccountAddress] = useState<ethers.ethers.Contract>();
 
   const isSmall = HelperService.isSmallBP();
 
@@ -48,20 +46,40 @@ function Project() {
     return text;
   };
 
-  const getProject = (id: string) => {
-    ProjectService.getAbi()
-      .then((abi) => {
-        console.log(abi);
-        setAbi(abi);
+  const refreshTotalAllocation = (smartContract: ethers.ethers.Contract, projectId: number) => {
+    smartContract.getTokenSaleInfo(projectId)
+      .then((data: any) => {
+        setCollected(data.fulfilledAllocation.toString());
+      })
+      .catch((err: any) => console.warn(err))
+      .finally(() => {
+        setTimeout(() => {
+          refreshTotalAllocation(smartContract, projectId);
+        }, 6000);
       });
+  };
 
-    ProjectService.getProject(id)
+  const refreshAccountAvailableAllocation = (address: string) => {
+    contract.getTokenSaleParticipantInfo(project.id, address)
+      .then((data: any) => {
+        setAvailableAllocation(+project.maxAllocation - +data.boughtAllocation.toString());
+      })
+      .catch((err: any) => console.warn(err));
+  };
+
+  const setupSmartContractData = (abi: ethers.ethers.ContractInterface, nodeProviderData: string, contractAddress: string) => {
+    const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
+    const contract = new ethers.Contract(contractAddress, abi, node);
+
+    setContract(contract);
+    return contract;
+  };
+
+  const getRequestedData = (id: string) => {
+    const abiPromise = ProjectService.getAbi();
+
+    const projectPromise = ProjectService.getProject(id)
       .then((data: GetProject) => {
-        //TODO Need to add smart contract logic
-        setAvailableAllocation((+data.maxAllocation));
-        //TODO Need to add smart contract logic
-        setCollected(1000);
-
         setMarkdownData({
           md: parseMd(data.projectDescription),
           bucket: data.bucket,
@@ -73,6 +91,14 @@ function Project() {
           projectStartAt: data.projectStartAt,
           projectEndAt: data.projectEndAt,
         }));
+        return data;
+      });
+
+    return Promise.all([abiPromise, projectPromise])
+      .then(([abiData, projectData]: [any, GetProject]) => {
+        const contract = setupSmartContractData(abiData, projectData.node, projectData.projectAddress);
+
+        refreshTotalAllocation(contract, projectData.id);
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -126,8 +152,8 @@ function Project() {
       });
   };
 
-  const checkNetwork = (chainId?: number) => {
-    const id = chainId || project?.chainId;
+  const checkNetwork = () => {
+    const id = project?.chainId;
 
     if (id && id !== wallet.network.chainId) {
       WalletService.switchNetwork(project.chainId)
@@ -150,15 +176,16 @@ function Project() {
       }
     }
 
-    const provider = new ethers.providers.JsonRpcProvider('https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7');
-    const network = await provider.getNetwork();
-
-    checkNetwork(network.chainId);
+    checkNetwork();
     continuePurchasing();
   };
 
   const connectWallet = async () => {
     dispatch(fetchWalletData());
+    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+
+    setAccountAddress(address);
+
     if (isSaleUnavailable() || collected === project.hardcap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
@@ -166,26 +193,8 @@ function Project() {
       setSubmitButtonName('Buy Now');
     }
 
-    const contract = new ethers.Contract('0x924529cEdA2ecf47B35f8201367b2bE90318fe22', abi, rinkebyProvider);
-    const network = await rinkebyProvider.getNetwork();
-
-    const [account] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-    const providerEth = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const { chainId } = await providerEth.getNetwork();
-
-    if (network.chainId && network.chainId !== chainId) {
-      await WalletService.switchNetwork(network.chainId);
-    }
-
-    contract.getTokenSaleInfo(1).then((d: any) => {
-      console.log(d);
-    });
-    contract.getTokenSaleParticipantInfo(1, account).then((d: any) => {
-      console.log(d);
-    });
+    refreshAccountAvailableAllocation(address);
   };
-
-
 
   const onClick = (errorTag: React.RefObject<HTMLElement>) => {
     return () => {
@@ -267,7 +276,7 @@ function Project() {
   };
 
   useEffect(() => {
-    id ? getProject(id) : setIsError(true);
+    id ? getRequestedData(id) : setIsError(true);
   }, []);
 
   return (
