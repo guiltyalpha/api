@@ -5,9 +5,10 @@ import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callContract, ContractMethod } from './contract';
+import { callContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
+import { getChain } from '../../shared/chainId';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
@@ -34,23 +35,12 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   return formatedProject;
 };
 
-const getChainId = (projectCurrency: string | null) => {
-  const ETH_CHAIN_ID = 1;
-  const BSC_CHAIN_ID = 56;
-
-  if (!projectCurrency) return ETH_CHAIN_ID;
-
-  if (['BUSD'].includes(projectCurrency)) return BSC_CHAIN_ID;
-
-  if (['ETH'].includes(projectCurrency)) return ETH_CHAIN_ID;
-
-  return ETH_CHAIN_ID;
-};
-
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
   const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
+
+  const chain = getChain(project.projectCurrency);
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
@@ -78,11 +68,14 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     minAllocation: project.minAllocation,
     pricePerToken: project.pricePerToken,
     projectCurrency: project.projectCurrency,
-    projectCurrencyAddress: project.projectCurrency === 'ETH' ? null : '0xe9e7cea3dedca5984780bafc599bd69add087d56', //BUSD
+    projectCurrencyAddress: project.projectCurrencyAddress,
     tokenAvatar: generateS3Path(project.avatar),
     tokenSymbol: project.tokenSymbol,
+    projectAddress: project.projectAddress,
     showStickyMenu: project.showStickyMenu,
-    chainId: getChainId(project.projectCurrency),
+    chainId: chain.chaindId,
+    projectCurrencyIcon: project.projectCurrencyIcon,
+    node: chain.node,
   };
 
   return resp;
@@ -91,45 +84,53 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
   const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
 
-  // const price = project.hardCap / project.totalSupply;
+  const chain = getChain(project.projectCurrency);
 
-  const messageHash = await callContract({
-    contract: project.projectAddress,
-    method: ContractMethod.getMessageHash,
-    params: {
-      $1investorWallet: transactionDto.wallet,
-      $2amount: transactionDto.amount,
-      $3price: 0,
-      $4saleName: project.projectName,
+  const messageHash = await callContract(
+    {
+      contract: project.projectAddress,
+      method: ContractMethod.getMessageHash,
+      params: {
+        $1investorWallet: transactionDto.wallet,
+        $2amount: transactionDto.amount,
+        $3price: project.pricePerToken,
+        $4saleName: project.projectName,
+      },
     },
-  });
+    'call',
+    chain.node,
+  );
 
-  const signatureData = getSignature(messageHash);
+  const signatureData = getSignature(messageHash, chain.node);
 
-  const verifyResult = await callContract({
-    contract: project.projectAddress,
-    method: ContractMethod.verify,
-    params: {
-      $1mainAddress: signatureData.signWallet,
-      $2investorWallet: transactionDto.wallet,
-      $3amount: transactionDto.amount,
-      $4price: 0,
-      $5saleName: project.projectName,
-      $6signature: signatureData.signature,
+  const verifyResult = await callContract(
+    {
+      contract: project.projectAddress,
+      method: ContractMethod.verify,
+      params: {
+        $1mainAddress: signatureData.signWallet,
+        $2investorWallet: transactionDto.wallet,
+        $3amount: transactionDto.amount,
+        $4price: project.pricePerToken,
+        $5saleName: project.projectName,
+        $6signature: signatureData.signature,
+      },
     },
-  });
+    'call',
+    chain.node,
+  );
 
   if (!verifyResult) throw new Error('verifyResult false');
 
   return messageHash;
 };
 
-const getSignature = (messageHash: string) => {
+const getSignature = (messageHash: string, node: string) => {
   const config = getConfig();
 
-  const web3 = new Web3(config.ETH_NODE);
+  const web3 = new Web3(node);
 
-  const account = web3.eth.accounts.privateKeyToAccount(config.WALLET_PRIVATE_KEY);
+  const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_SIGN);
 
   const signature = account.sign(messageHash).signature;
 

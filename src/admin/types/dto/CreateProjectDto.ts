@@ -73,6 +73,10 @@ export class CreateProjectDto extends Project {
 
   @Expose()
   @IsString()
+  tokenHolder!: string;
+
+  @Expose()
+  @IsString()
   tokenAddress!: string | null;
 
   @Expose()
@@ -122,8 +126,8 @@ export class CreateProjectDto extends Project {
   hardCap!: number | null;
 
   @Expose()
-  @IsString()
-  vesting!: string;
+  @IsArray()
+  vesting!: number[];
 
   @Expose()
   @IsString()
@@ -175,4 +179,12 @@ export class CreateProjectDto extends Project {
   @Expose()
   @IsBoolean()
   showStickyMenu!: boolean;
+
+  @Expose()
+  @IsString()
+  projectCurrencyAddress!: string;
+
+  @Expose()
+  @IsString()
+  projectCurrencyIcon!: string;
 }

@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Button, Icon } from '@shared/components';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { RootState } from '@store/store';
-import { resetAddress, fetchPosts } from '@store/reducers/wallet';
+import { resetAddress, fetchWalletData } from '@store/reducers/wallet';
 import { WalletService } from '@shared/services';
 
 function Wallet() {
@@ -57,7 +57,7 @@ function Wallet() {
   };
 
   const connect = async () => {
-    await dispatch(fetchPosts());
+    await dispatch(fetchWalletData());
   };
 
   const disconnect = () => {

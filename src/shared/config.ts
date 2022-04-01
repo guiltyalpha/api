@@ -46,14 +46,21 @@ export class MainConfigDto {
   @IsNotEmpty()
   ENCRYPTION_KEY!: string;
 }
+
 export interface Constants {
   algorithm: string;
   maxImageSize: number;
+  ethNode: string;
+  bscNode: string;
+  rinkebyNode: string;
 }
 
 export const constants: Constants = {
   algorithm: 'aes-256-ctr',
   maxImageSize: Math.floor(20 * 1024 * 1024),
+  ethNode: 'https://mainnet.infura.io/v3/159686df721f4304a7f9ed765c598f6b',
+  bscNode: 'https://bsc-dataseed.binance.org/',
+  rinkebyNode: 'https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7',
 };
 
 interface MergedConfig extends Constants, MainConfigDto {}

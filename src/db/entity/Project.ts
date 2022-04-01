@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { DeployHistory } from './DeployHistory';
 
 export interface Media {
   discord?: string;
@@ -43,6 +44,12 @@ export class Project {
     unique: false,
   })
   projectAddress!: string;
+
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  tokenHolder!: string;
 
   @Column('varchar', {
     unique: false,
@@ -109,16 +116,29 @@ export class Project {
   })
   raised!: number;
 
-  @Column('varchar', {
+  @Column('jsonb', {
     unique: false,
+    default: [100, 0],
   })
-  vesting!: string;
+  vesting!: number[];
 
   @Column('varchar', {
     unique: false,
     nullable: true,
   })
   projectCurrency!: string | null;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  projectCurrencyAddress!: string | null;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  projectCurrencyIcon!: string;
 
   @Column('varchar', {
     unique: false,
@@ -163,6 +183,9 @@ export class Project {
 
   @Column('timestamp', { nullable: true })
   deletedAt!: Date | null;
+
+  @OneToMany(() => DeployHistory, (s) => s.project)
+  segments!: DeployHistory[];
 
   @Column('boolean', { default: false })
   showStickyMenu!: boolean;

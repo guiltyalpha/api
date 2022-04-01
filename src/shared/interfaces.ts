@@ -35,6 +35,20 @@ export interface GetProject {
   tokenAvatar: string;
   isNFT: boolean;
   projectCurrencyAddress: string | null;
+  projectAddress: Project['projectAddress'];
   showStickyMenu: boolean;
   chainId: number;
+  projectCurrencyIcon: string;
+  node: string;
+}
+
+export interface Dashboard {
+  projectId: number;
+  projectName: string;
+  vesting: number[];
+  previewImage: string;
+  chainId: number;
+  projectAddress: string;
+  tokenSymbol: string;
+  node: string;
 }

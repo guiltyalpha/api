@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
+import * as ethers from 'ethers';
+import { NumberFormatValues } from 'react-number-format';
 
 import './Project.scss';
 import { GetProject } from '@common/interfaces';
@@ -11,8 +13,7 @@ import { DateService, HelperService, WalletService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { RootState } from '@store/store';
-import { fetchPosts } from '@store/reducers/wallet';
-import { NumberFormatValues } from 'react-number-format';
+import { fetchWalletData } from '@store/reducers/wallet';
 
 function Project() {
   const { id } = useParams();
@@ -21,6 +22,8 @@ function Project() {
   const dispatch = useDispatch();
 
   const [project, setProject] = useState<GetProject>();
+  // const [abi, setAbi] = useState<any>();
+  const [tokenAmount, setTokenAmount] = useState<number>();
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
   const [collected, setCollected] = useState<number>(0);
@@ -28,6 +31,8 @@ function Project() {
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [isError, setIsError] = useState<boolean>(false);
+  const [contract, setContract] = useState<ethers.ethers.Contract>();
+  const [accountAddress, setAccountAddress] = useState<ethers.ethers.Contract>();
 
   const isSmall = HelperService.isSmallBP();
 
@@ -41,14 +46,40 @@ function Project() {
     return text;
   };
 
-  const getProject = (id: string) => {
-    ProjectService.getProject(id)
-      .then((data: GetProject) => {
-        //TODO Need to add smart contract logic
-        setAvailableAllocation((+data.maxAllocation));
-        //TODO Need to add smart contract logic
-        setCollected(1000);
+  const refreshTotalAllocation = (smartContract: ethers.ethers.Contract, projectId: number) => {
+    smartContract.getTokenSaleInfo(projectId)
+      .then((data: any) => {
+        setCollected(data.fulfilledAllocation.toString());
+      })
+      .catch((err: any) => console.warn(err))
+      .finally(() => {
+        setTimeout(() => {
+          refreshTotalAllocation(smartContract, projectId);
+        }, 6000);
+      });
+  };
 
+  const refreshAccountAvailableAllocation = (address: string) => {
+    contract.getTokenSaleParticipantInfo(project.id, address)
+      .then((data: any) => {
+        setAvailableAllocation(+project.maxAllocation - +data.boughtAllocation.toString());
+      })
+      .catch((err: any) => console.warn(err));
+  };
+
+  const setupSmartContractData = (abi: ethers.ethers.ContractInterface, nodeProviderData: string, contractAddress: string) => {
+    const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
+    const contract = new ethers.Contract(contractAddress, abi, node);
+
+    setContract(contract);
+    return contract;
+  };
+
+  const getRequestedData = (id: string) => {
+    const abiPromise = ProjectService.getAbi();
+
+    const projectPromise = ProjectService.getProject(id)
+      .then((data: GetProject) => {
         setMarkdownData({
           md: parseMd(data.projectDescription),
           bucket: data.bucket,
@@ -60,6 +91,14 @@ function Project() {
           projectStartAt: data.projectStartAt,
           projectEndAt: data.projectEndAt,
         }));
+        return data;
+      });
+
+    return Promise.all([abiPromise, projectPromise])
+      .then(([abiData, projectData]: [any, GetProject]) => {
+        const contract = setupSmartContractData(abiData, projectData.node, projectData.projectAddress);
+
+        refreshTotalAllocation(contract, projectData.id);
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -102,9 +141,32 @@ function Project() {
 
   const continuePurchasing = () => {
     console.log('Buy clicked');
+    ProjectService.postGetSignature(1, { wallet: wallet.address, amount: 2 })
+      .then((signature) => {
+        const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+
+        provider.sendTransaction(signature).then((r) => {
+          console.log('sendTransaction result', r);
+        });
+        console.log(signature);
+      });
   };
 
-  const onBuy = (errorTag: React.RefObject<HTMLElement>) => {
+  const checkNetwork = () => {
+    const id = project?.chainId;
+
+    if (id && id !== wallet.network.chainId) {
+      WalletService.switchNetwork(project.chainId)
+        .then(() => {
+          continuePurchasing();
+        })
+        .catch((data: any) => {
+          console.warn(data);
+        });
+    }
+  };
+
+  const onBuy = async (errorTag: React.RefObject<HTMLElement>) => {
     if (isSaleUnavailable() || collected === project.hardcap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
@@ -114,26 +176,24 @@ function Project() {
       }
     }
 
-    if (project?.chainId && project.chainId !== wallet.network.chainId) {
-      WalletService.switchNetwork(project.chainId)
-        .then(() => {
-          continuePurchasing();
-        })
-        .catch((data: any) => {
-          console.warn(data);
-        });
-    }
+    checkNetwork();
     continuePurchasing();
   };
 
-  const connectWallet = () => {
-    dispatch(fetchPosts());
+  const connectWallet = async () => {
+    dispatch(fetchWalletData());
+    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+
+    setAccountAddress(address);
+
     if (isSaleUnavailable() || collected === project.hardcap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
     } else {
       setSubmitButtonName('Buy Now');
     }
+
+    refreshAccountAvailableAllocation(address);
   };
 
   const onClick = (errorTag: React.RefObject<HTMLElement>) => {
@@ -201,6 +261,7 @@ function Project() {
       const { floatValue = 0 } = data;
       const value = project?.pricePerToken ? project.pricePerToken * floatValue : 0;
 
+      setTokenAmount(data.floatValue);
       inputChangeAndValidate(input, value, errorTag, validate(data.floatValue, value));
     };
   };
@@ -215,7 +276,7 @@ function Project() {
   };
 
   useEffect(() => {
-    id ? getProject(id) : setIsError(true);
+    id ? getRequestedData(id) : setIsError(true);
   }, []);
 
   return (
