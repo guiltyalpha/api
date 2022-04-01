@@ -45,22 +45,14 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   ENCRYPTION_KEY!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ETH_NODE!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  WALLET_PRIVATE_KEY!: string;
 }
+
 export interface Constants {
   algorithm: string;
   maxImageSize: number;
   ethNode: string;
   bscNode: string;
+  rinkebyNode: string;
 }
 
 export const constants: Constants = {
@@ -68,6 +60,7 @@ export const constants: Constants = {
   maxImageSize: Math.floor(20 * 1024 * 1024),
   ethNode: 'https://mainnet.infura.io/v3/159686df721f4304a7f9ed765c598f6b',
   bscNode: 'https://bsc-dataseed.binance.org/',
+  rinkebyNode: 'https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7',
 };
 
 interface MergedConfig extends Constants, MainConfigDto {}

@@ -3,15 +3,13 @@ import Web3 from 'web3';
 
 import { abi } from './abi';
 import { Project } from '../db/entity/Project';
-import { getConfig } from './config';
 
 export const callContract = async <TContractMethod extends ContractMethod>(
   data: ContractEvent<TContractMethod>,
   type: 'call' | 'abi',
+  node: string,
 ) => {
-  const config = getConfig();
-
-  const web3 = new Web3(config.ETH_NODE);
+  const web3 = new Web3(node);
 
   const contract = new web3.eth.Contract(abi as AbiItem[], data.contract);
 

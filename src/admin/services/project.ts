@@ -4,6 +4,7 @@ import { DeployHistory } from '../../db/entity/DeployHistory';
 
 import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
+import { getChain } from '../../shared/chainId';
 import { callContract, ContractMethod } from '../../shared/contract';
 import { getConfig } from '../config';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
@@ -90,7 +91,9 @@ export const createHeroSection = async (heroDto: HeroSectionDto) => {
 export const deployProject = async (projectId: Project['id']) => {
   const project = await getRepository(Project).findOne({ where: { id: projectId } });
 
-  if (!project || project.deployed) throw new Error('already deployed');
+  if (!project) throw new Error('no project' + projectId);
+
+  const chain = getChain(project.projectCurrency);
 
   const transactionData = await callContract(
     {
@@ -110,13 +113,14 @@ export const deployProject = async (projectId: Project['id']) => {
       },
     },
     'abi',
+    chain.node,
   );
 
   const config = getConfig();
 
-  const web3 = new Web3(config.ETH_NODE);
+  const web3 = new Web3(chain.node);
 
-  const account = web3.eth.accounts.privateKeyToAccount(config.WALLET_PRIVATE_KEY);
+  const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
   const gasPrice = await web3.eth.getGasPrice();
 
@@ -128,20 +132,17 @@ export const deployProject = async (projectId: Project['id']) => {
     data: transactionData,
   });
 
+  console.log('transaction signed');
+
   if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
 
   const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction).catch((err) => err.receipt);
 
-  let status = false;
-
-  if (txResult.status) {
-    await getRepository(Project).update(project.id, { deployed: true });
-    status = true;
-  }
+  console.log(txResult);
 
   await getRepository(DeployHistory).save({
     projectId: project.id,
-    status,
+    status: !!txResult.status,
     transactionHash: txResult.transactionHash,
   });
 

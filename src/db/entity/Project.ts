@@ -184,9 +184,6 @@ export class Project {
   @Column('timestamp', { nullable: true })
   deletedAt!: Date | null;
 
-  @Column('boolean', { default: false })
-  deployed!: boolean;
-
   @OneToMany(() => DeployHistory, (s) => s.project)
   segments!: DeployHistory[];
 

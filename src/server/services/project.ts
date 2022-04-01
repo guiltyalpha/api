@@ -84,6 +84,8 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
   const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
 
+  const chain = getChain(project.projectCurrency);
+
   const messageHash = await callContract(
     {
       contract: project.projectAddress,
@@ -96,9 +98,10 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       },
     },
     'call',
+    chain.node,
   );
 
-  const signatureData = getSignature(messageHash);
+  const signatureData = getSignature(messageHash, chain.node);
 
   const verifyResult = await callContract(
     {
@@ -114,6 +117,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       },
     },
     'call',
+    chain.node,
   );
 
   if (!verifyResult) throw new Error('verifyResult false');
@@ -121,12 +125,12 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
   return messageHash;
 };
 
-const getSignature = (messageHash: string) => {
+const getSignature = (messageHash: string, node: string) => {
   const config = getConfig();
 
-  const web3 = new Web3(config.ETH_NODE);
+  const web3 = new Web3(node);
 
-  const account = web3.eth.accounts.privateKeyToAccount(config.WALLET_PRIVATE_KEY);
+  const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_SIGN);
 
   const signature = account.sign(messageHash).signature;
 

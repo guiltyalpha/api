@@ -27,6 +27,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   ADMIN_LOGIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  PRIVATE_KEY_FOR_DEPLOY!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}
