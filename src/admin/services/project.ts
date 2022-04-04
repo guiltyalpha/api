@@ -4,22 +4,34 @@ import { DeployHistory } from '../../db/entity/DeployHistory';
 
 import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
+import { Sale } from '../../db/entity/Sale';
 import { getChain } from '../../shared/chainId';
 import { callContract, ContractMethod } from '../../shared/contract';
 import { getConfig } from '../config';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
+import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
+
+const dataToSale = (data: CreateSaleDto) => {
+  const sale = new Sale();
+  sale.headImage = data.headImage;
+  sale.hardCap = data.hardCap;
+  sale.totalSupply = data.totalSupply;
+  sale.maxAllocation = data.maxAllocation;
+  sale.minAllocation = data.minAllocation;
+  sale.pricePerToken = data.pricePerToken;
+  sale.tokenHolder = data.tokenHolder;
+  sale.vesting = data.vesting;
+  sale.projectId = data.projectId;
+
+  return sale;
+};
 
 const dataToProject = (data: CreateProjectDto) => {
   const project = new Project();
-  project.accessType = data.accessType;
   project.avatar = data.avatar;
   project.backgroundImage = data.backgroundImage;
-  project.creatorName = data.creatorName;
-  project.hardCap = data.hardCap;
-  project.maxAllocation = data.maxAllocation;
   project.media = data.media;
-  project.minAllocation = data.minAllocation;
   project.projectAddress = data.projectAddress;
   project.projectCurrency = data.projectCurrency;
   project.projectEndAt = data.projectEndAt;
@@ -27,22 +39,17 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectType = data.projectType;
   project.projectDescription = data.projectDescription;
   project.projectName = data.projectName;
-  project.status = data.status;
   project.subscribeEndAt = data.subscribeEndAt;
   project.subscribeStartAt = data.subscribeStartAt;
-  project.tierCondition = data.tierCondition;
   project.tokenAddress = data.tokenAddress;
   project.tokenSymbol = data.tokenSymbol;
-  project.totalSupply = data.totalSupply;
-  project.vesting = data.vesting;
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
   project.participateButton = data.participateButton;
-  project.tokenHolder = data.tokenHolder;
   project.showStickyMenu = data.showStickyMenu;
   project.projectCurrencyAddress = data.projectCurrencyAddress;
   project.projectCurrencyIcon = data.projectCurrencyIcon;
-  project.pricePerToken = data.pricePerToken;
+  project.network = data.network;
 
   return project;
 };
@@ -59,8 +66,20 @@ export const deleteProject = async (id: Project['id']) => {
   await getRepository(Project).update(id, { deletedAt: new Date() });
 };
 
+export const deleteSale = async (id: Sale['id']) => {
+  await getRepository(Sale).delete(id);
+};
+
+export const createSale = async (data: CreateSaleDto) => {
+  const sale = dataToSale(data);
+
+  const savedSale = await getRepository(Sale).save(sale);
+
+  return savedSale.id;
+};
+
 export const getProject = async (id: Project['id']) => {
-  const project = await getRepository(Project).findOne(id);
+  const project = await getRepository(Project).findOne({ where: { id }, relations: ['sale'] });
 
   return project;
 };
@@ -69,6 +88,12 @@ export const updateProject = async (id: Project['id'], data: CreateProjectDto) =
   const project = dataToProject(data);
 
   await getRepository(Project).update(id, project);
+};
+
+export const updateSale = async (id: Sale['id'], data: CreateSaleDto) => {
+  const sale = dataToSale(data);
+
+  await getRepository(Sale).update(id, sale);
 };
 
 export const createHeroSection = async (heroDto: HeroSectionDto) => {
@@ -89,28 +114,28 @@ export const createHeroSection = async (heroDto: HeroSectionDto) => {
   }
 };
 
-export const deployProject = async (projectId: Project['id']) => {
-  const project = await getRepository(Project).findOne({ where: { id: projectId } });
+export const deploySale = async (saleId: Sale['id']) => {
+  const sale = await getRepository(Sale).findOne({ where: { id: saleId }, relations: ['project'] });
 
-  if (!project) throw new Error('no project' + projectId);
+  if (!sale) throw new Error('no sale' + saleId);
 
-  const chain = getChain(project.projectCurrency);
+  const chain = getChain(sale.project.network);
 
   const transactionData = await callContract(
     {
-      contract: project.projectAddress,
+      contract: sale.project.projectAddress,
       method: ContractMethod.newTokenSale,
       params: {
-        $1saleId: project.id.toString(),
-        $2tokenAddress: project.tokenAddress as string, //add validation
-        $3stablecoin: project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
-        $4tokenHolder: project.tokenHolder,
-        $5totalSupply: project.totalSupply,
-        $6tokenPrice: project.pricePerToken,
-        $7startDate: project.projectStartAt?.getTime() as number,
-        $8endDate: project.projectEndAt?.getTime() as number,
-        $9claimPeriods: project.vesting, //add validation
-        $10IsNFT: project.projectType === 'INO',
+        $1saleId: sale.id.toString(),
+        $2tokenAddress: sale.project.tokenAddress as string, //add validation
+        $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
+        $4tokenHolder: sale.tokenHolder,
+        $5totalSupply: sale.totalSupply,
+        $6tokenPrice: sale.pricePerToken,
+        $7startDate: sale.project.projectStartAt?.getTime() as number,
+        $8endDate: sale.project.projectEndAt?.getTime() as number,
+        $9claimPeriods: sale.vesting, //add validation
+        $10IsNFT: sale.project.projectType === 'INO',
       },
     },
     'abi',
@@ -127,13 +152,11 @@ export const deployProject = async (projectId: Project['id']) => {
 
   const signedTransaction = await account.signTransaction({
     from: account.address,
-    to: project.projectAddress,
+    to: sale.project.projectAddress,
     gas: 500000,
     gasPrice,
     data: transactionData,
   });
-
-  console.log('transaction signed');
 
   if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
 
@@ -142,7 +165,7 @@ export const deployProject = async (projectId: Project['id']) => {
   console.log(txResult);
 
   await getRepository(DeployHistory).save({
-    projectId: project.id,
+    projectId: sale.project.id,
     status: !!txResult.status,
     transactionHash: txResult.transactionHash,
   });

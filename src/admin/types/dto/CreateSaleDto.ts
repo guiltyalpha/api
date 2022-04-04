@@ -1,0 +1,41 @@
+import { Expose } from 'class-transformer';
+import { IsArray, IsInt, IsNumber, IsOptional, IsString } from 'class-validator';
+
+export class CreateSaleDto {
+  @Expose()
+  @IsString()
+  tokenHolder!: string;
+
+  @Expose()
+  @IsInt()
+  totalSupply!: number;
+
+  @Expose()
+  @IsString()
+  headImage!: string;
+
+  @Expose()
+  @IsNumber()
+  @IsOptional()
+  hardCap!: number | null;
+
+  @Expose()
+  @IsArray()
+  vesting!: number[];
+
+  @Expose()
+  @IsNumber()
+  minAllocation!: number;
+
+  @Expose()
+  @IsNumber()
+  maxAllocation!: number;
+
+  @Expose()
+  @IsNumber()
+  pricePerToken!: number;
+
+  @Expose()
+  @IsNumber()
+  projectId!: number;
+}

@@ -11,8 +11,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { Project } from '../../../db/entity/Project';
-
 class MediaDto {
   @Expose()
   @IsOptional()
@@ -54,10 +52,14 @@ class TierConditionDto {
   @IsNumber()
   price!: number;
 }
-export class CreateProjectDto extends Project {
+export class CreateProjectDto {
   @Expose()
   @IsString()
   projectName!: string;
+
+  @Expose()
+  @IsString()
+  network!: 'ETH' | 'BSC' | 'RINKEBY';
 
   @Expose()
   @IsString()
@@ -126,10 +128,6 @@ export class CreateProjectDto extends Project {
   hardCap!: number | null;
 
   @Expose()
-  @IsArray()
-  vesting!: number[];
-
-  @Expose()
   @IsString()
   @IsOptional()
   projectCurrency!: string | null;
@@ -187,8 +185,4 @@ export class CreateProjectDto extends Project {
   @Expose()
   @IsString()
   projectCurrencyIcon!: string;
-
-  @Expose()
-  @IsNumber()
-  pricePerToken!: number;
 }

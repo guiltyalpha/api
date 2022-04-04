@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { Project } from './Project';
+import { Sale } from './Sale';
 
 @Entity()
 export class DeployHistory {
@@ -18,9 +18,9 @@ export class DeployHistory {
   @CreateDateColumn()
   createdAt!: Date;
 
-  @ManyToOne(() => Project, { nullable: false, cascade: true })
+  @ManyToOne(() => Sale, { nullable: false, cascade: true })
   @JoinColumn()
-  project?: Project;
+  sale?: Sale;
   @Column({ nullable: false })
-  projectId?: number;
+  saleId?: number;
 }

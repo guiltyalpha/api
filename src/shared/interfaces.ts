@@ -1,4 +1,5 @@
 import { Project } from '../db/entity/Project';
+import { Sale } from '../db/entity/Sale';
 
 export interface GetProjects {
   id: number;
@@ -26,12 +27,12 @@ export interface GetProject {
   projectEndAt: Date | null;
   participateButton: string | null;
   bucket: string;
-  hardcap: number | null;
+  // hardcap: number | null;
   projectCurrency: string | null;
   tokenSymbol: string;
-  pricePerToken: number;
-  minAllocation: number;
-  maxAllocation: number;
+  // pricePerToken: number;
+  // minAllocation: number;
+  // maxAllocation: number;
   tokenAvatar: string;
   isNFT: boolean;
   projectCurrencyAddress: string | null;
@@ -40,6 +41,7 @@ export interface GetProject {
   chainId: number;
   projectCurrencyIcon: string;
   node: string;
+  sales: Sale[];
 }
 
 export interface Dashboard {
