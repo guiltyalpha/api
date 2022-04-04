@@ -33,8 +33,8 @@ export enum ContractMethod {
 interface GetMessageHashData {
   $1investorWallet: string;
   $2amount: number;
-  $3price: number;
-  $4saleName: string;
+  $3maxAmount: number;
+  $4saleId: string;
 }
 
 interface VerifyHashData {

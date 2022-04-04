@@ -86,6 +86,8 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(project.projectCurrency);
 
+  // console.log(chain);
+
   const messageHash = await callContract(
     {
       contract: project.projectAddress,
@@ -93,34 +95,36 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       params: {
         $1investorWallet: transactionDto.wallet,
         $2amount: transactionDto.amount,
-        $3price: project.pricePerToken,
-        $4saleName: project.projectName,
+        $3maxAmount: project.maxAllocation,
+        $4saleId: project.id.toString(),
       },
     },
     'call',
     chain.node,
   );
 
-  const signatureData = getSignature(messageHash, chain.node);
+  // console.log(messageHash);
 
-  const verifyResult = await callContract(
-    {
-      contract: project.projectAddress,
-      method: ContractMethod.verify,
-      params: {
-        $1mainAddress: signatureData.signWallet,
-        $2investorWallet: transactionDto.wallet,
-        $3amount: transactionDto.amount,
-        $4price: project.pricePerToken,
-        $5saleName: project.projectName,
-        $6signature: signatureData.signature,
-      },
-    },
-    'call',
-    chain.node,
-  );
+  // const signatureData = getSignature(messageHash, chain.node);
 
-  if (!verifyResult) throw new Error('verifyResult false');
+  // const verifyResult = await callContract(
+  //   {
+  //     contract: project.projectAddress,
+  //     method: ContractMethod.verify,
+  //     params: {
+  //       $1mainAddress: signatureData.signWallet,
+  //       $2investorWallet: transactionDto.wallet,
+  //       $3amount: transactionDto.amount,
+  //       $4price: project.pricePerToken,
+  //       $5saleName: project.projectName,
+  //       $6signature: signatureData.signature,
+  //     },
+  //   },
+  //   'call',
+  //   chain.node,
+  // );
+
+  // if (!verifyResult) throw new Error('verifyResult false');
 
   return messageHash;
 };
