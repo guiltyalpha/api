@@ -4,6 +4,7 @@ import { Box } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
 import { NumberFormatValues } from 'react-number-format';
+import { isDesktop } from 'react-device-detect';
 
 import './Project.scss';
 import { GetProject } from '@common/interfaces';
@@ -68,7 +69,8 @@ function Project() {
   };
 
   const setupSmartContractData = (abi: ethers.ethers.ContractInterface, nodeProviderData: string, contractAddress: string) => {
-    const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
+    const node = new ethers.providers.JsonRpcProvider('https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7');
+    // const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
     const contract = new ethers.Contract(contractAddress, abi, node);
 
     setContract(contract);
@@ -135,7 +137,7 @@ function Project() {
 
   const isSaleUnavailable = (): boolean => {
     return project?.projectStartAt && project.projectEndAt
-      ? (new Date(project.projectStartAt) > new Date() || new Date() > new Date(project.projectEndAt))
+      ? new Date() > new Date(project.projectEndAt)
       : true;
   };
 
@@ -282,13 +284,14 @@ function Project() {
   return (
     <>
       {isError && <Navigate to="/404" />}
-      {project && project.showStickyMenu &&
+      {project && project.showStickyMenu && isDesktop &&
         <StickyMenu
           saleDate={`${getSaleDate(project.projectStartAt, project.projectEndAt)} UTC`}
           minMaxAllocation={`${addNumberSeparator(project.minAllocation)} / ${addNumberSeparator(project.maxAllocation)}`}
           availableAllocation={`${addNumberSeparator(availableAllocation)}`}
           tokenSymbol={project.tokenSymbol}
           tokenAvatar={project.tokenAvatar}
+          projectCurrencyIcon={project.projectCurrencyIcon}
           hardcap={`${addNumberSeparator(project.hardcap)}`}
           collected={`${addNumberSeparator(collected)}`}
           currency={project.projectCurrency}
@@ -307,7 +310,7 @@ function Project() {
       <div className="c-project" style={{ backgroundImage: `url(${project?.backgroundImage})` }}>
         <div className="c-project-tint c-flex-column">
           <Box
-            className={ `c-project-container ${project?.showStickyMenu && 'c-project-sticky-menu-container'}` }
+            className={ `c-project-container ${project?.showStickyMenu && isDesktop && 'c-project-sticky-menu-container'}` }
             mt={isSmall ? 16.25 : 27.5}
           >
             {status &&
@@ -344,7 +347,7 @@ function Project() {
       </div>
       <div className="c-flex-column">
         <Box
-          className={ `c-project-description c-project-container ${project?.showStickyMenu && 'c-project-sticky-menu-container'}` }
+          className={ `c-project-description c-project-container ${project?.showStickyMenu && isDesktop && 'c-project-sticky-menu-container'}` }
           mb={isSmall ? 1.25 : 5}
         >
           {markdownData && <Markdown bucket={markdownData.bucket}>{markdownData.md}</Markdown> }
