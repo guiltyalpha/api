@@ -14,6 +14,7 @@ function StickyMenu(
     availableAllocation: string,
     tokenAvatar: string,
     tokenSymbol: string
+    projectCurrencyIcon: string,
     hardcap: string,
     collected: string,
     currency: string | null,
@@ -41,7 +42,9 @@ function StickyMenu(
   return (
     <div className="c-sticky-menu">
       <div className={balanceClasses}>
-        <Icon name="busd" size="36"/>
+        {!!props.projectCurrencyIcon &&
+          <img className="c-token-avatar c-vertical-middle" src={props.projectCurrencyIcon} alt={props.currency}/>
+        }
         <Box ml={1.25}>{props.hardcap} {props.currency}</Box>
       </div>
       <Box mt={2}>
@@ -78,7 +81,7 @@ function StickyMenu(
           <>
             <Box mt={2.5} className="c-text-field-wrap">
               <div className="c-text-field-currency c-font-20-28">
-                {!props.isNFT &&
+                {!props.isNFT && !!props.tokenAvatar &&
                   <img className="c-token-avatar c-vertical-middle" src={props.tokenAvatar} alt={tokenCurrency} />
                 } <span className="c-vertical-middle">{tokenCurrency}</span>
               </div>
@@ -101,7 +104,9 @@ function StickyMenu(
             </Box>
             <Box mt={0.5} className="c-text-field-wrap">
               <div className="c-text-field-currency c-font-20-28">
-                <Icon name="busd" className="c-vertical-middle" /> <span className="c-vertical-middle">{props.currency}</span>
+                {!!props.projectCurrencyIcon &&
+                  <img className="c-token-avatar c-vertical-middle" src={props.projectCurrencyIcon} alt={props.currency}/>
+                } <span className="c-vertical-middle">{props.currency}</span>
               </div>
               <NumberInput
                 disabled={props.isNFT}
