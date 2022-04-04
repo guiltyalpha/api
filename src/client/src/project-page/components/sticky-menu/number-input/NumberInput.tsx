@@ -5,12 +5,14 @@ import { NumberFormatValues, SourceInfo } from 'react-number-format';
 function NumberInput(
   props: {
     className: string,
+    decimalScale: number,
     disabled?: boolean,
     inputRef?: React.RefObject<HTMLInputElement>,
     onValueChange?: (values: NumberFormatValues, sourceInfo: SourceInfo) => void,
   }) {
   return (
     <NumberFormatInput
+      decimalScale={props.decimalScale}
       className={props.className}
       inputProps={{ disabled: props.disabled }}
       thousandSeparator={true}

@@ -5,6 +5,7 @@ import { LoadingStatus, NetworkData, WalletData } from '@shared/models';
 interface WalletState {
   isConnected: boolean;
   address: string;
+  shortAddress: string;
   balance: string;
   status: LoadingStatus;
   network: NetworkData;
@@ -13,6 +14,7 @@ interface WalletState {
 const initialState: WalletState = {
   isConnected: false,
   address: '',
+  shortAddress: '',
   balance: '',
   status: 'idle',
   network: {
@@ -28,6 +30,7 @@ export const fetchWalletData = createAsyncThunk('wallet/fetchWalletData', async 
 
 const reset = (state: WalletState) => {
   state.address = '';
+  state.shortAddress = '';
   state.balance = '';
   state.status = 'idle';
   state.isConnected = false;
@@ -50,7 +53,8 @@ export const walletSlice = createSlice({
         state.status = 'pending';
       })
       .addCase(fetchWalletData.fulfilled, (state, action) => {
-        state.address = WalletService.getShortAddress(action.payload.address);
+        state.address = action.payload.address;
+        state.shortAddress = WalletService.getShortAddress(action.payload.address);
         state.balance = action.payload.balance;
         state.status = 'fulfilled';
         state.isConnected = !!action.payload.address;
