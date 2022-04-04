@@ -42,6 +42,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.showStickyMenu = data.showStickyMenu;
   project.projectCurrencyAddress = data.projectCurrencyAddress;
   project.projectCurrencyIcon = data.projectCurrencyIcon;
+  project.pricePerToken = data.pricePerToken;
 
   return project;
 };

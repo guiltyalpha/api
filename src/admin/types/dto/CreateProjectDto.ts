@@ -187,4 +187,8 @@ export class CreateProjectDto extends Project {
   @Expose()
   @IsString()
   projectCurrencyIcon!: string;
+
+  @Expose()
+  @IsNumber()
+  pricePerToken!: number;
 }
