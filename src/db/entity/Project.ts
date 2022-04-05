@@ -89,12 +89,6 @@ export class Project {
   })
   projectDescription!: string;
 
-  @Column('jsonb', {
-    unique: false,
-    default: [100, 0],
-  })
-  vesting!: number[];
-
   @Column('varchar', {
     unique: false,
     nullable: true,

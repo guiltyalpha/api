@@ -1,7 +1,7 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class addSale1649082404895 implements MigrationInterface {
-    name = 'addSale1649082404895'
+export class addSale1649159442877 implements MigrationInterface {
+    name = 'addSale1649159442877'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "deploy_history" DROP CONSTRAINT "FK_f901b3e4b2ec8a7292acf27035f"`);
@@ -16,8 +16,8 @@ export class addSale1649082404895 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "minAllocation"`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "maxAllocation"`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "tierCondition"`);
+        await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "vesting"`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "pricePerToken"`);
-        await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "deployed"`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "tokenHolder"`);
         await queryRunner.query(`ALTER TABLE "project" ADD "network" character varying NOT NULL DEFAULT 'ETH'`);
         await queryRunner.query(`ALTER TABLE "deploy_history" ADD CONSTRAINT "FK_5f07d3f46b75b2536fe8eb323bd" FOREIGN KEY ("saleId") REFERENCES "sale"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
@@ -29,8 +29,8 @@ export class addSale1649082404895 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "deploy_history" DROP CONSTRAINT "FK_5f07d3f46b75b2536fe8eb323bd"`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "network"`);
         await queryRunner.query(`ALTER TABLE "project" ADD "tokenHolder" character varying NOT NULL DEFAULT ''`);
-        await queryRunner.query(`ALTER TABLE "project" ADD "deployed" boolean NOT NULL DEFAULT false`);
         await queryRunner.query(`ALTER TABLE "project" ADD "pricePerToken" numeric NOT NULL DEFAULT '0'`);
+        await queryRunner.query(`ALTER TABLE "project" ADD "vesting" jsonb NOT NULL DEFAULT '[100, 0]'`);
         await queryRunner.query(`ALTER TABLE "project" ADD "tierCondition" jsonb NOT NULL`);
         await queryRunner.query(`ALTER TABLE "project" ADD "maxAllocation" character varying NOT NULL`);
         await queryRunner.query(`ALTER TABLE "project" ADD "minAllocation" character varying NOT NULL`);

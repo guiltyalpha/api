@@ -16,7 +16,7 @@ export const getDashboard = async (): Promise<Dashboard[]> => {
       projectAddress: x.projectAddress,
       projectName: x.projectName,
       tokenSymbol: x.tokenSymbol,
-      vesting: x.vesting,
+      // vesting: x.vesting,
       chainId: chain.chaindId,
       node: chain.node,
     };

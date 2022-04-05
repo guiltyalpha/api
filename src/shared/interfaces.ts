@@ -47,7 +47,7 @@ export interface GetProject {
 export interface Dashboard {
   projectId: number;
   projectName: string;
-  vesting: number[];
+  // vesting: number[];
   previewImage: string;
   chainId: number;
   projectAddress: string;

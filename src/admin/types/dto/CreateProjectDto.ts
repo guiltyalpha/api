@@ -75,15 +75,7 @@ export class CreateProjectDto {
 
   @Expose()
   @IsString()
-  tokenHolder!: string;
-
-  @Expose()
-  @IsString()
   tokenAddress!: string | null;
-
-  @Expose()
-  @IsInt()
-  totalSupply!: number;
 
   @Expose()
   @IsString()
@@ -94,10 +86,6 @@ export class CreateProjectDto {
   avatar!: string;
 
   @Expose()
-  @IsString()
-  status!: string;
-
-  @Expose()
   @IsOptional()
   @IsDateString()
   subscribeStartAt!: Date | null;
@@ -106,10 +94,6 @@ export class CreateProjectDto {
   @IsOptional()
   @IsDateString()
   subscribeEndAt!: Date | null;
-
-  @Expose()
-  @IsString()
-  creatorName!: string;
 
   @Expose()
   @IsOptional()
@@ -123,26 +107,9 @@ export class CreateProjectDto {
   projectDescription!: string;
 
   @Expose()
-  @IsNumber()
-  @IsOptional()
-  hardCap!: number | null;
-
-  @Expose()
   @IsString()
   @IsOptional()
   projectCurrency!: string | null;
-
-  @Expose()
-  @IsString()
-  accessType!: string;
-
-  @Expose()
-  @IsNumber()
-  minAllocation!: number;
-
-  @Expose()
-  @IsNumber()
-  maxAllocation!: number;
 
   @Expose()
   @IsOptional()
@@ -153,13 +120,6 @@ export class CreateProjectDto {
   @IsOptional()
   @IsDateString()
   projectEndAt!: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => TierConditionDto)
-  tierCondition?: TierConditionDto[];
 
   @Expose()
   @IsString()
