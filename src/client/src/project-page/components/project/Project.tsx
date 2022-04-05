@@ -53,6 +53,9 @@ function Project() {
   const refreshTotalAllocation = (smartContract: ethers.ethers.Contract, projectId: number) => {
     smartContract.getTokenSaleInfo(projectId)
       .then((data: any) => {
+        console.log(`contract.getTokenSaleInfo(projectId) -> projectId: ${projectId}`, data);
+        console.log('fulfilledAllocation', data.fulfilledAllocation);
+        console.log('fulfilledAllocation.toString()', data.fulfilledAllocation.toString());
         setCollected(data.fulfilledAllocation.toString());
       })
       .catch((err: any) => console.warn(err))
@@ -66,7 +69,9 @@ function Project() {
   const refreshAccountAvailableAllocation = (address: string) => {
     contract.getTokenSaleParticipantInfo(project.id, address)
       .then((data: any) => {
-        console.log(+project.maxAllocation - +data.boughtAllocation.toString());
+        console.log(`contract.getTokenSaleParticipantInfo(project.id, address) -> project.id: ${project.id}, address: ${address}`, data);
+        console.log('boughtAllocation', data.boughtAllocation);
+        console.log('boughtAllocation.toString()', data.boughtAllocation.toString());
         setAvailableAllocation(+project.maxAllocation - +data.boughtAllocation.toString());
       })
       .catch((err: any) => console.warn(err));
