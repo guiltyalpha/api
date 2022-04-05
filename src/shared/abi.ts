@@ -313,6 +313,11 @@ export const abi = [
         name: 'saleId',
         type: 'string',
       },
+      {
+        internalType: 'bytes',
+        name: 'signature',
+        type: 'bytes',
+      },
     ],
     name: 'participate',
     outputs: [],
