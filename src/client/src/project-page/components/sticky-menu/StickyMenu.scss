@@ -1,13 +1,18 @@
 @import "../../../styles/variables";
 
-.c-sticky-menu {
-  position: fixed;
-  top: 210px;
-  right: 150px;
-  width: 362px;
-  padding: 20px;
+.c-sticky-menu-wrap {
   border: 1px solid $color-black;
+  width: 300px;
+}
+
+.c-sticky-menu {
+  //position: fixed;
+  //top: 210px;
+  //right: 150px;
+  width: 298px;
+  padding: 20px;
   background-color: $color-white;
+  box-sizing: border-box;
 
   .c-progress-bar {
     height: 5px;
