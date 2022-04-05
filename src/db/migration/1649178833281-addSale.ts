@@ -1,12 +1,12 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class addSale1649159442877 implements MigrationInterface {
-    name = 'addSale1649159442877'
+export class addSale1649178833281 implements MigrationInterface {
+    name = 'addSale1649178833281'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "deploy_history" DROP CONSTRAINT "FK_f901b3e4b2ec8a7292acf27035f"`);
         await queryRunner.query(`ALTER TABLE "deploy_history" RENAME COLUMN "projectId" TO "saleId"`);
-        await queryRunner.query(`CREATE TABLE "sale" ("id" SERIAL NOT NULL, "tokenHolder" character varying NOT NULL DEFAULT '', "totalSupply" integer NOT NULL, "headImage" character varying NOT NULL, "hardCap" numeric, "vesting" jsonb NOT NULL DEFAULT '[100,0]', "minAllocation" character varying NOT NULL, "maxAllocation" character varying NOT NULL, "pricePerToken" numeric NOT NULL DEFAULT '0', "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, "projectId" integer NOT NULL, CONSTRAINT "PK_d03891c457cbcd22974732b5de2" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "sale" ("id" SERIAL NOT NULL, "tokenHolder" character varying NOT NULL DEFAULT '', "totalSupply" integer NOT NULL, "headImage" character varying NOT NULL, "hardCap" numeric, "vesting" jsonb NOT NULL DEFAULT '[100,0]', "minAllocation" numeric NOT NULL, "maxAllocation" numeric NOT NULL, "pricePerToken" numeric NOT NULL DEFAULT '0', "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), "deletedAt" TIMESTAMP, "projectId" integer NOT NULL, CONSTRAINT "PK_d03891c457cbcd22974732b5de2" PRIMARY KEY ("id"))`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "totalSupply"`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "status"`);
         await queryRunner.query(`ALTER TABLE "project" DROP COLUMN "creatorName"`);

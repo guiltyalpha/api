@@ -41,7 +41,15 @@ export interface GetProject {
   chainId: number;
   projectCurrencyIcon: string;
   node: string;
-  sales: Sale[];
+  sales: {
+    id: number;
+    totalSupply: number;
+    headImage: string;
+    hardCap: number | null;
+    minAllocation: number;
+    maxAllocation: number;
+    pricePerToken: number;
+  }[];
 }
 
 export interface Dashboard {

@@ -44,12 +44,12 @@ export class Sale {
   })
   vesting!: number[];
 
-  @Column('varchar', {
+  @Column('numeric', {
     unique: false,
   })
   minAllocation!: number;
 
-  @Column('varchar', {
+  @Column('numeric', {
     unique: false,
   })
   maxAllocation!: number;

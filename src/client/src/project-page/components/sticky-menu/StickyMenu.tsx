@@ -128,7 +128,7 @@ function StickyMenu(
             className="c-full-width"
             type="primary"
             loading={props.status === 'pending'}
-            disabled={props.disabled && props.status === 'fulfilled'}
+            // disabled={props.disabled && props.status === 'fulfilled'}
             onClick={props.onButtonClick(error)}
           >
             {props.buttonName}

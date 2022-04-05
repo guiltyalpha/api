@@ -42,7 +42,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 
   const project = await getRepository(Project).findOneOrFail({
     where: { id, deletedAt: IsNull() },
-    relations: ['sale'],
+    relations: ['sales'],
   });
 
   const chain = getChain(project.network);
@@ -77,7 +77,17 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     chainId: chain.chaindId,
     projectCurrencyIcon: project.projectCurrencyIcon,
     node: chain.node,
-    sales: project.sales,
+    sales: project.sales.map((x) => {
+      return {
+        id: x.id,
+        totalSupply: x.totalSupply,
+        headImage: generateS3Path(x.headImage),
+        hardCap: x.hardCap,
+        minAllocation: x.minAllocation,
+        maxAllocation: x.maxAllocation,
+        pricePerToken: x.pricePerToken,
+      };
+    }),
   };
 
   return resp;
@@ -87,6 +97,8 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
   const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
   const chain = getChain(sale.project.network);
+
+  // console.log(chain);
 
   const messageHash = await callContract(
     {
@@ -103,7 +115,49 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     chain.node,
   );
 
-  return messageHash;
+  console.log(transactionDto);
+  console.log(messageHash);
+
+  const signatureData = getSignature(messageHash, chain.node);
+  console.log(signatureData);
+
+  const transactionData = await callContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.participate,
+      params: {
+        $1amount: transactionDto.amount,
+        $2maxAmount: sale.maxAllocation,
+        $3saleId: sale.id.toString(),
+        $4signature: signatureData.signature,
+      },
+    },
+    'abi',
+    chain.node,
+  );
+
+  // console.log(messageHash);
+
+  // const verifyResult = await callContract(
+  //   {
+  //     contract: project.projectAddress,
+  //     method: ContractMethod.verify,
+  //     params: {
+  //       $1mainAddress: signatureData.signWallet,
+  //       $2investorWallet: transactionDto.wallet,
+  //       $3amount: transactionDto.amount,
+  //       $4price: project.pricePerToken,
+  //       $5saleName: project.projectName,
+  //       $6signature: signatureData.signature,
+  //     },
+  //   },
+  //   'call',
+  //   chain.node,
+  // );
+
+  // if (!verifyResult) throw new Error('verifyResult false');
+
+  return transactionData;
 };
 
 const getSignature = (messageHash: string, node: string) => {

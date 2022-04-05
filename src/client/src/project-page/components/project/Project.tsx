@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
-import { Box } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import * as ethers from 'ethers';
 import { NumberFormatValues } from 'react-number-format';
 import { isDesktop } from 'react-device-detect';
+import { Box } from '@mui/material';
+import * as ethers from 'ethers';
+import { BigNumber } from 'ethers';
+import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
 
 import './Project.scss';
 import { GetProject } from '@common/interfaces';
@@ -15,6 +17,7 @@ import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { RootState } from '@store/store';
 import { fetchWalletData } from '@store/reducers/wallet';
+
 
 function Project() {
   const { id } = useParams();
@@ -50,6 +53,9 @@ function Project() {
   const refreshTotalAllocation = (smartContract: ethers.ethers.Contract, projectId: number) => {
     smartContract.getTokenSaleInfo(projectId)
       .then((data: any) => {
+        console.log(`contract.getTokenSaleInfo(projectId) -> projectId: ${projectId}`, data);
+        console.log('fulfilledAllocation', data.fulfilledAllocation);
+        console.log('fulfilledAllocation.toString()', data.fulfilledAllocation.toString());
         setCollected(data.fulfilledAllocation.toString());
       })
       .catch((err: any) => console.warn(err))
@@ -63,14 +69,16 @@ function Project() {
   const refreshAccountAvailableAllocation = (address: string) => {
     contract.getTokenSaleParticipantInfo(project.id, address)
       .then((data: any) => {
+        console.log(`contract.getTokenSaleParticipantInfo(project.id, address) -> project.id: ${project.id}, address: ${address}`, data);
+        console.log('boughtAllocation', data.boughtAllocation);
+        console.log('boughtAllocation.toString()', data.boughtAllocation.toString());
         setAvailableAllocation(+project.maxAllocation - +data.boughtAllocation.toString());
       })
       .catch((err: any) => console.warn(err));
   };
 
   const setupSmartContractData = (abi: ethers.ethers.ContractInterface, nodeProviderData: string, contractAddress: string) => {
-    const node = new ethers.providers.JsonRpcProvider('https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7');
-    // const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
+    const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
     const contract = new ethers.Contract(contractAddress, abi, node);
 
     setContract(contract);
@@ -141,17 +149,24 @@ function Project() {
       : true;
   };
 
-  const continuePurchasing = () => {
-    console.log('Buy clicked');
-    ProjectService.postGetSignature(1, { wallet: wallet.address, amount: 2 })
-      .then((signature) => {
-        const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+  const continuePurchasing = async () => {
+    const signature = await ProjectService.postGetSignature(project.id, {wallet: wallet.address, amount: 1})
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+    const gasPrice = await provider.getGasPrice();
+    const nonce = await provider.getTransactionCount(wallet.address, 'latest');
+    const signer = provider.getSigner(wallet.address);
 
-        provider.sendTransaction(signature).then((r) => {
-          console.log('sendTransaction result', r);
-        });
-        console.log(signature);
-      });
+    const tx: TransactionRequest = {
+      data: signature,
+      from: wallet.address,
+      to: project.projectAddress,
+      value: BigNumber.from(1),
+      gasPrice,
+      gasLimit: ethers.utils.hexlify(100000),
+      nonce,
+    };
+
+    await signer.sendTransaction(tx);
   };
 
   const checkNetwork = () => {
@@ -209,6 +224,10 @@ function Project() {
       input.current.value = addNumberSeparator(value);
     }
 
+    console.log(addNumberSeparator(value));
+    console.log(input.current.value);
+    console.log([input.current]);
+
     if (errorTag?.current) {
       errorTag.current.textContent = text;
     }
@@ -263,8 +282,8 @@ function Project() {
       const { floatValue = 0 } = data;
       const value = project?.pricePerToken ? project.pricePerToken * floatValue : 0;
 
-      setTokenAmount(data.floatValue);
       inputChangeAndValidate(input, value, errorTag, validate(data.floatValue, value));
+      // setTokenAmount(data.floatValue);
     };
   };
 
