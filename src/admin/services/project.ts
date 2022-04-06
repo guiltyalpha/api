@@ -165,7 +165,7 @@ export const deploySale = async (saleId: Sale['id']) => {
   console.log(txResult);
 
   await getRepository(DeployHistory).save({
-    projectId: sale.project.id,
+    saleId: sale.project.id,
     status: !!txResult.status,
     transactionHash: txResult.transactionHash,
   });
