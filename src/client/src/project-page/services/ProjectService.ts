@@ -10,7 +10,11 @@ export default class ProjectService {
     return api.get('abi');
   }
 
+  public static getProjectCurrencyAbi(): Promise<any> {
+    return api.get('project-currency-abi');
+  }
+
   public static postGetSignature(id: number, data: {wallet: string, amount: number}): Promise<string> {
-    return api.post(`/project/${id}/transaction`, data);
+    return api.post(`/sale/${id}/transaction`, data);
   }
 }

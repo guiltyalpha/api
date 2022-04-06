@@ -16,8 +16,7 @@ import { GetProject } from '@common/interfaces';
 import { RootState } from '@store/store';
 import { LoggerService } from '@core/services';
 
-function StickyMenu({ projectData, sale }: { projectData: { project: GetProject, abi: any }, sale: GetProject['sales'][0] }) {
-  const { project, abi } = projectData;
+function StickyMenu({ project, sale, contract }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract }) {
 
   const wallet = useSelector((state: RootState) => state.wallet);
   const dispatch = useDispatch();
@@ -29,7 +28,6 @@ function StickyMenu({ projectData, sale }: { projectData: { project: GetProject,
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [collected, setCollected] = useState<number>(0);
   const [availableAllocation, setAvailableAllocation] = useState<number>(0);
-  const [contract, setContract] = useState<ethers.ethers.Contract>();
 
   const saleDate = `${getSaleDate(project.projectStartAt, project.projectEndAt)} UTC`;
   const minMaxAllocation = `${addNumberSeparator(sale.minAllocation)} / ${addNumberSeparator(sale.maxAllocation)}`;
@@ -53,9 +51,6 @@ function StickyMenu({ projectData, sale }: { projectData: { project: GetProject,
   const error: React.RefObject<HTMLElement> = React.createRef();
 
   useEffect(() => {
-    const contract = setupSmartContractData(abi, project.node, project.projectAddress);
-
-    setContract(contract);
     refreshTotalAllocation(contract, project.id);
   }, []);
 
@@ -94,12 +89,6 @@ function StickyMenu({ projectData, sale }: { projectData: { project: GetProject,
       });
   }
 
-  function setupSmartContractData(abi: ethers.ethers.ContractInterface, nodeProviderData: string, contractAddress: string) {
-    const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
-
-    return new ethers.Contract(contractAddress, abi, node);
-  }
-
   const getProgressStatus = () => {
     return project && sale.hardCap ? Math.round((collected / sale.hardCap) * 100) : 0;
   };
@@ -123,7 +112,7 @@ function StickyMenu({ projectData, sale }: { projectData: { project: GetProject,
   };
 
   const continuePurchasing = async () => {
-    const signature = await ProjectService.postGetSignature(project.id, { wallet: wallet.address, amount: 1 });
+    const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: 1 });
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const gasPrice = await provider.getGasPrice();
     const nonce = await provider.getTransactionCount(wallet.address, 'latest');

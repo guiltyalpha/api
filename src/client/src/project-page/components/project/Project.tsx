@@ -11,11 +11,12 @@ import { HelperService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { LoggerService } from '@core/services';
+import * as ethers from 'ethers';
 
 function Project() {
   const { id } = useParams();
 
-  const [projectData, setProjectData] = useState<{ project: GetProject, abi: any }>({ project: null, abi: null });
+  const [projectData, setProjectData] = useState<{ project: GetProject, contract: ethers.ethers.Contract }>({ project: null, contract: null });
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
@@ -31,24 +32,46 @@ function Project() {
     return text;
   };
 
+  const setupSmartContractData = (abi: ethers.ethers.ContractInterface, nodeProviderData: string, contractAddress: string): ethers.ethers.Contract => {
+    const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
+
+    return new ethers.Contract(contractAddress, abi, node);
+  };
+
+  const checkAllowance = (projectCurrencyABI: any, projectCurrencyAddress: string) => {
+    const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyABI);
+
+    console.log(contract.allowance);
+    contract.allowance('0x924529cEdA2ecf47B35f8201367b2bE90318fe22', '0x7E3235d5FA40407f0d2612FC45f522D2e0586eDc')
+      .then((data: any) => {
+        console.log(data);
+      })
+      .catch((err: any) => {
+        console.warn(err);
+      });
+  };
+
   const getRequestedData = (id: string) => {
     const abiPromise = ProjectService.getAbi();
-
     const projectPromise = ProjectService.getProject(id);
+    const projectCurrencyAbiPromise = ProjectService.getProjectCurrencyAbi();
 
-    return Promise.all([abiPromise, projectPromise])
-      .then(([abiData, projectData]: [any, GetProject]) => {
+    return Promise.all([abiPromise, projectCurrencyAbiPromise, projectPromise])
+      .then(([abiData, projectCurrencyAbiData, projectData]: [any, any, GetProject]) => {
         setMarkdownData({
           md: parseMd(projectData.projectDescription),
           bucket: projectData.bucket,
         });
-        setProjectData({ project: projectData, abi: abiData });
         setStatus(ProjectStatusService.getProjectStatus({
           subscribeStartAt: projectData.subscribeStartAt,
           subscribeEndAt: projectData.subscribeEndAt,
           projectStartAt: projectData.projectStartAt,
           projectEndAt: projectData.projectEndAt,
         }));
+        const contract = setupSmartContractData(abiData, projectData.node, projectData.projectAddress);
+
+        setProjectData({ project: projectData, contract });
+        checkAllowance(projectCurrencyAbiData, projectData.projectCurrencyAddress);
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -109,7 +132,7 @@ function Project() {
         >
           {projectData.project.sales && projectData.project.sales.map((sale) => (
             <Grid item mt={3} mr={1.5} key={sale.id} className="c-flex-center">
-              <StickyMenu projectData={projectData} sale={sale} />
+              <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} />
             </Grid>
           ))}
         </Grid>
