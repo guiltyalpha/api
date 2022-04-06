@@ -17,7 +17,6 @@ import { RootState } from '@store/store';
 import { LoggerService } from '@core/services';
 
 function StickyMenu({ project, sale, contract }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract }) {
-
   const wallet = useSelector((state: RootState) => state.wallet);
   const dispatch = useDispatch();
 
@@ -112,7 +111,7 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
   };
 
   const continuePurchasing = async () => {
-    const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: 1 });
+    const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(currencyInput.current.value) || 0 });
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const gasPrice = await provider.getGasPrice();
     const nonce = await provider.getTransactionCount(wallet.address, 'latest');
@@ -131,20 +130,6 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
     await signer.sendTransaction(tx);
   };
 
-  const checkNetwork = () => {
-    const id = project?.chainId;
-
-    if (id && id !== wallet.network.chainId) {
-      WalletService.switchNetwork(project.chainId)
-        .then(() => {
-          continuePurchasing();
-        })
-        .catch((err: any) => {
-          LoggerService.warn('Network changing was declined by user', err);
-        });
-    }
-  };
-
   const onBuy = async (errorTag: React.RefObject<HTMLElement>) => {
     if (checkSaleUnavailability() || collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
@@ -155,7 +140,7 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
       }
     }
 
-    checkNetwork();
+    await ProjectService.checkNetwork(project.chainId, wallet.network.chainId);
     continuePurchasing();
   };
 
