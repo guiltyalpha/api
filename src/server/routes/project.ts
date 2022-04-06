@@ -29,9 +29,9 @@ project.get('/project/:id', async (req, res, next) => {
   }
 });
 
-project.post('/project/:id/transaction', async (req, res, next) => {
+project.post('/sale/:id/transaction', async (req, res, next) => {
   try {
-    const projectId = parseInt(req.params.id, 10);
+    const sale = parseInt(req.params.id, 10);
 
     const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
       enableImplicitConversion: true,
@@ -46,7 +46,7 @@ project.post('/project/:id/transaction', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const result = await getTransactionData(transactionDto, projectId);
+    const result = await getTransactionData(transactionDto, sale);
 
     return res.send(result);
   } catch (err) {
