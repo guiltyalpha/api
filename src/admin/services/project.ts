@@ -79,7 +79,7 @@ export const createSale = async (data: CreateSaleDto) => {
 };
 
 export const getProject = async (id: Project['id']) => {
-  const project = await getRepository(Project).findOne({ where: { id }, relations: ['sale'] });
+  const project = await getRepository(Project).findOne({ where: { id }, relations: ['sales'] });
 
   return project;
 };
