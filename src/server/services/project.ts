@@ -15,7 +15,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
     where: { deletedAt: IsNull() },
     order: { projectStartAt: 'ASC' },
-    relations: ['sale'],
+    relations: ['sales'],
   });
 
   const formatedProject = projects.map((x) => {
