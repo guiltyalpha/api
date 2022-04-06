@@ -11,8 +11,6 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import { Project } from '../../../db/entity/Project';
-
 class MediaDto {
   @Expose()
   @IsOptional()
@@ -54,10 +52,14 @@ class TierConditionDto {
   @IsNumber()
   price!: number;
 }
-export class CreateProjectDto extends Project {
+export class CreateProjectDto {
   @Expose()
   @IsString()
   projectName!: string;
+
+  @Expose()
+  @IsString()
+  network!: 'ETH' | 'BSC' | 'RINKEBY';
 
   @Expose()
   @IsString()
@@ -73,15 +75,7 @@ export class CreateProjectDto extends Project {
 
   @Expose()
   @IsString()
-  tokenHolder!: string;
-
-  @Expose()
-  @IsString()
   tokenAddress!: string | null;
-
-  @Expose()
-  @IsInt()
-  totalSupply!: number;
 
   @Expose()
   @IsString()
@@ -92,10 +86,6 @@ export class CreateProjectDto extends Project {
   avatar!: string;
 
   @Expose()
-  @IsString()
-  status!: string;
-
-  @Expose()
   @IsOptional()
   @IsDateString()
   subscribeStartAt!: Date | null;
@@ -104,10 +94,6 @@ export class CreateProjectDto extends Project {
   @IsOptional()
   @IsDateString()
   subscribeEndAt!: Date | null;
-
-  @Expose()
-  @IsString()
-  creatorName!: string;
 
   @Expose()
   @IsOptional()
@@ -121,30 +107,9 @@ export class CreateProjectDto extends Project {
   projectDescription!: string;
 
   @Expose()
-  @IsNumber()
-  @IsOptional()
-  hardCap!: number | null;
-
-  @Expose()
-  @IsArray()
-  vesting!: number[];
-
-  @Expose()
   @IsString()
   @IsOptional()
   projectCurrency!: string | null;
-
-  @Expose()
-  @IsString()
-  accessType!: string;
-
-  @Expose()
-  @IsNumber()
-  minAllocation!: number;
-
-  @Expose()
-  @IsNumber()
-  maxAllocation!: number;
 
   @Expose()
   @IsOptional()
@@ -155,13 +120,6 @@ export class CreateProjectDto extends Project {
   @IsOptional()
   @IsDateString()
   projectEndAt!: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => TierConditionDto)
-  tierCondition?: TierConditionDto[];
 
   @Expose()
   @IsString()
@@ -187,8 +145,4 @@ export class CreateProjectDto extends Project {
   @Expose()
   @IsString()
   projectCurrencyIcon!: string;
-
-  @Expose()
-  @IsNumber()
-  pricePerToken!: number;
 }

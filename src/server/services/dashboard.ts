@@ -8,7 +8,7 @@ export const getDashboard = async (): Promise<Dashboard[]> => {
   const finishedProjects = await getRepository(Project).find({ where: { projectEndAt: LessThan(new Date()) } });
 
   const res: Dashboard[] = finishedProjects.map((x) => {
-    const chain = getChain(x.projectCurrency);
+    const chain = getChain(x.network);
 
     return {
       projectId: x.id,
@@ -16,7 +16,7 @@ export const getDashboard = async (): Promise<Dashboard[]> => {
       projectAddress: x.projectAddress,
       projectName: x.projectName,
       tokenSymbol: x.tokenSymbol,
-      vesting: x.vesting,
+      // vesting: x.vesting,
       chainId: chain.chaindId,
       node: chain.node,
     };

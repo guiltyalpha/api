@@ -5,6 +5,19 @@ export const abi = [
     type: 'constructor',
   },
   {
+    anonymous: false,
+    inputs: [
+      {
+        indexed: false,
+        internalType: 'string',
+        name: 'data',
+        type: 'string',
+      },
+    ],
+    name: 'log',
+    type: 'event',
+  },
+  {
     inputs: [
       {
         internalType: 'string',
@@ -313,6 +326,11 @@ export const abi = [
         name: 'saleId',
         type: 'string',
       },
+      {
+        internalType: 'bytes',
+        name: 'signature',
+        type: 'bytes',
+      },
     ],
     name: 'participate',
     outputs: [],
@@ -417,6 +435,45 @@ export const abi = [
     name: 'transferEther',
     outputs: [],
     stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'walletAddress',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'maxAmount',
+        type: 'uint256',
+      },
+      {
+        internalType: 'string',
+        name: 'saleId',
+        type: 'string',
+      },
+      {
+        internalType: 'bytes',
+        name: 'signature',
+        type: 'bytes',
+      },
+    ],
+    name: 'verify',
+    outputs: [
+      {
+        internalType: 'bool',
+        name: '',
+        type: 'bool',
+      },
+    ],
+    stateMutability: 'view',
     type: 'function',
   },
 ];

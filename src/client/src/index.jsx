@@ -4,6 +4,8 @@ import { Provider } from 'react-redux';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './index.scss';
 import reportWebVitals from './reportWebVitals';
+import { ThemeProvider } from '@mui/material';
+import { createTheme } from '@mui/material/styles';
 
 import { store } from './store/store';
 import Header from './core/components/header/Header';
@@ -14,22 +16,35 @@ import Home from './home-page/components/home/Home';
 import Project from './project-page/components/project/Project';
 import NotFound from './core/components/not-found/NotFound';
 
+const theme = createTheme({
+  breakpoints: {
+    values: {
+      xs: 0,
+      sm: 600,
+      md: 900,
+      lg: 1280,
+      xl: 1536,
+    },
+  },
+});
 
 ReactDOM.render(
   <React.StrictMode>
     <Provider store={store}>
-      <BrowserRouter>
-        <Icons />
-        <Header />
-        <ScrollToTopService />
-        <Routes>
-          <Route path="/" exact element={<Home />} />
-          <Route path="/project/:id" exact element={<Project />} />
-          <Route path="/404" element={<NotFound />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <Footer />
-      </BrowserRouter>
+      <ThemeProvider theme={theme}>
+        <BrowserRouter>
+          <Icons />
+          <Header />
+          <ScrollToTopService />
+          <Routes>
+            <Route path="/" exact element={<Home />} />
+            <Route path="/project/:id" exact element={<Project />} />
+            <Route path="/404" element={<NotFound />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          <Footer />
+        </BrowserRouter>
+      </ThemeProvider>
     </Provider>
   </React.StrictMode>,
   document.getElementById('root'),

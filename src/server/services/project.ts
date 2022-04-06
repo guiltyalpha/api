@@ -9,17 +9,19 @@ import { callContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { getChain } from '../../shared/chainId';
+import { Sale } from '../../db/entity/Sale';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
     where: { deletedAt: IsNull() },
     order: { projectStartAt: 'ASC' },
+    relations: ['sales'],
   });
 
   const formatedProject = projects.map((x) => {
     const resp: GetProjects = {
       id: x.id,
-      hardcap: x.hardCap,
+      hardcap: x.sales.reduce((previousValue, currentValue) => previousValue + (currentValue.hardCap || 0), 0),
       projectCurrency: x.projectCurrency,
       projectEndAt: x.projectEndAt,
       projectStartAt: x.projectStartAt,
@@ -38,9 +40,12 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
-  const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
+  const project = await getRepository(Project).findOneOrFail({
+    where: { id, deletedAt: IsNull() },
+    relations: ['sales'],
+  });
 
-  const chain = getChain(project.projectCurrency);
+  const chain = getChain(project.network);
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
@@ -62,11 +67,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectEndAt: project.projectEndAt,
     participateButton: project.participateButton,
     bucket: S3_BUCKET,
-    hardcap: project.hardCap,
     isNFT: project.projectType === 'INO',
-    maxAllocation: project.maxAllocation,
-    minAllocation: project.minAllocation,
-    pricePerToken: project.pricePerToken,
     projectCurrency: project.projectCurrency,
     projectCurrencyAddress: project.projectCurrencyAddress,
     tokenAvatar: generateS3Path(project.avatar),
@@ -76,25 +77,36 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     chainId: chain.chaindId,
     projectCurrencyIcon: project.projectCurrencyIcon,
     node: chain.node,
+    sales: project.sales.map((x) => {
+      return {
+        id: x.id,
+        totalSupply: x.totalSupply,
+        headImage: generateS3Path(x.headImage),
+        hardCap: x.hardCap,
+        minAllocation: x.minAllocation,
+        maxAllocation: x.maxAllocation,
+        pricePerToken: x.pricePerToken,
+      };
+    }),
   };
 
   return resp;
 };
 
-export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
-  const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
+export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
+  const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
-  const chain = getChain(project.projectCurrency);
+  const chain = getChain(sale.project.network);
 
   const messageHash = await callContract(
     {
-      contract: project.projectAddress,
+      contract: sale.project.projectAddress,
       method: ContractMethod.getMessageHash,
       params: {
         $1investorWallet: transactionDto.wallet,
         $2amount: transactionDto.amount,
-        $3price: project.pricePerToken,
-        $4saleName: project.projectName,
+        $3maxAmount: sale.maxAllocation,
+        $4saleId: sale.id.toString(),
       },
     },
     'call',
@@ -103,26 +115,22 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const signatureData = getSignature(messageHash, chain.node);
 
-  const verifyResult = await callContract(
+  const transactionData = await callContract(
     {
-      contract: project.projectAddress,
-      method: ContractMethod.verify,
+      contract: sale.project.projectAddress,
+      method: ContractMethod.participate,
       params: {
-        $1mainAddress: signatureData.signWallet,
-        $2investorWallet: transactionDto.wallet,
-        $3amount: transactionDto.amount,
-        $4price: project.pricePerToken,
-        $5saleName: project.projectName,
-        $6signature: signatureData.signature,
+        $1amount: transactionDto.amount,
+        $2maxAmount: sale.maxAllocation,
+        $3saleId: sale.id.toString(),
+        $4signature: signatureData.signature,
       },
     },
-    'call',
+    'abi',
     chain.node,
   );
 
-  if (!verifyResult) throw new Error('verifyResult false');
-
-  return messageHash;
+  return transactionData;
 };
 
 const getSignature = (messageHash: string, node: string) => {

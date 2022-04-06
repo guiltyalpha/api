@@ -26,24 +26,31 @@ export const callContract = async <TContractMethod extends ContractMethod>(
 
 export enum ContractMethod {
   getMessageHash = 'getMessageHash',
-  verify = 'verify',
   newTokenSale = 'newTokenSale',
+  participate = 'participate',
 }
 
 interface GetMessageHashData {
   $1investorWallet: string;
   $2amount: number;
-  $3price: number;
-  $4saleName: string;
+  $3maxAmount: number;
+  $4saleId: string;
 }
 
-interface VerifyHashData {
-  $1mainAddress: string;
-  $2investorWallet: string;
-  $3amount: number;
-  $4price: number;
-  $5saleName: string;
-  $6signature: string;
+// interface VerifyHashData {
+//   $1mainAddress: string;
+//   $2investorWallet: string;
+//   $3amount: number;
+//   $4price: number;
+//   $5saleName: string;
+//   $6signature: string;
+// }
+
+interface ParticipateHashData {
+  $1amount: number;
+  $2maxAmount: number;
+  $3saleId: string;
+  $4signature: string;
 }
 
 interface SetupProjectData {
@@ -62,10 +69,10 @@ interface SetupProjectData {
 export type ContractMethodInput<TContractMethod extends ContractMethod = ContractMethod> =
   TContractMethod extends ContractMethod.getMessageHash
     ? GetMessageHashData
-    : TContractMethod extends ContractMethod.verify
-    ? VerifyHashData
     : TContractMethod extends ContractMethod.newTokenSale
     ? SetupProjectData
+    : TContractMethod extends ContractMethod.participate
+    ? ParticipateHashData
     : null;
 
 export interface ContractEvent<TContractMethod extends ContractMethod = ContractMethod> {

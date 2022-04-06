@@ -96,7 +96,7 @@ function Wallet() {
       {wallet.isConnected && <>
         <Button id="connect-wallet-btn" type="secondary" variant="outlined" size="small" onClick={handleClick}>
           <Box className="c-flex-items-center">
-            <Box className="c-font-16-22" mr={2}>{wallet.address}</Box>
+            <Box className="c-font-16-22" mr={2}>{wallet.shortAddress}</Box>
             {!anchorEl && <Icon name="dropdown-up" size="12"/>}
             {!!anchorEl && <Icon name="dropdown-down" size="12"/>}
           </Box>
@@ -114,7 +114,7 @@ function Wallet() {
               <Icon name="wallet" size="20" />
               <Box ml={1}>My Wallet</Box>
             </Box>
-            <Box>{wallet.address}</Box>
+            <Box>{wallet.shortAddress}</Box>
           </MenuItem>
           <MenuItem onClick={disconnect}>
             <Box className="c-flex-items-center" mr={5}>
