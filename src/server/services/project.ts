@@ -98,8 +98,6 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(sale.project.network);
 
-  // console.log(chain);
-
   const messageHash = await callContract(
     {
       contract: sale.project.projectAddress,
@@ -115,11 +113,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     chain.node,
   );
 
-  console.log(transactionDto);
-  console.log(messageHash);
-
   const signatureData = getSignature(messageHash, chain.node);
-  console.log(signatureData);
 
   const transactionData = await callContract(
     {
@@ -135,27 +129,6 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     'abi',
     chain.node,
   );
-
-  // console.log(messageHash);
-
-  // const verifyResult = await callContract(
-  //   {
-  //     contract: project.projectAddress,
-  //     method: ContractMethod.verify,
-  //     params: {
-  //       $1mainAddress: signatureData.signWallet,
-  //       $2investorWallet: transactionDto.wallet,
-  //       $3amount: transactionDto.amount,
-  //       $4price: project.pricePerToken,
-  //       $5saleName: project.projectName,
-  //       $6signature: signatureData.signature,
-  //     },
-  //   },
-  //   'call',
-  //   chain.node,
-  // );
-
-  // if (!verifyResult) throw new Error('verifyResult false');
 
   return transactionData;
 };
