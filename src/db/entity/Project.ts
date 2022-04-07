@@ -8,6 +8,10 @@ export interface Media {
   twitter?: string;
   whitepaper?: string;
   projectSite?: string;
+  facebook?: string;
+  reddit?: string;
+  youtube?: string;
+  medium?: string;
 }
 
 export interface TierCondition {
