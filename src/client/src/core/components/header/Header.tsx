@@ -5,6 +5,7 @@ import './Header.scss';
 import { Icon, Navigation, SocialMedia } from '@shared/components';
 import MobileMenu from '@core/components/header/mobile-menu/MobileMenu';
 import Wallet from '@core/components/header/wallet/Wallet';
+import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 
 function Header() {
   const [isMenuOpened, setIsMenuOpened] = useState<boolean>(false);
@@ -22,7 +23,13 @@ function Header() {
         <Icon name="logo-black" height="22" width="80" />
       </Link>
       <Box className="c-header-actions c-flex-items-center c-flex-end" sx={{ display: { md: 'flex', sm: 'none', xs: 'none' } }} >
-        <SocialMedia color="black" web="hidden" instagram="hidden" size="24" />
+        <SocialMedia
+          color="black"
+          size="24"
+          twitter={SOCIAL_MEDIA_LINKS.twitter}
+          telegram={SOCIAL_MEDIA_LINKS.telegram}
+          discord={SOCIAL_MEDIA_LINKS.discord}
+        />
         <Box mr={5}>
           <Wallet />
         </Box>

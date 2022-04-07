@@ -110,11 +110,16 @@ function Project() {
                   size="24"
                   color="white"
                   align="left"
-                  telegram={projectData.project?.media?.telegram || 'hidden'}
-                  discord={projectData.project?.media?.discord || 'hidden'}
-                  instagram={projectData.project?.media?.instagram || 'hidden'}
-                  twitter={projectData.project?.media?.twitter || 'hidden'}
-                  web={projectData.project?.media?.projectSite || 'hidden'} />
+                  telegram={projectData.project?.media?.telegram}
+                  discord={projectData.project?.media?.discord}
+                  instagram={projectData.project?.media?.instagram}
+                  twitter={projectData.project?.media?.twitter}
+                  web={projectData.project?.media?.projectSite}
+                  facebook={projectData.project?.media?.facebook}
+                  reddit={projectData.project?.media?.reddit}
+                  youtube={projectData.project?.media?.youtube}
+                  medium={projectData.project?.media?.medium}
+                />
               </Box>
               <Box mt={5}>
                 {projectData.project?.participateButton && <Link href={projectData.project.participateButton} target="_blank" rel="noreferrer" underline="none">
@@ -148,11 +153,16 @@ function Project() {
               color="black"
               align="left"
               size="24"
-              telegram={projectData.project?.media?.telegram || 'hidden'}
-              discord={projectData.project?.media?.discord || 'hidden'}
-              instagram={projectData.project?.media?.instagram || 'hidden'}
-              twitter={projectData.project?.media?.twitter || 'hidden'}
-              web={projectData.project?.media?.projectSite || 'hidden'} />
+              telegram={projectData.project?.media?.telegram}
+              discord={projectData.project?.media?.discord}
+              instagram={projectData.project?.media?.instagram}
+              twitter={projectData.project?.media?.twitter}
+              web={projectData.project?.media?.projectSite}
+              facebook={projectData.project?.media?.facebook}
+              reddit={projectData.project?.media?.reddit}
+              youtube={projectData.project?.media?.youtube}
+              medium={projectData.project?.media?.medium}
+            />
           </Box>
           <Box mt={3}>
             {projectData.project?.participateButton &&

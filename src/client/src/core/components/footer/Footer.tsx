@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import './Footer.scss';
 import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
 import { api } from '@core/services';
+import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 
 function Footer() {
   const [email, setEmail] = useState('');
@@ -58,7 +59,13 @@ function Footer() {
           <Icon name="logo-white" height="22" width="80" />
         </Link>
         <Navigation theme="dark"/>
-        <SocialMedia color="white" web="hidden" instagram="hidden" size="24" />
+        <SocialMedia
+          color="white"
+          size="24"
+          twitter={SOCIAL_MEDIA_LINKS.twitter}
+          telegram={SOCIAL_MEDIA_LINKS.telegram}
+          discord={SOCIAL_MEDIA_LINKS.discord}
+        />
       </div>
       <div className="c-meta">© 2022 CPAD.  All rights reserved.</div>
     </footer>

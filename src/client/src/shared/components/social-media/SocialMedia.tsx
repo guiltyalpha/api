@@ -7,27 +7,30 @@ function SocialMedia(
   props: {
     color: IconColor,
     align?: 'left' | 'right',
-    instagram?: string | 'hidden' | 'disabled',
-    telegram?: string | 'hidden' | 'disabled',
-    discord?: string | 'hidden' | 'disabled',
-    twitter?: string | 'hidden' | 'disabled',
-    web?: string | 'hidden' | 'disabled',
     size?: string,
+    instagram?: string,
+    telegram?: string,
+    discord?: string,
+    twitter?: string,
+    web?: string,
+    facebook?: string,
+    reddit?: string,
+    youtube?: string,
+    medium?: string,
   }) {
   const classes = `c-social-network c-flex c-align-${props.align || 'right'}`;
 
   return (
     <ul className={classes}>
-      {props.web !== 'hidden' && props.web !== 'disabled' && <li><a href={props.web || '#'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="web"/></a></li>}
-      {props.web === 'disabled' && <li><Icon className="c-vertical-middle" size={props.size} color={props.color} width="22" name="web"/></li>}
-      {props.instagram !== 'hidden' && props.instagram !== 'disabled' && <li><a href={props.instagram || '#'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="instagram"/></a></li>}
-      {props.instagram === 'disabled' && <li><Icon className="c-vertical-middle" size={props.size} color={props.color} name="instagram"/></li>}
-      {props.telegram !== 'hidden' && props.telegram !== 'disabled' && <li><a href={props.telegram || 'https://t.me/CPADAnn'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="telegram"/></a></li>}
-      {props.telegram === 'disabled' && <li><Icon className="c-vertical-middle" size={props.size} color={props.color} name="telegram"/></li>}
-      {props.discord !== 'hidden' && props.discord !== 'disabled' && <li><a href={props.discord || 'https://discord.gg/S6YgxUfH5S'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="discord"/></a></li>}
-      {props.discord === 'disabled' && <li><Icon className="c-vertical-middle" size={props.size} color={props.color} name="discord"/></li>}
-      {props.twitter !== 'hidden' && props.twitter !== 'disabled' && <li><a href={props.twitter || 'https://twitter.com/CpadLaunch'} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="twitter"/></a></li>}
-      {props.twitter === 'disabled' && <li><Icon className="c-vertical-middle" size={props.size} color={props.color} name="twitter"/></li>}
+      {props.web && <li><a href={props.web} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="web"/></a></li>}
+      {props.instagram && <li><a href={props.instagram} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="instagram"/></a></li>}
+      {props.telegram && <li><a href={props.telegram} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="telegram"/></a></li>}
+      {props.discord && <li><a href={props.discord} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="discord"/></a></li>}
+      {props.twitter && <li><a href={props.twitter} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="twitter"/></a></li>}
+      {props.facebook && <li><a href={props.facebook} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="facebook"/></a></li>}
+      {props.reddit && <li><a href={props.reddit} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="reddit"/></a></li>}
+      {props.youtube && <li><a href={props.youtube} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="youtube"/></a></li>}
+      {props.medium && <li><a href={props.medium} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="medium"/></a></li>}
     </ul>
   );
 }
