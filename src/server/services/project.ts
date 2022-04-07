@@ -1,5 +1,5 @@
 import Web3 from 'web3';
-import { getRepository, IsNull } from 'typeorm';
+import { createQueryBuilder, getRepository, IsNull } from 'typeorm';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
@@ -21,7 +21,9 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   const formatedProject = projects.map((x) => {
     const resp: GetProjects = {
       id: x.id,
-      hardcap: x.sales.reduce((previousValue, currentValue) => previousValue + (currentValue.hardCap || 0), 0),
+      hardcap: x.sales
+        .filter((x) => x.deletedAt === null)
+        .reduce((previousValue, currentValue) => previousValue + (currentValue.hardCap || 0), 0),
       projectCurrency: x.projectCurrency,
       projectEndAt: x.projectEndAt,
       projectStartAt: x.projectStartAt,
@@ -40,10 +42,10 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
-  const project = await getRepository(Project).findOneOrFail({
-    where: { id, deletedAt: IsNull() },
-    relations: ['sales'],
-  });
+  const [project, sales] = await Promise.all([
+    getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } }),
+    getRepository(Sale).find({ where: { projectId: id, deletedAt: IsNull() } }),
+  ]);
 
   const chain = getChain(project.network);
 
@@ -52,13 +54,6 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     id: project.id,
     media: project.media,
     projectDescription: project.projectDescription,
-    //  project.projectDescription.map((x) => {
-    //   if (x.type !== 'image') return x;
-
-    //   x.content = generateS3Path(x.content as string);
-
-    //   return x;
-    // }),
     projectName: project.projectName,
     shortDescription: project.shortDescription,
     subscribeEndAt: project.subscribeEndAt,
@@ -77,7 +72,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     chainId: chain.chaindId,
     projectCurrencyIcon: generateS3Path(project.projectCurrencyIcon),
     node: chain.node,
-    sales: project.sales.map((x) => {
+    sales: sales.map((x) => {
       return {
         id: x.id,
         totalSupply: x.totalSupply,
