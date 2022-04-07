@@ -1,14 +1,13 @@
-import React from "react";
-import {
-  Box,
+import React from 'react';
+import { Box,
   createTheme,
   Drawer,
   ListItem,
-  ThemeProvider,
-} from "@mui/material";
-import "./MobileMenu.scss";
-import {NavLink} from "react-router-dom";
-import {SocialMedia} from "@shared/components";
+  ThemeProvider } from '@mui/material';
+import './MobileMenu.scss';
+import { NavLink } from 'react-router-dom';
+import { SocialMedia } from '@shared/components';
+import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 
 function MobileMenu(props: {onClick?: () => void}) {
   const theme = createTheme({
@@ -24,10 +23,10 @@ function MobileMenu(props: {onClick?: () => void}) {
       MuiListItem: {
         styleOverrides: {
           padding: {
-            padding: '0'
-          }
-        }
-      }
+            padding: '0',
+          },
+        },
+      },
     },
   });
 
@@ -49,7 +48,14 @@ function MobileMenu(props: {onClick?: () => void}) {
             </ListItem>
             <ListItem className="c-social-wrap">
               <Box onClick={props.onClick}>
-                <SocialMedia color="black" align="left" web="hidden" instagram="hidden" size="24" />
+                <SocialMedia
+                  color="black"
+                  align="left"
+                  size="24"
+                  twitter={SOCIAL_MEDIA_LINKS.twitter}
+                  telegram={SOCIAL_MEDIA_LINKS.telegram}
+                  discord={SOCIAL_MEDIA_LINKS.discord}
+                />
               </Box>
             </ListItem>
           </Drawer>
