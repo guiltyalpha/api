@@ -15,7 +15,7 @@ function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
     const d = new Date(date);
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    return `${monthNames[d.getMonth()]} ${d.getDay()}, ${d.getFullYear()}`;
+    return `${monthNames[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
   }
 
   return (
