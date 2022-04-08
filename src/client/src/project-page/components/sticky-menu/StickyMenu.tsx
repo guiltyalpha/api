@@ -4,21 +4,24 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
 import { BigNumber } from 'ethers';
 import { Box } from '@mui/material';
+import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
 
 import './StickyMenu.scss';
-import { Button, Icon } from '@shared/components';
 import { NumberInput } from '@base/project-page/components';
-import { DateService, WalletService } from '@shared/services';
 import { ProjectService } from '@base/project-page/services';
-import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
-import { fetchWalletData } from '@store/reducers/wallet';
+import { Button, Icon } from '@shared/components';
+import { DateService, WalletService } from '@shared/services';
 import { GetProject } from '@common/interfaces';
-import { RootState } from '@store/store';
+import { fetchWalletData } from '@store/reducers/wallet';
+import { AppDispatch, RootState } from '@store/store';
 import { LoggerService } from '@core/services';
+import { approveToken, checkTokenAllowance } from '@store/reducers/allowance';
+import { WalletData, WalletTokenData } from '@shared/models';
 
-function StickyMenu({ project, sale, contract }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract }) {
+function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract, projectCurrencyAbi: any }) {
   const wallet = useSelector((state: RootState) => state.wallet);
-  const dispatch = useDispatch();
+  const tokenInfo = useSelector((state: RootState) => state.allowance);
+  const dispatch = useDispatch<AppDispatch>();
 
   const [progress, setProgress] = useState<string>();
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
@@ -34,7 +37,6 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
   const projectCurrencyIcon = project.projectCurrencyIcon;
   const hardcap = `${addNumberSeparator(sale.hardCap)}`;
   const pricePerToken = `${addNumberSeparator(sale.pricePerToken)}`;
-  const status = wallet.status;
   const isNFT = project.isNFT;
   const buttonName = submitButtonName;
 
@@ -130,7 +132,7 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
     await signer.sendTransaction(tx);
   };
 
-  const onBuy = async (errorTag: React.RefObject<HTMLElement>) => {
+  const onTransactionSend = async (errorTag: React.RefObject<HTMLElement>) => {
     if (checkSaleUnavailability() || collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
@@ -140,12 +142,11 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
       }
     }
 
-    await ProjectService.checkNetwork(project.chainId, wallet.network.chainId);
+    await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
     continuePurchasing();
   };
 
-  const connectWallet = async () => {
-    dispatch(fetchWalletData());
+  const onApproved = async () => {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
 
     // setAccountAddress(address);
@@ -162,8 +163,43 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
   };
 
   const onClick = (errorTag: React.RefObject<HTMLElement>) => {
-    return () => {
-      wallet.isConnected ? onBuy(errorTag) : connectWallet();
+    return async () => {
+      if (!wallet.isConnected) {
+        const walletDispatchData = await dispatch(fetchWalletData());
+        const tokenAllowanceDispatchData = await dispatch(checkTokenAllowance({
+          projectCurrencyAbi,
+          projectAddress: project.projectAddress,
+          projectChainId: project.chainId,
+          projectCurrencyAddress: project.projectCurrencyAddress,
+        }));
+        const walletData = walletDispatchData.payload as WalletData;
+        const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
+
+        if (walletData.address) {
+          if (!tokenData.isTokenApproved) {
+            setSubmitButtonName(`Approve ${project.projectCurrency}`);
+          } else {
+            await onApproved();
+          }
+        }
+        return;
+      }
+
+      if (!tokenInfo.isTokenApproved) {
+        const { payload: approved } = await dispatch(approveToken({
+          projectCurrencyAbi,
+          projectAddress: project.projectAddress,
+          projectChainId: project.chainId,
+          projectCurrencyAddress: project.projectCurrencyAddress,
+        }));
+
+        if (approved) {
+          await onApproved();
+        }
+        return;
+      }
+
+      await onTransactionSend(errorTag);
     };
   };
 
@@ -190,7 +226,7 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
       return 'Available allocation exceeded';
     }
 
-    if (currency > parseFloat(wallet.balance)) {
+    if (currency > tokenInfo.balance) {
       setIsStickyMenuInvalid(true);
       return 'Not enough money on balance to participate in pre-sale';
     }
@@ -212,7 +248,7 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
       return 'Available allocation exceeded';
     }
 
-    if (value > parseFloat(wallet.balance)) {
+    if (value > tokenInfo.balance) {
       setIsStickyMenuInvalid(true);
       return 'Not enough money on balance to participate in pre-sale';
     }
@@ -265,7 +301,7 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
             <span className="c-text-gray c-font-14-20">Min/Max allocation:</span>
             <span className="c-font-14-20 c-nowrap">{minMaxAllocation} {currency}</span>
           </Box>
-          {!!availableAllocation && wallet.isConnected && isFormEditable && (
+          {!!availableAllocation && wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable && (
             <Box mt={1.25} className="c-flex-between c-flex-items-center">
               <span className="c-text-gray c-font-14-20">Available allocation:</span>
               <span className="c-font-14-20 c-nowrap">{addNumberSeparator(availableAllocation)} {currency}</span>
@@ -280,7 +316,7 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
               <div className="c-progress" style={{ width: progress }} />
             </Box>
           </>
-          {wallet.isConnected && isFormEditable &&
+          {wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable &&
             <>
               <Box mt={2.5} className="c-text-field-wrap">
                 <div className="c-text-field-currency c-font-20-28">
@@ -329,8 +365,8 @@ function StickyMenu({ project, sale, contract }: { project: GetProject, sale: Ge
             <Button
               className="c-full-width"
               type="primary"
-              loading={status === 'pending'}
-              disabled={(checkSaleUnavailability || isStickyMenuInvalid || !availableAllocation) && status === 'fulfilled'}
+              loading={wallet.status === 'pending' || tokenInfo.status === 'pending'}
+              disabled={(checkSaleUnavailability || isStickyMenuInvalid || !availableAllocation) && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved}
               onClick={onClick(error)}
             >
               {buttonName}

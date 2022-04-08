@@ -1,21 +1,11 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { WalletService } from '@shared/services';
-import { LoadingStatus, NetworkData, WalletData } from '@shared/models';
-
-interface WalletState {
-  isConnected: boolean;
-  address: string;
-  shortAddress: string;
-  balance: string;
-  status: LoadingStatus;
-  network: NetworkData;
-}
+import { WalletData, WalletState } from '@shared/models';
 
 const initialState: WalletState = {
   isConnected: false,
   address: '',
   shortAddress: '',
-  balance: '',
   status: 'idle',
   network: {
     chainId: null,
@@ -24,20 +14,22 @@ const initialState: WalletState = {
   },
 };
 
-export const fetchWalletData = createAsyncThunk('wallet/fetchWalletData', async (): Promise<WalletData> => {
-  return WalletService.getData();
-});
+export const fetchWalletData = createAsyncThunk<WalletData>(
+  'wallet/fetchWalletData',
+  async (): Promise<WalletData> => {
+    return await WalletService.getData();
+  },
+);
 
 const reset = (state: WalletState) => {
   state.address = '';
   state.shortAddress = '';
-  state.balance = '';
   state.status = 'idle';
   state.isConnected = false;
   state.network = {
     chainId: null,
-      name: '',
-      ensAddress: '',
+    name: '',
+    ensAddress: '',
   };
 };
 
@@ -55,7 +47,6 @@ export const walletSlice = createSlice({
       .addCase(fetchWalletData.fulfilled, (state, action) => {
         state.address = action.payload.address;
         state.shortAddress = WalletService.getShortAddress(action.payload.address);
-        state.balance = action.payload.balance;
         state.status = 'fulfilled';
         state.isConnected = !!action.payload.address;
         state.network = action.payload.network;
