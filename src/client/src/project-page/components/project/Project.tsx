@@ -1,17 +1,17 @@
-import React, {useEffect, useState} from "react";
-import {useParams, Navigate} from "react-router-dom";
-import {Box} from "@mui/material";
+import React, { useEffect, useState } from 'react';
+import { useParams, Navigate } from 'react-router-dom';
+import { Box } from '@mui/material';
 
 import './Project.scss';
-import {GetProject} from "@common/interfaces";
-import {Button, Link, SocialMedia} from "@shared/components";
-import {api} from "@core/services";
-import {ProjectStatusService} from "@home-page/services";
-import {HelperService} from "@shared/services";
-import {Markdown} from "@base/project-page/components";
+import { GetProject } from '@common/interfaces';
+import { Button, Link, SocialMedia } from '@shared/components';
+import { api } from '@core/services';
+import { ProjectStatusService } from '@home-page/services';
+import { HelperService } from '@shared/services';
+import { Markdown } from '@base/project-page/components';
 
 function Project() {
-  let { id } = useParams();
+  const { id } = useParams();
   const [project, setProject] = useState<GetProject>();
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
   const [status, setStatus] = useState<string>('');
@@ -26,7 +26,7 @@ function Project() {
       console.warn('Error during parsing JSON', e);
     }
     return text;
-  }
+  };
 
   useEffect(() => {
     getProject(id);
@@ -44,8 +44,8 @@ function Project() {
           subscribeStartAt: data.subscribeStartAt,
           subscribeEndAt: data.subscribeEndAt,
           projectStartAt: data.projectStartAt,
-          projectEndAt: data.projectEndAt
-        }))
+          projectEndAt: data.projectEndAt,
+        }));
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -57,7 +57,7 @@ function Project() {
   return (
     <>
       {isError && <Navigate to="/404" />}
-      <div className="c-project c-flex-column c-flex-items-center" style={{backgroundImage: `url(${project?.backgroundImage})`}}>
+      <div className="c-project c-flex-column c-flex-items-center" style={{ backgroundImage: `url(${project?.backgroundImage})` }}>
         <Box className="c-project-container" mt={isSmall ? 16.25 : 27.5}>
           {status && <div className={`c-project-status c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`}>
             {status}
@@ -74,11 +74,16 @@ function Project() {
                 size="24"
                 color="white"
                 align="left"
-                telegram={project?.media?.telegram || "hidden"}
-                discord={project?.media?.discord || "hidden"}
-                instagram={project?.media?.instagram || "hidden"}
-                twitter={project?.media?.twitter || "hidden"}
-                web={project?.media?.projectSite || "hidden"} />
+                telegram={project?.media?.telegram}
+                discord={project?.media?.discord}
+                instagram={project?.media?.instagram}
+                twitter={project?.media?.twitter}
+                web={project?.media?.projectSite}
+                facebook={project?.media?.facebook}
+                reddit={project?.media?.reddit}
+                youtube={project?.media?.youtube}
+                medium={project?.media?.medium}
+              />
             </Box>
             <Box mt={5}>
               {project?.participateButton && <Link href={project.participateButton} target="_blank" rel="noreferrer" underline="none">
@@ -96,11 +101,16 @@ function Project() {
               color="black"
               align="left"
               size="24"
-              telegram={project?.media?.telegram || "hidden"}
-              discord={project?.media?.discord || "hidden"}
-              instagram={project?.media?.instagram || "hidden"}
-              twitter={project?.media?.twitter || "hidden"}
-              web={project?.media?.projectSite || "hidden"} />
+              telegram={project?.media?.telegram}
+              discord={project?.media?.discord}
+              instagram={project?.media?.instagram}
+              twitter={project?.media?.twitter}
+              web={project?.media?.projectSite}
+              facebook={project?.media?.facebook}
+              reddit={project?.media?.reddit}
+              youtube={project?.media?.youtube}
+              medium={project?.media?.medium}
+            />
           </Box>
           <Box mt={3}>
             {project?.participateButton && <Link href={project.participateButton} target="_blank" rel="noreferrer" underline="none">

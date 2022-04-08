@@ -1,20 +1,21 @@
-import React, {useState} from 'react';
-import {Link} from "react-router-dom";
-import {Box} from "@mui/material";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Box } from '@mui/material';
 import './Header.scss';
-import {Icon, Navigation, SocialMedia} from "@shared/components";
-import MobileMenu from "@core/components/header/mobile-menu/MobileMenu";
-import Wallet from "@core/components/header/wallet/Wallet";
+import { Icon, Navigation, SocialMedia } from '@shared/components';
+import MobileMenu from '@core/components/header/mobile-menu/MobileMenu';
+import Wallet from '@core/components/header/wallet/Wallet';
+import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 
 function Header() {
   const [isMenuOpened, setIsMenuOpened] = useState<boolean>(false);
 
   const toggleMenu = () => {
     setIsMenuOpened(!isMenuOpened);
-  }
+  };
 
   return (
-    <header className="c-header c-flex-items-center" style={isMenuOpened && { backgroundColor: '#fff'} || undefined} >
+    <header className="c-header c-flex-items-center" style={isMenuOpened && { backgroundColor: '#fff' } || undefined} >
       <Box className="c-header-actions" sx={{ display: { md: 'block', sm: 'none', xs: 'none' } }} >
         <Navigation theme="light"/>
       </Box>
@@ -22,7 +23,13 @@ function Header() {
         <Icon name="logo-black" height="22" width="80" />
       </Link>
       <Box className="c-header-actions c-flex-items-center c-flex-end" sx={{ display: { md: 'flex', sm: 'none', xs: 'none' } }} >
-        <SocialMedia color="black" web="hidden" instagram="hidden" size="24" />
+        <SocialMedia
+          color="black"
+          size="24"
+          twitter={SOCIAL_MEDIA_LINKS.twitter}
+          telegram={SOCIAL_MEDIA_LINKS.telegram}
+          discord={SOCIAL_MEDIA_LINKS.discord}
+        />
         <Box mr={5}>
           <Wallet />
         </Box>

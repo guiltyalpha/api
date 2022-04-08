@@ -42,6 +42,26 @@ class MediaDto {
   @IsOptional()
   @IsString()
   projectSite?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  facebook?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  reddit?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  youtube?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  medium?: string;
 }
 
 class TierConditionDto {
