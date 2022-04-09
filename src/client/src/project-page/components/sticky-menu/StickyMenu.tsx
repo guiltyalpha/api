@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { NumberFormatValues } from 'react-number-format';
+import { NumberFormatValues, SourceInfo } from 'react-number-format';
 import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
 import { BigNumber } from 'ethers';
@@ -30,6 +30,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [collected, setCollected] = useState<number>(0);
   const [availableAllocation, setAvailableAllocation] = useState<number>(0);
+  const [currencyInputValue, setCurrencyInputValue] = useState<string>('');
+  const [tokenInputValue, setTokenInputValue] = useState<string>('');
+  const [tokenError, setTokenError] = useState<string>('');
+  const [currencyError, setCurrencyError] = useState<string>('');
 
   const saleDate = `${getSaleDate(project.projectStartAt, project.projectEndAt)} UTC`;
   const minMaxAllocation = `${addNumberSeparator(sale.minAllocation)} / ${addNumberSeparator(sale.maxAllocation)}`;
@@ -45,10 +49,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const balanceFontSizeClass = hardcap?.length < 11 ? 'c-font-32-42' : 'c-font-20-28';
   const balanceClasses = `${balanceFontSizeClass} c-flex c-flex-items-center c-flex-center`;
 
-  const tokenInput: React.RefObject<HTMLInputElement> = React.createRef();
-  const tokenError: React.RefObject<HTMLElement> = React.createRef();
-  const currencyInput: React.RefObject<HTMLInputElement> = React.createRef();
-  const currencyError: React.RefObject<HTMLElement> = React.createRef();
   const error: React.RefObject<HTMLElement> = React.createRef();
 
   useEffect(() => {
@@ -80,14 +80,16 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   function refreshTotalAllocation(smartContract: ethers.ethers.Contract, projectId: number) {
     smartContract.getTokenSaleInfo(projectId)
       .then((data: any) => {
-        setCollected(data.fulfilledAllocation.toString());
+        console.log('WalletService.toNumber(data.fulfilledAllocation)', WalletService.toNumber(data.fulfilledAllocation));
+        console.log(data);
+        setCollected(WalletService.toNumber(data.fulfilledAllocation));
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err))
-      .finally(() => {
-        setTimeout(() => {
-          refreshTotalAllocation(smartContract, projectId);
-        }, 6000);
-      });
+      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
+      // .finally(() => {
+      //   setTimeout(() => {
+      //     refreshTotalAllocation(smartContract, projectId);
+      //   }, 6000);
+      // });
   }
 
   const getProgressStatus = () => {
@@ -97,10 +99,18 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const refreshAccountAvailableAllocation = (address: string) => {
     contract.getTokenSaleParticipantInfo(project.id, address)
       .then((data: any) => {
-        setAvailableAllocation(+sale.maxAllocation - +data.boughtAllocation.toString());
+        console.log('WalletService.toNumber(data.boughtAllocation)', WalletService.toNumber(data.boughtAllocation));
+        console.log('progress', `${getProgressStatus()}%`);
+        console.log(data);
+        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
         setProgress(`${getProgressStatus()}%`);
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
+      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err))
+      .finally(() => {
+          setTimeout(() => {
+            refreshAccountAvailableAllocation(address);
+          }, 6000);
+        });
   };
 
   const checkSaleUnavailability = (): boolean => {
@@ -113,7 +123,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   };
 
   const continuePurchasing = async () => {
-    const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(currencyInput.current.value) || 0 });
+    const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(currencyInputValue) || 0 });
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const gasPrice = await provider.getGasPrice();
     const nonce = await provider.getTransactionCount(wallet.address, 'latest');
@@ -130,6 +140,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     };
 
     await signer.sendTransaction(tx);
+
+    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+
+    refreshAccountAvailableAllocation(address);
   };
 
   const onTransactionSend = async (errorTag: React.RefObject<HTMLElement>) => {
@@ -143,7 +157,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     }
 
     await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
-    continuePurchasing();
+    await continuePurchasing();
   };
 
   const onApproved = async () => {
@@ -203,16 +217,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     };
   };
 
-  const inputChangeAndValidate = (input: React.RefObject<HTMLInputElement>, value: number, errorTag: React.RefObject<HTMLElement>, text: string) => {
-    if (input.current) {
-      input.current.value = addNumberSeparator(value);
-    }
-
-    if (errorTag?.current) {
-      errorTag.current.textContent = text;
-    }
-  };
-
   const validate = (value: number | null, currency: number): string => {
     if (!project || value === null) return '';
 
@@ -257,22 +261,33 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     return '';
   };
 
-  const onTokenChange = (input: React.RefObject<HTMLInputElement>, errorTag: React.RefObject<HTMLElement>) => {
-    return (data: NumberFormatValues) => {
-      const { floatValue = 0 } = data;
+  const onTokenChange = () => {
+    return (data: NumberFormatValues, sourceInfo: SourceInfo) => {
+      const { floatValue = 0, formattedValue } = data;
+
+      setTokenInputValue(formattedValue);
+
+      if (sourceInfo.source === 'prop') return;
+
       const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
 
-      inputChangeAndValidate(input, value, errorTag, validate(data.floatValue, value));
-      // setTokenAmount(data.floatValue);
+      setCurrencyInputValue(addNumberSeparator(value));
+      setTokenError(validate(data.floatValue, value));
     };
   };
 
-  const onCurrencyChange = (input: React.RefObject<HTMLInputElement>, errorTag: React.RefObject<HTMLElement>) => {
-    return (data: NumberFormatValues) => {
-      const { floatValue = 0 } = data;
+  const onCurrencyChange = () => {
+    return (data: NumberFormatValues, sourceInfo: SourceInfo) => {
+      const { floatValue = 0, formattedValue } = data;
+
+      if (sourceInfo.source === 'prop') return;
+
+      setCurrencyInputValue(formattedValue);
+
       const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
 
-      inputChangeAndValidate(input, value, errorTag, validateCurrency(data.floatValue));
+      setTokenInputValue(addNumberSeparator(value));
+      setCurrencyError(validateCurrency(data.floatValue));
     };
   };
 
@@ -327,12 +342,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
                 <NumberInput
                   decimalScale={isNFT ? 0 : 2}
                   className="c-text-field c-full-width"
-                  inputRef={tokenInput}
-                  onValueChange={onTokenChange(currencyInput, tokenError)}
+                  value={tokenInputValue}
+                  onValueChange={onTokenChange()}
                 />
-                {isNFT &&
-                  <Box mt={0.5} className="c-font-14-20 c-text-error" ref={tokenError}/>
-                }
+                <Box mt={0.5} className="c-font-14-20 c-text-error">{tokenError}</Box>
               </Box>
               <Box mt={0.5} className="c-text-center">
                 {!isNFT &&
@@ -352,21 +365,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
                   decimalScale={2}
                   disabled={isNFT}
                   className="c-text-field c-full-width"
-                  inputRef={currencyInput}
-                  onValueChange={onCurrencyChange(tokenInput, currencyError)}
+                  value={currencyInputValue}
+                  onValueChange={onCurrencyChange()}
                 />
-                {!isNFT &&
-                  <Box mt={0.5} className="c-font-14-20 c-text-error" ref={currencyError}/>
-                }
+                <Box mt={0.5} className="c-font-14-20 c-text-error">{currencyError}</Box>
               </Box>
             </>
           }
           <Box mt={2.5}>
+            {isSaleUnavailable && 'isSaleUnavailable'} {isStickyMenuInvalid && 'isStickyMenuInvalid'} {availableAllocation && 'availableAllocation'}
             <Button
               className="c-full-width"
               type="primary"
               loading={wallet.status === 'pending' || tokenInfo.status === 'pending'}
-              disabled={(checkSaleUnavailability || isStickyMenuInvalid || !availableAllocation) && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved}
+              disabled={(isSaleUnavailable || isStickyMenuInvalid || !availableAllocation) && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved}
               onClick={onClick(error)}
             >
               {buttonName}

@@ -14,15 +14,8 @@ export default class WalletService {
     const [account] = await ethereum.request({ method: 'eth_requestAccounts' });
     const provider = new ethers.providers.Web3Provider(ethereum);
 
-    const accountBalance: BigNumberish = await provider.getBalance(account);
-    const formatBalance = ethers.utils.formatUnits(accountBalance);
-
     const { chainId, ensAddress, name } = await provider.getNetwork();
     const network: NetworkData = { chainId, ensAddress, name };
-
-    //TODO: Remove it before production push
-    // eslint-disable-next-line no-console
-    console.log(`Balance: ${formatBalance}`);
 
     return Promise.resolve({
       address: account,

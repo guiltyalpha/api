@@ -8,6 +8,7 @@ function NumberInput(
     decimalScale: number,
     disabled?: boolean,
     inputRef?: React.RefObject<HTMLInputElement>,
+    value?: string,
     onValueChange?: (values: NumberFormatValues, sourceInfo: SourceInfo) => void,
   }) {
   return (
@@ -17,6 +18,7 @@ function NumberInput(
       inputProps={{ disabled: props.disabled }}
       thousandSeparator={true}
       inputRef={props.inputRef}
+      value={props.value}
       onValueChange={props.onValueChange}
     />
   );
