@@ -77,40 +77,37 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     return n.toLocaleString('en-US');
   }
 
+  const getProgressStatus = (fulfilledAllocation: number) => {
+    return project && sale.hardCap ? Math.round((fulfilledAllocation / sale.hardCap) * 100) : 0;
+  };
+
   function refreshTotalAllocation(smartContract: ethers.ethers.Contract, projectId: number) {
     smartContract.getTokenSaleInfo(projectId)
       .then((data: any) => {
-        console.log('WalletService.toNumber(data.fulfilledAllocation)', WalletService.toNumber(data.fulfilledAllocation));
+        const fulfilledAllocation = WalletService.toNumber(data.fulfilledAllocation);
+        console.log('fulfilledAllocation', fulfilledAllocation);
+        console.log('progress', `${getProgressStatus(fulfilledAllocation)}%`);
         console.log(data);
-        setCollected(WalletService.toNumber(data.fulfilledAllocation));
-      })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
-      // .finally(() => {
-      //   setTimeout(() => {
-      //     refreshTotalAllocation(smartContract, projectId);
-      //   }, 6000);
-      // });
-  }
 
-  const getProgressStatus = () => {
-    return project && sale.hardCap ? Math.round((collected / sale.hardCap) * 100) : 0;
-  };
+        setCollected(fulfilledAllocation);
+        setProgress(`${getProgressStatus(fulfilledAllocation)}%`);
+      })
+      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err))
+      .finally(() => {
+        setTimeout(() => {
+          refreshTotalAllocation(smartContract, projectId);
+        }, 6000);
+      });
+  }
 
   const refreshAccountAvailableAllocation = (address: string) => {
     contract.getTokenSaleParticipantInfo(project.id, address)
       .then((data: any) => {
-        console.log('WalletService.toNumber(data.boughtAllocation)', WalletService.toNumber(data.boughtAllocation));
-        console.log('progress', `${getProgressStatus()}%`);
+        console.log('boughtAllocation', WalletService.toNumber(data.boughtAllocation));
         console.log(data);
         setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
-        setProgress(`${getProgressStatus()}%`);
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err))
-      .finally(() => {
-          setTimeout(() => {
-            refreshAccountAvailableAllocation(address);
-          }, 6000);
-        });
+      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   };
 
   const checkSaleUnavailability = (): boolean => {
@@ -373,7 +370,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
             </>
           }
           <Box mt={2.5}>
-            {isSaleUnavailable && 'isSaleUnavailable'} {isStickyMenuInvalid && 'isStickyMenuInvalid'} {availableAllocation && 'availableAllocation'}
             <Button
               className="c-full-width"
               type="primary"
