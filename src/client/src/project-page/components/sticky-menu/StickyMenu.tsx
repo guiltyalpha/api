@@ -17,6 +17,7 @@ import { AppDispatch, RootState } from '@store/store';
 import { LoggerService } from '@core/services';
 import { approveToken, checkTokenAllowance } from '@store/reducers/allowance';
 import { WalletData, WalletTokenData } from '@shared/models';
+import eventEmitter from '@core/services/EventEmitter';
 
 function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract, projectCurrencyAbi: any }) {
   const wallet = useSelector((state: RootState) => state.wallet);
@@ -52,8 +53,45 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
   useEffect(() => {
+    eventEmitter.subscribe('WALLET_CONNECT', connectWallet);
+    eventEmitter.subscribe('APPROVE_TOKEN', checkApproveTokenState);
+
     refreshTotalAllocation(contract, project.id);
   }, []);
+
+  const onClick = async () => {
+    await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
+
+    if (!wallet.isConnected) {
+      const walletDispatchData = await dispatch(fetchWalletData());
+      const tokenAllowanceDispatchData = await dispatch(checkTokenAllowance({
+        projectCurrencyAbi,
+        projectAddress: project.projectAddress,
+        projectChainId: project.chainId,
+        projectCurrencyAddress: project.projectCurrencyAddress,
+      }));
+      const walletData = walletDispatchData.payload as WalletData;
+      const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
+
+      eventEmitter.dispatch('WALLET_CONNECT', { walletData, tokenData });
+      return;
+    }
+
+    if (wallet.isConnected && !tokenInfo.isTokenApproved) {
+      const { payload: approved } = await dispatch(approveToken({
+        projectCurrencyAbi,
+        projectAddress: project.projectAddress,
+        projectChainId: project.chainId,
+        projectCurrencyAddress: project.projectCurrencyAddress,
+      }));
+
+      eventEmitter.dispatch('APPROVE_TOKEN', approved);
+    }
+
+    if (wallet.isConnected && tokenInfo.isTokenApproved) {
+      await onTransactionSend();
+    }
+  };
 
   function getSaleDate(projectStartAt: Date | string | null, projectEndAt: Date | string | null): string {
     if (!projectStartAt || !projectEndAt) return '';
@@ -130,7 +168,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       data: signature,
       from: wallet.address,
       to: project.projectAddress,
-      value: BigNumber.from(1),
+      value: BigNumber.from(parseFloat(currencyInputValue) || 0),
       gasPrice,
       gasLimit: ethers.utils.hexlify(100000),
       nonce,
@@ -143,19 +181,19 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     refreshAccountAvailableAllocation(address);
   };
 
-  const onTransactionSend = async (errorTag: React.RefObject<HTMLElement>) => {
+  async function onTransactionSend() {
     if (checkSaleUnavailability() || collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
 
-      if (errorTag?.current) {
-        errorTag.current.textContent = 'Goal of pre-sale has been reached';
+      if (error?.current) {
+        error.current.textContent = 'Goal of pre-sale has been reached';
       }
     }
 
     await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
     await continuePurchasing();
-  };
+  }
 
   const onApproved = async () => {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
@@ -173,46 +211,46 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     refreshAccountAvailableAllocation(address);
   };
 
-  const onClick = (errorTag: React.RefObject<HTMLElement>) => {
-    return async () => {
-      if (!wallet.isConnected) {
-        const walletDispatchData = await dispatch(fetchWalletData());
-        const tokenAllowanceDispatchData = await dispatch(checkTokenAllowance({
-          projectCurrencyAbi,
-          projectAddress: project.projectAddress,
-          projectChainId: project.chainId,
-          projectCurrencyAddress: project.projectCurrencyAddress,
-        }));
-        const walletData = walletDispatchData.payload as WalletData;
-        const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
-
-        if (walletData.address) {
-          if (!tokenData.isTokenApproved) {
-            setSubmitButtonName(`Approve ${project.projectCurrency}`);
-          } else {
-            await onApproved();
-          }
-        }
-        return;
+  async function connectWallet({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
+    if (walletData.address) {
+      if (!tokenData.isTokenApproved) {
+        setSubmitButtonName(`Approve ${project.projectCurrency}`);
+      } else {
+        await onApproved();
       }
+    }
+  }
 
-      if (!tokenInfo.isTokenApproved) {
-        const { payload: approved } = await dispatch(approveToken({
-          projectCurrencyAbi,
-          projectAddress: project.projectAddress,
-          projectChainId: project.chainId,
-          projectCurrencyAddress: project.projectCurrencyAddress,
-        }));
+  async function checkApproveTokenState(isApproved: boolean) {
+    if (isApproved) {
+      await onApproved();
+    }
+  }
 
-        if (approved) {
-          await onApproved();
-        }
-        return;
-      }
-
-      await onTransactionSend(errorTag);
-    };
-  };
+  // const onClick = (is = false) => {
+  //   return (event: any) => {
+  //     console.log(is);
+  //     const btns = document.querySelectorAll('.c-menu-button');
+  //
+  //     [].forEach.call(btns, async (item: any) => {
+  //       if (event.target !== item) {
+  //         item.click();
+  //       }
+  //     });
+  //
+  //     onMenuClick();
+  //
+  //     // if (!wallet.isConnected || !tokenInfo.isTokenApproved) {
+  //     //   [].forEach.call(btns, async () => {
+  //     //     console.log('---');
+  //     //     await onMenuClick();
+  //     //   });
+  //     // } else {
+  //     //   console.log('===');
+  //     //   await onMenuClick();
+  //     // }
+  //   }
+  // };
 
   const validate = (value: number | null, currency: number): string => {
     if (!project || value === null) return '';
@@ -371,11 +409,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
           }
           <Box mt={2.5}>
             <Button
-              className="c-full-width"
+              className="c-menu-button c-full-width"
               type="primary"
               loading={wallet.status === 'pending' || tokenInfo.status === 'pending'}
               disabled={(isSaleUnavailable || isStickyMenuInvalid || !availableAllocation) && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved}
-              onClick={onClick(error)}
+              onClick={onClick}
             >
               {buttonName}
             </Button>
