@@ -123,12 +123,12 @@ function Project() {
         </div>
       </div>
       {projectData.project && projectData.project.showStickyMenu && isDesktop &&
-        <Grid container
+        <Grid container mt={8.75}
           className="c-project-container c-sm-container"
           justifyContent="center"
         >
           {projectData.project.sales && projectData.project.sales.map((sale) => (
-            <Grid item mt={3} mr={1.5} key={sale.id} className="c-flex-center">
+            <Grid item mt={2.5} mr={1.5} key={sale.id} className="c-flex-center">
               <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
             </Grid>
           ))}
