@@ -10,7 +10,7 @@ import './StickyMenu.scss';
 import { NumberInput } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { Button, Icon } from '@shared/components';
-import { DateService, WalletService } from '@shared/services';
+import { DateService, HelperService, WalletService } from '@shared/services';
 import { GetProject } from '@common/interfaces';
 import { fetchWalletData } from '@store/reducers/wallet';
 import { AppDispatch, RootState } from '@store/store';
@@ -24,7 +24,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
 
-  const [progress, setProgress] = useState<string>();
+  const [progress, setProgress] = useState<string>('0%');
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
   const [isFormEditable, setIsFormEditable] = useState<boolean>(false);
@@ -37,18 +37,23 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const [currencyError, setCurrencyError] = useState<string>('');
 
   const saleDate = getSaleDate(project.projectStartAt, project.projectEndAt);
-  const minMaxAllocation = `${addNumberSeparator(sale.minAllocation)} / ${addNumberSeparator(sale.maxAllocation)}`;
+  const minMaxAllocation = `${HelperService.addNumberSeparator(sale.minAllocation)} / ${HelperService.addNumberSeparator(sale.maxAllocation)}`;
   const tokenAvatar = project.tokenAvatar;
   const projectCurrencyIcon = project.projectCurrencyIcon;
-  const hardcap = `${addNumberSeparator(sale.hardCap)}`;
-  const pricePerToken = `${addNumberSeparator(sale.pricePerToken)}`;
+  const hardcap = `${HelperService.addNumberSeparator(sale.hardCap)}`;
+  const pricePerToken = `${HelperService.addNumberSeparator(sale.pricePerToken)}`;
   const isNFT = project.isNFT;
   const buttonName = submitButtonName;
 
   const tokenCurrency = isNFT ? 'NFT' : project.tokenSymbol;
   const currency = project.projectCurrency;
-  const balanceFontSizeClass = hardcap?.length < 11 ? 'c-font-32-42' : 'c-font-20-28';
-  const balanceClasses = `${balanceFontSizeClass} c-flex c-flex-items-center c-flex-center`;
+  const goal = `${hardcap} ${isNFT ? 'NFT' : currency}`;
+
+  let balanceFontSizeClass = 'c-font-16-22';
+
+  balanceFontSizeClass = goal.length < 21 ? 'c-font-20-28' : balanceFontSizeClass;
+  balanceFontSizeClass = goal.length < 13 ? 'c-font-32-42' : balanceFontSizeClass;
+  const balanceClasses = `${balanceFontSizeClass} c-flex c-goal c-flex-items-center c-flex-center`;
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
@@ -107,14 +112,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       startSale: DateService.formatDateAndTime(projectStartAtDate),
       endSale: isTheSameDate ? DateService.formatTime(projectEndAtDate) : DateService.formatDateAndTime(projectEndAtDate),
     };
-  }
-
-  function addNumberSeparator(data: number | string | null): string | null {
-    if (data == null) return null;
-
-    const n = typeof data === 'string' ? parseFloat(data) : data;
-
-    return n.toLocaleString('en-US');
   }
 
   const getProgressStatus = (fulfilledAllocation: number) => {
@@ -229,31 +226,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     }
   }
 
-  // const onClick = (is = false) => {
-  //   return (event: any) => {
-  //     console.log(is);
-  //     const btns = document.querySelectorAll('.c-menu-button');
-  //
-  //     [].forEach.call(btns, async (item: any) => {
-  //       if (event.target !== item) {
-  //         item.click();
-  //       }
-  //     });
-  //
-  //     onMenuClick();
-  //
-  //     // if (!wallet.isConnected || !tokenInfo.isTokenApproved) {
-  //     //   [].forEach.call(btns, async () => {
-  //     //     console.log('---');
-  //     //     await onMenuClick();
-  //     //   });
-  //     // } else {
-  //     //   console.log('===');
-  //     //   await onMenuClick();
-  //     // }
-  //   }
-  // };
-
   const validate = (value: number | null, currency: number): string => {
     if (!project || value === null) return '';
 
@@ -308,7 +280,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
       const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
 
-      setCurrencyInputValue(addNumberSeparator(value));
+      setCurrencyInputValue(HelperService.addNumberSeparator(value));
       setTokenError(validate(data.floatValue, value));
     };
   };
@@ -323,7 +295,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
       const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
 
-      setTokenInputValue(addNumberSeparator(value));
+      setTokenInputValue(HelperService.addNumberSeparator(value));
       setCurrencyError(validateCurrency(data.floatValue));
     };
   };
@@ -336,7 +308,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
           {!isNFT && !!projectCurrencyIcon &&
             <img className="c-token-avatar c-vertical-middle" src={projectCurrencyIcon} alt={currency}/>
           }
-          <Box ml={1.25}>{hardcap} {currency}</Box>
+          <Box className="c-font-bold" ml={1.25}>{goal}</Box>
         </div>
         <Box mt={2}>
           {!!saleDate && (
@@ -366,14 +338,14 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               {!!availableAllocation && wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable && (
                 <Box mt={1.25} className="c-flex-between c-flex-items-center">
                   <span className="c-text-gray c-font-14-20">Available allocation:</span>
-                  <span className="c-font-14-20 c-nowrap">{addNumberSeparator(availableAllocation)} {currency}</span>
+                  <span className="c-font-14-20 c-nowrap">{HelperService.addNumberSeparator(availableAllocation)} {currency}</span>
                 </Box>
               )}
             </>
           }
           <>
             <Box mt={3.75} className="c-flex-between">
-              <span className="c-font-14-20">{addNumberSeparator(collected)} / {hardcap}</span>
+              <span className="c-font-14-20">{HelperService.addNumberSeparator(collected)} / {hardcap}</span>
               <span className="c-font-14-20">{progress}</span>
             </Box>
             <Box mt={0.5} className="c-progress-bar">

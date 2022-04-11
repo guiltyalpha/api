@@ -19,6 +19,10 @@
   background-color: $color-white;
   box-sizing: border-box;
 
+  .c-goal {
+    line-height: 28px;
+  }
+
   .c-progress-bar {
     height: 5px;
     width: 100%;
@@ -26,6 +30,7 @@
 
     .c-progress {
       height: 5px;
+      max-width: 100%;
       background-color: $color-y2;
     }
   }
