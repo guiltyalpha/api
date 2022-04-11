@@ -32,4 +32,10 @@ export interface WalletTokenParams {
   projectChainId: number;
 }
 
+export interface SaleData {
+  isTheSameDate: boolean;
+  startSale: string;
+  endSale: string;
+}
+
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';
