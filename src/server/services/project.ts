@@ -44,7 +44,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 
   const [project, sales] = await Promise.all([
     getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } }),
-    getRepository(Sale).find({ where: { projectId: id, deletedAt: IsNull() } }),
+    getRepository(Sale).find({ where: { projectId: id, deletedAt: IsNull() }, order: { pricePerToken: 'ASC' } }),
   ]);
 
   const chain = getChain(project.network);
