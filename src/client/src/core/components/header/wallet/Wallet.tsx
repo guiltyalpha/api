@@ -8,6 +8,7 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { RootState } from '@store/store';
 import { resetAddress, fetchWalletData } from '@store/reducers/wallet';
 import { WalletService } from '@shared/services';
+import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
 function Wallet() {
   const wallet = useSelector((state: RootState) => state.wallet);
@@ -58,26 +59,28 @@ function Wallet() {
 
   const connect = async () => {
     await dispatch(fetchWalletData());
+    eventEmitter.dispatch(EVENTS.CONNECT_WALLET);
   };
 
-  const disconnect = () => {
-    dispatch(resetAddress());
+  const disconnect = async () => {
+    await dispatch(resetAddress());
+    eventEmitter.dispatch(EVENTS.DISCONNECT_WALLET);
     handleClose();
   };
 
   const handleNetworkChange = (ethereum: any) => {
     const provider = new ethers.providers.Web3Provider(ethereum, 'any');
 
-    provider.on('network', (_, oldNetwork) => {
+    provider.on('network', async (_, oldNetwork) => {
       if (oldNetwork) {
-        connect();
+        await connect();
       }
     });
   };
 
   const handleWalletChange = (ethereum: any) => {
-    ethereum.on('accountsChanged', function () {
-      connect();
+    ethereum.on('accountsChanged', async function () {
+      await connect();
     });
   };
 

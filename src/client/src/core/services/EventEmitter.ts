@@ -23,3 +23,10 @@ class EventEmitter {
 }
 
 export default new EventEmitter();
+
+export const EVENTS = {
+  CONNECT_WALLET: 'CONNECT_WALLET',
+  DISCONNECT_WALLET: 'DISCONNECT_WALLET',
+  CHECK_APPROVE_STATUS: 'CHECK_APPROVE_STATUS',
+  APPROVE_TOKEN: 'APPROVE_TOKEN',
+};

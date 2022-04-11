@@ -22,10 +22,18 @@ export const approveToken = createAsyncThunk(
   },
 );
 
+const reset = (state: any) => {
+  state.status = 'idle';
+  state.balance = 0;
+  state.isTokenApproved = false;
+};
+
 export const allowanceSlice = createSlice({
   name: 'allowance',
   initialState,
-  reducers: {},
+  reducers: {
+    resetTokenInfo: reset,
+  },
   extraReducers(builder) {
     builder
       .addCase(checkTokenAllowance.pending, (state) => {
@@ -36,17 +44,12 @@ export const allowanceSlice = createSlice({
         state.balance = action.payload.balance;
         state.isTokenApproved = action.payload.isTokenApproved;
       })
-      .addCase(checkTokenAllowance.rejected, (state) => {
-        state.status = 'idle';
-        state.balance = 0;
-        state.isTokenApproved = false;
-      })
+      .addCase(checkTokenAllowance.rejected, reset)
       .addCase(approveToken.pending, (state) => {
         state.status = 'pending';
       })
       .addCase(approveToken.fulfilled, (state, action) => {
         state.status = 'fulfilled';
-        console.log('approveToken.fulfilled', action.payload);
         state.isTokenApproved = action.payload;
       })
       .addCase(approveToken.rejected, (state) => {
@@ -55,5 +58,7 @@ export const allowanceSlice = createSlice({
       });
   },
 });
+
+export const { resetTokenInfo } = allowanceSlice.actions;
 
 export default allowanceSlice.reducer;
