@@ -16,7 +16,7 @@ import { fetchWalletData } from '@store/reducers/wallet';
 import { AppDispatch, RootState } from '@store/store';
 import { LoggerService } from '@core/services';
 import { approveToken, checkTokenAllowance } from '@store/reducers/allowance';
-import { WalletData, WalletTokenData } from '@shared/models';
+import { SaleData, WalletData, WalletTokenData } from '@shared/models';
 import eventEmitter from '@core/services/EventEmitter';
 
 function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract, projectCurrencyAbi: any }) {
@@ -36,7 +36,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const [tokenError, setTokenError] = useState<string>('');
   const [currencyError, setCurrencyError] = useState<string>('');
 
-  const saleDate = `${getSaleDate(project.projectStartAt, project.projectEndAt)} UTC`;
+  const saleDate = getSaleDate(project.projectStartAt, project.projectEndAt);
   const minMaxAllocation = `${addNumberSeparator(sale.minAllocation)} / ${addNumberSeparator(sale.maxAllocation)}`;
   const tokenAvatar = project.tokenAvatar;
   const projectCurrencyIcon = project.projectCurrencyIcon;
@@ -46,7 +46,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const buttonName = submitButtonName;
 
   const tokenCurrency = isNFT ? 'NFT' : project.tokenSymbol;
-  const currency = isNFT ? 'NFT' : project.projectCurrency;
+  const currency = project.projectCurrency;
   const balanceFontSizeClass = hardcap?.length < 11 ? 'c-font-32-42' : 'c-font-20-28';
   const balanceClasses = `${balanceFontSizeClass} c-flex c-flex-items-center c-flex-center`;
 
@@ -93,8 +93,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     }
   };
 
-  function getSaleDate(projectStartAt: Date | string | null, projectEndAt: Date | string | null): string {
-    if (!projectStartAt || !projectEndAt) return '';
+  function getSaleDate(projectStartAt: Date | string | null, projectEndAt: Date | string | null): SaleData {
+    if (!projectStartAt || !projectEndAt) return null;
 
     const projectStartAtDate = new Date(projectStartAt);
     const projectEndAtDate = new Date(projectEndAt);
@@ -102,9 +102,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       && projectStartAtDate.getUTCMonth() === projectEndAtDate.getUTCMonth()
       && projectStartAtDate.getUTCFullYear() === projectEndAtDate.getUTCFullYear();
 
-    return isTheSameDate ?
-      `${DateService.formatDateAndTime(projectStartAtDate)} - ${DateService.formatTime(projectEndAtDate)}` :
-      `${DateService.formatDateAndTime(projectStartAtDate)} - ${DateService.formatDateAndTime(projectEndAtDate)}`;
+    return {
+      isTheSameDate,
+      startSale: DateService.formatDateAndTime(projectStartAtDate),
+      endSale: isTheSameDate ? DateService.formatTime(projectEndAtDate) : DateService.formatDateAndTime(projectEndAtDate),
+    };
   }
 
   function addNumberSeparator(data: number | string | null): string | null {
@@ -331,32 +333,44 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       <img className="c-menu-avatar c-margin-auto" src={sale.headImage} alt="Token avatar" />
       <div className="c-sticky-menu">
         <div className={balanceClasses}>
-          {!!projectCurrencyIcon &&
+          {!isNFT && !!projectCurrencyIcon &&
             <img className="c-token-avatar c-vertical-middle" src={projectCurrencyIcon} alt={currency}/>
           }
           <Box ml={1.25}>{hardcap} {currency}</Box>
         </div>
         <Box mt={2}>
-          {saleDate && (
+          {!!saleDate && (
             <Box mt={1.25} className="c-flex-between c-flex-items-center">
               <span className="c-text-gray c-font-14-20">Sale date:</span>
-              <span className="c-font-14-20 c-nowrap">{saleDate}</span>
+              {saleDate.isTheSameDate &&
+                <span className="c-font-14-20 c-nowrap">{saleDate.startSale} - {saleDate.endSale} UTC</span>
+              }
+              {!saleDate.isTheSameDate &&
+                <span className="c-font-14-20 c-nowrap">
+                  <div>{saleDate.startSale} UTC</div>
+                  <div>{saleDate.endSale} UTC</div>
+                </span>
+              }
             </Box>
           )}
           <Box mt={1.25} className="c-flex-between c-flex-items-center">
             <span className="c-text-gray c-font-14-20">Price:</span>
             <span className="c-font-14-20 c-nowrap">{`1 ${tokenCurrency} = ${pricePerToken} ${currency}`}</span>
           </Box>
-          <Box mt={1.25} className="c-flex-between c-flex-items-center">
-            <span className="c-text-gray c-font-14-20">Min/Max allocation:</span>
-            <span className="c-font-14-20 c-nowrap">{minMaxAllocation} {currency}</span>
-          </Box>
-          {!!availableAllocation && wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable && (
-            <Box mt={1.25} className="c-flex-between c-flex-items-center">
-              <span className="c-text-gray c-font-14-20">Available allocation:</span>
-              <span className="c-font-14-20 c-nowrap">{addNumberSeparator(availableAllocation)} {currency}</span>
-            </Box>
-          )}
+          {false &&
+            <>
+              <Box mt={1.25} className="c-flex-between c-flex-items-center">
+                <span className="c-text-gray c-font-14-20">Min/Max allocation:</span>
+                <span className="c-font-14-20 c-nowrap">{minMaxAllocation} {currency}</span>
+              </Box>
+              {!!availableAllocation && wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable && (
+                <Box mt={1.25} className="c-flex-between c-flex-items-center">
+                  <span className="c-text-gray c-font-14-20">Available allocation:</span>
+                  <span className="c-font-14-20 c-nowrap">{addNumberSeparator(availableAllocation)} {currency}</span>
+                </Box>
+              )}
+            </>
+          }
           <>
             <Box mt={3.75} className="c-flex-between">
               <span className="c-font-14-20">{addNumberSeparator(collected)} / {hardcap}</span>
