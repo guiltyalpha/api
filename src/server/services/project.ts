@@ -21,10 +21,15 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   const formatedProject = projects.map((x) => {
     const resp: GetProjects = {
       id: x.id,
-      hardcap: x.sales
-        .filter((x) => x.deletedAt === null)
-        .reduce((previousValue, currentValue) => previousValue + (currentValue.hardCap || 0), 0),
-      projectCurrency: x.projectCurrency,
+      hardcap:
+        x.projectType === 'IDO'
+          ? x.sales
+              .filter((x) => x.deletedAt === null)
+              .reduce((previousValue, currentValue) => previousValue + (currentValue.hardCap || 0), 0)
+          : x.sales
+              .filter((x) => x.deletedAt === null)
+              .reduce((previousValue, currentValue) => previousValue + (currentValue.totalSupply || 0), 0),
+      projectCurrency: x.projectType === 'IDO' ? x.projectCurrency : 'NFT',
       projectEndAt: x.projectEndAt,
       projectStartAt: x.projectStartAt,
       projectName: x.projectName,
