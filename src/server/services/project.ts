@@ -71,7 +71,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectCurrency: project.projectCurrency,
     projectCurrencyAddress: project.projectCurrencyAddress,
     tokenAvatar: generateS3Path(project.avatar),
-    tokenSymbol: project.projectType === 'IDO' ? project.tokenSymbol : 'NFT',
+    tokenSymbol: project.tokenSymbol,
     projectAddress: project.projectAddress,
     showStickyMenu: project.showStickyMenu,
     chainId: chain.chaindId,
