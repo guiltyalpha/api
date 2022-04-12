@@ -45,7 +45,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const isNFT = project.isNFT;
   const buttonName = submitButtonName;
 
-  const tokenCurrency = isNFT ? 'NFT' : project.tokenSymbol;
+  const tokenCurrency = project.tokenSymbol;
   const currency = project.projectCurrency;
   const goal = `${hardcap} ${isNFT ? 'NFT' : currency}`;
 
