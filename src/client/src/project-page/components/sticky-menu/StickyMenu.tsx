@@ -114,6 +114,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       const walletData = walletDispatchData.payload as WalletData;
       const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
 
+      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+
+      refreshAccountAvailableAllocation(address);
+
       eventEmitter.dispatch(EVENTS.CHECK_APPROVE_STATUS, { walletData, tokenData });
       return;
     }
@@ -154,13 +158,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     return project && sale.hardCap ? Math.round((fulfilledAllocation / sale.hardCap) * 100) : 0;
   };
 
-  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, projectId: number) {
-    smartContract.getTokenSaleInfo(projectId)
+  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number) {
+    smartContract.getTokenSaleInfo(saleId.toString())
       .then((data: any) => {
         const fulfilledAllocation = WalletService.toNumber(data.fulfilledAllocation);
-        console.log('fulfilledAllocation', fulfilledAllocation);
-        console.log('progress', `${getProgressStatus(fulfilledAllocation)}%`);
-        console.log(data);
 
         setCollected(fulfilledAllocation);
         setProgress(`${getProgressStatus(fulfilledAllocation)}%`);
@@ -168,15 +169,13 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
-  const refreshAccountAvailableAllocation = (address: string) => {
-    contract.getTokenSaleParticipantInfo(project.id, address)
+  function refreshAccountAvailableAllocation(address: string) {
+    contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
-        console.log('boughtAllocation', WalletService.toNumber(data.boughtAllocation));
-        console.log(data);
         setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
       })
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
-  };
+  }
 
   const checkSaleUnavailability = (): boolean => {
     const isUnavailable = project?.projectStartAt && project.projectEndAt
@@ -226,10 +225,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   }
 
   const onApproved = async () => {
-    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-
-    // setAccountAddress(address);
-
     if (checkSaleUnavailability() || collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
@@ -238,7 +233,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     }
 
     setIsFormEditable(!isSaleUnavailable && collected !== sale.hardCap);
-    refreshAccountAvailableAllocation(address);
   };
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
