@@ -21,14 +21,14 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   const formatedProject = projects.map((x) => {
     const resp: GetProjects = {
       id: x.id,
-      hardcap:
-        x.projectType === 'IDO'
-          ? x.sales
-              .filter((x) => x.deletedAt === null)
-              .reduce((previousValue, currentValue) => previousValue + (currentValue.hardCap || 0), 0)
-          : x.sales
-              .filter((x) => x.deletedAt === null)
-              .reduce((previousValue, currentValue) => previousValue + (currentValue.totalSupply || 0), 0),
+      hardcap: x.sales
+        .filter((x) => x.deletedAt === null)
+        .reduce(
+          (previousValue, currentValue) =>
+            previousValue + (currentValue[x.projectType === 'IDO' ? 'hardCap' : 'totalSupply'] || 0),
+          0,
+        ),
+
       projectCurrency: x.projectType === 'IDO' ? x.projectCurrency : 'NFT',
       projectEndAt: x.projectEndAt,
       projectStartAt: x.projectStartAt,
@@ -82,7 +82,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
         id: x.id,
         totalSupply: x.totalSupply,
         headImage: generateS3Path(x.headImage),
-        hardCap: x.hardCap,
+        hardCap: project.projectType === 'IDO' ? x.hardCap : x.totalSupply,
         minAllocation: x.minAllocation,
         maxAllocation: x.maxAllocation,
         pricePerToken: x.pricePerToken,
