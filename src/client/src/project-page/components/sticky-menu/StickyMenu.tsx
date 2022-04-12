@@ -68,9 +68,13 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         const tokenData = data.payload as WalletTokenData;
 
         await checkButtonState({ walletData: wallet, tokenData });
-        refreshTotalAllocation(contract, project.id);
       });
     }
+
+    refreshTotalAllocation(contract, project.id);
+    const timer = setInterval(() => {
+      refreshTotalAllocation(contract, project.id);
+    }, 7000);
 
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectWallet);
     eventEmitter.subscribe(EVENTS.DISCONNECT_WALLET, resetTokenData);
@@ -82,6 +86,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       eventEmitter.unsubscribe(EVENTS.DISCONNECT_WALLET);
       eventEmitter.unsubscribe(EVENTS.CHECK_APPROVE_STATUS);
       eventEmitter.unsubscribe(EVENTS.APPROVE_TOKEN);
+
+      clearInterval(timer);
     };
   }, []);
 
@@ -155,12 +161,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         setCollected(fulfilledAllocation);
         setProgress(`${getProgressStatus(fulfilledAllocation)}%`);
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err))
-      .finally(() => {
-        setTimeout(() => {
-          refreshTotalAllocation(smartContract, projectId);
-        }, 12000);
-      });
+      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
   const refreshAccountAvailableAllocation = (address: string) => {
@@ -252,48 +253,58 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     }
   }
 
-  const validate = (value: number | null, currency: number): string => {
-    if (!project || value === null) return '';
+  const validateOnTokenChange = (value: number | null, currency: number): void => {
+    if (!project || value === null) return;
 
-    if (sale.minAllocation && value < +sale.minAllocation) {
-      setIsStickyMenuInvalid(true);
-      return 'The allocation you’ve entered is not enough. Please check the amount for minimum allocation.';
-    }
-
-    if (value > availableAllocation) {
-      setIsStickyMenuInvalid(true);
-      return 'Available allocation exceeded';
-    }
+    setTokenError('');
+    setCurrencyError('');
 
     if (currency > tokenInfo.balance) {
       setIsStickyMenuInvalid(true);
-      return 'Not enough money on balance to participate in pre-sale';
+      setCurrencyError('Not enough money on balance to participate in pre-sale');
     }
-
-    setIsStickyMenuInvalid(false);
-    return '';
-  };
-
-  const validateCurrency = (value: number | null): string => {
-    if (!project || value === null) return '';
 
     if (sale.minAllocation && value < +sale.minAllocation) {
       setIsStickyMenuInvalid(true);
-      return 'The allocation you’ve entered is not enough. Please check the amount for minimum allocation.';
+      setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+      return;
     }
 
     if (value > availableAllocation) {
       setIsStickyMenuInvalid(true);
-      return 'Available allocation exceeded';
-    }
-
-    if (value > tokenInfo.balance) {
-      setIsStickyMenuInvalid(true);
-      return 'Not enough money on balance to participate in pre-sale';
+      setTokenError('Available allocation exceeded');
+      return;
     }
 
     setIsStickyMenuInvalid(false);
-    return '';
+    return;
+  };
+
+  const validateOnCurrencyChange = (value: number | null, token: number): void => {
+    if (!project || value === null) return;
+
+    setTokenError('');
+    setCurrencyError('');
+
+    if (value > tokenInfo.balance) {
+      setIsStickyMenuInvalid(true);
+      setCurrencyError('Not enough money on balance to participate in pre-sale');
+    }
+
+    if (sale.minAllocation && token < +sale.minAllocation) {
+      setIsStickyMenuInvalid(true);
+      setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+      return;
+    }
+
+    if (token > availableAllocation) {
+      setIsStickyMenuInvalid(true);
+      setTokenError('Available allocation exceeded');
+      return;
+    }
+
+    setIsStickyMenuInvalid(false);
+    return;
   };
 
   const onTokenChange = () => {
@@ -307,7 +318,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
 
       setCurrencyInputValue(HelperService.addNumberSeparator(value));
-      setTokenError(validate(data.floatValue, value));
+      validateOnTokenChange(data.floatValue, value);
     };
   };
 
@@ -322,7 +333,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
 
       setTokenInputValue(HelperService.addNumberSeparator(value));
-      setCurrencyError(validateCurrency(data.floatValue));
+      validateOnCurrencyChange(data.floatValue, value);
     };
   };
 
@@ -371,7 +382,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
           }
           <>
             <Box mt={3.75} className="c-flex-between">
-              <span className="c-font-14-20">{HelperService.addNumberSeparator(collected)} / {hardcap}</span>
+              <span className="c-font-14-20">{HelperService.addNumberSeparator(collected)} / {hardcap} {isNFT ? 'NFT' : currency}</span>
               <span className="c-font-14-20">{progress}</span>
             </Box>
             <Box mt={0.5} className="c-progress-bar">
@@ -424,7 +435,18 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               className="c-menu-button c-full-width"
               type="primary"
               loading={wallet.status === 'pending' || tokenInfo.status === 'pending'}
-              disabled={(isSaleUnavailable || isStickyMenuInvalid || !availableAllocation) && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved}
+              disabled={
+                ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation )
+                && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved
+                || (
+                  wallet.isConnected
+                  && tokenInfo.isTokenApproved
+                  && (
+                    ( !tokenInputValue || tokenInputValue === '0' )
+                    || ( !currencyInputValue || currencyInputValue === '0' )
+                  )
+                )
+              }
               onClick={processConnectWallet}
             >
               {buttonName}
