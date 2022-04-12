@@ -5,7 +5,7 @@ import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { getChain } from '../../shared/chainId';
@@ -93,7 +93,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(sale.project.network);
 
-  const messageHash = await callContract(
+  const messageHash = await callProjectContract(
     {
       contract: sale.project.projectAddress,
       method: ContractMethod.getMessageHash,
@@ -110,7 +110,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const signatureData = getSignature(messageHash, chain.node);
 
-  const transactionData = await callContract(
+  const transactionData = await callProjectContract(
     {
       contract: sale.project.projectAddress,
       method: ContractMethod.participate,

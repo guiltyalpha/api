@@ -6,7 +6,7 @@ import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
 import { Sale } from '../../db/entity/Sale';
 import { getChain } from '../../shared/chainId';
-import { callContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, callStableContract, ContractMethod } from '../../shared/contract';
 import { getConfig } from '../config';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
@@ -121,7 +121,11 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const chain = getChain(sale.project.network);
 
-  const transactionData = await callContract(
+  const decimals = sale.project.projectCurrencyAddress
+    ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
+    : 18;
+
+  const transactionData = await callProjectContract(
     {
       contract: sale.project.projectAddress,
       method: ContractMethod.newTokenSale,
@@ -131,7 +135,7 @@ export const deploySale = async (saleId: Sale['id']) => {
         $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
         $4tokenHolder: sale.tokenHolder,
         $5totalSupply: sale.totalSupply,
-        $6tokenPrice: sale.pricePerToken,
+        $6tokenPrice: sale.pricePerToken * Math.pow(10, decimals),
         $7startDate: sale.project.projectStartAt?.getTime() as number,
         $8endDate: sale.project.projectEndAt?.getTime() as number,
         $9claimPeriods: sale.vesting, //add validation

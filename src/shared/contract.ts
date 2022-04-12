@@ -2,9 +2,10 @@ import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
 
 import { abi } from './abi';
+import { projectCurrencyABI } from './projectCurrencyABI';
 import { Project } from '../db/entity/Project';
 
-export const callContract = async <TContractMethod extends ContractMethod>(
+export const callProjectContract = async <TContractMethod extends ContractMethod>(
   data: ContractEvent<TContractMethod>,
   type: 'call' | 'abi',
   node: string,
@@ -80,3 +81,13 @@ export interface ContractEvent<TContractMethod extends ContractMethod = Contract
   params: ContractMethodInput<TContractMethod>;
   contract: Project['projectAddress'];
 }
+
+export const callStableContract = async (method: string, contractAddress: string, node: string) => {
+  const web3 = new Web3(node);
+
+  const contract = new web3.eth.Contract(projectCurrencyABI as AbiItem[], contractAddress);
+
+  const result = await contract.methods[method]().call();
+
+  return result;
+};
