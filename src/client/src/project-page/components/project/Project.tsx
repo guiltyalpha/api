@@ -7,7 +7,7 @@ import './Project.scss';
 import { GetProject } from '@common/interfaces';
 import { Button, Link, SocialMedia } from '@shared/components';
 import { ProjectStatusService } from '@home-page/services';
-import { HelperService } from '@shared/services';
+import { HelperService, WalletService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { LoggerService } from '@core/services';
@@ -38,8 +38,8 @@ function Project() {
     return text;
   };
 
-  const setupSmartContractData = (abi: ethers.ethers.ContractInterface, nodeProviderData: string, contractAddress: string): ethers.ethers.Contract => {
-    const node = new ethers.providers.JsonRpcProvider(nodeProviderData);
+  const setupSmartContractData = (abi: ethers.ethers.ContractInterface, contractAddress: string): ethers.ethers.Contract => {
+    const node = new ethers.providers.Web3Provider(WalletService.ethereum);
 
     return new ethers.Contract(contractAddress, abi, node);
   };
@@ -61,7 +61,7 @@ function Project() {
           projectStartAt: projectData.projectStartAt,
           projectEndAt: projectData.projectEndAt,
         }));
-        const contract = setupSmartContractData(abiData, projectData.node, projectData.projectAddress);
+        const contract = setupSmartContractData(abiData, projectData.projectAddress);
 
         setProjectData({ project: projectData, contract, projectCurrencyAbi: projectCurrencyAbiData });
       })
