@@ -179,7 +179,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   const checkSaleUnavailability = (): boolean => {
     const isUnavailable = project?.projectStartAt && project.projectEndAt
-      ? new Date() > new Date(project.projectEndAt)
+      ? new Date() < new Date(project.projectStartAt) || new Date() > new Date(project.projectEndAt)
       : true;
 
     setIsSaleUnavailable(isUnavailable);
@@ -256,6 +256,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
     setTokenError('');
     setCurrencyError('');
+    setIsStickyMenuInvalid(false);
 
     if (currency > tokenInfo.balance) {
       setIsStickyMenuInvalid(true);
@@ -274,7 +275,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       return;
     }
 
-    setIsStickyMenuInvalid(false);
     return;
   };
 
@@ -283,6 +283,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
     setTokenError('');
     setCurrencyError('');
+    setIsStickyMenuInvalid(false);
 
     if (value > tokenInfo.balance) {
       setIsStickyMenuInvalid(true);
@@ -301,7 +302,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       return;
     }
 
-    setIsStickyMenuInvalid(false);
     return;
   };
 
