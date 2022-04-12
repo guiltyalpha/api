@@ -178,9 +178,19 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   }
 
   const checkSaleUnavailability = (): boolean => {
-    const isUnavailable = project?.projectStartAt && project.projectEndAt
-      ? new Date() < new Date(project.projectStartAt) || new Date() > new Date(project.projectEndAt)
-      : true;
+    if (!project || !project.projectStartAt || !project.projectEndAt) return true;
+
+    let isUnavailable = false;
+
+    if (new Date() < new Date(project.projectStartAt)) {
+      setSubmitButtonName('Buy Now');
+      isUnavailable = true;
+    }
+
+    if (new Date() >= new Date(project.projectEndAt)) {
+      setSubmitButtonName('Sale Ended');
+      isUnavailable = true;
+    }
 
     setIsSaleUnavailable(isUnavailable);
     return isUnavailable;
@@ -211,7 +221,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   };
 
   async function onTransactionSend() {
-    if (checkSaleUnavailability() || collected === sale.hardCap) {
+    if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
 
@@ -220,17 +230,21 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       }
     }
 
+    checkSaleUnavailability();
+
     await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
     await continuePurchasing();
   }
 
   const onApproved = async () => {
-    if (checkSaleUnavailability() || collected === sale.hardCap) {
+    if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
     } else {
       setSubmitButtonName('Buy Now');
     }
+
+    checkSaleUnavailability();
 
     setIsFormEditable(!isSaleUnavailable && collected !== sale.hardCap);
   };
