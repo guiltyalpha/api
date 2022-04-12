@@ -75,9 +75,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         });
     }
 
-    refreshTotalAllocation(contract, project.id);
+    refreshTotalAllocation(contract, sale.id);
     const timer = setInterval(() => {
-      refreshTotalAllocation(contract, project.id);
+      refreshTotalAllocation(contract, sale.id);
     }, 7000);
 
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectWallet);
