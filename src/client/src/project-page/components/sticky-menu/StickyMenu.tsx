@@ -371,7 +371,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
           }
           <>
             <Box mt={3.75} className="c-flex-between">
-              <span className="c-font-14-20">{HelperService.addNumberSeparator(collected)} / {hardcap}</span>
+              <span className="c-font-14-20">{HelperService.addNumberSeparator(collected)} / {hardcap} {isNFT ? 'NFT' : currency}</span>
               <span className="c-font-14-20">{progress}</span>
             </Box>
             <Box mt={0.5} className="c-progress-bar">
@@ -424,7 +424,18 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               className="c-menu-button c-full-width"
               type="primary"
               loading={wallet.status === 'pending' || tokenInfo.status === 'pending'}
-              disabled={(isSaleUnavailable || isStickyMenuInvalid || !availableAllocation) && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved}
+              disabled={
+                ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation )
+                && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved
+                || (
+                  wallet.isConnected
+                  && tokenInfo.isTokenApproved
+                  && (
+                    ( !tokenInputValue || tokenInputValue === '0' )
+                    || ( !currencyInputValue || currencyInputValue === '0' )
+                  )
+                )
+              }
               onClick={processConnectWallet}
             >
               {buttonName}
