@@ -59,16 +59,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   useEffect(() => {
     if (wallet.isConnected) {
-      dispatch(checkTokenAllowance({
-        projectCurrencyAbi,
-        projectAddress: project.projectAddress,
-        projectChainId: project.chainId,
-        projectCurrencyAddress: project.projectCurrencyAddress,
-      })).then(async (data) => {
-        const tokenData = data.payload as WalletTokenData;
+      WalletService.checkNetwork(project.chainId, wallet.network.chainId)
+        .then(() => {
+          return dispatch(checkTokenAllowance({
+            projectCurrencyAbi,
+            projectAddress: project.projectAddress,
+            projectChainId: project.chainId,
+            projectCurrencyAddress: project.projectCurrencyAddress,
+          }));
+        })
+        .then(async (data) => {
+          const tokenData = data.payload as WalletTokenData;
 
-        await checkButtonState({ walletData: wallet, tokenData });
-      });
+          await checkButtonState({ walletData: wallet, tokenData });
+        });
     }
 
     refreshTotalAllocation(contract, project.id);
