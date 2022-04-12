@@ -49,8 +49,12 @@ function Wallet() {
     },
   });
 
+  const getWalletBtnSelector = () => {
+    return document.querySelector('#connect-wallet-btn');
+  };
+
   const handleClick = () => {
-    setAnchorEl(document.querySelector('#connect-wallet-btn'));
+    setAnchorEl(getWalletBtnSelector());
   };
 
   const handleClose = () => {
@@ -72,7 +76,8 @@ function Wallet() {
     const provider = new ethers.providers.Web3Provider(ethereum, 'any');
 
     provider.on('network', async (_, oldNetwork) => {
-      if (oldNetwork) {
+      // Need to improve this logic in future and remove getWalletBtnSelector call here
+      if (oldNetwork && getWalletBtnSelector()) {
         await connect();
       }
     });
@@ -80,7 +85,10 @@ function Wallet() {
 
   const handleWalletChange = (ethereum: any) => {
     ethereum.on('accountsChanged', async function () {
-      await connect();
+      // Need to improve this logic in future and remove getWalletBtnSelector call here
+      if (getWalletBtnSelector()) {
+        await connect();
+      }
     });
   };
 
