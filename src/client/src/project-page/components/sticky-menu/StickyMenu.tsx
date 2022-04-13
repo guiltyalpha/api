@@ -45,7 +45,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const isNFT = project.isNFT;
   const buttonName = submitButtonName;
 
-  const tokenCurrency = isNFT ? 'NFT' : project.tokenSymbol;
+  const tokenCurrency = project.tokenSymbol;
   const currency = project.projectCurrency;
   const goal = `${hardcap} ${isNFT ? 'NFT' : currency}`;
 
@@ -114,6 +114,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       const walletData = walletDispatchData.payload as WalletData;
       const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
 
+      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+
+      refreshAccountAvailableAllocation(address);
+
       eventEmitter.dispatch(EVENTS.CHECK_APPROVE_STATUS, { walletData, tokenData });
       return;
     }
@@ -154,13 +158,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     return project && sale.hardCap ? Math.round((fulfilledAllocation / sale.hardCap) * 100) : 0;
   };
 
-  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, projectId: number) {
-    smartContract.getTokenSaleInfo(projectId)
+  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number) {
+    smartContract.getTokenSaleInfo(saleId.toString())
       .then((data: any) => {
         const fulfilledAllocation = WalletService.toNumber(data.fulfilledAllocation);
-        console.log('fulfilledAllocation', fulfilledAllocation);
-        console.log('progress', `${getProgressStatus(fulfilledAllocation)}%`);
-        console.log(data);
 
         setCollected(fulfilledAllocation);
         setProgress(`${getProgressStatus(fulfilledAllocation)}%`);
@@ -168,20 +169,28 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
-  const refreshAccountAvailableAllocation = (address: string) => {
-    contract.getTokenSaleParticipantInfo(project.id, address)
+  function refreshAccountAvailableAllocation(address: string) {
+    contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
-        console.log('boughtAllocation', WalletService.toNumber(data.boughtAllocation));
-        console.log(data);
         setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
       })
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
-  };
+  }
 
   const checkSaleUnavailability = (): boolean => {
-    const isUnavailable = project?.projectStartAt && project.projectEndAt
-      ? new Date() > new Date(project.projectEndAt)
-      : true;
+    if (!project || !project.projectStartAt || !project.projectEndAt) return true;
+
+    let isUnavailable = false;
+
+    if (new Date() < new Date(project.projectStartAt)) {
+      setSubmitButtonName('Buy Now');
+      isUnavailable = true;
+    }
+
+    if (new Date() >= new Date(project.projectEndAt)) {
+      setSubmitButtonName('Sale Ended');
+      isUnavailable = true;
+    }
 
     setIsSaleUnavailable(isUnavailable);
     return isUnavailable;
@@ -212,7 +221,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   };
 
   async function onTransactionSend() {
-    if (checkSaleUnavailability() || collected === sale.hardCap) {
+    if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
 
@@ -221,24 +230,23 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       }
     }
 
+    checkSaleUnavailability();
+
     await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
     await continuePurchasing();
   }
 
   const onApproved = async () => {
-    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-
-    // setAccountAddress(address);
-
-    if (checkSaleUnavailability() || collected === sale.hardCap) {
+    if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
       setSubmitButtonName('Sale Ended');
     } else {
       setSubmitButtonName('Buy Now');
     }
 
+    checkSaleUnavailability();
+
     setIsFormEditable(!isSaleUnavailable && collected !== sale.hardCap);
-    refreshAccountAvailableAllocation(address);
   };
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
@@ -262,6 +270,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
     setTokenError('');
     setCurrencyError('');
+    setIsStickyMenuInvalid(false);
 
     if (currency > tokenInfo.balance) {
       setIsStickyMenuInvalid(true);
@@ -280,7 +289,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       return;
     }
 
-    setIsStickyMenuInvalid(false);
     return;
   };
 
@@ -289,6 +297,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
     setTokenError('');
     setCurrencyError('');
+    setIsStickyMenuInvalid(false);
 
     if (value > tokenInfo.balance) {
       setIsStickyMenuInvalid(true);
@@ -307,7 +316,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       return;
     }
 
-    setIsStickyMenuInvalid(false);
     return;
   };
 
