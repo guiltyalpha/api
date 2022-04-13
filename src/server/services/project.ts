@@ -76,7 +76,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     showStickyMenu: project.showStickyMenu,
     chainId: chain.chaindId,
     projectCurrencyIcon: generateS3Path(project.projectCurrencyIcon),
-    node: chain.node,
+    // node: chain.node,
     sales: sales.map((x) => {
       return {
         id: x.id,

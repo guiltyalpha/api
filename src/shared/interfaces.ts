@@ -40,7 +40,7 @@ export interface GetProject {
   showStickyMenu: boolean;
   chainId: number;
   projectCurrencyIcon: string;
-  node: string;
+  // node: string;
   sales: {
     id: number;
     totalSupply: number;

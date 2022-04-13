@@ -207,7 +207,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       data: signature,
       from: wallet.address,
       to: project.projectAddress,
-      value: BigNumber.from(parseFloat(currencyInputValue) || 0),
+      value: BigNumber.from(parseFloat(tokenInputValue) || 0),
       gasPrice,
       gasLimit: ethers.utils.hexlify(100000),
       nonce,
