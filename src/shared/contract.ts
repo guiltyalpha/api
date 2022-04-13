@@ -60,7 +60,7 @@ interface SetupProjectData {
   $3stablecoin: string;
   $4tokenHolder: string;
   $5totalSupply: number;
-  $6tokenPrice: number;
+  $6tokenPrice: any;
   $7startDate: number; //timestamp
   $8endDate: number; //timestamp
   $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
