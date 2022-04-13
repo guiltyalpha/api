@@ -201,7 +201,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const continuePurchasing = async () => {
     const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(currencyInputValue) || 0 });
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const gasPrice = await provider.getGasPrice();
+    const feeData = await provider.getFeeData();
     const nonce = await provider.getTransactionCount(wallet.address, 'latest');
     const signer = provider.getSigner(wallet.address);
 
@@ -210,7 +210,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       from: wallet.address,
       to: project.projectAddress,
       value: BigNumber.from(parseFloat(tokenInputValue) || 0),
-      gasPrice,
+      maxFeePerGas: feeData.maxFeePerGas,
       gasLimit: ethers.utils.hexlify(500000),
       nonce,
     };
