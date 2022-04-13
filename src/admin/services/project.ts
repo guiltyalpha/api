@@ -125,6 +125,10 @@ export const deploySale = async (saleId: Sale['id']) => {
     ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
     : 18;
 
+  const config = getConfig();
+
+  const web3 = new Web3(chain.node);
+
   const transactionData = await callProjectContract(
     {
       contract: sale.project.projectAddress,
@@ -135,9 +139,9 @@ export const deploySale = async (saleId: Sale['id']) => {
         $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
         $4tokenHolder: sale.tokenHolder,
         $5totalSupply: sale.totalSupply,
-        $6tokenPrice: sale.pricePerToken * Math.pow(10, decimals),
-        $7startDate: sale.project.projectStartAt?.getTime() as number,
-        $8endDate: sale.project.projectEndAt?.getTime() as number,
+        $6tokenPrice: web3.utils.toBN(sale.pricePerToken * Math.pow(10, decimals)),
+        $7startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
+        $8endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
         $9claimPeriods: sale.vesting, //add validation
         $10IsNFT: sale.project.projectType === 'INO',
       },
@@ -145,10 +149,6 @@ export const deploySale = async (saleId: Sale['id']) => {
     'abi',
     chain.node,
   );
-
-  const config = getConfig();
-
-  const web3 = new Web3(chain.node);
 
   const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
