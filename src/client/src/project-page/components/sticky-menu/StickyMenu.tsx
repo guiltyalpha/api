@@ -155,7 +155,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   }
 
   const getProgressStatus = (fulfilledAllocation: number) => {
-    return project && sale.hardCap ? Math.round((fulfilledAllocation / sale.hardCap) * 100) : 0;
+    const fulfilled = isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
+
+    return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
   };
 
   function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number) {
@@ -209,7 +211,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       to: project.projectAddress,
       value: BigNumber.from(parseFloat(tokenInputValue) || 0),
       gasPrice,
-      gasLimit: ethers.utils.hexlify(100000),
+      gasLimit: ethers.utils.hexlify(500000),
       nonce,
     };
 
@@ -277,16 +279,30 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       setCurrencyError('Not enough money on balance to participate in pre-sale');
     }
 
-    if (sale.minAllocation && value < +sale.minAllocation) {
-      setIsStickyMenuInvalid(true);
-      setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
-      return;
-    }
+    if (isNFT) {
+      if (sale.minAllocation && value < +sale.minAllocation) {
+        setIsStickyMenuInvalid(true);
+        setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        return;
+      }
 
-    if (value > availableAllocation) {
-      setIsStickyMenuInvalid(true);
-      setTokenError('Available allocation exceeded');
-      return;
+      if (value > availableAllocation) {
+        setIsStickyMenuInvalid(true);
+        setTokenError('Available allocation exceeded');
+        return;
+      }
+    } else {
+      if (sale.minAllocation && currency < +sale.minAllocation) {
+        setIsStickyMenuInvalid(true);
+        setCurrencyError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        return;
+      }
+
+      if (currency > availableAllocation) {
+        setIsStickyMenuInvalid(true);
+        setCurrencyError('Available allocation exceeded');
+        return;
+      }
     }
 
     return;
@@ -304,16 +320,30 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       setCurrencyError('Not enough money on balance to participate in pre-sale');
     }
 
-    if (sale.minAllocation && token < +sale.minAllocation) {
-      setIsStickyMenuInvalid(true);
-      setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
-      return;
-    }
+    if (isNFT) {
+      if (sale.minAllocation && token < +sale.minAllocation) {
+        setIsStickyMenuInvalid(true);
+        setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        return;
+      }
 
-    if (token > availableAllocation) {
-      setIsStickyMenuInvalid(true);
-      setTokenError('Available allocation exceeded');
-      return;
+      if (token > availableAllocation) {
+        setIsStickyMenuInvalid(true);
+        setTokenError('Available allocation exceeded');
+        return;
+      }
+    } else {
+      if (sale.minAllocation && value < +sale.minAllocation) {
+        setIsStickyMenuInvalid(true);
+        setCurrencyError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        return;
+      }
+
+      if (value > availableAllocation) {
+        setIsStickyMenuInvalid(true);
+        setCurrencyError('Available allocation exceeded');
+        return;
+      }
     }
 
     return;
@@ -387,14 +417,14 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               {!!availableAllocation && wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable && (
                 <Box mt={1.25} className="c-flex-between c-flex-items-center">
                   <span className="c-text-gray c-font-14-20">Available allocation:</span>
-                  <span className="c-font-14-20 c-nowrap">{HelperService.addNumberSeparator(availableAllocation)} {currency}</span>
+                  <span className="c-font-14-20 c-nowrap">{HelperService.addNumberSeparator(isNFT ? availableAllocation : availableAllocation * sale.pricePerToken)} {currency}</span>
                 </Box>
               )}
             </>
           }
           <>
             <Box mt={3.75} className="c-flex-between">
-              <span className="c-font-14-20">{HelperService.addNumberSeparator(collected)} / {hardcap} {isNFT ? 'NFT' : currency}</span>
+              <span className="c-font-14-20">{HelperService.addNumberSeparator(isNFT ? collected : collected * sale.pricePerToken)} / {hardcap} {isNFT ? 'NFT' : currency}</span>
               <span className="c-font-14-20">{progress}</span>
             </Box>
             <Box mt={0.5} className="c-progress-bar">
