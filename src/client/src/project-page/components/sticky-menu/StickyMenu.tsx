@@ -58,6 +58,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
   useEffect(() => {
+    let timer: ReturnType<typeof setInterval>;
+
     if (wallet.isConnected) {
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
         .then(() => {
@@ -75,10 +77,19 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         });
     }
 
-    refreshTotalAllocation(contract, sale.id);
-    const timer = setInterval(() => {
-      refreshTotalAllocation(contract, sale.id);
-    }, 7000);
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
+
+    provider.on('network', async (newNetwork) => {
+      if (newNetwork && newNetwork.chainId === project.chainId) {
+        refreshTotalAllocation(contract, sale.id);
+        timer = setInterval(() => {
+          refreshTotalAllocation(contract, sale.id);
+        }, 6000);
+      } else {
+        clearStateOnNetworkChange();
+        clearIntervalTimer(timer);
+      }
+    });
 
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectWallet);
     eventEmitter.subscribe(EVENTS.DISCONNECT_WALLET, resetTokenData);
@@ -91,9 +102,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       eventEmitter.unsubscribe(EVENTS.CHECK_APPROVE_STATUS);
       eventEmitter.unsubscribe(EVENTS.APPROVE_TOKEN);
 
-      clearInterval(timer);
+      clearIntervalTimer(timer);
     };
   }, []);
+
+  function clearIntervalTimer(timer: ReturnType<typeof setInterval>) {
+    if (timer) {
+      clearInterval(timer);
+    }
+  }
+
+  function clearStateOnNetworkChange() {
+    setCollected(0);
+    setProgress('0%');
+  }
 
   function resetTokenData() {
     dispatch(resetTokenInfo);
