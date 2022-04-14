@@ -6,7 +6,7 @@ import { Button } from '@shared/components';
 import { HelperService } from '@shared/services';
 
 function ApplySection() {
-  const isSmall = HelperService.isSmallBP();
+  const isSmall = HelperService.isSmallBP()();
 
   return (
     <Grid container mt={isSmall ? 10 : 17.5} mb={isSmall ? 10 : 17.5}

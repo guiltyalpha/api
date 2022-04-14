@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box, Grid } from '@mui/material';
+import { useLocation } from 'react-router-dom';
 
 import { GetProjects } from '@common/interfaces';
 import { ProjectCard } from '@home-page/components';
@@ -7,7 +8,16 @@ import { ProjectStatusService } from '@home-page/services';
 import { HelperService, DateService } from '@shared/services';
 
 function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
-  const isSmall = HelperService.isSmallBP();
+  const isSmall = HelperService.isSmallBP()();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const element = document.querySelector(hash);
+
+      setTimeout(() => element?.scrollIntoView(), 0);
+    }
+  }, []);
 
   return (
     <Box id="upcoming-project" mt={isSmall ? 0 : 8} pt={10}>

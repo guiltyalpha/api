@@ -6,7 +6,7 @@ import { Button } from '@shared/components';
 import { HelperService } from '@shared/services';
 
 function NotFound() {
-  const isSmall = HelperService.isSmallBP();
+  const isSmall = HelperService.isSmallBP()();
 
   return (
     <section className="c-container c-sm-container">
