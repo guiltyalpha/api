@@ -114,10 +114,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       const walletData = walletDispatchData.payload as WalletData;
       const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
 
-      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-
-      refreshAccountAvailableAllocation(address);
-
       eventEmitter.dispatch(EVENTS.CHECK_APPROVE_STATUS, { walletData, tokenData });
       return;
     }
@@ -258,6 +254,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       } else {
         await onApproved();
       }
+
+      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+
+      refreshAccountAvailableAllocation(address);
     }
   }
 
