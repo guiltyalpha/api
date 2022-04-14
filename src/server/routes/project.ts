@@ -29,30 +29,30 @@ project.get('/project/:id', async (req, res, next) => {
   }
 });
 
-// project.post('/project/:id/transaction', async (req, res, next) => {
-//   try {
-//     const projectId = parseInt(req.params.id, 10);
+project.post('/sale/:id/transaction', async (req, res, next) => {
+  try {
+    const sale = parseInt(req.params.id, 10);
 
-//     const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
-//       enableImplicitConversion: true,
-//       excludeExtraneousValues: true,
-//     });
+    const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
 
-//     const validationErrors = await validate(transactionDto, {
-//       validationError: { target: false, value: false },
-//     });
+    const validationErrors = await validate(transactionDto, {
+      validationError: { target: false, value: false },
+    });
 
-//     if (validationErrors.length) {
-//       return next(validationErrors);
-//     }
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
 
-//     const result = await getTransactionData(transactionDto, projectId);
+    const result = await getTransactionData(transactionDto, sale);
 
-//     return res.send(result);
-//   } catch (err) {
-//     next(err);
-//   }
-// });
+    return res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
 
 project.get('/main', async (req, res, next) => {
   try {

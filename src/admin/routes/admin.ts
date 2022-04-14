@@ -4,8 +4,19 @@ import express from 'express';
 import { getEmails } from '../services/email';
 
 import { saveImage } from '../services/image';
-import { createHeroSection, createProject, deleteProject, getProject, updateProject } from '../services/project';
+import {
+  createHeroSection,
+  createProject,
+  createSale,
+  deleteProject,
+  deleteSale,
+  deploySale,
+  getProject,
+  updateProject,
+  updateSale,
+} from '../services/project';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
+import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
 
@@ -71,8 +82,72 @@ admin.put('/project/:id', async (req, res, next) => {
   }
 });
 
+admin.post('/sale', async (req, res, next) => {
+  try {
+    const createSaleDto = plainToClass(CreateSaleDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(createSaleDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    const saleId = await createSale(createSaleDto);
+
+    res.send({ id: saleId });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.put('/sale/:id', async (req, res, next) => {
+  try {
+    const createSaleDto = plainToClass(CreateSaleDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(createSaleDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    const saleId = parseInt(req.params.id, 10);
+
+    await updateSale(saleId, createSaleDto);
+
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.delete('/sale/:id', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No sale id'));
+
+    const saleId = parseInt(req.params.id, 10);
+
+    await deleteSale(saleId);
+
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 admin.delete('/project/:id', async (req, res, next) => {
   try {
+    if (!req.params.id) next(new Error('No project id'));
+
     const projectId = parseInt(req.params.id, 10);
 
     await deleteProject(projectId);
@@ -134,6 +209,20 @@ admin.post('/main', async (req, res, next) => {
     await createHeroSection(heroSectionDto);
 
     res.send({ succes: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/sale/:id/deploy', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No sale id'));
+
+    const saleId = parseInt(req.params.id, 10);
+
+    const result = await deploySale(saleId);
+
+    res.send(result);
   } catch (err) {
     next(err);
   }

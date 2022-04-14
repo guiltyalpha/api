@@ -1,0 +1,41 @@
+import { LoadingStatus } from '@shared/models/Loading';
+
+export interface WalletState {
+  isConnected: boolean;
+  address: string;
+  shortAddress: string;
+  status: LoadingStatus;
+  network: NetworkData;
+}
+
+export interface NetworkData {
+  chainId: number | null;
+  ensAddress?: string;
+  name: string;
+}
+
+export interface WalletData {
+  address: string;
+  network: NetworkData;
+}
+
+export interface WalletTokenData {
+  status?: LoadingStatus;
+  balance: number;
+  isTokenApproved: boolean;
+}
+
+export interface WalletTokenParams {
+  projectCurrencyAbi: any;
+  projectCurrencyAddress: string;
+  projectAddress: string;
+  projectChainId: number;
+}
+
+export interface SaleData {
+  isTheSameDate: boolean;
+  startSale: string;
+  endSale: string;
+}
+
+export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';

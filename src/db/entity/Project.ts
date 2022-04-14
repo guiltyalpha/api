@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Sale } from './Sale';
 
 export interface Media {
   discord?: string;
@@ -7,6 +8,10 @@ export interface Media {
   twitter?: string;
   whitepaper?: string;
   projectSite?: string;
+  facebook?: string;
+  reddit?: string;
+  youtube?: string;
+  medium?: string;
 }
 
 export interface TierCondition {
@@ -31,6 +36,12 @@ export class Project {
 
   @Column('varchar', {
     unique: false,
+    default: 'ETH',
+  })
+  network!: 'BSC' | 'ETH' | 'RINKEBY';
+
+  @Column('varchar', {
+    unique: false,
   })
   tokenSymbol!: string;
 
@@ -50,11 +61,6 @@ export class Project {
   })
   tokenAddress!: string | null;
 
-  @Column('int', {
-    unique: false,
-  })
-  totalSupply!: number;
-
   @Column('varchar', {
     unique: false,
   })
@@ -70,21 +76,11 @@ export class Project {
   })
   previewImage!: string;
 
-  @Column('varchar', {
-    unique: false,
-  })
-  status!: string;
-
   @Column('timestamp', { nullable: true })
   subscribeStartAt!: Date | null;
 
   @Column('timestamp', { nullable: true })
   subscribeEndAt!: Date | null;
-
-  @Column('varchar', {
-    unique: false,
-  })
-  creatorName!: string;
 
   @Column('jsonb', {
     unique: false,
@@ -97,23 +93,6 @@ export class Project {
   })
   projectDescription!: string;
 
-  @Column('numeric', {
-    unique: false,
-    nullable: true,
-  })
-  hardCap!: number | null;
-
-  @Column('numeric', {
-    unique: false,
-    default: 0,
-  })
-  raised!: number;
-
-  @Column('varchar', {
-    unique: false,
-  })
-  vesting!: string;
-
   @Column('varchar', {
     unique: false,
     nullable: true,
@@ -122,29 +101,21 @@ export class Project {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
-  accessType!: string;
+  projectCurrencyAddress!: string | null;
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
-  minAllocation!: number;
-
-  @Column('varchar', {
-    unique: false,
-  })
-  maxAllocation!: number;
+  projectCurrencyIcon!: string;
 
   @Column('timestamp', { nullable: true })
   projectStartAt!: Date | null;
 
   @Column('timestamp', { nullable: true })
   projectEndAt!: Date | null;
-
-  @Column('jsonb', {
-    unique: false,
-  })
-  tierCondition?: TierCondition[];
 
   @Column('varchar', { default: null, nullable: true })
   participateButton!: string | null;
@@ -157,4 +128,10 @@ export class Project {
 
   @Column('timestamp', { nullable: true })
   deletedAt!: Date | null;
+
+  @Column('boolean', { default: false })
+  showStickyMenu!: boolean;
+
+  @OneToMany(() => Sale, (s) => s.project)
+  sales!: Sale[];
 }

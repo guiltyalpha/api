@@ -1,10 +1,11 @@
 import React from 'react';
 import './Navigation.scss';
-import {NavLink} from "react-router-dom";
-import {Theme} from "@shared/models";
+import { NavLink } from 'react-router-dom';
+import { Theme } from '@shared/models';
 
 function Navigation(props: { theme: Theme }) {
-  const classes = `c-flex c-navigation c-theme-${props.theme}`
+  const classes = `c-flex c-navigation c-theme-${props.theme}`;
+
   return (
     <nav>
       <ul className={classes}>

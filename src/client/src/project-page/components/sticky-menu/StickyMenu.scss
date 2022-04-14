@@ -1,0 +1,57 @@
+@import "../../../styles/variables";
+
+.c-sticky-menu-wrap {
+  border: 1px solid $color-black;
+  width: 300px;
+
+  .c-menu-avatar {
+    max-height: 298px;
+    max-width: 298px;
+  }
+}
+
+.c-sticky-menu {
+  //position: fixed;
+  //top: 210px;
+  //right: 150px;
+  width: 298px;
+  padding: 20px;
+  background-color: $color-white;
+  box-sizing: border-box;
+
+  .c-goal {
+    line-height: 28px;
+  }
+
+  .c-progress-bar {
+    height: 5px;
+    width: 100%;
+    background-color: $color-g2;
+
+    .c-progress {
+      height: 5px;
+      max-width: 100%;
+      background-color: $color-y2;
+    }
+  }
+
+  .c-text-field input {
+    padding-right: 100px;
+  }
+
+  .c-text-field-wrap {
+    position: relative;
+  }
+
+  .c-text-field-currency {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 1;
+  }
+
+  .c-token-avatar {
+    max-height: 20px;
+    max-width: 20px;
+  }
+}

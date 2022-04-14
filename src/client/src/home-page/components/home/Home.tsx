@@ -1,9 +1,9 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 
-import {GetProjects} from "@common/interfaces";
-import {HeroSections, Features, ApplySection, ProjectGrid} from "@home-page/components";
-import {HomeService} from "@home-page/services";
-import {HeroSectionData} from "@home-page/models";
+import { GetProjects } from '@common/interfaces';
+import { HeroSections, Features, ApplySection, ProjectGrid } from '@home-page/components';
+import { HomeService } from '@home-page/services';
+import { HeroSectionData } from '@home-page/models';
 
 function Home() {
   const [projects, setProjects] = useState<Array<GetProjects> | null>(null);
@@ -19,7 +19,7 @@ function Home() {
       .then((data: HeroSectionData) => {
         setHeroSection(data);
       });
-  }, [])
+  }, []);
 
   return (
     <div>

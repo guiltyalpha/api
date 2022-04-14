@@ -1,16 +1,21 @@
-import React, {ReactElement} from 'react';
+import React, { ReactElement } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { Button as Btn } from '@mui/material';
-import {ButtonType} from "@shared/models";
+import { ButtonType } from '@shared/models';
+import { Icon } from '@shared/components';
+
+import './Button.scss';
 
 function Button(
   props: {
     id?: string,
     className?: string,
     children: ReactElement | string,
+    loading?: boolean,
     size?: 'small' | 'medium' | 'large',
     variant?: 'text' | 'outlined' | 'contained',
     type: ButtonType,
+    disabled?: boolean,
     onClick?: (event: any) => void,
   }) {
   const defaultTheme = createTheme();
@@ -32,9 +37,9 @@ function Button(
               minWidth: '100%',
               width: '100%',
             },
-            ":hover": {
+            ':hover': {
               boxShadow: 'none',
-            }
+            },
           },
           sizeMedium: {
             paddingTop: '14px',
@@ -49,38 +54,38 @@ function Button(
           containedPrimary: {
             background: '#ff6633',
             color: '#ffffff',
-            ":hover": {
+            ':hover': {
               background: '#ee501b',
             },
-            ":active": {
+            ':active': {
               background: '#ee501b',
-            }
+            },
           },
           containedSecondary: {
             background: '#ffffff',
             color: '#222222',
-            ":hover": {
+            ':hover': {
               color: '#ffffff',
               background: '#222222',
             },
-            ":active": {
+            ':active': {
               color: '#ffffff',
               background: '#222222',
-            }
+            },
           },
           outlinedSecondary: {
             borderColor: '#222222',
             color: '#222222',
-            ":hover": {
+            ':hover': {
               boxShadow: '0 0 0 1px #222222',
               borderColor: '#222222',
               backgroundColor: 'transparent',
             },
-            ":active": {
+            ':active': {
               boxShadow: '0 0 0 1px #222222',
               borderColor: '#222222',
               backgroundColor: 'transparent',
-            }
+            },
           },
         },
       },
@@ -89,14 +94,16 @@ function Button(
 
   return (
     <ThemeProvider theme={theme}>
-      <Btn variant={props.variant || 'contained'}
+      <Btn
+        variant={props.variant || 'contained'}
         size={props.size || 'medium'}
         id={props.id}
         onClick={props.onClick}
         color={props.type}
         className={props.className}
+        disabled={props.disabled}
       >
-        {props.children}
+        {props.loading ? <Icon name="loading" className="c-button-loading" /> : props.children}
       </Btn>
     </ThemeProvider>
   );
