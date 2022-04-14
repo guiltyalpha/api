@@ -85,11 +85,11 @@ export default class WalletService {
   }
 
   public static async switchNetwork(chainId: number) {
-    const id = BigNumber.from(chainId);
+    const id = chainId.toString(16);
     return await WalletService.ethereum
       .request({
         method: 'wallet_switchEthereumChain',
-        params: [{chainId: id._hex}],
+        params: [{chainId: `0x${id}`}],
       });
   }
 
