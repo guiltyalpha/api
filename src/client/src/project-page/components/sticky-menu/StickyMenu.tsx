@@ -250,7 +250,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
     if (walletData.address) {
-      if (!tokenData.isTokenApproved) {
+      if (tokenData && !tokenData.isTokenApproved) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       } else {
         await onApproved();
