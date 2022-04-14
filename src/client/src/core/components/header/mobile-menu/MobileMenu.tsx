@@ -1,11 +1,8 @@
 import React from 'react';
-import { Box,
-  createTheme,
-  Drawer,
-  ListItem,
-  ThemeProvider } from '@mui/material';
-import './MobileMenu.scss';
+import { Box, createTheme, Drawer, ListItem, ThemeProvider } from '@mui/material';
 import { NavLink } from 'react-router-dom';
+
+import './MobileMenu.scss';
 import { SocialMedia } from '@shared/components';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 

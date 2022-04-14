@@ -1,6 +1,7 @@
 import { Expose, Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDateString,
   IsInstance,
   IsInt,
@@ -9,8 +10,6 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
-
-import { Project } from '../../../db/entity/Project';
 
 class MediaDto {
   @Expose()
@@ -73,10 +72,14 @@ class TierConditionDto {
   @IsNumber()
   price!: number;
 }
-export class CreateProjectDto extends Project {
+export class CreateProjectDto {
   @Expose()
   @IsString()
   projectName!: string;
+
+  @Expose()
+  @IsString()
+  network!: 'ETH' | 'BSC' | 'RINKEBY';
 
   @Expose()
   @IsString()
@@ -95,20 +98,12 @@ export class CreateProjectDto extends Project {
   tokenAddress!: string | null;
 
   @Expose()
-  @IsInt()
-  totalSupply!: number;
-
-  @Expose()
   @IsString()
   backgroundImage!: string;
 
   @Expose()
   @IsString()
   avatar!: string;
-
-  @Expose()
-  @IsString()
-  status!: string;
 
   @Expose()
   @IsOptional()
@@ -119,10 +114,6 @@ export class CreateProjectDto extends Project {
   @IsOptional()
   @IsDateString()
   subscribeEndAt!: Date | null;
-
-  @Expose()
-  @IsString()
-  creatorName!: string;
 
   @Expose()
   @IsOptional()
@@ -136,30 +127,9 @@ export class CreateProjectDto extends Project {
   projectDescription!: string;
 
   @Expose()
-  @IsNumber()
-  @IsOptional()
-  hardCap!: number | null;
-
-  @Expose()
-  @IsString()
-  vesting!: string;
-
-  @Expose()
   @IsString()
   @IsOptional()
   projectCurrency!: string | null;
-
-  @Expose()
-  @IsString()
-  accessType!: string;
-
-  @Expose()
-  @IsNumber()
-  minAllocation!: number;
-
-  @Expose()
-  @IsNumber()
-  maxAllocation!: number;
 
   @Expose()
   @IsOptional()
@@ -170,13 +140,6 @@ export class CreateProjectDto extends Project {
   @IsOptional()
   @IsDateString()
   projectEndAt!: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => TierConditionDto)
-  tierCondition?: TierConditionDto[];
 
   @Expose()
   @IsString()
@@ -190,4 +153,16 @@ export class CreateProjectDto extends Project {
   @IsOptional()
   @IsString()
   participateButton!: string;
+
+  @Expose()
+  @IsBoolean()
+  showStickyMenu!: boolean;
+
+  @Expose()
+  @IsString()
+  projectCurrencyAddress!: string;
+
+  @Expose()
+  @IsString()
+  projectCurrencyIcon!: string;
 }

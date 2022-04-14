@@ -5,6 +5,8 @@ import cors from 'cors';
 import { errorRequestHandler } from './errorHandler';
 import { project } from './project';
 import { email } from './email';
+import { abiFunctions } from './abi';
+import { dashboard } from './dashboard';
 
 export const router = express.Router();
 
@@ -22,4 +24,6 @@ router.use('/api', api);
 
 api.use(project);
 api.use(email);
+api.use(abiFunctions);
+api.use(dashboard);
 api.use(errorRequestHandler);

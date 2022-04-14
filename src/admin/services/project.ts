@@ -1,20 +1,37 @@
 import { getRepository, In, Not } from 'typeorm';
+import Web3 from 'web3';
+import { DeployHistory } from '../../db/entity/DeployHistory';
 
 import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
+import { Sale } from '../../db/entity/Sale';
+import { getChain } from '../../shared/chainId';
+import { callProjectContract, callStableContract, ContractMethod } from '../../shared/contract';
+import { getConfig } from '../config';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
+import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
+
+const dataToSale = (data: CreateSaleDto) => {
+  const sale = new Sale();
+  sale.headImage = data.headImage;
+  sale.hardCap = data.hardCap;
+  sale.totalSupply = data.totalSupply;
+  sale.maxAllocation = data.maxAllocation;
+  sale.minAllocation = data.minAllocation;
+  sale.pricePerToken = data.pricePerToken;
+  sale.tokenHolder = data.tokenHolder;
+  sale.vesting = data.vesting;
+  sale.projectId = data.projectId;
+
+  return sale;
+};
 
 const dataToProject = (data: CreateProjectDto) => {
   const project = new Project();
-  project.accessType = data.accessType;
   project.avatar = data.avatar;
   project.backgroundImage = data.backgroundImage;
-  project.creatorName = data.creatorName;
-  project.hardCap = data.hardCap;
-  project.maxAllocation = data.maxAllocation;
   project.media = data.media;
-  project.minAllocation = data.minAllocation;
   project.projectAddress = data.projectAddress;
   project.projectCurrency = data.projectCurrency;
   project.projectEndAt = data.projectEndAt;
@@ -22,17 +39,17 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectType = data.projectType;
   project.projectDescription = data.projectDescription;
   project.projectName = data.projectName;
-  project.status = data.status;
   project.subscribeEndAt = data.subscribeEndAt;
   project.subscribeStartAt = data.subscribeStartAt;
-  project.tierCondition = data.tierCondition;
   project.tokenAddress = data.tokenAddress;
   project.tokenSymbol = data.tokenSymbol;
-  project.totalSupply = data.totalSupply;
-  project.vesting = data.vesting;
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
   project.participateButton = data.participateButton;
+  project.showStickyMenu = data.showStickyMenu;
+  project.projectCurrencyAddress = data.projectCurrencyAddress;
+  project.projectCurrencyIcon = data.projectCurrencyIcon;
+  project.network = data.network;
 
   return project;
 };
@@ -49,8 +66,20 @@ export const deleteProject = async (id: Project['id']) => {
   await getRepository(Project).update(id, { deletedAt: new Date() });
 };
 
+export const deleteSale = async (id: Sale['id']) => {
+  await getRepository(Sale).delete(id);
+};
+
+export const createSale = async (data: CreateSaleDto) => {
+  const sale = dataToSale(data);
+
+  const savedSale = await getRepository(Sale).save(sale);
+
+  return savedSale.id;
+};
+
 export const getProject = async (id: Project['id']) => {
-  const project = await getRepository(Project).findOne(id);
+  const project = await getRepository(Project).findOne({ where: { id }, relations: ['sales'] });
 
   return project;
 };
@@ -59,6 +88,12 @@ export const updateProject = async (id: Project['id'], data: CreateProjectDto) =
   const project = dataToProject(data);
 
   await getRepository(Project).update(id, project);
+};
+
+export const updateSale = async (id: Sale['id'], data: CreateSaleDto) => {
+  const sale = dataToSale(data);
+
+  await getRepository(Sale).update(id, sale);
 };
 
 export const createHeroSection = async (heroDto: HeroSectionDto) => {
@@ -77,4 +112,67 @@ export const createHeroSection = async (heroDto: HeroSectionDto) => {
     const res = await getRepository(HeroSection).save(hero);
     await getRepository(HeroSection).update({ id: Not(In([res.id])) }, { status: false });
   }
+};
+
+export const deploySale = async (saleId: Sale['id']) => {
+  const sale = await getRepository(Sale).findOne({ where: { id: saleId }, relations: ['project'] });
+
+  if (!sale) throw new Error('no sale' + saleId);
+
+  const chain = getChain(sale.project.network);
+
+  const decimals = sale.project.projectCurrencyAddress
+    ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
+    : 18;
+
+  const config = getConfig();
+
+  const web3 = new Web3(chain.node);
+
+  const transactionData = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.newTokenSale,
+      params: {
+        $1saleId: sale.id.toString(),
+        $2tokenAddress: sale.project.tokenAddress as string, //add validation
+        $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
+        $4tokenHolder: sale.tokenHolder,
+        $5totalSupply: sale.totalSupply,
+        $6tokenPrice: web3.utils.toBN(sale.pricePerToken * Math.pow(10, decimals)),
+        $7startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
+        $8endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
+        $9claimPeriods: sale.vesting, //add validation
+        $10IsNFT: sale.project.projectType === 'INO',
+      },
+    },
+    'abi',
+    chain.node,
+  );
+
+  const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
+
+  const gasPrice = await web3.eth.getGasPrice();
+
+  const signedTransaction = await account.signTransaction({
+    from: account.address,
+    to: sale.project.projectAddress,
+    gas: 500000,
+    gasPrice,
+    data: transactionData,
+  });
+
+  if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
+
+  const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction).catch((err) => err.receipt);
+
+  console.log(txResult);
+
+  await getRepository(DeployHistory).save({
+    saleId: sale.id,
+    status: !!txResult.status,
+    transactionHash: txResult.transactionHash,
+  });
+
+  return txResult;
 };

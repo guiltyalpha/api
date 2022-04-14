@@ -1,11 +1,11 @@
 import React from 'react';
-import {Link} from "react-router-dom";
-import {Box, Grid} from "@mui/material";
+import { Link } from 'react-router-dom';
+import { Box, Grid } from '@mui/material';
 
 import './HeroSection.scss';
-import {Button, Icon} from "@shared/components";
-import {HelperService} from "@shared/services";
-import {HeroSectionData} from "@home-page/models";
+import { Button, Icon } from '@shared/components';
+import { HelperService } from '@shared/services';
+import { HeroSectionData } from '@home-page/models';
 
 function HeroSections(props: {data: HeroSectionData}) {
   const isSmall = HelperService.isSmallBP();

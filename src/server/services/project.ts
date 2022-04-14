@@ -1,25 +1,35 @@
 import Web3 from 'web3';
-import { getRepository, IsNull } from 'typeorm';
+import { createQueryBuilder, getRepository, IsNull } from 'typeorm';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callContract, ContractMethod } from './contract';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
+import { getChain } from '../../shared/chainId';
+import { Sale } from '../../db/entity/Sale';
 
 export const getProjects = async (): Promise<GetProjects[]> => {
   const projects = await getRepository(Project).find({
     where: { deletedAt: IsNull() },
     order: { projectStartAt: 'ASC' },
+    relations: ['sales'],
   });
 
   const formatedProject = projects.map((x) => {
     const resp: GetProjects = {
       id: x.id,
-      hardcap: x.hardCap,
-      projectCurrency: x.projectCurrency,
+      hardcap: x.sales
+        .filter((x) => x.deletedAt === null)
+        .reduce(
+          (previousValue, currentValue) =>
+            previousValue + (currentValue[x.projectType === 'IDO' ? 'hardCap' : 'totalSupply'] || 0),
+          0,
+        ),
+
+      projectCurrency: x.projectType === 'IDO' ? x.projectCurrency : 'NFT',
       projectEndAt: x.projectEndAt,
       projectStartAt: x.projectStartAt,
       projectName: x.projectName,
@@ -37,20 +47,18 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 export const getProject = async (id: Project['id']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
-  const project = await getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } });
+  const [project, sales] = await Promise.all([
+    getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } }),
+    getRepository(Sale).find({ where: { projectId: id, deletedAt: IsNull() }, order: { pricePerToken: 'ASC' } }),
+  ]);
+
+  const chain = getChain(project.network);
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
     id: project.id,
     media: project.media,
     projectDescription: project.projectDescription,
-    //  project.projectDescription.map((x) => {
-    //   if (x.type !== 'image') return x;
-
-    //   x.content = generateS3Path(x.content as string);
-
-    //   return x;
-    // }),
     projectName: project.projectName,
     shortDescription: project.shortDescription,
     subscribeEndAt: project.subscribeEndAt,
@@ -59,53 +67,78 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     projectEndAt: project.projectEndAt,
     participateButton: project.participateButton,
     bucket: S3_BUCKET,
+    isNFT: project.projectType === 'INO',
+    projectCurrency: project.projectCurrency,
+    projectCurrencyAddress: project.projectCurrencyAddress,
+    tokenAvatar: generateS3Path(project.avatar),
+    tokenSymbol: project.tokenSymbol,
+    projectAddress: project.projectAddress,
+    showStickyMenu: project.showStickyMenu,
+    chainId: chain.chaindId,
+    projectCurrencyIcon: generateS3Path(project.projectCurrencyIcon),
+    // node: chain.node,
+    sales: sales.map((x) => {
+      return {
+        id: x.id,
+        totalSupply: x.totalSupply,
+        headImage: generateS3Path(x.headImage),
+        hardCap: project.projectType === 'IDO' ? x.hardCap : x.totalSupply,
+        minAllocation: x.minAllocation,
+        maxAllocation: x.maxAllocation,
+        pricePerToken: x.pricePerToken,
+      };
+    }),
   };
 
   return resp;
 };
 
-export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, projectId: Project['id']) => {
-  const project = await getRepository(Project).findOneOrFail({ where: { id: projectId } });
+export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
+  const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
-  // const price = project.hardCap / project.totalSupply;
+  const chain = getChain(sale.project.network);
 
-  const messageHash = await callContract({
-    contract: project.projectAddress,
-    method: ContractMethod.getMessageHash,
-    params: {
-      $1investorWallet: transactionDto.wallet,
-      $2amount: transactionDto.amount,
-      $3price: 0,
-      $4saleName: project.projectName,
+  const messageHash = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.getMessageHash,
+      params: {
+        $1investorWallet: transactionDto.wallet,
+        $2amount: transactionDto.amount,
+        $3maxAmount: sale.maxAllocation,
+        $4saleId: sale.id.toString(),
+      },
     },
-  });
+    'call',
+    chain.node,
+  );
 
-  const signatureData = getSignature(messageHash);
+  const signatureData = getSignature(messageHash, chain.node);
 
-  const verifyResult = await callContract({
-    contract: project.projectAddress,
-    method: ContractMethod.verify,
-    params: {
-      $1mainAddress: signatureData.signWallet,
-      $2investorWallet: transactionDto.wallet,
-      $3amount: transactionDto.amount,
-      $4price: 0,
-      $5saleName: project.projectName,
-      $6signature: signatureData.signature,
+  const transactionData = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.participate,
+      params: {
+        $1amount: transactionDto.amount,
+        $2maxAmount: sale.maxAllocation,
+        $3saleId: sale.id.toString(),
+        $4signature: signatureData.signature,
+      },
     },
-  });
+    'abi',
+    chain.node,
+  );
 
-  if (!verifyResult) throw new Error('verifyResult false');
-
-  return messageHash;
+  return transactionData;
 };
 
-const getSignature = (messageHash: string) => {
+const getSignature = (messageHash: string, node: string) => {
   const config = getConfig();
 
-  const web3 = new Web3(config.ETH_NODE);
+  const web3 = new Web3(node);
 
-  const account = web3.eth.accounts.privateKeyToAccount(config.WALLET_PRIVATE_KEY);
+  const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_SIGN);
 
   const signature = account.sign(messageHash).signature;
 

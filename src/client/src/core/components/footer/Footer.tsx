@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+
 import './Footer.scss';
 import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
-import { Link } from 'react-router-dom';
 import { api } from '@core/services';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 
@@ -46,10 +47,10 @@ function Footer() {
         {isError &&
         <p className="c-error c-text-error c-font-14-20">
           <div>
-            The email address you've entered is invalid.
+            The email address you&#39;ve entered is invalid.
           </div>
           <div>
-            Please check the spelling, include the "@" symbol, and remove any spaces.
+            Please check the spelling, include the &#34;@&#34; symbol, and remove any spaces.
           </div>
         </p>}
       </div>

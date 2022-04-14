@@ -4,12 +4,15 @@ import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
 import { logger } from './../shared/logger';
 import { router } from './routes';
+import { validateABI } from '../shared/validateABI';
 
 const log = logger(__filename);
 
 export const admin: Application = express();
 
 const initAdmin = async () => {
+  validateABI();
+
   const config = getConfig();
 
   const dbConnection = await initDBConnection({
