@@ -60,7 +60,7 @@ export const constants: Constants = {
   maxImageSize: Math.floor(20 * 1024 * 1024),
   ethNode: 'https://mainnet.infura.io/v3/159686df721f4304a7f9ed765c598f6b',
   bscNode: 'https://bsc-dataseed.binance.org/',
-  rinkebyNode: 'https://rinkeby.infura.io/v3/77321eedbb29440b9cd635a81399e0e7',
+  rinkebyNode: 'https://rinkeby.infura.io/v3/33f8e0e85c2c425ea1a04e5cecdacc97',
 };
 
 interface MergedConfig extends Constants, MainConfigDto {}
