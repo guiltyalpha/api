@@ -481,6 +481,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               disabled={
                 ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation )
                 && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved
+                || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
                 || (
                   wallet.isConnected
                   && tokenInfo.isTokenApproved
