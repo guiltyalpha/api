@@ -39,9 +39,12 @@ function Project() {
   };
 
   const setupSmartContractData = (abi: ethers.ethers.ContractInterface, contractAddress: string): ethers.ethers.Contract => {
-    const node = new ethers.providers.Web3Provider(WalletService.ethereum);
+    if (WalletService.ethereum) {
+      const node = new ethers.providers.Web3Provider(WalletService.ethereum);
 
-    return new ethers.Contract(contractAddress, abi, node);
+      return new ethers.Contract(contractAddress, abi, node);
+    }
+    return null;
   };
 
   const getRequestedData = (id: string) => {
