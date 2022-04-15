@@ -432,7 +432,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               <div className="c-progress" style={{ width: progress }} />
             </Box>
           </>
-          {wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable &&
+          {wallet.isConnected && (tokenInfo.isTokenApproved || tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved) && isFormEditable &&
             <>
               <Box mt={2.5} className="c-text-field-wrap">
                 <div className="c-text-field-currency c-font-20-28">
