@@ -6,6 +6,8 @@ import './index.scss';
 import reportWebVitals from './reportWebVitals';
 import { ThemeProvider } from '@mui/material';
 import { createTheme } from '@mui/material/styles';
+import TagManager from 'react-gtm-module';
+import { hotjar } from 'react-hotjar';
 
 import { store } from './store/store';
 import Header from './core/components/header/Header';
@@ -28,10 +30,10 @@ const theme = createTheme({
   },
 });
 
-if (!process.env.NODE_ENV || process.env.NODE_ENV === 'development') {
-  console.log('dev');
-} else {
-  console.log('prod');
+if (!(!process.env.NODE_ENV || process.env.NODE_ENV === 'development')) {
+  TagManager.initialize({ gtmId: 'G-PFHW1Q6WP2' });
+  hotjar.initialize(2885250, 6);
+  console.log('GTM and Hotjar are initialised');
 }
 
 ReactDOM.render(
