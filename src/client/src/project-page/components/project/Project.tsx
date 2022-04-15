@@ -80,7 +80,7 @@ function Project() {
   }, []);
 
   return (
-    <div className="c-wrap">
+    <>
       {isError && <Navigate to="/404" />}
       {!projectData.project &&
         <Loader placeholderHeight="100vh" />
@@ -130,52 +130,54 @@ function Project() {
               </Box>
             </div>
           </div>
-          {projectData.project.showStickyMenu && isDesktop &&
-            <Grid container mt={8.75}
-              className="c-project-container c-sm-container"
-              justifyContent="center"
-            >
-              {projectData.project.sales && projectData.project.sales.map((sale) => (
-                <Grid item mt={2.5} mr={1.5} key={sale.id} className="c-flex-center">
-                  <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
-                </Grid>
-              ))}
-            </Grid>
-          }
-          <div className="c-flex-column">
-            <Box
-              className={ `c-project-description c-project-container ${projectData.project?.showStickyMenu && isDesktop && 'c-project-sticky-menu-container'}` }
-              mb={isSmall ? 1.25 : 5}
-            >
-              {markdownData && <Markdown bucket={markdownData.bucket}>{markdownData.md}</Markdown> }
-              <Box mt={isSmall ? 2 : 3}>
-                <SocialMedia
-                  color="black"
-                  align="left"
-                  size="24"
-                  telegram={projectData.project?.media?.telegram}
-                  discord={projectData.project?.media?.discord}
-                  instagram={projectData.project?.media?.instagram}
-                  twitter={projectData.project?.media?.twitter}
-                  web={projectData.project?.media?.projectSite}
-                  facebook={projectData.project?.media?.facebook}
-                  reddit={projectData.project?.media?.reddit}
-                  youtube={projectData.project?.media?.youtube}
-                  medium={projectData.project?.media?.medium}
-                />
+          <div className="c-wrap">
+            {projectData.project.showStickyMenu && isDesktop &&
+              <Grid container mt={8.75}
+                className="c-project-container c-sm-container"
+                justifyContent="center"
+              >
+                {projectData.project.sales && projectData.project.sales.map((sale) => (
+                  <Grid item mt={2.5} mr={1.5} key={sale.id} className="c-flex-center">
+                    <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
+                  </Grid>
+                ))}
+              </Grid>
+            }
+            <div className="c-flex-column">
+              <Box
+                className={ `c-project-description c-project-container ${projectData.project?.showStickyMenu && isDesktop && 'c-project-sticky-menu-container'}` }
+                mb={isSmall ? 1.25 : 5}
+              >
+                {markdownData && <Markdown bucket={markdownData.bucket}>{markdownData.md}</Markdown> }
+                <Box mt={isSmall ? 2 : 3}>
+                  <SocialMedia
+                    color="black"
+                    align="left"
+                    size="24"
+                    telegram={projectData.project?.media?.telegram}
+                    discord={projectData.project?.media?.discord}
+                    instagram={projectData.project?.media?.instagram}
+                    twitter={projectData.project?.media?.twitter}
+                    web={projectData.project?.media?.projectSite}
+                    facebook={projectData.project?.media?.facebook}
+                    reddit={projectData.project?.media?.reddit}
+                    youtube={projectData.project?.media?.youtube}
+                    medium={projectData.project?.media?.medium}
+                  />
+                </Box>
+                <Box mt={3}>
+                  {projectData.project?.participateButton &&
+                    <Link href={projectData.project.participateButton} target="_blank" rel="noreferrer" underline="none">
+                      <Button type="primary">Buy Now</Button>
+                    </Link>
+                  }
+                </Box>
               </Box>
-              <Box mt={3}>
-                {projectData.project?.participateButton &&
-                  <Link href={projectData.project.participateButton} target="_blank" rel="noreferrer" underline="none">
-                    <Button type="primary">Buy Now</Button>
-                  </Link>
-                }
-              </Box>
-            </Box>
+            </div>
           </div>
         </>
       }
-    </div>
+    </>
   );
 }
 
