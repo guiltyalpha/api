@@ -11,14 +11,10 @@ function Home() {
   const [heroSection, setHeroSection] = useState<HeroSectionData | null>(null);
 
   useEffect(() => {
-    HomeService.getProjects()
-      .then((data: Array<GetProjects>) => {
-        setProjects(data);
-      });
-
-    HomeService.getHeroSection()
-      .then((data: HeroSectionData) => {
-        setHeroSection(data);
+    Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
+      .then((data: [Array<GetProjects>, HeroSectionData]) => {
+        setProjects(data[0]);
+        setHeroSection(data[1]);
       });
   }, []);
 

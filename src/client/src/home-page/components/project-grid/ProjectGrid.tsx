@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Box, Grid } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 
@@ -11,16 +11,16 @@ function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
   const isSmall = HelperService.isSmallBP()();
   const { hash } = useLocation();
 
-  useEffect(() => {
+  const scrollToView = () => {
     if (hash) {
       const element = document.querySelector(hash);
 
-      setTimeout(() => element?.scrollIntoView(), 0);
+      element.scrollIntoView();
     }
-  }, []);
+  };
 
   return (
-    <Box id="upcoming-project" mt={isSmall ? 0 : 8} pt={10}>
+    <Box id="upcoming-project" mt={isSmall ? 0 : 8} pt={10} onLoad={scrollToView}>
       <h3 className="c-container c-sm-container c-font-40-48 c-sm-font-28-34">{props.title}</h3>
       <Grid container
         className="c-container c-sm-container"
