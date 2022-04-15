@@ -10,7 +10,7 @@ function Features() {
   return (
     <Grid container
       mt={isSmall ? 5.5 : 19}
-      className="c-container c-sm-container c-features"
+      className="c-sm-container c-features"
       columnSpacing={{ xs: 1, md: 8, lg: 21.3 }}
       alignItems="flex-start"
     >

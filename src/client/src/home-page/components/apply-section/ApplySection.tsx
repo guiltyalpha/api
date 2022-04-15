@@ -10,7 +10,6 @@ function ApplySection() {
 
   return (
     <Grid container mt={isSmall ? 10 : 17.5} mb={isSmall ? 10 : 17.5}
-      className="c-container"
       justifyContent="center"
       alignItems="center"
     >

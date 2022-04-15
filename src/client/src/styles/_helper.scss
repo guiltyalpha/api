@@ -1,7 +1,10 @@
 @import "variables";
 
-.c-container {
-  padding: 0 10%;
+.c-wrap {
+  display: block;
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 0 20px;
 }
 
 .c-flex {
@@ -92,7 +95,7 @@
 }
 
 @media (max-width: $sm) {
-  .c-container {
+  .c-wrap {
     padding: 0;
   }
 

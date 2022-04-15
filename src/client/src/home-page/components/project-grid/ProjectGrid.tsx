@@ -21,9 +21,9 @@ function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
 
   return (
     <Box id="upcoming-project" mt={isSmall ? 0 : 8} pt={10} onLoad={scrollToView}>
-      <h3 className="c-container c-sm-container c-font-40-48 c-sm-font-28-34">{props.title}</h3>
+      <h3 className="c-sm-container c-font-40-48 c-sm-font-28-34">{props.title}</h3>
       <Grid container
-        className="c-container c-sm-container"
+        className="c-sm-container"
         columnSpacing={{ xs: 1, md: 3 }}
         alignItems="stretch"
       >

@@ -19,7 +19,7 @@ function Home() {
   }, []);
 
   return (
-    <div>
+    <div className="c-wrap">
       {!heroSection &&
         <Loader placeholderHeight="100vh" />
       }

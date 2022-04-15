@@ -80,7 +80,7 @@ function Project() {
   }, []);
 
   return (
-    <>
+    <div className="c-wrap">
       {isError && <Navigate to="/404" />}
       {!projectData.project &&
         <Loader placeholderHeight="100vh" />
@@ -175,7 +175,7 @@ function Project() {
           </div>
         </>
       }
-    </>
+    </div>
   );
 }
 

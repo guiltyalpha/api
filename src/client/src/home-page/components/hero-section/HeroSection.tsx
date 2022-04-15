@@ -21,7 +21,7 @@ function HeroSections(props: {data: HeroSectionData}) {
 
   return (
     <Grid container
-      className="c-container c-sm-container c-hero-section"
+      className="c-sm-container c-hero-section"
       columnSpacing={{ xs: 1, md: 3 }}
       justifyContent="center"
       alignItems="center"
