@@ -58,6 +58,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
   useEffect(() => {
+    if (!WalletService.ethereum) return null;
+
     if (wallet.isConnected) {
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
         .then(() => {
@@ -250,7 +252,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
     if (walletData.address) {
-      if (!tokenData.isTokenApproved) {
+      if (tokenData && !tokenData.isTokenApproved) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       } else {
         await onApproved();
@@ -432,7 +434,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               <div className="c-progress" style={{ width: progress }} />
             </Box>
           </>
-          {wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable &&
+          {wallet.isConnected && (tokenInfo.isTokenApproved || tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved) && isFormEditable &&
             <>
               <Box mt={2.5} className="c-text-field-wrap">
                 <div className="c-text-field-currency c-font-20-28">
@@ -481,6 +483,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               disabled={
                 ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation )
                 && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved
+                || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
                 || (
                   wallet.isConnected
                   && tokenInfo.isTokenApproved

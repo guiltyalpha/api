@@ -1,6 +1,14 @@
 @import "variables";
 
-.c-container {
+.c-hidden {
+  opacity: 0;
+}
+
+.c-wrap {
+  //display: block;
+  //margin: 0 auto;
+  //max-width: 1240px;
+  //padding: 0 20px;
   padding: 0 10%;
 }
 
@@ -92,7 +100,7 @@
 }
 
 @media (max-width: $sm) {
-  .c-container {
+  .c-wrap {
     padding: 0;
   }
 

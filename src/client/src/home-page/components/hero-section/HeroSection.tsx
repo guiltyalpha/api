@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Box, Grid } from '@mui/material';
 
 import './HeroSection.scss';
@@ -8,16 +8,33 @@ import { HelperService } from '@shared/services';
 import { HeroSectionData } from '@home-page/models';
 
 function HeroSections(props: {data: HeroSectionData}) {
-  const isSmall = HelperService.isSmallBP();
+  const isSmall = HelperService.isSmallBP()();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+      setTimeout(() => {
+        if (hash) {
+          const element = document.querySelector(hash);
+
+          element.scrollIntoView();
+        }
+
+        const boxes = Array.from(document.querySelectorAll('.c-hidden'));
+
+        boxes.forEach((box) => {
+          box.classList.remove('c-hidden');
+        });
+      }, 100);
+  }, []);
 
   return (
     <Grid container
-      className="c-container c-sm-container c-hero-section"
+      className="c-sm-container c-hero-section"
       columnSpacing={{ xs: 1, md: 3 }}
       justifyContent="center"
       alignItems="center"
     >
-      <Grid item md={6}>
+      <Grid item md={6} mt={isSmall ? 0 : 5}>
         <h2 className="c-font-bold c-font-48-51 c-sm-font-36-42">Marketplace for ideas of the future</h2>
         <p className="c-font-16-22">
           Our goal is to create a platform that will help to cover fundraising and marketing activities
