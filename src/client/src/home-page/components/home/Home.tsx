@@ -23,10 +23,12 @@ function Home() {
       {!heroSection &&
         <Loader placeholderHeight="100vh" />
       }
-      {heroSection && <HeroSections data={heroSection}/>}
-      <Features />
-      {projects?.length && <ProjectGrid projects={projects} title="Upcoming projects"/>}
-      <ApplySection />
+      <div className="c-hidden">
+        {heroSection && <HeroSections data={heroSection}/>}
+        <Features />
+        {projects?.length && <ProjectGrid projects={projects} title="Upcoming projects"/>}
+        <ApplySection />
+      </div>
     </div>
   );
 }

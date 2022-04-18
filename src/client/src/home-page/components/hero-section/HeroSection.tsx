@@ -12,11 +12,19 @@ function HeroSections(props: {data: HeroSectionData}) {
   const { hash } = useLocation();
 
   useEffect(() => {
-    if (hash) {
-      const element = document.querySelector(hash);
+      setTimeout(() => {
+        if (hash) {
+          const element = document.querySelector(hash);
 
-      setTimeout(() => element.scrollIntoView(), 0);
-    }
+          element.scrollIntoView();
+        }
+
+        const boxes = Array.from(document.querySelectorAll('.c-hidden'));
+
+        boxes.forEach((box) => {
+          box.classList.remove('c-hidden');
+        });
+      }, 100);
   }, []);
 
   return (
