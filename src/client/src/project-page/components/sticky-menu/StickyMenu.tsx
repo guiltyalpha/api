@@ -58,6 +58,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
   useEffect(() => {
+    if (!WalletService.ethereum) return null;
+
     if (wallet.isConnected) {
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
         .then(() => {
