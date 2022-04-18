@@ -130,19 +130,19 @@ function Project() {
               </Box>
             </div>
           </div>
+          {projectData.project.showStickyMenu && isDesktop &&
+            <Grid container mt={8.75}
+              className="c-project-container c-sm-container"
+              justifyContent="center"
+            >
+              {projectData.project.sales && projectData.project.sales.map((sale) => (
+                <Grid item mt={2.5} mr={1.5} key={sale.id} className="c-flex-center">
+                  <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
+                </Grid>
+              ))}
+            </Grid>
+          }
           <div className="c-wrap">
-            {projectData.project.showStickyMenu && isDesktop &&
-              <Grid container mt={8.75}
-                className="c-project-container c-sm-container"
-                justifyContent="center"
-              >
-                {projectData.project.sales && projectData.project.sales.map((sale) => (
-                  <Grid item mt={2.5} mr={1.5} key={sale.id} className="c-flex-center">
-                    <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
-                  </Grid>
-                ))}
-              </Grid>
-            }
             <div className="c-flex-column">
               <Box
                 className={ `c-project-description c-project-container ${projectData.project?.showStickyMenu && isDesktop && 'c-project-sticky-menu-container'}` }
