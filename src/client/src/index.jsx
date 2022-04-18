@@ -30,6 +30,12 @@ const theme = createTheme({
   },
 });
 
+if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
+  TagManager.initialize({ gtmId: 'GTM-N48DR4L' });
+  hotjar.initialize(2885250, 6);
+  console.log('GTM and Hotjar are initialised');
+}
+
 ReactDOM.render(
   <React.StrictMode>
     <Provider store={store}>
