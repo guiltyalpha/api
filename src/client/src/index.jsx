@@ -31,8 +31,8 @@ const theme = createTheme({
 });
 
 if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
-  TagManager.initialize({ gtmId: 'GTM-N48DR4L' });
-  hotjar.initialize(2885250, 6);
+  TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
+  hotjar.initialize(process.env.REACT_APP_HJID, process.env.REACT_APP_HJSV);
   console.log('GTM and Hotjar are initialised');
 }
 
