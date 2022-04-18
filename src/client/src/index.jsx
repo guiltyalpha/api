@@ -30,12 +30,6 @@ const theme = createTheme({
   },
 });
 
-if (!(!process.env.NODE_ENV || process.env.NODE_ENV === 'development')) {
-  TagManager.initialize({ gtmId: 'G-PFHW1Q6WP2' });
-  hotjar.initialize(2885250, 6);
-  console.log('GTM and Hotjar are initialised');
-}
-
 ReactDOM.render(
   <React.StrictMode>
     <Provider store={store}>
