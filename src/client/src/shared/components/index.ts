@@ -5,6 +5,7 @@ import Button from './button/Button';
 import Link from './link/Link';
 import TextInput from './input/TextInput';
 import NumberFormatInput from './input/NumberFormatInput';
+import Loader from './loader/Loader';
 
 export {
   Icon,
@@ -14,4 +15,5 @@ export {
   Link,
   TextInput,
   NumberFormatInput,
+  Loader,
 };

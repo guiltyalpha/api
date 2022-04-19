@@ -24,6 +24,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
 
+  const [loading, setLoading] = useState<boolean>(false);
   const [progress, setProgress] = useState<string>('0%');
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
@@ -57,7 +58,18 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
+  const SUBMIT_BUTTON_NAMES = {
+    CONNECT_WALLET: 'Connect Wallet',
+    BUY_NOW: 'Buy Now',
+    SALE_ENDED: 'Sale Ended',
+    SUCCESS: 'Success',
+    REJECTED: 'Rejected',
+    FAILED: 'Failed',
+  };
+
   useEffect(() => {
+    if (!WalletService.ethereum) return null;
+
     let timer: ReturnType<typeof setInterval>;
 
     if (wallet.isConnected) {
@@ -119,7 +131,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   function resetTokenData() {
     dispatch(resetTokenInfo);
-    setSubmitButtonName('Connect Wallet');
+    setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
   }
 
   async function processConnectWallet() {
@@ -203,12 +215,12 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     let isUnavailable = false;
 
     if (new Date() < new Date(project.projectStartAt)) {
-      setSubmitButtonName('Buy Now');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
       isUnavailable = true;
     }
 
     if (new Date() >= new Date(project.projectEndAt)) {
-      setSubmitButtonName('Sale Ended');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.SALE_ENDED);
       isUnavailable = true;
     }
 
@@ -217,6 +229,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   };
 
   const continuePurchasing = async () => {
+    setLoading(true);
+
     const value = tokenInputValue;
     const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
@@ -234,17 +248,41 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       nonce,
     };
 
-    await signer.sendTransaction(tx);
+    signer.sendTransaction(tx)
+      .then(async (data) => {
+        return provider.waitForTransaction(data.hash);
+      }).then(async () => {
+        setLoading(false);
 
-    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+        const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
 
-    refreshAccountAvailableAllocation(address);
+        refreshAccountAvailableAllocation(address);
+
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
+        setTimeout(() => {
+          setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+        }, 2000);
+      })
+      .catch((error) => {
+        setLoading(false);
+        const userRejectedCode = 4001;
+
+        if (error.code === userRejectedCode) {
+          setSubmitButtonName(SUBMIT_BUTTON_NAMES.REJECTED);
+        } else {
+          setSubmitButtonName(SUBMIT_BUTTON_NAMES.FAILED);
+        }
+
+        setTimeout(() => {
+          setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+        }, 2000);
+      });
   };
 
   async function onTransactionSend() {
     if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
-      setSubmitButtonName('Sale Ended');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.SALE_ENDED);
 
       if (error?.current) {
         error.current.textContent = 'Goal of pre-sale has been reached';
@@ -260,9 +298,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const onApproved = async () => {
     if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
-      setSubmitButtonName('Sale Ended');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.SALE_ENDED);
     } else {
-      setSubmitButtonName('Buy Now');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
     }
 
     checkSaleUnavailability();
@@ -272,7 +310,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
     if (walletData.address) {
-      if (!tokenData.isTokenApproved) {
+      if (tokenData && !tokenData.isTokenApproved) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       } else {
         await onApproved();
@@ -454,7 +492,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
               <div className="c-progress" style={{ width: progress }} />
             </Box>
           </>
-          {wallet.isConnected && tokenInfo.isTokenApproved && isFormEditable &&
+          {wallet.isConnected && (tokenInfo.isTokenApproved || tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved) && isFormEditable &&
             <>
               <Box mt={2.5} className="c-text-field-wrap">
                 <div className="c-text-field-currency c-font-20-28">
@@ -499,10 +537,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
             <Button
               className="c-menu-button c-full-width"
               type="primary"
-              loading={wallet.status === 'pending' || tokenInfo.status === 'pending'}
+              loading={wallet.status === 'pending' || tokenInfo.status === 'pending' || loading}
               disabled={
                 ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation )
                 && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved
+                || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
                 || (
                   wallet.isConnected
                   && tokenInfo.isTokenApproved

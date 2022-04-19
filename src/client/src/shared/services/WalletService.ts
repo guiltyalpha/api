@@ -2,6 +2,7 @@ import * as ethers from 'ethers';
 import { BigNumberish } from '@ethersproject/bignumber';
 import { NetworkChangeStatus, NetworkData, WalletData, WalletTokenData } from '@shared/models';
 import { LoggerService } from '@core/services';
+import { BigNumber } from 'ethers';
 
 export default class WalletService {
   public static readonly ethereum = (window as any).ethereum;
@@ -84,10 +85,11 @@ export default class WalletService {
   }
 
   public static async switchNetwork(chainId: number) {
+    const id = chainId.toString(16);
     return await WalletService.ethereum
       .request({
         method: 'wallet_switchEthereumChain',
-        params: [{chainId: `0x${chainId}`}],
+        params: [{chainId: `0x${id}`}],
       });
   }
 

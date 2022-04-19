@@ -6,10 +6,10 @@ import { Button } from '@shared/components';
 import { HelperService } from '@shared/services';
 
 function NotFound() {
-  const isSmall = HelperService.isSmallBP();
+  const isSmall = HelperService.isSmallBP()();
 
   return (
-    <section className="c-container c-sm-container">
+    <section className="c-sm-container">
       <Box className="c-font-48-51" mt={isSmall ? 26.25 : 36}>
         404
         <div>Page not found..</div>

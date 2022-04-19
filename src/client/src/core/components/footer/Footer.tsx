@@ -30,7 +30,7 @@ function Footer() {
   };
 
   return (
-    <footer className="c-footer c-container c-sm-container c-flex-center c-flex-wrap">
+    <footer className="c-footer c-sm-container c-flex-center c-flex-wrap">
       <div className="c-subscribe-form">
         <div className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</div>
         {!isSuccess &&

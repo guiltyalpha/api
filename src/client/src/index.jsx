@@ -6,6 +6,9 @@ import './index.scss';
 import reportWebVitals from './reportWebVitals';
 import { ThemeProvider } from '@mui/material';
 import { createTheme } from '@mui/material/styles';
+import TagManager from 'react-gtm-module';
+import { hotjar } from 'react-hotjar';
+import { install } from 'ga-gtag';
 
 import { store } from './store/store';
 import Header from './core/components/header/Header';
@@ -27,6 +30,13 @@ const theme = createTheme({
     },
   },
 });
+
+if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
+  install(process.env.REACT_APP_GTAG);
+  TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
+  hotjar.initialize(process.env.REACT_APP_HJID, process.env.REACT_APP_HJSV);
+  console.log('GTM and Hotjar are initialised');
+}
 
 ReactDOM.render(
   <React.StrictMode>
