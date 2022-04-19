@@ -179,12 +179,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
-  function refreshAccountAvailableAllocation(address: string) {
+  async function refreshAccountAvailableAllocation() {
+    const [address] = await WalletService.ethereum.request({method: 'eth_requestAccounts'});
+
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
+        console.log(data.boughtAllocation.toString());
         setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
+      .catch((err: any) => {
+        LoggerService.warn('Failed smart contract data request', err);
+        setTimeout(() => {
+          refreshAccountAvailableAllocation();
+        }, 2000);
+      });
   }
 
   const checkSaleUnavailability = (): boolean => {
@@ -210,52 +218,60 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     setLoading(true);
 
     const value = tokenInputValue;
-    const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const feeData = await provider.getFeeData();
-    const nonce = await provider.getTransactionCount(wallet.address, 'latest');
-    const signer = provider.getSigner(wallet.address);
 
-    const tx: TransactionRequest = {
-      data: signature,
-      from: wallet.address,
-      to: project.projectAddress,
-      value: BigNumber.from(parseFloat(value) || 0),
-      maxFeePerGas: feeData.maxFeePerGas,
-      gasLimit: ethers.utils.hexlify(500000),
-      nonce,
-    };
+    try {
+      const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
+      const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+      const feeData = await provider.getFeeData();
+      const nonce = await provider.getTransactionCount(wallet.address, 'latest');
+      const signer = provider.getSigner(wallet.address);
 
-    signer.sendTransaction(tx)
-      .then(async (data) => {
-        return provider.waitForTransaction(data.hash);
-      }).then(async () => {
+      const tx: TransactionRequest = {
+        data: signature,
+        from: wallet.address,
+        to: project.projectAddress,
+        value: BigNumber.from(parseFloat(value) || 0),
+        maxFeePerGas: feeData.maxFeePerGas,
+        gasLimit: ethers.utils.hexlify(500000),
+        nonce,
+      };
+
+      const transaction = await signer.sendTransaction(tx);
+
+      const state = await provider.waitForTransaction(transaction.hash);
+      const revertedTransactionCode = 0;
+
+      if (state.status === revertedTransactionCode) {
+        requestFailed(error);
+      } else {
+        await refreshAccountAvailableAllocation();
+
         setLoading(false);
-
-        const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-
-        refreshAccountAvailableAllocation(address);
 
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
         setTimeout(() => {
           setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
         }, 2000);
-      })
-      .catch((error) => {
-        setLoading(false);
-        const userRejectedCode = 4001;
-
-        if (error.code === userRejectedCode) {
-          setSubmitButtonName(SUBMIT_BUTTON_NAMES.REJECTED);
-        } else {
-          setSubmitButtonName(SUBMIT_BUTTON_NAMES.FAILED);
-        }
-
-        setTimeout(() => {
-          setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
-        }, 2000);
-      });
+      }
+    } catch (error) {
+      requestFailed(error);
+    }
   };
+
+  function requestFailed(error?: any) {
+    setLoading(false);
+    const userRejectedCode = 4001;
+
+    if (error?.code === userRejectedCode) {
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.REJECTED);
+    } else {
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.FAILED);
+    }
+
+    setTimeout(() => {
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+    }, 2000);
+  }
 
   async function onTransactionSend() {
     if (collected === sale.hardCap) {
@@ -294,9 +310,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         await onApproved();
       }
 
-      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-
-      refreshAccountAvailableAllocation(address);
+      refreshAccountAvailableAllocation();
     }
   }
 
