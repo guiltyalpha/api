@@ -11,15 +11,14 @@ import { NumberInput } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { Button, Icon } from '@shared/components';
 import { DateService, HelperService, WalletService } from '@shared/services';
-import { GetProject } from '@common/interfaces';
 import { fetchWalletData } from '@store/reducers/wallet';
 import { AppDispatch, RootState } from '@store/store';
 import { LoggerService } from '@core/services';
 import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reducers/allowance';
-import { SaleData, WalletData, WalletTokenData } from '@shared/models';
+import { MenuParams, SaleData, WalletData, WalletTokenData } from '@shared/models';
 import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
-function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract, projectCurrencyAbi: any }) {
+function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrencyAbi }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -29,6 +28,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
   const [isFormEditable, setIsFormEditable] = useState<boolean>(false);
+  const [contract, setContract] = useState<ethers.ethers.Contract>(null);
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [collected, setCollected] = useState<number>(0);
   const [availableAllocation, setAvailableAllocation] = useState<number>(0);
@@ -93,9 +93,12 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
     provider.on('network', async (newNetwork) => {
       if (newNetwork && newNetwork.chainId === project.chainId) {
-        refreshTotalAllocation(contract, sale.id);
+        const smartContract = setupSmartContractData(projectAbi, projectAddress);
+
+        setContract(smartContract);
+        refreshTotalAllocation(smartContract, sale.id);
         timer = setInterval(() => {
-          refreshTotalAllocation(contract, sale.id);
+          refreshTotalAllocation(smartContract, sale.id);
         }, 6000);
       } else {
         clearStateOnNetworkChange();
@@ -132,6 +135,15 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   function resetTokenData() {
     dispatch(resetTokenInfo);
     setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
+  }
+
+  function setupSmartContractData(abi: ethers.ethers.ContractInterface, contractAddress: string): ethers.ethers.Contract {
+    if (WalletService.ethereum) {
+      const node = new ethers.providers.Web3Provider(WalletService.ethereum);
+
+      return new ethers.Contract(contractAddress, abi, node);
+    }
+    return null;
   }
 
   async function processConnectWallet() {
@@ -202,7 +214,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   }
 
   async function refreshAccountAvailableAllocation() {
-    const [address] = await WalletService.ethereum.request({method: 'eth_requestAccounts'});
+    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
 
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {

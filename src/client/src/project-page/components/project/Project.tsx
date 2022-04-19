@@ -7,19 +7,19 @@ import './Project.scss';
 import { GetProject } from '@common/interfaces';
 import { Button, Link, Loader, SocialMedia } from '@shared/components';
 import { ProjectStatusService } from '@home-page/services';
-import { HelperService, WalletService } from '@shared/services';
+import { HelperService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { LoggerService } from '@core/services';
-import * as ethers from 'ethers';
 
 function Project() {
   const { id } = useParams();
 
-  const [projectData, setProjectData] = useState<{ project: GetProject, contract: ethers.ethers.Contract, projectCurrencyAbi: any }>(
+  const [projectData, setProjectData] = useState<{ project: GetProject, projectCurrencyAbi: any, projectAddress: string, projectAbi: any, }>(
     {
       project: null,
-      contract: null,
+      projectAddress: null,
+      projectAbi: null,
       projectCurrencyAbi: null,
     },
   );
@@ -36,15 +36,6 @@ function Project() {
       LoggerService.warn('Error during parsing JSON', e);
     }
     return text;
-  };
-
-  const setupSmartContractData = (abi: ethers.ethers.ContractInterface, contractAddress: string): ethers.ethers.Contract => {
-    if (WalletService.ethereum) {
-      const node = new ethers.providers.Web3Provider(WalletService.ethereum);
-
-      return new ethers.Contract(contractAddress, abi, node);
-    }
-    return null;
   };
 
   const getRequestedData = (id: string) => {
@@ -64,9 +55,8 @@ function Project() {
           projectStartAt: projectData.projectStartAt,
           projectEndAt: projectData.projectEndAt,
         }));
-        const contract = setupSmartContractData(abiData, projectData.projectAddress);
 
-        setProjectData({ project: projectData, contract, projectCurrencyAbi: projectCurrencyAbiData });
+        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, projectAbi: abiData, projectAddress: projectData.projectAddress });
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -137,7 +127,7 @@ function Project() {
             >
               {projectData.project.sales && projectData.project.sales.map((sale) => (
                 <Grid item mt={2.5} mr={1.5} key={sale.id} className="c-flex-center">
-                  <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
+                  <StickyMenu project={projectData.project} projectAbi={projectData.projectAbi} projectAddress={projectData.projectAddress} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
                 </Grid>
               ))}
             </Grid>

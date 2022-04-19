@@ -1,4 +1,5 @@
 import { LoadingStatus } from '@shared/models/Loading';
+import { GetProject } from '@common/interfaces';
 
 export interface WalletState {
   isConnected: boolean;
@@ -36,6 +37,14 @@ export interface SaleData {
   isTheSameDate: boolean;
   startSale: string;
   endSale: string;
+}
+
+export interface MenuParams {
+  project: GetProject;
+  sale: GetProject['sales'][0];
+  projectAbi: any;
+  projectAddress: string;
+  projectCurrencyAbi: any;
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';
