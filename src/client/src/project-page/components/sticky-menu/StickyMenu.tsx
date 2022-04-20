@@ -28,7 +28,6 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
   const [isFormEditable, setIsFormEditable] = useState<boolean>(false);
-  const [contract, setContract] = useState<ethers.ethers.Contract>(null);
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [collected, setCollected] = useState<number>(0);
   const [availableAllocation, setAvailableAllocation] = useState<number>(0);
@@ -58,6 +57,8 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
+  let contract: ethers.ethers.Contract;
+
   const SUBMIT_BUTTON_NAMES = {
     CONNECT_WALLET: 'Connect Wallet',
     BUY_NOW: 'Buy Now',
@@ -71,6 +72,8 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
     if (!WalletService.ethereum) return null;
 
     let timer: ReturnType<typeof setInterval>;
+
+    contract = setupSmartContractData(projectAbi, projectAddress);
 
     if (wallet.isConnected) {
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
@@ -93,12 +96,10 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
 
     provider.on('network', async (newNetwork) => {
       if (newNetwork && newNetwork.chainId === project.chainId) {
-        const smartContract = setupSmartContractData(projectAbi, projectAddress);
-
-        setContract(smartContract);
-        refreshTotalAllocation(smartContract, sale.id);
+        contract = setupSmartContractData(projectAbi, projectAddress);
+        refreshTotalAllocation(contract, sale.id);
         timer = setInterval(() => {
-          refreshTotalAllocation(smartContract, sale.id);
+          refreshTotalAllocation(contract, sale.id);
         }, 6000);
       } else {
         clearStateOnNetworkChange();
@@ -118,6 +119,8 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
       eventEmitter.unsubscribe(EVENTS.APPROVE_TOKEN);
 
       clearIntervalTimer(timer);
+
+      provider.off('network');
     };
   }, []);
 
