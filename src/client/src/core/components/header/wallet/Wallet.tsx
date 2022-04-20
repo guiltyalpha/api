@@ -63,6 +63,10 @@ function Wallet() {
 
   const connect = async () => {
     await dispatch(fetchWalletData());
+  };
+
+  const onConnect = async () => {
+    await connect();
     eventEmitter.dispatch(EVENTS.CONNECT_WALLET);
   };
 
@@ -103,7 +107,7 @@ function Wallet() {
 
   return (
     <ThemeProvider theme={theme}>
-      {!wallet.isConnected && <Button type="primary" size="small" loading={wallet.status === 'pending'} onClick={connect}>Connect Wallet</Button>}
+      {!wallet.isConnected && <Button type="primary" size="small" loading={wallet.status === 'pending'} onClick={onConnect}>Connect Wallet</Button>}
       {wallet.isConnected && <>
         <Button id="connect-wallet-btn" type="secondary" variant="outlined" size="small" onClick={handleClick}>
           <Box className="c-flex-items-center">

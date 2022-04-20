@@ -15,7 +15,7 @@ function Features() {
       alignItems="flex-start"
     >
       <Grid item md={4} mt={isSmall ? 5.5 : 2.5}>
-        <Icon name="marketing" color="orange" size="28"/>
+        <Icon name="marketing" color="orange" size="40"/>
         <Box mt={4}>
           <p className="c-font-24-31 c-sm-font-20-26">Marketing</p>
         </Box>
@@ -24,7 +24,7 @@ function Features() {
         </Box>
       </Grid>
       <Grid item md={4} mt={isSmall ? 5.5 : 2.5}>
-        <Icon name="marketplace" color="orange" size="28"/>
+        <Icon name="marketplace" color="orange" size="40"/>
         <Box mt={4}>
           <p className="c-font-24-31 c-sm-font-20-26">Marketplace <span className="c-text-orange c-font-12-18">COMING SOON</span></p>
         </Box>
@@ -35,7 +35,7 @@ function Features() {
         </Box>
       </Grid>
       <Grid item md={4} mt={isSmall ? 5.5 : 2.5}>
-        <Icon name="community" color="orange" size="28"/>
+        <Icon name="community" color="orange" size="40"/>
         <Box mt={4}>
           <p className="c-font-24-31 c-sm-font-20-26">CPAD Community <span className="c-text-orange c-font-12-18">COMING SOON</span></p>
         </Box>

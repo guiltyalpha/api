@@ -1,0 +1,15 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      docker: 19
+  pre_build:
+    commands:
+      - AWS_SNAPSHOT_ID=$(aws rds describe-db-snapshots --snapshot-type manual --query 'DBSnapshots[*].DBSnapshotIdentifier' --output text)
+      - AWS_SNAPSHOT_ID_ONE_WEEK=$(aws rds describe-db-snapshots --snapshot-type manual --db-snapshot-identifier $AWS_SNAPSHOT_ID --query "DBSnapshots[?(SnapshotCreateTime<='"$(date '+%Y-%m-%dT%H:%M:%SZ' -d '7 days ago')"')].[DBSnapshotIdentifier]" --output text)
+      - if [[ ! -z "$AWS_SNAPSHOT_ID_ONE_WEEK" ]]; then aws rds delete-db-snapshot --db-snapshot-identifier $AWS_SNAPSHOT_ID --output text > /dev/null; fi
+  build:
+    commands:
+      - AWS_DB_SNAP={rds_db_name}-`date +%d%m%Y`-$RANDOM
+      - aws rds create-db-snapshot --db-instance-identifier {rds_db_name} --db-snapshot-identifier $AWS_DB_SNAP --output text
+      - aws rds wait db-snapshot-completed

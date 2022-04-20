@@ -1,5 +1,5 @@
 import Web3 from 'web3';
-import { createQueryBuilder, getRepository, IsNull } from 'typeorm';
+import { getRepository, IsNull } from 'typeorm';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
@@ -74,7 +74,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     tokenSymbol: project.tokenSymbol,
     projectAddress: project.projectAddress,
     showStickyMenu: project.showStickyMenu,
-    chainId: chain.chaindId,
+    chainId: chain.chainId,
     projectCurrencyIcon: generateS3Path(project.projectCurrencyIcon),
     // node: chain.node,
     sales: sales.map((x) => {
