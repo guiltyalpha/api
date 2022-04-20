@@ -14,7 +14,6 @@ function Home() {
   useEffect(() => {
     Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
       .then(([allProjects, heroSection]: [Array<GetProjects>, HeroSectionData]) => {
-        console.log(allProjects);
         const uProjects: Array<GetProjects> = [];
         const pProjects: Array<GetProjects> = [];
 
