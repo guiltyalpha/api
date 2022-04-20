@@ -60,6 +60,11 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   RINKEBY_NODE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  BSC_TEST_NODE!: string;
 }
 
 export interface Constants {
