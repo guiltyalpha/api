@@ -19,7 +19,7 @@ function Home() {
         const pProjects: Array<GetProjects> = [];
 
         allProjects.forEach((p) => {
-          new Date() < new Date(p.projectEndAt) ? uProjects.push(p) : pProjects.push(p);
+          (p.projectEndAt && new Date(p.projectEndAt) < new Date()) ? pProjects.push(p) : uProjects.push(p);
         });
         setUpcomingProjects(uProjects);
         setPreviousProjects(pProjects);
