@@ -6,13 +6,17 @@
   padding: 0 20px;
   border: 1px solid $color-black;
 
+  svg {
+    filter: brightness(0%);
+  }
+
   &:hover,
   &:focus,
   &:active {
     box-shadow: 0 0 0 1px $color-black;
 
     svg {
-      filter: brightness(0%);
+      filter: none;
     }
   }
 
