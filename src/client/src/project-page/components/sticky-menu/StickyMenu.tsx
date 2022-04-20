@@ -18,7 +18,7 @@ import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reduce
 import { MenuParams, SaleData, WalletData, WalletTokenData } from '@shared/models';
 import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
-function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrencyAbi }: MenuParams) {
+function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -57,8 +57,6 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
-  let contract: ethers.ethers.Contract;
-
   const SUBMIT_BUTTON_NAMES = {
     CONNECT_WALLET: 'Connect Wallet',
     BUY_NOW: 'Buy Now',
@@ -72,8 +70,6 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
     if (!WalletService.ethereum) return null;
 
     let timer: ReturnType<typeof setInterval>;
-
-    contract = setupSmartContractData(projectAbi, projectAddress);
 
     if (wallet.isConnected) {
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
@@ -96,7 +92,6 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
 
     provider.on('network', async (newNetwork) => {
       if (newNetwork && newNetwork.chainId === project.chainId) {
-        contract = setupSmartContractData(projectAbi, projectAddress);
         refreshTotalAllocation(contract, sale.id);
         timer = setInterval(() => {
           refreshTotalAllocation(contract, sale.id);
@@ -138,15 +133,6 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
   function resetTokenData() {
     dispatch(resetTokenInfo);
     setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
-  }
-
-  function setupSmartContractData(abi: ethers.ethers.ContractInterface, contractAddress: string): ethers.ethers.Contract {
-    if (WalletService.ethereum) {
-      const node = new ethers.providers.Web3Provider(WalletService.ethereum);
-
-      return new ethers.Contract(contractAddress, abi, node);
-    }
-    return null;
   }
 
   async function processConnectWallet() {
@@ -221,7 +207,6 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
 
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
-        console.log(data.boughtAllocation.toString());
         setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
       })
       .catch((err: any) => {
@@ -347,7 +332,7 @@ function StickyMenu({ project, sale, projectAbi, projectAddress, projectCurrency
         await onApproved();
       }
 
-      refreshAccountAvailableAllocation();
+      await refreshAccountAvailableAllocation();
     }
   }
 
