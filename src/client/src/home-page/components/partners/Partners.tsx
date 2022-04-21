@@ -19,7 +19,7 @@ function Partners() {
             alignItems="stretch"
       >
         {PARTNERS_INFO.map(({ logo, title, subTitle, url }: PartnerInfo) => (
-          <Grid item lg={4} sm={6} xs={12} key={logo.id} mt={3.75}>
+          <Grid item xl={3} lg={4} sm={6} xs={12} key={logo.id} mt={3.75}>
             <a href={url} className="c-partner c-text-no-decoration" target="_blank" rel="noreferrer">
               <div className="c-partner-logo c-flex-center c-flex-items-center">
                 <Icon name={logo.id} height={logo.height} width={logo.width} />
