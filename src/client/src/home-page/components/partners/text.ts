@@ -33,9 +33,9 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   },
   {
     logo: {
-      id: '',
-      height: 0,
-      width: 0,
+      id: 'partner-croc-capital',
+      height: 70,
+      width: 107,
     },
     title: 'Croc Capital',
     subTitle: 'Investment Partner',
