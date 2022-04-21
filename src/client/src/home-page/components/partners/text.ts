@@ -8,8 +8,8 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
       width: 133,
     },
     title: 'Hackless',
-    subTitle: 'Security services',
-    url: '',
+    subTitle: 'Security partner',
+    url: 'https://medium.com/hackless/hackless-announces-partnership-with-an-nft-launchpad-cpad-e97931c6736b',
   },
   {
     logo: {
@@ -17,9 +17,9 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
       height: 52,
       width: 128,
     },
-    title: 'Animal Rescue Party Club',
-    subTitle: 'Partner',
-    url: '',
+    title: 'ARPC',
+    subTitle: 'SDG partner',
+    url: 'https://animalrescueparty.club/',
   },
   {
     logo: {
@@ -29,6 +29,16 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
     },
     title: 'Master of Code Global',
     subTitle: 'Technical partner',
-    url: '',
+    url: 'https://masterofcode.com/',
+  },
+  {
+    logo: {
+      id: '',
+      height: 0,
+      width: 0,
+    },
+    title: 'Croc Capital',
+    subTitle: 'Investment Partner',
+    url: 'https://medium.com/@cpad.launch/cpad-enters-into-a-partnership-with-croc-capital-2837fa829d87',
   },
 ];
