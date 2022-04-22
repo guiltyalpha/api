@@ -11,19 +11,19 @@ import { NumberInput } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { Button, Icon } from '@shared/components';
 import { DateService, HelperService, WalletService } from '@shared/services';
-import { GetProject } from '@common/interfaces';
 import { fetchWalletData } from '@store/reducers/wallet';
 import { AppDispatch, RootState } from '@store/store';
 import { LoggerService } from '@core/services';
 import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reducers/allowance';
-import { SaleData, WalletData, WalletTokenData } from '@shared/models';
+import { MenuParams, SaleData, WalletData, WalletTokenData } from '@shared/models';
 import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
-function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: GetProject, sale: GetProject['sales'][0], contract: ethers.ethers.Contract, projectCurrencyAbi: any }) {
+function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
 
+  const [loading, setLoading] = useState<boolean>(false);
   const [progress, setProgress] = useState<string>('0%');
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
@@ -57,8 +57,19 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
+  const SUBMIT_BUTTON_NAMES = {
+    CONNECT_WALLET: 'Connect Wallet',
+    BUY_NOW: 'Buy Now',
+    SALE_ENDED: 'Sale Ended',
+    SUCCESS: 'Success',
+    REJECTED: 'Rejected',
+    FAILED: 'Failed',
+  };
+
   useEffect(() => {
     if (!WalletService.ethereum) return null;
+
+    let timer: ReturnType<typeof setInterval>;
 
     if (wallet.isConnected) {
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
@@ -68,6 +79,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
             projectAddress: project.projectAddress,
             projectChainId: project.chainId,
             projectCurrencyAddress: project.projectCurrencyAddress,
+            amount: sale.maxAllocation * sale.pricePerToken,
           }));
         })
         .then(async (data) => {
@@ -77,10 +89,19 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         });
     }
 
-    refreshTotalAllocation(contract, sale.id);
-    const timer = setInterval(() => {
-      refreshTotalAllocation(contract, sale.id);
-    }, 7000);
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
+
+    provider.on('network', async (newNetwork) => {
+      if (newNetwork && newNetwork.chainId === project.chainId) {
+        refreshTotalAllocation(contract, sale.id);
+        timer = setInterval(() => {
+          refreshTotalAllocation(contract, sale.id);
+        }, 6000);
+      } else {
+        clearStateOnNetworkChange();
+        clearIntervalTimer(timer);
+      }
+    });
 
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectWallet);
     eventEmitter.subscribe(EVENTS.DISCONNECT_WALLET, resetTokenData);
@@ -93,13 +114,26 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       eventEmitter.unsubscribe(EVENTS.CHECK_APPROVE_STATUS);
       eventEmitter.unsubscribe(EVENTS.APPROVE_TOKEN);
 
-      clearInterval(timer);
+      clearIntervalTimer(timer);
+
+      provider.off('network');
     };
   }, []);
 
+  function clearIntervalTimer(timer: ReturnType<typeof setInterval>) {
+    if (timer) {
+      clearInterval(timer);
+    }
+  }
+
+  function clearStateOnNetworkChange() {
+    setCollected(0);
+    setProgress('0%');
+  }
+
   function resetTokenData() {
     dispatch(resetTokenInfo);
-    setSubmitButtonName('Connect Wallet');
+    setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
   }
 
   async function processConnectWallet() {
@@ -112,6 +146,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
+        amount: sale.maxAllocation * sale.pricePerToken,
       }));
       const walletData = walletDispatchData.payload as WalletData;
       const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
@@ -126,6 +161,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
+        amount: sale.maxAllocation * sale.pricePerToken,
       }));
 
       eventEmitter.dispatch(EVENTS.APPROVE_TOKEN, approved);
@@ -169,12 +205,19 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
-  function refreshAccountAvailableAllocation(address: string) {
+  async function refreshAccountAvailableAllocation() {
+    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
         setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
+      .catch((err: any) => {
+        LoggerService.warn('Failed smart contract data request', err);
+        setTimeout(() => {
+          refreshAccountAvailableAllocation();
+        }, 2000);
+      });
   }
 
   const checkSaleUnavailability = (): boolean => {
@@ -183,12 +226,12 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
     let isUnavailable = false;
 
     if (new Date() < new Date(project.projectStartAt)) {
-      setSubmitButtonName('Buy Now');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
       isUnavailable = true;
     }
 
     if (new Date() >= new Date(project.projectEndAt)) {
-      setSubmitButtonName('Sale Ended');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.SALE_ENDED);
       isUnavailable = true;
     }
 
@@ -197,34 +240,68 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   };
 
   const continuePurchasing = async () => {
+    setLoading(true);
+
     const value = tokenInputValue;
-    const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const feeData = await provider.getFeeData();
-    const nonce = await provider.getTransactionCount(wallet.address, 'latest');
-    const signer = provider.getSigner(wallet.address);
 
-    const tx: TransactionRequest = {
-      data: signature,
-      from: wallet.address,
-      to: project.projectAddress,
-      value: BigNumber.from(parseFloat(value) || 0),
-      maxFeePerGas: feeData.maxFeePerGas,
-      gasLimit: ethers.utils.hexlify(500000),
-      nonce,
-    };
+    try {
+      const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
+      const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+      const feeData = await provider.getFeeData();
+      const nonce = await provider.getTransactionCount(wallet.address, 'latest');
+      const signer = provider.getSigner(wallet.address);
 
-    await signer.sendTransaction(tx);
+      const tx: TransactionRequest = {
+        data: signature,
+        from: wallet.address,
+        to: project.projectAddress,
+        value: BigNumber.from(parseFloat(value) || 0),
+        maxFeePerGas: feeData.maxFeePerGas,
+        gasLimit: ethers.utils.hexlify(700000),
+        nonce,
+      };
 
-    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+      const transaction = await signer.sendTransaction(tx);
 
-    refreshAccountAvailableAllocation(address);
+      const state = await provider.waitForTransaction(transaction.hash);
+      const revertedTransactionCode = 0;
+
+      if (state.status === revertedTransactionCode) {
+        requestFailed(error);
+      } else {
+        await refreshAccountAvailableAllocation();
+
+        setLoading(false);
+
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
+        setTimeout(() => {
+          setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+        }, 2000);
+      }
+    } catch (error) {
+      requestFailed(error);
+    }
   };
+
+  function requestFailed(error?: any) {
+    setLoading(false);
+    const userRejectedCode = 4001;
+
+    if (error?.code === userRejectedCode) {
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.REJECTED);
+    } else {
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.FAILED);
+    }
+
+    setTimeout(() => {
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+    }, 2000);
+  }
 
   async function onTransactionSend() {
     if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
-      setSubmitButtonName('Sale Ended');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.SALE_ENDED);
 
       if (error?.current) {
         error.current.textContent = 'Goal of pre-sale has been reached';
@@ -240,9 +317,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
   const onApproved = async () => {
     if (collected === sale.hardCap) {
       setIsStickyMenuInvalid(true);
-      setSubmitButtonName('Sale Ended');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.SALE_ENDED);
     } else {
-      setSubmitButtonName('Buy Now');
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
     }
 
     checkSaleUnavailability();
@@ -258,9 +335,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
         await onApproved();
       }
 
-      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-
-      refreshAccountAvailableAllocation(address);
+      await refreshAccountAvailableAllocation();
     }
   }
 
@@ -479,7 +554,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: { project: 
             <Button
               className="c-menu-button c-full-width"
               type="primary"
-              loading={wallet.status === 'pending' || tokenInfo.status === 'pending'}
+              loading={wallet.status === 'pending' || tokenInfo.status === 'pending' || loading}
               disabled={
                 ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation )
                 && wallet.status === 'fulfilled' && tokenInfo.isTokenApproved

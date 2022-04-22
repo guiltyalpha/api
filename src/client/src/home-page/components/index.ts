@@ -3,6 +3,7 @@ import Features from './features/Features';
 import HeroSections from './hero-section/HeroSection';
 import ProjectCard from './project-grid/project-card/ProjectCard';
 import ProjectGrid from './project-grid/ProjectGrid';
+import Partners from './partners/Partners';
 
 export {
   HeroSections,
@@ -10,4 +11,5 @@ export {
   Features,
   ProjectCard,
   ProjectGrid,
+  Partners,
 };

@@ -8,8 +8,8 @@ function Icon(
     color?: IconColor;
     className?: string;
     size?: string;
-    height?: string;
-    width?: string;
+    height?: string | number;
+    width?: string | number;
     onClick?: () => void;
   }) {
   const name = `#${props.name}`;

@@ -1,4 +1,6 @@
 import { LoadingStatus } from '@shared/models/Loading';
+import { GetProject } from '@common/interfaces';
+import { ethers } from 'ethers';
 
 export interface WalletState {
   isConnected: boolean;
@@ -30,12 +32,20 @@ export interface WalletTokenParams {
   projectCurrencyAddress: string;
   projectAddress: string;
   projectChainId: number;
+  amount: number;
 }
 
 export interface SaleData {
   isTheSameDate: boolean;
   startSale: string;
   endSale: string;
+}
+
+export interface MenuParams {
+  project: GetProject;
+  sale: GetProject['sales'][0];
+  contract: ethers.Contract
+  projectCurrencyAbi: any;
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { Box, Grid } from '@mui/material';
 import { isDesktop } from 'react-device-detect';
+import * as ethers from 'ethers';
 
 import './Project.scss';
 import { GetProject } from '@common/interfaces';
@@ -11,12 +12,11 @@ import { HelperService, WalletService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { LoggerService } from '@core/services';
-import * as ethers from 'ethers';
 
 function Project() {
   const { id } = useParams();
 
-  const [projectData, setProjectData] = useState<{ project: GetProject, contract: ethers.ethers.Contract, projectCurrencyAbi: any }>(
+  const [projectData, setProjectData] = useState<{ project: GetProject, projectCurrencyAbi: any, contract: ethers.ethers.Contract }>(
     {
       project: null,
       contract: null,
@@ -24,6 +24,7 @@ function Project() {
     },
   );
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
+  const [wrappedSales, setWrappedSales] = useState<Array<GetProject['sales']>>(null);
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
@@ -38,14 +39,24 @@ function Project() {
     return text;
   };
 
-  const setupSmartContractData = (abi: ethers.ethers.ContractInterface, contractAddress: string): ethers.ethers.Contract => {
+  function setupSmartContractData(abi: ethers.ethers.ContractInterface, contractAddress: string, chainId: number): ethers.ethers.Contract {
     if (WalletService.ethereum) {
-      const node = new ethers.providers.Web3Provider(WalletService.ethereum);
+      const node = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
 
       return new ethers.Contract(contractAddress, abi, node);
     }
     return null;
-  };
+  }
+
+  function wrapIntoAdditionalArray<T>(arr: Array<T>, step: number): Array<Array<T>> {
+    const array = [...arr];
+    const groupedArray = [];
+
+    while (array.length) {
+      groupedArray.push(array.splice(0, step));
+    }
+    return groupedArray;
+  }
 
   const getRequestedData = (id: string) => {
     const abiPromise = ProjectService.getAbi();
@@ -64,9 +75,12 @@ function Project() {
           projectStartAt: projectData.projectStartAt,
           projectEndAt: projectData.projectEndAt,
         }));
-        const contract = setupSmartContractData(abiData, projectData.projectAddress);
+        const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
 
-        setProjectData({ project: projectData, contract, projectCurrencyAbi: projectCurrencyAbiData });
+        const sales = wrapIntoAdditionalArray<GetProject['sales'][0]>(projectData.sales, 2);
+
+        setWrappedSales(sales);
+        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract });
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -132,12 +146,16 @@ function Project() {
           </div>
           {projectData.project.showStickyMenu && isDesktop &&
             <Grid container mt={8.75}
-              className="c-project-container c-sm-container"
+              className="c-sm-container"
               justifyContent="center"
             >
-              {projectData.project.sales && projectData.project.sales.map((sale) => (
-                <Grid item mt={2.5} mr={1.5} key={sale.id} className="c-flex-center">
-                  <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
+              {wrappedSales && wrappedSales.map((sales, salesIndex) => (
+                <Grid item key={salesIndex} className="c-menu-list c-flex-center">
+                  {sales && sales.map((sale, index) => (
+                    <Box mt={2.5} ml={0.75} mr={0.75} key={index} className="c-flex-center">
+                      <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
+                    </Box>
+                  ))}
                 </Grid>
               ))}
             </Grid>
