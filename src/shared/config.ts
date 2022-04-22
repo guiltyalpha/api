@@ -65,6 +65,11 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   BSC_TEST_NODE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  PRIVATE_KEY_FOR_SIGN!: string;
 }
 
 export interface Constants {
