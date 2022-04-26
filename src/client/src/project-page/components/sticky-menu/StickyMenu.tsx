@@ -257,7 +257,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         to: project.projectAddress,
         value: BigNumber.from(parseFloat(value) || 0),
         maxFeePerGas: feeData.maxFeePerGas,
-        gasLimit: ethers.utils.hexlify(700000),
+        gasLimit: ethers.utils.hexlify(1500000),
         nonce,
       };
 
