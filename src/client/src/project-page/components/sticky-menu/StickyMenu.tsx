@@ -257,7 +257,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         to: project.projectAddress,
         value: BigNumber.from(parseFloat(value) || 0),
         maxFeePerGas: feeData.maxFeePerGas,
-        gasLimit: ethers.utils.hexlify(1500000),
+        gasLimit: ethers.utils.hexlify(40000000),
         nonce,
       };
 
@@ -352,7 +352,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
     setCurrencyError('');
     setIsStickyMenuInvalid(false);
 
-    if (currency > tokenInfo.balance) {
+    if (currency > (tokenInfo.balance / 1000000000000000000)) {
       setIsStickyMenuInvalid(true);
       setCurrencyError('Not enough money on balance to participate in pre-sale');
     }
@@ -364,7 +364,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         return;
       }
 
-      if (value > availableAllocation) {
+      if (value > availableAllocation || value > (sale.hardCap - collected)) {
         setIsStickyMenuInvalid(true);
         setTokenError('Available allocation exceeded');
         return;
@@ -393,7 +393,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
     setCurrencyError('');
     setIsStickyMenuInvalid(false);
 
-    if (value > tokenInfo.balance) {
+    if (value > (tokenInfo.balance / 1000000000000000000)) {
       setIsStickyMenuInvalid(true);
       setCurrencyError('Not enough money on balance to participate in pre-sale');
     }
@@ -405,7 +405,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         return;
       }
 
-      if (token > availableAllocation) {
+      if (token > availableAllocation || value > (sale.hardCap - collected)) {
         setIsStickyMenuInvalid(true);
         setTokenError('Available allocation exceeded');
         return;
