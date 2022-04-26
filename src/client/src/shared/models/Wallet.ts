@@ -25,6 +25,7 @@ export interface WalletTokenData {
   status?: LoadingStatus;
   balance: number;
   isTokenApproved: boolean;
+  allowance: number;
 }
 
 export interface WalletTokenParams {
@@ -32,6 +33,7 @@ export interface WalletTokenParams {
   projectCurrencyAddress: string;
   projectAddress: string;
   projectChainId: number;
+  amount: number;
 }
 
 export interface SaleData {

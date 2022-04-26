@@ -79,6 +79,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
             projectAddress: project.projectAddress,
             projectChainId: project.chainId,
             projectCurrencyAddress: project.projectCurrencyAddress,
+            amount: sale.maxAllocation * sale.pricePerToken,
           }));
         })
         .then(async (data) => {
@@ -145,6 +146,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
+        amount: sale.maxAllocation * sale.pricePerToken,
       }));
       const walletData = walletDispatchData.payload as WalletData;
       const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
@@ -159,6 +161,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
+        amount: sale.maxAllocation * sale.pricePerToken,
       }));
 
       eventEmitter.dispatch(EVENTS.APPROVE_TOKEN, approved);
@@ -254,7 +257,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         to: project.projectAddress,
         value: BigNumber.from(parseFloat(value) || 0),
         maxFeePerGas: feeData.maxFeePerGas,
-        gasLimit: ethers.utils.hexlify(500000),
+        gasLimit: ethers.utils.hexlify(700000),
         nonce,
       };
 

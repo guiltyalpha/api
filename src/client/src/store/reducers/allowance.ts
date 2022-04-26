@@ -6,19 +6,20 @@ const initialState: WalletTokenData = {
   status: 'idle',
   balance: 0,
   isTokenApproved: false,
+  allowance: 0,
 };
 
 export const checkTokenAllowance = createAsyncThunk(
   'allowance/checkTokenAllowance',
-  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId }: WalletTokenParams): Promise<WalletTokenData> => {
-    return await WalletService.checkAllowance(projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId);
+  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount }: WalletTokenParams): Promise<WalletTokenData> => {
+    return await WalletService.checkAllowance(projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount);
   },
 );
 
 export const approveToken = createAsyncThunk(
   'allowance/approveToken',
-  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId }: WalletTokenParams): Promise<boolean> => {
-    return await WalletService.approveToken(projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId);
+  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount }: WalletTokenParams): Promise<boolean> => {
+    return await WalletService.approveToken(projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount);
   },
 );
 
@@ -43,6 +44,7 @@ export const allowanceSlice = createSlice({
         state.status = 'fulfilled';
         state.balance = action.payload.balance;
         state.isTokenApproved = action.payload.isTokenApproved;
+        state.allowance = action.payload.allowance;
       })
       .addCase(checkTokenAllowance.rejected, reset)
       .addCase(approveToken.pending, (state) => {
