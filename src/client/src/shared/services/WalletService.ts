@@ -23,7 +23,7 @@ export default class WalletService {
     });
   }
 
-  public static async checkAllowance(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number): Promise<WalletTokenData> {
+  public static async checkAllowance(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<WalletTokenData> {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
     let provider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const providerNetwork = await provider.getNetwork();
@@ -43,9 +43,12 @@ export default class WalletService {
     const allowance = await contract.allowance(address, projectAddress);
     const allowanceNumber = WalletService.toNumber(allowance);
 
+    const isTokenApproved = allowanceNumber && allowanceNumber >= amount;
+
     return {
       balance: WalletService.toNumber(balance),
-      isTokenApproved: !!allowanceNumber,
+      isTokenApproved: !!isTokenApproved,
+      allowance: allowanceNumber,
     }
   };
 

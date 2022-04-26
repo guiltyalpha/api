@@ -25,6 +25,7 @@ export interface WalletTokenData {
   status?: LoadingStatus;
   balance: number;
   isTokenApproved: boolean;
+  allowance: number;
 }
 
 export interface WalletTokenParams {
