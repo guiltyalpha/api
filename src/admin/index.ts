@@ -31,8 +31,8 @@ const initAdmin = async () => {
 
   const gracefulShutdown = async () => {
     try {
-      await dbConnection.close();
-      log.info('DB connection closed.');
+      // await dbConnection.close();
+      log.info('DB gracefulShutdown');
     } catch (err) {
       log.error(`Server shutdown error: ${err.message}`);
     }
