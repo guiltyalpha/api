@@ -60,7 +60,7 @@ export default class WalletService {
     const signer = provider.getSigner();
     const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
 
-    const bigNum = ethers.BigNumber.from(amount + '0'.repeat(18));
+    const bigNum = ethers.BigNumber.from(10000 + '0'.repeat(18));
     const value = ethers.utils.hexlify(bigNum);
 
     try {
