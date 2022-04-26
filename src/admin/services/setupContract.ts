@@ -121,7 +121,7 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
 
       const erc721Contract = new web3.eth.Contract(ERC721ABI as AbiItem[], tokenAddressForSale);
 
-      const claimData = await erc721Contract.methods.claimNFT(accountForDeploy.address).encodeABI();
+      const claimData = await erc721Contract.methods.claimNFT(tokenHolderAccount.address).encodeABI();
 
       for (let i = 0; i < 5; i++) {
         const signedClaimTransaction = await accountForDeploy.signTransaction({
