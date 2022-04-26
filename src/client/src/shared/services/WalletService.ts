@@ -60,7 +60,8 @@ export default class WalletService {
     const signer = provider.getSigner();
     const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
 
-    const value = `0x${amount.toString(16)}`;
+    const bigNum = ethers.BigNumber.from(amount + '0'.repeat(18));
+    const value = ethers.utils.hexlify(bigNum);
 
     try {
       await contract.approve(projectAddress, value);
