@@ -31,43 +31,45 @@ function Footer() {
 
   return (
     <footer className="c-footer c-sm-container c-flex-center c-flex-wrap">
-      <div className="c-subscribe-form">
-        <div className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</div>
-        {!isSuccess &&
-        <div>
-          <div className="c-flex-center c-sm-flex-column">
-            <input className={inputClasses} type="text" placeholder="Email address" value={email} onChange={change}/>
-            <Button type="primary" className="c-button" onClick={submit}>Subscribe</Button>
-          </div>
+      <div className="c-wrap">
+        <div className="c-subscribe-form">
+          <div className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</div>
+          {!isSuccess &&
+            <div>
+              <div className="c-flex-center c-sm-flex-column">
+                <input className={inputClasses} type="text" placeholder="Email address" value={email} onChange={change}/>
+                <Button type="primary" className="c-button" onClick={submit}>Subscribe</Button>
+              </div>
+            </div>
+          }
+          {isSuccess &&
+            <p className="c-text-green c-font-28-36 c-sm-font-20-26 c-text-center">Thanks! We’ll email soon.</p>
+          }
+          {isError &&
+            <p className="c-error c-text-error c-font-14-20">
+              <div>
+                The email address you&#39;ve entered is invalid.
+              </div>
+              <div>
+                Please check the spelling, include the &#34;@&#34; symbol, and remove any spaces.
+              </div>
+            </p>}
         </div>
-        }
-        {isSuccess &&
-        <p className="c-text-green c-font-28-36 c-sm-font-20-26 c-text-center">Thanks! We’ll email soon.</p>
-        }
-        {isError &&
-        <p className="c-error c-text-error c-font-14-20">
-          <div>
-            The email address you&#39;ve entered is invalid.
-          </div>
-          <div>
-            Please check the spelling, include the &#34;@&#34; symbol, and remove any spaces.
-          </div>
-        </p>}
+        <div className="c-footer-nav c-flex-items-center">
+          <Link to="/" className="c-logo">
+            <Icon name="logo-white" height="22" width="80" />
+          </Link>
+          <Navigation theme="dark"/>
+          <SocialMedia
+            color="white"
+            size="24"
+            twitter={SOCIAL_MEDIA_LINKS.twitter}
+            telegram={SOCIAL_MEDIA_LINKS.telegram}
+            discord={SOCIAL_MEDIA_LINKS.discord}
+          />
+        </div>
+        <div className="c-meta c-text-center">© 2022 CPAD.  All rights reserved.</div>
       </div>
-      <div className="c-footer-nav c-flex-items-center">
-        <Link to="/" className="c-logo c-text-center">
-          <Icon name="logo-white" height="22" width="80" />
-        </Link>
-        <Navigation theme="dark"/>
-        <SocialMedia
-          color="white"
-          size="24"
-          twitter={SOCIAL_MEDIA_LINKS.twitter}
-          telegram={SOCIAL_MEDIA_LINKS.telegram}
-          discord={SOCIAL_MEDIA_LINKS.discord}
-        />
-      </div>
-      <div className="c-meta">© 2022 CPAD.  All rights reserved.</div>
     </footer>
   );
 }
