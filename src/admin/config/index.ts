@@ -32,6 +32,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   PRIVATE_KEY_FOR_DEPLOY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  PRIVATE_KEY_TOKEN_HOLDER_FOR_TEST!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

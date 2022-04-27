@@ -79,7 +79,7 @@ export class CreateProjectDto {
 
   @Expose()
   @IsString()
-  network!: 'ETH' | 'BSC' | 'RINKEBY';
+  network!: 'ETH' | 'BSC' | 'RINKEBY' | 'BSC_TEST';
 
   @Expose()
   @IsString()
