@@ -6,6 +6,8 @@ import Link from './link/Link';
 import TextInput from './input/TextInput';
 import NumberFormatInput from './input/NumberFormatInput';
 import Loader from './loader/Loader';
+import ApplySection from './apply-section/ApplySection';
+import Card from './card/Card';
 
 export {
   Icon,
@@ -16,4 +18,6 @@ export {
   TextInput,
   NumberFormatInput,
   Loader,
+  ApplySection,
+  Card,
 };

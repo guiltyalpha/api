@@ -18,6 +18,7 @@ import ScrollToTopService from './core/services/ScrollToTopService';
 import Home from './home-page/components/home/Home';
 import Project from './project-page/components/project/Project';
 import NotFound from './core/components/not-found/NotFound';
+import Dashboard from './dashboard-page/components/dashboard/Dashboard';
 
 const theme = createTheme({
   breakpoints: {
@@ -49,6 +50,7 @@ ReactDOM.render(
           <Routes>
             <Route path="/" exact element={<Home />} />
             <Route path="/project/:id" exact element={<Project />} />
+            <Route path="/dashboard" exact element={<Dashboard />} />
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -9,13 +9,13 @@ function NotFound() {
   const isSmall = HelperService.isSmallBP()();
 
   return (
-    <section className="c-sm-container">
+    <section className="c-wrap c-sm-container">
       <Box className="c-font-48-51" mt={isSmall ? 26.25 : 36}>
         404
         <div>Page not found..</div>
       </Box>
       <Box className="c-font-20-28" mt={2}>
-        Sorry, the page you are looking for doesn't exist or has been moved.
+        Sorry, the page you are looking for doesn&#39;t exist or has been moved.
       </Box>
       <Box mt={4} mb={isSmall ? 17.5 : 36}>
         <Link to="/" className="c-text-no-decoration">
