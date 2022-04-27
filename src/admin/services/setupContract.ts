@@ -13,6 +13,7 @@ import { CPADBIN } from '../../shared/contactsData/CPADBIN';
 import { CPADABI } from '../../shared/contactsData/CPADABI';
 import { ERC721BIN } from '../../shared/contactsData/ERC721BIN';
 import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
+import { MintContractDto } from '../types/dto/MintContractDto';
 
 export const setupContract = async (setupContracDto: SetupContractDto) => {
   const chain = getChain('BSC_TEST');
@@ -187,4 +188,52 @@ const deployContract = async (web3: Web3, bin: string, abi: AbiItem[], account: 
   if (!txResult.contractAddress) throw new Error('tx without contract');
 
   return txResult.contractAddress;
+};
+
+export const mintNfts = async (mintContractDto: MintContractDto) => {
+  const chain = getChain('BSC_TEST');
+
+  const config = getConfig();
+
+  const web3 = new Web3(chain.node);
+
+  const accountForDeploy = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
+
+  const tokenHolderAccount = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_TOKEN_HOLDER_FOR_TEST);
+
+  const erc721Contract = new web3.eth.Contract(ERC721ABI as AbiItem[], mintContractDto.tokenAddress);
+
+  const claimData = await erc721Contract.methods.claimNFT(tokenHolderAccount.address).encodeABI();
+
+  for (let i = 0; i < 5; i++) {
+    const signedClaimTransaction = await accountForDeploy.signTransaction({
+      from: tokenHolderAccount.address,
+      to: mintContractDto.tokenAddress,
+      gas: 8000000,
+      data: claimData,
+    });
+
+    if (!signedClaimTransaction.rawTransaction) throw new Error('Bad signedTransaction for approve');
+
+    console.log('send claimNftData transaction');
+
+    await web3.eth.sendSignedTransaction(signedClaimTransaction.rawTransaction);
+  }
+
+  const setApprovalForAllData = await erc721Contract.methods
+    .setApprovalForAll(mintContractDto.projectAddress, true)
+    .encodeABI();
+
+  const signedApprovalTransaction = await tokenHolderAccount.signTransaction({
+    from: tokenHolderAccount.address,
+    to: mintContractDto.tokenAddress,
+    gas: 8000000,
+    data: setApprovalForAllData,
+  });
+
+  if (!signedApprovalTransaction.rawTransaction) throw new Error('Bad signedTransaction for approve NFT');
+
+  console.log('send approveNftData transaction');
+
+  await web3.eth.sendSignedTransaction(signedApprovalTransaction.rawTransaction);
 };
