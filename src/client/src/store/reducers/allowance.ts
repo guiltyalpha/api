@@ -18,8 +18,8 @@ export const checkTokenAllowance = createAsyncThunk(
 
 export const approveToken = createAsyncThunk(
   'allowance/approveToken',
-  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount }: WalletTokenParams): Promise<boolean> => {
-    return await WalletService.approveToken(projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount);
+  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId }: WalletTokenParams): Promise<boolean> => {
+    return await WalletService.approveToken(projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId);
   },
 );
 

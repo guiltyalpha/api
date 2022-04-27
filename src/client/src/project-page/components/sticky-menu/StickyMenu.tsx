@@ -161,7 +161,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
-        amount: sale.maxAllocation * sale.pricePerToken,
       }));
 
       eventEmitter.dispatch(EVENTS.APPROVE_TOKEN, approved);
@@ -352,7 +351,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
     setCurrencyError('');
     setIsStickyMenuInvalid(false);
 
-    if (currency > (tokenInfo.balance / 1000000000000000000)) {
+    if (currency > (tokenInfo.balance)) {
       setIsStickyMenuInvalid(true);
       setCurrencyError('Not enough money on balance to participate in pre-sale');
     }
@@ -393,7 +392,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
     setCurrencyError('');
     setIsStickyMenuInvalid(false);
 
-    if (value > (tokenInfo.balance / 1000000000000000000)) {
+    if (value > (tokenInfo.balance)) {
       setIsStickyMenuInvalid(true);
       setCurrencyError('Not enough money on balance to participate in pre-sale');
     }

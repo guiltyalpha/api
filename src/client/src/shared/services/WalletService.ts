@@ -38,6 +38,8 @@ export default class WalletService {
     // token address
     const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
     const balance = await contract.balanceOf(address);
+    const decimals = await contract.decimals();
+    const value = ethers.utils.formatUnits(balance, decimals);
 
     // client address, smart contract
     const allowance = await contract.allowance(address, projectAddress);
@@ -46,13 +48,13 @@ export default class WalletService {
     const isTokenApproved = allowanceNumber && allowanceNumber >= amount;
 
     return {
-      balance: WalletService.toNumber(balance),
+      balance: WalletService.toNumber(value),
       isTokenApproved: !!isTokenApproved,
       allowance: allowanceNumber,
     }
   };
 
-  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<boolean> {
+  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number): Promise<boolean> {
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const providerNetwork = await provider.getNetwork();
 
