@@ -112,8 +112,8 @@ function Wallet() {
         <Button id="connect-wallet-btn" type="secondary" variant="outlined" size="small" onClick={handleClick}>
           <Box className="c-flex-items-center">
             <Box className="c-font-16-22" mr={2}>{wallet.shortAddress}</Box>
-            {!anchorEl && <Icon name="dropdown-up" size="12"/>}
-            {!!anchorEl && <Icon name="dropdown-down" size="12"/>}
+            {!anchorEl && <Icon name="dropdown-down" size="12"/>}
+            {!!anchorEl && <Icon name="dropdown-up" size="12"/>}
           </Box>
         </Button>
 
