@@ -8,11 +8,6 @@ class ConfigDto extends MainConfigDto {
   @IsInt()
   @IsNotEmpty()
   APP_PORT!: number;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  PRIVATE_KEY_FOR_SIGN!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}
