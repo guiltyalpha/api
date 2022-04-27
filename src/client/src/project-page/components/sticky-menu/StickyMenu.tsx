@@ -435,8 +435,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
       if (sourceInfo.source === 'prop') return;
 
       const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
+      const inputValue = value === 0 ? '' : value;
 
-      setCurrencyInputValue(HelperService.addNumberSeparator(value));
+      setCurrencyInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnTokenChange(data.floatValue, value);
     };
   };
@@ -450,8 +451,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
       setCurrencyInputValue(formattedValue);
 
       const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
+      const inputValue = value === 0 ? '' : value;
 
-      setTokenInputValue(HelperService.addNumberSeparator(value));
+      setTokenInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnCurrencyChange(data.floatValue, value);
     };
   };
