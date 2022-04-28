@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { NumberFormatValues, SourceInfo } from 'react-number-format';
 import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
-import { BigNumber } from 'ethers';
 import { Box } from '@mui/material';
 import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
 
@@ -254,7 +253,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         data: signature,
         from: wallet.address,
         to: project.projectAddress,
-        value: BigNumber.from(parseFloat(value) || 0),
+        value: project.projectCurrency ? 0 : ethers.utils.parseUnits(value, 18),
         maxFeePerGas: feeData.maxFeePerGas,
         gasLimit: ethers.utils.hexlify(40000000),
         nonce,
