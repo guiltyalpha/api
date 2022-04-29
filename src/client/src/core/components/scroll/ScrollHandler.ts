@@ -6,6 +6,7 @@ function ScrollHandler(): null {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    ScrollService.clearScrollPosition();
     ScrollService.scrollToTop();
     setTimeout(() => ScrollService.scrollToTop(), 0);
   }, [pathname]);
