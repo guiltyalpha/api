@@ -442,7 +442,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
 
   return (
     <div className="c-sticky-menu-wrap">
-      <img className="c-menu-avatar c-margin-auto" src={sale.headImage} alt="Token avatar" />
+      <img className="c-menu-avatar" src={sale.headImage} alt="Token avatar" />
       <div className="c-sticky-menu">
         <div className={balanceClasses}>
           {!isNFT && !!projectCurrencyIcon &&
@@ -450,7 +450,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
           }
           <Box className="c-font-bold" ml={1.25}>{goal}</Box>
         </div>
-        <Box mt={2}>
+        <Box className="c-menu-info" mt={2}>
           {!!saleDate && (
             <Box mt={1.25} className="c-flex-between c-flex-items-center">
               <span className="c-text-gray c-font-14-20">Sale date:</span>
@@ -492,50 +492,52 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
               <div className="c-progress" style={{ width: progress }} />
             </Box>
           </>
-          {wallet.isConnected && (tokenInfo.isTokenApproved || tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved) && !isSaleUnavailable && totalAllocation !== sale.hardCap &&
-            <>
-              <Box mt={2.5} className="c-text-field-wrap">
-                <div className="c-text-field-currency c-font-20-28">
-                  {!isNFT && !!tokenAvatar &&
-                    <img className="c-token-avatar c-vertical-middle" src={tokenAvatar} alt={tokenCurrency} />
-                  } <span className="c-vertical-middle">{tokenCurrency}</span>
-                </div>
-                <NumberInput
-                  decimalScale={isNFT ? 0 : 2}
-                  className="c-text-field c-full-width"
-                  value={tokenInputValue}
-                  onValueChange={onTokenChange()}
-                />
-                <Box mt={0.5} className="c-font-14-20 c-text-error">{tokenError}</Box>
-              </Box>
-              <Box mt={0.5} className="c-text-center">
-                {!isNFT &&
-                  <Icon name="arrows-exchange" className="c-vertical-middle"/>
-                }
-                {isNFT &&
-                  <Icon name="arrow-down-exchange" className="c-vertical-middle"/>
-                }
-              </Box>
-              <Box mt={0.5} className="c-text-field-wrap">
-                <div className="c-text-field-currency c-font-20-28">
-                  {!!projectCurrencyIcon &&
-                    <img className="c-token-avatar c-vertical-middle" src={projectCurrencyIcon} alt={currency}/>
-                  } <span className="c-vertical-middle">{currency}</span>
-                </div>
-                <NumberInput
-                  decimalScale={2}
-                  disabled={isNFT}
-                  className="c-text-field c-full-width"
-                  value={currencyInputValue}
-                  onValueChange={onCurrencyChange()}
-                />
-                <Box mt={0.5} className="c-font-14-20 c-text-error">{currencyError}</Box>
-              </Box>
-            </>
-          }
-          <Box mt={2.5}>
+          <div className="c-calculator">
+            {wallet.isConnected && (tokenInfo.isTokenApproved || tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved) && !isSaleUnavailable && totalAllocation !== sale.hardCap &&
+              <>
+                <Box mt={2.5} className="c-text-field-wrap">
+                  <div className="c-text-field-currency c-font-20-28">
+                    {!isNFT && !!tokenAvatar &&
+                      <img className="c-token-avatar c-vertical-middle" src={tokenAvatar} alt={tokenCurrency} />
+                    } <span className="c-vertical-middle">{tokenCurrency}</span>
+                  </div>
+                  <NumberInput
+                    decimalScale={isNFT ? 0 : 2}
+                    className="c-text-field c-full-width"
+                    value={tokenInputValue}
+                    onValueChange={onTokenChange()}
+                  />
+                  <Box mt={0.5} className="c-font-14-20 c-text-error">{tokenError}</Box>
+                </Box>
+                <Box mt={0.5} className="c-text-center">
+                  {!isNFT &&
+                    <Icon name="arrows-exchange" className="c-vertical-middle"/>
+                  }
+                  {isNFT &&
+                    <Icon name="arrow-down-exchange" className="c-vertical-middle"/>
+                  }
+                </Box>
+                <Box mt={0.5} className="c-text-field-wrap">
+                  <div className="c-text-field-currency c-font-20-28">
+                    {!!projectCurrencyIcon &&
+                      <img className="c-token-avatar c-vertical-middle" src={projectCurrencyIcon} alt={currency}/>
+                    } <span className="c-vertical-middle">{currency}</span>
+                  </div>
+                  <NumberInput
+                    decimalScale={2}
+                    disabled={isNFT}
+                    className="c-text-field c-full-width"
+                    value={currencyInputValue}
+                    onValueChange={onCurrencyChange()}
+                  />
+                  <Box mt={0.5} className="c-font-14-20 c-text-error">{currencyError}</Box>
+                </Box>
+              </>
+            }
+          </div>
+          <Box className="c-menu-button-wrap" mt={2.5}>
             <Button
-              className="c-menu-button c-full-width"
+              className="c-full-width"
               type="primary"
               loading={wallet.status === 'pending' || tokenInfo.status === 'pending' || loading}
               disabled={
@@ -556,7 +558,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
             </Button>
             <Box mt={0.5} className="c-font-14-20 c-text-error" ref={error}/>
             {wallet.isConnected && (totalAllocation === sale.hardCap) &&
-              <Box mt={0.5} className="c-font-14-20 c-text-error">Goal of pre-sale has been reached</Box>
+              <Box mt={0.5} className="c-sale-end-error c-font-14-20 c-text-error">Goal of pre-sale has been reached</Box>
             }
           </Box>
         </Box>

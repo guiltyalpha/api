@@ -1,23 +1,47 @@
 @import "../../../styles/variables";
 
 .c-sticky-menu-wrap {
+  display: flex;
+  flex-direction: column;
   border: 1px solid $color-black;
   width: 300px;
 
   .c-menu-avatar {
+    display: block;
+    margin: 0 auto;
     max-height: 298px;
     max-width: 298px;
   }
 }
 
 .c-sticky-menu {
-  //position: fixed;
-  //top: 210px;
-  //right: 150px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
   width: 298px;
-  padding: 20px;
+  padding: 20px 20px 25px 20px;
   background-color: $color-white;
   box-sizing: border-box;
+
+  .c-menu-info {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .c-calculator {
+    flex-grow: 1;
+  }
+
+  .c-menu-button-wrap {
+    position: relative;
+  }
+
+  .c-sale-end-error {
+    position: absolute;
+    top: 47px;
+    left: 0;
+  }
 
   .c-goal {
     line-height: 28px;
