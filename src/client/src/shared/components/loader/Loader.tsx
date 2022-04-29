@@ -6,6 +6,7 @@ function Loader() {
   useEffect(() => {
     return function cleanup() {
       ScrollService.updateScrollPosition();
+      ScrollService.clearScrollPosition();
     };
   }, []);
 

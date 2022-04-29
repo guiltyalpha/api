@@ -17,7 +17,6 @@ function ScrollHandler(): null {
 
     window.onload = function () {
       ScrollService.updateScrollPosition();
-      ScrollService.clearScrollPosition();
     };
   }, []);
 
