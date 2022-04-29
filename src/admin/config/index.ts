@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 import { Constants, constants, MainConfigDto } from '../../shared/config';
 
@@ -32,6 +32,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   PRIVATE_KEY_FOR_DEPLOY!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  PRIVATE_KEY_TOKEN_HOLDER_FOR_TEST!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

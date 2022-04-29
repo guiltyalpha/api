@@ -1,4 +1,4 @@
-import { abi } from './abi';
+import { CPADABI } from './contactsData/CPADABI';
 
 import { logger } from './../shared/logger';
 
@@ -65,7 +65,7 @@ export const validateABI = () => {
   ];
 
   validatedFunctions.forEach((vf) => {
-    const res = abi.find((af) => af.name === vf.name);
+    const res = CPADABI.find((af) => af.name === vf.name);
 
     if (!res || res.inputs.length !== vf.inputs.length) throw new Error('abi validation ' + vf.name);
 
