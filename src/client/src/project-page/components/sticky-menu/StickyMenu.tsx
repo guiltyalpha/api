@@ -17,7 +17,7 @@ import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reduce
 import { MenuParams, SaleData, WalletData, WalletTokenData } from '@shared/models';
 import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
-function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams) {
+function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -79,7 +79,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
             projectAddress: project.projectAddress,
             projectChainId: project.chainId,
             projectCurrencyAddress: project.projectCurrencyAddress,
-            amount: sale.maxAllocation * sale.pricePerToken,
+            amount: allowance,
           }));
         })
         .then(async (data) => {
@@ -146,7 +146,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
-        amount: sale.maxAllocation * sale.pricePerToken,
+        amount: allowance,
       }));
       const walletData = walletDispatchData.payload as WalletData;
       const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
@@ -161,6 +161,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
+        amount: allowance,
       }));
 
       eventEmitter.dispatch(EVENTS.APPROVE_TOKEN, approved);
