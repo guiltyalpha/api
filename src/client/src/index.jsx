@@ -14,10 +14,11 @@ import { store } from './store/store';
 import Header from './core/components/header/Header';
 import Icons from './core/components/icons/Icons';
 import Footer from './core/components/footer/Footer';
-import ScrollToTopService from './core/services/ScrollToTopService';
+import ScrollService from './core/services/ScrollService';
 import Home from './home-page/components/home/Home';
 import Project from './project-page/components/project/Project';
 import NotFound from './core/components/not-found/NotFound';
+import { LoggerService } from './core/services';
 
 const theme = createTheme({
   breakpoints: {
@@ -35,7 +36,7 @@ if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   install(process.env.REACT_APP_GTAG);
   TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
   hotjar.initialize(process.env.REACT_APP_HJID, process.env.REACT_APP_HJSV);
-  console.log('GTM and Hotjar are initialised');
+  LoggerService.log('GTM and Hotjar are initialised');
 }
 
 ReactDOM.render(
@@ -45,7 +46,7 @@ ReactDOM.render(
         <BrowserRouter>
           <Icons />
           <Header />
-          <ScrollToTopService />
+          <ScrollService />
           <Routes>
             <Route path="/" exact element={<Home />} />
             <Route path="/project/:id" exact element={<Project />} />
