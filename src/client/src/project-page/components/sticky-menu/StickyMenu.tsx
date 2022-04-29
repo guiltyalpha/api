@@ -357,7 +357,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         return;
       }
 
-      if (currency > availableAllocation) {
+      if (currency > availableAllocation || currency > (sale.hardCap - totalAllocation)) {
         setIsStickyMenuInvalid(true);
         setCurrencyError('Available allocation exceeded');
         return;
@@ -398,7 +398,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi }: MenuParams)
         return;
       }
 
-      if (value > availableAllocation) {
+      if (value > availableAllocation || value > (sale.hardCap - totalAllocation)) {
         setIsStickyMenuInvalid(true);
         setCurrencyError('Available allocation exceeded');
         return;
