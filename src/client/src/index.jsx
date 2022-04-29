@@ -14,7 +14,7 @@ import { store } from './store/store';
 import Header from './core/components/header/Header';
 import Icons from './core/components/icons/Icons';
 import Footer from './core/components/footer/Footer';
-import ScrollService from './core/services/ScrollService';
+import ScrollHandler from './core/components/scroll/ScrollHandler';
 import Home from './home-page/components/home/Home';
 import Project from './project-page/components/project/Project';
 import NotFound from './core/components/not-found/NotFound';
@@ -46,7 +46,7 @@ ReactDOM.render(
         <BrowserRouter>
           <Icons />
           <Header />
-          <ScrollService />
+          <ScrollHandler />
           <Routes>
             <Route path="/" exact element={<Home />} />
             <Route path="/project/:id" exact element={<Project />} />
