@@ -33,7 +33,7 @@ export interface WalletTokenParams {
   projectCurrencyAddress: string;
   projectAddress: string;
   projectChainId: number;
-  amount: number;
+  amount?: number;
 }
 
 export interface SaleData {

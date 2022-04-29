@@ -1,7 +1,7 @@
 import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
 
-import { abi } from './abi';
+import { CPADABI } from './contactsData/CPADABI';
 import { projectCurrencyABI } from './projectCurrencyABI';
 import { Project } from '../db/entity/Project';
 
@@ -12,7 +12,7 @@ export const callProjectContract = async <TContractMethod extends ContractMethod
 ) => {
   const web3 = new Web3(node);
 
-  const contract = new web3.eth.Contract(abi as AbiItem[], data.contract);
+  const contract = new web3.eth.Contract(CPADABI as AbiItem[], data.contract);
 
   if (type === 'abi') {
     const result = await contract.methods[data.method](...Object.values(data.params)).encodeABI();
@@ -29,6 +29,7 @@ export enum ContractMethod {
   getMessageHash = 'getMessageHash',
   newTokenSale = 'newTokenSale',
   participate = 'participate',
+  setSigner = 'setSigner',
 }
 
 interface GetMessageHashData {
@@ -67,6 +68,10 @@ interface SetupProjectData {
   $10IsNFT: boolean;
 }
 
+interface SetSignerData {
+  $1signerWallet: string;
+}
+
 export type ContractMethodInput<TContractMethod extends ContractMethod = ContractMethod> =
   TContractMethod extends ContractMethod.getMessageHash
     ? GetMessageHashData
@@ -74,6 +79,8 @@ export type ContractMethodInput<TContractMethod extends ContractMethod = Contrac
     ? SetupProjectData
     : TContractMethod extends ContractMethod.participate
     ? ParticipateHashData
+    : TContractMethod extends ContractMethod.setSigner
+    ? SetSignerData
     : null;
 
 export interface ContractEvent<TContractMethod extends ContractMethod = ContractMethod> {

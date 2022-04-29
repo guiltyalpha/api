@@ -6,6 +6,7 @@ import { parseFormData } from '../services/formDataParser';
 import { admin } from './admin';
 import { login } from './login';
 import { auth } from './auth';
+import { contract } from './contract';
 
 export const router = express.Router();
 
@@ -22,5 +23,6 @@ router.use(login);
 router.use(auth);
 
 router.use('/admin', admin);
+router.use('/cpad', contract);
 
 router.use(errorRequestHandler);
