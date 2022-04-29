@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Backdrop, CircularProgress } from '@mui/material';
+import { ScrollService } from '@core/services';
 
 function Loader() {
+  useEffect(() => {
+    return function cleanup() {
+      ScrollService.updateScrollPosition();
+    };
+  }, []);
+
   return (
     <>
       <Backdrop
