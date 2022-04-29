@@ -16,6 +16,10 @@ export default class ScrollService {
     }
   }
 
+  public static clearScrollPosition(): void {
+    sessionStorage.removeItem('c-scroll-position');
+  }
+
   public static scrollToTop(): void {
     window.scrollTo(0, 0);
   }
