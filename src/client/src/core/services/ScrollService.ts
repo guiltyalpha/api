@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-function ScrollToTopService(): null {
+function ScrollService(): null {
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -12,4 +12,4 @@ function ScrollToTopService(): null {
   return null;
 }
 
-export default ScrollToTopService;
+export default ScrollService;

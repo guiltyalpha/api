@@ -97,7 +97,7 @@ function Project() {
     <>
       {isError && <Navigate to="/404" />}
       {!projectData.project &&
-        <Loader placeholderHeight="100vh" />
+        <Loader />
       }
       {projectData.project &&
         <>
