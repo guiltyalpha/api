@@ -1,16 +1,13 @@
 import React from 'react';
 import { Backdrop, CircularProgress } from '@mui/material';
 
-function Loader(
-  props: {
-    placeholderHeight?: string
-  }) {
+function Loader() {
   return (
     <>
-      <div style={{ height: props.placeholderHeight || '0' }} />
       <Backdrop
-        sx={{ backgroundColor: 'rgba(255, 255, 255, 0.5)', zIndex: (theme) => theme.zIndex.drawer + 1 }}
+        sx={{ backgroundColor: 'rgba(255, 255, 255, 1)', zIndex: (theme) => theme.zIndex.drawer + 1 }}
         open={true}
+        transitionDuration={0}
       >
         <CircularProgress color="inherit" />
       </Backdrop>
