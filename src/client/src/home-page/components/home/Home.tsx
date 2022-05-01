@@ -29,7 +29,7 @@ function Home() {
   return (
     <div className="c-wrap">
       {!heroSection &&
-        <Loader placeholderHeight="100vh" />
+        <Loader />
       }
       <div className="c-hidden">
         {heroSection && <HeroSections data={heroSection}/>}

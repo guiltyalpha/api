@@ -6,7 +6,6 @@ const initialState: WalletTokenData = {
   status: 'idle',
   balance: 0,
   isTokenApproved: false,
-  allowance: 0,
 };
 
 export const checkTokenAllowance = createAsyncThunk(
@@ -44,7 +43,6 @@ export const allowanceSlice = createSlice({
         state.status = 'fulfilled';
         state.balance = action.payload.balance;
         state.isTokenApproved = action.payload.isTokenApproved;
-        state.allowance = action.payload.allowance;
       })
       .addCase(checkTokenAllowance.rejected, reset)
       .addCase(approveToken.pending, (state) => {

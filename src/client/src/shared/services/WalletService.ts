@@ -38,17 +38,19 @@ export default class WalletService {
     // token address
     const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
     const balance = await contract.balanceOf(address);
+    const decimals = await contract.decimals();
+    const value = ethers.utils.formatUnits(balance, decimals);
 
     // client address, smart contract
     const allowance = await contract.allowance(address, projectAddress);
-    const allowanceNumber = WalletService.toNumber(allowance);
+    const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
+    const allowanceNumber = WalletService.toNumber(allowanceValue);
 
     const isTokenApproved = allowanceNumber && allowanceNumber >= amount;
 
     return {
-      balance: WalletService.toNumber(balance),
+      balance: WalletService.toNumber(value),
       isTokenApproved: !!isTokenApproved,
-      allowance: allowanceNumber,
     }
   };
 
@@ -59,8 +61,9 @@ export default class WalletService {
     await WalletService.checkNetwork(projectChainId, providerNetwork.chainId);
     const signer = provider.getSigner();
     const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
+    const decimals = await contract.decimals();
 
-    const bigNum = ethers.BigNumber.from(10000 + '0'.repeat(18));
+    const bigNum = ethers.utils.parseUnits(amount.toString(), decimals);
     const value = ethers.utils.hexlify(bigNum);
 
     try {
