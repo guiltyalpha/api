@@ -61,7 +61,7 @@ function Project() {
 
   const getAllowance = (project: GetProject) => {
     return project.sales.reduce((previous, current) => {
-      return previous + current.hardCap;
+      return previous + (current.maxAllocation * current.pricePerToken);
     }, 0);
   };
 
