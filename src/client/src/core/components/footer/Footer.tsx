@@ -66,6 +66,7 @@ function Footer() {
             twitter={SOCIAL_MEDIA_LINKS.twitter}
             telegram={SOCIAL_MEDIA_LINKS.telegram}
             discord={SOCIAL_MEDIA_LINKS.discord}
+            medium={SOCIAL_MEDIA_LINKS.medium}
           />
         </div>
         <div className="c-meta c-text-center">© 2022 CPAD.  All rights reserved.</div>
