@@ -46,11 +46,12 @@ export default class WalletService {
     const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
     const allowanceNumber = WalletService.toNumber(allowanceValue);
 
-    const isTokenApproved = allowanceNumber && allowanceNumber >= amount;
+    const isTokenApproved = !!(allowanceNumber && allowanceNumber >= amount);
 
     return {
       balance: WalletService.toNumber(value),
-      isTokenApproved: !!isTokenApproved,
+      isTokenApproved,
+      decimals,
     }
   };
 

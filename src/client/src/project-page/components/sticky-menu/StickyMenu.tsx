@@ -19,7 +19,7 @@ import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
 function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
-  const tokenInfo = useSelector((state: RootState) => state.allowance);
+  let tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -151,6 +151,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
       const walletData = walletDispatchData.payload as WalletData;
       const tokenData = tokenAllowanceDispatchData.payload as WalletTokenData;
 
+      //TODO: Rethink and improve it
+      tokenInfo = tokenData;
+
       eventEmitter.dispatch(EVENTS.CHECK_APPROVE_STATUS, { walletData, tokenData });
       return;
     }
@@ -205,17 +208,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
-  async function refreshAccountAvailableAllocation() {
+  async function refreshAccountAvailableAllocation(tokenData: any) {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
 
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
-        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(data.boughtAllocation));
+        console.log(data.boughtAllocation);
+        const boughtAllocation = ethers.utils.formatUnits(data.boughtAllocation, tokenData.decimals);
+
+        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(boughtAllocation));
       })
       .catch((err: any) => {
         LoggerService.warn('Failed smart contract data request', err);
         setTimeout(() => {
-          refreshAccountAvailableAllocation();
+          refreshAccountAvailableAllocation(tokenData);
         }, 2000);
       });
   }
@@ -275,7 +281,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
       if (state.status === revertedTransactionCode) {
         requestFailed(error);
       } else {
-        await refreshAccountAvailableAllocation();
+        await refreshAccountAvailableAllocation(tokenInfo);
 
         setLoading(false);
 
@@ -317,7 +323,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       }
 
-      await refreshAccountAvailableAllocation();
+      await refreshAccountAvailableAllocation(tokenData);
     }
   }
 
