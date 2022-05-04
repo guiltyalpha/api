@@ -1,26 +1,93 @@
-import { getRepository, LessThan } from 'typeorm';
+import { getRepository } from 'typeorm';
+
+import { Investor } from '../../db/entity/Investor';
+import { Participation } from '../../db/entity/Participation';
 import { Project } from '../../db/entity/Project';
 import { getChain } from '../../shared/chainId';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
 import { Dashboard } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
-export const getDashboard = async (): Promise<Dashboard[]> => {
-  const finishedProjects = await getRepository(Project).find({ where: { projectEndAt: LessThan(new Date()) } });
+export const getDashboard = async (
+  wallet: string,
+  network: Project['network'],
+): Promise<{ active: Dashboard[]; finished: Dashboard[] }> => {
+  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
 
-  const res: Dashboard[] = finishedProjects.map((x) => {
-    const chain = getChain(x.network);
+  if (!investor) return { active: [], finished: [] };
 
-    return {
-      projectId: x.id,
-      previewImage: generateS3Path(x.previewImage),
-      projectAddress: x.projectAddress,
-      projectName: x.projectName,
-      tokenSymbol: x.tokenSymbol,
-      // vesting: x.vesting,
-      chainId: chain.chainId,
-      node: chain.node,
-    };
+  let participations = await getRepository(Participation).find({
+    where: { investorId: investor.id },
+    relations: ['sale', 'sale.project'],
+    order: { createdAt: 'ASC' },
   });
 
-  return res;
+  participations = participations.filter((x) => x.sale.project.network === network);
+
+  const finished: Dashboard[] = [];
+  const active: Dashboard[] = [];
+
+  for (const participation of participations) {
+    const sale: Dashboard = {
+      previewImage: generateS3Path(participation.sale.project.previewImage),
+      projectName: participation.sale.project.projectName,
+      tokenSymbol: participation.sale.project.tokenSymbol,
+      boughtAllocation: participation.boughtAllocation,
+      claimedAllocation: participation.claimedAllocation,
+      nextClaimDate: new Date(participation.sale.vesting[participation.sale.vesting.length - 1]),
+      pricePerToken: participation.sale.pricePerToken,
+      projectAddress: participation.sale.project.projectAddress,
+      projectCurrency: participation.sale.project.projectCurrency as string,
+      saleId: participation.saleId.toString(),
+      availableClaim: 0,
+    };
+
+    if (participation.boughtAllocation === participation.claimedAllocation) {
+      participation.boughtAllocation =
+        participation.boughtAllocation / Math.pow(10, participation.sale.project.tokenDecimals);
+      participation.claimedAllocation = participation.boughtAllocation;
+      finished.push(sale);
+    } else {
+      let claimablePercentage = 0;
+
+      for (let i = 1; i < participation.sale.vesting.length; i += 2) {
+        if (new Date() >= new Date(participation.sale.vesting[i])) {
+          claimablePercentage += participation.sale.vesting[i - 1];
+        } else {
+          sale.nextClaimDate = new Date(participation.sale.vesting[i]);
+          break;
+        }
+      }
+
+      sale.availableClaim = (sale.boughtAllocation * claimablePercentage) / 100 - sale.claimedAllocation;
+
+      if (sale.availableClaim > 0) {
+        const node = getChain(participation.sale.project.network);
+
+        const participantInfo = await callProjectContract(
+          {
+            contract: participation.sale.project.projectAddress,
+            method: ContractMethod.getTokenSaleParticipantInfo,
+            params: {
+              $1saleId: participation.saleId.toString(),
+              $2wallet: wallet,
+            },
+          },
+          'call',
+          node.node,
+        );
+
+        sale.availableClaim = (participantInfo[0] * claimablePercentage) / 100 - participantInfo[1];
+
+        if (sale.claimedAllocation < participantInfo[1])
+          await getRepository(Participation).update(participation.id, { claimedAllocation: participantInfo[1] });
+
+        sale.claimedAllocation = participantInfo[1];
+      }
+
+      active.push(sale);
+    }
+  }
+
+  return { finished, active };
 };
