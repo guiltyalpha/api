@@ -1,6 +1,7 @@
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
+import { presaleEndHandler } from '../presaleEndHandler';
 import { getEmails } from '../services/email';
 
 import { saveImage } from '../services/image';
@@ -223,6 +224,16 @@ admin.post('/sale/:id/deploy', async (req, res, next) => {
     const result = await deploySale(saleId);
 
     res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/handler', async (req, res, next) => {
+  try {
+    const emails = await presaleEndHandler();
+
+    res.send(emails);
   } catch (err) {
     next(err);
   }
