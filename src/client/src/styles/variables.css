@@ -1,0 +1,19 @@
+:root {
+  /* Constants */
+
+  /* black */
+  --color-b2: #444444;
+
+  /* gray */
+  --color-g6: #909090;
+
+  --sm: 600px;
+
+  /* Changeable variables */
+
+  /* text */
+  --text-color-2: var(--color-b2);
+
+  /* footer */
+  --footer-nav-color: var(--color-g6);
+}
