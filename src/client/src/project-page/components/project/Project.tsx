@@ -60,8 +60,11 @@ function Project() {
   }
 
   const getAllowance = (project: GetProject) => {
+
     return project.sales.reduce((previous, current) => {
-      return previous + (current.maxAllocation * current.pricePerToken);
+      const multiplier = project.isNFT ? current.pricePerToken : 1;
+
+      return previous + (current.maxAllocation * multiplier);
     }, 0);
   };
 
