@@ -1,5 +1,6 @@
 import React from "react";
 import { Box } from '@mui/material';
+import { Link } from '@shared/components';
 
 export const PrivacyPolicy = () => {
   return (
@@ -14,7 +15,7 @@ export const PrivacyPolicy = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >Herein is provided the privacy policy of CPAD (owner and operator of Cpadnft.io) This Privacy Policy describes how Cpadnft.io will manage end user’s personal information which we collect as a result of your use of Cpadnft.io, your use of our websites located at https://Cpadnft.io and any pages or websites under the 'CPAD' brand including any tablet or mobile phone applications that are owned and/or operated by us or whenever we otherwise deal with you. CPAD is committed to ensuring that the personal information we collect about you is protected and is used, stored and disclosed in accordance with the Privacy Act and this Privacy Policy.</Box>
+      >Herein is provided the privacy policy of CPAD (owner and operator of <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>) This Privacy Policy describes how <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> will manage end user’s personal information which we collect as a result of your use of <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>, your use of our websites located at <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">https://Cpadnft.io</Link> and any pages or websites under the 'CPAD' brand including any tablet or mobile phone applications that are owned and/or operated by us or whenever we otherwise deal with you. CPAD is committed to ensuring that the personal information we collect about you is protected and is used, stored and disclosed in accordance with the Privacy Act and this Privacy Policy.</Box>
 
       <Box
         component="h2"
@@ -26,9 +27,9 @@ export const PrivacyPolicy = () => {
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
       >
-        <Box component="p" sx={ { mb: 1 } }>In using the website, you agree to be bound by the terms of this Privacy Policy. Cpadnft.io may review the Privacy Policy periodically and reserves the right to change the Privacy Policy at any time at its discretion by posting such changes on the website. Changes will be effective immediately when posted on the website. The end users’ continued use of the website following posting will constitute your acceptance of those changes.</Box>
+        <Box component="p" sx={ { mb: 1 } }>In using the website, you agree to be bound by the terms of this Privacy Policy. <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> may review the Privacy Policy periodically and reserves the right to change the Privacy Policy at any time at its discretion by posting such changes on the website. Changes will be effective immediately when posted on the website. The end users’ continued use of the website following posting will constitute your acceptance of those changes.</Box>
 
-        <p>This Privacy Policy will not apply to websites which are linked to the website and over which Cpadnft.io has no control.</p>
+        <p>This Privacy Policy will not apply to websites which are linked to the website and over which <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> has no control.</p>
       </Box>
 
       <Box
@@ -44,12 +45,7 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >The kinds of Personal Information that Cpadnft.io may collect from you are:</Box>
-
-        <Box
-          component="p"
-          sx={ { mb: 1 } }
-        >-</Box>
+        >The kinds of Personal Information that <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> may collect from you are:</Box>
 
         <Box
           component="p"
@@ -87,7 +83,7 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >Cpadnft.io will collect your Personal Information only by lawful and fair means and not in an intrusive way to operate its Service, and to provide you with the following information:</Box>
+        ><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> will collect your Personal Information only by lawful and fair means and not in an intrusive way to operate its Service, and to provide you with the following information:</Box>
 
         <Box
           component="ul"
@@ -96,7 +92,7 @@ export const PrivacyPolicy = () => {
           <Box
             component="li"
             sx={ { mb: 1 } }
-          >If you wish to subscribe to Cpadnft.io's weekly newsletter or other marketing communications.</Box>
+          >If you wish to subscribe to <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>'s weekly newsletter or other marketing communications.</Box>
 
           <Box
             component="li"
@@ -141,7 +137,7 @@ export const PrivacyPolicy = () => {
           <Box
             component="li"
             sx={ { mb: 1 } }
-          >For taking appropriate action if Cpadnft.io has reason to suspect that unlawful activity or misconduct of a serious nature has been, is being or may be engaged in that relates to our functions and activities.</Box>
+          >For taking appropriate action if <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> has reason to suspect that unlawful activity or misconduct of a serious nature has been, is being or may be engaged in that relates to our functions and activities.</Box>
 
           <Box
             component="li"
@@ -154,9 +150,9 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >You may choose to deal with us on an anonymous basis or to use a pseudonym unless it is not practicable for us to deal with individuals who we cannot identify or we are required by law to only deal with identified individuals. Also, if you do not provide Cpadnft.io with the Personal Information we request, we may be unable to process your request to become a User, provide you with our services or respond to your enquiry or complaint. Examples of Personal Information that may be collected by Cpadnft.io include your name, email address, telephone numbers, your date of birth, other verification information such as your Service usage activities. By becoming a User or otherwise choosing to provide Cpadnft.io with Personal Information you consent to Cpadnft.io collecting, using and disclosing your Personal Information for the above purposes.</Box>
+        >You may choose to deal with us on an anonymous basis or to use a pseudonym unless it is not practicable for us to deal with individuals who we cannot identify or we are required by law to only deal with identified individuals. Also, if you do not provide <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> with the Personal Information we request, we may be unable to process your request to become a User, provide you with our services or respond to your enquiry or complaint. Examples of Personal Information that may be collected by <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> include your name, email address, telephone numbers, your date of birth, other verification information such as your Service usage activities. By becoming a User or otherwise choosing to provide <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> with Personal Information you consent to <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> collecting, using and disclosing your Personal Information for the above purposes.</Box>
 
-        <p>We use Hotjar in order to better understand our users 'needs and to optimize this service and experience. Hotjar is a technology service that helps us better understand our users' experience (eg how much time they spend on which pages, which links they choose to click, what users do and don't like, etc.) and this enables us to build and maintain our service with user feedback. Hotjar uses cookies and other technologies to collect data on our users' behavior and their devices. This includes a device's IP address (processed during your session and stored in a de-identified form), device screen size, device type (unique device identifiers), browser information, geographic location (country only), and the preferred language used to display our website. Hotjar stores this information on our behalf in a pseudonymized user profile.Hotjar is contractually forbidden to sell any of the data collected on our behalf. For further details, please see the 'about Hotjar' section of Hotjar's support site.</p>
+        <p>We use Hotjar in order to better understand our users 'needs and to optimize this service and experience. Hotjar is a technology service that helps us better understand our users' experience (eg how much time they spend on which pages, which links they choose to click, what users do and don't like, etc.) and this enables us to build and maintain our service with user feedback. Hotjar uses cookies and other technologies to collect data on our users' behavior and their devices. This includes a device's IP address (processed during your session and stored in a de-identified form), device screen size, device type (unique device identifiers), browser information, geographic location (country only), and the preferred language used to display our website. Hotjar stores this information on our behalf in a pseudonymized user profile.Hotjar is contractually forbidden to sell any of the data collected on our behalf. For further details, please see the 'about Hotjar' section of <Link href="https://help.hotjar.com/hc/en-us/categories/115001323967-About-Hotjar" target="_blank" rel="noreferrer" underline="hover">Hotjar's support site</Link>.</p>
       </Box>
 
       <Box
@@ -172,9 +168,9 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >Occasionally we may use your Personal Information to inform you about Cpadnft.io's products or services or about promotional activities which Cpadnft.io believes may be of interest or of benefit to you. We may do this via email, SMS, telephone or mail. If you no longer wish to receive marketing or promotional material from Cpadnft.io at all or in any particular form, you may contact us at any time by email to support@cpadnft.io with your request with which we will comply as soon as is practical.</Box>
+        >Occasionally we may use your Personal Information to inform you about <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>'s products or services or about promotional activities which <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> believes may be of interest or of benefit to you. We may do this via email, SMS, telephone or mail. If you no longer wish to receive marketing or promotional material from <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> at all or in any particular form, you may contact us at any time by email to <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link> with your request with which we will comply as soon as is practical.</Box>
 
-        <p>From time to time we may contact you in relation to the management and administration of your Cpadnft.io account. These communications can be via any of the modes of contact recorded when registering as a User. Such communication does not affect your opt-in or opt-out status for direct marketing communications.</p>
+        <p>From time to time we may contact you in relation to the management and administration of your <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> account. These communications can be via any of the modes of contact recorded when registering as a User. Such communication does not affect your opt-in or opt-out status for direct marketing communications.</p>
       </Box>
 
       <Box
@@ -190,9 +186,9 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >Cpadnft.io will take all reasonable steps to ensure that the Personal Information which it collects, uses or discloses is correct and is stored in a secure environment which is accessed only by authorised persons.</Box>
+        ><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> will take all reasonable steps to ensure that the Personal Information which it collects, uses or discloses is correct and is stored in a secure environment which is accessed only by authorised persons.</Box>
 
-        <p>Cpadnft.io will destroy or permanently de-identify the Personal Information we hold when it is no longer required for any purpose permitted under the APPs including our legal or operational obligations.</p>
+        <p><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> will destroy or permanently de-identify the Personal Information we hold when it is no longer required for any purpose permitted under the APPs including our legal or operational obligations.</p>
       </Box>
 
       <Box
@@ -208,7 +204,7 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >You acknowledge that no data transmission over the Internet is totally secure. Accordingly, Cpadnft.io does not warrant the security of any information which you transmit to it. Any information which you transmit to Cpadnft.io is transmitted at your own risk. However, once Cpadnft.io receives your transmission, Cpadnft.io will take reasonable steps to protect your Personal Information from misuse, loss and unauthorised access, modification and disclosure including by using password protected systems and databases and Secure Socket Layer (SSL) technology.</Box>
+        >You acknowledge that no data transmission over the Internet is totally secure. Accordingly, <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> does not warrant the security of any information which you transmit to it. Any information which you transmit to <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> is transmitted at your own risk. However, once <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> receives your transmission, <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> will take reasonable steps to protect your Personal Information from misuse, loss and unauthorised access, modification and disclosure including by using password protected systems and databases and Secure Socket Layer (SSL) technology.</Box>
 
         <Box
           component="p"
@@ -218,7 +214,7 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >Information posted on bulletin boards or communicated within a social media environment (for example, Facebook, Twitter, Chat Rooms) becomes public information. Cpadnft.io cannot guarantee the security of this type of disclosed information.</Box>
+        >Information posted on bulletin boards or communicated within a social media environment (for example, Facebook, Twitter, Chat Rooms) becomes public information. <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> cannot guarantee the security of this type of disclosed information.</Box>
 
         <Box
           component="p"
@@ -243,7 +239,7 @@ export const PrivacyPolicy = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >You may access the Personal Information collected by Cpadnft.io by contacting us at support@cpadnft.io. We will give you access to your Personal Information in the manner requested if that is possible and within a reasonable period. If we refuse your request or cannot give you access in the manner you have requested, we will do what we can to meet your requirements by other means. We may not be required to give you access to your Personal Information in certain circumstances which are set out in the APPs including where it may have an unreasonable impact on other individual's privacy. If we refuse access for such reasons, we will advise you in writing of the refusal and our reasons and the complaint mechanisms available to you.</Box>
+      >You may access the Personal Information collected by <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> by contacting us at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>. We will give you access to your Personal Information in the manner requested if that is possible and within a reasonable period. If we refuse your request or cannot give you access in the manner you have requested, we will do what we can to meet your requirements by other means. We may not be required to give you access to your Personal Information in certain circumstances which are set out in the APPs including where it may have an unreasonable impact on other individual's privacy. If we refuse access for such reasons, we will advise you in writing of the refusal and our reasons and the complaint mechanisms available to you.</Box>
 
       <Box
         component="h2"
@@ -255,7 +251,7 @@ export const PrivacyPolicy = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >By using this website, you agree to Cpadnft.io collecting and processing your Personal Information on the basis explained in this Privacy Policy.</Box>
+      >By using this website, you agree to <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> collecting and processing your Personal Information on the basis explained in this Privacy Policy.</Box>
 
       <Box
         component="h2"
@@ -266,7 +262,7 @@ export const PrivacyPolicy = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >If you have any queries, requests for access or correction or complaints relating to the handling of your personal information, please contact us by email support@cpadnft.io.</Box>
+      >If you have any queries, requests for access or correction or complaints relating to the handling of your personal information, please contact us by email <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>.</Box>
 
       <Box
         component="h2"
@@ -274,7 +270,7 @@ export const PrivacyPolicy = () => {
         sx={ { mb: 1.25, fontWeight: 700 } }
       >Updates to this Privacy Policy</Box>
 
-      <p className="c-font-16-22 font-color-2">Cpadnft.io may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at Cpadnft.io and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.</p>
+      <p className="c-font-16-22 font-color-2"><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover"><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link></Link> may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover"><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link></Link> and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.</p>
     </div>
   );
 };

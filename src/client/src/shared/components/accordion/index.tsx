@@ -7,6 +7,7 @@ import MuiAccordionSummary, {
 import MuiAccordionDetails from '@mui/material/AccordionDetails';
 import Typography from '@mui/material/Typography';
 import { Icon } from '@shared/components';
+import { IAccordionItem } from '@shared/models';
 
 const Accordion = styled((props: AccordionProps) => (
   <MuiAccordion disableGutters elevation={0} square {...props} />
@@ -19,7 +20,7 @@ const Accordion = styled((props: AccordionProps) => (
 
 const AccordionSummary = styled((props: AccordionSummaryProps) => (
   <MuiAccordionSummary
-    expandIcon={<Icon name="menu-close" height="40" width="40" /> }
+    expandIcon={<Icon name="menu-close" size="40" /> }
     {...props}
   />
 ))(({ theme }) => ({
@@ -70,12 +71,6 @@ const AccordionDetails = styled(MuiAccordionDetails)(({ theme }) => ({
     }
   },
 }));
-
-export interface IAccordionItem {
-  id: number
-  title: string
-  text: string
-}
 
 type Props = {
   items: IAccordionItem[]

@@ -1,6 +1,7 @@
 import React from "react";
 import classnames from 'classnames';
-import { CustomizedAccordions, IAccordionItem } from '@shared/components/accordion';
+import { CustomizedAccordions } from '@shared/components';
+import { IAccordionItem } from '@shared/models';
 
 import st from './faqs.module.css';
 

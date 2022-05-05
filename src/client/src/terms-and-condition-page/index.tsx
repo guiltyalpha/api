@@ -1,5 +1,6 @@
 import React from "react";
 import { Box } from '@mui/material';
+import { Link } from '@shared/components';
 
 export const TermsAndCondition = () => {
   return (
@@ -14,7 +15,7 @@ export const TermsAndCondition = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >This end user agreement (the "Agreement") should be read by you (the "User" or "you") in its entirety prior to your use of CPAD's service or products. Be aware that this Agreement constitutes a legally binding agreement between you and CPAD (referred to herein as "CPAD", "us" or "we") which owns and operates the website on the Internet and the Service at ​https://cpadnft.io/​  (the "Service"). You consent to adhering to all the terms set forth in this Agreement when/if you are provided with an “I Agree” button and clicking on it.</Box>
+      >This end user agreement (the "Agreement") should be read by you (the "User" or "you") in its entirety prior to your use of CPAD's service or products. Be aware that this Agreement constitutes a legally binding agreement between you and CPAD (referred to herein as "CPAD", "us" or "we") which owns and operates the website on the Internet and the Service at <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">https://cpadnft.io/​</Link>  (the "Service"). You consent to adhering to all the terms set forth in this Agreement when/if you are provided with an “I Agree” button and clicking on it.</Box>
 
       <Box
         component="h2"
@@ -29,7 +30,7 @@ export const TermsAndCondition = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >CPAD grants the User a non-exclusive, personal, non-transferable right to use the Service on your personal computer or other device that accesses the Internet in order to access and use the services available and described on the CPAD - launchpad for NFT and play-to-earns projects  website (the website and all its functionality together being the "Service"), subject to the terms and conditions contained herein.</Box>
+        >CPAD grants the User a non-exclusive, personal, non-transferable right to use the Service on your personal computer or other device that accesses the Internet in order to access and use the services available and described on the <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>  website (the website and all its functionality together being the "Service"), subject to the terms and conditions contained herein.</Box>
 
         <Box
           component="p"
@@ -77,7 +78,7 @@ export const TermsAndCondition = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >You agree to the rules of the Service provided and described on the CPAD - launchpad for NFT and play-to-earns projects  website. CPAD retains all authority over the issuing, maintenance, and closing of the Service. The decision of CPAD's management, concerning any use of the Service, or dispute resolution, is final and shall not be open to review or appeal.</Box>
+      >You agree to the rules of the Service provided and described on the <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>  website. CPAD retains all authority over the issuing, maintenance, and closing of the Service. The decision of CPAD's management, concerning any use of the Service, or dispute resolution, is final and shall not be open to review or appeal.</Box>
 
       <Box
         component="h2"
@@ -114,7 +115,7 @@ export const TermsAndCondition = () => {
           sx={ { mb: 1 } }
         >you are (i) aged 18 or over, (ii) you are of the age of majority in your jurisdiction, (iii) you are accessing the Service from a jurisdiction in which it is legal to do so, (iv) you are not a Politically Exposed Person (PEP) nor are you on any U.S. or EU Sanctions lists or terrorism finance watchlists, and (v) that you will inform CPAD immediately if you enter onto one of these lists or change your residence to a prohibited jurisdiction.</Box>
 
-        <p>You warrant that should you discover a bug or error that may lead to an exploit of the Service or other loss of funds from CPAD, you have the responsibility to notify CPAD at support@cpadnft.io in a timely manner. Furthermore, any attempt by you to use such a discovered exploit or bug for illicit financial gain is illegal and strictly prohibited under this Agreement. CPAD reserves the right to prosecute to the fullest extent of the law anyone who exploits or attempts to exploit the Service in an unlawful manner. Such exploits or bugs should be disclosed in a responsible manner and in strict confidence with support@cpadnft.io and no other entity.</p>
+        <p>You warrant that should you discover a bug or error that may lead to an exploit of the Service or other loss of funds from CPAD, you have the responsibility to notify CPAD at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link> in a timely manner. Furthermore, any attempt by you to use such a discovered exploit or bug for illicit financial gain is illegal and strictly prohibited under this Agreement. CPAD reserves the right to prosecute to the fullest extent of the law anyone who exploits or attempts to exploit the Service in an unlawful manner. Such exploits or bugs should be disclosed in a responsible manner and in strict confidence with <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link> and no other entity.</p>
       </Box>
 
       <Box
@@ -241,7 +242,7 @@ export const TermsAndCondition = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >If a User wishes to make a complaint, please contact CPAD's customer service team at support@cpadnft.io. Should any dispute not be resolved to your satisfaction you may pursue remedies in the governing law jurisdiction set forth below.</Box>
+      >If a User wishes to make a complaint, please contact CPAD's customer service team at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>. Should any dispute not be resolved to your satisfaction you may pursue remedies in the governing law jurisdiction set forth below.</Box>
 
       <Box
         component="h2"
