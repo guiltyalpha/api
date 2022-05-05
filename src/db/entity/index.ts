@@ -5,5 +5,15 @@ import { DeployHistory } from './DeployHistory';
 import { Sale } from './Sale';
 import { Investor } from './Investor';
 import { Participation } from './Participation';
+import { Network } from './Network';
 
-export const entities = [Project, EmailSubscription, HeroSection, DeployHistory, Sale, Investor, Participation];
+export const entities = [
+  Project,
+  EmailSubscription,
+  HeroSection,
+  DeployHistory,
+  Sale,
+  Investor,
+  Participation,
+  Network,
+];

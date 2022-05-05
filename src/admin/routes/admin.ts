@@ -5,6 +5,7 @@ import { presaleEndHandler } from '../presaleEndHandler';
 import { getEmails } from '../services/email';
 
 import { saveImage } from '../services/image';
+import { createNetwork } from '../services/network';
 import {
   createHeroSection,
   createProject,
@@ -16,6 +17,7 @@ import {
   updateProject,
   updateSale,
 } from '../services/project';
+import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
@@ -234,6 +236,29 @@ admin.get('/handler', async (req, res, next) => {
     const emails = await presaleEndHandler();
 
     res.send(emails);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/network', async (req, res, next) => {
+  try {
+    const createNetworkDto = plainToClass(CreateNetworkDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(createNetworkDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await createNetwork(createNetworkDto);
+
+    res.send(true);
   } catch (err) {
     next(err);
   }
