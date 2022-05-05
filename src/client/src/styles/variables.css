@@ -2,7 +2,13 @@
   /* Constants */
 
   /* black */
+  --color-b1: #222222;
   --color-b2: #444444;
+  --color-b3: #666666;
+  --color-b7: rgba(34, 34, 34, 0.1);
+
+  /* orange */
+  --color-o1: #EE501B;
 
   /* gray */
   --color-g6: #909090;
@@ -13,6 +19,12 @@
 
   /* text */
   --text-color-2: var(--color-b2);
+
+  /* accordion */
+  --accordion-icon-color: var(--color-b1);
+  --accordion-icon-hover-color: var(--color-o1);
+  --accordion-border-color: var(--color-b7);
+  --accordion-content-text-color: var(--color-b3);
 
   /* footer */
   --footer-nav-color: var(--color-g6);

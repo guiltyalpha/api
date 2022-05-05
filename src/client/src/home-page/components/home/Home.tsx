@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { GetProjects } from '@common/interfaces';
-import { HeroSections, Features, ApplySection, ProjectGrid, Partners } from '@home-page/components';
+import { HeroSections, Features, ApplySection, ProjectGrid, Partners, FAQsSection } from '@home-page/components';
 import { HomeService } from '@home-page/services';
 import { HeroSectionData } from '@home-page/models';
 import { Loader } from '@shared/components';
@@ -38,6 +38,7 @@ function Home() {
         {!!previousProjects?.length && <ProjectGrid projects={previousProjects} title="Previous projects"/>}
         <Partners />
         <ApplySection />
+        <FAQsSection />
       </div>
     </div>
   );

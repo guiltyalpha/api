@@ -94,9 +94,9 @@ function Icons() {
               </linearGradient>
             </defs>
           </symbol>
-          <symbol id="menu-close" width="30" height="30" viewBox="0 0 30 30">
-            <path d="M8 22L22.1421 7.85786" stroke="#222222" strokeWidth="2.5" strokeLinecap="square"/>
-            <path d="M22.1421 22L7.99995 7.85786" stroke="#222222" strokeWidth="2.5" strokeLinecap="square"/>
+          <symbol id="menu-close" viewBox="0 0 30 30">
+            <path d="M8 22L22.1421 7.85786" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"/>
+            <path d="M22.1421 22L7.99995 7.85786" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"/>
           </symbol>
           <symbol id="menu-open" width="30" height="30" viewBox="0 0 30 30">
             <path d="M5 7H25" stroke="#222222" strokeWidth="2.5" strokeLinecap="square"/>

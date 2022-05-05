@@ -24,6 +24,21 @@ import NotFound from './core/components/not-found/NotFound';
 import { LoggerService } from './core/services';
 
 const theme = createTheme({
+  typography: {
+    fontFamily: [
+      'DM Sans',
+      '-apple-system',
+      'BlinkMacSystemFont',
+      '"Segoe UI"',
+      'Roboto',
+      '"Helvetica Neue"',
+      'Arial',
+      'sans-serif',
+      '"Apple Color Emoji"',
+      '"Segoe UI Emoji"',
+      '"Segoe UI Symbol"',
+    ].join(','),
+  },
   breakpoints: {
     values: {
       xs: 0,
