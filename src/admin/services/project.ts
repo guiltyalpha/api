@@ -121,7 +121,7 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const chain = getChain(sale.project.network);
 
-  const projectCurrencyDecimals = sale.project.projectCurrencyAddress
+  const projectCurrencyDecimals: number = sale.project.projectCurrencyAddress
     ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
     : 18;
 
@@ -147,7 +147,7 @@ export const deploySale = async (saleId: Sale['id']) => {
         $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
         $4tokenHolder: sale.tokenHolder,
         $5totalSupply: web3.utils.toBN(sale.totalSupply + '0'.repeat(tokenDecimals)),
-        $6tokenPrice: web3.utils.toBN(sale.pricePerToken + '0'.repeat(projectCurrencyDecimals)),
+        $6tokenPrice: web3.utils.toBN(sale.pricePerToken + '0'.repeat(projectCurrencyDecimals - tokenDecimals)),
         $7startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $8endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
         $9claimPeriods: sale.vesting.map((x, i) => {
