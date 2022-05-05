@@ -3,23 +3,11 @@
   line-height: 33px;
 }
 
-.c-fw-400 {
-  font-weight: 400;
-}
-
-.c-fw-500 {
-  font-weight: 500;
-}
-
-.c-fw-700 {
-  font-weight: 700;
-}
-
 .font-color-2 {
   color: var(--text-color-2);
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1280px) {
   .c-lg-font-48-62 {
     font-size: 48px;
     line-height: 62px;

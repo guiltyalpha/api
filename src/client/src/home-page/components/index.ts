@@ -5,6 +5,7 @@ import ProjectCard from './project-grid/project-card/ProjectCard';
 import ProjectGrid from './project-grid/ProjectGrid';
 import Partners from './partners/Partners';
 
+export { FAQsSection } from './faqs-section';
 export {
   HeroSections,
   ApplySection,

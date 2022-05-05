@@ -7,6 +7,7 @@ import TextInput from './input/TextInput';
 import NumberFormatInput from './input/NumberFormatInput';
 import Loader from './loader/Loader';
 
+export { CustomizedAccordions } from './accordion';
 export {
   Icon,
   Button,
