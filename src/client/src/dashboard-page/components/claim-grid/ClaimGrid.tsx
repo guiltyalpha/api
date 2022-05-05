@@ -3,7 +3,7 @@ import { Button, Card } from '@shared/components';
 import { Box, Grid } from '@mui/material';
 import { HelperService } from '@shared/services';
 
-function ClaimGrid() {
+function ClaimGrid(props: { list: any[] }) {
   const isSmall = HelperService.isSmallBP()();
 
   return (
@@ -14,7 +14,7 @@ function ClaimGrid() {
         columnSpacing={{ xs: 1, md: 3 }}
         alignItems="stretch"
       >
-        {[...Array(3)].map((_, index) => (
+        {props.list?.length && props.list.map((_, index) => (
           <Grid item xl={3} lg={4} sm={6} xs={12} key={index} mt={3}>
             <Card
               status="WHITELISTING CLOSED"

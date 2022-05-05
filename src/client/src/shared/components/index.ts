@@ -8,6 +8,8 @@ import NumberFormatInput from './input/NumberFormatInput';
 import Loader from './loader/Loader';
 import ApplySection from './apply-section/ApplySection';
 import Card from './card/Card';
+import Tabs from './tabs/Tabs';
+import TabPanel from './tabs/tab-panel/TabPanel';
 
 export {
   Icon,
@@ -20,4 +22,6 @@ export {
   Loader,
   ApplySection,
   Card,
+  Tabs,
+  TabPanel,
 };
