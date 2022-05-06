@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './index.scss';
+import './index.css'
 import reportWebVitals from './reportWebVitals';
 import { ThemeProvider } from '@mui/material';
 import { createTheme } from '@mui/material/styles';
@@ -14,12 +15,30 @@ import { store } from './store/store';
 import Header from './core/components/header/Header';
 import Icons from './core/components/icons/Icons';
 import Footer from './core/components/footer/Footer';
-import ScrollToTopService from './core/services/ScrollToTopService';
+import ScrollHandler from './core/components/scroll/ScrollHandler';
 import Home from './home-page/components/home/Home';
 import Project from './project-page/components/project/Project';
+import { PrivacyPolicy } from './privacy-policy-page';
+import { TermsAndCondition } from './terms-and-condition-page';
 import NotFound from './core/components/not-found/NotFound';
+import { LoggerService } from './core/services';
 
 const theme = createTheme({
+  typography: {
+    fontFamily: [
+      'DM Sans',
+      '-apple-system',
+      'BlinkMacSystemFont',
+      '"Segoe UI"',
+      'Roboto',
+      '"Helvetica Neue"',
+      'Arial',
+      'sans-serif',
+      '"Apple Color Emoji"',
+      '"Segoe UI Emoji"',
+      '"Segoe UI Symbol"',
+    ].join(','),
+  },
   breakpoints: {
     values: {
       xs: 0,
@@ -35,7 +54,7 @@ if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   install(process.env.REACT_APP_GTAG);
   TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
   hotjar.initialize(process.env.REACT_APP_HJID, process.env.REACT_APP_HJSV);
-  console.log('GTM and Hotjar are initialised');
+  LoggerService.log('GTM and Hotjar are initialised');
 }
 
 ReactDOM.render(
@@ -45,10 +64,12 @@ ReactDOM.render(
         <BrowserRouter>
           <Icons />
           <Header />
-          <ScrollToTopService />
+          <ScrollHandler />
           <Routes>
             <Route path="/" exact element={<Home />} />
             <Route path="/project/:id" exact element={<Project />} />
+            <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
+            <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

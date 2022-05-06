@@ -43,26 +43,27 @@ export default class WalletService {
 
     // client address, smart contract
     const allowance = await contract.allowance(address, projectAddress);
-    const allowanceNumber = WalletService.toNumber(allowance);
+    const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
+    const allowanceNumber = WalletService.toNumber(allowanceValue);
 
     const isTokenApproved = allowanceNumber && allowanceNumber >= amount;
 
     return {
       balance: WalletService.toNumber(value),
       isTokenApproved: !!isTokenApproved,
-      allowance: allowanceNumber,
     }
   };
 
-  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number): Promise<boolean> {
+  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<boolean> {
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const providerNetwork = await provider.getNetwork();
 
     await WalletService.checkNetwork(projectChainId, providerNetwork.chainId);
     const signer = provider.getSigner();
     const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
+    const decimals = await contract.decimals();
 
-    const bigNum = ethers.BigNumber.from(10000 + '0'.repeat(18));
+    const bigNum = ethers.utils.parseUnits(amount.toString(), decimals);
     const value = ethers.utils.hexlify(bigNum);
 
     try {

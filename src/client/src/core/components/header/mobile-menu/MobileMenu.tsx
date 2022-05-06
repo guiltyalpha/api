@@ -52,6 +52,7 @@ function MobileMenu(props: {onClick?: () => void}) {
                   twitter={SOCIAL_MEDIA_LINKS.twitter}
                   telegram={SOCIAL_MEDIA_LINKS.telegram}
                   discord={SOCIAL_MEDIA_LINKS.discord}
+                  medium={SOCIAL_MEDIA_LINKS.medium}
                 />
               </Box>
             </ListItem>

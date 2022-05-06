@@ -16,11 +16,12 @@ import { LoggerService } from '@core/services';
 function Project() {
   const { id } = useParams();
 
-  const [projectData, setProjectData] = useState<{ project: GetProject, projectCurrencyAbi: any, contract: ethers.ethers.Contract }>(
+  const [projectData, setProjectData] = useState<{ project: GetProject, projectCurrencyAbi: any, contract: ethers.ethers.Contract, allowance: number }>(
     {
       project: null,
       contract: null,
       projectCurrencyAbi: null,
+      allowance: null,
     },
   );
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
@@ -58,6 +59,15 @@ function Project() {
     return groupedArray;
   }
 
+  const getAllowance = (project: GetProject) => {
+
+    return project.sales.reduce((previous, current) => {
+      const multiplier = project.isNFT ? current.pricePerToken : 1;
+
+      return previous + (current.maxAllocation * multiplier);
+    }, 0);
+  };
+
   const getRequestedData = (id: string) => {
     const abiPromise = ProjectService.getAbi();
     const projectPromise = ProjectService.getProject(id);
@@ -76,11 +86,11 @@ function Project() {
           projectEndAt: projectData.projectEndAt,
         }));
         const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
-
+        const allowance = getAllowance(projectData);
         const sales = wrapIntoAdditionalArray<GetProject['sales'][0]>(projectData.sales, 2);
 
         setWrappedSales(sales);
-        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract });
+        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
       })
       .catch((error) => {
         if (error?.data?.success === false) {
@@ -97,7 +107,7 @@ function Project() {
     <>
       {isError && <Navigate to="/404" />}
       {!projectData.project &&
-        <Loader placeholderHeight="100vh" />
+        <Loader />
       }
       {projectData.project &&
         <>
@@ -153,7 +163,7 @@ function Project() {
                 <Grid item key={salesIndex} className="c-menu-list c-flex-center">
                   {sales && sales.map((sale, index) => (
                     <Box mt={2.5} ml={0.75} mr={0.75} key={index} className="c-flex-center">
-                      <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} />
+                      <StickyMenu project={projectData.project} contract={projectData.contract} sale={sale} projectCurrencyAbi={projectData.projectCurrencyAbi} allowance={projectData.allowance} />
                     </Box>
                   ))}
                 </Grid>

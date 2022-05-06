@@ -1,0 +1,10 @@
+.c-page-content {
+  margin: 40px 20px 50px;
+}
+
+@media (min-width: 1280px) {
+  .c-page-content {
+    width: 736px;
+    margin: 80px auto 100px;
+  }
+}
