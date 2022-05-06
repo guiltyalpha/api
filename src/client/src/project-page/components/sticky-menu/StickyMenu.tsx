@@ -93,6 +93,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
 
     getCurrencyDecimals()
       .then((decimals: number) => {
+        refreshTotalAllocation(contract, sale.id, decimals);
         provider.on('network', (newNetwork) => {
           if (newNetwork && newNetwork.chainId === project.chainId) {
             refreshTotalAllocation(contract, sale.id, decimals);
