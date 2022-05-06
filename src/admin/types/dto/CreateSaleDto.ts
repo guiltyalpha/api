@@ -38,4 +38,12 @@ export class CreateSaleDto {
   @Expose()
   @IsNumber()
   projectId!: number;
+
+  @Expose()
+  @IsNumber()
+  gasLimit!: number;
+
+  @Expose()
+  @IsNumber()
+  gasPrice!: number;
 }

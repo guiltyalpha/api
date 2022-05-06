@@ -132,7 +132,11 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     chain.node,
   );
 
-  return transactionData;
+  return {
+    transactionData,
+    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    gasPrice: sale.gasPrice * 1e18,
+  };
 };
 
 const getSignature = (messageHash: string, node: string) => {

@@ -60,6 +60,18 @@ export class Sale {
   })
   pricePerToken!: number;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  gasLimit!: number;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  gasPrice!: number;
+
   @CreateDateColumn()
   createdAt!: Date;
 
