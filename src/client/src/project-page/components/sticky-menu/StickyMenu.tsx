@@ -91,17 +91,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
 
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
-    provider.on('network', (newNetwork) => {
-      if (newNetwork && newNetwork.chainId === project.chainId) {
-        refreshTotalAllocation(contract, sale.id);
-        timer = setInterval(() => {
-          refreshTotalAllocation(contract, sale.id);
-        }, 6000);
-      } else {
-        clearStateOnNetworkChange();
-        clearIntervalTimer(timer);
-      }
-    });
+    getCurrencyDecimals()
+      .then((decimals: number) => {
+        provider.on('network', (newNetwork) => {
+          if (newNetwork && newNetwork.chainId === project.chainId) {
+            refreshTotalAllocation(contract, sale.id, decimals);
+            timer = setInterval(() => {
+              refreshTotalAllocation(contract, sale.id, decimals);
+            }, 6000);
+          } else {
+            clearStateOnNetworkChange();
+            clearIntervalTimer(timer);
+          }
+        });
+      });
 
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectWallet);
     eventEmitter.subscribe(EVENTS.DISCONNECT_WALLET, resetTokenData);
@@ -191,14 +194,23 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
     };
   }
 
+  async function getCurrencyDecimals(): Promise<number> {
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+    const signer = provider.getSigner();
+    const contract = new ethers.Contract(project.projectCurrencyAddress, projectCurrencyAbi, signer);
+
+    return contract.decimals();
+  }
+
   const getProgressStatus = (fulfilled: number) => {
     return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
   };
 
-  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number) {
+  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number, currencyDecimals: number) {
     smartContract.getTokenSaleInfo(saleId.toString())
       .then((data: any) => {
-        const fulfilledAllocation = WalletService.toNumber(data.fulfilledAllocation);
+        const fulfilledAllocationNumber = ethers.utils.formatUnits(data.fulfilledAllocation, currencyDecimals);
+        const fulfilledAllocation = WalletService.toNumber(fulfilledAllocationNumber);
         const fulfilled = isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
 
         totalAllocationValue = fulfilled;
@@ -208,21 +220,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
-  async function refreshAccountAvailableAllocation(tokenData: any) {
+  async function refreshAccountAvailableAllocation(tokenData: WalletTokenData) {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
 
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
-        console.log(data.boughtAllocation);
-        const boughtAllocation = ethers.utils.formatUnits(data.boughtAllocation, tokenData.decimals);
+        const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, tokenData.decimals);
 
-        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(boughtAllocation));
+        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(boughtAllocationNumber));
       })
       .catch((err: any) => {
         LoggerService.warn('Failed smart contract data request', err);
         setTimeout(() => {
           refreshAccountAvailableAllocation(tokenData);
-        }, 2000);
+        }, 5000);
       });
   }
 
