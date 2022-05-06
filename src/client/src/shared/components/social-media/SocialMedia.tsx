@@ -30,7 +30,7 @@ function SocialMedia(
       {props.facebook && <li><a href={props.facebook} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="facebook"/></a></li>}
       {props.reddit && <li><a href={props.reddit} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="reddit"/></a></li>}
       {props.youtube && <li><a href={props.youtube} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="youtube"/></a></li>}
-      {props.medium && <li><a href={props.medium} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" size={props.size} color={props.color} name="medium"/></a></li>}
+      {props.medium && <li><a href={props.medium} target="_blank" rel="noreferrer"><Icon className="c-vertical-middle" height={props.size} width={+props.size + 8} color={props.color} name="medium"/></a></li>}
     </ul>
   );
 }

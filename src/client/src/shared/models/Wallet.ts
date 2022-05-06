@@ -25,7 +25,6 @@ export interface WalletTokenData {
   status?: LoadingStatus;
   balance: number;
   isTokenApproved: boolean;
-  allowance: number;
 }
 
 export interface WalletTokenParams {
@@ -33,7 +32,7 @@ export interface WalletTokenParams {
   projectCurrencyAddress: string;
   projectAddress: string;
   projectChainId: number;
-  amount?: number;
+  amount: number;
 }
 
 export interface SaleData {
@@ -47,6 +46,7 @@ export interface MenuParams {
   sale: GetProject['sales'][0];
   contract: ethers.Contract
   projectCurrencyAbi: any;
+  allowance: number;
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';
