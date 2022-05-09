@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+
 import { Sale } from './Sale';
 
 export interface Media {
@@ -23,6 +24,12 @@ export interface TierCondition {
 export class Project {
   @PrimaryGeneratedColumn()
   id!: number;
+
+  @Column('varchar', {
+    unique: true,
+    nullable: true,
+  })
+  linkTitle!: string;
 
   @Column('varchar', {
     unique: false,

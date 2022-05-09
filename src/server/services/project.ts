@@ -44,13 +44,17 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   return formatedProject;
 };
 
-export const getProject = async (id: Project['id']): Promise<GetProject> => {
+export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
-  const [project, sales] = await Promise.all([
-    getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } }),
-    getRepository(Sale).find({ where: { projectId: id, deletedAt: IsNull() }, order: { pricePerToken: 'ASC' } }),
-  ]);
+  const project = await getRepository(Project).findOneOrFail({
+    where: { linkTitle, deletedAt: IsNull() },
+  });
+
+  const sales = await getRepository(Sale).find({
+    where: { projectId: project.id, deletedAt: IsNull() },
+    order: { pricePerToken: 'ASC' },
+  });
 
   const chain = getChain(project.network);
 

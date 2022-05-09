@@ -165,4 +165,8 @@ export class CreateProjectDto {
   @Expose()
   @IsString()
   projectCurrencyIcon!: string;
+
+  @Expose()
+  @IsString()
+  linkTitle!: string;
 }
