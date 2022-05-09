@@ -1,13 +1,15 @@
 @import "../../../styles/variables";
 
 .c-social-network {
-  padding: 1px 38px 0 0;
   margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
   list-style: none;
 
   &.c-align-left {
     li {
       margin-right: 18px;
+      margin-bottom: 18px;
     }
   }
 
@@ -42,6 +44,7 @@
     &.c-align-left {
       li {
         margin-right: 25px;
+        margin-bottom: 25px;
       }
     }
 
