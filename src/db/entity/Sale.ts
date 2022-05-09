@@ -72,6 +72,9 @@ export class Sale {
   })
   gasPrice!: number;
 
+  @Column('boolean', { default: false })
+  hideAllocation!: boolean;
+
   @CreateDateColumn()
   createdAt!: Date;
 

@@ -25,6 +25,7 @@ const dataToSale = (data: CreateSaleDto) => {
   sale.projectId = data.projectId;
   sale.gasLimit = data.gasLimit;
   sale.gasPrice = data.gasPrice;
+  sale.hideAllocation = data.hideAllocation;
 
   return sale;
 };

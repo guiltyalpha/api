@@ -86,6 +86,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
         minAllocation: x.minAllocation,
         maxAllocation: x.maxAllocation,
         pricePerToken: x.pricePerToken,
+        hideAllocation: x.hideAllocation,
       };
     }),
   };
