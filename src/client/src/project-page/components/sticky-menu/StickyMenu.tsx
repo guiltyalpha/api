@@ -5,7 +5,6 @@ import * as ethers from 'ethers';
 import { Box } from '@mui/material';
 import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
 
-import './StickyMenu.scss';
 import { NumberInput } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { Button, Icon } from '@shared/components';
@@ -17,7 +16,16 @@ import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reduce
 import { MenuParams, SaleData, WalletData, WalletTokenData } from '@shared/models';
 import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
-function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: MenuParams) {
+import st from './sticky-menu.module.css';
+import classnames from 'classnames';
+
+StickyMenu.defaultProps = {
+  image: true,
+  sticky: false
+} as Partial<MenuParams>;
+
+
+function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -53,7 +61,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
 
   balanceFontSizeClass = goal.length < 21 ? 'c-font-20-28' : balanceFontSizeClass;
   balanceFontSizeClass = goal.length < 13 ? 'c-font-32-42' : balanceFontSizeClass;
-  const balanceClasses = `${balanceFontSizeClass} c-flex c-goal c-flex-items-center c-flex-center`;
+  const balanceClasses = `${balanceFontSizeClass} c-flex ${ st.goal } c-flex-items-center c-flex-center`;
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
@@ -442,105 +450,209 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
   };
 
   return (
-    <div className="c-sticky-menu-wrap">
-      <img className="c-menu-avatar" src={sale.headImage} alt="Token avatar" />
-      <div className="c-sticky-menu">
-        <div className={balanceClasses}>
-          {!isNFT && !!projectCurrencyIcon &&
-            <img className="c-token-avatar c-vertical-middle" src={projectCurrencyIcon} alt={currency}/>
+    <div className={ classnames({ [st.sticky]: sticky }, st.wrapper) }>
+      { image && (
+        <img
+          className={ st.avatar }
+          src={ sale.headImage }
+          alt="Token avatar"
+        />
+      ) }
+
+      <div className={ st.content }>
+        <div className={ balanceClasses }>
+          { !isNFT && !!projectCurrencyIcon &&
+            <img
+              className={ classnames(st['token-avatar'], 'c-vertical-middle') }
+              src={ projectCurrencyIcon }
+              alt={ currency }
+            />
           }
-          <Box className="c-font-bold" ml={1.25}>{goal}</Box>
+
+          <Box
+            className="c-font-bold"
+            ml={ 1.25 }
+          >{ goal }</Box>
         </div>
-        <Box className="c-menu-info" mt={2}>
-          {!!saleDate && (
-            <Box mt={1.25} className="c-flex-between c-flex-items-center">
+
+        <Box
+          className={ st.info }
+          mt={ 2 }
+        >
+          { !!saleDate && (
+            <Box
+              className="c-flex-between c-flex-items-center"
+              mt={ 1.25 }
+            >
               <span className="c-text-gray c-font-14-20">Sale date:</span>
-              {saleDate.isTheSameDate &&
-                <span className="c-font-14-20 c-nowrap">{saleDate.startSale} - {saleDate.endSale} UTC</span>
+
+              { saleDate.isTheSameDate &&
+                <span className="c-font-14-20 c-nowrap">{ saleDate.startSale } - { saleDate.endSale } UTC</span>
               }
-              {!saleDate.isTheSameDate &&
+
+              { !saleDate.isTheSameDate &&
                 <span className="c-font-14-20 c-nowrap">
-                  <div>{saleDate.startSale} UTC</div>
-                  <div>{saleDate.endSale} UTC</div>
+                  <div>{ saleDate.startSale } UTC</div>
+
+                  <div>{ saleDate.endSale } UTC</div>
                 </span>
               }
             </Box>
           )}
-          <Box mt={1.25} className="c-flex-between c-flex-items-center">
+
+          <Box
+            className="c-flex-between c-flex-items-center"
+            mt={ 1.25 }
+          >
             <span className="c-text-gray c-font-14-20">Price:</span>
-            <span className="c-font-14-20 c-nowrap">{`1 ${tokenCurrency} = ${pricePerToken} ${currency}`}</span>
+
+            <span className="c-font-14-20 c-nowrap">{`1 ${ tokenCurrency } = ${ pricePerToken } ${ currency }`}</span>
           </Box>
-          {false &&
+
+          { false &&
             <>
-              <Box mt={1.25} className="c-flex-between c-flex-items-center">
+              <Box
+                className="c-flex-between c-flex-items-center"
+                mt={ 1.25 }
+              >
                 <span className="c-text-gray c-font-14-20">Min/Max allocation:</span>
-                <span className="c-font-14-20 c-nowrap">{minMaxAllocation} {currency}</span>
+
+                <span className="c-font-14-20 c-nowrap">{ minMaxAllocation } { currency }</span>
               </Box>
-              {!!availableAllocation && wallet.isConnected && tokenInfo.isTokenApproved && !isSaleUnavailable && totalAllocation !== sale.hardCap && (
-                <Box mt={1.25} className="c-flex-between c-flex-items-center">
+
+              { !!availableAllocation
+                && wallet.isConnected
+                && tokenInfo.isTokenApproved
+                && !isSaleUnavailable
+                && totalAllocation !== sale.hardCap
+                && (
+                <Box
+                  className="c-flex-between c-flex-items-center"
+                  mt={ 1.25 }
+                >
                   <span className="c-text-gray c-font-14-20">Available allocation:</span>
-                  <span className="c-font-14-20 c-nowrap">{HelperService.addNumberSeparator(isNFT ? availableAllocation : availableAllocation * sale.pricePerToken)} {currency}</span>
+
+                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(isNFT ? availableAllocation : availableAllocation * sale.pricePerToken) } { currency }</span>
                 </Box>
               )}
             </>
           }
+
           <>
-            <Box mt={3.75} className="c-flex-between">
-              <span className="c-font-14-20">{HelperService.addNumberSeparator(totalAllocation)} / {hardcap} {isNFT ? 'NFT' : currency}</span>
-              <span className="c-font-14-20">{progress}</span>
+            <Box
+              className="c-flex-between"
+              mt={ 3.75 }
+            >
+              <span className="c-font-14-20">{ HelperService.addNumberSeparator(totalAllocation) } / { hardcap } { isNFT ? 'NFT' : currency }</span>
+
+              <span className="c-font-14-20">{ progress }</span>
             </Box>
-            <Box mt={0.5} className="c-progress-bar">
-              <div className="c-progress" style={{ width: progress }} />
+
+            <Box
+              className={ st['progress-bar'] }
+              mt={ 0.5 }
+            >
+              <div className={ st.progress } style={{ width: progress }} />
             </Box>
           </>
-          <div className="c-calculator">
-            {wallet.isConnected && (tokenInfo.isTokenApproved || tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved) && !isSaleUnavailable && totalAllocation !== sale.hardCap &&
+
+          <div className={ st.calculator }>
+            { wallet.isConnected
+              && (
+                tokenInfo.isTokenApproved || tokenInfo.status === 'idle'
+                && !tokenInfo.isTokenApproved
+              )
+              && !isSaleUnavailable
+              && totalAllocation !== sale.hardCap &&
               <>
-                <Box mt={2.5} className="c-text-field-wrap">
-                  <div className="c-text-field-currency c-font-20-28">
-                    {!isNFT && !!tokenAvatar &&
-                      <img className="c-token-avatar c-vertical-middle" src={tokenAvatar} alt={tokenCurrency} />
-                    } <span className="c-vertical-middle">{tokenCurrency}</span>
+                <Box
+                  className={ st['text-field-wrap'] }
+                  mt={ 2.5 }
+                >
+                  <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
+                    { !isNFT && !!tokenAvatar &&
+                      <img
+                        className={ classnames( st['token-avatar'], 'c-vertical-middle') }
+                        src={ tokenAvatar }
+                        alt={ tokenCurrency }
+                      />
+                    }
+
+                    <span className="c-vertical-middle">{ tokenCurrency }</span>
                   </div>
+
                   <NumberInput
-                    decimalScale={isNFT ? 0 : 2}
-                    className="c-text-field c-full-width"
-                    value={tokenInputValue}
-                    onValueChange={onTokenChange()}
+                    className={ classnames(st['text-field'], 'c-full-width') }
+                    decimalScale={ isNFT ? 0 : 2 }
+                    value={ tokenInputValue }
+                    onValueChange={ onTokenChange() }
                   />
-                  <Box mt={0.5} className="c-font-14-20 c-text-error">{tokenError}</Box>
+
+                  <Box
+                    className="c-font-14-20 c-text-error"
+                    mt={ 0.5 }
+                  >{ tokenError }</Box>
                 </Box>
-                <Box mt={0.5} className="c-text-center">
-                  {!isNFT &&
-                    <Icon name="arrows-exchange" className="c-vertical-middle"/>
+
+                <Box
+                  className="c-text-center"
+                  mt={ 0.5 }
+                >
+                  { !isNFT &&
+                    <Icon
+                      className="c-vertical-middle"
+                      name="arrows-exchange"
+                    />
                   }
-                  {isNFT &&
-                    <Icon name="arrow-down-exchange" className="c-vertical-middle"/>
+
+                  { isNFT &&
+                    <Icon
+                      className="c-vertical-middle"
+                      name="arrow-down-exchange"
+                    />
                   }
                 </Box>
-                <Box mt={0.5} className="c-text-field-wrap">
-                  <div className="c-text-field-currency c-font-20-28">
-                    {!!projectCurrencyIcon &&
-                      <img className="c-token-avatar c-vertical-middle" src={projectCurrencyIcon} alt={currency}/>
-                    } <span className="c-vertical-middle">{currency}</span>
+
+                <Box
+                  className={ st['text-field-wrap'] }
+                  mt={ 0.5 }
+                >
+                  <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
+                    { !!projectCurrencyIcon &&
+                      <img
+                        className={ classnames(st['token-avatar'], 'c-vertical-middle') }
+                        src={ projectCurrencyIcon }
+                        alt={ currency }
+                      />
+                    }
+
+                    <span className="c-vertical-middle">{ currency }</span>
                   </div>
+
                   <NumberInput
-                    decimalScale={2}
-                    disabled={isNFT}
-                    className="c-text-field c-full-width"
-                    value={currencyInputValue}
-                    onValueChange={onCurrencyChange()}
+                    className={ classnames(st['text-field'], 'c-full-width') }
+                    decimalScale={ 2 }
+                    disabled={ isNFT }
+                    value={ currencyInputValue }
+                    onValueChange={ onCurrencyChange() }
                   />
-                  <Box mt={0.5} className="c-font-14-20 c-text-error">{currencyError}</Box>
+                  <Box
+                    className="c-font-14-20 c-text-error"
+                    mt={ 0.5 }
+                  >{ currencyError }</Box>
                 </Box>
               </>
             }
           </div>
-          <Box className="c-menu-button-wrap" mt={2.5}>
+
+          <Box
+            className={ st['button-wrap'] }
+            mt={2.5}
+          >
             <Button
               className="c-full-width"
               type="primary"
-              loading={wallet.status === 'pending' || tokenInfo.status === 'pending' || loading}
+              loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
               disabled={
                 ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
                 || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
@@ -553,13 +665,22 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance }: 
                   )
                 )
               }
-              onClick={processConnectWallet}
+              onClick={ processConnectWallet }
             >
-              {buttonName}
+              { buttonName }
             </Button>
-            <Box mt={0.5} className="c-font-14-20 c-text-error" ref={error}/>
-            {wallet.isConnected && (totalAllocation === sale.hardCap) &&
-              <Box mt={0.5} className="c-sale-end-error c-font-14-20 c-text-error">Goal of pre-sale has been reached</Box>
+
+            <Box
+              className="c-font-14-20 c-text-error"
+              mt={ 0.5 }
+              ref={ error }
+            />
+
+            { wallet.isConnected && (totalAllocation === sale.hardCap) &&
+              <Box
+                className={ classnames(st['sale-end-error'], 'c-font-14-20 c-text-error' )}
+                mt={ 0.5 }
+              >Goal of pre-sale has been reached</Box>
             }
           </Box>
         </Box>
