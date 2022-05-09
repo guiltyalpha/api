@@ -37,6 +37,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
       subscribeStartAt: x.subscribeStartAt,
       shortDescription: x.shortDescription,
       previewImage: generateS3Path(x.previewImage),
+      linkTitle: x.linkTitle,
     };
 
     return resp;
