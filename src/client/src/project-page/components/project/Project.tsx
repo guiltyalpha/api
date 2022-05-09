@@ -225,7 +225,7 @@ function Project() {
               ) }
 
               <Box
-                className={ classnames( st.description, st['content-container']) }
+                className={ classnames( st.description, { [st['content-container']]: !isProject } ) }
                 mb={ isSmall ? 1.25 : 5 }
               >
                 { markdownData && <Markdown bucket={ markdownData.bucket }>{ markdownData.md }</Markdown> }
