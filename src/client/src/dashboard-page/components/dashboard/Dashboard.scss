@@ -1,1 +1,8 @@
 @import "../../../styles/variables";
+
+.c-status-sale-ended {
+  align-self: start;
+  background-color: rgba($color-g5, 0.1);
+  padding: 5px 8px;
+  text-transform: uppercase;
+}

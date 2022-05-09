@@ -1,18 +1,26 @@
 import React from 'react';
 import { Box } from '@mui/material';
+import { useDispatch } from 'react-redux';
 
+import { fetchWalletData } from '@store/reducers/wallet';
 import { Button } from '@shared/components';
 import { HelperService } from '@shared/services';
-import { useDispatch } from 'react-redux';
-import { fetchWalletData } from '@store/reducers/wallet';
+import { WalletData } from '@shared/models';
+import { LoggerService } from '@core/services';
 
-function ConnectWallet() {
+function ConnectWallet(props: { onWalletConnected: (data: WalletData) => void }) {
   const isSmall = HelperService.isSmallBP()();
 
   const dispatch = useDispatch();
 
   const onConnect = async () => {
-    await dispatch(fetchWalletData());
+    try {
+      const { payload }: any = await dispatch(fetchWalletData());
+
+      props.onWalletConnected(payload);
+    } catch (err: any) {
+      LoggerService.warn('Error during connecting wallet', err);
+    }
   };
 
   return (
