@@ -19,6 +19,7 @@
     .c-logo,
     .c-social-network {
       width: 30%;
+      flex-wrap: nowrap;
     }
 
     .c-logo {
@@ -135,5 +136,9 @@
         margin: 0 15px;
       }
     }
+  }
+
+  .c-logo {
+    text-align: center;
   }
 }

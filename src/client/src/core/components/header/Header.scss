@@ -14,6 +14,11 @@
   .c-header-actions {
     width: 40%;
   }
+
+  .c-header-actions .c-social-network {
+    flex-wrap: nowrap;
+    padding: 1px 38px 0 0;
+  }
 }
 
 .c-logo {
