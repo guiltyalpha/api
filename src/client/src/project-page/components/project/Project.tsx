@@ -157,7 +157,7 @@ function Project() {
                         <p className="c-font-20-28 c-sm-font-16-22">{ projectData.project?.shortDescription }</p>
                       </Box>
 
-                      <Box mt={5}>
+                      <Box mt={ 1.87 }>
                         <SocialMedia
                           size="24"
                           color="white"
@@ -174,8 +174,8 @@ function Project() {
                         />
                       </Box>
 
-                      <Box mt={5}>
-                        { projectData.project?.participateButton && (
+                      { projectData.project?.participateButton && (
+                        <Box mt={5}>
                           <Link
                             href={ projectData.project.participateButton }
                             target="_blank"
@@ -184,8 +184,8 @@ function Project() {
                           >
                             <Button type="secondary">Buy Now</Button>
                           </Link>
-                        ) }
-                      </Box>
+                        </Box>
+                      ) }
                     </div>
                   </div>
                 </div>
@@ -230,7 +230,7 @@ function Project() {
               >
                 { markdownData && <Markdown bucket={ markdownData.bucket }>{ markdownData.md }</Markdown> }
 
-                <Box mt={ isSmall ? 2 : 3 }>
+                <Box mt={ isSmall ? 0 : 0.75 }>
                   <SocialMedia
                     color="black"
                     align="left"

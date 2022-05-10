@@ -60,7 +60,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
   balanceFontSizeClass = goal.length < 21 ? 'c-font-20-28' : balanceFontSizeClass;
   balanceFontSizeClass = goal.length < 13 ? 'c-font-32-42' : balanceFontSizeClass;
-  const balanceClasses = `${balanceFontSizeClass} c-flex ${st.goal} c-flex-items-center c-flex-center`;
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
@@ -477,19 +476,18 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       ) }
 
       <div className={ st.content }>
-        <div className={ balanceClasses }>
+        <div className={ classnames(st.goal, balanceFontSizeClass) }>
           { !isNFT && !!projectCurrencyIcon &&
-            <img
+            <Box
               className={ classnames(st['token-avatar'], 'c-vertical-middle') }
+              component="img"
+              mr={ 1.25 }
               src={ projectCurrencyIcon }
               alt={ currency }
             />
           }
 
-          <Box
-            className="c-font-bold"
-            ml={ 1.25 }
-          >{ goal }</Box>
+          <p className="c-font-bold">{ goal }</p>
         </div>
 
         <Box
@@ -653,6 +651,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                     value={ currencyInputValue }
                     onValueChange={ onCurrencyChange() }
                   />
+
                   <Box
                     className="c-font-14-20 c-text-error"
                     mt={ 0.5 }

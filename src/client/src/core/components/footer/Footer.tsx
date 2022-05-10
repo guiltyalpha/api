@@ -61,7 +61,9 @@ function Footer() {
           <Link to="/" className="c-logo">
             <Icon name="logo-white" height="22" width="80" />
           </Link>
+
           <Navigation theme="dark"/>
+
           <SocialMedia
             color="white"
             size="24"
