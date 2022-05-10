@@ -44,9 +44,20 @@ export interface SaleData {
   endSale: string
 }
 
+export interface ProjectSale {
+  id: number;
+  totalSupply: number;
+  headImage: string;
+  hardCap: number | null;
+  minAllocation: number;
+  maxAllocation: number;
+  pricePerToken: number;
+  hideAllocation: boolean;
+}
+
 export interface MenuParams {
   project: GetProject
-  sale: GetProject['sales'][0]
+  sale: ProjectSale;
   contract: ethers.Contract
   projectCurrencyAbi: any
   allowance: number

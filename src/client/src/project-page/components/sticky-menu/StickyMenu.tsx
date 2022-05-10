@@ -18,7 +18,6 @@ import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
 import st from './sticky-menu.module.css';
 import classnames from 'classnames';
-import { SignatureData } from '@base/project-page/models';
 
 StickyMenu.defaultProps = {
   image: true,
@@ -528,7 +527,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             <span className="c-font-14-20 c-nowrap">{`1 ${tokenCurrency} = ${pricePerToken} ${currency}`}</span>
           </Box>
 
-          { false &&
+          { sale.hideAllocation &&
             <>
               <Box
                 className="c-flex-between c-flex-items-center"
