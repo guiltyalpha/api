@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { IsArray, IsInt, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsInt, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateSaleDto {
   @Expose()
@@ -38,4 +38,16 @@ export class CreateSaleDto {
   @Expose()
   @IsNumber()
   projectId!: number;
+
+  @Expose()
+  @IsNumber()
+  gasLimit!: number;
+
+  @Expose()
+  @IsNumber()
+  gasPrice!: number;
+
+  @Expose()
+  @IsBoolean()
+  hideAllocation!: boolean;
 }

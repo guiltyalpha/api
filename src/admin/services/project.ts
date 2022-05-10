@@ -23,6 +23,9 @@ const dataToSale = (data: CreateSaleDto) => {
   sale.tokenHolder = data.tokenHolder;
   sale.vesting = data.vesting;
   sale.projectId = data.projectId;
+  sale.gasLimit = data.gasLimit;
+  sale.gasPrice = data.gasPrice;
+  sale.hideAllocation = data.hideAllocation;
 
   return sale;
 };
