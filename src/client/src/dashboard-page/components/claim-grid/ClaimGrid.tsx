@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { ethers } from 'ethers';
-import { Button, Card, Link } from '@shared/components';
+import { Card, Link } from '@shared/components';
 import { Box, CircularProgress, Grid } from '@mui/material';
 
 import { LoggerService } from '@core/services';
 import { Allocation, Network } from '@base/dashboard-page/models';
-import { Placeholder } from '@base/dashboard-page/components';
+import { ClaimButton, Placeholder } from '@base/dashboard-page/components';
 import { DateService, WalletService } from '@shared/services';
 import { useSelector } from 'react-redux';
 import { RootState } from '@store/store';
@@ -91,7 +91,16 @@ function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi
                 title={allocation.projectName}
                 info={
                   isSameNetwork
-                    ? <Button type="primary" className="c-full-width" loading={claimInProgress} onClick={() => onClaimed(allocation)}>{buttonName}</Button>
+                    ? (
+                      <ClaimButton
+                        allocation={allocation}
+                        type="primary"
+                        className="c-full-width"
+                        buttonName={buttonName}
+                        loading={claimInProgress}
+                        onClick={onClaimed}
+                      />
+                    )
                     : (
                       loading
                         ? <div className="c-flex-center c-full-width"><CircularProgress color="inherit" /></div>
