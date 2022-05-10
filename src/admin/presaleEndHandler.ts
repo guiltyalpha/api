@@ -8,7 +8,7 @@ import { getChain } from '../shared/chainId';
 import { callProjectContract, ContractMethod } from '../shared/contract';
 
 export const handleFinishedSale = async (saleId: number) => {
-  console.log('start handling sale ', saleId);
+  // console.log('start handling sale ', saleId);
   try {
     const date1 = new Date();
 
