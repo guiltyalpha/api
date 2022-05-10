@@ -14,7 +14,7 @@ export const handleFinishedSale = async (saleId: number) => {
 
     const sale = await getRepository(Sale).findOne({ where: { id: saleId }, relations: ['project'] });
 
-    if (!sale) throw new Error('No sale id');
+    if (!sale || sale.project.projectAddress) throw new Error('No sale id or project adress');
 
     const chain = getChain(sale.project.network);
 
@@ -32,7 +32,7 @@ export const handleFinishedSale = async (saleId: number) => {
 
     await Promise.all(
       saleParticipants.map(async (wallet) => {
-        let investor = await getRepository(Investor).findOne({ where: { wallet } });
+        let investor = await getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
 
         if (!investor) {
           const newInvestor = new Investor();
