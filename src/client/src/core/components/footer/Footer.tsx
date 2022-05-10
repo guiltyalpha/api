@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import './Footer.scss';
+import st from './footer.module.css';
 import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
 import { api } from '@core/services';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
@@ -66,9 +67,21 @@ function Footer() {
             twitter={SOCIAL_MEDIA_LINKS.twitter}
             telegram={SOCIAL_MEDIA_LINKS.telegram}
             discord={SOCIAL_MEDIA_LINKS.discord}
+            medium={SOCIAL_MEDIA_LINKS.medium}
           />
         </div>
-        <div className="c-meta c-text-center">© 2022 CPAD.  All rights reserved.</div>
+
+        <div className="c-meta c-text-center">
+          <p>© 2022 CPAD.  All rights reserved.</p>
+
+          <div className={ st.nav }>
+            <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
+
+            <p className={ st.divider }>|</p>
+
+            <Link to="/privacy-policy" className={ st.link }>Privacy Policy</Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

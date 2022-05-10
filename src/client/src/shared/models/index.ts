@@ -6,3 +6,4 @@ export * from './Loading';
 export * from './Card';
 export * from './DropList';
 export * from './TabsData';
+export * from './AccordionType';

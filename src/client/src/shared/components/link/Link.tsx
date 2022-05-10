@@ -1,10 +1,11 @@
-import React, { HTMLAttributeAnchorTarget, ReactElement } from 'react';
+import React, { CSSProperties, HTMLAttributeAnchorTarget, ReactElement } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { Link as Lnk } from '@mui/material';
 
 function Link(
   props: {
     className?: string,
+    style?: CSSProperties,
     href?: string,
     rel?: 'noreferrer',
     underline?: 'none' | 'hover' | 'always',
@@ -18,6 +19,7 @@ function Link(
         styleOverrides: {
           root: {
             color: '#FF764A',
+            textDecorationColor: 'inherit',
           },
         },
       },
@@ -26,7 +28,17 @@ function Link(
 
   return (
     <ThemeProvider theme={theme}>
-      <Lnk onClick={props.onClick} href={props.href} target={props.target} rel={props.rel} underline={props.underline} className={props.className}>{props.children}</Lnk>
+      <Lnk
+        onClick={props.onClick}
+        style={props.style}
+        href={props.href}
+        target={props.target}
+        rel={props.rel}
+        underline={props.underline}
+        className={props.className}
+      >
+        {props.children}
+      </Lnk>
     </ThemeProvider>
   );
 }

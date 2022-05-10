@@ -5,17 +5,13 @@ import { createTheme } from '@mui/material/styles';
 import { DropListItem, DropListParams } from '@shared/models';
 import { Icon } from '@shared/components';
 
-function DropList({ items, onSelected, placeholder }: DropListParams) {
+function DropList({ items, onSelected, placeholder, className }: DropListParams) {
   const theme = createTheme({
     components: {
-      MuiFormControl: {
-
-      },
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
             borderColor: '#222222',
-
             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
               borderColor: '#222222',
             },
@@ -29,7 +25,6 @@ function DropList({ items, onSelected, placeholder }: DropListParams) {
           },
           select: {
             fontFamily: 'DM Sans, sans-serif',
-
             '.c-icon': {
               display: 'none',
             },
@@ -56,18 +51,14 @@ function DropList({ items, onSelected, placeholder }: DropListParams) {
           root: {
             fontFamily: 'DM Sans, sans-serif',
             padding: '10px 20px',
-
             '&:focus': {
               backgroundColor: '#ffffff',
             },
-
             '&:hover': {
               backgroundColor: 'rgba(0, 0, 0, 0.04)',
             },
-
             '&.Mui-selected': {
               backgroundColor: '#ffffff',
-
               '&:hover': {
                 backgroundColor: 'rgba(0, 0, 0, 0.04)',
               },
@@ -87,28 +78,35 @@ function DropList({ items, onSelected, placeholder }: DropListParams) {
 
   return (
     <ThemeProvider theme={theme}>
-      <FormControl sx={{ minWidth: 240 }} size="small">
-        {placeholder && <InputLabel id={placeholder}>{placeholder}</InputLabel>}
-        <Select
-          style={{ borderRadius: 0 }}
-          value={selected}
-          label={placeholder}
-          onChange={handleChange}
-        >
-          {
-            items.map(({ name, value }: DropListItem, index) => (
-              <MenuItem value={value} key={index}>
-                <div className="c-flex-between c-flex-grow">
-                  <span>{name}</span>
-                  {value === selected &&
-                    <Icon name="check-mark" />
-                  }
-                </div>
-              </MenuItem>
-            ))
-          }
-        </Select>
-      </FormControl>
+      <div className={className}>
+        <FormControl sx={{ minWidth: 240 }} size="small">
+          {placeholder && <InputLabel id={placeholder}>{placeholder}</InputLabel>}
+          <Select
+            style={{ borderRadius: 0 }}
+            value={items[0].value}
+            label={placeholder}
+            onChange={handleChange}
+          >
+            {
+              items.map(({ name, value, img }: DropListItem, index) => (
+                <MenuItem value={value} key={index}>
+                  <div className="c-flex-between c-flex-grow">
+                    <div>
+                      {!!img &&
+                        <img src={img} alt="network icon" className="c-vertical-middle" style={{ maxHeight: '20px', maxWidth: '20px', marginRight: '8px' }}/>
+                      }
+                      <span className="c-vertical-middle">{name}</span>
+                    </div>
+                    {value === selected &&
+                      <Icon name="check-mark" />
+                    }
+                  </div>
+                </MenuItem>
+              ))
+            }
+          </Select>
+        </FormControl>
+      </div>
     </ThemeProvider>
   );
 }

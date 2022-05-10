@@ -11,6 +11,24 @@
   &-img {
     height: 230px;
     width: 100%;
+
+    img {
+      max-height: 230px;
+      max-width: 100%;
+    }
+  }
+
+  &-network {
+    margin-left: 8px;
+    padding: 5px 8px;
+    background-color: #fef8eb;
+    letter-spacing: 2px;
+
+    img {
+      max-height: 19px;
+      max-width: 19px;
+      margin-right: 8px;
+    }
   }
 
   &-info {
@@ -26,11 +44,6 @@
 
   &-description {
     flex-grow: 3;
-  }
-
-  img {
-    max-height: 230px;
-    max-width: 100%;
   }
 
   .c-status-tba,

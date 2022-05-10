@@ -10,7 +10,9 @@ import ApplySection from './apply-section/ApplySection';
 import Card from './card/Card';
 import Tabs from './tabs/Tabs';
 import TabPanel from './tabs/tab-panel/TabPanel';
+import DropList from './drop-list/DropList';
 
+export { CustomizedAccordions } from './accordion';
 export {
   Icon,
   Button,
@@ -24,4 +26,5 @@ export {
   Card,
   Tabs,
   TabPanel,
+  DropList,
 };

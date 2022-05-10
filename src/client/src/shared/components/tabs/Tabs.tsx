@@ -1,12 +1,13 @@
 import React from 'react';
 import { Box, Tab, Tabs as Tbs, ThemeProvider } from '@mui/material';
 
-import { TabPanel } from '@shared/components';
+import './Tabs.scss';
+import { DropList, TabPanel } from '@shared/components';
 import { TabsData } from '@shared/models/TabsData';
 import { createTheme } from '@mui/material/styles';
-import DropList from '@shared/components/drop-list/DropList';
+import { DropListItem } from '@shared/models';
 
-function Tabs(props: { tabsData: Array<TabsData> }) {
+function Tabs(props: { tabsData: Array<TabsData>, dropListData: Array<DropListItem>, onDropListSelected: (value: any) => void; }) {
   const theme = createTheme({
     components: {
       MuiTabs: {
@@ -52,30 +53,30 @@ function Tabs(props: { tabsData: Array<TabsData> }) {
   };
 
   const onDropListSelected = (value: any) => {
-    console.log(value);
+    console.log('onDropListSelected', value);
   };
 
   return (
     <ThemeProvider theme={theme}>
-      <Box sx={{ width: '100%' }}>
-        <Tbs
-          value={value}
-          onChange={handleChange}
-        >
-          {tabsData?.length &&
-            tabsData.map((data: TabsData, index) => (
-              <Tab key={data.label}
-                   label={data.label}
-                   id={`simple-tabpanel-${index}`}
-                   aria-labelledby={`simple-tab-${index}`}
-              />
-            ))
-          }
-          <div style={{ flexGrow: 1, display: 'flex', justifyContent: 'end', marginTop: '8px' }}>
-            <DropList onSelected={onDropListSelected} items={[{ name: 'test1', value: 'test1' }, { name: 'test2', value: 'test2' }]} />
-          </div>
-        </Tbs>
-        {tabsData?.length &&
+      <Box className="c-tabs-wrap c-full-width">
+        <div>
+          <Tbs
+            value={value}
+            onChange={handleChange}
+          >
+            {tabsData?.length &&
+              tabsData.map((data: TabsData, index) => (
+                <Tab key={data.label}
+                     label={data.label}
+                     id={`simple-tabpanel-${index}`}
+                     aria-labelledby={`simple-tab-${index}`}
+                />
+              ))
+            }
+          </Tbs>
+          <DropList className="c-tabs-drop-list" onSelected={onDropListSelected} items={props.dropListData} />
+        </div>
+        {!!tabsData?.length &&
           tabsData.map((data: TabsData, index) => (
             <TabPanel value={value} index={index} key={data.label}>
               {data.panel}

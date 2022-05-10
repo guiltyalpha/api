@@ -12,7 +12,7 @@ function TabPanel(props: { children: ReactElement | string, value: number, index
       aria-labelledby={`simple-tab-${index}`}
     >
       {value === index && (
-        <Box sx={{ p: 3 }}>{children}</Box>
+        <Box>{children}</Box>
       )}
     </div>
   );

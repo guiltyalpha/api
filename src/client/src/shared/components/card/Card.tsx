@@ -5,7 +5,7 @@ import './Card.scss';
 import { ProjectStatusService } from '@home-page/services';
 import { CardParams } from '@shared/models';
 
-function Card({ imgUrl, imgAlt, status, title, subTitle, info, children }: CardParams) {
+function Card({ imgUrl, imgAlt, status, title, subTitle, info, children, network }: CardParams) {
   const transformedStatus = ProjectStatusService.transformStatus(status);
   const statusClasses = `c-status-${transformedStatus} c-font-12-18 c-letter-spacing-2`;
 
@@ -15,7 +15,15 @@ function Card({ imgUrl, imgAlt, status, title, subTitle, info, children }: CardP
           <img src={imgUrl} alt={imgAlt} />
         </div>
         <div className="c-card-info">
-          <p className={statusClasses}>{status} &nbsp;</p>
+          <div className="c-flex">
+            <p className={statusClasses}>{status}</p>
+            {!!network &&
+              <div className="c-card-network c-flex">
+                <img className="c-vertical-middle" src={network.icon} alt="network"/>
+                <span className="c-vertical-middle c-font-12-18">{network.networkName}</span>
+              </div>
+            }
+          </div>
           <Box mt={1}>
             <p className="c-font-bold c-font-20-28">{title}</p>
           </Box>
