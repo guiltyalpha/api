@@ -18,6 +18,7 @@ import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
 import st from './sticky-menu.module.css';
 import classnames from 'classnames';
+import { SignatureData } from '@base/project-page/models';
 
 StickyMenu.defaultProps = {
   image: true,
@@ -277,19 +278,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     const value = tokenInputValue;
 
     try {
-      const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
+      const signatureData = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
       const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
       const feeData = await provider.getFeeData();
       const nonce = await provider.getTransactionCount(wallet.address, 'latest');
       const signer = provider.getSigner(wallet.address);
 
       const tx: TransactionRequest = {
-        data: signature,
+        data: signatureData.transactionData,
         from: wallet.address,
         to: project.projectAddress,
         value: project.projectCurrency ? 0 : ethers.utils.parseUnits(value, 18),
         maxFeePerGas: feeData.maxFeePerGas,
-        gasLimit: ethers.utils.hexlify(40000000),
+        gasLimit: signatureData.gasLimit,
+        gasPrice: signatureData.gasPrice,
         nonce,
       };
 
