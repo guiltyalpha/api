@@ -121,15 +121,21 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const chain = getChain(sale.project.network);
 
+  console.log('start project cur');
+
   const projectCurrencyDecimals: number = sale.project.projectCurrencyAddress
     ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
     : 18;
+
+  console.log('projectCurrencyDecimals', projectCurrencyDecimals);
 
   let tokenDecimals = 0;
 
   if (sale.project.projectType === 'IDO' && sale.project.tokenAddress) {
     tokenDecimals = await callStableContract('decimals', sale.project.tokenAddress, chain.node);
   }
+
+  console.log('tokenDecimals ', tokenDecimals);
 
   await getRepository(Project).update(sale.projectId, { projectCurrencyDecimals, tokenDecimals });
 
@@ -163,18 +169,19 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
-  const gasPrice = await web3.eth.getGasPrice();
+  console.log('sign deploy sale transaction');
 
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: sale.project.projectAddress,
-    gas: 500000,
-    gasPrice,
+    gas: 1000000,
+    gasPrice: sale.project.network === 'BSC' ? 5 * 1e9 : 10 * 1e9,
     data: transactionData,
   });
 
   if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
 
+  console.log('start sending');
   const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction).catch((err) => err.receipt);
 
   console.log(txResult);

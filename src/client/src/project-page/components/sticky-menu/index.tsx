@@ -19,15 +19,13 @@ import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
 import st from './sticky-menu.module.css';
 
-export const StickyMenu = ({
-  project,
+export const StickyMenu = ({ project,
   sale,
   contract,
   projectCurrencyAbi,
   allowance,
   image,
-  sticky
-}: MenuParams) => {
+  sticky }: MenuParams) => {
   const wallet = useSelector((state: RootState) => state.wallet);
   const tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -63,7 +61,7 @@ export const StickyMenu = ({
 
   balanceFontSizeClass = goal.length < 21 ? 'c-font-20-28' : balanceFontSizeClass;
   balanceFontSizeClass = goal.length < 13 ? 'c-font-32-42' : balanceFontSizeClass;
-  const balanceClasses = `${balanceFontSizeClass} c-flex ${ st.goal } c-flex-items-center c-flex-center`;
+  const balanceClasses = `${balanceFontSizeClass} c-flex ${st.goal} c-flex-items-center c-flex-center`;
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
@@ -508,7 +506,7 @@ export const StickyMenu = ({
           >
             <span className="c-text-gray c-font-14-20">Price:</span>
 
-            <span className="c-font-14-20 c-nowrap">{`1 ${ tokenCurrency } = ${ pricePerToken } ${ currency }`}</span>
+            <span className="c-font-14-20 c-nowrap">{`1 ${tokenCurrency} = ${pricePerToken} ${currency}`}</span>
           </Box>
 
           { false &&
@@ -689,9 +687,9 @@ export const StickyMenu = ({
       </div>
     </div>
   );
-}
+};
 
 StickyMenu.defaultProps = {
   image: true,
-  sticky: false
+  sticky: false,
 } as Partial<MenuParams>;

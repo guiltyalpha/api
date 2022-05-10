@@ -49,7 +49,7 @@ export const walletSlice = createSlice({
   reducers: {
     resetAddress: reset,
     updateMTMStatus: updateMetamaskStatus,
-    updateMTMInstallClickedStatus: updateMetamaskInstallClickedStatus
+    updateMTMInstallClickedStatus: updateMetamaskInstallClickedStatus,
   },
   extraReducers(builder) {
     builder

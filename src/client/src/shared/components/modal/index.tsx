@@ -7,11 +7,11 @@ import { Icon } from '@shared/components';
 const BootstrapDialog = styled(Dialog)(() => ({
   '& .MuiPaper-root': {
     margin: '20px',
-    borderRadius: '0'
+    borderRadius: '0',
   },
   '& .MuiDialogContent-root': {
-    padding: '47px'
-  }
+    padding: '47px',
+  },
 }));
 
 export interface DialogHeader {
@@ -36,8 +36,8 @@ const BootstrapDialogTitle = styled((props: DialogHeader) => {
     position: 'absolute',
     top: '19px',
     right: '19px',
-    cursor: 'pointer'
-  }
+    cursor: 'pointer',
+  },
 }));
 
 type Props = {
@@ -46,11 +46,9 @@ type Props = {
   handleClose: () => void
 }
 
-export const Modal = ({
-  isOpen,
+export const Modal = ({ isOpen,
   children,
-  handleClose
-}: Props) => {
+  handleClose }: Props) => {
   return (
     <BootstrapDialog
       onClose={ handleClose }
@@ -63,4 +61,4 @@ export const Modal = ({
       </DialogContent>
     </BootstrapDialog>
   );
-}
+};

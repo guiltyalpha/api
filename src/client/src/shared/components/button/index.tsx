@@ -20,8 +20,7 @@ type Props = {
   onClick?: (event: any) => void,
 }
 
-export const Button = styled(({
-  id,
+export const Button = styled(({ id,
   className,
   children,
   loading,
@@ -31,8 +30,7 @@ export const Button = styled(({
   disabled,
   href,
   target,
-  onClick
-}: Props) => {
+  onClick }: Props) => {
   const theme = createTheme({
     components: {
       MuiButton: {
@@ -118,12 +116,12 @@ export const Button = styled(({
     boxShadow: 'none',
     [theme.breakpoints.down('sm')]: {
       minWidth: '100%',
-      width: '100%'
+      width: '100%',
     },
     ':hover': {
       boxShadow: 'none',
-    }
-  }
+    },
+  };
 });
 
 Button.defaultProps = {

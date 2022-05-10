@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Box } from '@mui/material';
-import './Header.scss';
+
 import { Icon, Navigation, SocialMedia } from '@shared/components';
 import MobileMenu from '@core/components/header/mobile-menu/MobileMenu';
 import { Wallet } from './wallet';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
+
+import './Header.scss';
 
 function Header() {
   const [isMenuOpened, setIsMenuOpened] = useState<boolean>(false);

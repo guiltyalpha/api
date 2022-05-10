@@ -114,6 +114,10 @@ export interface ContractEvent<TContractMethod extends ContractMethod = Contract
 }
 
 export const callStableContract = async (method: string, contractAddress: string, node: string) => {
+  console.log(method);
+  console.log(contractAddress);
+  console.log(node);
+
   const web3 = new Web3(node);
 
   const contract = new web3.eth.Contract(projectCurrencyABI as AbiItem[], contractAddress);

@@ -96,6 +96,7 @@ export class CreateProjectDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
   tokenAddress!: string | null;
 
   @Expose()
