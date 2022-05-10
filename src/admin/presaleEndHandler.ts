@@ -8,13 +8,15 @@ import { getChain } from '../shared/chainId';
 import { callProjectContract, ContractMethod } from '../shared/contract';
 
 export const handleFinishedSale = async (saleId: number) => {
-  console.log('start handling sale ', saleId);
+  // console.log('start handling sale ', saleId);
   try {
     const date1 = new Date();
 
     const sale = await getRepository(Sale).findOne({ where: { id: saleId }, relations: ['project'] });
 
-    if (!sale || sale.project.projectAddress) throw new Error('No sale id or project adress');
+    if (!sale || sale.project.projectAddress) {
+      return;
+    }
 
     const chain = getChain(sale.project.network);
 

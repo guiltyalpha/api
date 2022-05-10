@@ -45,7 +45,7 @@ function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi
     const contract = new ethers.Contract(allocation.projectAddress, props.projectAbi, signer);
 
     setClaimInProgress(true);
-    contract.claim(allocation.availableClaim.toString())
+    contract.claim(allocation.saleId)
       .then(() => {
         setButtonName('Success');
         setClaimInProgress(false);

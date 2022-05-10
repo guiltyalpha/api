@@ -1,5 +1,6 @@
 import { api } from '@core/services';
 import { GetProject } from '@common/interfaces';
+import { SignatureData } from '@base/project-page/models';
 
 export default class ProjectService {
   public static getProject(id: string): Promise<GetProject> {
@@ -14,7 +15,7 @@ export default class ProjectService {
     return api.get('project-currency-abi');
   }
 
-  public static postGetSignature(id: number, data: {wallet: string, amount: number}): Promise<string> {
+  public static postGetSignature(id: number, data: {wallet: string, amount: number}): Promise<SignatureData> {
     return api.post(`/sale/${id}/transaction`, data);
   }
 }

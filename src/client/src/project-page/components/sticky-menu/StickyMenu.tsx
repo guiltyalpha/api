@@ -275,19 +275,20 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     const value = tokenInputValue;
 
     try {
-      const signature = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
+      const signatureData = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
       const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
       const feeData = await provider.getFeeData();
       const nonce = await provider.getTransactionCount(wallet.address, 'latest');
       const signer = provider.getSigner(wallet.address);
 
       const tx: TransactionRequest = {
-        data: signature,
+        data: signatureData.transactionData,
         from: wallet.address,
         to: project.projectAddress,
         value: project.projectCurrency ? 0 : ethers.utils.parseUnits(value, 18),
         maxFeePerGas: feeData.maxFeePerGas,
-        gasLimit: ethers.utils.hexlify(40000000),
+        gasLimit: signatureData.gasLimit,
+        gasPrice: signatureData.gasPrice,
         nonce,
       };
 
@@ -524,7 +525,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             <span className="c-font-14-20 c-nowrap">{`1 ${tokenCurrency} = ${pricePerToken} ${currency}`}</span>
           </Box>
 
-          { false &&
+          { sale.hideAllocation &&
             <>
               <Box
                 className="c-flex-between c-flex-items-center"

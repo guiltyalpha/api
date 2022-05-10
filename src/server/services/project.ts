@@ -86,6 +86,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
         minAllocation: x.minAllocation,
         maxAllocation: x.maxAllocation,
         pricePerToken: x.pricePerToken,
+        hideAllocation: x.hideAllocation,
       };
     }),
   };
@@ -132,7 +133,11 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     chain.node,
   );
 
-  return transactionData;
+  return {
+    transactionData,
+    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    gasPrice: sale.gasPrice,
+  };
 };
 
 const getSignature = (messageHash: string, node: string) => {
