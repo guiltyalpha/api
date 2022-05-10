@@ -163,13 +163,13 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
-  const gasPrice = await web3.eth.getGasPrice();
+  console.log('sign deploy sale transaction');
 
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: sale.project.projectAddress,
-    gas: 500000,
-    gasPrice,
+    gas: 1000000,
+    gasPrice: 10,
     data: transactionData,
   });
 
