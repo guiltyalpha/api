@@ -5,6 +5,7 @@ import { ethers } from 'ethers';
 export interface WalletState {
   isConnected: boolean
   isMetamaskInstalled: boolean
+  isMetamaskInstalledClicked: boolean
   address: string
   shortAddress: string
   status: LoadingStatus
@@ -23,9 +24,10 @@ export interface WalletData {
 }
 
 export interface WalletTokenData {
-  status?: LoadingStatus
-  balance: number
-  isTokenApproved: boolean
+  status?: LoadingStatus;
+  balance: number;
+  isTokenApproved: boolean;
+  decimals: number;
 }
 
 export interface WalletTokenParams {

@@ -265,6 +265,10 @@ function Icons() {
             <path d="M39.0199 52.0532L19.3212 57.8159L12.7676 78.2302H30.244L41.9578 78.3809L33.0689 61.0551L39.0199 52.0532Z" fill="#F6851B" stroke="#F6851B" strokeWidth="0.313873" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M65.7629 61.9965L67.0058 40.2639L72.7309 24.7837H47.3071L52.9569 40.2639L54.2751 61.9965L54.7271 68.8515L54.7648 85.7253H65.1979L65.2732 68.8515L65.7629 61.9965Z" fill="#F6851B" stroke="#F6851B" strokeWidth="0.313873" strokeLinecap="round" strokeLinejoin="round"/>
           </symbol>
+
+          <svg id="check-mark" viewBox="0 0 17 13" fill="none">
+            <path d="M1 6L6 11L16 1" stroke="#FF6633" strokeWidth="2"/>
+          </svg>
         </defs>
       </svg>
     </div>

@@ -53,12 +53,15 @@ export interface GetProject {
 }
 
 export interface Dashboard {
-  projectId: number;
-  projectName: string;
-  // vesting: number[];
   previewImage: string;
-  chainId: number;
-  projectAddress: string;
+  projectName: string;
   tokenSymbol: string;
-  node: string;
+  boughtAllocation: number;
+  claimedAllocation: number;
+  nextClaimDate: Date;
+  saleId: string;
+  projectAddress: string;
+  projectCurrency: string;
+  pricePerToken: number;
+  availableClaim: number;
 }

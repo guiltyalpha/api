@@ -120,6 +120,18 @@ export class Project {
   @Column('varchar', { default: null, nullable: true })
   participateButton!: string | null;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  tokenDecimals!: number;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  projectCurrencyDecimals!: number;
+
   @CreateDateColumn()
   createdAt!: Date;
 

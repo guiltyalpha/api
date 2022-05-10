@@ -121,9 +121,17 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const chain = getChain(sale.project.network);
 
-  const decimals = sale.project.projectCurrencyAddress
+  const projectCurrencyDecimals: number = sale.project.projectCurrencyAddress
     ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
     : 18;
+
+  let tokenDecimals = 0;
+
+  if (sale.project.projectType === 'IDO' && sale.project.tokenAddress) {
+    tokenDecimals = await callStableContract('decimals', sale.project.tokenAddress, chain.node);
+  }
+
+  await getRepository(Project).update(sale.projectId, { projectCurrencyDecimals, tokenDecimals });
 
   const config = getConfig();
 
@@ -135,14 +143,17 @@ export const deploySale = async (saleId: Sale['id']) => {
       method: ContractMethod.newTokenSale,
       params: {
         $1saleId: sale.id.toString(),
-        $2tokenAddress: sale.project.tokenAddress as string, //add validation
+        $2tokenAddress: sale.project.tokenAddress as string,
         $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
         $4tokenHolder: sale.tokenHolder,
-        $5totalSupply: sale.totalSupply,
-        $6tokenPrice: web3.utils.toBN(sale.pricePerToken + '0'.repeat(decimals)),
+        $5totalSupply: web3.utils.toBN(sale.totalSupply + '0'.repeat(tokenDecimals)),
+        $6tokenPrice: web3.utils.toBN(sale.pricePerToken + '0'.repeat(projectCurrencyDecimals - tokenDecimals)),
         $7startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $8endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $9claimPeriods: sale.vesting, //add validation
+        $9claimPeriods: sale.vesting.map((x, i) => {
+          if (i % 2 === 0) return x;
+          return x / 1000;
+        }),
         $10IsNFT: sale.project.projectType === 'INO',
       },
     },

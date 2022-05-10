@@ -37,9 +37,11 @@ function MobileMenu(props: {onClick?: () => void}) {
                 Home
               </NavLink>
             </ListItem>
-            <div className="c-disabled-item c-font-24-31">
-              <div className="c-coming-soon">Dashboard</div>
-            </div>
+            <ListItem button divider={true}>
+              <NavLink className="c-mobile-link c-font-24-31 c-text-no-decoration" to="/dashboard" onClick={props.onClick}>
+                Dashboard
+              </NavLink>
+            </ListItem>
             <ListItem button divider={true}>
               <a className="c-mobile-link c-font-24-31 c-text-no-decoration" href="https://collectible.to/" target="_blank" rel="noreferrer" onClick={props.onClick}>Analytics</a>
             </ListItem>

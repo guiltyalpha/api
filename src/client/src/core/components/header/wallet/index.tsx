@@ -9,7 +9,8 @@ import { RootState } from '@store/store';
 import {
   resetAddress,
   fetchWalletData,
-  updateMTMStatus
+  updateMTMStatus,
+  updateMTMInstallClickedStatus
 } from '@store/reducers/wallet';
 import { WalletService } from '@shared/services';
 import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
@@ -100,6 +101,16 @@ export const Wallet = () => {
         await connect();
       }
     });
+  };
+
+  const handleInstallMetamask = () => {
+    if(!wallet.isMetamaskInstalledClicked) {
+      dispatch(updateMTMInstallClickedStatus(true))
+
+      return;
+    }
+
+    location.reload();
   };
 
   useEffect(() => {
@@ -202,17 +213,21 @@ export const Wallet = () => {
             component="p"
             mt={ 3.75 }
             mb={ 3 }
-          >You need Metamask wallet to continue</Box>
+          >{ !wallet.isMetamaskInstalledClicked
+            ? 'You need Metamask wallet to continue'
+            : 'You need to reload the page to see the changes'
+          }</Box>
 
           <Button
             type="primary"
             size="small"
             href="https://metamask.io/download/"
             target="_blank"
-            onClick={ () => {
-              dispatch(updateMTMStatus(true))
-            } }
-          >Install Metamask</Button>
+            onClick={ handleInstallMetamask }
+          >{ !wallet.isMetamaskInstalledClicked
+            ? 'Install Metamask'
+            : 'Reload Page'
+          }</Button>
         </section>
       </Modal>
     </ThemeProvider>

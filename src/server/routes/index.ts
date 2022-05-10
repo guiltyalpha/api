@@ -7,6 +7,7 @@ import { project } from './project';
 import { email } from './email';
 import { abiFunctions } from './abi';
 import { dashboard } from './dashboard';
+import { network } from './network';
 
 export const router = express.Router();
 
@@ -26,4 +27,5 @@ api.use(project);
 api.use(email);
 api.use(abiFunctions);
 api.use(dashboard);
+api.use(network);
 api.use(errorRequestHandler);

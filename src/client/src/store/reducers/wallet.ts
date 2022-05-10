@@ -5,6 +5,7 @@ import { WalletData, WalletState } from '@shared/models';
 const initialState: WalletState = {
   isConnected: false,
   isMetamaskInstalled: true,
+  isMetamaskInstalledClicked: false,
   address: '',
   shortAddress: '',
   status: 'idle',
@@ -38,12 +39,17 @@ const updateMetamaskStatus = (state: WalletState, action: PayloadAction<boolean>
   state.isMetamaskInstalled = action.payload;
 };
 
+const updateMetamaskInstallClickedStatus = (state: WalletState, action: PayloadAction<boolean>) => {
+  state.isMetamaskInstalledClicked = action.payload;
+};
+
 export const walletSlice = createSlice({
   name: 'wallet',
   initialState,
   reducers: {
     resetAddress: reset,
-    updateMTMStatus: updateMetamaskStatus
+    updateMTMStatus: updateMetamaskStatus,
+    updateMTMInstallClickedStatus: updateMetamaskInstallClickedStatus
   },
   extraReducers(builder) {
     builder
@@ -66,6 +72,6 @@ export const walletSlice = createSlice({
   },
 });
 
-export const { resetAddress, updateMTMStatus } = walletSlice.actions;
+export const { resetAddress, updateMTMStatus, updateMTMInstallClickedStatus } = walletSlice.actions;
 
 export default walletSlice.reducer;
