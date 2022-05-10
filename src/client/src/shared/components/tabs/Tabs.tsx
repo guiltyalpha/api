@@ -53,6 +53,7 @@ function Tabs(props: { tabsData: Array<TabsData>, dropListData: Array<DropListIt
   };
 
   const onDropListSelected = (value: any) => {
+    // eslint-disable-next-line no-console
     console.log('onDropListSelected', value);
   };
 
