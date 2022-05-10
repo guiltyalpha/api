@@ -1,9 +1,11 @@
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
+import { presaleEndHandler } from '../presaleEndHandler';
 import { getEmails } from '../services/email';
 
 import { saveImage } from '../services/image';
+import { createNetwork } from '../services/network';
 import {
   createHeroSection,
   createProject,
@@ -15,6 +17,7 @@ import {
   updateProject,
   updateSale,
 } from '../services/project';
+import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
@@ -223,6 +226,39 @@ admin.post('/sale/:id/deploy', async (req, res, next) => {
     const result = await deploySale(saleId);
 
     res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/handler', async (req, res, next) => {
+  try {
+    const emails = await presaleEndHandler();
+
+    res.send(emails);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/network', async (req, res, next) => {
+  try {
+    const createNetworkDto = plainToClass(CreateNetworkDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(createNetworkDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await createNetwork(createNetworkDto);
+
+    res.send(true);
   } catch (err) {
     next(err);
   }

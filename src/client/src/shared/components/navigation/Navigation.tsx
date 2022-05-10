@@ -14,8 +14,10 @@ function Navigation(props: { theme: Theme }) {
             Home
           </NavLink>
         </li>
-        <li className="c-coming-soon c-flex-items-center c-md-flex-center">
-          <span>Dashboard</span>
+        <li>
+          <NavLink to="/dashboard" className="c-flex-items-center c-md-flex-center">
+            Dashboard
+          </NavLink>
         </li>
         <li>
           <a className="c-flex-items-center c-md-flex-center" href="https://collectible.to/" target="_blank" rel="noreferrer" >Analytics</a>

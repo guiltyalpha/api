@@ -72,6 +72,9 @@ export class Sale {
   @OneToMany(() => DeployHistory, (s) => s.sale)
   deploys!: DeployHistory[];
 
+  @Column('boolean', { default: false })
+  handled!: boolean;
+
   @ManyToOne(() => Project, { nullable: false, cascade: true })
   @JoinColumn()
   project!: Project;

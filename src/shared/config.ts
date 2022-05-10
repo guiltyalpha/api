@@ -70,6 +70,11 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   PRIVATE_KEY_FOR_SIGN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REACT_APP_ENVIRONMENT!: 'dev' | 'prod';
 }
 
 export interface Constants {

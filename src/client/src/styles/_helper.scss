@@ -44,6 +44,10 @@
   justify-content: flex-end;
 }
 
+.c-flex-grow {
+  flex-grow: 1;
+}
+
 .c-vertical-middle {
   vertical-align: middle;
 }
@@ -87,6 +91,10 @@
 
 .c-nowrap {
   white-space: nowrap;
+}
+
+.c-pointer {
+  cursor: pointer;
 }
 
 .c-clamp-four-lines {
