@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './index.scss';
+import './index.css';
 import reportWebVitals from './reportWebVitals';
 import { ThemeProvider } from '@mui/material';
 import { createTheme } from '@mui/material/styles';
@@ -17,11 +18,28 @@ import Footer from './core/components/footer/Footer';
 import ScrollHandler from './core/components/scroll/ScrollHandler';
 import Home from './home-page/components/home/Home';
 import Project from './project-page/components/project/Project';
+import { PrivacyPolicy } from './privacy-policy-page';
+import { TermsAndCondition } from './terms-and-condition-page';
 import NotFound from './core/components/not-found/NotFound';
 import Dashboard from './dashboard-page/components/dashboard/Dashboard';
 import { LoggerService } from './core/services';
 
 const theme = createTheme({
+  typography: {
+    fontFamily: [
+      'DM Sans',
+      '-apple-system',
+      'BlinkMacSystemFont',
+      '"Segoe UI"',
+      'Roboto',
+      '"Helvetica Neue"',
+      'Arial',
+      'sans-serif',
+      '"Apple Color Emoji"',
+      '"Segoe UI Emoji"',
+      '"Segoe UI Symbol"',
+    ].join(','),
+  },
   breakpoints: {
     values: {
       xs: 0,
@@ -52,6 +70,8 @@ ReactDOM.render(
             <Route path="/" exact element={<Home />} />
             <Route path="/project/:id" exact element={<Project />} />
             <Route path="/dashboard" exact element={<Dashboard />} />
+            <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
+            <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

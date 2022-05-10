@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 
 import './Placeholder.scss';
 import { HelperService } from '@shared/services';
@@ -6,14 +6,16 @@ import { Box, Grid } from '@mui/material';
 import { Button } from '@shared/components';
 import { NavLink } from 'react-router-dom';
 
-function Placeholder() {
+function Placeholder(props: {title?: string, children: ReactElement | string, subTitle?: string, buttonRedirect?: boolean}) {
   const isSmall = HelperService.isSmallBP()();
 
   return (
     <section className="c-placeholder c-sm-container">
-      <Box className="c-font-40-48 c-sm-font-28-34" mt={isSmall ? 5 : 15}>
-        Claim available tokens
-      </Box>
+      {!!props.title &&
+        <Box className="c-font-40-48 c-sm-font-28-34" mt={isSmall ? 5 : 15}>
+          {props.title}
+        </Box>
+      }
       <div className="c-placeholder-container">
         <Grid container
           className="c-sm-container"
@@ -27,12 +29,13 @@ function Placeholder() {
           ))}
         </Grid>
         <div className="c-placeholder-info c-text-center">
-          <Box className="c-font-28-36" mt={16}>You haven&#39;t participated in projects</Box>
-          <Box className="c-font-20-28" mt={2} mb={4}>Start by reviewing and participating in ongoing and upcoming projects</Box>
-          <NavLink className="c-mobile-link c-font-24-31 c-text-no-decoration" to="/#upcoming-project">
-            <Button type="primary">View Projects</Button>
-          </NavLink>
-
+          <Box className="c-font-28-36" mt={16}>{props.children}</Box>
+          {!!props.subTitle && <Box className="c-font-20-28" mt={2} mb={4}>{props.subTitle}</Box>}
+          {!!props.buttonRedirect &&
+            <NavLink className="c-mobile-link c-font-24-31 c-text-no-decoration" to="/#upcoming-project">
+              <Button type="primary">View Projects</Button>
+            </NavLink>
+          }
         </div>
       </div>
     </section>

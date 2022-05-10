@@ -8,4 +8,8 @@ export interface CardParams {
   info?: ReactElement,
   subTitle?: string,
   children?: ReactElement,
+  network?: {
+    icon: string;
+    networkName: string;
+  }
 }

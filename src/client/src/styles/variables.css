@@ -1,0 +1,54 @@
+:root {
+  /* Constants */
+
+  /* white */
+  --color-w1: #fff;
+
+  /* black */
+  --color-b1: #222222;
+  --color-b2: #444444;
+  --color-b3: #666666;
+  --color-b7: rgba(34, 34, 34, 0.1);
+
+  /* orange */
+  --color-o1: #EE501B;
+  --color-o2: #ff6633;
+
+  /* gray */
+  --color-g2: #e9e9e9;
+  --color-g6: #909090;
+
+  /* green */
+  --color-gr1: #00B99B;
+
+  --sm: 600px;
+
+  /* Changeable variables */
+
+  /* text */
+  --text-color-2: var(--color-b2);
+
+  /* accordion */
+  --accordion-icon-color: var(--color-b1);
+  --accordion-icon-hover-color: var(--color-o1);
+  --accordion-border-color: var(--color-b7);
+  --accordion-content-text-color: var(--color-b3);
+
+  /* footer */
+  --footer-nav-color: var(--color-g6);
+
+  /* project */
+  --project-background-color: var(--color-w1);
+  --project-tint-background-color: var(--color-b1);
+  --project-title-color: var(--color-w1);
+  --project-status-text-color: var(--color-w1);
+  --project-status-background-color: var(--color-gr1);
+
+  /* sticky-menu */
+  --sticky-menu-border-color: var(--color-b1);
+  --sticky-menu-background-color: var(--color-w1);
+
+  /* progress-bar */
+  --progress-bar-background-color: var(--color-g2);
+  --progress-bar-background-color-fill: var(--color-o2);
+}

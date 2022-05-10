@@ -1,0 +1,19 @@
+.wrapper {
+  margin: 0 0 80px;
+  padding: 0 20px;
+}
+
+.title {
+  margin-bottom: 12px;
+}
+
+@media (min-width: 600px) {
+  .wrapper {
+    margin: 0 0 135px;
+    padding: 0;
+  }
+
+  .title {
+    margin-bottom: 40px;
+  }
+}
