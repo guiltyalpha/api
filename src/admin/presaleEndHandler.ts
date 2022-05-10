@@ -14,7 +14,9 @@ export const handleFinishedSale = async (saleId: number) => {
 
     const sale = await getRepository(Sale).findOne({ where: { id: saleId }, relations: ['project'] });
 
-    if (!sale || sale.project.projectAddress) throw new Error('No sale id or project adress');
+    if (!sale || sale.project.projectAddress) {
+      return;
+    }
 
     const chain = getChain(sale.project.network);
 
