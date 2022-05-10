@@ -1,9 +1,10 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { WalletService } from '@shared/services';
 import { WalletData, WalletState } from '@shared/models';
 
 const initialState: WalletState = {
   isConnected: false,
+  isMetamaskInstalled: true,
   address: '',
   shortAddress: '',
   status: 'idle',
@@ -33,28 +34,38 @@ const reset = (state: WalletState) => {
   };
 };
 
+const updateMetamaskStatus = (state: WalletState, action: PayloadAction<boolean>) => {
+  state.isMetamaskInstalled = action.payload;
+};
+
 export const walletSlice = createSlice({
   name: 'wallet',
   initialState,
   reducers: {
     resetAddress: reset,
+    updateMTMStatus: updateMetamaskStatus
   },
   extraReducers(builder) {
     builder
       .addCase(fetchWalletData.pending, (state) => {
+        state.isMetamaskInstalled = true;
         state.status = 'pending';
       })
       .addCase(fetchWalletData.fulfilled, (state, action) => {
+        state.isMetamaskInstalled = true;
         state.address = action.payload.address;
         state.shortAddress = WalletService.getShortAddress(action.payload.address);
         state.status = 'fulfilled';
         state.isConnected = !!action.payload.address;
         state.network = action.payload.network;
       })
-      .addCase(fetchWalletData.rejected, reset);
+      .addCase(fetchWalletData.rejected, (state) => {
+        state.isMetamaskInstalled = false;
+        reset(state);
+      });
   },
 });
 
-export const { resetAddress } = walletSlice.actions;
+export const { resetAddress, updateMTMStatus } = walletSlice.actions;
 
 export default walletSlice.reducer;

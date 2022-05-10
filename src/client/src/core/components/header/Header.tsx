@@ -4,7 +4,7 @@ import { Box } from '@mui/material';
 import './Header.scss';
 import { Icon, Navigation, SocialMedia } from '@shared/components';
 import MobileMenu from '@core/components/header/mobile-menu/MobileMenu';
-import Wallet from '@core/components/header/wallet/Wallet';
+import { Wallet } from './wallet';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 
 function Header() {

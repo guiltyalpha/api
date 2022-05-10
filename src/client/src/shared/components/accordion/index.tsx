@@ -76,7 +76,7 @@ type Props = {
   items: IAccordionItem[]
 }
 
-export const CustomizedAccordions = ({
+export const Accordions = ({
   items
 }: Props ) => {
   const [expanded, setExpanded] = React.useState<number | false>(false);

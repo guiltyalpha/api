@@ -1,46 +1,42 @@
 import React, { ReactElement } from 'react';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { styled, createTheme, ThemeProvider  } from '@mui/material/styles';
 import { Button as Btn } from '@mui/material';
 import { ButtonType } from '@shared/models';
 import { Icon } from '@shared/components';
 
 import './Button.scss';
 
-function Button(
-  props: {
-    id?: string,
-    className?: string,
-    children: ReactElement | string,
-    loading?: boolean,
-    size?: 'small' | 'medium' | 'large',
-    variant?: 'text' | 'outlined' | 'contained',
-    type: ButtonType,
-    disabled?: boolean,
-    onClick?: (event: any) => void,
-  }) {
-  const defaultTheme = createTheme();
+type Props = {
+  id?: string,
+  className?: string,
+  children: ReactElement | string,
+  loading?: boolean,
+  size?: 'small' | 'medium' | 'large',
+  variant?: 'text' | 'outlined' | 'contained',
+  type: ButtonType,
+  disabled?: boolean,
+  href?: string,
+  target?: '_blank' | '_parent' | '_self' | '_top',
+  onClick?: (event: any) => void,
+}
+
+export const Button = styled(({
+  id,
+  className,
+  children,
+  loading,
+  size,
+  variant,
+  type,
+  disabled,
+  href,
+  target,
+  onClick
+}: Props) => {
   const theme = createTheme({
     components: {
       MuiButton: {
         styleOverrides: {
-          root: {
-            fontFamily: 'DM Sans, sans-serif',
-            borderRadius: 0,
-            textTransform: 'none',
-            paddingLeft: '24px',
-            paddingRight: '24px',
-            fontSize: '16px',
-            lineHeight: '20px',
-            minWidth: '200px',
-            boxShadow: 'none',
-            [defaultTheme.breakpoints.down('sm')]: {
-              minWidth: '100%',
-              width: '100%',
-            },
-            ':hover': {
-              boxShadow: 'none',
-            },
-          },
           sizeMedium: {
             paddingTop: '14px',
             paddingBottom: '14px',
@@ -93,20 +89,44 @@ function Button(
   });
 
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider theme={ theme }>
       <Btn
-        variant={props.variant || 'contained'}
-        size={props.size || 'medium'}
-        id={props.id}
-        onClick={props.onClick}
-        color={props.type}
-        className={props.className}
-        disabled={props.disabled}
+        id={ id }
+        href={ href }
+        size={ size }
+        color={ type }
+        target= { target }
+        variant={ variant }
+        disabled={ disabled }
+        className={ className }
+        onClick={ onClick }
       >
-        {props.loading ? <Icon name="loading" className="c-button-loading" /> : props.children}
+        { loading ? <Icon name="loading" className="c-button-loading" /> : children }
       </Btn>
     </ThemeProvider>
   );
-}
+})(({ theme }) => {
+  return {
+    fontFamily: 'DM Sans, sans-serif',
+    borderRadius: 0,
+    textTransform: 'none',
+    paddingLeft: '24px',
+    paddingRight: '24px',
+    fontSize: '16px',
+    lineHeight: '20px',
+    minWidth: '200px',
+    boxShadow: 'none',
+    [theme.breakpoints.down('sm')]: {
+      minWidth: '100%',
+      width: '100%'
+    },
+    ':hover': {
+      boxShadow: 'none',
+    }
+  }
+});
 
-export default Button;
+Button.defaultProps = {
+  variant: 'contained',
+  size: 'medium',
+} as Partial<Props>;

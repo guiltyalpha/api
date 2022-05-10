@@ -3,42 +3,43 @@ import { GetProject } from '@common/interfaces';
 import { ethers } from 'ethers';
 
 export interface WalletState {
-  isConnected: boolean;
-  address: string;
-  shortAddress: string;
-  status: LoadingStatus;
-  network: NetworkData;
+  isConnected: boolean
+  isMetamaskInstalled: boolean
+  address: string
+  shortAddress: string
+  status: LoadingStatus
+  network: NetworkData
 }
 
 export interface NetworkData {
-  chainId: number | null;
-  ensAddress?: string;
-  name: string;
+  chainId: number | null
+  ensAddress?: string
+  name: string
 }
 
 export interface WalletData {
-  address: string;
-  network: NetworkData;
+  address: string
+  network: NetworkData
 }
 
 export interface WalletTokenData {
-  status?: LoadingStatus;
-  balance: number;
-  isTokenApproved: boolean;
+  status?: LoadingStatus
+  balance: number
+  isTokenApproved: boolean
 }
 
 export interface WalletTokenParams {
-  projectCurrencyAbi: any;
-  projectCurrencyAddress: string;
-  projectAddress: string;
-  projectChainId: number;
-  amount: number;
+  projectCurrencyAbi: any
+  projectCurrencyAddress: string
+  projectAddress: string
+  projectChainId: number
+  amount: number
 }
 
 export interface SaleData {
-  isTheSameDate: boolean;
-  startSale: string;
-  endSale: string;
+  isTheSameDate: boolean
+  startSale: string
+  endSale: string
 }
 
 export interface MenuParams {
@@ -47,7 +48,7 @@ export interface MenuParams {
   contract: ethers.Contract
   projectCurrencyAbi: any
   allowance: number
-  image: boolean,
+  image: boolean
   sticky: boolean
 }
 
