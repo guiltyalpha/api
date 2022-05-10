@@ -105,7 +105,7 @@ export const Wallet = () => {
 
   const handleInstallMetamask = () => {
     if(!wallet.isMetamaskInstalledClicked) {
-      dispatch(updateMTMInstallClickedStatus(true))
+      dispatch(updateMTMInstallClickedStatus(true));
 
       return;
     }
@@ -221,7 +221,7 @@ export const Wallet = () => {
           <Button
             type="primary"
             size="small"
-            href="https://metamask.io/download/"
+            href={ !wallet.isMetamaskInstalledClicked ? "https://metamask.io/download/" : null }
             target="_blank"
             onClick={ handleInstallMetamask }
           >{ !wallet.isMetamaskInstalledClicked
