@@ -51,4 +51,7 @@
   /* progress-bar */
   --progress-bar-background-color: var(--color-g2);
   --progress-bar-background-color-fill: var(--color-o2);
+
+  /* social-medial */
+  --social-medial-hover-color: var(--color-o1);
 }

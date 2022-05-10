@@ -33,6 +33,7 @@ function Header() {
           discord={SOCIAL_MEDIA_LINKS.discord}
           medium={SOCIAL_MEDIA_LINKS.medium}
         />
+
         <Box mr={5}>
           <Wallet />
         </Box>
