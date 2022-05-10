@@ -43,11 +43,13 @@ export interface SaleData {
 }
 
 export interface MenuParams {
-  project: GetProject;
-  sale: GetProject['sales'][0];
+  project: GetProject
+  sale: GetProject['sales'][0]
   contract: ethers.Contract
-  projectCurrencyAbi: any;
-  allowance: number;
+  projectCurrencyAbi: any
+  allowance: number
+  image: boolean,
+  sticky: boolean
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';
