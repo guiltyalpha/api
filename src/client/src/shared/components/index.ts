@@ -1,7 +1,6 @@
 import Icon from './icon/Icon';
 import Navigation from './navigation/Navigation';
 import SocialMedia from './social-media/SocialMedia';
-import Button from './button/Button';
 import Link from './link/Link';
 import TextInput from './input/TextInput';
 import NumberFormatInput from './input/NumberFormatInput';
@@ -12,10 +11,12 @@ import Tabs from './tabs/Tabs';
 import TabPanel from './tabs/tab-panel/TabPanel';
 import DropList from './drop-list/DropList';
 
-export { CustomizedAccordions } from './accordion';
+export { Accordions } from './accordion';
+export { Button } from './button';
+export { Modal } from './modal';
+
 export {
   Icon,
-  Button,
   Navigation,
   SocialMedia,
   Link,

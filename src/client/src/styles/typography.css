@@ -1,3 +1,8 @@
+.c-font-20-26 {
+  font-size: 20px;
+  line-height: 26px;
+}
+
 .c-font-26-33 {
   font-size: 26px;
   line-height: 33px;
@@ -5,6 +10,10 @@
 
 .font-color-2 {
   color: var(--text-color-2);
+}
+
+.c-text-center {
+  text-align: center;
 }
 
 @media (min-width: 1280px) {

@@ -50,7 +50,7 @@ function Project() {
   function setupSmartContractData(
     abi: ethers.ethers.ContractInterface,
     contractAddress: string,
-    chainId: number
+    chainId: number,
   ): ethers.ethers.Contract {
     if (WalletService.ethereum) {
       const node = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);

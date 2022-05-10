@@ -22,9 +22,8 @@ import { SignatureData } from '@base/project-page/models';
 
 StickyMenu.defaultProps = {
   image: true,
-  sticky: false
+  sticky: false,
 } as Partial<MenuParams>;
-
 
 function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
@@ -62,7 +61,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
   balanceFontSizeClass = goal.length < 21 ? 'c-font-20-28' : balanceFontSizeClass;
   balanceFontSizeClass = goal.length < 13 ? 'c-font-32-42' : balanceFontSizeClass;
-  const balanceClasses = `${balanceFontSizeClass} c-flex ${ st.goal } c-flex-items-center c-flex-center`;
+  const balanceClasses = `${balanceFontSizeClass} c-flex ${st.goal} c-flex-items-center c-flex-center`;
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
@@ -526,7 +525,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
           >
             <span className="c-text-gray c-font-14-20">Price:</span>
 
-            <span className="c-font-14-20 c-nowrap">{`1 ${ tokenCurrency } = ${ pricePerToken } ${ currency }`}</span>
+            <span className="c-font-14-20 c-nowrap">{`1 ${tokenCurrency} = ${pricePerToken} ${currency}`}</span>
           </Box>
 
           { false &&
