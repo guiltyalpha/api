@@ -14,7 +14,7 @@ export const handleFinishedSale = async (saleId: number) => {
 
     const sale = await getRepository(Sale).findOne({ where: { id: saleId }, relations: ['project'] });
 
-    if (!sale || sale.project.projectAddress) {
+    if (!sale || !sale.project.projectAddress) {
       return;
     }
 
