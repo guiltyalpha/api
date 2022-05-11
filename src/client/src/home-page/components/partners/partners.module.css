@@ -1,0 +1,28 @@
+.partner {
+  display: block;
+  height: 245px;
+  padding: 0 20px;
+  border: 1px solid var(--partner-border-color);
+}
+
+.partner svg {
+  filter: brightness(0%);
+}
+
+.partner:hover,
+.partner:focus,
+.partner:active {
+  box-shadow: 0 0 0 1px var(--partner-box-shadow-color);
+}
+
+.partner:hover svg,
+.partner:focus svg,
+.partner:active svg {
+  filter: none;
+}
+
+.partner-logo {
+  display: flex;
+  height: 160px;
+  border-bottom: 1px solid var(--partner-border-2-color);
+}
