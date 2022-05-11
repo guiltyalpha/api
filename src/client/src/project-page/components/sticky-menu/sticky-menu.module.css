@@ -46,7 +46,8 @@
 }
 
 .goal {
-  line-height: 28px;
+  display: flex;
+  align-items: center;
 }
 
 .progress-bar {
@@ -74,6 +75,10 @@
   top: 8px;
   right: 10px;
   z-index: 1;
+}
+
+.text-field-currency img {
+  margin-right: 5px;
 }
 
 .token-avatar {
