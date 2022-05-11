@@ -17,11 +17,13 @@ project.get('/project', async (req, res, next) => {
   }
 });
 
-project.get('/project/:id', async (req, res, next) => {
+project.get('/project/:link', async (req, res, next) => {
   try {
-    const projectId = parseInt(req.params.id, 10);
+    const projectLinkTitle = req.params.link;
 
-    const result = await getProject(projectId);
+    if (!projectLinkTitle) throw new Error('no link');
+
+    const result = await getProject(projectLinkTitle);
 
     res.send(result);
   } catch (err) {
