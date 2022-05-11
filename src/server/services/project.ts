@@ -158,11 +158,15 @@ const getSignature = (messageHash: string, node: string) => {
 };
 
 export const heroSection = async () => {
-  const hero = await getRepository(HeroSection).findOne({ status: true });
+  const hero = await getRepository(HeroSection).findOne({ where: { status: true }, relations: ['project'] });
 
   if (!hero) return { success: false };
 
-  hero.image = generateS3Path(hero.image);
+  const result = {
+    image: generateS3Path(hero.image),
+    linkTitle: hero.project?.linkTitle,
+    description: hero.description,
+  };
 
-  return hero;
+  return result;
 };
