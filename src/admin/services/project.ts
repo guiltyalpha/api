@@ -23,6 +23,9 @@ const dataToSale = (data: CreateSaleDto) => {
   sale.tokenHolder = data.tokenHolder;
   sale.vesting = data.vesting;
   sale.projectId = data.projectId;
+  sale.gasLimit = data.gasLimit;
+  sale.gasPrice = data.gasPrice;
+  sale.hideAllocation = data.hideAllocation;
 
   return sale;
 };
@@ -122,9 +125,23 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const chain = getChain(sale.project.network);
 
-  const decimals = sale.project.projectCurrencyAddress
+  console.log('start project cur');
+
+  const projectCurrencyDecimals: number = sale.project.projectCurrencyAddress
     ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
     : 18;
+
+  console.log('projectCurrencyDecimals', projectCurrencyDecimals);
+
+  let tokenDecimals = 0;
+
+  if (sale.project.projectType === 'IDO' && sale.project.tokenAddress) {
+    tokenDecimals = await callStableContract('decimals', sale.project.tokenAddress, chain.node);
+  }
+
+  console.log('tokenDecimals ', tokenDecimals);
+
+  await getRepository(Project).update(sale.projectId, { projectCurrencyDecimals, tokenDecimals });
 
   const config = getConfig();
 
@@ -136,14 +153,17 @@ export const deploySale = async (saleId: Sale['id']) => {
       method: ContractMethod.newTokenSale,
       params: {
         $1saleId: sale.id.toString(),
-        $2tokenAddress: sale.project.tokenAddress as string, //add validation
+        $2tokenAddress: sale.project.tokenAddress as string,
         $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
         $4tokenHolder: sale.tokenHolder,
-        $5totalSupply: sale.totalSupply,
-        $6tokenPrice: web3.utils.toBN(sale.pricePerToken + '0'.repeat(decimals)),
+        $5totalSupply: web3.utils.toBN(sale.totalSupply + '0'.repeat(tokenDecimals)),
+        $6tokenPrice: web3.utils.toBN(sale.pricePerToken + '0'.repeat(projectCurrencyDecimals - tokenDecimals)),
         $7startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $8endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $9claimPeriods: sale.vesting, //add validation
+        $9claimPeriods: sale.vesting.map((x, i) => {
+          if (i % 2 === 0) return x;
+          return x / 1000;
+        }),
         $10IsNFT: sale.project.projectType === 'INO',
       },
     },
@@ -153,18 +173,19 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
-  const gasPrice = await web3.eth.getGasPrice();
+  console.log('sign deploy sale transaction');
 
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: sale.project.projectAddress,
-    gas: 500000,
-    gasPrice,
+    gas: 1000000,
+    gasPrice: sale.project.network === 'BSC' ? 5 * 1e9 : 10 * 1e9,
     data: transactionData,
   });
 
   if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
 
+  console.log('start sending');
   const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction).catch((err) => err.receipt);
 
   console.log(txResult);

@@ -1,7 +1,7 @@
 import Busboy from 'busboy';
 import { RequestHandler } from 'express';
-import { getConfig } from '../config';
 
+import { getConfig } from '../config';
 import { ImageDto } from '../types/dto/ImageDto';
 
 const config = getConfig();

@@ -3,50 +3,66 @@ import { GetProject } from '@common/interfaces';
 import { ethers } from 'ethers';
 
 export interface WalletState {
-  isConnected: boolean;
-  address: string;
-  shortAddress: string;
-  status: LoadingStatus;
-  network: NetworkData;
+  isConnected: boolean
+  isMetamaskInstalled: boolean
+  isMetamaskInstalledClicked: boolean
+  address: string
+  shortAddress: string
+  status: LoadingStatus
+  network: NetworkData
 }
 
 export interface NetworkData {
-  chainId: number | null;
-  ensAddress?: string;
-  name: string;
+  chainId: number | null
+  ensAddress?: string
+  name: string
 }
 
 export interface WalletData {
-  address: string;
-  network: NetworkData;
+  address: string
+  network: NetworkData
 }
 
 export interface WalletTokenData {
   status?: LoadingStatus;
   balance: number;
   isTokenApproved: boolean;
+  decimals: number;
 }
 
 export interface WalletTokenParams {
-  projectCurrencyAbi: any;
-  projectCurrencyAddress: string;
-  projectAddress: string;
-  projectChainId: number;
-  amount: number;
+  projectCurrencyAbi: any
+  projectCurrencyAddress: string
+  projectAddress: string
+  projectChainId: number
+  amount: number
 }
 
 export interface SaleData {
-  isTheSameDate: boolean;
-  startSale: string;
-  endSale: string;
+  isTheSameDate: boolean
+  startSale: string
+  endSale: string
+}
+
+export interface ProjectSale {
+  id: number;
+  totalSupply: number;
+  headImage: string;
+  hardCap: number | null;
+  minAllocation: number;
+  maxAllocation: number;
+  pricePerToken: number;
+  hideAllocation: boolean;
 }
 
 export interface MenuParams {
-  project: GetProject;
-  sale: GetProject['sales'][0];
+  project: GetProject
+  sale: ProjectSale;
   contract: ethers.Contract
-  projectCurrencyAbi: any;
-  allowance: number;
+  projectCurrencyAbi: any
+  allowance: number
+  image: boolean
+  sticky: boolean
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';

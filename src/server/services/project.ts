@@ -5,7 +5,7 @@ import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callProjectContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, callStableContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { getChain } from '../../shared/chainId';
@@ -91,6 +91,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         minAllocation: x.minAllocation,
         maxAllocation: x.maxAllocation,
         pricePerToken: x.pricePerToken,
+        hideAllocation: x.hideAllocation,
       };
     }),
   };
@@ -103,14 +104,16 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(sale.project.network);
 
+  const web3 = new Web3(chain.node);
+
   const messageHash = await callProjectContract(
     {
       contract: sale.project.projectAddress,
       method: ContractMethod.getMessageHash,
       params: {
         $1investorWallet: transactionDto.wallet,
-        $2amount: transactionDto.amount,
-        $3maxAmount: sale.maxAllocation,
+        $2amount: web3.utils.toBN(transactionDto.amount + '0'.repeat(sale.project.tokenDecimals)),
+        $3maxAmount: web3.utils.toBN(sale.maxAllocation / sale.pricePerToken + '0'.repeat(sale.project.tokenDecimals)),
         $4saleId: sale.id.toString(),
       },
     },
@@ -125,8 +128,8 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       contract: sale.project.projectAddress,
       method: ContractMethod.participate,
       params: {
-        $1amount: transactionDto.amount,
-        $2maxAmount: sale.maxAllocation,
+        $1amount: web3.utils.toBN(transactionDto.amount + '0'.repeat(sale.project.tokenDecimals)),
+        $2maxAmount: web3.utils.toBN(sale.maxAllocation / sale.pricePerToken + '0'.repeat(sale.project.tokenDecimals)),
         $3saleId: sale.id.toString(),
         $4signature: signatureData.signature,
       },
@@ -135,7 +138,11 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     chain.node,
   );
 
-  return transactionData;
+  return {
+    transactionData,
+    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    gasPrice: sale.gasPrice,
+  };
 };
 
 const getSignature = (messageHash: string, node: string) => {

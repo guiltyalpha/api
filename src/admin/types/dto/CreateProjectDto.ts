@@ -10,6 +10,7 @@ import {
   IsString,
   ValidateNested,
 } from 'class-validator';
+import { Project } from '../../../db/entity/Project';
 
 class MediaDto {
   @Expose()
@@ -79,7 +80,7 @@ export class CreateProjectDto {
 
   @Expose()
   @IsString()
-  network!: 'ETH' | 'BSC' | 'RINKEBY' | 'BSC_TEST';
+  network!: Project['network'];
 
   @Expose()
   @IsString()
@@ -95,6 +96,7 @@ export class CreateProjectDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
   tokenAddress!: string | null;
 
   @Expose()

@@ -60,6 +60,21 @@ export class Sale {
   })
   pricePerToken!: number;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  gasLimit!: number;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  gasPrice!: number;
+
+  @Column('boolean', { default: false })
+  hideAllocation!: boolean;
+
   @CreateDateColumn()
   createdAt!: Date;
 
@@ -71,6 +86,9 @@ export class Sale {
 
   @OneToMany(() => DeployHistory, (s) => s.sale)
   deploys!: DeployHistory[];
+
+  @Column('boolean', { default: false })
+  handled!: boolean;
 
   @ManyToOne(() => Project, { nullable: false, cascade: true })
   @JoinColumn()

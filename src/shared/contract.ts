@@ -1,5 +1,6 @@
 import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
+import BN = require('bn.js');
 
 import { CPADABI } from './contactsData/CPADABI';
 import { projectCurrencyABI } from './projectCurrencyABI';
@@ -30,12 +31,15 @@ export enum ContractMethod {
   newTokenSale = 'newTokenSale',
   participate = 'participate',
   setSigner = 'setSigner',
+  getTokenSaleParticipants = 'getTokenSaleParticipants',
+  getTokenSaleParticipantInfo = 'getTokenSaleParticipantInfo',
+  getClaimableAmount = 'getClaimableAmount',
 }
 
 interface GetMessageHashData {
   $1investorWallet: string;
-  $2amount: number;
-  $3maxAmount: number;
+  $2amount: BN;
+  $3maxAmount: BN;
   $4saleId: string;
 }
 
@@ -49,8 +53,8 @@ interface GetMessageHashData {
 // }
 
 interface ParticipateHashData {
-  $1amount: number;
-  $2maxAmount: number;
+  $1amount: BN;
+  $2maxAmount: BN;
   $3saleId: string;
   $4signature: string;
 }
@@ -60,8 +64,8 @@ interface SetupProjectData {
   $2tokenAddress: string;
   $3stablecoin: string;
   $4tokenHolder: string;
-  $5totalSupply: number;
-  $6tokenPrice: any;
+  $5totalSupply: BN;
+  $6tokenPrice: BN;
   $7startDate: number; //timestamp
   $8endDate: number; //timestamp
   $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
@@ -70,6 +74,20 @@ interface SetupProjectData {
 
 interface SetSignerData {
   $1signerWallet: string;
+}
+
+interface GetTokenSaleParticipantsData {
+  $1saleId: string;
+}
+
+interface GetTokenSaleParticipantInfoData {
+  $1saleId: string;
+  $2wallet: string;
+}
+
+interface GetClaimableAmountData {
+  $1saleId: string;
+  $2wallet: string;
 }
 
 export type ContractMethodInput<TContractMethod extends ContractMethod = ContractMethod> =
@@ -81,6 +99,12 @@ export type ContractMethodInput<TContractMethod extends ContractMethod = Contrac
     ? ParticipateHashData
     : TContractMethod extends ContractMethod.setSigner
     ? SetSignerData
+    : TContractMethod extends ContractMethod.getTokenSaleParticipants
+    ? GetTokenSaleParticipantsData
+    : TContractMethod extends ContractMethod.getTokenSaleParticipantInfo
+    ? GetTokenSaleParticipantInfoData
+    : TContractMethod extends ContractMethod.getClaimableAmount
+    ? GetClaimableAmountData
     : null;
 
 export interface ContractEvent<TContractMethod extends ContractMethod = ContractMethod> {
@@ -90,6 +114,10 @@ export interface ContractEvent<TContractMethod extends ContractMethod = Contract
 }
 
 export const callStableContract = async (method: string, contractAddress: string, node: string) => {
+  console.log(method);
+  console.log(contractAddress);
+  console.log(node);
+
   const web3 = new Web3(node);
 
   const contract = new web3.eth.Contract(projectCurrencyABI as AbiItem[], contractAddress);

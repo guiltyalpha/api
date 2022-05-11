@@ -1,6 +1,9 @@
 :root {
   /* Constants */
 
+  /* white */
+  --color-w1: #fff;
+
   /* black */
   --color-b1: #222222;
   --color-b2: #444444;
@@ -9,9 +12,15 @@
 
   /* orange */
   --color-o1: #EE501B;
+  --color-o2: #ff6633;
 
   /* gray */
+  --color-g2: #e9e9e9;
+  --color-g3: #cccccc;
   --color-g6: #909090;
+
+  /* green */
+  --color-gr1: #00B99B;
 
   --sm: 600px;
 
@@ -28,4 +37,27 @@
 
   /* footer */
   --footer-nav-color: var(--color-g6);
+
+  /* project */
+  --project-background-color: var(--color-w1);
+  --project-tint-background-color: var(--color-b1);
+  --project-title-color: var(--color-w1);
+  --project-status-text-color: var(--color-w1);
+  --project-status-background-color: var(--color-gr1);
+
+  /* sticky-menu */
+  --sticky-menu-border-color: var(--color-b1);
+  --sticky-menu-background-color: var(--color-w1);
+
+  /* progress-bar */
+  --progress-bar-background-color: var(--color-g2);
+  --progress-bar-background-color-fill: var(--color-o2);
+
+  /* social-medial */
+  --social-medial-hover-color: var(--color-o1);
+
+  /* partner */
+  --partner-border-color: var(--color-b1);
+  --partner-border-2-color: var(--color-g3);
+  --partner-box-shadow-color: var(--color-b1);
 }
