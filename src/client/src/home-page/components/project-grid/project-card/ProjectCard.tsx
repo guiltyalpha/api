@@ -4,11 +4,9 @@ import { Link } from 'react-router-dom';
 import { ProjectCardParams } from '@home-page/models';
 import { Card } from '@shared/components';
 
-// TODO test
-
 function ProjectCard(props: ProjectCardParams) {
   return (
-    <Link to={`/project/${props.id}`} className="c-project-card">
+    <Link to={`/project/${props.linkTitle}`} className="c-project-card">
       <Card
         imgUrl={props.img}
         imgAlt="project image"
