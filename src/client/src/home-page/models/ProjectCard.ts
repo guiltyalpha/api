@@ -1,11 +1,12 @@
 export interface ProjectCardParams {
-  id: number;
-  img: string;
-  status: string;
-  projectName: string;
-  projectDescription: string;
-  saleDate: string;
-  raise: string;
+  id: number
+  linkTitle: string
+  img: string
+  status: string
+  projectName: string
+  projectDescription: string
+  saleDate: string
+  raise: string
 }
 
 export interface ProjectApiData {

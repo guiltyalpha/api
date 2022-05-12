@@ -53,6 +53,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectCurrencyAddress = data.projectCurrencyAddress;
   project.projectCurrencyIcon = data.projectCurrencyIcon;
   project.network = data.network;
+  project.linkTitle = data.linkTitle;
 
   return project;
 };

@@ -1,5 +1,4 @@
 import { Project } from '../db/entity/Project';
-import { Sale } from '../db/entity/Sale';
 
 export interface GetProjects {
   id: number;
@@ -12,6 +11,7 @@ export interface GetProjects {
   projectEndAt: Date | null;
   hardcap: number | null;
   projectCurrency: string | null;
+  linkTitle: string | null;
 }
 
 export interface GetProject {

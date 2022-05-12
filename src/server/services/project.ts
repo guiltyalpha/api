@@ -37,6 +37,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
       subscribeStartAt: x.subscribeStartAt,
       shortDescription: x.shortDescription,
       previewImage: generateS3Path(x.previewImage),
+      linkTitle: x.linkTitle,
     };
 
     return resp;
@@ -44,13 +45,17 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   return formatedProject;
 };
 
-export const getProject = async (id: Project['id']): Promise<GetProject> => {
+export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetProject> => {
   const { S3_BUCKET } = getConfig();
 
-  const [project, sales] = await Promise.all([
-    getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } }),
-    getRepository(Sale).find({ where: { projectId: id, deletedAt: IsNull() }, order: { pricePerToken: 'ASC' } }),
-  ]);
+  const project = await getRepository(Project).findOneOrFail({
+    where: { linkTitle, deletedAt: IsNull() },
+  });
+
+  const sales = await getRepository(Sale).find({
+    where: { projectId: project.id, deletedAt: IsNull() },
+    order: { pricePerToken: 'ASC' },
+  });
 
   const chain = getChain(project.network);
 
@@ -153,11 +158,15 @@ const getSignature = (messageHash: string, node: string) => {
 };
 
 export const heroSection = async () => {
-  const hero = await getRepository(HeroSection).findOne({ status: true });
+  const hero = await getRepository(HeroSection).findOne({ where: { status: true }, relations: ['project'] });
 
   if (!hero) return { success: false };
 
-  hero.image = generateS3Path(hero.image);
+  const result = {
+    image: generateS3Path(hero.image),
+    linkTitle: hero.project?.linkTitle,
+    description: hero.description,
+  };
 
-  return hero;
+  return result;
 };
