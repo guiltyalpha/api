@@ -37,8 +37,8 @@ export enum ContractMethod {
 
 interface GetMessageHashData {
   $1investorWallet: string;
-  $2amount: string;
-  $3maxAmount: string;
+  $2amount: bigint;
+  $3maxAmount: bigint;
   $4saleId: string;
 }
 
@@ -52,8 +52,8 @@ interface GetMessageHashData {
 // }
 
 interface ParticipateHashData {
-  $1amount: string;
-  $2maxAmount: string;
+  $1amount: bigint;
+  $2maxAmount: bigint;
   $3saleId: string;
   $4signature: string;
 }
@@ -63,8 +63,8 @@ interface SetupProjectData {
   $2tokenAddress: string;
   $3stablecoin: string;
   $4tokenHolder: string;
-  $5totalSupply: string;
-  $6tokenPrice: string;
+  $5totalSupply: bigint;
+  $6tokenPrice: bigint;
   $7startDate: number; //timestamp
   $8endDate: number; //timestamp
   $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
