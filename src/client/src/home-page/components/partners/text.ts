@@ -13,11 +13,21 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   },
   {
     logo: {
+      id: 'purefi',
+      height: 55,
+      width: 205,
+    },
+    title: 'Purefi',
+    subTitle: 'Security partner',
+    url: 'https://medium.com/@cpad.launch/cpad-announces-technical-partnership-with-purefi-2ba8d4880b02',
+  },
+  {
+    logo: {
       id: 'partner-arpc',
       height: 52,
       width: 128,
     },
-    title: 'ARPC',
+    title: 'Animal Rescue Party Club',
     subTitle: 'SDG partner',
     url: 'https://animalrescueparty.club/',
   },
@@ -30,6 +40,16 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
     title: 'Master of Code Global',
     subTitle: 'Technical partner',
     url: 'https://masterofcode.com/',
+  },
+  {
+    logo: {
+      id: 'caps-coin',
+      height: 42,
+      width: 270,
+    },
+    title: 'Caps Coin',
+    subTitle: 'Investment partner',
+    url: 'https://medium.com/@cpad.launch/cpad-enters-into-a-strategic-partnership-with-capscoin-a05cea28a6a3',
   },
   {
     logo: {
