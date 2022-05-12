@@ -1,6 +1,5 @@
 import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
-import BN = require('bn.js');
 
 import { CPADABI } from './contactsData/CPADABI';
 import { projectCurrencyABI } from './projectCurrencyABI';
@@ -38,8 +37,8 @@ export enum ContractMethod {
 
 interface GetMessageHashData {
   $1investorWallet: string;
-  $2amount: BN;
-  $3maxAmount: BN;
+  $2amount: string;
+  $3maxAmount: string;
   $4saleId: string;
 }
 
@@ -53,8 +52,8 @@ interface GetMessageHashData {
 // }
 
 interface ParticipateHashData {
-  $1amount: BN;
-  $2maxAmount: BN;
+  $1amount: string;
+  $2maxAmount: string;
   $3saleId: string;
   $4signature: string;
 }
@@ -64,8 +63,8 @@ interface SetupProjectData {
   $2tokenAddress: string;
   $3stablecoin: string;
   $4tokenHolder: string;
-  $5totalSupply: BN;
-  $6tokenPrice: BN;
+  $5totalSupply: string;
+  $6tokenPrice: string;
   $7startDate: number; //timestamp
   $8endDate: number; //timestamp
   $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]

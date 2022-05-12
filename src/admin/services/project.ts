@@ -155,8 +155,8 @@ export const deploySale = async (saleId: Sale['id']) => {
         $2tokenAddress: sale.project.tokenAddress as string,
         $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
         $4tokenHolder: sale.tokenHolder,
-        $5totalSupply: web3.utils.toBN(sale.totalSupply + '0'.repeat(tokenDecimals)),
-        $6tokenPrice: web3.utils.toBN(sale.pricePerToken + '0'.repeat(projectCurrencyDecimals - tokenDecimals)),
+        $5totalSupply: BigInt(sale.totalSupply * Math.pow(10, tokenDecimals)).toString(16),
+        $6tokenPrice: BigInt(sale.pricePerToken * Math.pow(10, projectCurrencyDecimals)).toString(16),
         $7startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $8endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
         $9claimPeriods: sale.vesting.map((x, i) => {
