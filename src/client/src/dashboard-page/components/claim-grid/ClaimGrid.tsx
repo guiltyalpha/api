@@ -1,24 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { ethers } from 'ethers';
-import { Card, Link } from '@shared/components';
+import { useSelector } from 'react-redux';
 import { Box, CircularProgress, Grid } from '@mui/material';
 
+import { Card, Link } from '@shared/components';
 import { LoggerService } from '@core/services';
-import { Allocation, Network } from '@base/dashboard-page/models';
+import { Allocation, ButtonRenamingData, Network } from '@base/dashboard-page/models';
 import { ClaimButton, Placeholder } from '@base/dashboard-page/components';
 import { DateService, WalletService } from '@shared/services';
-import { useSelector } from 'react-redux';
 import { RootState } from '@store/store';
 
-function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi: any, network: Network }) {
-  const defaultButtonNAme = 'Claim Tokens';
+function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi: any, network: Network, onSuccess: () => void }) {
+  const defaultButtonName = 'Claim Tokens';
 
   const wallet = useSelector((state: RootState) => state.wallet);
 
   const [isSameNetwork, setIsSameNetwork] = useState<boolean>();
   const [loading, setLoading] = useState<boolean>(false);
-  const [claimInProgress, setClaimInProgress] = useState<boolean>(false);
-  const [buttonName, setButtonName] = useState<string>(defaultButtonNAme);
+  const [saleInProgress, setSaleInProgress] = useState<string>();
+  const [ButtonRenamingData, setButtonRenamingData] = useState<ButtonRenamingData>({ name: defaultButtonName, saleId: null });
 
   const onSwitchNetworkClick = () => {
     setLoading(true);
@@ -33,31 +33,52 @@ function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi
       });
   };
 
-  const resetButtonName = () => {
+  const resetButtonName = (saleId: string) => {
     setTimeout(() => {
-      setButtonName(defaultButtonNAme);
+      setButtonRenamingData({ name: defaultButtonName, saleId });
     }, 5000);
   };
 
-  const onClaimed = (allocation: Allocation) => {
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const signer = provider.getSigner();
+  const onClaimed = async (allocation: Allocation) => {
+    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 97);
+    const signer = provider.getSigner(address);
     const contract = new ethers.Contract(allocation.projectAddress, props.projectAbi, signer);
 
-    setClaimInProgress(true);
-    contract.claim(allocation.saleId)
-      .then(() => {
-        setButtonName('Success');
-        setClaimInProgress(false);
-        resetButtonName();
-      })
-      .catch((err: any) => {
-        LoggerService.warn('Error during claiming', err);
-        setButtonName('Failed');
-        setClaimInProgress(false);
-        resetButtonName();
-      });
+    setSaleInProgress(allocation.saleId);
+    try {
+      const revertedTransactionCode = 0;
+      const claimData = await contract.claim(allocation.saleId.toString());
+      const claimState = await provider.waitForTransaction(claimData.hash);
+
+      if (claimState.status === revertedTransactionCode) {
+        requestFailed(allocation.saleId);
+        return;
+      }
+
+      setSaleInProgress(null);
+      setButtonRenamingData({ name: 'Success', saleId: allocation.saleId });
+      resetButtonName(allocation.saleId);
+
+      props.onSuccess();
+    } catch (err: any) {
+      LoggerService.warn('Error during claiming', err);
+      requestFailed(allocation.saleId, err);
+    }
   };
+
+  function requestFailed(saleId: string, error?: any) {
+    setSaleInProgress(null);
+    const userRejectedCode = 4001;
+
+    if (error?.code === userRejectedCode) {
+      setButtonRenamingData({ name: 'Rejected', saleId });
+    } else {
+      setButtonRenamingData({ name: 'Failed', saleId });
+    }
+
+    resetButtonName(saleId);
+  }
 
   useEffect(() => {
     if (!WalletService.ethereum) return null;
@@ -96,8 +117,8 @@ function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi
                         allocation={allocation}
                         type="primary"
                         className="c-full-width"
-                        buttonName={buttonName}
-                        loading={claimInProgress}
+                        buttonRenamingData={ButtonRenamingData}
+                        saleInProgress={saleInProgress}
                         onClick={onClaimed}
                       />
                     )

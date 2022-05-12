@@ -9,7 +9,7 @@ import { ClaimGrid, ConnectWallet, Placeholder } from '@base/dashboard-page/comp
 import { ProjectService } from '@base/project-page/services';
 import { DashboardService } from '@base/dashboard-page/services';
 import { AllocationsData, Network } from '@base/dashboard-page/models';
-import { DropListItem, WalletData } from '@shared/models';
+import { DropListItem } from '@shared/models';
 import { ApplySection, Loader, Tabs } from '@shared/components';
 import { TabsData } from '@shared/models/TabsData';
 import { HelperService, WalletService } from '@shared/services';
@@ -33,6 +33,7 @@ function Dashboard() {
               chainId={chainId}
               projectAbi={projectAbi}
               network={network}
+              onSuccess={() => onSuccess()}
             />,
         },
         {
@@ -43,6 +44,7 @@ function Dashboard() {
               chainId={chainId}
               projectAbi={projectAbi}
               network={network}
+              onSuccess={() => onSuccess()}
             />,
         },
       ];
@@ -73,36 +75,69 @@ function Dashboard() {
     //TODO: TBD
   };
 
-  const fetchData = async (walletData: WalletData) => {
-    if (!WalletService.ethereum) return;
+  const fetchData = async (): Promise<{networks: Array<Network>, allocations: AllocationsData, projectAbi: any}> | null => {
+    if (!WalletService.ethereum) return null;
 
-    setLoading(true);
     try {
       const networks = await DashboardService.getNetworks();
 
-      const chainId = networks[0]?.chainId;
-
-      updateNetworksData(networks);
-
-      const allocations = await DashboardService.getAllocations(walletData.address, networks[0].networkName);
+      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+      const allocations = await DashboardService.getAllocations(address, networks[0].networkName);
       const projectAbi = await ProjectService.getAbi();
 
-      updateTabsData(allocations, projectAbi, chainId, networks[0]);
+      return { networks, allocations, projectAbi };
     } catch (err) {
       LoggerService.warn('Data fetching error', err);
+    }
+
+    return null;
+  };
+
+  const buildTabs = async () => {
+    setLoading(true);
+    const data = await fetchData();
+
+    if (data) {
+      const { networks, allocations, projectAbi } = data;
+
+      updateNetworksData(networks);
+      updateTabsData(allocations, projectAbi, networks[0]?.chainId, networks[0]);
     }
     setLoading(false);
   };
 
-  const onWalletConnected = async (data: WalletData) => {
-    await fetchData(data);
+  const onWalletConnected = async () => {
+    await buildTabs();
   };
+
+  async function onSuccess() {
+    Promise.all([fetchData(), new Promise((resolve) => { setTimeout(resolve, 6000); })])
+      .then(([data]) => {
+        setLoading(true);
+        setDropListData(null);
+        setTabsData(null);
+
+        setTimeout(() => {
+          if (data) {
+            const { networks, allocations, projectAbi } = data;
+
+            updateNetworksData(networks);
+            updateTabsData(allocations, projectAbi, networks[0]?.chainId, networks[0]);
+          }
+
+          setLoading(false);
+        }, 1000);
+      })
+      .catch((err: any) => {
+        LoggerService.warn('Data fetching error', err);
+      });
+  }
 
   useEffect(() => {
     if (!WalletService.ethereum) return;
 
     if (wallet.isConnected) {
-      fetchData(wallet);
+      buildTabs();
     }
   }, []);
 
