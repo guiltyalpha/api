@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import classnames from 'classnames';
 import { useParams, Navigate } from 'react-router-dom';
-import { Box, Grid } from '@mui/material';
+import { Box } from '@mui/material';
 import { isDesktop } from 'react-device-detect';
 import * as ethers from 'ethers';
 
@@ -32,7 +32,7 @@ function Project() {
   });
 
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
-  const [wrappedSales, setWrappedSales] = useState<Array<Array<ProjectSale>>>(null);
+  const [sales, setSales] = useState<ProjectSale[]>(null);
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
@@ -60,17 +60,6 @@ function Project() {
     }
 
     return null;
-  }
-
-  function wrapIntoAdditionalArray<T>(arr: Array<T>, step: number): Array<Array<T>> {
-    const array = [...arr];
-    const groupedArray = [];
-
-    while (array.length) {
-      groupedArray.push(array.splice(0, step));
-    }
-
-    return groupedArray;
   }
 
   const getAllowance = (project: GetProject) => {
@@ -102,9 +91,8 @@ function Project() {
 
         const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
         const allowance = getAllowance(projectData);
-        const sales = wrapIntoAdditionalArray<ProjectSale>(projectData.sales as Array<ProjectSale>, 2);
 
-        setWrappedSales(sales);
+        setSales(projectData.sales);
         setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
       })
       .catch((error) => {
@@ -114,12 +102,25 @@ function Project() {
       });
   };
 
+  const isProject = useMemo(() => {
+    return projectData.project?.showStickyMenu && isDesktop && sales.length === 1;
+  }, [
+    projectData,
+    isDesktop,
+    sales
+  ]);
+
+  const isProjects = useMemo(() => {
+    return projectData.project?.showStickyMenu && isDesktop && sales.length > 1;
+  }, [
+    projectData,
+    isDesktop,
+    sales
+  ]);
+
   useEffect(() => {
     id ? getRequestedData(id) : setIsError(true);
   }, []);
-
-  const isProject = projectData.project?.showStickyMenu && isDesktop && wrappedSales.length === 1;
-  const isProjects = projectData.project?.showStickyMenu && isDesktop && wrappedSales.length > 1;
 
   return (
     <>
@@ -139,7 +140,7 @@ function Project() {
               <section
                 className={ st.project }
               >
-                <div className={ classnames({ 'c-flex': isProject }) }>
+                <div className={ classnames({ 'c-flex': isProject }, st['hero-container']) }>
                   <div className={ classnames(st.tint) }>
                     {status &&
                       <div className={ classnames(st.status, `c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`) }>
@@ -193,36 +194,18 @@ function Project() {
               </section>
 
               { isProjects && (
-                <Grid container mt={ 8.75 }
-                  className="c-sm-container"
-                  justifyContent="center"
-                >
-                  { wrappedSales && wrappedSales.map((sales, salesIndex) => (
-                    <Grid
-                      item
-                      key={ salesIndex }
-                      className="c-menu-list c-flex-center"
-                    >
-                      { sales && sales.map((sale, index) => (
-                        <Box
-                          mt={ 2.5 }
-                          ml={ 0.75 }
-                          mr={ 0.75 }
-                          key={ index }
-                          className="c-flex-center"
-                        >
-                          <StickyMenu
-                            project={ projectData.project }
-                            contract={ projectData.contract }
-                            sale={ sale }
-                            projectCurrencyAbi={ projectData.projectCurrencyAbi }
-                            allowance={ projectData.allowance }
-                          />
-                        </Box>
-                      ))}
-                    </Grid>
+                <section className={ st.sales }>
+                  { sales && sales.map((sale, si) => (
+                    <StickyMenu
+                      project={ projectData.project }
+                      contract={ projectData.contract }
+                      sale={ sale }
+                      projectCurrencyAbi={ projectData.projectCurrencyAbi }
+                      allowance={ projectData.allowance }
+                      key={ si }
+                    />
                   ))}
-                </Grid>
+                </section>
               ) }
 
               <Box
@@ -263,13 +246,13 @@ function Project() {
               </Box>
             </div>
 
-            { isProject && wrappedSales && (
+            { isProject && sales && (
               <section className={ st.sticky }>
                 <div className={ st['sticky-content']}>
                   <StickyMenu
                     project={ projectData.project }
                     contract={ projectData.contract }
-                    sale={ wrappedSales[0][0] }
+                    sale={ sales[0] }
                     projectCurrencyAbi={ projectData.projectCurrencyAbi }
                     allowance={ projectData.allowance }
                     image={ false }
