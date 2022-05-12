@@ -86,8 +86,8 @@
   max-width: 20px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .wrapper.sticky {
-    width: 364px;
+    max-width: 364px;
   }
 }
