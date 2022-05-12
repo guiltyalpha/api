@@ -29,6 +29,33 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
 
   const signer = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_SIGN);
 
+  console.log('flip admin status');
+  const flipStatus = await callProjectContract(
+    {
+      contract: cpadContractAddress,
+      method: ContractMethod.flipAdminStatus,
+      params: { $1wallet: accountForDeploy.address },
+    },
+    'abi',
+    chain.node,
+  );
+
+  console.log('sign flipData');
+  const flipTransaction = await accountForDeploy.signTransaction({
+    from: accountForDeploy.address,
+    to: cpadContractAddress,
+    gas: 8000000,
+    data: flipStatus,
+  });
+
+  if (!flipTransaction.rawTransaction) throw new Error('Bad signTransaction');
+
+  console.log('send flipData');
+
+  const flipTransactionResult = await web3.eth.sendSignedTransaction(flipTransaction.rawTransaction);
+
+  console.log('flip admin ' + flipTransactionResult.transactionHash);
+
   console.log('get signerData');
   const signerData = await callProjectContract(
     {
@@ -75,7 +102,7 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
 
       console.log('decimals ', decimals);
 
-      const tokenAllowance = web3.utils.toBN(100000 + '0'.repeat(decimals));
+      const tokenAllowance = web3.utils.toBN(100000000000 + '0'.repeat(decimals));
 
       const claimData = erc20Contract.methods.claim(tokenAllowance).encodeABI();
 
