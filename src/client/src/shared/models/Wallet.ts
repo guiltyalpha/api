@@ -61,8 +61,8 @@ export interface MenuParams {
   contract: ethers.Contract
   projectCurrencyAbi: any
   allowance: number
-  image: boolean
-  sticky: boolean
+  image?: boolean
+  sticky?: boolean
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';

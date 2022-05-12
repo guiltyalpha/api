@@ -28,6 +28,8 @@ export const getDashboard = async (
   const active: Dashboard[] = [];
 
   for (const participation of participations) {
+    if (participation.sale.vesting.length === 0) continue;
+
     const sale: Dashboard = {
       previewImage: generateS3Path(participation.sale.project.previewImage),
       projectName: participation.sale.project.projectName,

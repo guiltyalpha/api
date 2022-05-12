@@ -16,6 +16,7 @@
 
   /* gray */
   --color-g2: #e9e9e9;
+  --color-g3: #cccccc;
   --color-g6: #909090;
 
   /* green */
@@ -54,4 +55,9 @@
 
   /* social-medial */
   --social-medial-hover-color: var(--color-o1);
+
+  /* partner */
+  --partner-border-color: var(--color-b1);
+  --partner-border-2-color: var(--color-g3);
+  --partner-box-shadow-color: var(--color-b1);
 }

@@ -14,6 +14,7 @@ import { ProjectService } from '@base/project-page/services';
 import { LoggerService } from '@core/services';
 
 import st from './projects.module.css';
+import { ProjectSale } from '@shared/models';
 
 function Project() {
   const { id } = useParams();
@@ -31,7 +32,7 @@ function Project() {
   });
 
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
-  const [wrappedSales, setWrappedSales] = useState<Array<GetProject['sales']>>(null);
+  const [wrappedSales, setWrappedSales] = useState<Array<Array<ProjectSale>>>(null);
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
@@ -101,7 +102,7 @@ function Project() {
 
         const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
         const allowance = getAllowance(projectData);
-        const sales = wrapIntoAdditionalArray<GetProject['sales'][0]>(projectData.sales, 2);
+        const sales = wrapIntoAdditionalArray<ProjectSale>(projectData.sales as Array<ProjectSale>, 2);
 
         setWrappedSales(sales);
         setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
@@ -131,7 +132,7 @@ function Project() {
           <div
             className={ st['hero-image'] }
             style={ { backgroundImage: `url(${projectData.project?.backgroundImage})` } }
-          ></div>
+          />
 
           <div className={ classnames(st.container, 'c-flex') }>
             <div className={ st['info-wrapper'] }>

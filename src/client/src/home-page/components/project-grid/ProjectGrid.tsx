@@ -28,8 +28,18 @@ function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
         alignItems="stretch"
       >
         {props.projects.map((data) => (
-          <Grid item lg={4} sm={6} xs={12} key={data.id} mt={3}>
-            <ProjectCard id={data.id}
+          <Grid
+            className="c-flex"
+            item
+            lg={4}
+            sm={6}
+            xs={12}
+            key={data.id}
+            mt={3}
+          >
+            <ProjectCard
+              id={data.id}
+              linkTitle={data.linkTitle}
               img={data.previewImage}
               raise={data.hardcap ? `${HelperService.addNumberSeparator(data.hardcap)} ${data.projectCurrency}` : ''}
               status={ProjectStatusService.getProjectStatus({
