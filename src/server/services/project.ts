@@ -5,7 +5,7 @@ import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callProjectContract, callStableContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
 import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { getChain } from '../../shared/chainId';
@@ -104,7 +104,10 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(sale.project.network);
 
-  const web3 = new Web3(chain.node);
+  const amount = BigInt(transactionDto.amount * Math.pow(10, sale.project.tokenDecimals));
+  const maxAmount = BigInt(
+    ((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, sale.project.tokenDecimals)).toFixed(0),
+  );
 
   const messageHash = await callProjectContract(
     {
@@ -112,8 +115,8 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       method: ContractMethod.getMessageHash,
       params: {
         $1investorWallet: transactionDto.wallet,
-        $2amount: web3.utils.toBN(transactionDto.amount + '0'.repeat(sale.project.tokenDecimals)),
-        $3maxAmount: web3.utils.toBN(sale.maxAllocation / sale.pricePerToken + '0'.repeat(sale.project.tokenDecimals)),
+        $2amount: amount,
+        $3maxAmount: maxAmount,
         $4saleId: sale.id.toString(),
       },
     },
@@ -128,8 +131,8 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       contract: sale.project.projectAddress,
       method: ContractMethod.participate,
       params: {
-        $1amount: web3.utils.toBN(transactionDto.amount + '0'.repeat(sale.project.tokenDecimals)),
-        $2maxAmount: web3.utils.toBN(sale.maxAllocation / sale.pricePerToken + '0'.repeat(sale.project.tokenDecimals)),
+        $1amount: amount,
+        $2maxAmount: maxAmount,
         $3saleId: sale.id.toString(),
         $4signature: signatureData.signature,
       },

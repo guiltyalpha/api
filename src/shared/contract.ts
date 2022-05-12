@@ -1,6 +1,5 @@
 import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
-import BN = require('bn.js');
 
 import { CPADABI } from './contactsData/CPADABI';
 import { projectCurrencyABI } from './projectCurrencyABI';
@@ -34,12 +33,13 @@ export enum ContractMethod {
   getTokenSaleParticipants = 'getTokenSaleParticipants',
   getTokenSaleParticipantInfo = 'getTokenSaleParticipantInfo',
   getClaimableAmount = 'getClaimableAmount',
+  flipAdminStatus = 'flipAdminStatus',
 }
 
 interface GetMessageHashData {
   $1investorWallet: string;
-  $2amount: BN;
-  $3maxAmount: BN;
+  $2amount: bigint;
+  $3maxAmount: bigint;
   $4saleId: string;
 }
 
@@ -53,8 +53,8 @@ interface GetMessageHashData {
 // }
 
 interface ParticipateHashData {
-  $1amount: BN;
-  $2maxAmount: BN;
+  $1amount: bigint;
+  $2maxAmount: bigint;
   $3saleId: string;
   $4signature: string;
 }
@@ -64,8 +64,8 @@ interface SetupProjectData {
   $2tokenAddress: string;
   $3stablecoin: string;
   $4tokenHolder: string;
-  $5totalSupply: BN;
-  $6tokenPrice: BN;
+  $5totalSupply: bigint;
+  $6tokenPrice: bigint;
   $7startDate: number; //timestamp
   $8endDate: number; //timestamp
   $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
@@ -90,6 +90,10 @@ interface GetClaimableAmountData {
   $2wallet: string;
 }
 
+interface FlipAdminStatusData {
+  $1wallet: string;
+}
+
 export type ContractMethodInput<TContractMethod extends ContractMethod = ContractMethod> =
   TContractMethod extends ContractMethod.getMessageHash
     ? GetMessageHashData
@@ -105,6 +109,8 @@ export type ContractMethodInput<TContractMethod extends ContractMethod = Contrac
     ? GetTokenSaleParticipantInfoData
     : TContractMethod extends ContractMethod.getClaimableAmount
     ? GetClaimableAmountData
+    : TContractMethod extends ContractMethod.flipAdminStatus
+    ? FlipAdminStatusData
     : null;
 
 export interface ContractEvent<TContractMethod extends ContractMethod = ContractMethod> {
