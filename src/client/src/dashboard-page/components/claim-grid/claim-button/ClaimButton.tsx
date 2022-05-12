@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 
-import { Allocation } from '@base/dashboard-page/models';
+import { Allocation, ButtonRenamingData } from '@base/dashboard-page/models';
 import { ButtonType } from '@shared/models';
 import { Button } from '@shared/components';
 
-function ClaimButton(props: { allocation: Allocation, type: ButtonType, className: string, buttonName: string, loading: boolean, onClick: (data: Allocation) => void }) {
-  const [buttonName, setButtonName] = useState<string>(props.buttonName);
+function ClaimButton(props: { allocation: Allocation, type: ButtonType, className: string, buttonRenamingData: ButtonRenamingData, saleInProgress: string, onClick: (data: Allocation) => void }) {
+  const [buttonName, setButtonName] = useState<string>();
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
 
   useEffect(() => {
@@ -21,11 +21,17 @@ function ClaimButton(props: { allocation: Allocation, type: ButtonType, classNam
     setIsDisabled(false);
   }, []);
 
+  useEffect(() => {
+    if (!props.buttonRenamingData.saleId || props.buttonRenamingData.saleId === props.allocation.saleId) {
+      setButtonName(props.buttonRenamingData.name);
+    }
+  }, [props.buttonRenamingData]);
+
   return (
     <Button
       type={props.type}
       className={props.className}
-      loading={props.loading}
+      loading={props.allocation.saleId === props.saleInProgress}
       disabled={isDisabled}
       onClick={() => props.onClick(props.allocation)}
     >
