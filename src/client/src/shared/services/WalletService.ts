@@ -108,12 +108,12 @@ export default class WalletService {
       const { code } = error;
 
       if(code === 4902) {
-        WalletService.addNewNetwork(+id);
+        WalletService.addNewNetwork(chainId);
       }
     }
   }
 
-  public static async addNewNetwork(id: number) {
+  public static async addNewNetwork(chainId: number) {
     try {
       const networks = store.getState().wallet.networks;
 
@@ -121,7 +121,7 @@ export default class WalletService {
         return;
       }
 
-      const networkData = networks.find(el => el.chainId === id);
+      const networkData = networks.find(el => el.chainId === chainId);
 
       if(!networkData) {
         return;
@@ -131,7 +131,7 @@ export default class WalletService {
         method: 'wallet_addEthereumChain',
         params: [
           {
-            chainId: `0x${id}`,
+            chainId: `0x${networkData.chainId}`,
             chainName: networkData.networkName,
             rpcUrls: [networkData.rpcUrl]
           },
