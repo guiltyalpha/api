@@ -2,6 +2,7 @@ import * as ethers from 'ethers';
 import { BigNumberish } from '@ethersproject/bignumber';
 import { NetworkChangeStatus, NetworkData, WalletData, WalletTokenData } from '@shared/models';
 import { LoggerService } from '@core/services';
+import { store } from '@store/store';
 
 export default class WalletService {
   public static readonly ethereum = (window as any).ethereum;
@@ -83,6 +84,7 @@ export default class WalletService {
     if (chainId && chainId !== providerChainId) {
       try {
         await WalletService.switchNetwork(chainId);
+
         return Promise.resolve('changed');
       } catch (err) {
         LoggerService.warn('Network changing was declined by user', err);
@@ -95,11 +97,49 @@ export default class WalletService {
 
   public static async switchNetwork(chainId: number) {
     const id = chainId.toString(16);
-    return await WalletService.ethereum
+
+    try {
+      return await WalletService.ethereum
       .request({
         method: 'wallet_switchEthereumChain',
-        params: [{chainId: `0x${id}`}],
+        params: [{ chainId: `0x${id}` }],
       });
+    } catch (error: any) {
+      const { code } = error;
+
+      if(code === 4902) {
+        WalletService.addNewNetwork(+id);
+      }
+    }
+  }
+
+  public static async addNewNetwork(id: number) {
+    try {
+      const networks = store.getState().wallet.networks;
+
+      if(!networks.length) {
+        return;
+      }
+
+      const networkData = networks.find(el => el.chainId === id);
+
+      if(!networkData) {
+        return;
+      }
+
+      return await WalletService.ethereum.request({
+        method: 'wallet_addEthereumChain',
+        params: [
+          {
+            chainId: `0x${id}`,
+            chainName: networkData.networkName,
+            rpcUrls: [networkData.rpcUrl]
+          },
+        ],
+      });
+    } catch (addError) {
+      console.log(addError);
+    }
   }
 
   public static toNumber(bigNumber: BigNumberish): number {

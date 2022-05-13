@@ -1,11 +1,12 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { WalletService } from '@shared/services';
-import { WalletData, WalletState } from '@shared/models';
+import { WalletData, WalletState, Network } from '@shared/models';
 
 const initialState: WalletState = {
   isConnected: false,
   isMetamaskInstalled: true,
   isMetamaskInstalledClicked: false,
+  networks: [] as Network[],
   address: '',
   shortAddress: '',
   status: 'idle',
@@ -43,11 +44,16 @@ const updateMetamaskInstallClickedStatus = (state: WalletState, action: PayloadA
   state.isMetamaskInstalledClicked = action.payload;
 };
 
+const updateNetworksList = (state: WalletState, action: PayloadAction<Network[]>) => {
+  state.networks = action.payload;
+};
+
 export const walletSlice = createSlice({
   name: 'wallet',
   initialState,
   reducers: {
     resetAddress: reset,
+    updateNetworks: updateNetworksList,
     updateMTMStatus: updateMetamaskStatus,
     updateMTMInstallClickedStatus: updateMetamaskInstallClickedStatus,
   },
@@ -72,6 +78,11 @@ export const walletSlice = createSlice({
   },
 });
 
-export const { resetAddress, updateMTMStatus, updateMTMInstallClickedStatus } = walletSlice.actions;
+export const {
+  resetAddress,
+  updateNetworks,
+  updateMTMStatus,
+  updateMTMInstallClickedStatus
+} = walletSlice.actions;
 
 export default walletSlice.reducer;
