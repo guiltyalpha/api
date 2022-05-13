@@ -1,4 +1,5 @@
 import { getRepository } from 'typeorm';
+import * as correlator from 'correlation-id';
 
 import { Investor } from '../../db/entity/Investor';
 import { Participation } from '../../db/entity/Participation';
@@ -8,10 +9,25 @@ import { callProjectContract, ContractMethod } from '../../shared/contract';
 import { Dashboard } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
+import { logger } from '../../shared/logger';
+
+const log = logger(__filename);
+
 export const getDashboard = async (
   wallet: string,
   network: Project['network'],
 ): Promise<{ active: Dashboard[]; finished: Dashboard[] }> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getDashboard' });
+  $log.trace(
+    {
+      props: {
+        wallet,
+        network,
+      },
+    },
+    'getDashboard',
+  );
+
   const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
 
   if (!investor) return { active: [], finished: [] };

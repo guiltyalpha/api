@@ -8,6 +8,7 @@ dashboard.get('/dashboard', async (req, res, next) => {
   try {
     const wallet = req.query.wallet as string;
     const network = req.query.network as Project['network'];
+
     if (!wallet || !network) next(new Error('no wallet or network'));
 
     const result = await getDashboard(wallet.toLowerCase(), network);

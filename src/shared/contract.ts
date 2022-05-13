@@ -1,15 +1,23 @@
 import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
+import * as correlator from 'correlation-id';
 
 import { CPADABI } from './contactsData/CPADABI';
 import { projectCurrencyABI } from './projectCurrencyABI';
 import { Project } from '../db/entity/Project';
+
+import { logger } from '../shared/logger';
+
+const log = logger(__filename);
 
 export const callProjectContract = async <TContractMethod extends ContractMethod>(
   data: ContractEvent<TContractMethod>,
   type: 'call' | 'abi',
   node: string,
 ) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'callProjectContract' });
+  $log.trace({ props: { data, type, node } }, 'callProjectContract');
+
   const web3 = new Web3(node);
 
   const contract = new web3.eth.Contract(CPADABI as AbiItem[], data.contract);
@@ -43,15 +51,6 @@ interface GetMessageHashData {
   $4saleId: string;
 }
 
-// interface VerifyHashData {
-//   $1mainAddress: string;
-//   $2investorWallet: string;
-//   $3amount: number;
-//   $4price: number;
-//   $5saleName: string;
-//   $6signature: string;
-// }
-
 interface ParticipateHashData {
   $1amount: bigint;
   $2maxAmount: bigint;
@@ -66,8 +65,8 @@ interface SetupProjectData {
   $4tokenHolder: string;
   $5totalSupply: bigint;
   $6tokenPrice: bigint;
-  $7startDate: number; //timestamp
-  $8endDate: number; //timestamp
+  $7startDate: number; //timestamp seconds
+  $8endDate: number; //timestamp seconds
   $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
   $10IsNFT: boolean;
 }
@@ -120,9 +119,8 @@ export interface ContractEvent<TContractMethod extends ContractMethod = Contract
 }
 
 export const callStableContract = async (method: string, contractAddress: string, node: string) => {
-  console.log(method);
-  console.log(contractAddress);
-  console.log(node);
+  const $log = log.child({ traceId: correlator.getId(), method: 'callStableContract' });
+  $log.trace({ props: { method, contractAddress, node } }, 'callStableContract');
 
   const web3 = new Web3(node);
 
