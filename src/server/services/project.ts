@@ -1,5 +1,6 @@
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
+import * as correlator from 'correlation-id';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects } from '../../shared/interfaces';
@@ -10,8 +11,14 @@ import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { getChain } from '../../shared/chainId';
 import { Sale } from '../../db/entity/Sale';
+import { logger } from '../../shared/logger';
+
+const log = logger(__filename);
 
 export const getProjects = async (): Promise<GetProjects[]> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProjects' });
+  $log.trace('getProjects');
+
   const projects = await getRepository(Project).find({
     where: { deletedAt: IsNull() },
     order: { projectStartAt: 'ASC' },
@@ -46,6 +53,9 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 };
 
 export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetProject> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProject' });
+  $log.trace({ props: { linkTitle } }, 'getProject');
+
   const { S3_BUCKET } = getConfig();
 
   const project = await getRepository(Project).findOneOrFail({
@@ -100,6 +110,9 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
 };
 
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getTransactionData' });
+  $log.trace({ props: { transactionDto } }, 'getTransactionData');
+
   const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
   const chain = getChain(sale.project.network);
@@ -149,6 +162,9 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 };
 
 const getSignature = (messageHash: string, node: string) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getSignature' });
+  $log.trace('getSignature');
+
   const config = getConfig();
 
   const web3 = new Web3(node);
@@ -161,6 +177,9 @@ const getSignature = (messageHash: string, node: string) => {
 };
 
 export const heroSection = async () => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'heroSection' });
+  $log.trace('heroSection');
+
   const hero = await getRepository(HeroSection).findOne({ where: { status: true }, relations: ['project'] });
 
   if (!hero) return { success: false };
