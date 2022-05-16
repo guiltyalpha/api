@@ -64,6 +64,7 @@ export interface MenuParams {
   allowance: number
   image?: boolean
   sticky?: boolean
+  isProjects: boolean
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';
