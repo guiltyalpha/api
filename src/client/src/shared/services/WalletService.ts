@@ -82,12 +82,20 @@ export default class WalletService {
 
   public static async checkNetwork(chainId: number, providerChainId: number): Promise<NetworkChangeStatus> {
     if (chainId && chainId !== providerChainId) {
+      const id = chainId.toString(16);
       try {
-        await WalletService.switchNetwork(chainId);
+        await WalletService.switchNetwork(id);
 
         return Promise.resolve('changed');
-      } catch (err) {
-        LoggerService.warn('Network changing was declined by user: ', err);
+      } catch (error: any) {
+        const { code } = error;
+
+        if(code === 4902) {
+          await WalletService.addNewNetwork(id, chainId);
+          return Promise.resolve('initial');
+        }
+
+        LoggerService.warn('Network changing was declined by user: ', error);
         return Promise.resolve('rejected');
       }
     } else {
@@ -95,22 +103,12 @@ export default class WalletService {
     }
   }
 
-  public static async switchNetwork(chainId: number) {
-    const id = chainId.toString(16);
-
-    try {
-      return await WalletService.ethereum
-      .request({
-        method: 'wallet_switchEthereumChain',
-        params: [{ chainId: `0x${id}` }],
-      });
-    } catch (error: any) {
-      const { code } = error;
-
-      if(code === 4902) {
-        return WalletService.addNewNetwork(id, chainId);
-      }
-    }
+  public static async switchNetwork(id: string) {
+    return await WalletService.ethereum
+    .request({
+      method: 'wallet_switchEthereumChain',
+      params: [{ chainId: `0x${id}` }],
+    });
   }
 
   public static async addNewNetwork(id: string, chainId: number) {
