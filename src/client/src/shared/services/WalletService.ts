@@ -87,7 +87,7 @@ export default class WalletService {
 
         return Promise.resolve('changed');
       } catch (err) {
-        LoggerService.warn('Network changing was declined by user', err);
+        LoggerService.warn('Network changing was declined by user: ', err);
         return Promise.resolve('rejected');
       }
     } else {
@@ -118,13 +118,13 @@ export default class WalletService {
       const networks = store.getState().wallet.networks;
 
       if(!networks.length) {
-        Promise.resolve('failed');
+        return Promise.reject('Network list is empty');
       }
 
       const networkData = networks.find(el => el.chainId === chainId);
 
       if(!networkData) {
-        Promise.resolve('failed');
+        return Promise.reject("Network does not found");
       }
 
       return await WalletService.ethereum.request({
@@ -138,8 +138,7 @@ export default class WalletService {
         ],
       });
     } catch (addError) {
-      LoggerService.log('Rejected by user');
-      return Promise.resolve('rejected');
+      return Promise.reject('Rejected by user');
     }
   }
 
