@@ -16,12 +16,3 @@ export interface AllocationsData {
   active: Array<Allocation>;
   finished: Array<Allocation>;
 }
-
-export interface Network {
-  chainId: number;
-  blockExplorer: string;
-  currencySymbol: string;
-  icon: string;
-  networkName: string;
-  rpcUrl: string;
-}

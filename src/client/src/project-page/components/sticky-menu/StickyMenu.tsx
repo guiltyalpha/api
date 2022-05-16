@@ -22,9 +22,10 @@ import classnames from 'classnames';
 StickyMenu.defaultProps = {
   image: true,
   sticky: false,
+  isProjects: false,
 } as Partial<MenuParams>;
 
-function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky }: MenuParams) {
+function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky, isProjects }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
   let tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -62,6 +63,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   balanceFontSizeClass = goal.length < 13 ? 'c-font-32-42' : balanceFontSizeClass;
 
   const error: React.RefObject<HTMLElement> = React.createRef();
+
+  const STABLECOIN_UNITS = [
+    'USDT',
+    'BUSD',
+  ];
 
   const SUBMIT_BUTTON_NAMES = {
     CONNECT_WALLET: 'Connect Wallet',
@@ -147,7 +153,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   }
 
   async function processConnectWallet() {
-    await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
+    const state = await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
+
+    if (state === 'rejected') return;
 
     if (!wallet.isConnected) {
       const walletDispatchData = await dispatch(fetchWalletData());
@@ -443,11 +451,16 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       if (sourceInfo.source === 'prop') return;
 
       const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
-      const inputValue = value === 0 ? '' : value;
+      const rounderIndex = STABLECOIN_UNITS.includes(project.projectCurrency) ? 100 : 1000000;
+      const inputValue = value === 0 ? '' : Math.ceil(value * rounderIndex) / rounderIndex;
 
       setCurrencyInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnTokenChange(data.floatValue, value);
     };
+  };
+
+  const getDecimalScale = () => {
+    return STABLECOIN_UNITS.includes(project.projectCurrency) ? 2 : 6;
   };
 
   const onCurrencyChange = () => {
@@ -459,7 +472,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       setCurrencyInputValue(formattedValue);
 
       const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
-      const inputValue = value === 0 ? '' : value;
+      const inputValue = value === 0 ? '' : Math.floor(value * 100) / 100;
 
       setTokenInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnCurrencyChange(data.floatValue, value);
@@ -647,7 +660,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
                   <NumberInput
                     className={ classnames(st['text-field'], 'c-full-width') }
-                    decimalScale={ 2 }
+                    decimalScale={ getDecimalScale() }
                     disabled={ isNFT }
                     value={ currencyInputValue }
                     onValueChange={ onCurrencyChange() }
@@ -662,32 +675,39 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
-          <Box
-            className={ st['button-wrap'] }
-            mt={2.5}
-          >
-            <Button
-              className="c-full-width"
-              type="primary"
-              loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
-              disabled={
-                ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
-                || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
-                || (
-                  wallet.isConnected
-                  && tokenInfo.isTokenApproved
-                  && (
-                    ( !tokenInputValue || tokenInputValue === '0' )
-                    || ( !currencyInputValue || currencyInputValue === '0' )
-                  )
-                )
-              }
-              onClick={ processConnectWallet }
-            >
-              { buttonName }
-            </Button>
-
+          { totalAllocation === sale.hardCap && isProjects ? (
+            <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
+              <p className={ st.soldout }>
+                <span>Sold out!</span>
+              </p>
+            </div>
+          ) : (
             <Box
+              className={ st['button-wrap'] }
+              mt={2.5}
+            >
+              <Button
+                className="c-full-width"
+                type="primary"
+                loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
+                disabled={
+                  ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
+                  || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
+                  || (
+                    wallet.isConnected
+                    && tokenInfo.isTokenApproved
+                    && (
+                      ( !tokenInputValue || tokenInputValue === '0' )
+                      || ( !currencyInputValue || currencyInputValue === '0' )
+                    )
+                  )
+                }
+                onClick={ processConnectWallet }
+              >
+                { buttonName }
+              </Button>
+
+              <Box
               className="c-font-14-20 c-text-error"
               mt={ 0.5 }
               ref={ error }
@@ -700,6 +720,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               >Goal of pre-sale has been reached</Box>
             }
           </Box>
+          ) }
         </Box>
       </div>
     </div>
