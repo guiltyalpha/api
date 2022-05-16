@@ -443,7 +443,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       if (sourceInfo.source === 'prop') return;
 
       const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
-      const inputValue = value === 0 ? '' : value;
+      //TODO: Implement the condition to detect stable-coin:
+      const rounderIndex = true ? 100 : 1000000;
+      const inputValue = value === 0 ? '' : Math.ceil(value * rounderIndex) / rounderIndex;
 
       setCurrencyInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnTokenChange(data.floatValue, value);
@@ -459,7 +461,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       setCurrencyInputValue(formattedValue);
 
       const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
-      const inputValue = value === 0 ? '' : value;
+      const inputValue = value === 0 ? '' : Math.floor(value * 100) / 100;
 
       setTokenInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnCurrencyChange(data.floatValue, value);
