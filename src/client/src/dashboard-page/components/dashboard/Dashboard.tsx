@@ -8,11 +8,12 @@ import { LoggerService } from '@core/services';
 import { ClaimGrid, ConnectWallet, Placeholder } from '@base/dashboard-page/components';
 import { ProjectService } from '@base/project-page/services';
 import { DashboardService } from '@base/dashboard-page/services';
-import { AllocationsData, Network } from '@base/dashboard-page/models';
-import { DropListItem } from '@shared/models';
+import { AllocationsData } from '@base/dashboard-page/models';
+import { DropListItem, Network } from '@shared/models';
 import { ApplySection, Loader, Tabs } from '@shared/components';
 import { TabsData } from '@shared/models/TabsData';
 import { HelperService, WalletService } from '@shared/services';
+import { store } from '@store/store';
 
 function Dashboard() {
   const isSmall = HelperService.isSmallBP()();
@@ -79,7 +80,7 @@ function Dashboard() {
     if (!WalletService.ethereum) return null;
 
     try {
-      const networks = await DashboardService.getNetworks();
+      const networks = store.getState().wallet.networks;
 
       const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
       const allocations = await DashboardService.getAllocations(address, networks[0].networkName);
