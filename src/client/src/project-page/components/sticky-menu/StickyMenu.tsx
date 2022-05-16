@@ -662,6 +662,12 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
+          { isSaleUnavailable && (
+            <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
+              <p className={ st.soldout }>Sold out!</p>
+            </div>
+          ) }
+
           <Box
             className={ st['button-wrap'] }
             mt={2.5}

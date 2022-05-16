@@ -38,7 +38,7 @@
 }
 
 .calculator {
-  flex-grow: 1;
+  margin-bottom: auto;
 }
 
 .button-wrap {
@@ -90,4 +90,19 @@
 .token-avatar {
   max-height: 20px;
   max-width: 20px;
+}
+
+.soldout-wrapper {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.soldout {
+  background-color: var(--sticky-menu-sold-out-background-color);
+  font-size: 28px;
+  line-height: 39px;
+  text-align: center;
+  transform: rotate(-14deg);
 }
