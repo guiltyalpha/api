@@ -51,6 +51,7 @@
   --sticky-menu-border-color: var(--color-b1);
   --sticky-menu-background-color: var(--color-w1);
   --sticky-menu-sold-out-background-color: var(--color-g4);
+  --sticky-menu-sold-out-border-color: var(--color-b1);
 
   /* progress-bar */
   --progress-bar-background-color: var(--color-g2);

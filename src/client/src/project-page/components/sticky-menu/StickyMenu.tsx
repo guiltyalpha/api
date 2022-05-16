@@ -664,38 +664,39 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
-          { isSaleUnavailable && (
+          { isSaleUnavailable && buttonName === SUBMIT_BUTTON_NAMES.SALE_ENDED ? (
             <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
-              <p className={ st.soldout }>Sold out!</p>
+              <p className={ st.soldout }>
+                <span>Sold out!</span>
+              </p>
             </div>
-          ) }
-
-          <Box
-            className={ st['button-wrap'] }
-            mt={2.5}
-          >
-            <Button
-              className="c-full-width"
-              type="primary"
-              loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
-              disabled={
-                ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
-                || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
-                || (
-                  wallet.isConnected
-                  && tokenInfo.isTokenApproved
-                  && (
-                    ( !tokenInputValue || tokenInputValue === '0' )
-                    || ( !currencyInputValue || currencyInputValue === '0' )
-                  )
-                )
-              }
-              onClick={ processConnectWallet }
-            >
-              { buttonName }
-            </Button>
-
+          ) : (
             <Box
+              className={ st['button-wrap'] }
+              mt={2.5}
+            >
+              <Button
+                className="c-full-width"
+                type="primary"
+                loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
+                disabled={
+                  ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
+                  || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
+                  || (
+                    wallet.isConnected
+                    && tokenInfo.isTokenApproved
+                    && (
+                      ( !tokenInputValue || tokenInputValue === '0' )
+                      || ( !currencyInputValue || currencyInputValue === '0' )
+                    )
+                  )
+                }
+                onClick={ processConnectWallet }
+              >
+                { buttonName }
+              </Button>
+
+              <Box
               className="c-font-14-20 c-text-error"
               mt={ 0.5 }
               ref={ error }
@@ -708,6 +709,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               >Goal of pre-sale has been reached</Box>
             }
           </Box>
+          ) }
         </Box>
       </div>
     </div>
