@@ -664,7 +664,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
-          { isSaleUnavailable && buttonName === SUBMIT_BUTTON_NAMES.SALE_ENDED ? (
+          { totalAllocation === sale.hardCap ? (
             <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
               <p className={ st.soldout }>
                 <span>Sold out!</span>
