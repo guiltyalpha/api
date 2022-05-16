@@ -203,6 +203,7 @@ function Project() {
                       projectCurrencyAbi={ projectData.projectCurrencyAbi }
                       allowance={ projectData.allowance }
                       key={ si }
+                      isProjects
                     />
                   ))}
                 </section>

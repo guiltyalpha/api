@@ -22,9 +22,10 @@ import classnames from 'classnames';
 StickyMenu.defaultProps = {
   image: true,
   sticky: false,
+  isProjects: false,
 } as Partial<MenuParams>;
 
-function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky }: MenuParams) {
+function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky, isProjects }: MenuParams) {
   const wallet = useSelector((state: RootState) => state.wallet);
   let tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -664,7 +665,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
-          { totalAllocation === sale.hardCap ? (
+          { totalAllocation === sale.hardCap && isProjects ? (
             <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
               <p className={ st.soldout }>
                 <span>Sold out!</span>
