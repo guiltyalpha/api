@@ -47,7 +47,7 @@ export const getDashboard = async (
     if (participation.sale.vesting.length === 0) continue;
 
     const sale: Dashboard = {
-      previewImage: generateS3Path(participation.sale.project.previewImage),
+      previewImage: generateS3Path(participation.sale.headImage || participation.sale.project.previewImage),
       projectName: participation.sale.project.projectName,
       tokenSymbol: participation.sale.project.tokenSymbol,
       boughtAllocation: participation.boughtAllocation,
