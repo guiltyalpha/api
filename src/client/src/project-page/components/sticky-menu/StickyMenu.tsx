@@ -63,6 +63,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
   const error: React.RefObject<HTMLElement> = React.createRef();
 
+  const STABLECOIN_UNITS = [
+    'USDT',
+    'BUSD',
+  ];
+
   const SUBMIT_BUTTON_NAMES = {
     CONNECT_WALLET: 'Connect Wallet',
     BUY_NOW: 'Buy Now',
@@ -445,11 +450,16 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       if (sourceInfo.source === 'prop') return;
 
       const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
-      const inputValue = value === 0 ? '' : value;
+      const rounderIndex = STABLECOIN_UNITS.includes(project.projectCurrency) ? 100 : 1000000;
+      const inputValue = value === 0 ? '' : Math.ceil(value * rounderIndex) / rounderIndex;
 
       setCurrencyInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnTokenChange(data.floatValue, value);
     };
+  };
+
+  const getDecimalScale = () => {
+    return STABLECOIN_UNITS.includes(project.projectCurrency) ? 2 : 6;
   };
 
   const onCurrencyChange = () => {
@@ -461,7 +471,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       setCurrencyInputValue(formattedValue);
 
       const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
-      const inputValue = value === 0 ? '' : value;
+      const inputValue = value === 0 ? '' : Math.floor(value * 100) / 100;
 
       setTokenInputValue(HelperService.addNumberSeparator(inputValue));
       validateOnCurrencyChange(data.floatValue, value);
@@ -649,7 +659,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
                   <NumberInput
                     className={ classnames(st['text-field'], 'c-full-width') }
-                    decimalScale={ 2 }
+                    decimalScale={ getDecimalScale() }
                     disabled={ isNFT }
                     value={ currencyInputValue }
                     onValueChange={ onCurrencyChange() }
