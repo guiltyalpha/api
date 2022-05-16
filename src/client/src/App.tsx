@@ -26,7 +26,7 @@ export const App = () => {
     (async () => {
       try {
         const networks = await NetworksService.getNetworks();
-        dispatch(updateNetworks(networks))
+        dispatch(updateNetworks(networks));
       } catch (error) {
         LoggerService.log('Networks error');
       } finally {

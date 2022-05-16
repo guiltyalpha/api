@@ -108,7 +108,7 @@ export default class WalletService {
       const { code } = error;
 
       if(code === 4902) {
-        WalletService.addNewNetwork(id, chainId);
+        return WalletService.addNewNetwork(id, chainId);
       }
     }
   }
@@ -118,13 +118,13 @@ export default class WalletService {
       const networks = store.getState().wallet.networks;
 
       if(!networks.length) {
-        return;
+        Promise.resolve('failed');
       }
 
       const networkData = networks.find(el => el.chainId === chainId);
 
       if(!networkData) {
-        return;
+        Promise.resolve('failed');
       }
 
       return await WalletService.ethereum.request({
@@ -139,6 +139,7 @@ export default class WalletService {
       });
     } catch (addError) {
       LoggerService.log('Rejected by user');
+      return Promise.resolve('rejected');
     }
   }
 
