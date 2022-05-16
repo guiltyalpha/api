@@ -11,6 +11,6 @@ export default class HelperService {
 
     const n = typeof data === 'string' ? parseFloat(data) : data;
 
-    return n.toLocaleString('en-US');
+    return n.toLocaleString('en-US', { maximumFractionDigits: 6 });
   }
 }
