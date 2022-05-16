@@ -147,7 +147,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   }
 
   async function processConnectWallet() {
-    await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
+    const state = await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
+
+    if (state === 'rejected') return;
 
     if (!wallet.isConnected) {
       const walletDispatchData = await dispatch(fetchWalletData());

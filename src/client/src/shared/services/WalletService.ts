@@ -2,6 +2,7 @@ import * as ethers from 'ethers';
 import { BigNumberish } from '@ethersproject/bignumber';
 import { NetworkChangeStatus, NetworkData, WalletData, WalletTokenData } from '@shared/models';
 import { LoggerService } from '@core/services';
+import { store } from '@store/store';
 
 export default class WalletService {
   public static readonly ethereum = (window as any).ethereum;
@@ -81,11 +82,20 @@ export default class WalletService {
 
   public static async checkNetwork(chainId: number, providerChainId: number): Promise<NetworkChangeStatus> {
     if (chainId && chainId !== providerChainId) {
+      const id = chainId.toString(16);
       try {
-        await WalletService.switchNetwork(chainId);
+        await WalletService.switchNetwork(id);
+
         return Promise.resolve('changed');
-      } catch (err) {
-        LoggerService.warn('Network changing was declined by user', err);
+      } catch (error: any) {
+        const { code } = error;
+
+        if(code === 4902) {
+          await WalletService.addNewNetwork(id, chainId);
+          return Promise.resolve('initial');
+        }
+
+        LoggerService.warn('Network changing was declined by user: ', error);
         return Promise.resolve('rejected');
       }
     } else {
@@ -93,13 +103,41 @@ export default class WalletService {
     }
   }
 
-  public static async switchNetwork(chainId: number) {
-    const id = chainId.toString(16);
+  public static async switchNetwork(id: string) {
     return await WalletService.ethereum
-      .request({
-        method: 'wallet_switchEthereumChain',
-        params: [{chainId: `0x${id}`}],
+    .request({
+      method: 'wallet_switchEthereumChain',
+      params: [{ chainId: `0x${id}` }],
+    });
+  }
+
+  public static async addNewNetwork(id: string, chainId: number) {
+    try {
+      const networks = store.getState().wallet.networks;
+
+      if(!networks.length) {
+        return Promise.reject('Network list is empty');
+      }
+
+      const networkData = networks.find(el => el.chainId === chainId);
+
+      if(!networkData) {
+        return Promise.reject("Network does not found");
+      }
+
+      return await WalletService.ethereum.request({
+        method: 'wallet_addEthereumChain',
+        params: [
+          {
+            chainId: `0x${id}`,
+            chainName: networkData.networkName,
+            rpcUrls: [networkData.rpcUrl]
+          },
+        ],
       });
+    } catch (addError) {
+      return Promise.reject('Rejected by user');
+    }
   }
 
   public static toNumber(bigNumber: BigNumberish): number {

@@ -6,6 +6,7 @@ export interface WalletState {
   isConnected: boolean
   isMetamaskInstalled: boolean
   isMetamaskInstalledClicked: boolean
+  networks: Network[]
   address: string
   shortAddress: string
   status: LoadingStatus
@@ -66,3 +67,12 @@ export interface MenuParams {
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';
+
+export interface Network {
+  chainId: number;
+  blockExplorer: string;
+  currencySymbol: string;
+  icon: string;
+  networkName: string;
+  rpcUrl: string;
+}
