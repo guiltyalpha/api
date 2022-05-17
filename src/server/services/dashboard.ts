@@ -118,5 +118,10 @@ export const getDashboard = async (
     }
   }
 
-  return { finished, active };
+  return {
+    finished: finished.sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime()),
+    active: active
+      .sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime())
+      .sort((a, b) => b.availableClaim - a.availableClaim),
+  };
 };
