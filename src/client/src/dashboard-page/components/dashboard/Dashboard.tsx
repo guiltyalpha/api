@@ -112,16 +112,20 @@ function Dashboard() {
     return null;
   };
 
-  const buildTabs = async (network?: Network) => {
+  const buildTabs = async (selectedChainId?: number) => {
     setLoading(true);
+    const network = await getNetwork(selectedChainId || await getClientChainId());
+
     const data = await fetchData(network?.networkName);
 
     if (data) {
       const { networks, allocations, projectAbi } = data;
+      const chainId = network?.chainId || networks[0]?.chainId;
 
       updateNetworksData(networks);
       setSelectedDropListItem(network?.chainId || networks[0]?.chainId);
-      updateTabsData(allocations, projectAbi, networks[0]?.chainId, networks[0]);
+
+      updateTabsData(allocations, projectAbi, chainId, network || networks[0]);
     }
     setLoading(false);
   };
@@ -134,23 +138,23 @@ function Dashboard() {
     const clientChainId = await getClientChainId();
 
     await WalletService.checkNetwork(newChainId, clientChainId);
-    const network = await getNetwork(newChainId);
-
-    await buildTabs(network);
+    await buildTabs(newChainId);
   };
 
   async function onSuccess() {
     Promise.all([fetchData(), new Promise((resolve) => { setTimeout(resolve, 6000); })])
-      .then(([data]) => {
+      .then(async ([data]) => {
         setLoading(true);
         setTabsData(null);
+
+        const network = await getNetwork(await getClientChainId());
 
         setTimeout(() => {
           if (data) {
             const { networks, allocations, projectAbi } = data;
 
             updateNetworksData(networks);
-            updateTabsData(allocations, projectAbi, networks[0]?.chainId, networks[0]);
+            updateTabsData(allocations, projectAbi, network.chainId, network);
           }
 
           setLoading(false);
@@ -172,6 +176,7 @@ function Dashboard() {
 
       if (isNetworkExist) {
         setSelectedDropListItem(clientChainId);
+        await buildTabs(clientChainId);
       }
     });
 
