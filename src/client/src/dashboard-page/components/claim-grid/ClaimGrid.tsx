@@ -5,10 +5,11 @@ import { Box, CircularProgress, Grid } from '@mui/material';
 
 import { Card, Link } from '@shared/components';
 import { LoggerService } from '@core/services';
-import { Allocation, ButtonRenamingData, Network } from '@base/dashboard-page/models';
+import { Allocation, ButtonRenamingData } from '@base/dashboard-page/models';
 import { ClaimButton, Placeholder } from '@base/dashboard-page/components';
 import { DateService, WalletService } from '@shared/services';
 import { RootState } from '@store/store';
+import { Network } from '@shared/models';
 
 function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi: any, network: Network, onSuccess: () => void }) {
   const defaultButtonName = 'Claim Tokens';

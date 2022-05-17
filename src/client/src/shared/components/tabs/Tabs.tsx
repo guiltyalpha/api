@@ -7,7 +7,7 @@ import { TabsData } from '@shared/models/TabsData';
 import { createTheme } from '@mui/material/styles';
 import { DropListItem } from '@shared/models';
 
-function Tabs(props: { tabsData: Array<TabsData>, dropListData: Array<DropListItem>, onDropListSelected: (value: any) => void; }) {
+function Tabs(props: { tabsData: Array<TabsData>, dropListData: Array<DropListItem>, selectedDropListIdem: number, onDropListSelected: (value: any) => void; }) {
   const theme = createTheme({
     components: {
       MuiTabs: {
@@ -52,11 +52,6 @@ function Tabs(props: { tabsData: Array<TabsData>, dropListData: Array<DropListIt
     setValue(newValue);
   };
 
-  const onDropListSelected = (value: any) => {
-    // eslint-disable-next-line no-console
-    console.log('onDropListSelected', value);
-  };
-
   return (
     <ThemeProvider theme={theme}>
       <Box className="c-tabs-wrap c-full-width">
@@ -75,7 +70,7 @@ function Tabs(props: { tabsData: Array<TabsData>, dropListData: Array<DropListIt
               ))
             }
           </Tbs>
-          <DropList className="c-tabs-drop-list" onSelected={onDropListSelected} items={props.dropListData} />
+          <DropList className="c-tabs-drop-list" selectedValue={props.selectedDropListIdem} onSelected={props.onDropListSelected} items={props.dropListData} />
         </div>
         {!!tabsData?.length &&
           tabsData.map((data: TabsData, index) => (

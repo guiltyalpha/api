@@ -4,8 +4,9 @@ import { createTheme } from '@mui/material/styles';
 
 import { DropListItem, DropListParams } from '@shared/models';
 import { Icon } from '@shared/components';
+import { useEffect } from 'react';
 
-function DropList({ items, onSelected, placeholder, className }: DropListParams) {
+function DropList({ items, selectedValue, onSelected, placeholder, className }: DropListParams) {
   const theme = createTheme({
     components: {
       MuiOutlinedInput: {
@@ -69,12 +70,16 @@ function DropList({ items, onSelected, placeholder, className }: DropListParams)
     },
   });
 
-  const [selected, setSelected] = React.useState('');
+  const [selected, setSelected] = React.useState(selectedValue);
 
   const handleChange = (event: SelectChangeEvent) => {
     setSelected(event.target.value);
     onSelected(event.target.value);
   };
+
+  useEffect(() => {
+    setSelected(selectedValue);
+  }, [selectedValue]);
 
   return (
     <ThemeProvider theme={theme}>
@@ -83,7 +88,7 @@ function DropList({ items, onSelected, placeholder, className }: DropListParams)
           {placeholder && <InputLabel id={placeholder}>{placeholder}</InputLabel>}
           <Select
             style={{ borderRadius: 0 }}
-            value={items[0].value}
+            value={selected}
             label={placeholder}
             onChange={handleChange}
           >

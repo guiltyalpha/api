@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Box } from '@mui/material';
+import * as ethers from 'ethers';
 
 import './Dashboard.scss';
-import { RootState } from '@store/store';
+import { RootState, store } from '@store/store';
 import { LoggerService } from '@core/services';
 import { ClaimGrid, ConnectWallet, Placeholder } from '@base/dashboard-page/components';
 import { ProjectService } from '@base/project-page/services';
@@ -13,7 +14,6 @@ import { DropListItem, Network } from '@shared/models';
 import { ApplySection, Loader, Tabs } from '@shared/components';
 import { TabsData } from '@shared/models/TabsData';
 import { HelperService, WalletService } from '@shared/services';
-import { store } from '@store/store';
 
 function Dashboard() {
   const isSmall = HelperService.isSmallBP()();
@@ -22,38 +22,36 @@ function Dashboard() {
   const [loading, setLoading] = useState<boolean>(false);
   const [dropListData, setDropListData] = useState<Array<DropListItem>>();
   const [tabsData, setTabsData] = useState<Array<TabsData>>();
+  const [selectedDropListItem, setSelectedDropListItem] = useState<number>();
 
   const updateTabsData = (allocations: AllocationsData, projectAbi: any, chainId: number, network: Network) => {
-    if (allocations.active.length || allocations.finished.length) {
-      const tabs: TabsData[] = [
-        {
-          label: `Active (${allocations.active.length})`,
-          panel:
-            <ClaimGrid
-              list={allocations.active}
-              chainId={chainId}
-              projectAbi={projectAbi}
-              network={network}
-              onSuccess={() => onSuccess()}
-            />,
-        },
-        {
-          label: `Completed (${allocations.finished.length})`,
-          panel:
-            <ClaimGrid
-              list={allocations.finished}
-              chainId={chainId}
-              projectAbi={projectAbi}
-              network={network}
-              onSuccess={() => onSuccess()}
-            />,
-        },
-      ];
+    const tabs: TabsData[] = [
+      {
+        label: `Active (${allocations.active.length})`,
+        panel:
+          <ClaimGrid
+            list={allocations.active}
+            chainId={chainId}
+            projectAbi={projectAbi}
+            network={network}
+            onSuccess={() => onSuccess()}
+          />,
+      },
+      {
+        label: `Completed (${allocations.finished.length})`,
+        panel:
+          <ClaimGrid
+            list={allocations.finished}
+            chainId={chainId}
+            projectAbi={projectAbi}
+            network={network}
+            onSuccess={() => onSuccess()}
+          />,
+      },
+    ];
 
-      setTabsData(tabs);
-    } else {
-      setTabsData(null);
-    }
+    setSelectedDropListItem(chainId);
+    setTabsData(tabs);
   };
 
   const updateNetworksData = (networks: Array<Network>) => {
@@ -72,19 +70,39 @@ function Dashboard() {
     }
   };
 
-  const onDropListSelected = () => {
-    //TODO: TBD
+  const getClientChainId = async () => {
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+    const providerNetwork = await provider.getNetwork();
+
+    return providerNetwork.chainId;
   };
 
-  const fetchData = async (): Promise<{networks: Array<Network>, allocations: AllocationsData, projectAbi: any}> | null => {
+  const getNetwork = async (clientChainId: number) => {
+    const networks = store.getState().wallet.networks;
+
+    return networks.find((network) => network.chainId === clientChainId);
+  };
+
+  const checkNetwork = async (networks: Array<Network>) => {
+    const clientChainId = await getClientChainId();
+    const isNetworkExist = await getNetwork(clientChainId);
+
+    if (!isNetworkExist) {
+      await WalletService.checkNetwork(networks[0].chainId, clientChainId);
+    }
+  };
+
+  const fetchData = async (networkName?: string): Promise<{networks: Array<Network>, allocations: AllocationsData, projectAbi: any}> | null => {
     if (!WalletService.ethereum) return null;
 
     try {
       const networks = store.getState().wallet.networks;
 
       const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-      const allocations = await DashboardService.getAllocations(address, networks[0].networkName);
+      const allocations = await DashboardService.getAllocations(address, networkName || networks[0].networkName);
       const projectAbi = await ProjectService.getAbi();
+
+      await checkNetwork(networks);
 
       return { networks, allocations, projectAbi };
     } catch (err) {
@@ -94,14 +112,15 @@ function Dashboard() {
     return null;
   };
 
-  const buildTabs = async () => {
+  const buildTabs = async (network?: Network) => {
     setLoading(true);
-    const data = await fetchData();
+    const data = await fetchData(network?.networkName);
 
     if (data) {
       const { networks, allocations, projectAbi } = data;
 
       updateNetworksData(networks);
+      setSelectedDropListItem(network?.chainId || networks[0]?.chainId);
       updateTabsData(allocations, projectAbi, networks[0]?.chainId, networks[0]);
     }
     setLoading(false);
@@ -111,11 +130,19 @@ function Dashboard() {
     await buildTabs();
   };
 
+  const onDropListSelected = async (newChainId: number) => {
+    const clientChainId = await getClientChainId();
+
+    await WalletService.checkNetwork(newChainId, clientChainId);
+    const network = await getNetwork(newChainId);
+
+    await buildTabs(network);
+  };
+
   async function onSuccess() {
     Promise.all([fetchData(), new Promise((resolve) => { setTimeout(resolve, 6000); })])
       .then(([data]) => {
         setLoading(true);
-        setDropListData(null);
         setTabsData(null);
 
         setTimeout(() => {
@@ -135,11 +162,26 @@ function Dashboard() {
   }
 
   useEffect(() => {
-    if (!WalletService.ethereum) return;
+    if (!WalletService.ethereum) return null;
+
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
+
+    provider.on('network', async () => {
+      const clientChainId = await getClientChainId();
+      const isNetworkExist = await getNetwork(clientChainId);
+
+      if (isNetworkExist) {
+        setSelectedDropListItem(clientChainId);
+      }
+    });
 
     if (wallet.isConnected) {
       buildTabs();
     }
+
+    return function cleanup() {
+      provider.off('network');
+    };
   }, []);
 
   return (
@@ -150,7 +192,7 @@ function Dashboard() {
       {!wallet.isConnected && <ConnectWallet onWalletConnected={onWalletConnected} />}
       {wallet.isConnected && !loading &&
         <>
-          {!tabsData &&
+          {!tabsData && !dropListData &&
             <Placeholder
               title="Claim available tokens"
               subTitle="Start by reviewing and participating in ongoing and upcoming projects"
@@ -159,11 +201,11 @@ function Dashboard() {
               You haven&#39;t participated in projects
             </Placeholder>
           }
-          {!!tabsData &&
+          {!!(tabsData && dropListData) &&
             <Box mt={isSmall ? 0 : 0} pt={10}>
               <h3 className="c-sm-container c-font-28-36 c-sm-font-20-26">Your allocations</h3>
               <Box mt={1.5}>
-                <Tabs tabsData={tabsData} dropListData={dropListData} onDropListSelected={onDropListSelected} />
+                <Tabs tabsData={tabsData} dropListData={dropListData} onDropListSelected={onDropListSelected} selectedDropListIdem={selectedDropListItem} />
               </Box>
             </Box>
           }
