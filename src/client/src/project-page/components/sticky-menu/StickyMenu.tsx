@@ -310,6 +310,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       } else {
         await refreshAccountAvailableAllocation(tokenInfo);
 
+        const decimals = await getCurrencyDecimals();
+
+        refreshTotalAllocation(contract, sale.id, decimals);
+
         setLoading(false);
 
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
