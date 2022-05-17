@@ -16,7 +16,7 @@ import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
 import { MintContractDto } from '../types/dto/MintContractDto';
 
 export const setupContract = async (setupContracDto: SetupContractDto) => {
-  const chain = getChain('BSC_TEST');
+  const chain = getChain(setupContracDto.network);
 
   const config = getConfig();
 
