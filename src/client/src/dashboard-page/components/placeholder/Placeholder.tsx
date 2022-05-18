@@ -12,7 +12,11 @@ function Placeholder(props: {title?: string, children: ReactElement | string, su
   return (
     <section className="c-placeholder c-sm-container">
       {!!props.title &&
-        <Box className="c-font-40-48 c-sm-font-28-34" mt={isSmall ? 5 : 15}>
+        <Box
+          className="c-font-28-36 c-sm-font-20-26"
+          mt={ isSmall ? 5 : 15 }
+          sx={ {fontWeight: 700 } }
+        >
           {props.title}
         </Box>
       }
@@ -28,9 +32,16 @@ function Placeholder(props: {title?: string, children: ReactElement | string, su
             </Grid>
           ))}
         </Grid>
+
         <div className="c-placeholder-info c-text-center">
-          <Box className="c-font-28-36" mt={16}>{props.children}</Box>
+          <Box
+            className="c-font-28-36"
+            mt={ 16 }
+            sx={ {fontWeight: 500 } }
+          >{props.children}</Box>
+
           {!!props.subTitle && <Box className="c-font-20-28" mt={2} mb={4}>{props.subTitle}</Box>}
+
           {!!props.buttonRedirect &&
             <NavLink className="c-mobile-link c-font-24-31 c-text-no-decoration" to="/#upcoming-project">
               <Button type="primary">View Projects</Button>

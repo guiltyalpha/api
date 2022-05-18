@@ -9,7 +9,7 @@ function ApplySection() {
   const isSmall = HelperService.isSmallBP()();
 
   return (
-    <Grid container mt={isSmall ? 10 : 17.5} mb={isSmall ? 10 : 17.5}
+    <Grid container mt={ isSmall ? 10 : 12.5 } mb={ isSmall ? 10 : 12.5 }
       justifyContent="center"
       alignItems="center"
     >

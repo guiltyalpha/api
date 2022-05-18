@@ -11,7 +11,7 @@ import { DateService, WalletService } from '@shared/services';
 import { RootState } from '@store/store';
 import { Network } from '@shared/models';
 
-function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi: any, network: Network, onSuccess: () => void }) {
+function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: number, projectAbi: any, network: Network, onSuccess: () => void }) {
   const defaultButtonName = 'Claim Tokens';
 
   const wallet = useSelector((state: RootState) => state.wallet);
@@ -166,7 +166,7 @@ function ClaimGrid(props: { list: Array<Allocation>, chainId: number, projectAbi
         <Placeholder>
           <>
             <Box mt={27.5} >You don&#39;t have any</Box>
-            <div>completed projects yet</div>
+            <div>{ props.title } projects yet</div>
           </>
         </Placeholder>
       }

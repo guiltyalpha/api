@@ -7,6 +7,6 @@
   }
 }
 
-.c-button-loading {
+.loading {
   animation: rotating 0.7s linear infinite;
 }

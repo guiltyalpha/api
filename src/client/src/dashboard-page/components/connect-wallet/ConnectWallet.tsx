@@ -25,14 +25,29 @@ function ConnectWallet(props: { onWalletConnected: (data: WalletData) => void })
 
   return (
     <section className="c-sm-container">
-      <Box className="c-font-48-51" mt={isSmall ? 17.5 : 28.25}>
+      <Box
+        className="c-font-48-51 c-sm-font-36-42"
+        mt={ isSmall ? 17.5 : 28.25 }
+        sx={ {fontWeight: 700 } }
+      >
         Please, connect wallet
       </Box>
-      <Box className="c-font-20-28" mt={2}>
+
+      <Box
+        className="c-font-20-28"
+        mt={ 2 }
+      >
         Connect your wallet and start participating in sales
       </Box>
-      <Box mt={4} mb={isSmall ? 7.5 : 28.25}>
-        <Button type="primary" onClick={onConnect}>Connect Wallet</Button>
+
+      <Box
+        mt={ 4 }
+        mb={ isSmall ? 7.5 : 28.25 }
+      >
+        <Button
+          type="primary"
+          onClick={ onConnect }
+        >Connect Wallet</Button>
       </Box>
     </section>
   );
