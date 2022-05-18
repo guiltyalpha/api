@@ -45,7 +45,6 @@
 .markdown p {
   font-size: 16px;
   font-style: normal;
-  font-weight: 400;
   line-height: 22px;
 }
 
@@ -100,6 +99,41 @@
 
 .markdown table td:last-child {
   padding-right: 0;
+}
+
+.profile-content {
+  margin-top: 20px;
+}
+
+.markdown p.profile-title,
+.markdown p.profile-position,
+.markdown p.profile-text {
+  font-size: 16px;
+}
+
+.markdown p.profile-title {
+  font-weight: 700;
+}
+
+.markdown p.profile-position {
+  color: var(--project-partners-subtitle);
+}
+
+@media (min-width: 500px) {
+  .profile {
+    display: flex;
+    align-items: center;
+  }
+
+  .profile-image {
+    width: 50%;
+    flex-shrink: 0;
+  }
+
+  .profile-content {
+    margin-top: 0;
+    margin-left: auto;
+  }
 }
 
 @media (min-width: 600px) {
