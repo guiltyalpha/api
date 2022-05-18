@@ -30,6 +30,7 @@ function Dashboard() {
         label: `Active (${allocations.active.length})`,
         panel:
           <ClaimGrid
+            title="active"
             list={allocations.active}
             chainId={chainId}
             projectAbi={projectAbi}
@@ -41,6 +42,7 @@ function Dashboard() {
         label: `Completed (${allocations.finished.length})`,
         panel:
           <ClaimGrid
+            title="completed"
             list={allocations.finished}
             chainId={chainId}
             projectAbi={projectAbi}
@@ -191,13 +193,13 @@ function Dashboard() {
 
   return (
     <div className="c-wrap">
-      {loading &&
-        <Loader />
-      }
-      {!wallet.isConnected && <ConnectWallet onWalletConnected={onWalletConnected} />}
-      {wallet.isConnected && !loading &&
+      { loading && <Loader /> }
+
+      { !wallet.isConnected && <ConnectWallet onWalletConnected={ onWalletConnected } /> }
+
+      { wallet.isConnected && !loading &&
         <>
-          {!tabsData && !dropListData &&
+          { !tabsData && !dropListData &&
             <Placeholder
               title="Claim available tokens"
               subTitle="Start by reviewing and participating in ongoing and upcoming projects"
@@ -206,16 +208,24 @@ function Dashboard() {
               You haven&#39;t participated in projects
             </Placeholder>
           }
-          {!!(tabsData && dropListData) &&
-            <Box mt={isSmall ? 0 : 0} pt={10}>
+
+          { !!(tabsData && dropListData) &&
+            <Box mt={ isSmall ? 0 : 0 } pt={ 10 }>
               <h3 className="c-sm-container c-font-28-36 c-sm-font-20-26">Your allocations</h3>
-              <Box mt={1.5}>
-                <Tabs tabsData={tabsData} dropListData={dropListData} onDropListSelected={onDropListSelected} selectedDropListIdem={selectedDropListItem} />
+
+              <Box mt={ 1.5 }>
+                <Tabs
+                  tabsData={ tabsData }
+                  dropListData={ dropListData }
+                  onDropListSelected={ onDropListSelected }
+                  selectedDropListIdem={ selectedDropListItem }
+                />
               </Box>
             </Box>
           }
         </>
       }
+
       <ApplySection />
     </div>
   );

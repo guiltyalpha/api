@@ -4,7 +4,7 @@ import { Button as Btn } from '@mui/material';
 import { ButtonType } from '@shared/models';
 import { Icon } from '@shared/components';
 
-import './Button.scss';
+import st from './button.module.css';
 
 type Props = {
   id?: string,
@@ -36,14 +36,14 @@ export const Button = styled(({ id,
       MuiButton: {
         styleOverrides: {
           sizeMedium: {
-            paddingTop: '14px',
-            paddingBottom: '14px',
-            minWidth: '200px',
+            padding: '14px 24px !important',
+            minWidth: 'auto !important',
+            whiteSpace: 'nowrap'
           },
           sizeSmall: {
-            paddingTop: '8px',
-            paddingBottom: '8px',
-            minWidth: '150px',
+            padding: '8.5px 24px !important',
+            minWidth: 'auto !important',
+            whiteSpace: 'nowrap'
           },
           containedPrimary: {
             background: '#ff6633',
@@ -99,7 +99,7 @@ export const Button = styled(({ id,
         className={ className }
         onClick={ onClick }
       >
-        { loading ? <Icon name="loading" className="c-button-loading" /> : children }
+        { loading ? <Icon name="loading" className={ st.loading } /> : children }
       </Btn>
     </ThemeProvider>
   );
