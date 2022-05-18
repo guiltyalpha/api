@@ -20,6 +20,7 @@
   --color-g3: #cccccc;
   --color-g4: #f4f4f4;
   --color-g6: #909090;
+  --color-g7: rgb(133, 146, 158);
 
   /* green */
   --color-gr1: #00B99B;
@@ -46,6 +47,8 @@
   --project-title-color: var(--color-w1);
   --project-status-text-color: var(--color-w1);
   --project-status-background-color: var(--color-gr1);
+
+  --project-partners-subtitle: var(--color-g7);
 
   /* sticky-menu */
   --sticky-menu-border-color: var(--color-b1);

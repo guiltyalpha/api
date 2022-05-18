@@ -1,33 +1,46 @@
 import React, { ReactElement } from 'react';
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import remarkGemoji from 'remark-gemoji';
-import { extendedTableHandlers, remarkExtendedTable } from 'remark-extended-table';
+import remarkDirective from 'remark-directive';
+import remarkDirectiveRehype from 'remark-directive-rehype';
+import remarkUnwrapImages from 'remark-unwrap-images';
 
 import st from './markdown.module.css';
 
 function Markdown(props: { children: string, bucket: string }) {
-  const customCodeBlock = ({ node, inline, className, children, ...props }: any): ReactElement => {
-    const match = /(^#\w{6})\s(.*)/.exec(children.toString());
-
-    return inline && match ? (
-      <span className="c-code-style" style={ { color: match[1] } }>{ match[2] }</span>
-    ) : (
-      <code className={ className } { ...props }>{ children }</code>
-    );
-  };
-
   const customImageBlock = ({ src, alt }: any): ReactElement => {
     const fullUrl = `https://${props.bucket}.s3.amazonaws.com/${src}`;
 
     return <img src={ fullUrl } alt={ alt } />;
   };
 
+  const customSection = ({ className, children }: any) => {
+    return <section className={ st[className] }>{ children }</section>
+  };
+
+  const customDiv = ({ className, children }: any) => {
+    return <div className={ st[className] }>{ children }</div>
+  };
+
+  const customP = ({ className, children }: any) => {
+    if(children && children[0] && children.length > 1) {
+      return children;
+    }
+
+    return <p className={ st[className] }>{ children }</p>;
+  };
+
   return (
-    <ReactMarkdown className={ st.markdown }
-      rehypePlugins={ [remarkGfm, remarkGemoji, remarkExtendedTable] }
-      remarkRehypeOptions={ { handlers: Object.assign({}, extendedTableHandlers) } }
-      components={ { code: customCodeBlock, img: customImageBlock } }>
+    <ReactMarkdown
+      className={ st.markdown }
+      remarkPlugins={ [remarkDirective, remarkDirectiveRehype, remarkUnwrapImages ] }
+      components={ {
+        img: customImageBlock,
+        div: customDiv,
+        section: customSection,
+        p: customP
+      } }
+      unwrapDisallowed
+    >
       { props.children }
     </ReactMarkdown>
   );
