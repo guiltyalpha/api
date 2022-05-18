@@ -12,6 +12,14 @@ export interface GetProjects {
   hardcap: number | null;
   projectCurrency: string | null;
   linkTitle: string | null;
+  status: ProjectStatus | null;
+}
+
+export enum ProjectStatus {
+  'Whitelisting Open' = 'Whitelisting Open',
+  'Whitelisting Closed' = 'Whitelisting Closed',
+  'Sale' = 'Sale',
+  'Ended' = 'Ended',
 }
 
 export interface GetProject {
@@ -41,6 +49,7 @@ export interface GetProject {
   chainId: number;
   projectCurrencyIcon: string;
   // node: string;
+  status: ProjectStatus | null;
   sales: {
     id: number;
     totalSupply: number;
