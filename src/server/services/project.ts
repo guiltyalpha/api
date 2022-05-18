@@ -3,7 +3,7 @@ import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Project } from '../../db/entity/Project';
-import { GetProject, GetProjects } from '../../shared/interfaces';
+import { GetProject, GetProjects, ProjectStatus } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
@@ -45,6 +45,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
       shortDescription: x.shortDescription,
       previewImage: generateS3Path(x.previewImage),
       linkTitle: x.linkTitle,
+      status: getProjectStatusForHomeAndProjectPage(x),
     };
 
     return resp;
@@ -91,7 +92,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
     showStickyMenu: project.showStickyMenu,
     chainId: chain.chainId,
     projectCurrencyIcon: generateS3Path(project.projectCurrencyIcon),
-    // node: chain.node,
+    status: getProjectStatusForHomeAndProjectPage(project),
     sales: sales.map((x) => {
       return {
         id: x.id,
@@ -191,4 +192,24 @@ export const heroSection = async () => {
   };
 
   return result;
+};
+
+const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus | null => {
+  const now = new Date();
+
+  if (!project.projectEndAt || !project.projectStartAt) return null;
+
+  if (project.projectEndAt < now) return ProjectStatus.Ended;
+
+  if (project.projectStartAt < now && project.projectEndAt > now) return ProjectStatus.Sale;
+
+  if (!project.subscribeEndAt || !project.subscribeStartAt) return null;
+
+  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
+
+  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
+
+  if (project.subscribeEndAt > now && project.subscribeStartAt < now) return ProjectStatus['Whitelisting Open'];
+
+  return null;
 };
