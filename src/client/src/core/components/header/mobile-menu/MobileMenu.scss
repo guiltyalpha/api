@@ -20,4 +20,21 @@
   .c-social-wrap {
     padding: 30px 20px;
   }
+
+  .c-coming-soon {
+    position: relative;
+    padding: 20px;
+    color: $color-g4;
+    letter-spacing: 2px;
+
+    &:after {
+      content: "COMING SOON";
+      position: absolute;
+      top: 28px;
+      right: 20px;
+      font-size: 12px;
+      line-height: 16px;
+      color: $color-y2;
+    }
+  }
 }
