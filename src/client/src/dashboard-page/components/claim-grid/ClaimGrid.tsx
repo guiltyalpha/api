@@ -99,12 +99,19 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
     <>
       {!!props.list?.length &&
         <Grid container
-              className="c-sm-container"
-              columnSpacing={{ xs: 1, md: 3 }}
-              alignItems="stretch"
+          className="c-sm-container"
+          columnSpacing={ { xs: 1, md: 3 } }
+          alignItems="stretch"
         >
-          {props.list.map((allocation: Allocation) => (
-            <Grid item xl={3} lg={4} sm={6} xs={12} key={allocation.saleId} mt={3}>
+          { props.list.map((allocation: Allocation) => (
+            <Grid
+              item
+              mt={ 3 }
+              xs={ 12 }
+              sm={ 6 }
+              md={ 4 }
+              key={ allocation.saleId }
+            >
               <Card
                 status="Sale Ended"
                 network={props.network}
@@ -129,7 +136,8 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
                         : (
                           <div className="c-text-center c-full-width">
                             <Link className="c-pointer" style={{ color: '#222222' }} underline="always" onClick={() => onSwitchNetworkClick()}> Switch the wallet network </Link>
-                            <div> to see the full stats </div>
+
+                            <div>to check the ability to claim</div>
                           </div>
                         )
                     )
@@ -138,23 +146,31 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
                 <div className="c-full-width">
                   <div className="c-flex-between">
                     <div className="c-font-16-22 c-font-bold">Available now:</div>
-                    <div className="c-font-16-22">{allocation.availableClaim} {allocation.tokenSymbol}</div>
+                    <div className="c-font-16-22">{ allocation.availableClaim } { allocation.tokenSymbol }</div>
                   </div>
-                  <Box className="c-flex-between" mt={1.25}>
+
+                  <Box
+                    className="c-flex-between"
+                    mt={ 1.25 }
+                  >
                     <div className="c-font-16-22 c-font-bold">Claimed:</div>
-                    <div className="c-font-16-22">{allocation.claimedAllocation} {allocation.tokenSymbol}</div>
+                    <div className="c-font-16-22">{ allocation.claimedAllocation } / { allocation.boughtAllocation } { allocation.tokenSymbol }</div>
                   </Box>
-                  <Box className="c-flex-between" mt={1.25}>
-                    <div className="c-font-16-22 c-font-bold">Total:</div>
-                    <div className="c-font-16-22">{allocation.boughtAllocation} {allocation.tokenSymbol}</div>
-                  </Box>
-                  <Box className="c-flex-between" mt={1.25}>
+
+                  <Box
+                    className="c-flex-between"
+                    mt={ 1.25 }
+                  >
                     <div className="c-font-16-22 c-font-bold">Next claim:</div>
-                    <div className="c-font-16-22">{DateService.formatDateAndTime(allocation.nextClaimDate)} UTC</div>
+                    <div className="c-font-16-22">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</div>
                   </Box>
-                  <Box className="c-flex-between" mt={1.25}>
+
+                  <Box
+                    className="c-flex-between"
+                    mt={ 1.25 }
+                  >
                     <div className="c-font-16-22 c-font-bold">Price:</div>
-                    <div className="c-font-16-22">1 {allocation.tokenSymbol} = {allocation.pricePerToken} {allocation.projectCurrency}</div>
+                    <div className="c-font-16-22">1 { allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</div>
                   </Box>
                 </div>
               </Card>
@@ -162,10 +178,12 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
           ))}
         </Grid>
       }
-      {!props.list?.length &&
+
+      { !props.list?.length &&
         <Placeholder>
           <>
-            <Box mt={27.5} >You don&#39;t have any</Box>
+            <Box mt={ 27.5 }>You don&#39;t have any</Box>
+
             <div>{ props.title } projects yet</div>
           </>
         </Placeholder>

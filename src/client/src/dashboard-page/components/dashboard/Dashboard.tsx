@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import { Box } from '@mui/material';
 import * as ethers from 'ethers';
 
-import './Dashboard.scss';
 import { RootState, store } from '@store/store';
 import { LoggerService } from '@core/services';
 import { ClaimGrid, ConnectWallet, Placeholder } from '@base/dashboard-page/components';
@@ -14,6 +13,8 @@ import { DropListItem, Network } from '@shared/models';
 import { ApplySection, Loader, Tabs } from '@shared/components';
 import { TabsData } from '@shared/models/TabsData';
 import { HelperService, WalletService } from '@shared/services';
+
+// import st from './dashboard.module.css';
 
 function Dashboard() {
   const isSmall = HelperService.isSmallBP()();
@@ -201,7 +202,7 @@ function Dashboard() {
         <>
           { !tabsData && !dropListData &&
             <Placeholder
-              title="Claim available tokens"
+              title="Your allocations"
               subTitle="Start by reviewing and participating in ongoing and upcoming projects"
               buttonRedirect={true}
             >

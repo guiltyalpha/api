@@ -8,6 +8,26 @@
   margin: 0;
   list-style: none;
 
+  .c-coming-soon {
+    position: relative;
+    color: #BBB;
+    text-shadow: 0 0 rgba($color-black, 0.3);
+
+    &:before {
+      content: "COMING SOON";
+      display: block;
+      color: $color-y2;
+      font-size: 10px;
+      line-height: 18px;
+      letter-spacing: 2px;
+      position: absolute;
+      top: 4px;
+      left: -12px;
+      right: -12px;
+      text-align: center;
+    }
+  }
+
   li {
     margin-left: 34px;
     margin-right: 6px;
@@ -49,6 +69,7 @@
     flex-direction: column;
     margin-top: 20px;
 
+    .c-coming-soon,
     li a {
       padding: 18px 0;
     }
