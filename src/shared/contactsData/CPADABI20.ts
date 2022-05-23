@@ -1,17 +1,4 @@
-export const CPADABI = [
-  {
-    inputs: [
-      {
-        internalType: 'string',
-        name: 'saleId',
-        type: 'string',
-      },
-    ],
-    name: 'claim',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
+export const CPADABI20 = [
   {
     anonymous: false,
     inputs: [
@@ -107,77 +94,6 @@ export const CPADABI = [
     type: 'event',
   },
   {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-    ],
-    name: 'flipAdminStatus',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'string',
-        name: 'saleId',
-        type: 'string',
-      },
-      {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'stablecoin',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'tokenHolder',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'totalAllocation',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'tokenPrice',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'startDate',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'endDate',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256[]',
-        name: 'periods',
-        type: 'uint256[]',
-      },
-      {
-        internalType: 'bool',
-        name: 'isNFT',
-        type: 'bool',
-      },
-    ],
-    name: 'newTokenSale',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
     anonymous: false,
     inputs: [
       {
@@ -195,34 +111,6 @@ export const CPADABI = [
     ],
     name: 'OwnershipTransferred',
     type: 'event',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-      {
-        internalType: 'uint256',
-        name: 'maxAmount',
-        type: 'uint256',
-      },
-      {
-        internalType: 'string',
-        name: 'saleId',
-        type: 'string',
-      },
-      {
-        internalType: 'bytes',
-        name: 'signature',
-        type: 'bytes',
-      },
-    ],
-    name: 'participate',
-    outputs: [],
-    stateMutability: 'payable',
-    type: 'function',
   },
   {
     anonymous: false,
@@ -250,90 +138,40 @@ export const CPADABI = [
     type: 'event',
   },
   {
-    inputs: [],
-    name: 'renounceOwnership',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
+    anonymous: false,
+    inputs: [
+      {
+        indexed: false,
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+    ],
+    name: 'Paused',
+    type: 'event',
+  },
+  {
+    anonymous: false,
+    inputs: [
+      {
+        indexed: false,
+        internalType: 'address',
+        name: 'account',
+        type: 'address',
+      },
+    ],
+    name: 'Unpaused',
+    type: 'event',
   },
   {
     inputs: [
       {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-      {
-        internalType: 'bool',
-        name: 'approved',
-        type: 'bool',
+        internalType: 'string',
+        name: 'saleId',
+        type: 'string',
       },
     ],
-    name: 'setApprovalForAll',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-    ],
-    name: 'setSigner',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'transferERC20',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'tokenId',
-        type: 'uint256',
-      },
-    ],
-    name: 'transferERC721',
+    name: 'claim',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
@@ -345,26 +183,8 @@ export const CPADABI = [
         name: 'walletAddress',
         type: 'address',
       },
-      {
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
     ],
-    name: 'transferEther',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'newOwner',
-        type: 'address',
-      },
-    ],
-    name: 'transferOwnership',
+    name: 'flipAdminStatus',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
@@ -446,17 +266,27 @@ export const CPADABI = [
           },
           {
             internalType: 'address',
-            name: 'stablecoin',
-            type: 'address',
-          },
-          {
-            internalType: 'address',
             name: 'tokenHolder',
             type: 'address',
           },
           {
             internalType: 'uint256',
-            name: 'tokenPrice',
+            name: 'tokenDecimals',
+            type: 'uint256',
+          },
+          {
+            internalType: 'address',
+            name: 'stablecoin',
+            type: 'address',
+          },
+          {
+            internalType: 'uint256',
+            name: 'stablecoinDecimals',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'exchangeRate',
             type: 'uint256',
           },
           {
@@ -489,13 +319,8 @@ export const CPADABI = [
             name: 'periodsNumber',
             type: 'uint256',
           },
-          {
-            internalType: 'bool',
-            name: 'isNFT',
-            type: 'bool',
-          },
         ],
-        internalType: 'struct CollectiblePad.TokenSale',
+        internalType: 'struct CPADTokenSaleContract.TokenSale',
         name: '',
         type: 'tuple',
       },
@@ -531,7 +356,7 @@ export const CPADABI = [
             type: 'uint256',
           },
         ],
-        internalType: 'struct CollectiblePad.User',
+        internalType: 'struct CPADTokenSaleContract.User',
         name: '',
         type: 'tuple',
       },
@@ -578,6 +403,69 @@ export const CPADABI = [
     type: 'function',
   },
   {
+    inputs: [
+      {
+        internalType: 'string',
+        name: 'saleId',
+        type: 'string',
+      },
+      {
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'tokenHolder',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'tokenDecimals',
+        type: 'uint256',
+      },
+      {
+        internalType: 'address',
+        name: 'stablecoin',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'stablecoinDecimals',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'exchangeRate',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'totalAllocation',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'startDate',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'endDate',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256[]',
+        name: 'periods',
+        type: 'uint256[]',
+      },
+    ],
+    name: 'newTokenSale',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
     inputs: [],
     name: 'owner',
     outputs: [
@@ -588,6 +476,117 @@ export const CPADABI = [
       },
     ],
     stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'uint256',
+        name: 'amount',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'maxAmount',
+        type: 'uint256',
+      },
+      {
+        internalType: 'string',
+        name: 'saleId',
+        type: 'string',
+      },
+      {
+        internalType: 'bytes',
+        name: 'signature',
+        type: 'bytes',
+      },
+    ],
+    name: 'participate',
+    outputs: [],
+    stateMutability: 'payable',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'pause',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'paused',
+    outputs: [
+      {
+        internalType: 'bool',
+        name: '',
+        type: 'bool',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'renounceOwnership',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'walletAddress',
+        type: 'address',
+      },
+    ],
+    name: 'setSigner',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'walletAddress',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'amount',
+        type: 'uint256',
+      },
+    ],
+    name: 'transferERC20',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'newOwner',
+        type: 'address',
+      },
+    ],
+    name: 'transferOwnership',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [],
+    name: 'unpause',
+    outputs: [],
+    stateMutability: 'nonpayable',
     type: 'function',
   },
   {

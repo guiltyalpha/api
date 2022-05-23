@@ -90,6 +90,24 @@ export class Sale {
   @Column('boolean', { default: false })
   handled!: boolean;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  generatedTokenDecimals!: number;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  generatedStableDecimals!: number;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  exchangeRate!: number;
+
   @ManyToOne(() => Project, { nullable: false, cascade: true })
   @JoinColumn()
   project!: Project;

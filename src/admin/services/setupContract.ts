@@ -9,8 +9,10 @@ import { SetupContractDto } from '../types/dto/SetupContractDto';
 import { ERC20ABI } from '../../shared/contactsData/ERC20ABI';
 import { ERC20BIN } from '../../shared/contactsData/ERC20BIN';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
-import { CPADBIN } from '../../shared/contactsData/CPADBIN';
-import { CPADABI } from '../../shared/contactsData/CPADABI';
+import { CPADBIN721 } from '../../shared/contactsData/CPADBIN721';
+import { CPADABI721 } from '../../shared/contactsData/CPADABI721';
+import { CPADBIN20 } from '../../shared/contactsData/CPADBIN20';
+import { CPADABI20 } from '../../shared/contactsData/CPADABI20';
 import { ERC721BIN } from '../../shared/contactsData/ERC721BIN';
 import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
 import { MintContractDto } from '../types/dto/MintContractDto';
@@ -25,7 +27,13 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
   const accountForDeploy = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
   console.log('deploy CPAD contract');
-  const cpadContractAddress = await deployContract(web3, CPADBIN, CPADABI as AbiItem[], accountForDeploy, []);
+  const cpadContractAddress = await deployContract(
+    web3,
+    setupContracDto.tokenTypeForSale === 'ERC721' ? CPADBIN721 : CPADBIN20,
+    (setupContracDto.tokenTypeForSale === 'ERC721' ? CPADABI721 : CPADABI20) as AbiItem[],
+    accountForDeploy,
+    [],
+  );
 
   const signer = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_SIGN);
 
@@ -38,6 +46,7 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
     },
     'abi',
     chain.node,
+    setupContracDto.tokenTypeForSale === 'ERC721',
   );
 
   console.log('sign flipData');
@@ -65,6 +74,7 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
     },
     'abi',
     chain.node,
+    setupContracDto.tokenTypeForSale === 'ERC721',
   );
 
   console.log('sign signerData');

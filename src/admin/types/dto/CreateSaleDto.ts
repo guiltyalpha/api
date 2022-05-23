@@ -50,4 +50,16 @@ export class CreateSaleDto {
   @Expose()
   @IsBoolean()
   hideAllocation!: boolean;
+
+  @Expose()
+  @IsNumber()
+  generatedTokenDecimals!: number;
+
+  @Expose()
+  @IsNumber()
+  generatedStableDecimals!: number;
+
+  @Expose()
+  @IsNumber()
+  exchangeRate!: number;
 }

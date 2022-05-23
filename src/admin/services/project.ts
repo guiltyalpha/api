@@ -26,6 +26,9 @@ const dataToSale = (data: CreateSaleDto) => {
   sale.gasLimit = data.gasLimit;
   sale.gasPrice = data.gasPrice;
   sale.hideAllocation = data.hideAllocation;
+  sale.generatedStableDecimals = data.generatedStableDecimals;
+  sale.generatedTokenDecimals = data.generatedTokenDecimals;
+  sale.exchangeRate = data.exchangeRate;
 
   return sale;
 };
@@ -127,21 +130,21 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   console.log('start project cur');
 
-  const projectCurrencyDecimals: number = sale.project.projectCurrencyAddress
-    ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
-    : 18;
+  // const projectCurrencyDecimals: number = sale.project.projectCurrencyAddress
+  //   ? await callStableContract('decimals', sale.project.projectCurrencyAddress, chain.node)
+  //   : 18;
 
-  console.log('projectCurrencyDecimals', projectCurrencyDecimals);
+  // console.log('projectCurrencyDecimals', projectCurrencyDecimals);
 
-  let tokenDecimals = 0;
+  // let tokenDecimals = 0;
 
-  if (sale.project.projectType === 'IDO' && sale.project.tokenAddress) {
-    tokenDecimals = await callStableContract('decimals', sale.project.tokenAddress, chain.node);
-  }
+  // if (sale.project.projectType === 'IDO' && sale.project.tokenAddress) {
+  //   tokenDecimals = await callStableContract('decimals', sale.project.tokenAddress, chain.node);
+  // }
 
-  console.log('tokenDecimals ', tokenDecimals);
+  // console.log('tokenDecimals ', tokenDecimals);
 
-  await getRepository(Project).update(sale.projectId, { projectCurrencyDecimals, tokenDecimals });
+  // await getRepository(Project).update(sale.projectId, { projectCurrencyDecimals, tokenDecimals });
 
   const config = getConfig();
 
@@ -154,21 +157,23 @@ export const deploySale = async (saleId: Sale['id']) => {
       params: {
         $1saleId: sale.id.toString(),
         $2tokenAddress: sale.project.tokenAddress as string,
-        $3stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
-        $4tokenHolder: sale.tokenHolder,
-        $5totalSupply: BigInt(sale.totalSupply * Math.pow(10, tokenDecimals)),
-        $6tokenPrice: BigInt(sale.pricePerToken * Math.pow(10, projectCurrencyDecimals - tokenDecimals)),
-        $7startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
-        $8endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $9claimPeriods: sale.vesting.map((x, i) => {
+        $3tokenHolder: sale.tokenHolder,
+        $4tokenDecimals: sale.generatedTokenDecimals,
+        $5stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
+        $6stablecoinDecimals: sale.generatedStableDecimals,
+        $7exchangeRate: sale.exchangeRate,
+        $8totalSupply: BigInt(sale.totalSupply * Math.pow(10, sale.generatedTokenDecimals)),
+        $9startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
+        $10endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
+        $11claimPeriods: sale.vesting.map((x, i) => {
           if (i % 2 === 0) return x;
           return x / 1000;
         }),
-        $10IsNFT: sale.project.projectType === 'INO',
       },
     },
     'abi',
     chain.node,
+    sale.project.projectType === 'INO',
   );
 
   const account = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);

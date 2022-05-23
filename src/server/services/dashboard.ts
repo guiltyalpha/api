@@ -92,6 +92,7 @@ export const getDashboard = async (
           },
           'call',
           node.node,
+          participation.sale.project.projectType === 'INO',
         );
 
         sale.availableClaim = (participantInfo[0] * claimablePercentage) / 100 - participantInfo[1];

@@ -2,7 +2,9 @@ import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
 import * as correlator from 'correlation-id';
 
-import { CPADABI } from './contactsData/CPADABI';
+import { CPADABI721 } from './contactsData/CPADABI721';
+import { CPADABI20 } from './contactsData/CPADABI20';
+
 import { projectCurrencyABI } from './projectCurrencyABI';
 import { Project } from '../db/entity/Project';
 
@@ -14,13 +16,14 @@ export const callProjectContract = async <TContractMethod extends ContractMethod
   data: ContractEvent<TContractMethod>,
   type: 'call' | 'abi',
   node: string,
+  isNFT: boolean,
 ) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'callProjectContract' });
   $log.trace({ props: { data, type, node } }, 'callProjectContract');
 
   const web3 = new Web3(node);
 
-  const contract = new web3.eth.Contract(CPADABI as AbiItem[], data.contract);
+  const contract = new web3.eth.Contract((isNFT ? CPADABI721 : CPADABI20) as AbiItem[], data.contract);
 
   if (type === 'abi') {
     const result = await contract.methods[data.method](...Object.values(data.params)).encodeABI();
@@ -46,14 +49,14 @@ export enum ContractMethod {
 
 interface GetMessageHashData {
   $1investorWallet: string;
-  $2amount: bigint;
-  $3maxAmount: bigint;
+  $2amount: number;
+  $3maxAmount: number;
   $4saleId: string;
 }
 
 interface ParticipateHashData {
-  $1amount: bigint;
-  $2maxAmount: bigint;
+  $1amount: number;
+  $2maxAmount: number;
   $3saleId: string;
   $4signature: string;
 }
@@ -61,14 +64,15 @@ interface ParticipateHashData {
 interface SetupProjectData {
   $1saleId: string;
   $2tokenAddress: string;
-  $3stablecoin: string;
-  $4tokenHolder: string;
-  $5totalSupply: bigint;
-  $6tokenPrice: bigint;
-  $7startDate: number; //timestamp seconds
-  $8endDate: number; //timestamp seconds
-  $9claimPeriods: number[]; // [precent, timestamp, precent, pimestamp]
-  $10IsNFT: boolean;
+  $3tokenHolder: string;
+  $4tokenDecimals: number;
+  $5stablecoin: string;
+  $6stablecoinDecimals: number;
+  $7exchangeRate: number;
+  $8totalSupply: bigint;
+  $9startDate: number; //timestamp seconds
+  $10endDate: number; //timestamp seconds
+  $11claimPeriods: number[]; // [precent, timestamp, precent, timestamp]
 }
 
 interface SetSignerData {
