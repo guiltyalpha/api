@@ -13,6 +13,7 @@ export interface Media {
   reddit?: string;
   youtube?: string;
   medium?: string;
+  github?: string;
 }
 
 export interface TierCondition {
