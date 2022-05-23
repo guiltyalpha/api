@@ -14,6 +14,7 @@ export interface Media {
   youtube?: string;
   medium?: string;
   github?: string;
+  linkedin?: string;
 }
 
 export interface TierCondition {

@@ -225,6 +225,7 @@ function Project() {
                     instagram={ projectData.project?.media?.instagram }
                     twitter={ projectData.project?.media?.twitter }
                     github={ projectData.project?.media?.github }
+                    linkedin={ projectData.project?.media?.linkedin }
                     web={ projectData.project?.media?.projectSite }
                     facebook={ projectData.project?.media?.facebook }
                     reddit={ projectData.project?.media?.reddit }

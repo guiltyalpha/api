@@ -19,6 +19,7 @@ type Props = {
   youtube?: string,
   medium?: string,
   github?: string,
+  linkedin?: string,
 }
 
 SocialMedia.defaultProps = {
@@ -40,6 +41,7 @@ function SocialMedia({
   youtube,
   medium,
   github,
+  linkedin,
   }: Props) {
   const classes = classnames(st['social-network'], st[align], 'c-flex');
 
@@ -155,6 +157,22 @@ function SocialMedia({
               className="c-vertical-middle"
               size={ size }
               name="github"
+            />
+          </a>
+        </li>
+      ) }
+
+      { linkedin && (
+        <li>
+          <a
+            href={ linkedin }
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Icon
+              className="c-vertical-middle"
+              size={ size }
+              name="linkedin"
             />
           </a>
         </li>
