@@ -61,7 +61,7 @@ export const getDashboard = async (
     };
 
     if (participation.boughtAllocation === participation.claimedAllocation) {
-      sale.boughtAllocation = participation.boughtAllocation / Math.pow(10, participation.sale.project.tokenDecimals);
+      sale.boughtAllocation = participation.boughtAllocation;
       sale.claimedAllocation = sale.boughtAllocation;
       finished.push(sale);
     } else {
@@ -101,8 +101,7 @@ export const getDashboard = async (
           await getRepository(Participation).update(participation.id, { claimedAllocation: participantInfo[1] });
 
           if (sale.boughtAllocation === Number(participantInfo[1])) {
-            sale.claimedAllocation = participantInfo[1] / Math.pow(10, participation.sale.project.tokenDecimals);
-            sale.boughtAllocation = sale.boughtAllocation / Math.pow(10, participation.sale.project.tokenDecimals);
+            sale.claimedAllocation = participantInfo[1];
             finished.push(sale);
             continue;
           }
@@ -110,10 +109,6 @@ export const getDashboard = async (
 
         sale.claimedAllocation = participantInfo[1];
       }
-
-      sale.boughtAllocation = sale.boughtAllocation / Math.pow(10, participation.sale.project.tokenDecimals);
-      sale.claimedAllocation = sale.claimedAllocation / Math.pow(10, participation.sale.project.tokenDecimals);
-      sale.availableClaim = sale.availableClaim / Math.pow(10, participation.sale.project.tokenDecimals);
 
       active.push(sale);
     }
