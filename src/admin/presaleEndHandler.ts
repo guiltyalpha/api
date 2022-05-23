@@ -30,6 +30,7 @@ export const handleFinishedSale = async (saleId: number) => {
       },
       'call',
       chain.node,
+      sale.project.projectType === 'INO',
     );
 
     await Promise.all(
@@ -64,14 +65,17 @@ export const handleFinishedSale = async (saleId: number) => {
           },
           'call',
           chain.node,
+          sale.project.projectType === 'INO',
         );
 
         const participation = new Participation();
 
         participation.investorId = investor.id;
         participation.saleId = saleId;
-        participation.boughtAllocation = participantInfo[0];
-        participation.claimedAllocation = participantInfo[1];
+        participation.boughtAllocation =
+          participantInfo[0] * Math.pow(10, sale.generatedTokenDecimals - sale.project.tokenDecimals);
+        participation.claimedAllocation =
+          participantInfo[1] * Math.pow(10, sale.generatedTokenDecimals - sale.project.tokenDecimals);
 
         await getRepository(Participation).insert(participation);
       }),
