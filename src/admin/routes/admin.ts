@@ -3,6 +3,7 @@ import { validate } from 'class-validator';
 import express from 'express';
 import { presaleEndHandler } from '../presaleEndHandler';
 import { getEmails } from '../services/email';
+import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
 import { saveImage } from '../services/image';
 import { createNetwork } from '../services/network';
@@ -20,6 +21,7 @@ import {
 import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
+import { GenerateDataDto } from '../types/dto/GenerateDataDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
 
@@ -231,16 +233,6 @@ admin.post('/sale/:id/deploy', async (req, res, next) => {
   }
 });
 
-admin.get('/handler', async (req, res, next) => {
-  try {
-    const emails = await presaleEndHandler();
-
-    res.send(emails);
-  } catch (err) {
-    next(err);
-  }
-});
-
 admin.post('/network', async (req, res, next) => {
   try {
     const createNetworkDto = plainToClass(CreateNetworkDto, req.body, {
@@ -259,6 +251,29 @@ admin.post('/network', async (req, res, next) => {
     await createNetwork(createNetworkDto);
 
     res.send(true);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/generate-decimals', async (req, res, next) => {
+  try {
+    const generateDataDto = plainToClass(GenerateDataDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(generateDataDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    const data = calculateDecimalsAndExchangeRate(generateDataDto);
+
+    res.send(data);
   } catch (err) {
     next(err);
   }
