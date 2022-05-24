@@ -95,7 +95,10 @@ export const getDashboard = async (
           participation.sale.project.projectType === 'INO',
         );
 
-        const precision = participation.sale.minTokenPart.toString().split('.')[1].length;
+        const precision =
+          participation.sale.minTokenPart.toString().split('.').length === 1
+            ? 0
+            : participation.sale.minTokenPart.toString().split('.')[1].length;
 
         const boughtAllocation = participantInfo[0] / Math.pow(10, precision);
         const claimedAllocation = participantInfo[1] / Math.pow(10, precision);

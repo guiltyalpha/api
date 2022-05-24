@@ -118,10 +118,10 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(sale.project.network);
 
-  const precision = sale.minTokenPart.toString().split('.')[1].length;
+  const precision =
+    sale.minTokenPart.toString().split('.').length === 1 ? 0 : sale.minTokenPart.toString().split('.')[1].length;
 
   const amount = Math.floor(transactionDto.amount * Math.pow(10, precision));
-
   const maxAmount = Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
   const messageHash = await callProjectContract(

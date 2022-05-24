@@ -68,7 +68,8 @@ export const handleFinishedSale = async (saleId: number) => {
           sale.project.projectType === 'INO',
         );
 
-        const precision = sale.minTokenPart.toString().split('.')[1].length;
+        const precision =
+          sale.minTokenPart.toString().split('.').length === 1 ? 0 : sale.minTokenPart.toString().split('.')[1].length;
 
         const participation = new Participation();
 
