@@ -118,13 +118,11 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(sale.project.network);
 
-  const amount = transactionDto.amount / (sale.minAllocation / sale.pricePerToken);
+  const precision = sale.minTokenPart.toString().split('.')[1].length;
 
-  // BigInt(transactionDto.amount * Math.pow(10, sale.project.tokenDecimals));
-  const maxAmount = sale.maxAllocation / sale.pricePerToken / (sale.minAllocation / sale.pricePerToken);
-  //  BigInt(
-  //   ((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, sale.project.tokenDecimals)).toFixed(0),
-  // );
+  const amount = transactionDto.amount * Math.pow(10, precision);
+
+  const maxAmount = Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
   const messageHash = await callProjectContract(
     {
@@ -141,9 +139,6 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     chain.node,
     sale.project.projectType === 'INO',
   );
-
-  console.log(amount);
-  console.log(maxAmount);
 
   const signatureData = getSignature(messageHash, chain.node);
 

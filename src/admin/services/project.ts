@@ -29,6 +29,7 @@ const dataToSale = (data: CreateSaleDto) => {
   sale.generatedStableDecimals = data.generatedStableDecimals;
   sale.generatedTokenDecimals = data.generatedTokenDecimals;
   sale.exchangeRate = data.exchangeRate;
+  sale.minTokenPart = data.minTokenPart;
 
   return sale;
 };

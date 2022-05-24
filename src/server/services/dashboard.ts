@@ -95,19 +95,24 @@ export const getDashboard = async (
           participation.sale.project.projectType === 'INO',
         );
 
-        sale.availableClaim = (participantInfo[0] * claimablePercentage) / 100 - participantInfo[1];
+        const precision = participation.sale.minTokenPart.toString().split('.')[1].length;
 
-        if (sale.claimedAllocation < participantInfo[1]) {
-          await getRepository(Participation).update(participation.id, { claimedAllocation: participantInfo[1] });
+        const boughtAllocation = participantInfo[0] / Math.pow(10, precision);
+        const claimedAllocation = participantInfo[1] / Math.pow(10, precision);
 
-          if (sale.boughtAllocation === Number(participantInfo[1])) {
-            sale.claimedAllocation = participantInfo[1];
+        sale.availableClaim = (boughtAllocation * claimablePercentage) / 100 - claimedAllocation;
+
+        if (sale.claimedAllocation < claimedAllocation) {
+          await getRepository(Participation).update(participation.id, { claimedAllocation });
+
+          if (sale.boughtAllocation === Number(claimedAllocation)) {
+            sale.claimedAllocation = claimedAllocation;
             finished.push(sale);
             continue;
           }
         }
 
-        sale.claimedAllocation = participantInfo[1];
+        sale.claimedAllocation = claimedAllocation;
       }
 
       active.push(sale);

@@ -62,4 +62,8 @@ export class CreateSaleDto {
   @Expose()
   @IsNumber()
   exchangeRate!: number;
+
+  @Expose()
+  @IsNumber()
+  minTokenPart!: number;
 }

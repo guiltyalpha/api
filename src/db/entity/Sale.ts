@@ -108,6 +108,12 @@ export class Sale {
   })
   exchangeRate!: number;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  minTokenPart!: number;
+
   @ManyToOne(() => Project, { nullable: false, cascade: true })
   @JoinColumn()
   project!: Project;
