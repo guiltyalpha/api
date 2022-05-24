@@ -28,6 +28,7 @@ function Dashboard() {
   const updateTabsData = (allocations: AllocationsData, projectAbi: any, chainId: number, network: Network) => {
     const tabs: TabsData[] = [
       {
+        itemsLength: allocations.active.length,
         label: `Active (${allocations.active.length})`,
         panel:
           <ClaimGrid
@@ -40,6 +41,7 @@ function Dashboard() {
           />,
       },
       {
+        itemsLength: allocations.finished.length,
         label: `Completed (${allocations.finished.length})`,
         panel:
           <ClaimGrid
@@ -200,29 +202,30 @@ function Dashboard() {
 
       { wallet.isConnected && !loading &&
         <>
-          { !tabsData && !dropListData &&
-            <Placeholder
-              title="Your allocations"
-              subTitle="Start by reviewing and participating in ongoing and upcoming projects"
-              buttonRedirect={true}
-            >
-              You haven&#39;t participated in projects
-            </Placeholder>
-          }
+          { tabsData
+            && (tabsData[0].itemsLength > 0 || tabsData[1].itemsLength > 0)
+            ? (
+              <Box mt={ isSmall ? 0 : 0 } pt={ 10 }>
+                <h3 className="c-sm-container c-font-28-36 c-sm-font-20-26">Your allocations</h3>
 
-          { !!(tabsData && dropListData) &&
-            <Box mt={ isSmall ? 0 : 0 } pt={ 10 }>
-              <h3 className="c-sm-container c-font-28-36 c-sm-font-20-26">Your allocations</h3>
-
-              <Box mt={ 1.5 }>
-                <Tabs
-                  tabsData={ tabsData }
-                  dropListData={ dropListData }
-                  onDropListSelected={ onDropListSelected }
-                  selectedDropListIdem={ selectedDropListItem }
-                />
+                <Box mt={ 1.5 }>
+                  <Tabs
+                    tabsData={ tabsData }
+                    dropListData={ dropListData }
+                    onDropListSelected={ onDropListSelected }
+                    selectedDropListIdem={ selectedDropListItem }
+                  />
+                </Box>
               </Box>
-            </Box>
+            ) : (
+              <Placeholder
+                title="Your allocations"
+                subTitle="Start by reviewing and participating in ongoing and upcoming projects"
+                buttonRedirect={true}
+              >
+                You haven&#39;t participated in projects
+              </Placeholder>
+            )
           }
         </>
       }
