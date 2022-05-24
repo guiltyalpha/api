@@ -30,5 +30,9 @@ export const calculateDecimalsAndExchangeRate = (data: GenerateDataDto) => {
 
   const exchangeRate = priceForMinimum / Math.pow(10, stablecoinDecimal - stablecoinDecimalsOriginal);
 
-  return { tokenDecimals: Math.log10(tokenDecimals), exchangeRate, stablecoinDecimal };
+  return {
+    generatedTokenDecimals: Math.log10(tokenDecimals),
+    exchangeRate,
+    generatedStableDecimals: stablecoinDecimal,
+  };
 };
