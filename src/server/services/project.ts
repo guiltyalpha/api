@@ -120,7 +120,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const precision = sale.minTokenPart.toString().split('.')[1].length;
 
-  const amount = transactionDto.amount * Math.pow(10, precision);
+  const amount = Math.floor(transactionDto.amount * Math.pow(10, precision));
 
   const maxAmount = Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
