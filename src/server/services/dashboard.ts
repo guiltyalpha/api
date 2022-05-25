@@ -1,5 +1,6 @@
 import { getRepository } from 'typeorm';
 import * as correlator from 'correlation-id';
+import currencyjs from 'currency.js';
 
 import { Investor } from '../../db/entity/Investor';
 import { Participation } from '../../db/entity/Participation';
@@ -60,8 +61,16 @@ export const getDashboard = async (
       availableClaim: 0,
     };
 
+    const precision =
+      participation.sale.minTokenPart.toString().split('.').length === 1
+        ? 0
+        : participation.sale.minTokenPart.toString().split('.')[1].length;
+
     if (participation.boughtAllocation === participation.claimedAllocation) {
-      sale.boughtAllocation = participation.boughtAllocation;
+      sale.boughtAllocation = currencyjs(participation.boughtAllocation, { precision }).multiply(
+        participation.sale.minTokenPart,
+      ).value;
+
       sale.claimedAllocation = sale.boughtAllocation;
       finished.push(sale);
     } else {
@@ -95,27 +104,32 @@ export const getDashboard = async (
           participation.sale.project.projectType === 'INO',
         );
 
-        const precision =
-          participation.sale.minTokenPart.toString().split('.').length === 1
-            ? 0
-            : participation.sale.minTokenPart.toString().split('.')[1].length;
+        const boughtAllocation = participantInfo[0];
 
-        const boughtAllocation = participantInfo[0] / Math.pow(10, precision);
-        const claimedAllocation = participantInfo[1] / Math.pow(10, precision);
+        const claimedAllocation = participantInfo[1];
 
-        sale.availableClaim = (boughtAllocation * claimablePercentage) / 100 - claimedAllocation;
+        sale.availableClaim = currencyjs((boughtAllocation * claimablePercentage) / 100 - claimedAllocation, {
+          precision,
+        }).multiply(participation.sale.minTokenPart).value;
 
         if (sale.claimedAllocation < claimedAllocation) {
           await getRepository(Participation).update(participation.id, { claimedAllocation });
 
           if (sale.boughtAllocation === Number(claimedAllocation)) {
-            sale.claimedAllocation = claimedAllocation;
+            sale.claimedAllocation = currencyjs(claimedAllocation, { precision }).multiply(
+              participation.sale.minTokenPart,
+            ).value;
             finished.push(sale);
             continue;
           }
         }
 
-        sale.claimedAllocation = claimedAllocation;
+        sale.claimedAllocation = currencyjs(claimedAllocation, { precision }).multiply(
+          participation.sale.minTokenPart,
+        ).value;
+        sale.boughtAllocation = currencyjs(boughtAllocation, { precision }).multiply(
+          participation.sale.minTokenPart,
+        ).value;
       }
 
       active.push(sale);
