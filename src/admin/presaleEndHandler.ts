@@ -68,15 +68,12 @@ export const handleFinishedSale = async (saleId: number) => {
           sale.project.projectType === 'INO',
         );
 
-        const precision =
-          sale.minTokenPart.toString().split('.').length === 1 ? 0 : sale.minTokenPart.toString().split('.')[1].length;
-
         const participation = new Participation();
 
         participation.investorId = investor.id;
         participation.saleId = saleId;
-        participation.boughtAllocation = participantInfo[0] / Math.pow(10, precision);
-        participation.claimedAllocation = participantInfo[1] / Math.pow(10, precision);
+        participation.boughtAllocation = participantInfo[0];
+        participation.claimedAllocation = participantInfo[1];
 
         await getRepository(Participation).insert(participation);
       }),
