@@ -1,6 +1,7 @@
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
+import currencyjs from 'currency.js';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects, ProjectStatus } from '../../shared/interfaces';
@@ -12,6 +13,7 @@ import { HeroSection } from '../../db/entity/HeroSection';
 import { getChain } from '../../shared/chainId';
 import { Sale } from '../../db/entity/Sale';
 import { logger } from '../../shared/logger';
+import { getPrecision } from '../../shared/getPrecision';
 
 const log = logger(__filename);
 
@@ -118,10 +120,10 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const chain = getChain(sale.project.network);
 
-  const precision =
-    sale.minTokenPart.toString().split('.').length === 1 ? 0 : sale.minTokenPart.toString().split('.')[1].length;
+  const precision = getPrecision(sale.minTokenPart);
 
   const amount = Math.floor(transactionDto.amount * Math.pow(10, precision));
+
   const maxAmount = Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
   const messageHash = await callProjectContract(

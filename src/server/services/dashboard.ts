@@ -11,6 +11,7 @@ import { Dashboard } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
 import { logger } from '../../shared/logger';
+import { getPrecision } from '../../shared/getPrecision';
 
 const log = logger(__filename);
 
@@ -61,10 +62,7 @@ export const getDashboard = async (
       availableClaim: 0,
     };
 
-    const precision =
-      participation.sale.minTokenPart.toString().split('.').length === 1
-        ? 0
-        : participation.sale.minTokenPart.toString().split('.')[1].length;
+    const precision = getPrecision(participation.sale.minTokenPart);
 
     if (participation.boughtAllocation === participation.claimedAllocation) {
       sale.boughtAllocation = currencyjs(participation.boughtAllocation, { precision }).multiply(
