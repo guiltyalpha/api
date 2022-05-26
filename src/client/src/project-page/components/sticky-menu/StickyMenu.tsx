@@ -561,7 +561,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                 >
                   <span className="c-text-gray c-font-14-20">Available allocation:</span>
 
-                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(isNFT ? availableAllocation : availableAllocation * sale.pricePerToken) } { currency }</span>
+                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(availableAllocation) } { currency }</span>
                 </Box>
               )}
             </>
