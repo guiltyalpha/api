@@ -276,7 +276,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   const continuePurchasing = async () => {
     setLoading(true);
 
-    const value = tokenInputValue;
+    const value = tokenInputValue.replace(',', '');
 
     try {
       const signatureData = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
