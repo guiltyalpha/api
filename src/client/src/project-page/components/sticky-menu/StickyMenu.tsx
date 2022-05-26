@@ -572,7 +572,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               className="c-flex-between"
               mt={ 3.75 }
             >
-              <span className="c-font-14-20">{ HelperService.addNumberSeparator(totalAllocation) } / { hardcap } { isNFT ? 'NFT' : currency }</span>
+              <span className="c-font-14-20">{ HelperService.addNumberSeparator(Math.round(totalAllocation)) } / { hardcap } { isNFT ? 'NFT' : currency }</span>
 
               <span className="c-font-14-20">{ progress }</span>
             </Box>
