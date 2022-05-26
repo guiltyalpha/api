@@ -103,21 +103,17 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
-    getCurrencyDecimals()
-      .then((decimals: number) => {
-        refreshTotalAllocation(contract, sale.id, decimals);
-        provider.on('network', (newNetwork) => {
-          if (newNetwork && newNetwork.chainId === project.chainId) {
-            refreshTotalAllocation(contract, sale.id, decimals);
-            timer = setInterval(() => {
-              refreshTotalAllocation(contract, sale.id, decimals);
-            }, 6000);
-          } else {
-            clearStateOnNetworkChange();
-            clearIntervalTimer(timer);
-          }
-        });
-      });
+    provider.on('network', (newNetwork) => {
+      if (newNetwork && newNetwork.chainId === project.chainId) {
+        refreshTotalAllocation(contract, sale.id, sale.precision);
+        timer = setInterval(() => {
+          refreshTotalAllocation(contract, sale.id, sale.precision);
+        }, 6000);
+      } else {
+        clearStateOnNetworkChange();
+        clearIntervalTimer(timer);
+      }
+    });
 
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectWallet);
     eventEmitter.subscribe(EVENTS.DISCONNECT_WALLET, resetTokenData);
@@ -235,19 +231,19 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
   }
 
-  async function refreshAccountAvailableAllocation(tokenData: WalletTokenData) {
+  async function refreshAccountAvailableAllocation() {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
 
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
-        const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, tokenData.decimals);
+        const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, sale.precision);
 
         setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(boughtAllocationNumber));
       })
       .catch((err: any) => {
         LoggerService.warn('Failed smart contract data request', err);
         setTimeout(() => {
-          refreshAccountAvailableAllocation(tokenData);
+          refreshAccountAvailableAllocation();
         }, 5000);
       });
   }
@@ -308,7 +304,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       if (state.status === revertedTransactionCode) {
         requestFailed(error);
       } else {
-        await refreshAccountAvailableAllocation(tokenInfo);
+        await refreshAccountAvailableAllocation();
 
         const decimals = await getCurrencyDecimals();
 
@@ -354,7 +350,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       }
 
-      await refreshAccountAvailableAllocation(tokenData);
+      await refreshAccountAvailableAllocation();
     }
   }
 
