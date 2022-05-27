@@ -128,7 +128,17 @@ export const getDashboard = async (
         sale.boughtAllocation = currencyjs(boughtAllocation, { precision }).multiply(
           participation.sale.minTokenPart,
         ).value;
+
+        active.push(sale);
+        continue;
       }
+
+      sale.claimedAllocation = currencyjs(sale.claimedAllocation, { precision }).multiply(
+        participation.sale.minTokenPart,
+      ).value;
+      sale.boughtAllocation = currencyjs(sale.boughtAllocation, { precision }).multiply(
+        participation.sale.minTokenPart,
+      ).value;
 
       active.push(sale);
     }
