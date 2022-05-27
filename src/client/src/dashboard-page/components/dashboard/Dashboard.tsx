@@ -185,11 +185,6 @@ function Dashboard() {
       }
     });
 
-    // TODO check this logic
-    // if (wallet.isConnected) {
-    //   buildTabs();
-    // }
-
     return function cleanup() {
       provider.off('network');
     };
