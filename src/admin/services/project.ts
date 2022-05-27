@@ -184,7 +184,7 @@ export const deploySale = async (saleId: Sale['id']) => {
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: sale.project.projectAddress,
-    gas: 1000000,
+    gas: 5000000,
     gasPrice: sale.project.network === 'BSC' ? 5 * 1e9 : 10 * 1e9,
     data: transactionData,
   });
