@@ -237,8 +237,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
         const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, sale.precision);
+        const boughtAllocation = WalletService.toNumber(boughtAllocationNumber);
+        const bought = isNFT ? boughtAllocation : boughtAllocation * sale.pricePerToken;
 
-        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(boughtAllocationNumber));
+        setAvailableAllocation(+sale.maxAllocation - bought);
       })
       .catch((err: any) => {
         LoggerService.warn('Failed smart contract data request', err);
