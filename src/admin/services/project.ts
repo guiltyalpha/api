@@ -1,3 +1,5 @@
+import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
+import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { getRepository, In, Not } from 'typeorm';
 import Web3 from 'web3';
 import { DeployHistory } from '../../db/entity/DeployHistory';
@@ -5,10 +7,11 @@ import { DeployHistory } from '../../db/entity/DeployHistory';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
 import { Sale } from '../../db/entity/Sale';
+import { SocialTask } from '../../db/entity/SocialTask';
 import { getChain } from '../../shared/chainId';
-import { callProjectContract, callStableContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
 import { getConfig } from '../config';
-import { CreateProjectDto } from '../types/dto/CreateProjectDto';
+import { CreateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 
@@ -58,20 +61,68 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectCurrencyIcon = data.projectCurrencyIcon;
   project.network = data.network;
   project.linkTitle = data.linkTitle;
+  project.whitelistBasicInfo = data.whitelist.basicInfo;
 
   return project;
 };
 
+const dataToSocialTask = (projectId: Project['id'], data: CreateSocialTaskDto) => {
+  const task = new SocialTask();
+  task.socialMedia = data.socialMedia;
+  task.taskTitle = data.taskTitle;
+  task.taskDescription = data.taskDescription;
+  task.actionTitle = data.actionTitle;
+  task.actionLink = data.actionLink;
+  task.projectId = projectId;
+
+  return task;
+};
+
 export const createProject = async (data: CreateProjectDto) => {
   const project = dataToProject(data);
-
   const savedProject = await getRepository(Project).save(project);
+
+  if (data?.whitelist.socialTasks) {
+    await Promise.all(
+      data.whitelist.socialTasks.map(async (aSocialTask) => {
+        return createSocialTask(savedProject.id, aSocialTask);
+      }),
+    );
+  }
 
   return savedProject.id;
 };
 
+export const updateProject = async (id: Project['id'], data: UpdateProjectDto) => {
+  const projectRepository = getRepository(Project);
+  const project = await projectRepository.findOne({
+    id,
+  });
+  const updatedProject = { ...project, ...data };
+  await projectRepository.save(updatedProject);
+};
+
 export const deleteProject = async (id: Project['id']) => {
   await getRepository(Project).update(id, { deletedAt: new Date() });
+};
+
+export const createSocialTask = async (projectId: Project['id'], socialTaskDto: CreateSocialTaskDto) => {
+  const task = dataToSocialTask(projectId, socialTaskDto);
+  await getRepository(SocialTask).save(task);
+  return task.id;
+};
+
+export const updateSocialTask = async (
+  // projectId: Project['id'],
+  socialTaskId: SocialTask['id'],
+  data: UpdateSocialTaskDto,
+) => {
+  const socialTaskRepository = getRepository(SocialTask);
+  const socialTask = await socialTaskRepository.findOne({
+    id: socialTaskId,
+  });
+  const updatedSocialTask = { ...socialTask, ...data };
+  await socialTaskRepository.save(updatedSocialTask);
 };
 
 export const deleteSale = async (id: Sale['id']) => {
@@ -90,12 +141,6 @@ export const getProject = async (id: Project['id']) => {
   const project = await getRepository(Project).findOne({ where: { id }, relations: ['sales'] });
 
   return project;
-};
-
-export const updateProject = async (id: Project['id'], data: CreateProjectDto) => {
-  const project = dataToProject(data);
-
-  await getRepository(Project).update(id, project);
 };
 
 export const updateSale = async (id: Sale['id'], data: CreateSaleDto) => {

@@ -1,3 +1,4 @@
+import { SocialTask } from './SocialTask';
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import { Sale } from './Sale';
@@ -153,6 +154,15 @@ export class Project {
   @Column('boolean', { default: false })
   showStickyMenu!: boolean;
 
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  whitelistBasicInfo!: string | null;
+
   @OneToMany(() => Sale, (s) => s.project)
   sales!: Sale[];
+
+  @OneToMany(() => SocialTask, (st) => st.project)
+  socialTasks?: SocialTask[];
 }

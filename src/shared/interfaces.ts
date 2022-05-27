@@ -22,6 +22,18 @@ export enum ProjectStatus {
   'Ended' = 'Ended',
 }
 
+export enum SocialMedia {
+  facebook = 'facebook',
+  instagram = 'instagram',
+  telegram = 'telegram',
+  discord = 'discord',
+  whitepaper = 'whitepaper',
+  projectSite = 'projectSite',
+  reddit = 'reddit',
+  youtube = 'youtube',
+  medium = 'medium',
+}
+
 export interface GetProject {
   id: number;
   backgroundImage: string;
@@ -60,6 +72,17 @@ export interface GetProject {
     pricePerToken: number;
     hideAllocation: boolean;
   }[];
+  whitelist?: {
+    basicInfo: string;
+    socialTasks: {
+      id: number;
+      socialMedia: SocialMedia;
+      taskTitle: string;
+      taskDescription: string;
+      actionTitle: string;
+      actionLink: string;
+    }[];
+  };
 }
 
 export interface Dashboard {

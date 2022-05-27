@@ -19,7 +19,7 @@ import {
   updateSale,
 } from '../services/project';
 import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
-import { CreateProjectDto } from '../types/dto/CreateProjectDto';
+import { CreateProjectDto, UpdateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { GenerateDataDto } from '../types/dto/GenerateDataDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
@@ -42,7 +42,7 @@ admin.get('/project/:id', async (req, res, next) => {
 admin.post('/project', async (req, res, next) => {
   try {
     const createProjectDto = plainToClass(CreateProjectDto, req.body, {
-      enableImplicitConversion: true,
+      // enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
@@ -64,12 +64,12 @@ admin.post('/project', async (req, res, next) => {
 
 admin.put('/project/:id', async (req, res, next) => {
   try {
-    const createProjectDto = plainToClass(CreateProjectDto, req.body, {
+    const updateProjectDto = plainToClass(UpdateProjectDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
-    const validationErrors = await validate(createProjectDto, {
+    const validationErrors = await validate(UpdateProjectDto, {
       validationError: { target: false, value: false },
     });
 
@@ -79,7 +79,7 @@ admin.put('/project/:id', async (req, res, next) => {
 
     const projectId = parseInt(req.params.id, 10);
 
-    await updateProject(projectId, createProjectDto);
+    await updateProject(projectId, updateProjectDto);
 
     res.send({ success: true });
   } catch (err) {
