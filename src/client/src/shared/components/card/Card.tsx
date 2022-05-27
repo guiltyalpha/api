@@ -15,7 +15,7 @@ function Card({ imgUrl, imgAlt, status, title, subTitle, info, children, network
           <img src={imgUrl} alt={imgAlt} />
         </div>
         <div className="c-card-info">
-          <div className="c-flex">
+          <div className="c-flex c-flex-items-center">
             <p className={statusClasses}>{status}</p>
             {!!network &&
               <div className="c-card-network c-flex">

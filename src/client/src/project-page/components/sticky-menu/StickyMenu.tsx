@@ -237,8 +237,10 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
         const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, sale.precision);
+        const boughtAllocation = WalletService.toNumber(boughtAllocationNumber);
+        const bought = isNFT ? boughtAllocation : boughtAllocation * sale.pricePerToken;
 
-        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(boughtAllocationNumber));
+        setAvailableAllocation(+sale.maxAllocation - bought);
       })
       .catch((err: any) => {
         LoggerService.warn('Failed smart contract data request', err);
@@ -561,7 +563,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                 >
                   <span className="c-text-gray c-font-14-20">Available allocation:</span>
 
-                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(availableAllocation) } { currency }</span>
+                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(Math.round(availableAllocation)) } { currency }</span>
                 </Box>
               )}
             </>
