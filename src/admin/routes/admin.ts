@@ -2,7 +2,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 import { presaleEndHandler } from '../presaleEndHandler';
-import { getEmails } from '../services/email';
+import { getEmails, saveEmails } from '../services/email';
 import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
 import { saveImage } from '../services/image';
@@ -191,6 +191,16 @@ admin.get('/email', async (req, res, next) => {
     const emails = await getEmails();
 
     res.send(emails);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/emails', async (req, res, next) => {
+  try {
+    const result = await saveEmails(req.body);
+
+    res.send(result);
   } catch (err) {
     next(err);
   }
