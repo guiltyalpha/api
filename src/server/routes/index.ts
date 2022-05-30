@@ -40,6 +40,20 @@ router.use((req, res, next) => {
   });
 });
 
+router.get('/:redirect', async (req, res, next) => {
+  try {
+    const shortName = req.params.redirect;
+
+    if (!shortName) throw new Error('no short param');
+
+    if (shortName === 'test') return res.send(302).redirect('www.google.com');
+
+    return res.send(404);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.use('/api', api);
 
 api.use(project);
