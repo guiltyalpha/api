@@ -577,6 +577,96 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             </Box>
           </>
 
+          <div className={ st.calculator }>
+            { wallet.isConnected && Math.round(totalAllocation) < sale.hardCap
+              && (
+                tokenInfo.isTokenApproved || tokenInfo.status === 'idle'
+                && !tokenInfo.isTokenApproved
+              )
+              && !isSaleUnavailable
+              && totalAllocation !== sale.hardCap &&
+              <>
+                <Box
+                  className={ st['text-field-wrap'] }
+                  mt={ 2.5 }
+                >
+                  <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
+                    { !isNFT && !!tokenAvatar &&
+                      <img
+                        className={ classnames( st['token-avatar'], 'c-vertical-middle') }
+                        src={ tokenAvatar }
+                        alt={ tokenCurrency }
+                      />
+                    }
+
+                    <span className="c-vertical-middle">{ tokenCurrency }</span>
+                  </div>
+
+                  <NumberInput
+                    className={ classnames(st['text-field'], 'c-full-width') }
+                    decimalScale={ isNFT ? 0 : 2 }
+                    value={ tokenInputValue }
+                    onValueChange={ onTokenChange() }
+                  />
+
+                  <Box
+                    className="c-font-14-20 c-text-error"
+                    mt={ 0.5 }
+                  >{ tokenError }</Box>
+                </Box>
+
+                <Box
+                  className="c-text-center"
+                  mt={ 0.5 }
+                >
+                  { !isNFT &&
+                    <Icon
+                      className="c-vertical-middle"
+                      name="arrows-exchange"
+                    />
+                  }
+
+                  { isNFT &&
+                    <Icon
+                      className="c-vertical-middle"
+                      name="arrow-down-exchange"
+                    />
+                  }
+                </Box>
+
+                <Box
+                  className={ st['text-field-wrap'] }
+                  mt={ 0.5 }
+                >
+                  <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
+                    { !!projectCurrencyIcon &&
+                      <img
+                        className={ classnames(st['token-avatar'], 'c-vertical-middle') }
+                        src={ projectCurrencyIcon }
+                        alt={ currency }
+                      />
+                    }
+
+                    <span className="c-vertical-middle">{ currency }</span>
+                  </div>
+
+                  <NumberInput
+                    className={ classnames(st['text-field'], 'c-full-width') }
+                    decimalScale={ getDecimalScale() }
+                    disabled={ isNFT }
+                    value={ currencyInputValue }
+                    onValueChange={ onCurrencyChange() }
+                  />
+
+                  <Box
+                    className="c-font-14-20 c-text-error"
+                    mt={ 0.5 }
+                  >{ currencyError }</Box>
+                </Box>
+              </>
+            }
+          </div>
+
           { Math.round(totalAllocation) >= sale.hardCap && isProjects ? (
             <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
               <p className={ st.soldout }>
@@ -584,136 +674,44 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               </p>
             </div>
           ) : (
-            <>
-              <div className={ st.calculator }>
-                { wallet.isConnected
-                  && (
-                    tokenInfo.isTokenApproved || tokenInfo.status === 'idle'
-                    && !tokenInfo.isTokenApproved
+            <Box
+              className={ st['button-wrap'] }
+              mt={2.5}
+            >
+              <Button
+                className="c-full-width"
+                type="primary"
+                loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
+                disabled={
+                  ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
+                  || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
+                  || (
+                    wallet.isConnected
+                    && tokenInfo.isTokenApproved
+                    && (
+                      ( !tokenInputValue || tokenInputValue === '0' )
+                      || ( !currencyInputValue || currencyInputValue === '0' )
+                    )
                   )
-                  && !isSaleUnavailable
-                  && totalAllocation !== sale.hardCap &&
-                  <>
-                    <Box
-                      className={ st['text-field-wrap'] }
-                      mt={ 2.5 }
-                    >
-                      <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
-                        { !isNFT && !!tokenAvatar &&
-                          <img
-                            className={ classnames( st['token-avatar'], 'c-vertical-middle') }
-                            src={ tokenAvatar }
-                            alt={ tokenCurrency }
-                          />
-                        }
-
-                        <span className="c-vertical-middle">{ tokenCurrency }</span>
-                      </div>
-
-                      <NumberInput
-                        className={ classnames(st['text-field'], 'c-full-width') }
-                        decimalScale={ isNFT ? 0 : 2 }
-                        value={ tokenInputValue }
-                        onValueChange={ onTokenChange() }
-                      />
-
-                      <Box
-                        className="c-font-14-20 c-text-error"
-                        mt={ 0.5 }
-                      >{ tokenError }</Box>
-                    </Box>
-
-                    <Box
-                      className="c-text-center"
-                      mt={ 0.5 }
-                    >
-                      { !isNFT &&
-                        <Icon
-                          className="c-vertical-middle"
-                          name="arrows-exchange"
-                        />
-                      }
-
-                      { isNFT &&
-                        <Icon
-                          className="c-vertical-middle"
-                          name="arrow-down-exchange"
-                        />
-                      }
-                    </Box>
-
-                    <Box
-                      className={ st['text-field-wrap'] }
-                      mt={ 0.5 }
-                    >
-                      <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
-                        { !!projectCurrencyIcon &&
-                          <img
-                            className={ classnames(st['token-avatar'], 'c-vertical-middle') }
-                            src={ projectCurrencyIcon }
-                            alt={ currency }
-                          />
-                        }
-
-                        <span className="c-vertical-middle">{ currency }</span>
-                      </div>
-
-                      <NumberInput
-                        className={ classnames(st['text-field'], 'c-full-width') }
-                        decimalScale={ getDecimalScale() }
-                        disabled={ isNFT }
-                        value={ currencyInputValue }
-                        onValueChange={ onCurrencyChange() }
-                      />
-
-                      <Box
-                        className="c-font-14-20 c-text-error"
-                        mt={ 0.5 }
-                      >{ currencyError }</Box>
-                    </Box>
-                  </>
                 }
-              </div>
+                onClick={ processConnectWallet }
+              >
+                { buttonName }
+              </Button>
 
               <Box
-                className={ st['button-wrap'] }
-                mt={2.5}
-              >
-                <Button
-                  className="c-full-width"
-                  type="primary"
-                  loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
-                  disabled={
-                    ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
-                    || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
-                    || (
-                      wallet.isConnected
-                      && tokenInfo.isTokenApproved
-                      && (
-                        ( !tokenInputValue || tokenInputValue === '0' )
-                        || ( !currencyInputValue || currencyInputValue === '0' )
-                      )
-                    )
-                  }
-                  onClick={ processConnectWallet }
-                >
-                  { buttonName }
-                </Button>
+              className="c-font-14-20 c-text-error"
+              mt={ 0.5 }
+              ref={ error }
+            />
 
-                <Box
-                className="c-font-14-20 c-text-error"
+            { wallet.isConnected && (totalAllocation === sale.hardCap) &&
+              <Box
+                className={ classnames(st['sale-end-error'], 'c-font-14-20 c-text-error' )}
                 mt={ 0.5 }
-                ref={ error }
-              />
-
-              { wallet.isConnected && (totalAllocation === sale.hardCap) &&
-                <Box
-                  className={ classnames(st['sale-end-error'], 'c-font-14-20 c-text-error' )}
-                  mt={ 0.5 }
-                >Goal of pre-sale has been reached</Box>
-              }
-            </Box>
-          </>
+              >Goal of pre-sale has been reached</Box>
+            }
+          </Box>
           ) }
         </Box>
       </div>
