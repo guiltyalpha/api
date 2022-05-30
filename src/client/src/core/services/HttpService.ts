@@ -4,30 +4,38 @@ const client = axios.create({
   baseURL: process.env.REACT_APP_API_HOST,
 });
 
-const request = function(options: any) {
-  const onSuccess = function(response: any) {
-    // eslint-disable-next-line no-console
-    console.debug('Request Successful!', response);
-    return response.data;
-  };
+const shortenerClient = axios.create({
+  baseURL: process.env.REACT_APP_SHORTENER_HOST,
+});
 
-  const onError = function(error: any) {
-    console.error('Request Failed:', error.config);
+const onSuccess = function(response: any) {
+  // eslint-disable-next-line no-console
+  console.debug('Request Successful!', response);
+  return response.data;
+};
 
-    if (error.response) {
-      console.error('Status:',  error.response.status);
-      console.error('Data:',    error.response.data);
-      console.error('Headers:', error.response.headers);
-    } else {
-      console.error('Error Message:', error.message);
-    }
+const onError = function(error: any) {
+  console.error('Request Failed:', error.config);
 
-    return Promise.reject(error.response || error.message);
-  };
+  if (error.response) {
+    console.error('Status:',  error.response.status);
+    console.error('Data:',    error.response.data);
+    console.error('Headers:', error.response.headers);
+  } else {
+    console.error('Error Message:', error.message);
+  }
 
+  return Promise.reject(error.response || error.message);
+};
+
+export function request(options: any) {
   return client(options)
     .then(onSuccess)
     .catch(onError);
 };
 
-export default request;
+export function shortenerRequest(options: any) {
+  return shortenerClient(options)
+    .then(onSuccess)
+    .catch(onError);
+};
