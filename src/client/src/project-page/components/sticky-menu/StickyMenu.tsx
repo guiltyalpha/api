@@ -667,7 +667,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
-          { totalAllocation === sale.hardCap && isProjects ? (
+          { Math.round(totalAllocation) >= sale.hardCap && isProjects ? (
             <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
               <p className={ st.soldout }>
                 <span>Sold out!</span>
