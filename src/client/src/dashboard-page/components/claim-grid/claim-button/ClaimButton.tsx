@@ -9,10 +9,7 @@ function ClaimButton(props: { allocation: Allocation, type: ButtonType, classNam
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
 
   useEffect(() => {
-    const allocationDate = new Date(props.allocation.nextClaimDate);
-    const now = new Date();
-
-    if (allocationDate > now || !props.allocation.nextClaimDate || (allocationDate <= now && props.allocation.availableClaim === 0)) {
+    if (props.allocation.availableClaim === 0) {
       setButtonName('Waiting for Distribution');
       setIsDisabled(true);
       return;
