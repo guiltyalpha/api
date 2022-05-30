@@ -2,7 +2,7 @@ import { Expose, Type } from 'class-transformer';
 import { IsBoolean, IsDateString, IsInstance, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Project } from '../../../../db/entity/Project';
 import { MediaDto } from './MediaDto';
-import { CreateWhitelistDto } from './WhitelistDto';
+import { CreateSocialTaskDto } from './SocialTaskDto';
 
 export class CreateProjectDto {
   @Expose()
@@ -104,8 +104,13 @@ export class CreateProjectDto {
   linkTitle!: string;
 
   @Expose()
+  @IsString()
   @IsOptional()
-  whitelist!: CreateWhitelistDto;
+  whitelistBasicInfo!: string;
+
+  @Expose()
+  @IsOptional()
+  socialTasks!: CreateSocialTaskDto[];
 }
 
 export class UpdateProjectDto {
@@ -220,4 +225,9 @@ export class UpdateProjectDto {
   @IsString()
   @IsOptional()
   linkTitle!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  whitelistBasicInfo!: string;
 }

@@ -61,7 +61,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectCurrencyIcon = data.projectCurrencyIcon;
   project.network = data.network;
   project.linkTitle = data.linkTitle;
-  project.whitelistBasicInfo = data.whitelist.basicInfo;
+  project.whitelistBasicInfo = data.whitelistBasicInfo;
 
   return project;
 };
@@ -82,9 +82,9 @@ export const createProject = async (data: CreateProjectDto) => {
   const project = dataToProject(data);
   const savedProject = await getRepository(Project).save(project);
 
-  if (data?.whitelist.socialTasks) {
+  if (data?.socialTasks) {
     await Promise.all(
-      data.whitelist.socialTasks.map(async (aSocialTask) => {
+      data.socialTasks.map(async (aSocialTask) => {
         return createSocialTask(savedProject.id, aSocialTask);
       }),
     );
@@ -102,8 +102,12 @@ export const updateProject = async (id: Project['id'], data: UpdateProjectDto) =
   await projectRepository.save(updatedProject);
 };
 
-export const deleteProject = async (id: Project['id']) => {
-  await getRepository(Project).update(id, { deletedAt: new Date() });
+export const deleteProject = (id: Project['id']) => {
+  return getRepository(Project).update(id, { deletedAt: new Date() });
+};
+
+export const getSocialTasks = (projectId: Project['id']) => {
+  return getRepository(SocialTask).find({ where: { projectId }, order: { id: 'ASC' } });
 };
 
 export const createSocialTask = async (projectId: Project['id'], socialTaskDto: CreateSocialTaskDto) => {
@@ -113,16 +117,21 @@ export const createSocialTask = async (projectId: Project['id'], socialTaskDto: 
 };
 
 export const updateSocialTask = async (
-  // projectId: Project['id'],
+  projectId: Project['id'],
   socialTaskId: SocialTask['id'],
   data: UpdateSocialTaskDto,
 ) => {
   const socialTaskRepository = getRepository(SocialTask);
   const socialTask = await socialTaskRepository.findOne({
     id: socialTaskId,
+    projectId,
   });
   const updatedSocialTask = { ...socialTask, ...data };
   await socialTaskRepository.save(updatedSocialTask);
+};
+
+export const deleteSocialTask = (projectId: Project['id'], id: SocialTask['id']) => {
+  return getRepository(SocialTask).delete({ projectId, id });
 };
 
 export const deleteSale = async (id: Sale['id']) => {
@@ -138,9 +147,7 @@ export const createSale = async (data: CreateSaleDto) => {
 };
 
 export const getProject = async (id: Project['id']) => {
-  const project = await getRepository(Project).findOne({ where: { id }, relations: ['sales'] });
-
-  return project;
+  return getRepository(Project).findOne({ where: { id }, relations: ['sales', 'socialTasks'] });
 };
 
 export const updateSale = async (id: Sale['id'], data: CreateSaleDto) => {

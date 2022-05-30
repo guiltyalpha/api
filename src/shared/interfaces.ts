@@ -24,6 +24,7 @@ export enum ProjectStatus {
 
 export enum SocialMedia {
   facebook = 'facebook',
+  twitter = 'twitter',
   instagram = 'instagram',
   telegram = 'telegram',
   discord = 'discord',
