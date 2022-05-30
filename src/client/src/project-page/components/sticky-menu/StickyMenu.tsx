@@ -205,14 +205,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     };
   }
 
-  async function getCurrencyDecimals(): Promise<number> {
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const signer = provider.getSigner();
-    const contract = new ethers.Contract(project.projectCurrencyAddress, projectCurrencyAbi, signer);
-
-    return contract.decimals();
-  }
-
   const getProgressStatus = (fulfilled: number) => {
     return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
   };
@@ -308,9 +300,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       } else {
         await refreshAccountAvailableAllocation();
 
-        const decimals = await getCurrencyDecimals();
-
-        refreshTotalAllocation(contract, sale.id, decimals);
+        refreshTotalAllocation(contract, sale.id, sale.precision);
 
         setLoading(false);
 
