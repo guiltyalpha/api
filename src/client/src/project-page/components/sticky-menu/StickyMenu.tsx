@@ -248,7 +248,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     let isUnavailable = false;
     let buttonName = SUBMIT_BUTTON_NAMES.BUY_NOW;
 
-    if (totalAllocationValue >= sale.hardCap) {
+    if (Math.round(totalAllocationValue) >= sale.hardCap) {
       isUnavailable = true;
       buttonName = SUBMIT_BUTTON_NAMES.SALE_ENDED;
     }
@@ -705,7 +705,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               ref={ error }
             />
 
-            { wallet.isConnected && (totalAllocation === sale.hardCap) &&
+            { wallet.isConnected && (Math.round(totalAllocation) >= sale.hardCap) &&
               <Box
                 className={ classnames(st['sale-end-error'], 'c-font-14-20 c-text-error' )}
                 mt={ 0.5 }
