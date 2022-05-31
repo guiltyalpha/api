@@ -1,4 +1,4 @@
-import { CPADABI } from './contactsData/CPADABI';
+import { CPADABI20 } from './contactsData/CPADABI20';
 
 import { logger } from './../shared/logger';
 
@@ -22,22 +22,32 @@ export const validateABI = () => {
         },
         {
           internalType: 'address',
-          name: 'stablecoin',
-          type: 'address',
-        },
-        {
-          internalType: 'address',
           name: 'tokenHolder',
           type: 'address',
         },
         {
           internalType: 'uint256',
-          name: 'totalAllocation',
+          name: 'tokenDecimals',
+          type: 'uint256',
+        },
+        {
+          internalType: 'address',
+          name: 'stablecoin',
+          type: 'address',
+        },
+        {
+          internalType: 'uint256',
+          name: 'stablecoinDecimals',
           type: 'uint256',
         },
         {
           internalType: 'uint256',
-          name: 'tokenPrice',
+          name: 'exchangeRate',
+          type: 'uint256',
+        },
+        {
+          internalType: 'uint256',
+          name: 'totalAllocation',
           type: 'uint256',
         },
         {
@@ -55,19 +65,14 @@ export const validateABI = () => {
           name: 'periods',
           type: 'uint256[]',
         },
-        {
-          internalType: 'bool',
-          name: 'isNFT',
-          type: 'bool',
-        },
       ],
     },
   ];
 
   validatedFunctions.forEach((vf) => {
-    const res = CPADABI.find((af) => af.name === vf.name);
+    const res = CPADABI20.find((af) => af.name === vf.name);
 
-    if (!res || res.inputs.length !== vf.inputs.length) throw new Error('abi validation ' + vf.name);
+    if (!res || res.inputs.length !== vf.inputs.length) throw new Error('abi length validation ' + vf.name);
 
     for (let i = 0; i < vf.inputs.length; i++) {
       if (JSON.stringify(vf.inputs[i]) !== JSON.stringify(res.inputs[i]))

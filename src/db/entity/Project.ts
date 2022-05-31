@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+
 import { Sale } from './Sale';
 
 export interface Media {
@@ -12,6 +13,8 @@ export interface Media {
   reddit?: string;
   youtube?: string;
   medium?: string;
+  github?: string;
+  linkedin?: string;
 }
 
 export interface TierCondition {
@@ -23,6 +26,12 @@ export interface TierCondition {
 export class Project {
   @PrimaryGeneratedColumn()
   id!: number;
+
+  @Column('varchar', {
+    unique: true,
+    nullable: true,
+  })
+  linkTitle!: string;
 
   @Column('varchar', {
     unique: false,
@@ -119,6 +128,18 @@ export class Project {
 
   @Column('varchar', { default: null, nullable: true })
   participateButton!: string | null;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  tokenDecimals!: number;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  projectCurrencyDecimals!: number;
 
   @CreateDateColumn()
   createdAt!: Date;

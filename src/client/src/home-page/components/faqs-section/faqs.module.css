@@ -9,6 +9,7 @@
 
 @media (min-width: 600px) {
   .wrapper {
+    margin: 0 0 135px;
     padding: 0;
   }
 

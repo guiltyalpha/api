@@ -1,8 +1,10 @@
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
+import * as correlator from 'correlation-id';
+import currencyjs from 'currency.js';
 
 import { Project } from '../../db/entity/Project';
-import { GetProject, GetProjects } from '../../shared/interfaces';
+import { GetProject, GetProjects, ProjectStatus } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
@@ -10,8 +12,15 @@ import { generateS3Path } from './generateS3Path';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { getChain } from '../../shared/chainId';
 import { Sale } from '../../db/entity/Sale';
+import { logger } from '../../shared/logger';
+import { getPrecision } from '../../shared/getPrecision';
+
+const log = logger(__filename);
 
 export const getProjects = async (): Promise<GetProjects[]> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProjects' });
+  $log.trace('getProjects');
+
   const projects = await getRepository(Project).find({
     where: { deletedAt: IsNull() },
     order: { projectStartAt: 'ASC' },
@@ -37,6 +46,8 @@ export const getProjects = async (): Promise<GetProjects[]> => {
       subscribeStartAt: x.subscribeStartAt,
       shortDescription: x.shortDescription,
       previewImage: generateS3Path(x.previewImage),
+      linkTitle: x.linkTitle,
+      status: getProjectStatusForHomeAndProjectPage(x),
     };
 
     return resp;
@@ -44,13 +55,20 @@ export const getProjects = async (): Promise<GetProjects[]> => {
   return formatedProject;
 };
 
-export const getProject = async (id: Project['id']): Promise<GetProject> => {
+export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetProject> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProject' });
+  $log.trace({ props: { linkTitle } }, 'getProject');
+
   const { S3_BUCKET } = getConfig();
 
-  const [project, sales] = await Promise.all([
-    getRepository(Project).findOneOrFail({ where: { id, deletedAt: IsNull() } }),
-    getRepository(Sale).find({ where: { projectId: id, deletedAt: IsNull() }, order: { pricePerToken: 'ASC' } }),
-  ]);
+  const project = await getRepository(Project).findOneOrFail({
+    where: { linkTitle, deletedAt: IsNull() },
+  });
+
+  const sales = await getRepository(Sale).find({
+    where: { projectId: project.id, deletedAt: IsNull() },
+    order: { pricePerToken: 'ASC' },
+  });
 
   const chain = getChain(project.network);
 
@@ -76,7 +94,7 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
     showStickyMenu: project.showStickyMenu,
     chainId: chain.chainId,
     projectCurrencyIcon: generateS3Path(project.projectCurrencyIcon),
-    // node: chain.node,
+    status: getProjectStatusForHomeAndProjectPage(project),
     sales: sales.map((x) => {
       return {
         id: x.id,
@@ -86,6 +104,8 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
         minAllocation: x.minAllocation,
         maxAllocation: x.maxAllocation,
         pricePerToken: x.pricePerToken,
+        hideAllocation: x.hideAllocation,
+        precision: getPrecision(x.minTokenPart),
       };
     }),
   };
@@ -94,9 +114,18 @@ export const getProject = async (id: Project['id']): Promise<GetProject> => {
 };
 
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getTransactionData' });
+  $log.trace({ props: { transactionDto } }, 'getTransactionData');
+
   const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
   const chain = getChain(sale.project.network);
+
+  const precision = getPrecision(sale.minTokenPart);
+
+  const amount = Math.floor(transactionDto.amount * Math.pow(10, precision));
+
+  const maxAmount = Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
   const messageHash = await callProjectContract(
     {
@@ -104,13 +133,14 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       method: ContractMethod.getMessageHash,
       params: {
         $1investorWallet: transactionDto.wallet,
-        $2amount: transactionDto.amount,
-        $3maxAmount: sale.maxAllocation,
+        $2amount: amount,
+        $3maxAmount: maxAmount,
         $4saleId: sale.id.toString(),
       },
     },
     'call',
     chain.node,
+    sale.project.projectType === 'INO',
   );
 
   const signatureData = getSignature(messageHash, chain.node);
@@ -120,20 +150,28 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       contract: sale.project.projectAddress,
       method: ContractMethod.participate,
       params: {
-        $1amount: transactionDto.amount,
-        $2maxAmount: sale.maxAllocation,
+        $1amount: amount,
+        $2maxAmount: maxAmount,
         $3saleId: sale.id.toString(),
         $4signature: signatureData.signature,
       },
     },
     'abi',
     chain.node,
+    sale.project.projectType === 'INO',
   );
 
-  return transactionData;
+  return {
+    transactionData,
+    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    gasPrice: sale.gasPrice,
+  };
 };
 
 const getSignature = (messageHash: string, node: string) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getSignature' });
+  $log.trace('getSignature');
+
   const config = getConfig();
 
   const web3 = new Web3(node);
@@ -146,11 +184,38 @@ const getSignature = (messageHash: string, node: string) => {
 };
 
 export const heroSection = async () => {
-  const hero = await getRepository(HeroSection).findOne({ status: true });
+  const $log = log.child({ traceId: correlator.getId(), method: 'heroSection' });
+  $log.trace('heroSection');
+
+  const hero = await getRepository(HeroSection).findOne({ where: { status: true }, relations: ['project'] });
 
   if (!hero) return { success: false };
 
-  hero.image = generateS3Path(hero.image);
+  const result = {
+    image: generateS3Path(hero.image),
+    linkTitle: hero.project?.linkTitle,
+    description: hero.description,
+  };
 
-  return hero;
+  return result;
+};
+
+const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus | null => {
+  const now = new Date();
+
+  if (!project.projectEndAt || !project.projectStartAt) return null;
+
+  if (project.projectEndAt < now) return ProjectStatus.Ended;
+
+  if (project.projectStartAt < now && project.projectEndAt > now) return ProjectStatus.Sale;
+
+  if (!project.subscribeEndAt || !project.subscribeStartAt) return null;
+
+  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
+
+  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
+
+  if (project.subscribeEndAt > now && project.subscribeStartAt < now) return ProjectStatus['Whitelisting Open'];
+
+  return null;
 };

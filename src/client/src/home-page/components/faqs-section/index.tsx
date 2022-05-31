@@ -1,6 +1,6 @@
 import React from "react";
 import classnames from 'classnames';
-import { CustomizedAccordions } from '@shared/components';
+import { Accordions } from '@shared/components';
 import { IAccordionItem } from '@shared/models';
 
 import st from './faqs.module.css';
@@ -38,7 +38,7 @@ export const FAQsSection = () => {
     <section className={ st.wrapper }>
       <h3 className={ classnames(st.title, 'c-font-40-48 c-sm-font-28-34') }>Frequently asked questions</h3>
 
-      <CustomizedAccordions items={ faqs } />
+      <Accordions items={ faqs } />
     </section>
   );
 };

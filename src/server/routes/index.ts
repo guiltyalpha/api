@@ -1,12 +1,18 @@
 import * as express from 'express';
 import bodyParser from 'body-parser';
 import cors from 'cors';
+import * as correlator from 'correlation-id';
+
+import { errorToLoggerProps, logger } from '../../shared/logger';
 
 import { errorRequestHandler } from './errorHandler';
 import { project } from './project';
 import { email } from './email';
 import { abiFunctions } from './abi';
 import { dashboard } from './dashboard';
+import { network } from './network';
+
+const log = logger(__filename);
 
 export const router = express.Router();
 
@@ -20,10 +26,25 @@ router.get('/healthcheck', async (req, res, next) => {
 
 const api = express.Router();
 
+router.use((req, res, next) => {
+  correlator.withId(() => {
+    const $log = log.child({
+      traceId: correlator.getId(),
+      method: req.method,
+      path: req.path,
+      queries: req.query,
+      body: req.body,
+    });
+    $log.trace('new request');
+    next();
+  });
+});
+
 router.use('/api', api);
 
 api.use(project);
 api.use(email);
 api.use(abiFunctions);
 api.use(dashboard);
+api.use(network);
 api.use(errorRequestHandler);

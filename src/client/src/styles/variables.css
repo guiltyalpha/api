@@ -1,6 +1,9 @@
 :root {
   /* Constants */
 
+  /* white */
+  --color-w1: #fff;
+
   /* black */
   --color-b1: #222222;
   --color-b2: #444444;
@@ -9,9 +12,19 @@
 
   /* orange */
   --color-o1: #EE501B;
+  --color-o2: #ff6633;
 
   /* gray */
+  --color-g1: #f2f2f2;
+  --color-g2: #e9e9e9;
+  --color-g3: #cccccc;
+  --color-g4: #f4f4f4;
+  --color-g5: #999999;
   --color-g6: #909090;
+  --color-g7: rgb(133, 146, 158);
+
+  /* green */
+  --color-gr1: #00B99B;
 
   --sm: 600px;
 
@@ -28,4 +41,35 @@
 
   /* footer */
   --footer-nav-color: var(--color-g6);
+
+  /* project */
+  --project-background-color: var(--color-b1);
+  --project-tint-background-color: var(--color-b1);
+  --project-title-color: var(--color-w1);
+  --project-status-text-color: var(--color-w1);
+  --project-status-background-color: var(--color-gr1);
+
+  --project-partners-subtitle: var(--color-g7);
+
+  /* sticky-menu */
+  --sticky-menu-border-color: var(--color-b1);
+  --sticky-menu-background-color: var(--color-w1);
+  --sticky-menu-sold-out-background-color: var(--color-g4);
+  --sticky-menu-sold-out-border-color: var(--color-b1);
+
+  /* progress-bar */
+  --progress-bar-background-color: var(--color-g2);
+  --progress-bar-background-color-fill: var(--color-o2);
+
+  /* social-medial */
+  --social-medial-hover-color: var(--color-o1);
+
+  /* partner */
+  --partner-border-color: var(--color-b1);
+  --partner-border-2-color: var(--color-g3);
+  --partner-box-shadow-color: var(--color-b1);
+
+  /* markdown */
+  --markdown-link-color: var(--color-o2);
+  --markdown-blockquote-background-color: var(--color-g1);
 }

@@ -1,9 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter } from 'react-router-dom';
 import './index.scss';
-import './index.css'
+import './index.css';
 import reportWebVitals from './reportWebVitals';
 import { ThemeProvider } from '@mui/material';
 import { createTheme } from '@mui/material/styles';
@@ -12,16 +12,8 @@ import { hotjar } from 'react-hotjar';
 import { install } from 'ga-gtag';
 
 import { store } from './store/store';
-import Header from './core/components/header/Header';
-import Icons from './core/components/icons/Icons';
-import Footer from './core/components/footer/Footer';
-import ScrollHandler from './core/components/scroll/ScrollHandler';
-import Home from './home-page/components/home/Home';
-import Project from './project-page/components/project/Project';
-import { PrivacyPolicy } from './privacy-policy-page';
-import { TermsAndCondition } from './terms-and-condition-page';
-import NotFound from './core/components/not-found/NotFound';
 import { LoggerService } from './core/services';
+import { App } from './App';
 
 const theme = createTheme({
   typography: {
@@ -59,21 +51,10 @@ if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
 
 ReactDOM.render(
   <React.StrictMode>
-    <Provider store={store}>
-      <ThemeProvider theme={theme}>
+    <Provider store={ store }>
+      <ThemeProvider theme={ theme }>
         <BrowserRouter>
-          <Icons />
-          <Header />
-          <ScrollHandler />
-          <Routes>
-            <Route path="/" exact element={<Home />} />
-            <Route path="/project/:id" exact element={<Project />} />
-            <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
-            <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
-            <Route path="/404" element={<NotFound />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-          <Footer />
+          <App/>
         </BrowserRouter>
       </ThemeProvider>
     </Provider>

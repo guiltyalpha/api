@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 import { Box } from '@mui/material';
 import { Link } from '@shared/components';
 
@@ -15,7 +15,7 @@ export const TermsAndCondition = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >This end user agreement (the "Agreement") should be read by you (the "User" or "you") in its entirety prior to your use of CPAD's service or products. Be aware that this Agreement constitutes a legally binding agreement between you and CPAD (referred to herein as "CPAD", "us" or "we") which owns and operates the website on the Internet and the Service at <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">https://cpadnft.io/​</Link>  (the "Service"). You consent to adhering to all the terms set forth in this Agreement when/if you are provided with an “I Agree” button and clicking on it.</Box>
+      >This end user agreement (the &#34;Agreement&#34;) should be read by you (the &#34;User&#34; or &#34;you&#34;) in its entirety prior to your use of CPAD&#39;s service or products. Be aware that this Agreement constitutes a legally binding agreement between you and CPAD (referred to herein as &#34;CPAD&#34;, &#34;us&#34; or &#34;we&#34;) which owns and operates the website on the Internet and the Service at <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">https://cpadnft.io/​</Link>  (the &#34;Service&#34;). You consent to adhering to all the terms set forth in this Agreement when/if you are provided with an “I Agree” button and clicking on it.</Box>
 
       <Box
         component="h2"
@@ -30,7 +30,7 @@ export const TermsAndCondition = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >CPAD grants the User a non-exclusive, personal, non-transferable right to use the Service on your personal computer or other device that accesses the Internet in order to access and use the services available and described on the <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>  website (the website and all its functionality together being the "Service"), subject to the terms and conditions contained herein.</Box>
+        >CPAD grants the User a non-exclusive, personal, non-transferable right to use the Service on your personal computer or other device that accesses the Internet in order to access and use the services available and described on the <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>  website (the website and all its functionality together being the &#34;Service&#34;), subject to the terms and conditions contained herein.</Box>
 
         <Box
           component="p"
@@ -40,14 +40,14 @@ export const TermsAndCondition = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >CPAD and its licensors are the sole holders of all rights in and to the Service and code, technology, organization and structure, architecture, including copyright, trade secrets, intellectual property and other rights. You may not: (a) copy, create derivative works, distribute, publish, reverse engineer, decompile, disassemble, modify, or translate the CPAD website or the Service; or (b) use the Service that in any way is prohibited by applicable laws or regulations (each of the above herein defined as an "Unauthorized Use").</Box>
+        >CPAD and its licensors are the sole holders of all rights in and to the Service and code, technology, organization and structure, architecture, including copyright, trade secrets, intellectual property and other rights. You may not: (a) copy, create derivative works, distribute, publish, reverse engineer, decompile, disassemble, modify, or translate the CPAD website or the Service; or (b) use the Service that in any way is prohibited by applicable laws or regulations (each of the above herein defined as an &#34;Unauthorized Use&#34;).</Box>
 
         <Box
           component="p"
           sx={ { mb: 1 } }
         >CPAD reserves any and all rights implied or otherwise, which are not expressly granted to the User hereunder and retain all rights, title and interest in and to the Service. You agree that you will be solely liable for any damage, costs or expenses arising out of or in connection with the commission by you of any Unauthorized Use. You shall notify CPAD immediately upon becoming aware of the commission by any person of any Unauthorized Use and shall provide CPAD with reasonable assistance with any investigations it conducts in light of the information provided by you in this respect.</Box>
 
-        <p>The term "CPAD", its domain names and any other trade marks, or service marks used by CPAD as part of the Service (the "Trade Marks"), are solely owned by CPAD. In addition, all content on the website, including, but not limited to, the images, pictures, graphics, photographs, animations, videos, music, audio and text (the "Site Content") belongs to CPAD and is protected by copyright and/or other intellectual property or other rights. You hereby acknowledge that by using the Service, you obtain no rights in the Site Content and/or the Trade Marks, or any part thereof. Under no circumstances may you use the Site Content and/or the Trade Marks without CPAD's prior written consent. Additionally, you agree not to do anything that will harm or potentially harm the rights, including the intellectual property rights of CPAD.</p>
+        <p>The term &#34;CPAD&#34;, its domain names and any other trade marks, or service marks used by CPAD as part of the Service (the &#34;Trade Marks&#34;), are solely owned by CPAD. In addition, all content on the website, including, but not limited to, the images, pictures, graphics, photographs, animations, videos, music, audio and text (the &#34;Site Content&#34;) belongs to CPAD and is protected by copyright and/or other intellectual property or other rights. You hereby acknowledge that by using the Service, you obtain no rights in the Site Content and/or the Trade Marks, or any part thereof. Under no circumstances may you use the Site Content and/or the Trade Marks without CPAD&#39;s prior written consent. Additionally, you agree not to do anything that will harm or potentially harm the rights, including the intellectual property rights of CPAD.</p>
       </Box>
 
       <Box
@@ -63,9 +63,9 @@ export const TermsAndCondition = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >CPAD disclaims any and all warranties, expressed or implied, in connection with the service which is provided to you "as is" and we provide you with no warranty or representation whatsoever regarding its quality, fitness for purpose, completeness or accuracy.</Box>
+        >CPAD disclaims any and all warranties, expressed or implied, in connection with the service which is provided to you &#34;as is&#34; and we provide you with no warranty or representation whatsoever regarding its quality, fitness for purpose, completeness or accuracy.</Box>
 
-        <p>Regardless of CPAD's efforts, CPAD makes no warranty that the service will be uninterrupted, timely or error-free, or that defects will be corrected.</p>
+        <p>Regardless of CPAD&#39;s efforts, CPAD makes no warranty that the service will be uninterrupted, timely or error-free, or that defects will be corrected.</p>
       </Box>
 
       <Box
@@ -78,7 +78,7 @@ export const TermsAndCondition = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >You agree to the rules of the Service provided and described on the <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>  website. CPAD retains all authority over the issuing, maintenance, and closing of the Service. The decision of CPAD's management, concerning any use of the Service, or dispute resolution, is final and shall not be open to review or appeal.</Box>
+      >You agree to the rules of the Service provided and described on the <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link>  website. CPAD retains all authority over the issuing, maintenance, and closing of the Service. The decision of CPAD&#39;s management, concerning any use of the Service, or dispute resolution, is final and shall not be open to review or appeal.</Box>
 
       <Box
         component="h2"
@@ -148,7 +148,7 @@ export const TermsAndCondition = () => {
           sx={ { mb: 1 } }
         >JURISDICTIONS. Persons located in or residents of the United States, North Korea, Iran, Venezuela or any other jurisdiction in which it is prohibited from using the Service (the ”Prohibited Jurisdictions”) are not permitted to make use of the Service. For the avoidance of doubt, the foregoing restrictions on Service from Prohibited Jurisdictions applies equally to residents and citizens of other nations while located in a Prohibited Jurisdiction. Any attempt to circumvent the restrictions on usage by any persons located in a Prohibited Jurisdiction or Restricted Jurisdiction, is a breach of this Agreement. An attempt at circumvention includes, but is not limited to, manipulating the information used by CPAD to identify your location and providing CPAD with false or misleading information regarding your location or place of residence.</Box>
 
-        <p>Any and all monies (including cryptocurrencies) of a person located in a Prohibited Jurisdiction on the Service are VOID, and can be confiscated or may be returned to the person at CPAD's sole discretion.</p>
+        <p>Any and all monies (including cryptocurrencies) of a person located in a Prohibited Jurisdiction on the Service are VOID, and can be confiscated or may be returned to the person at CPAD&#39;s sole discretion.</p>
       </Box>
 
       <Box
@@ -229,7 +229,7 @@ export const TermsAndCondition = () => {
           sx={ { mb: 1 } }
         >Under no circumstances, including negligence, shall CPAD be liable for any special, incidental, direct, indirect or consequential damages whatsoever (including, without limitation, damages for loss of business profits, business interruption, loss of business information, or any other pecuniary loss) arising out of the use (or misuse) of the Service even if CPAD had prior knowledge of the possibility of such damages.</Box>
 
-        <p>Nothing in this Agreement shall exclude or limit CPAD's liability for death or personal injury resulting from its negligence.</p>
+        <p>Nothing in this Agreement shall exclude or limit CPAD&#39;s liability for death or personal injury resulting from its negligence.</p>
       </Box>
 
       <Box
@@ -242,7 +242,7 @@ export const TermsAndCondition = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >If a User wishes to make a complaint, please contact CPAD's customer service team at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>. Should any dispute not be resolved to your satisfaction you may pursue remedies in the governing law jurisdiction set forth below.</Box>
+      >If a User wishes to make a complaint, please contact CPAD&#39;s customer service team at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>. Should any dispute not be resolved to your satisfaction you may pursue remedies in the governing law jurisdiction set forth below.</Box>
 
       <Box
         component="h2"

@@ -9,7 +9,7 @@
   margin: 0 auto;
   padding: 0 20px;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1180px;
 }
 
 .c-flex {
@@ -44,12 +44,12 @@
   justify-content: flex-end;
 }
 
-.c-vertical-middle {
-  vertical-align: middle;
+.c-flex-grow {
+  flex-grow: 1;
 }
 
-.c-text-center {
-  text-align: center;
+.c-vertical-middle {
+  vertical-align: middle;
 }
 
 .c-text-orange {
@@ -87,6 +87,10 @@
 
 .c-nowrap {
   white-space: nowrap;
+}
+
+.c-pointer {
+  cursor: pointer;
 }
 
 .c-clamp-four-lines {
