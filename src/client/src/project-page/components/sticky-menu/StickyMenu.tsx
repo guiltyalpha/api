@@ -205,14 +205,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     };
   }
 
-  async function getCurrencyDecimals(): Promise<number> {
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const signer = provider.getSigner();
-    const contract = new ethers.Contract(project.projectCurrencyAddress, projectCurrencyAbi, signer);
-
-    return contract.decimals();
-  }
-
   const getProgressStatus = (fulfilled: number) => {
     return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
   };
@@ -256,7 +248,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     let isUnavailable = false;
     let buttonName = SUBMIT_BUTTON_NAMES.BUY_NOW;
 
-    if (totalAllocationValue >= sale.hardCap) {
+    if (Math.round(totalAllocationValue) >= sale.hardCap) {
       isUnavailable = true;
       buttonName = SUBMIT_BUTTON_NAMES.SALE_ENDED;
     }
@@ -308,9 +300,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       } else {
         await refreshAccountAvailableAllocation();
 
-        const decimals = await getCurrencyDecimals();
-
-        refreshTotalAllocation(contract, sale.id, decimals);
+        refreshTotalAllocation(contract, sale.id, sale.precision);
 
         setLoading(false);
 
@@ -588,7 +578,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
           </>
 
           <div className={ st.calculator }>
-            { wallet.isConnected
+            { wallet.isConnected && Math.round(totalAllocation) < sale.hardCap
               && (
                 tokenInfo.isTokenApproved || tokenInfo.status === 'idle'
                 && !tokenInfo.isTokenApproved
@@ -677,7 +667,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
-          { totalAllocation === sale.hardCap && isProjects ? (
+          { Math.round(totalAllocation) >= sale.hardCap && isProjects ? (
             <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
               <p className={ st.soldout }>
                 <span>Sold out!</span>
@@ -715,7 +705,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               ref={ error }
             />
 
-            { wallet.isConnected && (totalAllocation === sale.hardCap) &&
+            { wallet.isConnected && (Math.round(totalAllocation) >= sale.hardCap) &&
               <Box
                 className={ classnames(st['sale-end-error'], 'c-font-14-20 c-text-error' )}
                 mt={ 0.5 }
