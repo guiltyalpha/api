@@ -53,7 +53,6 @@ export const App = () => {
         <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
         <Route path="/404" element={<NotFound />} />
         <Route path="/:param" exact element={<Shortener />} />
-        <Route path="*" element={<NotFound />} />
       </Routes>
 
       <Footer />
