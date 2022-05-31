@@ -6,14 +6,17 @@ import { Loader } from '@shared/components';
 function Shortener() {
   const { param } = useParams();
 
+  const getShortenerInfo = async () => {
+    try {
+      const data = await ShortenerService.getShortenerData(param)
+      console.log(data);
+    } catch (error) {
+      console.warn(error);
+    }
+  };
+
   useEffect(() => {
-    ShortenerService.getShortenerData(param)
-      .then((data: any) => {
-        console.log(data);
-      })
-      .catch((data: any) => {
-        console.warn(data);
-      });
+    getShortenerInfo();
   }, []);
 
   return (
