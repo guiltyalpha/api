@@ -9,12 +9,10 @@ function Shortener() {
   const [redirectUrl, setRedirectUrl] = useState<string>('');
 
   const getShortenerInfo = async () => {
-    console.log('here:', param);
-
     try {
       const data = await ShortenerService.getShortenerData(param);
+      window.location.replace((data as any).redirectUrl);
     } catch (error) {
-      console.log('error: ', error);
       setRedirectUrl('404');
     } finally {
       setIsLoaded(true);
@@ -29,9 +27,7 @@ function Shortener() {
     <>
       { !isLoaded && <Loader /> }
 
-      { isLoaded && redirectUrl !== '404' && redirectUrl !== ''  && <Navigate to={ redirectUrl } /> }
-
-      {/* { isLoaded && redirectUrl === '404' && <Navigate to="/404" /> } */}
+      { isLoaded && redirectUrl === '404' && <Navigate to="/404" /> }
     </>
   )
 }
