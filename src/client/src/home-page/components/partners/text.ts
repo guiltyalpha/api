@@ -53,16 +53,6 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   },
   {
     logo: {
-      id: 'caps-coin',
-      height: 42,
-      width: 270,
-    },
-    title: 'Caps Coin',
-    subTitle: 'Investment partner',
-    url: 'https://medium.com/@cpad.launch/cpad-enters-into-a-strategic-partnership-with-capscoin-a05cea28a6a3',
-  },
-  {
-    logo: {
       id: 'partner-croc-capital',
       height: 70,
       width: 107,
