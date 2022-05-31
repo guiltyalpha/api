@@ -62,6 +62,16 @@ class MediaDto {
   @IsOptional()
   @IsString()
   medium?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  github?: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  linkedin?: string;
 }
 
 class TierConditionDto {
