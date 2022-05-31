@@ -6,4 +6,9 @@ export class SetupContractDto {
   @IsString()
   @IsIn(['ERC20', 'ERC721'])
   tokenTypeForSale!: 'ERC20' | 'ERC721';
+
+  @Expose()
+  @IsString()
+  @IsIn(['BSC_TEST', 'RINKEBY'])
+  network!: 'BSC_TEST' | 'RINKEBY';
 }

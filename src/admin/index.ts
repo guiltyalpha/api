@@ -5,6 +5,7 @@ import { getConfig } from './config';
 import { logger } from './../shared/logger';
 import { router } from './routes';
 import { validateABI } from '../shared/validateABI';
+import { presaleEndHandler } from './presaleEndHandler';
 
 const log = logger(__filename);
 
@@ -28,6 +29,8 @@ const initAdmin = async () => {
   log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
 
   admin.use(router);
+
+  presaleEndHandler();
 
   const gracefulShutdown = async () => {
     try {

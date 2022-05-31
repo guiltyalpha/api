@@ -39,7 +39,7 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
     },
     title: 'Master of Code Global',
     subTitle: 'Technical partner',
-    url: 'https://masterofcode.com/',
+    url: 'https://medium.com/@cpad.launch/master-of-code-cpad-technical-partnership-disclosure-3bf5849f47ff',
   },
   {
     logo: {

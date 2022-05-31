@@ -6,11 +6,20 @@ export default class HelperService {
     return useMediaQuery.bind(this, useTheme().breakpoints.down('sm'));
   };
 
-  public static addNumberSeparator(data: number | string | null): string | null {
+  public static addNumberSeparator(data: number | string | null, maximumFractionDigits: number = 6): string | null {
     if (data == null) return null;
 
     const n = typeof data === 'string' ? parseFloat(data) : data;
 
-    return n.toLocaleString('en-US');
+    return n.toLocaleString('en-US', { maximumFractionDigits });
+  }
+
+  public static roundDown(data: number | string | null, maximumFractionDigits: number = 2): number | null {
+    if (data == null) return null;
+
+    const n = typeof data === 'string' ? parseFloat(data) : data;
+    const index = Math.pow(10, maximumFractionDigits);
+
+    return Math.floor(n * index) / index;
   }
 }

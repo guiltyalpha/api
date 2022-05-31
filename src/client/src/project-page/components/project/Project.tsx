@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import classnames from 'classnames';
 import { useParams, Navigate } from 'react-router-dom';
-import { Box, Grid } from '@mui/material';
+import { Box } from '@mui/material';
 import { isDesktop } from 'react-device-detect';
 import * as ethers from 'ethers';
 
@@ -14,6 +14,7 @@ import { ProjectService } from '@base/project-page/services';
 import { LoggerService } from '@core/services';
 
 import st from './projects.module.css';
+import { ProjectSale } from '@shared/models';
 
 function Project() {
   const { id } = useParams();
@@ -31,7 +32,7 @@ function Project() {
   });
 
   const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
-  const [wrappedSales, setWrappedSales] = useState<Array<GetProject['sales']>>(null);
+  const [sales, setSales] = useState<ProjectSale[]>(null);
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
 
@@ -50,7 +51,7 @@ function Project() {
   function setupSmartContractData(
     abi: ethers.ethers.ContractInterface,
     contractAddress: string,
-    chainId: number
+    chainId: number,
   ): ethers.ethers.Contract {
     if (WalletService.ethereum) {
       const node = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
@@ -59,17 +60,6 @@ function Project() {
     }
 
     return null;
-  }
-
-  function wrapIntoAdditionalArray<T>(arr: Array<T>, step: number): Array<Array<T>> {
-    const array = [...arr];
-    const groupedArray = [];
-
-    while (array.length) {
-      groupedArray.push(array.splice(0, step));
-    }
-
-    return groupedArray;
   }
 
   const getAllowance = (project: GetProject) => {
@@ -101,9 +91,8 @@ function Project() {
 
         const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
         const allowance = getAllowance(projectData);
-        const sales = wrapIntoAdditionalArray<GetProject['sales'][0]>(projectData.sales, 2);
 
-        setWrappedSales(sales);
+        setSales(projectData.sales);
         setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
       })
       .catch((error) => {
@@ -113,12 +102,25 @@ function Project() {
       });
   };
 
+  const isProject = useMemo(() => {
+    return projectData.project?.showStickyMenu && isDesktop && sales.length === 1;
+  }, [
+    projectData,
+    isDesktop,
+    sales
+  ]);
+
+  const isProjects = useMemo(() => {
+    return projectData.project?.showStickyMenu && isDesktop && sales.length > 1;
+  }, [
+    projectData,
+    isDesktop,
+    sales
+  ]);
+
   useEffect(() => {
     id ? getRequestedData(id) : setIsError(true);
   }, []);
-
-  const isProject = projectData.project?.showStickyMenu && isDesktop && wrappedSales.length === 1;
-  const isProjects = projectData.project?.showStickyMenu && isDesktop && wrappedSales.length > 1;
 
   return (
     <>
@@ -131,14 +133,14 @@ function Project() {
           <div
             className={ st['hero-image'] }
             style={ { backgroundImage: `url(${projectData.project?.backgroundImage})` } }
-          ></div>
+          />
 
           <div className={ classnames(st.container, 'c-flex') }>
             <div className={ st['info-wrapper'] }>
               <section
                 className={ st.project }
               >
-                <div className={ classnames({ 'c-flex': isProject }) }>
+                <div className={ classnames({ 'c-flex': isProject }, st['hero-container']) }>
                   <div className={ classnames(st.tint) }>
                     {status &&
                       <div className={ classnames(st.status, `c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`) }>
@@ -157,7 +159,7 @@ function Project() {
                         <p className="c-font-20-28 c-sm-font-16-22">{ projectData.project?.shortDescription }</p>
                       </Box>
 
-                      <Box mt={5}>
+                      <Box mt={ 1.87 }>
                         <SocialMedia
                           size="24"
                           color="white"
@@ -166,6 +168,8 @@ function Project() {
                           discord={ projectData.project?.media?.discord }
                           instagram={ projectData.project?.media?.instagram }
                           twitter={ projectData.project?.media?.twitter }
+                          github={ projectData.project?.media?.github }
+                          linkedin={ projectData.project?.media?.linkedin }
                           web={ projectData.project?.media?.projectSite }
                           facebook={ projectData.project?.media?.facebook }
                           reddit={ projectData.project?.media?.reddit }
@@ -174,8 +178,8 @@ function Project() {
                         />
                       </Box>
 
-                      <Box mt={5}>
-                        { projectData.project?.participateButton && (
+                      { projectData.project?.participateButton && (
+                        <Box mt={5}>
                           <Link
                             href={ projectData.project.participateButton }
                             target="_blank"
@@ -184,44 +188,27 @@ function Project() {
                           >
                             <Button type="secondary">Buy Now</Button>
                           </Link>
-                        ) }
-                      </Box>
+                        </Box>
+                      ) }
                     </div>
                   </div>
                 </div>
               </section>
 
               { isProjects && (
-                <Grid container mt={ 8.75 }
-                  className="c-sm-container"
-                  justifyContent="center"
-                >
-                  { wrappedSales && wrappedSales.map((sales, salesIndex) => (
-                    <Grid
-                      item
-                      key={ salesIndex }
-                      className="c-menu-list c-flex-center"
-                    >
-                      { sales && sales.map((sale, index) => (
-                        <Box
-                          mt={ 2.5 }
-                          ml={ 0.75 }
-                          mr={ 0.75 }
-                          key={ index }
-                          className="c-flex-center"
-                        >
-                          <StickyMenu
-                            project={ projectData.project }
-                            contract={ projectData.contract }
-                            sale={ sale }
-                            projectCurrencyAbi={ projectData.projectCurrencyAbi }
-                            allowance={ projectData.allowance }
-                          />
-                        </Box>
-                      ))}
-                    </Grid>
+                <section className={ st.sales }>
+                  { sales && sales.map((sale, si) => (
+                    <StickyMenu
+                      project={ projectData.project }
+                      contract={ projectData.contract }
+                      sale={ sale }
+                      projectCurrencyAbi={ projectData.projectCurrencyAbi }
+                      allowance={ projectData.allowance }
+                      key={ si }
+                      isProjects
+                    />
                   ))}
-                </Grid>
+                </section>
               ) }
 
               <Box
@@ -230,7 +217,7 @@ function Project() {
               >
                 { markdownData && <Markdown bucket={ markdownData.bucket }>{ markdownData.md }</Markdown> }
 
-                <Box mt={ isSmall ? 2 : 3 }>
+                <Box mt={ isSmall ? 0 : 0.75 }>
                   <SocialMedia
                     color="black"
                     align="left"
@@ -239,6 +226,8 @@ function Project() {
                     discord={ projectData.project?.media?.discord }
                     instagram={ projectData.project?.media?.instagram }
                     twitter={ projectData.project?.media?.twitter }
+                    github={ projectData.project?.media?.github }
+                    linkedin={ projectData.project?.media?.linkedin }
                     web={ projectData.project?.media?.projectSite }
                     facebook={ projectData.project?.media?.facebook }
                     reddit={ projectData.project?.media?.reddit }
@@ -262,13 +251,13 @@ function Project() {
               </Box>
             </div>
 
-            { isProject && wrappedSales && (
+            { isProject && sales && (
               <section className={ st.sticky }>
                 <div className={ st['sticky-content']}>
                   <StickyMenu
                     project={ projectData.project }
                     contract={ projectData.contract }
-                    sale={ wrappedSales[0][0] }
+                    sale={ sales[0] }
                     projectCurrencyAbi={ projectData.projectCurrencyAbi }
                     allowance={ projectData.allowance }
                     image={ false }

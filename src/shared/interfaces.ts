@@ -1,5 +1,4 @@
 import { Project } from '../db/entity/Project';
-import { Sale } from '../db/entity/Sale';
 
 export interface GetProjects {
   id: number;
@@ -12,6 +11,15 @@ export interface GetProjects {
   projectEndAt: Date | null;
   hardcap: number | null;
   projectCurrency: string | null;
+  linkTitle: string | null;
+  status: ProjectStatus | null;
+}
+
+export enum ProjectStatus {
+  'Whitelisting Open' = 'Whitelisting Open',
+  'Whitelisting Closed' = 'Whitelisting Closed',
+  'Sale' = 'Sale',
+  'Ended' = 'Ended',
 }
 
 export interface GetProject {
@@ -41,6 +49,7 @@ export interface GetProject {
   chainId: number;
   projectCurrencyIcon: string;
   // node: string;
+  status: ProjectStatus | null;
   sales: {
     id: number;
     totalSupply: number;
@@ -49,16 +58,21 @@ export interface GetProject {
     minAllocation: number;
     maxAllocation: number;
     pricePerToken: number;
+    hideAllocation: boolean;
+    precision: number;
   }[];
 }
 
 export interface Dashboard {
-  projectId: number;
-  projectName: string;
-  // vesting: number[];
   previewImage: string;
-  chainId: number;
-  projectAddress: string;
+  projectName: string;
   tokenSymbol: string;
-  node: string;
+  boughtAllocation: number;
+  claimedAllocation: number;
+  nextClaimDate: Date;
+  saleId: string;
+  projectAddress: string;
+  projectCurrency: string;
+  pricePerToken: number;
+  availableClaim: number;
 }

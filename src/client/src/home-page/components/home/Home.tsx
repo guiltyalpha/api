@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 
 import { GetProjects } from '@common/interfaces';
-import { HeroSections, Features, ApplySection, ProjectGrid, Partners, FAQsSection } from '@home-page/components';
+import { HeroSections, Features, ProjectGrid, Partners, FAQsSection } from '@home-page/components';
 import { HomeService } from '@home-page/services';
 import { HeroSectionData } from '@home-page/models';
-import { Loader } from '@shared/components';
+import { ApplySection, Loader } from '@shared/components';
 
 function Home() {
   const [upcomingProjects, setUpcomingProjects] = useState<Array<GetProjects> | null>(null);

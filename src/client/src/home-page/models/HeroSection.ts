@@ -1,7 +1,7 @@
 export interface HeroSectionData {
   createdAt: string;
   description: string;
-  id: number;
+  linkTitle: string;
   image: string;
   projectId: number;
   status: boolean;

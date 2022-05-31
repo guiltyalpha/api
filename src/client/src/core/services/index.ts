@@ -3,6 +3,7 @@ import api from './ApiService';
 import LoggerService from './LoggerService';
 import eventEmitter from './EventEmitter';
 import ScrollService from './ScrollService';
+import NetworksService from './NetworksService';
 
 export {
   api,
@@ -10,4 +11,5 @@ export {
   LoggerService,
   eventEmitter,
   ScrollService,
+  NetworksService,
 };

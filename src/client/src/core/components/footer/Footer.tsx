@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
+import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
+import { api } from '@core/services';
+
 import './Footer.scss';
 import st from './footer.module.css';
-import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
-import { api } from '@core/services';
-import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 
 function Footer() {
   const [email, setEmail] = useState('');
@@ -60,7 +61,9 @@ function Footer() {
           <Link to="/" className="c-logo">
             <Icon name="logo-white" height="22" width="80" />
           </Link>
+
           <Navigation theme="dark"/>
+
           <SocialMedia
             color="white"
             size="24"
