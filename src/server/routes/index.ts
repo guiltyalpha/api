@@ -44,9 +44,11 @@ router.get('/:redirect', async (req, res, next) => {
   try {
     const shortName = req.params.redirect;
 
+    console.log(shortName);
+
     if (!shortName) throw new Error('no short param');
 
-    if (shortName === 'test') return res.send(302).redirect('www.google.com');
+    if (shortName === 'test') return res.redirect('https://google.com');
 
     return res.send(404);
   } catch (err) {
