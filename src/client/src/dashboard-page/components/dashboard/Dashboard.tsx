@@ -105,7 +105,7 @@ function Dashboard() {
 
       const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
       const allocations = await DashboardService.getAllocations(address, networkName || networks[0].networkName);
-      const projectAbi = await ProjectService.getAbi();
+      const projectAbi = await ProjectService.getAbi('erc20');
 
       await checkNetwork(networks);
 
