@@ -103,21 +103,17 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
-    getCurrencyDecimals()
-      .then((decimals: number) => {
-        refreshTotalAllocation(contract, sale.id, decimals);
-        provider.on('network', (newNetwork) => {
-          if (newNetwork && newNetwork.chainId === project.chainId) {
-            refreshTotalAllocation(contract, sale.id, decimals);
-            timer = setInterval(() => {
-              refreshTotalAllocation(contract, sale.id, decimals);
-            }, 6000);
-          } else {
-            clearStateOnNetworkChange();
-            clearIntervalTimer(timer);
-          }
-        });
-      });
+    provider.on('network', (newNetwork) => {
+      if (newNetwork && newNetwork.chainId === project.chainId) {
+        refreshTotalAllocation(contract, sale.id, sale.precision);
+        timer = setInterval(() => {
+          refreshTotalAllocation(contract, sale.id, sale.precision);
+        }, 6000);
+      } else {
+        clearStateOnNetworkChange();
+        clearIntervalTimer(timer);
+      }
+    });
 
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectWallet);
     eventEmitter.subscribe(EVENTS.DISCONNECT_WALLET, resetTokenData);
@@ -209,14 +205,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     };
   }
 
-  async function getCurrencyDecimals(): Promise<number> {
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const signer = provider.getSigner();
-    const contract = new ethers.Contract(project.projectCurrencyAddress, projectCurrencyAbi, signer);
-
-    return contract.decimals();
-  }
-
   const getProgressStatus = (fulfilled: number) => {
     return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
   };
@@ -232,22 +220,24 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         setTotalAllocation(fulfilled);
         setProgress(`${getProgressStatus(fulfilled)}%`);
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
+      .catch((err: any) => LoggerService.error('Failed smart contract dara request', err));
   }
 
-  async function refreshAccountAvailableAllocation(tokenData: WalletTokenData) {
+  async function refreshAccountAvailableAllocation() {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
 
     contract.getTokenSaleParticipantInfo(sale.id.toString(), address)
       .then((data: any) => {
-        const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, tokenData.decimals);
+        const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, sale.precision);
+        const boughtAllocation = WalletService.toNumber(boughtAllocationNumber);
+        const bought = isNFT ? boughtAllocation : boughtAllocation * sale.pricePerToken;
 
-        setAvailableAllocation(+sale.maxAllocation - WalletService.toNumber(boughtAllocationNumber));
+        setAvailableAllocation(+sale.maxAllocation - bought);
       })
       .catch((err: any) => {
-        LoggerService.warn('Failed smart contract data request', err);
+        LoggerService.error('Failed smart contract data request', err);
         setTimeout(() => {
-          refreshAccountAvailableAllocation(tokenData);
+          refreshAccountAvailableAllocation();
         }, 5000);
       });
   }
@@ -258,7 +248,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     let isUnavailable = false;
     let buttonName = SUBMIT_BUTTON_NAMES.BUY_NOW;
 
-    if (totalAllocationValue >= sale.hardCap) {
+    if (Math.round(totalAllocationValue) >= sale.hardCap) {
       isUnavailable = true;
       buttonName = SUBMIT_BUTTON_NAMES.SALE_ENDED;
     }
@@ -280,7 +270,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   const continuePurchasing = async () => {
     setLoading(true);
 
-    const value = tokenInputValue;
+    const value = tokenInputValue.replace(',', '');
 
     try {
       const signatureData = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
@@ -308,11 +298,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       if (state.status === revertedTransactionCode) {
         requestFailed(error);
       } else {
-        await refreshAccountAvailableAllocation(tokenInfo);
+        await refreshAccountAvailableAllocation();
 
-        const decimals = await getCurrencyDecimals();
-
-        refreshTotalAllocation(contract, sale.id, decimals);
+        refreshTotalAllocation(contract, sale.id, sale.precision);
 
         setLoading(false);
 
@@ -354,7 +342,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       }
 
-      await refreshAccountAvailableAllocation(tokenData);
+      await refreshAccountAvailableAllocation();
     }
   }
 
@@ -565,7 +553,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                 >
                   <span className="c-text-gray c-font-14-20">Available allocation:</span>
 
-                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(isNFT ? availableAllocation : availableAllocation * sale.pricePerToken) } { currency }</span>
+                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(Math.round(availableAllocation)) } { currency }</span>
                 </Box>
               )}
             </>
@@ -576,7 +564,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               className="c-flex-between"
               mt={ 3.75 }
             >
-              <span className="c-font-14-20">{ HelperService.addNumberSeparator(totalAllocation) } / { hardcap } { isNFT ? 'NFT' : currency }</span>
+              <span className="c-font-14-20">{ HelperService.addNumberSeparator(Math.round(totalAllocation)) } / { hardcap } { isNFT ? 'NFT' : currency }</span>
 
               <span className="c-font-14-20">{ progress }</span>
             </Box>
@@ -590,7 +578,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
           </>
 
           <div className={ st.calculator }>
-            { wallet.isConnected
+            { wallet.isConnected && Math.round(totalAllocation) < sale.hardCap
               && (
                 tokenInfo.isTokenApproved || tokenInfo.status === 'idle'
                 && !tokenInfo.isTokenApproved
@@ -679,7 +667,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
             }
           </div>
 
-          { totalAllocation === sale.hardCap && isProjects ? (
+          { Math.round(totalAllocation) >= sale.hardCap && isProjects ? (
             <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
               <p className={ st.soldout }>
                 <span>Sold out!</span>
@@ -717,7 +705,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               ref={ error }
             />
 
-            { wallet.isConnected && (totalAllocation === sale.hardCap) &&
+            { wallet.isConnected && (Math.round(totalAllocation) >= sale.hardCap) &&
               <Box
                 className={ classnames(st['sale-end-error'], 'c-font-14-20 c-text-error' )}
                 mt={ 0.5 }

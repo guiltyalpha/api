@@ -121,6 +121,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         maxAllocation: x.maxAllocation,
         pricePerToken: x.pricePerToken,
         hideAllocation: x.hideAllocation,
+        precision: getPrecision(x.minTokenPart),
       };
     }),
     whitelist,

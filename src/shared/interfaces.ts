@@ -72,6 +72,7 @@ export interface GetProject {
     maxAllocation: number;
     pricePerToken: number;
     hideAllocation: boolean;
+    precision: number;
   }[];
   whitelist?: {
     basicInfo: string;

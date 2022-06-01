@@ -54,6 +54,7 @@ export interface ProjectSale {
   maxAllocation: number;
   pricePerToken: number;
   hideAllocation: boolean;
+  precision: number;
 }
 
 export interface MenuParams {

@@ -8,6 +8,7 @@ import { Investor } from './Investor';
 import { Participation } from './Participation';
 import { Network } from './Network';
 import { SocialTask } from './SocialTask';
+import { ShortLink } from './ShortLink';
 
 export const entities = [
   Project,
@@ -20,4 +21,5 @@ export const entities = [
   Network,
   SocialTask,
   Candidate,
+  ShortLink,
 ];
