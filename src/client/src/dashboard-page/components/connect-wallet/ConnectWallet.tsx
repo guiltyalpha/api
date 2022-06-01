@@ -19,7 +19,7 @@ function ConnectWallet(props: { onWalletConnected: (data: WalletData) => void })
 
       props.onWalletConnected(payload);
     } catch (err: any) {
-      LoggerService.warn('Error during connecting wallet', err);
+      LoggerService.error('Error during connecting wallet', err);
     }
   };
 

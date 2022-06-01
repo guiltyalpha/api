@@ -29,7 +29,7 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
         setLoading(false);
       })
       .catch((err: any) => {
-        LoggerService.warn('Error during switching network', err);
+        LoggerService.error('Error during switching network', err);
         setLoading(false);
       });
   };
@@ -63,7 +63,7 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
 
       props.onSuccess();
     } catch (err: any) {
-      LoggerService.warn('Error during claiming', err);
+      LoggerService.error('Error during claiming', err);
       requestFailed(allocation.saleId, err);
     }
   };

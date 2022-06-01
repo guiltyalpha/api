@@ -220,7 +220,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         setTotalAllocation(fulfilled);
         setProgress(`${getProgressStatus(fulfilled)}%`);
       })
-      .catch((err: any) => LoggerService.warn('Failed smart contract dara request', err));
+      .catch((err: any) => LoggerService.error('Failed smart contract dara request', err));
   }
 
   async function refreshAccountAvailableAllocation() {
@@ -235,7 +235,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         setAvailableAllocation(+sale.maxAllocation - bought);
       })
       .catch((err: any) => {
-        LoggerService.warn('Failed smart contract data request', err);
+        LoggerService.error('Failed smart contract data request', err);
         setTimeout(() => {
           refreshAccountAvailableAllocation();
         }, 5000);

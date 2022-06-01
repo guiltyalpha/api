@@ -95,7 +95,7 @@ export default class WalletService {
           return Promise.resolve('initial');
         }
 
-        LoggerService.warn('Network changing was declined by user: ', error);
+        LoggerService.error('Network changing was declined by user: ', error);
         return Promise.resolve('rejected');
       }
     } else {
