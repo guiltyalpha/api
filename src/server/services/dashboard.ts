@@ -6,7 +6,7 @@ import { Participation } from '../../db/entity/Participation';
 import { Project } from '../../db/entity/Project';
 import { getChain } from '../../shared/chainId';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
-import { Dashboard } from '../../shared/interfaces';
+import { DashboardSale, DashboardProject } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
 import { logger } from '../../shared/logger';
@@ -16,7 +16,7 @@ const log = logger(__filename);
 export const getDashboard = async (
   wallet: string,
   network: Project['network'],
-): Promise<{ active: Dashboard[]; finished: Dashboard[] }> => {
+): Promise<{ active: DashboardSale[]; finished: DashboardSale[]; list: DashboardProject[] }> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getDashboard' });
   $log.trace(
     {
@@ -30,7 +30,7 @@ export const getDashboard = async (
 
   const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
 
-  if (!investor) return { active: [], finished: [] };
+  if (!investor) return { active: [], finished: [], list: [] };
 
   let participations = await getRepository(Participation).find({
     where: { investorId: investor.id },
@@ -40,13 +40,27 @@ export const getDashboard = async (
 
   participations = participations.filter((x) => x.sale.project.network === network);
 
-  const finished: Dashboard[] = [];
-  const active: Dashboard[] = [];
+  const responce = await getDashboardSales(participations);
+
+  return {
+    list: [],
+    finished: finished.sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime()),
+    active: active
+      .sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime())
+      .sort((a, b) => b.availableClaim - a.availableClaim),
+  };
+};
+
+const getDashboardSales = async (
+  participations: Participation[],
+): Promise<{ active: DashboardSale[]; finished: DashboardSale[]; }> => {
+  const finished: DashboardSale[] = [];
+  const active: DashboardSale[] = [];
 
   for (const participation of participations) {
     if (participation.sale.vesting.length === 0) continue;
 
-    const sale: Dashboard = {
+    const sale: DashboardSale = {
       previewImage: generateS3Path(participation.sale.headImage || participation.sale.project.previewImage),
       projectName: participation.sale.project.projectName,
       tokenSymbol: participation.sale.project.tokenSymbol,
@@ -121,11 +135,10 @@ export const getDashboard = async (
       active.push(sale);
     }
   }
-
   return {
     finished: finished.sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime()),
     active: active
       .sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime())
       .sort((a, b) => b.availableClaim - a.availableClaim),
   };
-};
+}

@@ -62,7 +62,7 @@ export interface GetProject {
   }[];
 }
 
-export interface Dashboard {
+export interface DashboardSale {
   previewImage: string;
   projectName: string;
   tokenSymbol: string;
@@ -74,4 +74,14 @@ export interface Dashboard {
   projectCurrency: string;
   pricePerToken: number;
   availableClaim: number;
+}
+
+export interface DashboardProject {
+  projectName: string;
+  projectNetwork: string;
+  projectStartAt: number;
+  projectEndAt: Date | null;
+  hardcap: number | null;
+  projectCurrency: string | null;
+  linkTitle: string | null;
 }
