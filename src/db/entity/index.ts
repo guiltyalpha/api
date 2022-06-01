@@ -1,3 +1,4 @@
+import { Candidate } from './Candidate';
 import { Project } from './Project';
 import { EmailSubscription } from './EmailSubscription';
 import { HeroSection } from './HeroSection';
@@ -18,4 +19,5 @@ export const entities = [
   Participation,
   Network,
   SocialTask,
+  Candidate,
 ];

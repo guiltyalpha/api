@@ -1,6 +1,7 @@
-import { SocialTask } from './SocialTask';
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
+import { Candidate } from './Candidate';
+import { SocialTask } from './SocialTask';
 import { Sale } from './Sale';
 
 export interface Media {
@@ -165,4 +166,7 @@ export class Project {
 
   @OneToMany(() => SocialTask, (st) => st.project)
   socialTasks?: SocialTask[];
+
+  @OneToMany(() => Candidate, (c) => c.project)
+  candidate?: Candidate[];
 }

@@ -1,3 +1,4 @@
+import { SocialTask } from './../../db/entity/SocialTask';
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
@@ -27,11 +28,11 @@ export const getProjects = async (): Promise<GetProjects[]> => {
     relations: ['sales'],
   });
 
-  const formatedProject = projects.map((x) => {
+  return projects.map((x) => {
     const resp: GetProjects = {
       id: x.id,
       hardcap: x.sales
-        .filter((x) => x.deletedAt === null)
+        .filter((aSale) => aSale.deletedAt === null)
         .reduce(
           (previousValue, currentValue) =>
             previousValue + (currentValue[x.projectType === 'IDO' ? 'hardCap' : 'totalSupply'] || 0),
@@ -52,7 +53,6 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 
     return resp;
   });
-  return formatedProject;
 };
 
 export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetProject> => {
@@ -71,6 +71,22 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
   });
 
   const chain = getChain(project.network);
+
+  let whitelist: GetProject['whitelist'] = null;
+
+  if (project.whitelistBasicInfo) {
+    const socialTasks = await getRepository(SocialTask).find({
+      where: { projectId: project.id },
+      order: {
+        id: 'ASC',
+      },
+    });
+
+    whitelist = {
+      basicInfo: project.whitelistBasicInfo,
+      socialTasks,
+    };
+  }
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
@@ -107,6 +123,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         hideAllocation: x.hideAllocation,
       };
     }),
+    whitelist,
   };
 
   return resp;

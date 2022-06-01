@@ -83,7 +83,7 @@ export interface GetProject {
       actionTitle: string;
       actionLink: string;
     }[];
-  };
+  } | null;
 }
 
 export interface Dashboard {
