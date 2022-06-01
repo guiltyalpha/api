@@ -1,3 +1,4 @@
+import { project } from './../routes/project';
 import { SocialTask } from './../../db/entity/SocialTask';
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
@@ -15,6 +16,7 @@ import { getChain } from '../../shared/chainId';
 import { Sale } from '../../db/entity/Sale';
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
+import { checkIsCandidateInWhitelist } from './whitelist';
 
 const log = logger(__filename);
 
@@ -136,6 +138,14 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
+  if (isProjectHasWhitelist(sale.project)) {
+    const { isWalletWhitelisted } = await checkIsCandidateInWhitelist({
+      wallet: transactionDto.wallet,
+      projectId: sale.projectId,
+    });
+    if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
+  }
+
   const chain = getChain(sale.project.network);
 
   const precision = getPrecision(sale.minTokenPart);
@@ -183,6 +193,10 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
     gasPrice: sale.gasPrice,
   };
+};
+
+const isProjectHasWhitelist = (project: Project) => {
+  return !!project.whitelistBasicInfo;
 };
 
 const getSignature = (messageHash: string, node: string) => {
