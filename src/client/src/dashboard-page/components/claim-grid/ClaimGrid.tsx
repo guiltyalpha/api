@@ -146,7 +146,7 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
                 <div className="c-full-width">
                   <div className="c-flex-between">
                     <div className="c-font-16-22 c-font-bold">Available now:</div>
-                    <div className="c-font-16-22">{ HelperService.roundDown(allocation.availableClaim, 2) } { allocation.tokenSymbol }</div>
+                    <div className="c-font-16-22">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.tokenSymbol }</div>
                   </div>
 
                   <Box
@@ -154,7 +154,7 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
                     mt={ 1.25 }
                   >
                     <div className="c-font-16-22 c-font-bold">Claimed:</div>
-                    <div className="c-font-16-22">{ HelperService.roundDown(allocation.claimedAllocation, 2) } / { HelperService.roundDown(allocation.boughtAllocation, 2) } { allocation.tokenSymbol }</div>
+                    <div className="c-font-16-22">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.tokenSymbol }</div>
                   </Box>
 
                   <Box
