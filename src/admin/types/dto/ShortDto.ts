@@ -10,3 +10,9 @@ export class ShortLinkDto {
   @IsString()
   source!: string;
 }
+
+export class ShortLinkDeleteDto {
+  @Expose()
+  @IsString()
+  shortLink!: string;
+}
