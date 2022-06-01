@@ -1,5 +1,7 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
+import { Candidate } from './Candidate';
+import { SocialTask } from './SocialTask';
 import { Sale } from './Sale';
 
 export interface Media {
@@ -153,6 +155,18 @@ export class Project {
   @Column('boolean', { default: false })
   showStickyMenu!: boolean;
 
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  whitelistBasicInfo!: string | null;
+
   @OneToMany(() => Sale, (s) => s.project)
   sales!: Sale[];
+
+  @OneToMany(() => SocialTask, (st) => st.project)
+  socialTasks?: SocialTask[];
+
+  @OneToMany(() => Candidate, (c) => c.project)
+  candidate?: Candidate[];
 }

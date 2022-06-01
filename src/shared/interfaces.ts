@@ -22,6 +22,19 @@ export enum ProjectStatus {
   'Ended' = 'Ended',
 }
 
+export enum SocialMedia {
+  facebook = 'facebook',
+  twitter = 'twitter',
+  instagram = 'instagram',
+  telegram = 'telegram',
+  discord = 'discord',
+  whitepaper = 'whitepaper',
+  projectSite = 'projectSite',
+  reddit = 'reddit',
+  youtube = 'youtube',
+  medium = 'medium',
+}
+
 export interface GetProject {
   id: number;
   backgroundImage: string;
@@ -59,7 +72,19 @@ export interface GetProject {
     maxAllocation: number;
     pricePerToken: number;
     hideAllocation: boolean;
+    precision: number;
   }[];
+  whitelist?: {
+    basicInfo: string;
+    socialTasks: {
+      id: number;
+      socialMedia: SocialMedia;
+      taskTitle: string;
+      taskDescription: string;
+      actionTitle: string;
+      actionLink: string;
+    }[];
+  } | null;
 }
 
 export interface DashboardSale {
@@ -79,9 +104,16 @@ export interface DashboardSale {
 export interface DashboardProject {
   projectName: string;
   projectNetwork: string;
-  projectStartAt: number;
+  projectStartAt: Date | null;
   projectEndAt: Date | null;
-  hardcap: number | null;
-  projectCurrency: string | null;
+  status: string | null;
   linkTitle: string | null;
+}
+
+export enum CandidatProjectStatus {
+  'Applied' = 'Applied',
+  'Whitelisted' = 'Whitelisted',
+  'Not Whitelisted' = 'Not Whitelisted',
+  'Not Funded' = 'Not Funded',
+  'Participated' = 'Participated',
 }

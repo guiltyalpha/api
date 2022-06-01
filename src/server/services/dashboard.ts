@@ -1,59 +1,76 @@
 import { getRepository } from 'typeorm';
 import * as correlator from 'correlation-id';
+import currencyjs from 'currency.js';
 
 import { Investor } from '../../db/entity/Investor';
+import { Candidate } from '../../db/entity/Candidate';
 import { Participation } from '../../db/entity/Participation';
 import { Project } from '../../db/entity/Project';
 import { getChain } from '../../shared/chainId';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
-import { DashboardSale, DashboardProject } from '../../shared/interfaces';
+import { DashboardSale, DashboardProject, CandidatProjectStatus } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
 import { logger } from '../../shared/logger';
+import { getPrecision } from '../../shared/getPrecision';
+import { stringMap } from 'aws-sdk/clients/backup';
 
 const log = logger(__filename);
 
-export const getDashboard = async (
-  wallet: string,
-  network: Project['network'],
-): Promise<{ active: DashboardSale[]; finished: DashboardSale[]; list: DashboardProject[] }> => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'getDashboard' });
-  $log.trace(
-    {
-      props: {
-        wallet,
-        network,
-      },
-    },
-    'getDashboard',
-  );
+const getDashboardProjects = async (
+  participations: Participation[],
+  investorId: number,
+): Promise<DashboardProject[]> => {
+  const list: DashboardProject[] = [];
 
-  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
-
-  if (!investor) return { active: [], finished: [], list: [] };
-
-  let participations = await getRepository(Participation).find({
-    where: { investorId: investor.id },
-    relations: ['sale', 'sale.project'],
+  const candidates = await getRepository(Candidate).find({
+    where: { investorId: investorId },
+    relations: ['project'],
     order: { createdAt: 'ASC' },
   });
+  for (const candidate of candidates) {
+    const project: DashboardProject = {
+      projectName: candidate.project.projectName,
+      projectNetwork: candidate.project.network,
+      projectStartAt: candidate.project.projectStartAt,
+      projectEndAt: candidate.project.projectEndAt,
+      status: getCandidatProjectStatus(candidate, participations),
+      linkTitle: candidate.project.linkTitle,
+    };
+    list.push(project);
+  }
 
-  participations = participations.filter((x) => x.sale.project.network === network);
+  return list;
+};
 
-  const responce = await getDashboardSales(participations);
+const getCandidatProjectStatus = (
+  candidate: Candidate,
+  participations: Participation[],
+): CandidatProjectStatus | null => {
+  const now = new Date();
 
-  return {
-    list: [],
-    finished: finished.sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime()),
-    active: active
-      .sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime())
-      .sort((a, b) => b.availableClaim - a.availableClaim),
-  };
+  if (!candidate.project.projectEndAt || !candidate.project.projectStartAt) return null;
+
+  if (!candidate.project.subscribeEndAt || !candidate.project.subscribeStartAt) return null;
+
+  if (candidate.project.subscribeEndAt > now && candidate.project.subscribeStartAt < now)
+    return CandidatProjectStatus.Applied;
+
+  if (candidate.project.subscribeEndAt < now && candidate.project.projectEndAt > now)
+    return candidate.isWhitelisted ? CandidatProjectStatus.Whitelisted : CandidatProjectStatus['Not Whitelisted'];
+
+  if (candidate.project.projectEndAt < now) {
+    participations = participations.filter((x) => x.sale.projectId === candidate.projectId);
+    return participations.length > 0 ? CandidatProjectStatus.Participated : CandidatProjectStatus['Not Funded'];
+  }
+
+  return null;
 };
 
 const getDashboardSales = async (
   participations: Participation[],
-): Promise<{ active: DashboardSale[]; finished: DashboardSale[]; }> => {
+  wallet: string,
+): Promise<{ active: DashboardSale[]; finished: DashboardSale[] }> => {
   const finished: DashboardSale[] = [];
   const active: DashboardSale[] = [];
 
@@ -74,8 +91,13 @@ const getDashboardSales = async (
       availableClaim: 0,
     };
 
+    const precision = getPrecision(participation.sale.minTokenPart);
+
     if (participation.boughtAllocation === participation.claimedAllocation) {
-      sale.boughtAllocation = participation.boughtAllocation;
+      sale.boughtAllocation = currencyjs(participation.boughtAllocation, { precision }).multiply(
+        participation.sale.minTokenPart,
+      ).value;
+
       sale.claimedAllocation = sale.boughtAllocation;
       finished.push(sale);
     } else {
@@ -109,28 +131,43 @@ const getDashboardSales = async (
           participation.sale.project.projectType === 'INO',
         );
 
-        const precision =
-          participation.sale.minTokenPart.toString().split('.').length === 1
-            ? 0
-            : participation.sale.minTokenPart.toString().split('.')[1].length;
+        const boughtAllocation = participantInfo[0];
 
-        const boughtAllocation = participantInfo[0] / Math.pow(10, precision);
-        const claimedAllocation = participantInfo[1] / Math.pow(10, precision);
+        const claimedAllocation = participantInfo[1];
 
-        sale.availableClaim = (boughtAllocation * claimablePercentage) / 100 - claimedAllocation;
+        sale.availableClaim = currencyjs((boughtAllocation * claimablePercentage) / 100 - claimedAllocation, {
+          precision,
+        }).multiply(participation.sale.minTokenPart).value;
 
         if (sale.claimedAllocation < claimedAllocation) {
           await getRepository(Participation).update(participation.id, { claimedAllocation });
 
           if (sale.boughtAllocation === Number(claimedAllocation)) {
-            sale.claimedAllocation = claimedAllocation;
+            sale.claimedAllocation = currencyjs(claimedAllocation, { precision }).multiply(
+              participation.sale.minTokenPart,
+            ).value;
             finished.push(sale);
             continue;
           }
         }
 
-        sale.claimedAllocation = claimedAllocation;
+        sale.claimedAllocation = currencyjs(claimedAllocation, { precision }).multiply(
+          participation.sale.minTokenPart,
+        ).value;
+        sale.boughtAllocation = currencyjs(boughtAllocation, { precision }).multiply(
+          participation.sale.minTokenPart,
+        ).value;
+
+        active.push(sale);
+        continue;
       }
+
+      sale.claimedAllocation = currencyjs(sale.claimedAllocation, { precision }).multiply(
+        participation.sale.minTokenPart,
+      ).value;
+      sale.boughtAllocation = currencyjs(sale.boughtAllocation, { precision }).multiply(
+        participation.sale.minTokenPart,
+      ).value;
 
       active.push(sale);
     }
@@ -141,4 +178,42 @@ const getDashboardSales = async (
       .sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime())
       .sort((a, b) => b.availableClaim - a.availableClaim),
   };
-}
+};
+
+export const getDashboard = async (
+  wallet: string,
+  network: Project['network'],
+): Promise<{ active: DashboardSale[]; finished: DashboardSale[]; list: DashboardProject[] }> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getDashboard' });
+  $log.trace(
+    {
+      props: {
+        wallet,
+        network,
+      },
+    },
+    'getDashboard',
+  );
+
+  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
+
+  if (!investor) return { active: [], finished: [], list: [] };
+
+  let participations = await getRepository(Participation).find({
+    where: { investorId: investor.id },
+    relations: ['sale', 'sale.project'],
+    order: { createdAt: 'ASC' },
+  });
+
+  participations = participations.filter((x) => x.sale.project.network === network);
+
+  const sales = await getDashboardSales(participations, wallet);
+
+  const list: DashboardProject[] = await getDashboardProjects(participations, investor.id);
+
+  return {
+    list: list,
+    finished: sales.finished,
+    active: sales.active,
+  };
+};

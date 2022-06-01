@@ -3,7 +3,7 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import * as correlator from 'correlation-id';
 
-import { errorToLoggerProps, logger } from '../../shared/logger';
+import { logger } from '../../shared/logger';
 
 import { errorRequestHandler } from './errorHandler';
 import { project } from './project';
@@ -11,6 +11,9 @@ import { email } from './email';
 import { abiFunctions } from './abi';
 import { dashboard } from './dashboard';
 import { network } from './network';
+import { whitelist } from './whitelist';
+import { getRepository } from 'typeorm';
+import { ShortLink } from '../../db/entity/ShortLink';
 
 const log = logger(__filename);
 
@@ -40,6 +43,20 @@ router.use((req, res, next) => {
   });
 });
 
+router.get('/:redirect', async (req, res, next) => {
+  try {
+    const shortName = req.params.redirect;
+
+    if (!shortName) throw new Error('no short param');
+
+    const shortLink = await getRepository(ShortLink).findOneOrFail({ where: { shortLink: shortName } });
+
+    return res.send({ redirectUrl: shortLink.source });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.use('/api', api);
 
 api.use(project);
@@ -47,4 +64,5 @@ api.use(email);
 api.use(abiFunctions);
 api.use(dashboard);
 api.use(network);
+api.use(whitelist);
 api.use(errorRequestHandler);

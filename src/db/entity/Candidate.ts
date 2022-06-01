@@ -1,0 +1,49 @@
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+
+import { Investor } from './Investor';
+import { Project } from './Project';
+
+@Index(['projectId', 'investorId'], { unique: true })
+@Entity()
+export class Candidate {
+  @PrimaryGeneratedColumn()
+  id!: number;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  fullName!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  email!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  twitter!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  telegram!: string;
+
+  @Column('boolean', { default: true })
+  isWhitelisted!: boolean;
+
+  @ManyToOne(() => Investor, { nullable: false, cascade: true })
+  @JoinColumn()
+  investor!: Investor;
+  @Column({ nullable: false })
+  investorId!: number;
+
+  @ManyToOne(() => Project, { nullable: false, cascade: true })
+  @JoinColumn()
+  project!: Project;
+  @Column({ nullable: false })
+  projectId!: number;
+
+  @CreateDateColumn()
+  createdAt!: Date;
+}
