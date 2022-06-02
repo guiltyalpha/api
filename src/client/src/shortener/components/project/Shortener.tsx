@@ -9,8 +9,12 @@ function Shortener() {
   const [redirectUrl, setRedirectUrl] = useState<string>('');
 
   const getShortenerInfo = async () => {
+    console.log('before fn');
+
     try {
       const data = await ShortenerService.getShortenerData(param);
+
+      console.log('redirect data:', data);
 
       if(data && data.redirectUrl) {
         window.location.replace(`${ location.origin }/${ data.redirectUrl }`);
@@ -18,6 +22,8 @@ function Shortener() {
         setRedirectUrl('404');
       }
     } catch (error) {
+      console.log('redirect error:', error);
+
       setRedirectUrl('404');
     } finally {
       setIsLoaded(true);
@@ -25,6 +31,9 @@ function Shortener() {
   };
 
   useEffect(() => {
+    console.log('Shortener');
+    console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_ENDPOINT_HOST);
+
     getShortenerInfo();
   }, []);
 

@@ -27,6 +27,8 @@ export const App = () => {
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   useEffect(() => {
+    console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_ENDPOINT_HOST);
+
     (async () => {
       try {
         const networks = await NetworksService.getNetworks();
