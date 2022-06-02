@@ -11,7 +11,12 @@ function Shortener() {
   const getShortenerInfo = async () => {
     try {
       const data = await ShortenerService.getShortenerData(param);
-      window.location.replace((data as any).redirectUrl);
+
+      if(data && data.redirectUrl) {
+        window.location.replace(`${ location.origin }/${ data.redirectUrl }`);
+      } else {
+        setRedirectUrl('404');
+      }
     } catch (error) {
       setRedirectUrl('404');
     } finally {
