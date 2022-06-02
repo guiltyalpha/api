@@ -12,12 +12,12 @@
     <meta
       http-equiv="Content-Security-Policy"
       content="
-        connect-src 'self' %REACT_APP_SHORTENER_HOST%;
+        connect-src 'self' %REACT_APP_ENDPOINT_HOST%;
         default-src 'none';
         img-src 'self' data: cnlp-public-dev.s3.amazonaws.com;
-        manifest-src 'self' %REACT_APP_SHORTENER_HOST%;
-        script-src-elem 'self' %REACT_APP_SHORTENER_HOST%;
-        style-src-elem 'self' %REACT_APP_SHORTENER_HOST% fonts.googleapis.com 'unsafe-inline';
+        manifest-src 'self' %REACT_APP_ENDPOINT_HOST%;
+        script-src-elem 'self' %REACT_APP_ENDPOINT_HOST%;
+        style-src-elem 'self' %REACT_APP_ENDPOINT_HOST% fonts.googleapis.com 'unsafe-inline';
         font-src 'self' fonts.gstatic.com;
       "
     >
