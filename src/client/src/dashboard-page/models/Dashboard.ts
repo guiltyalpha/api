@@ -10,6 +10,7 @@ export interface Allocation {
   projectName: string;
   saleId: string;
   tokenSymbol: string;
+  isNft: boolean;
 }
 
 export interface AllocationsData {
