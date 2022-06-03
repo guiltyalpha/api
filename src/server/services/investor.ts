@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import { Investor } from '../../db/entity/Investor';
 
 export const getInvestor = async (wallet: Investor['wallet']) => {
-  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
+  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
 
   if (investor) return investor;
 
@@ -11,6 +11,6 @@ export const getInvestor = async (wallet: Investor['wallet']) => {
 
 export const createInvestor = (wallet: Investor['wallet']) => {
   const savedInvestor = new Investor();
-  savedInvestor.wallet = wallet;
+  savedInvestor.wallet = wallet.toLowerCase();
   return getRepository(Investor).save(savedInvestor);
 };
