@@ -26,6 +26,7 @@
   --color-g5: #999999;
   --color-g6: #909090;
   --color-g7: rgb(133, 146, 158);
+  --color-g8: #fafafa;
 
   /* green */
   --color-gr1: #00B99B;
@@ -132,8 +133,7 @@
   /* sidebar */
   --sidebar-background-color: var(--color-b4);
   --sidebar-box-shadow: var(--color-b5);
-  --sidebar-select-color: var(--color-g3);
-  --sidebar-select-color: var(--color-b3);
+  --sidebar-select-color: var(--color-g8);
 
   --sidebar-submenu-text-color: var(--color-g5);
   --sidebar-submenu-hover-text-color: var(--color-gr2);

@@ -160,15 +160,19 @@ export const Sidebar = () => {
   const [openedMenu, setOpenedMenu] = useState<number>(null);
 
   const handleOpenMenu = (id: number) => {
-    if(id === openedMenu) {
-      setOpenedMenu(null);
-    } else {
+    if(id !== openedMenu) {
       setOpenedMenu(id);
+    } else {
+      defineOpenedMenu(location.pathname);
     }
   }
 
   const defineOpenedMenu = (path: string) => {
-    setOpenedMenu((paths as any)[path]);
+    if((paths as any)[path]) {
+      setOpenedMenu((paths as any)[path]);
+    } else {
+      setOpenedMenu(null);
+    }
   }
 
   useEffect(() => {
@@ -186,7 +190,7 @@ export const Sidebar = () => {
                   { link.sublist && link.sublist.length && (
                     <>
                       <button
-                        className={ classnames({ 'active':  openedMenu === link.id }, 'c-button-main c-font-14-24') }
+                        className={ classnames({ 'active':  openedMenu === link.id || link.id === (paths as any)[location.pathname] }, 'c-button-main c-font-14-24') }
                         type="button"
                         onClick={ () => handleOpenMenu(link.id) }
                       >
@@ -199,14 +203,16 @@ export const Sidebar = () => {
 
                         { link.title }
 
-                        <Icon
+                        { link.id !== (paths as any)[location.pathname] && (
+                          <Icon
                           className={ classnames({ [st.opened]: openedMenu === link.id }, st.icon ) }
                           name="menu-select"
                           size="24"
                         />
+                        ) }
                       </button>
 
-                      { openedMenu === link.id && (
+                      { (openedMenu === link.id || link.id === (paths as any)[location.pathname]) && (
                         <ul className={ st.submenu }>
                           { link.sublist.map(sublink => (
                             <li key={ sublink.id }>
