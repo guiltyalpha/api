@@ -4,7 +4,7 @@ import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Project } from '../../db/entity/Project';
-import { GetProject, GetProjects, ProjectStatus, WhitelistForProject } from '../../shared/interfaces';
+import { GetProject, GetProjects, GetProjectStatus, ProjectStatus, WhitelistForProject } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
@@ -49,6 +49,26 @@ export const getProjects = async (): Promise<GetProjects[]> => {
       previewImage: generateS3Path(x.previewImage),
       linkTitle: x.linkTitle,
       status: getProjectStatusForHomeAndProjectPage(x),
+    };
+
+    return resp;
+  });
+};
+
+export const getProjectsStatuses = async (): Promise<GetProjectStatus[]> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProjectsStatuses' });
+  $log.trace('getProjectsStatuses');
+
+  const projects = await getRepository(Project).find({
+    where: { deletedAt: IsNull() },
+    order: { projectStartAt: 'ASC' },
+    relations: ['sales'],
+  });
+
+  return projects.map((project) => {
+    const resp: GetProjectStatus = {
+      id: project.id,
+      status: getProjectStatusForHomeAndProjectPage(project),
     };
 
     return resp;
@@ -134,6 +154,20 @@ export const getWhitelistForProject = async (linkTitle: Project['linkTitle']): P
     basicInfo: project.whitelistBasicInfo || '',
     socialTasks,
   };
+};
+
+export const getProjectStatus = async (projectId: Project['id']): Promise<GetProjectStatus> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProjectStatus' });
+  $log.trace('getProjectStatus');
+
+  const project = await getRepository(Project).findOneOrFail({
+    where: { id: projectId, deletedAt: IsNull() },
+  });
+  const resp: GetProjectStatus = {
+    id: projectId,
+    status: getProjectStatusForHomeAndProjectPage(project),
+  };
+  return resp;
 };
 
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
