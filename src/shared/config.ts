@@ -94,6 +94,10 @@ let mergedConfig: MergedConfig;
 export const getConfig = (): MergedConfig => {
   if (mergedConfig) return mergedConfig;
 
+  if (process.env.DB_NAME === 'dev') {
+    console.log(process.env);
+  }
+
   const config = plainToClass(MainConfigDto, process.env, {
     enableImplicitConversion: true,
     excludeExtraneousValues: true,

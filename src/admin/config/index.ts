@@ -43,6 +43,10 @@ interface MergedConfig extends Constants, ConfigDto {}
 
 let mergedConfig: MergedConfig;
 
+if (process.env.DB_NAME === 'dev') {
+  console.log(process.env);
+}
+
 export const getConfig = (): MergedConfig => {
   if (mergedConfig) return mergedConfig;
 
