@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { encrypt } from '../helpers';
 
 import { Investor } from './Investor';
 import { Project } from './Project';
@@ -11,21 +12,25 @@ export class Candidate {
 
   @Column('varchar', {
     unique: false,
+    transformer: encrypt,
   })
   fullName!: string;
 
   @Column('varchar', {
     unique: false,
+    transformer: encrypt,
   })
   email!: string;
 
   @Column('varchar', {
     unique: false,
+    transformer: encrypt,
   })
   twitter!: string;
 
   @Column('varchar', {
     unique: false,
+    transformer: encrypt,
   })
   telegram!: string;
 

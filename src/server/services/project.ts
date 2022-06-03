@@ -1,12 +1,10 @@
-import { project } from './../routes/project';
 import { SocialTask } from './../../db/entity/SocialTask';
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
-import currencyjs from 'currency.js';
 
 import { Project } from '../../db/entity/Project';
-import { GetProject, GetProjects, ProjectStatus } from '../../shared/interfaces';
+import { GetProject, GetProjects, ProjectStatus, WhitelistForProject } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
@@ -74,22 +72,6 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
 
   const chain = getChain(project.network);
 
-  let whitelist: GetProject['whitelist'] = null;
-
-  if (project.whitelistBasicInfo) {
-    const socialTasks = await getRepository(SocialTask).find({
-      where: { projectId: project.id },
-      order: {
-        id: 'ASC',
-      },
-    });
-
-    whitelist = {
-      basicInfo: project.whitelistBasicInfo,
-      socialTasks,
-    };
-  }
-
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
     id: project.id,
@@ -126,10 +108,32 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         precision: getPrecision(x.minTokenPart),
       };
     }),
-    whitelist,
   };
 
   return resp;
+};
+
+export const getWhitelistForProject = async (linkTitle: Project['linkTitle']): Promise<WhitelistForProject> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getWhitelistForProject' });
+  $log.trace({ props: { linkTitle } }, 'getWhitelistForProject');
+
+  const project = await getRepository(Project).findOneOrFail({
+    where: { linkTitle, deletedAt: IsNull() },
+  });
+
+  const socialTasks = await getRepository(SocialTask).find({
+    where: { projectId: project.id },
+    order: {
+      id: 'ASC',
+    },
+  });
+
+  return {
+    projectId: project.id,
+    projectName: project.projectName,
+    basicInfo: project.whitelistBasicInfo || '',
+    socialTasks,
+  };
 };
 
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {

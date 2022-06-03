@@ -72,17 +72,23 @@ export interface GetProject {
     hideAllocation: boolean;
     precision: number;
   }[];
-  whitelist?: {
-    basicInfo: string;
-    socialTasks: {
-      id: number;
-      socialMedia: SocialMedia;
-      taskTitle: string;
-      taskDescription: string;
-      actionTitle: string;
-      actionLink: string;
-    }[];
-  } | null;
+  whitelist?: WhitelistForProject | null;
+}
+
+export interface SocialTask {
+  id: number;
+  socialMedia: SocialMedia;
+  taskTitle: string;
+  taskDescription: string;
+  actionTitle: string;
+  actionLink: string;
+}
+
+export interface WhitelistForProject {
+  projectId: number;
+  projectName: string;
+  basicInfo: string;
+  socialTasks: SocialTask[];
 }
 
 export interface Dashboard {

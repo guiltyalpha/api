@@ -2,7 +2,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 
-import { getProject, getProjects, getTransactionData, heroSection } from '../services/project';
+import { getProject, getProjects, getTransactionData, getWhitelistForProject, heroSection } from '../services/project';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 
 export const project = express.Router();
@@ -24,6 +24,20 @@ project.get('/project/:link', async (req, res, next) => {
     if (!projectLinkTitle) throw new Error('no link');
 
     const result = await getProject(projectLinkTitle);
+
+    res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+project.get('/project/:link/whitelist', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+
+    if (!projectLinkTitle) throw new Error('no link');
+
+    const result = await getWhitelistForProject(projectLinkTitle);
 
     res.send(result);
   } catch (err) {
