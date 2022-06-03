@@ -35,6 +35,11 @@ export enum SocialMedia {
   medium = 'medium',
 }
 
+export interface GetProjectStatus {
+  id: number;
+  status: ProjectStatus | null;
+}
+
 export interface GetProject {
   redirectUrl?: GetProject;
   id: number;
