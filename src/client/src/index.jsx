@@ -58,6 +58,9 @@ if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   });
 }
 
+console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_API_HOST);
+console.log('REACT_APP_SENTRY_DNS', process.env.REACT_APP_SENTRY_DNS);
+
 ReactDOM.render(
   <React.StrictMode>
     <Provider store={ store }>
