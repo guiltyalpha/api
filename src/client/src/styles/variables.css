@@ -8,11 +8,15 @@
   --color-b1: #222222;
   --color-b2: #444444;
   --color-b3: #666666;
+  --color-b4: #101313;
+  --color-b5: #333333;
   --color-b7: rgba(34, 34, 34, 0.1);
 
   /* orange */
   --color-o1: #EE501B;
   --color-o2: #ff6633;
+  --color-o2-0: rgba(255, 102, 51, 0.05);
+
 
   /* gray */
   --color-g1: #f2f2f2;
@@ -25,13 +29,37 @@
 
   /* green */
   --color-gr1: #00B99B;
+  --color-gr2: #87F696;
+  --color-gr2-o: rgba(135, 246, 150, 0.05);
+
+  /* blue */
+  --color-bl1: #00FFFF;
+  --color-bl2: #4200FF;
+
+  /* purple */
+  --color-pr1: #9C16EF;
 
   --sm: 600px;
+  --header-height: 60px;
+  --sidebar-width: 270px;
+
+  --font-family-1: 'Space Grotesk', 'DM Sans', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 
   /* Changeable variables */
 
+  --app-background-color: var(--color-w1);
+
   /* text */
   --text-color-2: var(--color-b2);
+
+  /* text link */
+  --text-link-color: var(--color-o2);
+
+  /* button main */
+  --button-main-text-color: var(--color-b1);
+  --button-main-hover-text-color: var(--color-o2);
+  --button-main-background-color: transparent;
+  --button-main-hover-background-color: var(--color-o2-0);
 
   /* accordion */
   --accordion-icon-color: var(--color-b1);
@@ -72,4 +100,39 @@
   /* markdown */
   --markdown-link-color: var(--color-o2);
   --markdown-blockquote-background-color: var(--color-g1);
+
+  /* sidebar */
+  --sidebar-background-color: var(--color-w1);
+  --sidebar-box-shadow: var(--color-b7);
+
+  --sidebar-footer-text: var(--color-b1);
+
+  --sidebar-decor-c1: var(--color-g3);
+  --sidebar-decor-c2: var(--color-g6);
+  --sidebar-decor-c3: var(--color-g5);
+  --sidebar-decor-c4: var(--color-b5);
+}
+
+[data-theme="dark"] {
+  --app-background-color: var(--color-b4);
+
+  /* text link */
+  --text-link-color: var(--color-gr2);
+
+  /* button main */
+  --button-main-text-color: var(--color-w1);
+  --button-main-hover-text-color: var(--color-gr2);
+  --button-main-background-color: transparent;
+  --button-main-hover-background-color: var(--color-gr2-o);
+
+  /* sidebar */
+  --sidebar-background-color: var(--color-b4);
+  --sidebar-box-shadow: var(--color-b5);
+
+  --sidebar-footer-text: var(--color-w1);
+
+  --sidebar-decor-c1: var(--color-gr2);
+  --sidebar-decor-c2: var(--color-bl1);
+  --sidebar-decor-c3: var(--color-pr1);
+  --sidebar-decor-c4: var(--color-bl2);
 }

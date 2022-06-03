@@ -1,3 +1,13 @@
+.c-font-14-24 {
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.c-font-16-22 {
+  font-size: 16px;
+  line-height: 22px;
+}
+
 .c-font-20-26 {
   font-size: 20px;
   line-height: 26px;
@@ -14,10 +24,6 @@
 
 .c-text-center {
   text-align: center;
-}
-
-.c-user-select-none {
-  user-select: none;
 }
 
 @media (min-width: 1280px) {

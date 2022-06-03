@@ -1,0 +1,39 @@
+.c-user-select-none {
+  user-select: none;
+}
+
+.c-button-main {
+  padding: 11px;
+  display: flex;
+  align-items: flex-start;
+  color: var(--button-main-text-color);
+  background-color: var(--button-main-background-color);
+  border: none;
+  border-radius: 10px;
+  text-decoration: none;
+  transition: background-color .3s, color .3s;
+}
+
+.c-button-main:not(disabled) {
+  cursor: pointer;
+}
+
+.c-button-main:hover,
+.c-button-main.active {
+  color: var(--button-main-hover-text-color);
+  background-color: var(--button-main-hover-background-color);
+}
+
+.c-button-main svg {
+  margin-right: 8px;
+}
+
+.c-text-link {
+  color: var(--text-link-color);
+  text-decoration: none;
+  transition: opacity .3s;
+}
+
+.c-text-link:hover {
+  opacity: .7;
+}
