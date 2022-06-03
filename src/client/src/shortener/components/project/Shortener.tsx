@@ -14,7 +14,12 @@ function Shortener() {
     try {
       const data = await ShortenerService.getShortenerData(param);
 
+      console.group('Shortener - redirect data:');
       console.log('redirect data:', data);
+      console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_ENDPOINT_HOST);
+      console.log('REACT_APP_SHORTENER_HOST', process.env.REACT_APP_SHORTENER_HOST);
+      console.groupEnd();
+
 
       if(data && data.redirectUrl) {
         window.location.replace(`${ location.origin }/${ data.redirectUrl }`);
@@ -31,9 +36,6 @@ function Shortener() {
   };
 
   useEffect(() => {
-    console.log('Shortener');
-    console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_ENDPOINT_HOST);
-
     getShortenerInfo();
   }, []);
 
