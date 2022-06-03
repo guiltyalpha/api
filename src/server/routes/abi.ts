@@ -6,13 +6,14 @@ import { projectCurrencyABI } from '../../shared/projectCurrencyABI';
 
 export const abiFunctions = express.Router();
 
-abiFunctions.get('/abi/:type', async (req, res, next) => {
+abiFunctions.get('/abi', async (req, res, next) => {
   try {
-    const type = req.params.type;
+    // const type = req.params.type;
 
-    if (!['erc20, erc721'].includes(type)) throw new Error('no type');
+    // if (!['erc20, erc721'].includes(type)) throw new Error('no type');
 
-    res.send(type === 'erc20' ? CPADABI20 : CPADABI721);
+    // res.send(type === 'erc20' ? CPADABI20 : CPADABI721);
+    res.send(CPADABI20);
   } catch (err) {
     next(err);
   }
