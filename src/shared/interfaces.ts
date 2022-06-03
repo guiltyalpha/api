@@ -28,8 +28,6 @@ export enum SocialMedia {
   instagram = 'instagram',
   telegram = 'telegram',
   discord = 'discord',
-  whitepaper = 'whitepaper',
-  projectSite = 'projectSite',
   reddit = 'reddit',
   youtube = 'youtube',
   medium = 'medium',
