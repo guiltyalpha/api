@@ -58,7 +58,7 @@ if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   });
 }
 
-console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_API_HOST);
+console.log('REACT_APP_ENDPOINT_HOST', process.env);
 console.log('REACT_APP_SENTRY_DNS', process.env.REACT_APP_SENTRY_DNS);
 console.log('REACT_APP_ENVIRONMENT', process.env.REACT_APP_ENVIRONMENT);
 console.log('REACT_APP_HJSV', process.env.REACT_APP_HJSV);
