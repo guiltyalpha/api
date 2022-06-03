@@ -270,7 +270,7 @@ export const PrivacyPolicy = () => {
         sx={ { mb: 1.25, fontWeight: 700 } }
       >Updates to this Privacy Policy</Box>
 
-      <p className="c-font-16-22 font-color-2"><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover"><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link></Link> may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover"><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link></Link> and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.</p>
+      <p className="c-font-16-22 font-color-2"><Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at <Link href="http://cpadnft.io/" target="_blank" rel="noreferrer" underline="hover">Cpadnft.io</Link> and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.</p>
     </div>
   );
 };

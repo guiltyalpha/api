@@ -29,13 +29,10 @@ export const App = () => {
   const [theme, setTheme] = useState<string>('');
 
   useEffect(() => {
-    console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_ENDPOINT_HOST);
-    console.log('REACT_APP_SHORTENER_HOST', process.env.REACT_APP_SHORTENER_HOST);
-    console.log('REACT_APP_SENTRY_DNS', process.env.REACT_APP_SENTRY_DNS);
-
     (async () => {
       try {
         const networks = await NetworksService.getNetworks();
+
         dispatch(updateNetworks(networks));
       } catch (error) {
         LoggerService.log('Networks error');
@@ -85,7 +82,7 @@ export const App = () => {
       </div>
     </>
   );
-}
+};
 
 export default App;
 

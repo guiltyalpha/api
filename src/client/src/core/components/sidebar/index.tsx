@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
 import { useLocation, NavLink } from 'react-router-dom';
@@ -14,104 +14,115 @@ interface IMenuItem {
   sublist?: IMenuItem[]
 }
 
+enum PathsIds {
+  HOME = 1,
+  COMMUNITY = 2,
+  LAUNCHPAD = 3,
+  MARKETPLACE = 4,
+  DASHBOARD = 5,
+  KNOWLEDGE = 6,
+  CALENDAR = 7,
+  MORE = 8,
+}
+
 const menu: IMenuItem[] = [
   {
-    id: 1,
+    id: PathsIds.HOME,
     path: '/',
     icon: 'menu-home',
     title: 'Home',
   },
   {
-    id: 2,
+    id: PathsIds.COMMUNITY,
     icon: 'menu-community',
     title: 'Community',
     sublist: [
       {
         id: 1,
-        path: '',
+        path: '/twitter',
         title: 'Twitter',
       },
       {
         id: 2,
-        path: '',
+        path: '/telegram',
         title: 'Telegram',
       },
       {
         id: 3,
-        path: '',
+        path: '/discord',
         title: 'Discord',
       },
       {
         id: 4,
-        path: '',
+        path: '/medium',
         title: 'Medium',
       }
     ],
   },
   {
-    id: 3,
+    id: PathsIds.LAUNCHPAD,
     icon: 'menu-launchpad',
     title: 'Launchpad',
     sublist: [
       {
         id: 1,
-        path: '',
+        path: '/nft-launchpad',
         title: 'NFT Launchpad',
       },
       {
         id: 2,
-        path: '',
+        path: '/token-launchpad',
         title: 'Token Launchpad',
       }
     ]
   },
   {
-    id: 4,
+    id: PathsIds.MARKETPLACE,
     path: '/marketplace',
     icon: 'menu-marketplace',
     title: 'NFT marketplace',
   },
   {
-    id: 5,
+    id: PathsIds.DASHBOARD,
     path: '/dashboard',
     icon: 'menu-dashboard',
     title: 'Dashboard',
   },
   {
-    id: 6,
+    id: PathsIds.KNOWLEDGE,
     icon: 'menu-knowledge',
     title: 'Knowledge base',
     sublist: [
       {
         id: 1,
-        path: '',
+        path: '/analytics',
         title: 'Analytics',
       },
       {
         id: 2,
-        path: '',
+        path: '/rankings',
         title: 'Rankings',
       },
       {
         id: 3,
-        path: '',
+        path: '/products',
         title: 'Podcasts',
       },
       {
         id: 4,
-        path: '',
+        path: '/videos',
         title: 'Videos',
       },
     ],
   },
   {
-    id: 7,
+    id: PathsIds.CALENDAR,
     path: '/calendar',
     icon: 'menu-calendar',
     title: 'Event calendar',
   },
   {
-    id: 8,
+    id: PathsIds.MORE,
     icon: 'menu-more',
     title: 'More',
     sublist: [
@@ -129,22 +140,55 @@ const menu: IMenuItem[] = [
   },
 ];
 
+const paths = {
+  '/twitter': PathsIds.COMMUNITY,
+  '/telegram': PathsIds.COMMUNITY,
+  '/discord': PathsIds.COMMUNITY,
+  '/medium': PathsIds.COMMUNITY,
+  '/nft-launchpad': PathsIds.LAUNCHPAD,
+  '/token-launchpad': PathsIds.LAUNCHPAD,
+  '/analytics': PathsIds.KNOWLEDGE,
+  '/rankings': PathsIds.KNOWLEDGE,
+  '/products': PathsIds.KNOWLEDGE,
+  '/videos': PathsIds.KNOWLEDGE,
+  '/terms-and-condition': PathsIds.MORE,
+  '/privacy-policy': PathsIds.MORE,
+}
+
 export const Sidebar = () => {
   const location = useLocation();
+  const [openedMenu, setOpenedMenu] = useState<number>(null);
+
+  const handleOpenMenu = (id: number) => {
+    if(id === openedMenu) {
+      setOpenedMenu(null);
+    } else {
+      setOpenedMenu(id);
+    }
+  }
+
+  const defineOpenedMenu = (path: string) => {
+    setOpenedMenu((paths as any)[path]);
+  }
+
+  useEffect(() => {
+    defineOpenedMenu(location.pathname);
+  }, [location.pathname])
 
   return (
     <section className={ classnames(st.wrapper, 'c-user-select-none') }>
       { menu.length && (
         <nav>
           <ul className={ st.nav }>
-            { menu.map(link => (
-              <>
-                { (link.path || link.sublist) && (
-                  <li key={ link.id }>
-                    { link.sublist && link.sublist.length && (
+            { menu.map(link => {
+              return (link.path || link.sublist) && (
+                <li key={ link.id }>
+                  { link.sublist && link.sublist.length && (
+                    <>
                       <button
-                        className={ classnames({ 'active':  link.sublist.find(el => el.path === location.pathname ) }, 'c-button-main c-font-14-24') }
+                        className={ classnames({ 'active':  openedMenu === link.id }, 'c-button-main c-font-14-24') }
                         type="button"
+                        onClick={ () => handleOpenMenu(link.id) }
                       >
                         { link.icon && (
                           <Icon
@@ -156,32 +200,47 @@ export const Sidebar = () => {
                         { link.title }
 
                         <Icon
-                          className={ st.icon }
+                          className={ classnames({ [st.opened]: openedMenu === link.id }, st.icon ) }
                           name="menu-select"
                           size="24"
                         />
                       </button>
-                    ) }
 
-                    { link.path && !link.sublist && (
-                      <NavLink
-                        to={ link.path }
-                        className={ link => classnames({ 'active': link.isActive }, 'c-button-main c-font-14-24') }
-                      >
-                        { link.icon && (
-                          <Icon
-                            size="24"
-                            name={ link.icon }
-                          />
-                        ) }
+                      { openedMenu === link.id && (
+                        <ul className={ st.submenu }>
+                          { link.sublist.map(sublink => (
+                            <li key={ sublink.id }>
+                              <NavLink
+                                to={ sublink.path }
+                                className={ sublink => classnames({ [st.active]: sublink.isActive }, 'c-font-14-17') }
+                              >
+                                <span>{ sublink.title }</span>
+                              </NavLink>
+                            </li>
+                          )) }
+                        </ul>
+                      ) }
+                    </>
+                  ) }
 
-                        <span>{ link.title }</span>
-                      </NavLink>
-                    ) }
-                  </li>
-                ) }
-              </>
-            )) }
+                  { link.path && !link.sublist && (
+                    <NavLink
+                      to={ link.path }
+                      className={ linkData => classnames({ 'active': linkData.isActive }, 'c-button-main c-font-14-24') }
+                    >
+                      { link.icon && (
+                        <Icon
+                          size="24"
+                          name={ link.icon }
+                        />
+                      ) }
+
+                      <span>{ link.title }</span>
+                    </NavLink>
+                  ) }
+                </li>
+              ) }
+            ) }
           </ul>
         </nav>
       ) }

@@ -104,6 +104,10 @@
   /* sidebar */
   --sidebar-background-color: var(--color-w1);
   --sidebar-box-shadow: var(--color-b7);
+  --sidebar-select-color: var(--color-b3);
+
+  --sidebar-submenu-text-color: var(--color-g5);
+  --sidebar-submenu-hover-text-color: var(--color-o2);
 
   --sidebar-footer-text: var(--color-b1);
 
@@ -128,6 +132,11 @@
   /* sidebar */
   --sidebar-background-color: var(--color-b4);
   --sidebar-box-shadow: var(--color-b5);
+  --sidebar-select-color: var(--color-g3);
+  --sidebar-select-color: var(--color-b3);
+
+  --sidebar-submenu-text-color: var(--color-g5);
+  --sidebar-submenu-hover-text-color: var(--color-gr2);
 
   --sidebar-footer-text: var(--color-w1);
 
