@@ -33,7 +33,13 @@ export enum SocialMedia {
   medium = 'medium',
 }
 
+export interface GetProjectStatus {
+  id: number;
+  status: ProjectStatus | null;
+}
+
 export interface GetProject {
+  redirectUrl?: GetProject;
   id: number;
   backgroundImage: string;
   subscribeStartAt: Date | null;
@@ -91,7 +97,7 @@ export interface WhitelistForProject {
   socialTasks: SocialTask[];
 }
 
-export interface Dashboard {
+export interface DashboardSale {
   previewImage: string;
   projectName: string;
   tokenSymbol: string;
@@ -103,4 +109,27 @@ export interface Dashboard {
   projectCurrency: string;
   pricePerToken: number;
   availableClaim: number;
+}
+
+export interface DashboardProject {
+  projectId: number;
+  projectName: string;
+  projectNetwork: string;
+  projectStartAt: Date | null;
+  projectEndAt: Date | null;
+  status: string | null;
+  linkTitle: string | null;
+}
+
+export interface DashboardProjectStatuses {
+  projectId: number;
+  status: string | null;
+}
+
+export enum CandidatProjectStatus {
+  'Applied' = 'Applied',
+  'Whitelisted' = 'Whitelisted',
+  'Not Whitelisted' = 'Not Whitelisted',
+  'Not Funded' = 'Not Funded',
+  'Participated' = 'Participated',
 }
