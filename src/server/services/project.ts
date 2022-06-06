@@ -151,7 +151,8 @@ export const getWhitelistForProject = async (linkTitle: Project['linkTitle']): P
   return {
     projectId: project.id,
     projectName: project.projectName,
-    basicInfo: project.whitelistBasicInfo || '',
+    projectInfo: project.whitelistProjectInfo,
+    basicInfo: project.whitelistBasicInfo,
     socialTasks,
   };
 };

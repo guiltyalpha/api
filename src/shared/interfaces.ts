@@ -93,7 +93,8 @@ export interface SocialTask {
 export interface WhitelistForProject {
   projectId: number;
   projectName: string;
-  basicInfo: string;
+  projectInfo: string | null;
+  basicInfo: string | null;
   socialTasks: SocialTask[];
 }
 

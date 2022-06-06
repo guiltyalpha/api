@@ -61,6 +61,7 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectCurrencyIcon = data.projectCurrencyIcon;
   project.network = data.network;
   project.linkTitle = data.linkTitle;
+  project.whitelistProjectInfo = data.whitelistProjectInfo;
   project.whitelistBasicInfo = data.whitelistBasicInfo;
 
   return project;

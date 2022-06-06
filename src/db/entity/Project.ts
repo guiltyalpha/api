@@ -159,6 +159,12 @@ export class Project {
     unique: false,
     nullable: true,
   })
+  whitelistProjectInfo!: string | null;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
   whitelistBasicInfo!: string | null;
 
   @OneToMany(() => Sale, (s) => s.project)

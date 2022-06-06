@@ -106,6 +106,11 @@ export class CreateProjectDto {
   @Expose()
   @IsString()
   @IsOptional()
+  whitelistProjectInfo!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
   whitelistBasicInfo!: string;
 
   @Expose()
@@ -225,6 +230,11 @@ export class UpdateProjectDto {
   @IsString()
   @IsOptional()
   linkTitle!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  whitelistProjectInfo!: string;
 
   @Expose()
   @IsString()
