@@ -75,6 +75,16 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   REACT_APP_ENVIRONMENT!: 'dev' | 'prod';
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REACT_APP_RECAPTCHA!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RECAPTCHA_BASE_URL!: string;
 }
 
 export interface Constants {

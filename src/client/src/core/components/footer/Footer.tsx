@@ -21,9 +21,10 @@ function Footer() {
   const submit = async () => {
     try {
       const token = await recaptchaRef.current.executeAsync();
+      console.log(token);
       recaptchaRef.current.reset();
 
-      await api.post('/email', { email: email, reCapchaToken: token });
+      await api.post('/email', { email: email, reCaptchaToken: token });
       setIsSuccess(true);
     } catch (error) {
       setIsError(true);
