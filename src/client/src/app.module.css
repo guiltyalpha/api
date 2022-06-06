@@ -2,6 +2,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--base-background-color);
+  color: var(--base-font-color);
 }
 
 .content {

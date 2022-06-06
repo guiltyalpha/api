@@ -15,6 +15,7 @@ import Header from './core/components/header/Header';
 import Footer from './core/components/footer/Footer';
 import Home from './home-page/components/home/Home';
 import Shortener from './shortener/components/project/Shortener';
+import Whitelisting from './whitelisting/components/whitelisting/Whitelisting';
 import Icons from './core/components/icons/Icons';
 import { Loader } from '@shared/components';
 import { isDesktop } from 'react-device-detect';
@@ -54,6 +55,7 @@ export const App = () => {
             <Route path="/" element={<Home />} />
             <Route path="/project/:id" element={<Project />} />
             { isDesktop && <Route path="/dashboard" element={<Dashboard />} /> }
+            <Route path="/whitelisting/:projectLinkTitle" element={<Whitelisting />} />
             <Route path="/terms-and-condition" element={<TermsAndCondition />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/404" element={<NotFound />} />
