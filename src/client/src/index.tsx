@@ -2,8 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
+
+import 'overlayscrollbars/css/OverlayScrollbars.css';
 import './index.scss';
 import './index.css';
+
 import reportWebVitals from './reportWebVitals';
 import { ThemeProvider } from '@mui/material';
 import { createTheme } from '@mui/material/styles';
@@ -47,7 +50,7 @@ const theme = createTheme({
 if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   install(process.env.REACT_APP_GTAG);
   TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
-  hotjar.initialize(process.env.REACT_APP_HJID, process.env.REACT_APP_HJSV);
+  hotjar.initialize(+process.env.REACT_APP_HJID, +process.env.REACT_APP_HJSV);
   LoggerService.log('GTM and Hotjar are initialised');
 
   Sentry.init({

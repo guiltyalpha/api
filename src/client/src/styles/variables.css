@@ -116,6 +116,9 @@
   --sidebar-decor-c2: var(--color-g6);
   --sidebar-decor-c3: var(--color-g5);
   --sidebar-decor-c4: var(--color-b5);
+
+  /* scrollbar */
+  --scrollbar-background-color: var(--color-o2);
 }
 
 [data-theme="dark"] {
@@ -144,4 +147,7 @@
   --sidebar-decor-c2: var(--color-bl1);
   --sidebar-decor-c3: var(--color-pr1);
   --sidebar-decor-c4: var(--color-bl2);
+
+  /* scrollbar */
+  --scrollbar-background-color: var(--color-gr2);
 }

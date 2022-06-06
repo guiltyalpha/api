@@ -16,7 +16,7 @@ import Footer from './core/components/footer/Footer';
 import Home from './home-page/components/home/Home';
 import Shortener from './shortener/components/project/Shortener';
 import Icons from './core/components/icons/Icons';
-import { Sidebar } from '@core/components';
+import { Sidebar, Scroll } from '@core/components';
 import { Loader } from '@shared/components';
 import { isDesktop } from 'react-device-detect';
 
@@ -65,18 +65,24 @@ export const App = () => {
           {/* <ScrollHandler /> */}
 
           <div className={ st.content }>
-            <Routes>
-              <Route path="/" exact element={<Home />} />
-              <Route path="/project/:id" exact element={<Project />} />
-              { isDesktop && <Route path="/dashboard" exact element={<Dashboard />} /> }
-              <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
-              <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
-              <Route path="/404" element={<NotFound />} />
-              <Route path="/:param" exact element={<Shortener />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Scroll
+              overflow-behavior="{ x: 'h', y: 's' }"
+            >
+              <div>
+                <Routes>
+                  <Route path="/" exact element={<Home />} />
+                  <Route path="/project/:id" exact element={<Project />} />
+                  { isDesktop && <Route path="/dashboard" exact element={<Dashboard />} /> }
+                  <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
+                  <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
+                  <Route path="/404" element={<NotFound />} />
+                  <Route path="/:param" exact element={<Shortener />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
 
-            <Footer />
+                <Footer />
+              </div>
+            </Scroll>
           </div>
         </div>
       </div>

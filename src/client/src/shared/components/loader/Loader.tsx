@@ -3,17 +3,22 @@ import { Backdrop, CircularProgress } from '@mui/material';
 import { ScrollService } from '@core/services';
 
 function Loader() {
-  useEffect(() => {
-    return function cleanup() {
-      ScrollService.updateScrollPosition();
-      ScrollService.clearScrollPosition();
-    };
-  }, []);
+  // useEffect(() => {
+  //   return function cleanup() {
+  //     ScrollService.updateScrollPosition();
+  //     ScrollService.clearScrollPosition();
+  //   };
+  // }, []);
 
   return (
     <>
       <Backdrop
-        sx={{ backgroundColor: 'rgba(255, 255, 255, 1)', zIndex: (theme) => theme.zIndex.drawer + 1 }}
+        sx={ {
+          color: 'var(--scrollbar-background-color)',
+          backgroundColor: 'var(--app-background-color)',
+          position: 'absolute',
+          zIndex: (theme) => theme.zIndex.drawer + 1,
+        } }
         open={true}
         transitionDuration={0}
       >
