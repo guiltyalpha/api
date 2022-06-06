@@ -28,6 +28,23 @@
   margin-right: 8px;
 }
 
+.c-button-disabled,
+.c-button-disabled:hover,
+.c-button-disabled.active  {
+  color: var(--button-disabled-color) !important;
+  background-color: var(--button-main-background-color) !important;
+  cursor: not-allowed !important;
+}
+
+.c-button-disabled-soon {
+  margin-left: auto;
+  margin-right: -11px;
+  padding: 4px 8px;
+  color: var(--button-main-hover-text-color);
+  background-color: var(--button-main-hover-background-color);
+  border-radius: 62px;
+}
+
 .c-text-link {
   color: var(--text-link-color);
   text-decoration: none;

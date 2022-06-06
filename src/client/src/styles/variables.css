@@ -17,7 +17,6 @@
   --color-o2: #ff6633;
   --color-o2-0: rgba(255, 102, 51, 0.05);
 
-
   /* gray */
   --color-g1: #f2f2f2;
   --color-g2: #e9e9e9;
@@ -61,6 +60,7 @@
   --button-main-hover-text-color: var(--color-o2);
   --button-main-background-color: transparent;
   --button-main-hover-background-color: var(--color-o2-0);
+  --button-disabled-color: var(--color-b3);
 
   /* accordion */
   --accordion-icon-color: var(--color-b1);
@@ -132,11 +132,13 @@
   --button-main-hover-text-color: var(--color-gr2);
   --button-main-background-color: transparent;
   --button-main-hover-background-color: var(--color-gr2-o);
+  --button-disabled-color: var(--color-b3);
 
   /* sidebar */
   --sidebar-background-color: var(--color-b4);
   --sidebar-box-shadow: var(--color-b5);
   --sidebar-select-color: var(--color-g8);
+  --sidebar-disabled-color: var(--color-g8);
 
   --sidebar-submenu-text-color: var(--color-g5);
   --sidebar-submenu-hover-text-color: var(--color-gr2);

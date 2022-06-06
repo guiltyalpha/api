@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
-import { useLocation, NavLink } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
-import { Icon } from '@shared/components';
 import { Scroll } from '@core/components';
-import st from './sidebar.module.css';
-
 import { PATHS, MENU } from './models';
+
+import { Sublinks } from './sublinks';
+import { SLink } from './link';
+
+import st from './sidebar.module.css';
 
 export const Sidebar = () => {
   const location = useLocation();
@@ -45,61 +47,19 @@ export const Sidebar = () => {
                 return (link.path || link.sublist) && (
                   <li key={ link.id }>
                     { link.sublist && link.sublist.length && (
-                      <>
-                        <button
-                          className={ classnames({ 'active':  openedMenu === link.id || link.id === (PATHS as any)[location.pathname] }, 'c-button-main c-font-14-24') }
-                          type="button"
-                          onClick={ () => handleOpenMenu(link.id) }
-                        >
-                          { link.icon && (
-                            <Icon
-                              size="24"
-                              name={ link.icon }
-                            />
-                          ) }
-
-                          { link.title }
-
-                          { link.id !== (PATHS as any)[location.pathname] && (
-                            <Icon
-                            className={ classnames({ [st.opened]: openedMenu === link.id }, st.icon ) }
-                            name="menu-select"
-                            size="24"
-                          />
-                          ) }
-                        </button>
-
-                        { (openedMenu === link.id || link.id === (PATHS as any)[location.pathname]) && (
-                          <ul className={ st.submenu }>
-                            { link.sublist.map(sublink => (
-                              <li key={ sublink.id }>
-                                <NavLink
-                                  to={ sublink.path }
-                                  className={ sublink => classnames({ [st.active]: sublink.isActive }, 'c-font-14-17') }
-                                >
-                                  <span>{ sublink.title }</span>
-                                </NavLink>
-                              </li>
-                            )) }
-                          </ul>
-                        ) }
-                      </>
+                      <Sublinks
+                        openedMenu={ openedMenu }
+                        link={ link }
+                        handleOpenMenu={ handleOpenMenu }
+                        status={ link.status }
+                      />
                     ) }
 
                     { link.path && !link.sublist && (
-                      <NavLink
-                        to={ link.path }
-                        className={ linkData => classnames({ 'active': linkData.isActive }, 'c-button-main c-font-14-24') }
-                      >
-                        { link.icon && (
-                          <Icon
-                            size="24"
-                            name={ link.icon }
-                          />
-                        ) }
-
-                        <span>{ link.title }</span>
-                      </NavLink>
+                      <SLink
+                        link={ link }
+                        status={ link.status }
+                      />
                     ) }
                   </li>
                 ) }
