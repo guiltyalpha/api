@@ -3,6 +3,7 @@
 
   /* white */
   --color-w1: #fff;
+  --color-w2: rgba(250, 250, 250, 0.1);
 
   /* black */
   --color-b1: #222222;
@@ -15,6 +16,7 @@
   /* orange */
   --color-o1: #EE501B;
   --color-o2: #ff6633;
+  --color-o3: #fc5b3f;
   --color-o2-0: rgba(255, 102, 51, 0.05);
 
   /* gray */
@@ -63,6 +65,7 @@
   /* footer */
   --footer-background-color: var(--color-b4);
   --footer-logo-color: var(--color-w1);
+  --footer-title-color: var(--color-w1);
 
   /* button main */
   --button-main-text-color: var(--color-b1);
@@ -70,6 +73,19 @@
   --button-main-background-color: transparent;
   --button-main-hover-background-color: var(--color-o2-0);
   --button-disabled-color: var(--color-b3);
+
+  /* input */
+  --input-text-color: var(--color-w1);
+  --input-placeholder-text-color: var(--color-g5);
+  --input-border-color: var(--color-g5);
+  --input-focus-border-color: var(--color-w1);
+  --input-error-color: var(--color-o3);
+
+  /* subscription */
+  --subscription-color: var(--color-w1);
+  --subscription-success-color: var(--color-gr2);
+  --subscription-hover-background-color: var(--color-w2);
+  --subscription-success-background-color: var(--color-gr2-o);
 
   /* accordion */
   --accordion-icon-color: var(--color-b1);
@@ -163,6 +179,9 @@
   --sidebar-decor-c2: var(--color-bl1);
   --sidebar-decor-c3: var(--color-pr1);
   --sidebar-decor-c4: var(--color-bl2);
+
+  /* social-medial */
+  --social-medial-hover-color: var(--color-gr2);
 
   /* scrollbar */
   --scrollbar-background-color: var(--color-gr2);

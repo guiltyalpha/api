@@ -4,8 +4,6 @@ import { Button as Btn } from '@mui/material';
 import { ButtonType } from '@shared/models';
 import { Icon } from '@shared/components';
 
-import st from './button.module.css';
-
 type Props = {
   id?: string,
   className?: string,
@@ -99,7 +97,7 @@ export const Button = styled(({ id,
         className={ className }
         onClick={ onClick }
       >
-        { loading ? <Icon name="loading" className={ st.loading } /> : children }
+        { loading ? <Icon name="loading" className="rotating"/> : children }
       </Btn>
     </ThemeProvider>
   );

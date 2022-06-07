@@ -7,6 +7,6 @@
   }
 }
 
-.loading {
+.rotating {
   animation: rotating 0.7s linear infinite;
 }

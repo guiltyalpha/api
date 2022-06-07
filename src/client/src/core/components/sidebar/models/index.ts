@@ -127,7 +127,7 @@ export const MENU: IMenuItem[] = [
       },
       {
         id: 3,
-        path: '/products',
+        path: '/podcasts',
         title: 'Podcasts',
         type: 'self',
         status: false,

@@ -1,101 +1,62 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import classNames from 'classnames';
+import classnames from 'classnames';
 
-import { Button, Icon, SocialMedia } from '@shared/components';
+import { Subscription } from '@core/components';
+import { Icon, SocialMedia } from '@shared/components';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
-import { api } from '@core/services';
+
+import { PRODUCTS_LINKS, KNOWLEDGE_BASE_LINKS } from './models';
+import { Menu } from './menu';
 
 import st from './footer.module.css';
 
 function Footer() {
-  const [email, setEmail] = useState('');
-  const [isError, setIsError] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-
-  const submit = () => {
-    api.post('/email', { email: email })
-      .then(() => {
-        setIsSuccess(true);
-      })
-      .catch(() => {
-        setIsError(true);
-      });
-  };
-
-  const change = (event: any) => {
-    setIsError(false);
-    setEmail(event.target.value);
-  };
-
   return (
     <footer className={ st.footer }>
-      {/* <div className="c-wrap">
-        <div className="c-subscribe-form">
-          <p className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</p>
+      <section className={ st.section }>
+        <Link to="/" className={ st.logo }>
+          <Icon name="logo" height="24" width="140" />
+        </Link>
 
-          {!isSuccess &&
-            <div className="c-flex-center c-sm-flex-column">
-              <input
-                className={ classNames({ 'c-input-error': isError }, 'c-input') }
-                value={ email }
-                placeholder="Email address"
-                type="text"
-                onChange={ change }
-              />
+        <p className={ classnames(st['copyright-text'], 'c-font-12-16') }>© 2022 AlphaGuilty.</p>
 
-              <Button
-                className="c-button"
-                type="primary"
-                onClick={ submit }
-              >Subscribe</Button>
-            </div>
-          }
+        <div className={ classnames(st.nav, 'c-font-12-16') }>
+          <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
 
-          {isSuccess &&
-            <p className="c-text-green c-font-28-36 c-sm-font-20-26 c-text-center">Thanks! We’ll email soon.</p>
-          }
+          <p className={ st.divider }>|</p>
 
-          { isError && (
-            <>
-              <p className="c-error c-text-error c-font-14-20">
-                The email address you&#39;ve entered is invalid.
-              </p>
-
-              <p className="c-error c-text-error c-font-14-20">
-                Please check the spelling, include the &#34;@&#34; symbol, and remove any spaces.
-              </p>
-            </>
-          ) }
+          <Link to="/privacy-policy" className={ classnames(st.link, 'c-font-12-16') }>Privacy Policy</Link>
         </div>
+      </section>
 
-        <div className="c-footer-nav c-flex-items-center">
-          <Link to="/" className="c-logo">
-            <Icon name="logo" height="24" width="140" />
-          </Link>
+      <section className={ st.section }>
+        <h3 className={ classnames(st.title, 'c-font-16-22') }>Product</h3>
 
-          <SocialMedia
-            color="white"
-            size="24"
-            twitter={SOCIAL_MEDIA_LINKS.twitter}
-            telegram={SOCIAL_MEDIA_LINKS.telegram}
-            discord={SOCIAL_MEDIA_LINKS.discord}
-            medium={SOCIAL_MEDIA_LINKS.medium}
-          />
-        </div>
+        <Menu links={ PRODUCTS_LINKS } />
+      </section>
 
-        <div className="c-meta c-text-center">
-          <p>© 2022 CPAD.  All rights reserved.</p>
+      <section className={ st.section }>
+        <h3 className={ classnames(st.title, 'c-font-16-22') }>Knowledge base</h3>
 
-          <div className={ st.nav }>
-            <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
+        <Menu links={ KNOWLEDGE_BASE_LINKS } />
+      </section>
 
-            <p className={ st.divider }>|</p>
+      <section className={ classnames(st.section, st.email) }>
+        <h3 className={ classnames(st.title, 'c-font-16-22') }>Subscribe to our newsletter</h3>
 
-            <Link to="/privacy-policy" className={ st.link }>Privacy Policy</Link>
-          </div>
-        </div>
-      </div> */}
+        <Subscription />
+
+        <SocialMedia
+          color="white"
+          size="24"
+          align="left"
+          twitter={ SOCIAL_MEDIA_LINKS.twitter }
+          telegram={ SOCIAL_MEDIA_LINKS.telegram }
+          discord={ SOCIAL_MEDIA_LINKS.discord }
+          medium={ SOCIAL_MEDIA_LINKS.medium }
+        />
+      </section>
     </footer>
   );
 }
