@@ -40,7 +40,7 @@
   --color-pr1: #9C16EF;
 
   --sm: 600px;
-  --header-height: 60px;
+  --header-height: 70px;
   --sidebar-width: 270px;
 
   --font-family-1: 'Space Grotesk', 'DM Sans', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
@@ -54,6 +54,15 @@
 
   /* text link */
   --text-link-color: var(--color-o2);
+
+  /* header */
+  --header-background-color: var(--color-w1);
+  --header-border-color: var(--color-b7);
+  --header-logo-color: var(--color-o2);
+
+  /* footer */
+  --footer-background-color: var(--color-b4);
+  --footer-logo-color: var(--color-w1);
 
   /* button main */
   --button-main-text-color: var(--color-b1);
@@ -104,7 +113,7 @@
 
   /* sidebar */
   --sidebar-background-color: var(--color-w1);
-  --sidebar-box-shadow: var(--color-b7);
+  --sidebar-border-color: var(--color-b7);
   --sidebar-select-color: var(--color-b3);
 
   --sidebar-submenu-text-color: var(--color-g5);
@@ -124,6 +133,11 @@
 [data-theme="dark"] {
   --app-background-color: var(--color-b4);
 
+  /* header */
+  --header-background-color: var(--color-b4);
+  --header-border-color: var(--color-b5);
+  --header-logo-color: var(--color-gr2);
+
   /* text link */
   --text-link-color: var(--color-gr2);
 
@@ -136,7 +150,7 @@
 
   /* sidebar */
   --sidebar-background-color: var(--color-b4);
-  --sidebar-box-shadow: var(--color-b5);
+  --sidebar-border-color: var(--color-b5);
   --sidebar-select-color: var(--color-g8);
   --sidebar-disabled-color: var(--color-g8);
 

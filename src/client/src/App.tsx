@@ -6,12 +6,11 @@ import { LoggerService, NetworksService } from './core/services';
 import { updateNetworks } from '@store/reducers/wallet';
 
 import Dashboard from './dashboard-page/components/dashboard/Dashboard';
-// import ScrollHandler from './core/components/scroll/ScrollHandler';
 import Project from './project-page/components/project/Project';
 import { TermsAndCondition } from './terms-and-condition-page';
 import NotFound from './core/components/not-found/NotFound';
 import { PrivacyPolicy } from './privacy-policy-page';
-import Header from './core/components/header/Header';
+import { Header } from '@core/components';
 import Footer from './core/components/footer/Footer';
 import Home from './home-page/components/home/Home';
 import Shortener from './shortener/components/project/Shortener';

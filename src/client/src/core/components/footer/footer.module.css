@@ -1,3 +1,8 @@
+.footer {
+  padding: 48px 55px;
+  background-color: var(--footer-background-color);
+}
+
 .nav {
   display: flex;
   justify-content: center;

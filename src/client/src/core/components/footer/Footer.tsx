@@ -1,20 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import classNames from 'classnames';
 
-import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
+import { Button, Icon, SocialMedia } from '@shared/components';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
 import { api } from '@core/services';
 
-import './Footer.scss';
 import st from './footer.module.css';
 
 function Footer() {
   const [email, setEmail] = useState('');
   const [isError, setIsError] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-
-  const errorClass = isError ? 'c-input-error' : '';
-  const inputClasses = `c-input ${errorClass}`;
 
   const submit = () => {
     api.post('/email', { email: email })
@@ -32,37 +29,50 @@ function Footer() {
   };
 
   return (
-    <footer className="c-footer c-sm-container c-flex-center c-flex-wrap">
-      <div className="c-wrap">
+    <footer className={ st.footer }>
+      {/* <div className="c-wrap">
         <div className="c-subscribe-form">
-          <div className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</div>
+          <p className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</p>
+
           {!isSuccess &&
-            <div>
-              <div className="c-flex-center c-sm-flex-column">
-                <input className={inputClasses} type="text" placeholder="Email address" value={email} onChange={change}/>
-                <Button type="primary" className="c-button" onClick={submit}>Subscribe</Button>
-              </div>
+            <div className="c-flex-center c-sm-flex-column">
+              <input
+                className={ classNames({ 'c-input-error': isError }, 'c-input') }
+                value={ email }
+                placeholder="Email address"
+                type="text"
+                onChange={ change }
+              />
+
+              <Button
+                className="c-button"
+                type="primary"
+                onClick={ submit }
+              >Subscribe</Button>
             </div>
           }
+
           {isSuccess &&
             <p className="c-text-green c-font-28-36 c-sm-font-20-26 c-text-center">Thanks! We’ll email soon.</p>
           }
-          {isError &&
-            <p className="c-error c-text-error c-font-14-20">
-              <div>
+
+          { isError && (
+            <>
+              <p className="c-error c-text-error c-font-14-20">
                 The email address you&#39;ve entered is invalid.
-              </div>
-              <div>
+              </p>
+
+              <p className="c-error c-text-error c-font-14-20">
                 Please check the spelling, include the &#34;@&#34; symbol, and remove any spaces.
-              </div>
-            </p>}
+              </p>
+            </>
+          ) }
         </div>
+
         <div className="c-footer-nav c-flex-items-center">
           <Link to="/" className="c-logo">
-            <Icon name="logo-white" height="22" width="80" />
+            <Icon name="logo" height="24" width="140" />
           </Link>
-
-          <Navigation theme="dark"/>
 
           <SocialMedia
             color="white"
@@ -85,7 +95,7 @@ function Footer() {
             <Link to="/privacy-policy" className={ st.link }>Privacy Policy</Link>
           </div>
         </div>
-      </div>
+      </div> */}
     </footer>
   );
 }
