@@ -27,10 +27,6 @@ export const App = () => {
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   useEffect(() => {
-    console.log('REACT_APP_ENDPOINT_HOST', process.env.REACT_APP_ENDPOINT_HOST);
-    console.log('REACT_APP_SHORTENER_HOST', process.env.REACT_APP_SHORTENER_HOST);
-    console.log('REACT_APP_SENTRY_DNS', process.env.REACT_APP_SENTRY_DNS);
-
     (async () => {
       try {
         const networks = await NetworksService.getNetworks();
