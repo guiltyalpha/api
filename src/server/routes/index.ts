@@ -11,6 +11,8 @@ import { email } from './email';
 import { abiFunctions } from './abi';
 import { dashboard } from './dashboard';
 import { network } from './network';
+import { getRepository } from 'typeorm';
+import { ShortLink } from '../../db/entity/ShortLink';
 
 const log = logger(__filename);
 
@@ -38,6 +40,20 @@ router.use((req, res, next) => {
     $log.trace('new request');
     next();
   });
+});
+
+router.get('/:redirect', async (req, res, next) => {
+  try {
+    const shortName = req.params.redirect;
+
+    if (!shortName) throw new Error('no short param');
+
+    const shortLink = await getRepository(ShortLink).findOneOrFail({ where: { shortLink: shortName } });
+
+    return res.send({ redirectUrl: shortLink.source });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.use('/api', api);

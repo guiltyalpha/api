@@ -37,9 +37,9 @@ export class MainConfigDto {
   S3_BUCKET!: string;
 
   @Expose()
-  @IsInt()
+  @IsString()
   @IsNotEmpty()
-  IV_LENGTH!: number;
+  IV!: string;
 
   @Expose()
   @IsString()

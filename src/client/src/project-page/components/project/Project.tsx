@@ -42,7 +42,7 @@ function Project() {
     try {
       return JSON.parse(text);
     } catch (e) {
-      LoggerService.warn('Error during parsing JSON', e);
+      LoggerService.error('Error during parsing JSON', e);
     }
 
     return text;

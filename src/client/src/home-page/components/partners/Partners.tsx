@@ -27,9 +27,10 @@ function Partners() {
       >
         { PARTNERS_INFO.map(({ logo, title, subTitle, url }: PartnerInfo) => (
           <Grid
+            className={ st.item }
             item
-            lg={ 4 }
-            md={ 3 }
+            lg={ 3 }
+            md={ 4 }
             sm={ 6 }
             xs={ 12 }
             mt={ 3.75 }

@@ -33,6 +33,16 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   },
   {
     logo: {
+      id: 'partner-cosima',
+      height: 103,
+      width: 103,
+    },
+    title: 'Cosima Capital',
+    subTitle: 'Investment partner',
+    url: 'https://cosimacap.com/',
+  },
+  {
+    logo: {
       id: 'partner-moc',
       height: 111,
       width: 180,
@@ -44,8 +54,8 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   {
     logo: {
       id: 'caps-coin',
-      height: 42,
-      width: 270,
+      height: 35,
+      width: 228,
     },
     title: 'Caps Coin',
     subTitle: 'Investment partner',
@@ -58,7 +68,17 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
       width: 107,
     },
     title: 'Croc Capital',
-    subTitle: 'Investment Partner',
+    subTitle: 'Investment partner',
     url: 'https://medium.com/@cpad.launch/cpad-enters-into-a-partnership-with-croc-capital-2837fa829d87',
+  },
+  {
+    logo: {
+      id: 'partner-unicorn',
+      height: 70,
+      width: 183,
+    },
+    title: 'Unicorn Ventures',
+    subTitle: 'Investment partner',
+    url: 'https://medium.com/@cpad.launch/cpad-announces-partnership-with-unicorn-ventures-629119740703',
   },
 ];

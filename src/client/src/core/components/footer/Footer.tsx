@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import ReCAPTCHA from 'react-google-recaptcha';
+import { getConfig } from '../../../../../shared/config';
 
 import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
@@ -21,7 +22,8 @@ function Footer() {
   const submit = async () => {
     try {
       const token = await recaptchaRef.current.executeAsync();
-      console.log(token);
+      console.log('token: ', token);
+
       recaptchaRef.current.reset();
 
       await api.post('/email', { email: email, reCaptchaToken: token });
@@ -41,7 +43,7 @@ function Footer() {
       <div className="c-wrap">
         <div className="c-subscribe-form">
           <ReCAPTCHA
-            ref={recaptchaRef}
+            ref={ recaptchaRef }
             size="invisible"
             sitekey={ process.env.REACT_APP_RECAPTCHA }
           />

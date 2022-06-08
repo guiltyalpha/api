@@ -10,6 +10,8 @@ import { createTheme } from '@mui/material/styles';
 import TagManager from 'react-gtm-module';
 import { hotjar } from 'react-hotjar';
 import { install } from 'ga-gtag';
+import * as Sentry from '@sentry/react';
+import { BrowserTracing } from '@sentry/tracing';
 
 import { store } from './store/store';
 import { LoggerService } from './core/services';
@@ -47,7 +49,19 @@ if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
   hotjar.initialize(process.env.REACT_APP_HJID, process.env.REACT_APP_HJSV);
   LoggerService.log('GTM and Hotjar are initialised');
+
+  Sentry.init({
+    dsn: process.env.REACT_APP_SENTRY_DNS,
+    integrations: [new BrowserTracing()],
+    environment: process.env.REACT_APP_ENVIRONMENT,
+    tracesSampleRate: 1.0,
+  });
 }
+
+console.log('REACT_APP_ENDPOINT_HOST', process.env);
+console.log('REACT_APP_SENTRY_DNS', process.env.REACT_APP_SENTRY_DNS);
+console.log('REACT_APP_ENVIRONMENT', process.env.REACT_APP_ENVIRONMENT);
+console.log('REACT_APP_HJSV', process.env.REACT_APP_HJSV);
 
 ReactDOM.render(
   <React.StrictMode>
