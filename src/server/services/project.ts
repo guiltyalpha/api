@@ -219,3 +219,40 @@ const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus 
 
   return null;
 };
+
+const getTotalAllocationForSale = async (saleId: Sale['id']) => {
+  const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
+
+  const chain = getChain(sale.project.network);
+
+  const transactionData = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.getTokenSaleInfo,
+      params: {
+        $1saleId: sale.id.toString(),
+      },
+    },
+    'abi',
+    chain.node,
+    sale.project.projectType === 'INO',
+  );
+
+  const precision = getPrecision(sale.minTokenPart);
+
+  const val = currencyjs(transactionData, {
+    precision,
+  }).multiply(sale.minTokenPart).value;
+
+  console.log(val);
+  return {
+    saleId,
+    value: 25,
+  };
+};
+
+export const getTotalAllocationForSales = async (saleIds: Sale['id'][]) => {
+  const result = await Promise.all(saleIds.map((saleId) => getTotalAllocationForSale(saleId)));
+  console.log(result);
+  return result;
+};
