@@ -7,7 +7,7 @@ export const emailTransformer: ValueTransformer = {
   to: (v): string => {
     const config = getConfig();
 
-    const iv = crypto.randomBytes(config.IV_LENGTH);
+    const iv = Buffer.from(config.IV, 'hex');
     const cipher = crypto.createCipheriv(config.algorithm, Buffer.from(config.ENCRYPTION_KEY, 'base64'), iv);
     let encrypted = cipher.update(v);
     encrypted = Buffer.concat([encrypted, cipher.final()]);
