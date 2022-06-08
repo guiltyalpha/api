@@ -8,23 +8,45 @@ import { LoggerService } from '@core/services';
 import { WhitelistingService } from '@whitelisting/services';
 import { Loader } from '@shared/components';
 import Task from '@whitelisting/components/social-task/Task';
+import { TaskData, WhitelistData } from '@whitelisting/models';
 
 import st from './whitelisting.module.css';
 
 function Whitelisting() {
   const { projectLinkTitle } = useParams();
 
-  const [whitelistData, setWhitelistData] = useState<WhitelistForProject>();
+  const [whitelistData, setWhitelistData] = useState<WhitelistData>();
+  const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
 
   const fetchData = () => {
     WhitelistingService.getSteps(projectLinkTitle)
-      .then((data) => {
-        console.log(data);
+      .then((data: WhitelistForProject) => {
+        const list = WhitelistingService.restoreCompletedTask([...data.socialTasks]);
+
+        setSocialTasks(list);
+        delete data.socialTasks;
         setWhitelistData(data);
       })
       .catch((err: any) => {
         LoggerService.error('Error during switching network', err);
       });
+  };
+
+  const rememberCompletedTask = (list: Array<TaskData>) => {
+    WhitelistingService.rememberCompletedTask([...list]);
+  };
+
+  const updateSocialTasks = (id: number) => {
+    const updatedList = WhitelistingService.updateSocialTasks(id, [...socialTasks]);
+
+    setSocialTasks(updatedList);
+    return updatedList;
+  };
+
+  const onTaskCompleted = (id: number) => {
+    const list = updateSocialTasks(id);
+
+    rememberCompletedTask(list);
   };
 
   useEffect(() => {
@@ -77,8 +99,8 @@ function Whitelisting() {
           </Box>
 
           <Box mt={3}>
-            {whitelistData.socialTasks.map((task) =>
-              <Task key={task.id} task={task} isCompleted={Math.round(Math.random() * 10) > 4} />,
+            {socialTasks.map((task) =>
+              <Task key={task.id} task={task} onCompleted={onTaskCompleted} />,
             )}
           </Box>
         </div>

@@ -1,14 +1,18 @@
 import React from 'react';
-import { SocialTask } from '@common/interfaces';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
 
 import { Button, Icon, Link } from '@shared/components';
+import { TaskData } from '@whitelisting/models';
 
 import st from './task.module.css';
 
-function Task(props: {task: SocialTask, isCompleted?: boolean}) {
-  const { socialMedia, taskTitle, taskDescription, actionTitle, actionLink }: SocialTask = props.task;
+function Task(props: {task: TaskData, onCompleted?: (id: number) => void}) {
+  const { id, socialMedia, taskTitle, taskDescription, actionTitle, actionLink, isCompleted }: TaskData = props.task;
+
+  const onCompleted = (id: number) => {
+    props.onCompleted(id);
+  };
 
   return (
     <Box className={ classnames(st.container, 'c-flex-items-center') } pt={2} pb={2}>
@@ -23,13 +27,31 @@ function Task(props: {task: SocialTask, isCompleted?: boolean}) {
         rel="noreferrer"
         underline="none"
       >
-        <Button type={ props.isCompleted ? 'green' : 'gray' } size="small" width="120">{actionTitle}</Button>
+        <Button
+          type={ isCompleted ? 'green' : 'gray' }
+          size="small"
+          width="120"
+        >
+          {actionTitle}
+        </Button>
       </Link>
       <Box ml={1}>
-        <Button type={ props.isCompleted ? 'green' : 'black' } size="small" width="120">
+        <Button
+          type={ isCompleted ? 'green' : 'black' }
+          size="small"
+          width="120"
+          onClick={() => onCompleted(id)}
+        >
           <>
-            { props.isCompleted && <Box><Icon name="green-check-mark" width="16" height="12" /></Box> }
-            { !props.isCompleted && 'I did this' }
+            { isCompleted &&
+              <Box>
+                <Icon
+                  name="green-check-mark"
+                  width="16"
+                  height="12"
+                />
+              </Box> }
+            { !isCompleted && 'I did this' }
           </>
         </Button>
       </Box>
