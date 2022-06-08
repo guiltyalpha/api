@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { NumberFormatValues, SourceInfo } from 'react-number-format';
 import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
@@ -26,6 +26,8 @@ StickyMenu.defaultProps = {
 } as Partial<MenuParams>;
 
 function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky, isProjects }: MenuParams) {
+  const componentMounted = useRef(true);
+
   const wallet = useSelector((state: RootState) => state.wallet);
   let tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -120,7 +122,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     eventEmitter.subscribe(EVENTS.CHECK_APPROVE_STATUS, checkButtonState);
     eventEmitter.subscribe(EVENTS.APPROVE_TOKEN, checkApproveTokenState);
 
-    return function cleanup() {
+    return () => {
       eventEmitter.unsubscribe(EVENTS.CONNECT_WALLET);
       eventEmitter.unsubscribe(EVENTS.DISCONNECT_WALLET);
       eventEmitter.unsubscribe(EVENTS.CHECK_APPROVE_STATUS);
@@ -128,6 +130,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
       clearIntervalTimer(timer);
 
+      componentMounted.current = false;
       provider.off('network');
     };
   }, []);
@@ -139,13 +142,17 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   }
 
   function clearStateOnNetworkChange() {
-    setTotalAllocation(0);
-    setProgress('0%');
+    if (componentMounted.current) {
+      setTotalAllocation(0);
+      setProgress('0%');
+    }
   }
 
   function resetTokenData() {
-    dispatch(resetTokenInfo);
-    setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
+    if (componentMounted.current) {
+      dispatch(resetTokenInfo);
+      setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
+    }
   }
 
   async function processConnectWallet() {
@@ -217,8 +224,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         const fulfilled = isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
 
         totalAllocationValue = fulfilled;
-        setTotalAllocation(fulfilled);
-        setProgress(`${getProgressStatus(fulfilled)}%`);
+
+        if (componentMounted.current) {
+          setTotalAllocation(fulfilled);
+          setProgress(`${getProgressStatus(fulfilled)}%`);
+        }
       })
       .catch((err: any) => LoggerService.error('Failed smart contract dara request', err));
   }
@@ -232,7 +242,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         const boughtAllocation = WalletService.toNumber(boughtAllocationNumber);
         const bought = isNFT ? boughtAllocation : boughtAllocation * sale.pricePerToken;
 
-        setAvailableAllocation(+sale.maxAllocation - bought);
+        if (componentMounted.current) {
+          setAvailableAllocation(+sale.maxAllocation - bought);
+        }
       })
       .catch((err: any) => {
         LoggerService.error('Failed smart contract data request', err);
@@ -262,13 +274,18 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       isUnavailable = true;
     }
 
-    setSubmitButtonName(buttonName);
-    setIsSaleUnavailable(isUnavailable);
+    if (componentMounted.current) {
+      setSubmitButtonName(buttonName);
+      setIsSaleUnavailable(isUnavailable);
+    }
+
     return isUnavailable;
   }
 
   const continuePurchasing = async () => {
-    setLoading(true);
+    if (componentMounted.current) {
+      setLoading(true);
+    }
 
     const value = tokenInputValue.replace(',', '');
 
@@ -302,11 +319,15 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
         refreshTotalAllocation(contract, sale.id, sale.precision);
 
-        setLoading(false);
+        if (componentMounted.current) {
+          setLoading(false);
+          setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
+        }
 
-        setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
         setTimeout(() => {
-          setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+          if (componentMounted.current) {
+            setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+          }
         }, 2000);
       }
     } catch (error) {
@@ -315,17 +336,26 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   };
 
   function requestFailed(error?: any) {
-    setLoading(false);
+    if (componentMounted.current) {
+      setLoading(false);
+    }
+
     const userRejectedCode = 4001;
 
     if (error?.code === userRejectedCode) {
-      setSubmitButtonName(SUBMIT_BUTTON_NAMES.REJECTED);
+      if (componentMounted.current) {
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.REJECTED);
+      }
     } else {
-      setSubmitButtonName(SUBMIT_BUTTON_NAMES.FAILED);
+      if (componentMounted.current) {
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.FAILED);
+      }
     }
 
     setTimeout(() => {
-      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+      if (componentMounted.current) {
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+      }
     }, 2000);
   }
 
@@ -339,7 +369,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
     if (walletData.address) {
       if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved) {
-        setSubmitButtonName(`Approve ${project.projectCurrency}`);
+        if (componentMounted.current) {
+          setSubmitButtonName(`Approve ${project.projectCurrency}`);
+        }
       }
 
       await refreshAccountAvailableAllocation();
@@ -355,37 +387,53 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   const validateOnTokenChange = (value: number | null, currency: number): void => {
     if (!project || value === null) return;
 
-    setTokenError('');
-    setCurrencyError('');
-    setIsStickyMenuInvalid(false);
+    if (componentMounted.current) {
+      setTokenError('');
+      setCurrencyError('');
+      setIsStickyMenuInvalid(false);
+    }
 
     if (currency > (tokenInfo.balance)) {
-      setIsStickyMenuInvalid(true);
-      setCurrencyError('Not enough money on balance to participate in pre-sale');
+      if (componentMounted.current) {
+        setIsStickyMenuInvalid(true);
+        setCurrencyError('Not enough money on balance to participate in pre-sale');
+      }
     }
 
     if (isNFT) {
       if (sale.minAllocation && value < +sale.minAllocation) {
-        setIsStickyMenuInvalid(true);
-        setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        }
+
         return;
       }
 
       if (value > availableAllocation || value > (sale.hardCap - totalAllocation)) {
-        setIsStickyMenuInvalid(true);
-        setTokenError('Available allocation exceeded');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setTokenError('Available allocation exceeded');
+        }
+
         return;
       }
     } else {
       if (sale.minAllocation && currency < +sale.minAllocation) {
-        setIsStickyMenuInvalid(true);
-        setCurrencyError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setCurrencyError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        }
+
         return;
       }
 
       if (currency > availableAllocation || currency > (sale.hardCap - totalAllocation)) {
-        setIsStickyMenuInvalid(true);
-        setCurrencyError('Available allocation exceeded');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setCurrencyError('Available allocation exceeded');
+        }
+
         return;
       }
     }
@@ -396,37 +444,53 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   const validateOnCurrencyChange = (value: number | null, token: number): void => {
     if (!project || value === null) return;
 
-    setTokenError('');
-    setCurrencyError('');
-    setIsStickyMenuInvalid(false);
+    if (componentMounted.current) {
+      setTokenError('');
+      setCurrencyError('');
+      setIsStickyMenuInvalid(false);
+    }
 
     if (value > (tokenInfo.balance)) {
-      setIsStickyMenuInvalid(true);
-      setCurrencyError('Not enough money on balance to participate in pre-sale');
+      if (componentMounted.current) {
+        setIsStickyMenuInvalid(true);
+        setCurrencyError('Not enough money on balance to participate in pre-sale');
+      }
     }
 
     if (isNFT) {
       if (sale.minAllocation && token < +sale.minAllocation) {
-        setIsStickyMenuInvalid(true);
-        setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setTokenError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        }
+
         return;
       }
 
       if (token > availableAllocation || value > (sale.hardCap - totalAllocation)) {
-        setIsStickyMenuInvalid(true);
-        setTokenError('Available allocation exceeded');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setTokenError('Available allocation exceeded');
+        }
+
         return;
       }
     } else {
       if (sale.minAllocation && value < +sale.minAllocation) {
-        setIsStickyMenuInvalid(true);
-        setCurrencyError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setCurrencyError('The allocation you’ve entered is not enough. Please check the amount for minimum allocation.');
+        }
+
         return;
       }
 
       if (value > availableAllocation || value > (sale.hardCap - totalAllocation)) {
-        setIsStickyMenuInvalid(true);
-        setCurrencyError('Available allocation exceeded');
+        if (componentMounted.current) {
+          setIsStickyMenuInvalid(true);
+          setCurrencyError('Available allocation exceeded');
+        }
+
         return;
       }
     }
@@ -438,16 +502,18 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     return (data: NumberFormatValues, sourceInfo: SourceInfo) => {
       const { floatValue = 0, formattedValue } = data;
 
-      setTokenInputValue(formattedValue);
+      if (componentMounted.current) {
+        setTokenInputValue(formattedValue);
 
-      if (sourceInfo.source === 'prop') return;
+        if (sourceInfo.source === 'prop') return;
 
-      const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
-      const rounderIndex = STABLECOIN_UNITS.includes(project.projectCurrency) ? 100 : 1000000;
-      const inputValue = value === 0 ? '' : Math.ceil(value * rounderIndex) / rounderIndex;
+        const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
+        const rounderIndex = STABLECOIN_UNITS.includes(project.projectCurrency) ? 100 : 1000000;
+        const inputValue = value === 0 ? '' : Math.ceil(value * rounderIndex) / rounderIndex;
 
-      setCurrencyInputValue(HelperService.addNumberSeparator(inputValue));
-      validateOnTokenChange(data.floatValue, value);
+        setCurrencyInputValue(HelperService.addNumberSeparator(inputValue));
+        validateOnTokenChange(data.floatValue, value);
+      }
     };
   };
 
@@ -461,13 +527,15 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
       if (sourceInfo.source === 'prop') return;
 
-      setCurrencyInputValue(formattedValue);
+      if (componentMounted.current) {
+        setCurrencyInputValue(formattedValue);
 
-      const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
-      const inputValue = value === 0 ? '' : Math.floor(value * 100) / 100;
+        const value = sale?.pricePerToken ? floatValue / sale.pricePerToken : 0;
+        const inputValue = value === 0 ? '' : Math.floor(value * 100) / 100;
 
-      setTokenInputValue(HelperService.addNumberSeparator(inputValue));
-      validateOnCurrencyChange(data.floatValue, value);
+        setTokenInputValue(HelperService.addNumberSeparator(inputValue));
+        validateOnCurrencyChange(data.floatValue, value);
+      }
     };
   };
 

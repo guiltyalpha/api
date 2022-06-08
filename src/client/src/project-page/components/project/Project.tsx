@@ -1,12 +1,14 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import classnames from 'classnames';
 import { useParams, Navigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import { isDesktop } from 'react-device-detect';
 import * as ethers from 'ethers';
+import { useDispatch  } from 'react-redux';
 
+import { updatePageLoaded } from '@store/reducers';
 import { GetProject } from '@common/interfaces';
-import { Button, Link, Loader, SocialMedia } from '@shared/components';
+import { Button, Link, SocialMedia } from '@shared/components';
 import { ProjectStatusService } from '@home-page/services';
 import { HelperService, WalletService } from '@shared/services';
 import { StickyMenu, Markdown } from '@base/project-page/components';
@@ -17,6 +19,9 @@ import st from './projects.module.css';
 import { ProjectSale } from '@shared/models';
 
 function Project() {
+  const dispatch = useDispatch();
+  const componentMounted = useRef(true);
+
   const { id } = useParams();
 
   const [projectData, setProjectData] = useState<{
@@ -77,27 +82,33 @@ function Project() {
 
     return Promise.all([abiPromise, projectCurrencyAbiPromise, projectPromise])
       .then(async ([abiData, projectCurrencyAbiData, projectData]: [any, any, GetProject]) => {
-        setMarkdownData({
-          md: parseMd(projectData.projectDescription),
-          bucket: projectData.bucket,
-        });
+        if (componentMounted.current) {
+          setMarkdownData({
+            md: parseMd(projectData.projectDescription),
+            bucket: projectData.bucket,
+          });
 
-        setStatus(ProjectStatusService.getProjectStatus({
-          subscribeStartAt: projectData.subscribeStartAt,
-          subscribeEndAt: projectData.subscribeEndAt,
-          projectStartAt: projectData.projectStartAt,
-          projectEndAt: projectData.projectEndAt,
-        }));
+          setStatus(ProjectStatusService.getProjectStatus({
+            subscribeStartAt: projectData.subscribeStartAt,
+            subscribeEndAt: projectData.subscribeEndAt,
+            projectStartAt: projectData.projectStartAt,
+            projectEndAt: projectData.projectEndAt,
+          }));
+        }
 
         const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
         const allowance = getAllowance(projectData);
 
-        setSales(projectData.sales);
-        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
+        if (componentMounted.current) {
+          setSales(projectData.sales);
+          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
+          dispatch(updatePageLoaded(true));
+        }
       })
       .catch((error) => {
-        if (error?.data?.success === false) {
+        if (error?.data?.success === false && componentMounted.current) {
           setIsError(true);
+          dispatch(updatePageLoaded(true));
         }
       });
   };
@@ -119,14 +130,23 @@ function Project() {
   ]);
 
   useEffect(() => {
-    id ? getRequestedData(id) : setIsError(true);
+    dispatch(updatePageLoaded(false));
+
+    id ? getRequestedData(id) : () => {
+      if (componentMounted.current) {
+        setIsError(true);
+        dispatch(updatePageLoaded(true));
+      }
+    }
+
+    return () => {
+      componentMounted.current = false;
+    }
   }, []);
 
   return (
     <>
       { isError && <Navigate to="/404" /> }
-
-      { !projectData.project && <Loader /> }
 
       { projectData.project && (
         <section className={ st.wrapper }>

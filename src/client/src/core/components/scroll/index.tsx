@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import OverlayScrollbars from 'overlayscrollbars';
 
 import st from './scroll.module.css';
@@ -9,11 +9,12 @@ interface OverflowBehavior {
 }
 
 interface Props {
-  resize: 'none' | 'both' | 'horizontal' | 'vertical',
-  paddingAbsolute: boolean,
-  overflowBehavior: OverflowBehavior,
-  sizeAutoCapable: boolean,
+  resize: 'none' | 'both' | 'horizontal' | 'vertical'
+  paddingAbsolute: boolean
+  overflowBehavior: OverflowBehavior
+  sizeAutoCapable: boolean
   children: any
+  scrollTo?: React.MutableRefObject<any>
 }
 
 export const Scroll = ({
@@ -21,9 +22,23 @@ export const Scroll = ({
   paddingAbsolute,
   overflowBehavior,
   sizeAutoCapable,
-  children
+  children,
+  scrollTo,
 }: Props) => {
   const scroll = useRef(null);
+  const [scrollObj, setScrollObj] = useState(null);
+
+  const scrollToPosition = (positions: number) => {
+    if(!scrollObj) return;
+
+    scrollObj.scroll({ y: positions });
+  }
+
+  useEffect(() => {
+    if(scrollTo) {
+      scrollTo.current = scrollToPosition;
+    }
+  }, [scrollObj]);
 
   useEffect(() => {
     const scrollObject = OverlayScrollbars(scroll.current, {
@@ -32,6 +47,8 @@ export const Scroll = ({
       overflowBehavior: overflowBehavior,
       sizeAutoCapable: sizeAutoCapable,
     });
+
+    setScrollObj(scrollObject);
 
     return () => {
       scrollObject.destroy();

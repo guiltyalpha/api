@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
+import React, { useEffect, useState, useRef } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { Box } from '@mui/material';
 import * as ethers from 'ethers';
 
+import { updatePageLoaded } from '@store/reducers';
 import { RootState, store } from '@store/store';
 import { LoggerService } from '@core/services';
 import { ClaimGrid, ConnectWallet, Placeholder } from '@base/dashboard-page/components';
@@ -10,17 +11,18 @@ import { ProjectService } from '@base/project-page/services';
 import { DashboardService } from '@base/dashboard-page/services';
 import { AllocationsData } from '@base/dashboard-page/models';
 import { DropListItem, Network } from '@shared/models';
-import { ApplySection, Loader, Tabs } from '@shared/components';
+import { ApplySection, Tabs } from '@shared/components';
 import { TabsData } from '@shared/models/TabsData';
 import { HelperService, WalletService } from '@shared/services';
 
-// import st from './dashboard.module.css';
-
 function Dashboard() {
+  const dispatch = useDispatch();
+  const componentMounted = useRef(true);
+
+  const app = useSelector((state: RootState) => state.app);
   const isSmall = HelperService.isSmallBP()();
   const wallet = useSelector((state: RootState) => state.wallet);
 
-  const [loading, setLoading] = useState<boolean>(false);
   const [dropListData, setDropListData] = useState<Array<DropListItem>>();
   const [tabsData, setTabsData] = useState<Array<TabsData>>();
   const [selectedDropListItem, setSelectedDropListItem] = useState<number>();
@@ -55,8 +57,10 @@ function Dashboard() {
       },
     ];
 
-    setSelectedDropListItem(chainId);
-    setTabsData(tabs);
+    if (componentMounted.current) {
+      setSelectedDropListItem(chainId);
+      setTabsData(tabs);
+    }
   };
 
   const updateNetworksData = (networks: Array<Network>) => {
@@ -69,9 +73,13 @@ function Dashboard() {
         };
       });
 
-      setDropListData(networksData);
+      if (componentMounted.current) {
+        setDropListData(networksData);
+      }
     } else {
-      setDropListData(null);
+      if (componentMounted.current) {
+        setDropListData(null);
+      }
     }
   };
 
@@ -118,7 +126,10 @@ function Dashboard() {
   };
 
   const buildTabs = async (selectedChainId?: number) => {
-    setLoading(true);
+    if (componentMounted.current) {
+      dispatch(updatePageLoaded(false));
+    }
+
     const network = await getNetwork(selectedChainId || await getClientChainId());
 
     const data = await fetchData(network?.networkName);
@@ -128,11 +139,17 @@ function Dashboard() {
       const chainId = network?.chainId || networks[0]?.chainId;
 
       updateNetworksData(networks);
-      setSelectedDropListItem(network?.chainId || networks[0]?.chainId);
+
+      if (componentMounted.current) {
+        setSelectedDropListItem(network?.chainId || networks[0]?.chainId);
+      }
 
       updateTabsData(allocations, projectAbi, chainId, network || networks[0]);
     }
-    setLoading(false);
+
+    if (componentMounted.current) {
+      dispatch(updatePageLoaded(true));
+    }
   };
 
   const onWalletConnected = async () => {
@@ -149,8 +166,13 @@ function Dashboard() {
   async function onSuccess() {
     Promise.all([fetchData(), new Promise((resolve) => { setTimeout(resolve, 6000); })])
       .then(async ([data]) => {
-        setLoading(true);
-        setTabsData(null);
+        if (componentMounted.current) {
+          dispatch(updatePageLoaded(false));
+        }
+
+        if (componentMounted.current) {
+          setTabsData(null);
+        }
 
         const network = await getNetwork(await getClientChainId());
 
@@ -162,7 +184,9 @@ function Dashboard() {
             updateTabsData(allocations, projectAbi, network.chainId, network);
           }
 
-          setLoading(false);
+          if (componentMounted.current) {
+            dispatch(updatePageLoaded(true));
+          }
         }, 1000);
       })
       .catch((err: any) => {
@@ -185,18 +209,17 @@ function Dashboard() {
       }
     });
 
-    return function cleanup() {
+    return () => {
+      componentMounted.current = false;
       provider.off('network');
     };
   }, []);
 
   return (
     <div className="c-wrap">
-      { loading && <Loader /> }
-
       { !wallet.isConnected && <ConnectWallet onWalletConnected={ onWalletConnected } /> }
 
-      { wallet.isConnected && !loading &&
+      { wallet.isConnected &&
         <>
           { tabsData
             && (tabsData[0].itemsLength > 0 || tabsData[1].itemsLength > 0)

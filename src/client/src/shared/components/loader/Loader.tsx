@@ -1,15 +1,7 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Backdrop, CircularProgress } from '@mui/material';
-import { ScrollService } from '@core/services';
 
 function Loader() {
-  // useEffect(() => {
-  //   return function cleanup() {
-  //     ScrollService.updateScrollPosition();
-  //     ScrollService.clearScrollPosition();
-  //   };
-  // }, []);
-
   return (
     <>
       <Backdrop
@@ -19,8 +11,8 @@ function Loader() {
           position: 'absolute',
           zIndex: (theme) => theme.zIndex.drawer + 1,
         } }
-        open={true}
-        transitionDuration={0}
+        open={ true }
+        transitionDuration={ 0 }
       >
         <CircularProgress color="inherit" />
       </Backdrop>

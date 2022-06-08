@@ -11,7 +11,7 @@ import { Menu } from './menu';
 
 import st from './footer.module.css';
 
-function Footer() {
+export const Footer = () => {
   return (
     <footer className={ st.footer }>
       <section className={ st.section }>
@@ -59,6 +59,4 @@ function Footer() {
       </section>
     </footer>
   );
-}
-
-export default Footer;
+};
