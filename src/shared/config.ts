@@ -85,6 +85,11 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   RECAPTCHA_BASE_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RECAPTCHA_SECRET!: string;
 }
 
 export interface Constants {

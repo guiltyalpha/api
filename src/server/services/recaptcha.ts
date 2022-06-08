@@ -15,7 +15,7 @@ export const verifyCaptcha = async (token: string) => {
       method: 'post',
       baseURL: config.RECAPTCHA_BASE_URL,
       params: {
-        secret: config.REACT_APP_RECAPTCHA,
+        secret: config.RECAPTCHA_SECRET,
         response: token,
       },
     });
