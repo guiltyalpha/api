@@ -212,13 +212,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number, currencyDecimals: number) {
     smartContract.getTokenSaleInfo(saleId.toString())
       .then((data: any) => {
-        console.log('lol')
-        console.log(saleId)
-        console.log(data.fulfilledAllocation)
         const fulfilledAllocationNumber = ethers.utils.formatUnits(data.fulfilledAllocation, currencyDecimals);
-        console.log(fulfilledAllocationNumber)
         const fulfilledAllocation = WalletService.toNumber(fulfilledAllocationNumber);
-        console.log(fulfilledAllocation)
         const fulfilled = isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
 
         totalAllocationValue = fulfilled;

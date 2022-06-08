@@ -233,21 +233,20 @@ const getTotalAllocationForSale = async (saleId: Sale['id']) => {
         $1saleId: sale.id.toString(),
       },
     },
-    'abi',
+    'call',
     chain.node,
     sale.project.projectType === 'INO',
   );
 
   const precision = getPrecision(sale.minTokenPart);
 
-  const val = currencyjs(transactionData, {
+  const fulfilledAllocation = currencyjs(transactionData.fulfilledAllocation, {
     precision,
   }).multiply(sale.minTokenPart).value;
 
-  console.log(val);
   return {
     saleId,
-    value: 25,
+    fulfilledAllocation,
   };
 };
 
