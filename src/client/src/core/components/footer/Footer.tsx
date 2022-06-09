@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import ReCAPTCHA from 'react-google-recaptcha';
-import { getConfig } from '../../../../../shared/config';
 
 import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
@@ -14,6 +13,7 @@ function Footer() {
   const [email, setEmail] = useState('');
   const [isError, setIsError] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isloaded, setIsLoaded] = useState(true);
   const recaptchaRef = useRef<ReCAPTCHA>();
 
   const errorClass = isError ? 'c-input-error' : '';
@@ -21,15 +21,16 @@ function Footer() {
 
   const submit = async () => {
     try {
+      setIsLoaded(false);
       const token = await recaptchaRef.current.executeAsync();
-      console.log('token: ', token);
-
       recaptchaRef.current.reset();
 
       await api.post('/email', { email: email, reCaptchaToken: token });
       setIsSuccess(true);
     } catch (error) {
       setIsError(true);
+    } finally {
+      setIsLoaded(true);
     }
   };
 
@@ -54,7 +55,13 @@ function Footer() {
               <div className="c-flex-center c-sm-flex-column">
                 <input className={ inputClasses } type="text" placeholder="Email address" value={email} onChange={ change }/>
 
-                <Button type="primary" className="c-button" onClick={ submit }>Subscribe</Button>
+                <Button
+                  type="primary"
+                  className="c-button"
+                  disabled={ !isloaded }
+                  onClick={ submit }>
+                    { !isloaded ? 'Loading...' : 'Subscribe' }
+                  </Button>
               </div>
             </div>
           }
