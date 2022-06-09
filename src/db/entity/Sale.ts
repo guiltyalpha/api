@@ -114,6 +114,18 @@ export class Sale {
   })
   minTokenPart!: number;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  fulfilledAllocation!: number;
+
+  @Column('timestamp', {
+    unique: false,
+    default: 'now()',
+  })
+  fulfilledAllocationTimestamp!: Date;
+
   @ManyToOne(() => Project, { nullable: false, cascade: true })
   @JoinColumn()
   project!: Project;
