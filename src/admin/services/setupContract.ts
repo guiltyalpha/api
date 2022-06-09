@@ -27,7 +27,6 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
   const accountForDeploy = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
   console.log('deploy CPAD contract');
-
   const cpadContractAddress = await deployContract(
     web3,
     setupContracDto.tokenTypeForSale === 'ERC721' ? CPADBIN721 : CPADBIN20,
