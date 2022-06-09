@@ -79,6 +79,7 @@ export interface GetProject {
     precision: number;
   }[];
   whitelist?: WhitelistForProject | null;
+  withWhitelist: boolean;
 }
 
 export interface SocialTask {

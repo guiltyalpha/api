@@ -128,6 +128,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         precision: getPrecision(x.minTokenPart),
       };
     }),
+    withWhitelist: !!project.whitelistBasicInfo,
   };
 
   return resp;
