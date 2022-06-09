@@ -66,6 +66,7 @@
   --footer-background-color: var(--color-b4);
   --footer-logo-color: var(--color-w1);
   --footer-title-color: var(--color-w1);
+  --footer-nav-color: var(--color-g6);
 
   /* button main */
   --button-main-text-color: var(--color-b1);
@@ -93,16 +94,12 @@
   --accordion-border-color: var(--color-b7);
   --accordion-content-text-color: var(--color-b3);
 
-  /* footer */
-  --footer-nav-color: var(--color-g6);
-
   /* project */
   --project-background-color: var(--color-b1);
   --project-tint-background-color: var(--color-b1);
   --project-title-color: var(--color-w1);
   --project-status-text-color: var(--color-w1);
   --project-status-background-color: var(--color-gr1);
-
   --project-partners-subtitle: var(--color-g7);
 
   /* sticky-menu */
@@ -131,12 +128,9 @@
   --sidebar-background-color: var(--color-w1);
   --sidebar-border-color: var(--color-b7);
   --sidebar-select-color: var(--color-b3);
-
   --sidebar-submenu-text-color: var(--color-g5);
   --sidebar-submenu-hover-text-color: var(--color-o2);
-
   --sidebar-footer-text: var(--color-b1);
-
   --sidebar-decor-c1: var(--color-g3);
   --sidebar-decor-c2: var(--color-g6);
   --sidebar-decor-c3: var(--color-g5);
@@ -169,12 +163,9 @@
   --sidebar-border-color: var(--color-b5);
   --sidebar-select-color: var(--color-g8);
   --sidebar-disabled-color: var(--color-g8);
-
   --sidebar-submenu-text-color: var(--color-g5);
   --sidebar-submenu-hover-text-color: var(--color-gr2);
-
   --sidebar-footer-text: var(--color-w1);
-
   --sidebar-decor-c1: var(--color-gr2);
   --sidebar-decor-c2: var(--color-bl1);
   --sidebar-decor-c3: var(--color-pr1);
