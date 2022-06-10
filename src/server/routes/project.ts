@@ -5,11 +5,12 @@ import express from 'express';
 import {
   getProject,
   getProjects,
-  getTotalAllocationForSales,
   getTransactionData,
   heroSection,
+  saveFulfilledAllocationForSale,
 } from '../services/project';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
+import { SaveFulfilledAllocationForSaleDto } from '../types/dto/saveFulfilledAllocationForSaleDto';
 
 export const project = express.Router();
 
@@ -37,15 +38,26 @@ project.get('/project/:link', async (req, res, next) => {
   }
 });
 
-project.get('/project/:link/sale/totalAllocation', async (req, res, next) => {
+project.post('/sale/:id/fulfilled-allocation', async (req, res, next) => {
   try {
-    const projectLinkTitle = req.params.link;
+    const sale = parseInt(req.params.id, 10);
+    if (!sale) throw new Error('no sale');
 
-    if (!projectLinkTitle) throw new Error('no link');
+    const saveFulfilledAllocationForSaleDto = plainToClass(SaveFulfilledAllocationForSaleDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
 
-    const result = await getTotalAllocationForSales([1]);
+    const validationErrors = await validate(saveFulfilledAllocationForSaleDto, {
+      validationError: { target: false, value: false },
+    });
 
-    res.send(result);
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await saveFulfilledAllocationForSale(saveFulfilledAllocationForSaleDto, sale);
+    res.send({ success: true });
   } catch (err) {
     next(err);
   }

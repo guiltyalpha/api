@@ -120,12 +120,6 @@ export class Sale {
   })
   fulfilledAllocation!: number;
 
-  @Column('timestamp', {
-    unique: false,
-    default: 'now()',
-  })
-  fulfilledAllocationTimestamp!: Date;
-
   @ManyToOne(() => Project, { nullable: false, cascade: true })
   @JoinColumn()
   project!: Project;
