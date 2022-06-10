@@ -23,6 +23,7 @@ export enum ProjectStatus {
 }
 
 export interface GetProject {
+  redirectUrl?: GetProject;
   id: number;
   backgroundImage: string;
   subscribeStartAt: Date | null;

@@ -1,7 +1,12 @@
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
 .partner {
+  width: 100%;
   display: block;
-  height: 245px;
-  padding: 0 20px;
+  padding: 0 20px 20px;
   border: 1px solid var(--partner-border-color);
 }
 

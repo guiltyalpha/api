@@ -10,8 +10,14 @@ function Shortener() {
 
   const getShortenerInfo = async () => {
     try {
+      const regex = new RegExp(/^https?:\/\//m);
       const data = await ShortenerService.getShortenerData(param);
-      window.location.replace((data as any).redirectUrl);
+
+      if (data && data.redirectUrl && regex.test(`${data.redirectUrl}`)) {
+        window.location.replace(`${data.redirectUrl}`);
+      } else {
+        setRedirectUrl('404');
+      }
     } catch (error) {
       setRedirectUrl('404');
     } finally {
@@ -29,7 +35,7 @@ function Shortener() {
 
       { isLoaded && redirectUrl === '404' && <Navigate to="/404" /> }
     </>
-  )
+  );
 }
 
 export default Shortener;

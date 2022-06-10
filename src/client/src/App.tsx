@@ -30,6 +30,7 @@ export const App = () => {
     (async () => {
       try {
         const networks = await NetworksService.getNetworks();
+
         dispatch(updateNetworks(networks));
       } catch (error) {
         LoggerService.log('Networks error');
@@ -50,13 +51,14 @@ export const App = () => {
 
         <div className={ st.content }>
           <Routes>
-            <Route path="/" exact element={<Home />} />
-            <Route path="/project/:id" exact element={<Project />} />
-            { isDesktop && <Route path="/dashboard" exact element={<Dashboard />} /> }
-            <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
-            <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/project/:id" element={<Project />} />
+            { isDesktop && <Route path="/dashboard" element={<Dashboard />} /> }
+            <Route path="/terms-and-condition" element={<TermsAndCondition />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/404" element={<NotFound />} />
-            <Route path="/:param" exact element={<Shortener />} />
+            <Route path="/:param" element={<Shortener />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
 
@@ -66,7 +68,7 @@ export const App = () => {
       { !isLoaded && <Loader /> }
     </>
   );
-}
+};
 
 export default App;
 
