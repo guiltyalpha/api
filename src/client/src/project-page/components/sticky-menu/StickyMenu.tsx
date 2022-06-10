@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
 import { Box } from '@mui/material';
 import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
+import { useNavigate } from 'react-router-dom';
 
 import { NumberInput } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
@@ -18,6 +19,7 @@ import eventEmitter, { EVENTS } from '@core/services/EventEmitter';
 
 import st from './sticky-menu.module.css';
 import classnames from 'classnames';
+import WhitelistingService from '../../../whitelisting/services/WhitelistingService';
 
 StickyMenu.defaultProps = {
   image: true,
@@ -25,7 +27,8 @@ StickyMenu.defaultProps = {
   isProjects: false,
 } as Partial<MenuParams>;
 
-function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky, isProjects }: MenuParams) {
+function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, image, sticky, isProjects, projectLinkTitle }: MenuParams) {
+  const navigate = useNavigate();
   const wallet = useSelector((state: RootState) => state.wallet);
   let tokenInfo = useSelector((state: RootState) => state.allowance);
   const dispatch = useDispatch<AppDispatch>();
@@ -34,6 +37,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   const [progress, setProgress] = useState<string>('0%');
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
+  const [isWhitelistingCandidate, setIsWhitelistingCandidate] = useState<boolean>(null);
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [totalAllocation, setTotalAllocation] = useState<number>(0);
   const [availableAllocation, setAvailableAllocation] = useState<number>(0);
@@ -73,6 +77,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     CONNECT_WALLET: 'Connect Wallet',
     BUY_NOW: 'Buy Now',
     SALE_ENDED: 'Sale Ended',
+    APPLY_NOW: 'Apply Now',
     SUCCESS: 'Success',
     REJECTED: 'Rejected',
     FAILED: 'Failed',
@@ -84,6 +89,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     let timer: ReturnType<typeof setInterval>;
 
     if (wallet.isConnected) {
+      checkWhitelistCandidate();
+
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
         .then(() => {
           return dispatch(checkTokenAllowance({
@@ -148,12 +155,29 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
   }
 
+  function checkWhitelistCandidate() {
+    if (project.withWhitelist) {
+      WalletService.ethereum.request({ method: 'eth_requestAccounts' })
+        .then(([address]: [string]) => {
+          return WhitelistingService.checkWhitelistCandidate(project.id, address);
+        })
+        .then(({ isWalletWhitelisted }: { isWalletWhitelisted: boolean }) => {
+          setIsWhitelistingCandidate(isWalletWhitelisted);
+        })
+        .catch((e: any) => {
+          LoggerService.error('Error during candidate check', e);
+        });
+    }
+  }
+
   async function processConnectWallet() {
     const state = await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
 
     if (state === 'rejected') return;
 
     if (!wallet.isConnected) {
+      checkWhitelistCandidate();
+
       const walletDispatchData = await dispatch(fetchWalletData());
       const tokenAllowanceDispatchData = await dispatch(checkTokenAllowance({
         projectCurrencyAbi,
@@ -169,6 +193,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       tokenInfo = tokenData;
 
       eventEmitter.dispatch(EVENTS.CHECK_APPROVE_STATUS, { walletData, tokenData });
+      return;
+    }
+
+    if (wallet.isConnected && project.withWhitelist && checkWhitelistingPeriod() && !isWhitelistingCandidate) {
+      navigate(`/whitelisting/${projectLinkTitle}`);
       return;
     }
 
@@ -245,6 +274,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
   function checkSaleUnavailability(): boolean {
     if (!project || !project.projectStartAt || !project.projectEndAt) return true;
 
+    const now = new Date();
     let isUnavailable = false;
     let buttonName = SUBMIT_BUTTON_NAMES.BUY_NOW;
 
@@ -253,11 +283,16 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
       buttonName = SUBMIT_BUTTON_NAMES.SALE_ENDED;
     }
 
-    if (new Date() < new Date(project.projectStartAt)) {
+    if (now < new Date(project.subscribeStartAt)) {
+      isUnavailable = true;
+      buttonName = SUBMIT_BUTTON_NAMES.APPLY_NOW;
+    }
+
+    if (now >= new Date(project.subscribeEndAt) && now < new Date(project.projectStartAt)) {
       isUnavailable = true;
     }
 
-    if (new Date() >= new Date(project.projectEndAt)) {
+    if (now >= new Date(project.projectEndAt)) {
       buttonName = SUBMIT_BUTTON_NAMES.SALE_ENDED;
       isUnavailable = true;
     }
@@ -265,6 +300,12 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     setSubmitButtonName(buttonName);
     setIsSaleUnavailable(isUnavailable);
     return isUnavailable;
+  }
+
+  function checkWhitelistingPeriod(): boolean {
+    return project.subscribeStartAt && project.subscribeEndAt
+      && new Date() >= new Date(project.subscribeStartAt)
+      && new Date() <= new Date(project.subscribeEndAt);
   }
 
   const continuePurchasing = async () => {
@@ -338,7 +379,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
     if (walletData.address) {
-      if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved) {
+      if (!checkSaleUnavailability() && project.withWhitelist && new Date() < new Date(project.subscribeEndAt)) {
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLY_NOW);
+      } else if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       }
 
@@ -584,7 +627,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                 && !tokenInfo.isTokenApproved
               )
               && !isSaleUnavailable
-              && totalAllocation !== sale.hardCap &&
+              && totalAllocation !== sale.hardCap
+              && !checkWhitelistingPeriod()
+              &&
               <>
                 <Box
                   className={ st['text-field-wrap'] }
@@ -683,7 +728,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                 type="primary"
                 loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
                 disabled={
-                  ( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
+                  (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
                   || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
                   || (
                     wallet.isConnected
@@ -692,7 +737,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                       ( !tokenInputValue || tokenInputValue === '0' )
                       || ( !currencyInputValue || currencyInputValue === '0' )
                     )
-                  )
+                  ))
+                  && !checkWhitelistingPeriod()
                 }
                 onClick={ processConnectWallet }
               >

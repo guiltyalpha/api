@@ -28,25 +28,27 @@ function Task(props: {task: TaskData, onCompleted?: (id: number) => void}) {
         underline="none"
       >
         <Button
-          type={ isCompleted ? 'green' : 'gray' }
+          className={ st.button }
+          type={ isCompleted ? 'secondary' : 'primary' }
+          variant={ isCompleted ? 'outlined' : 'contained' }
           size="small"
-          width="120"
         >
           {actionTitle}
         </Button>
       </Link>
       <Box ml={1}>
         <Button
-          type={ isCompleted ? 'green' : 'black' }
+          className={ st.button }
+          type={ isCompleted ? 'secondary' : 'primary' }
+          variant={ isCompleted ? 'outlined' : 'contained' }
           size="small"
-          width="120"
           onClick={() => onCompleted(id)}
         >
           <>
             { isCompleted &&
               <Box>
                 <Icon
-                  name="green-check-mark"
+                  name="check-mark"
                   width="16"
                   height="12"
                 />

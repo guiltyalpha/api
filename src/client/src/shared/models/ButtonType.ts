@@ -1,1 +1,1 @@
-export type ButtonType = 'primary' | 'secondary' | 'gray' | 'black' | 'green';
+export type ButtonType = 'primary' | 'secondary';

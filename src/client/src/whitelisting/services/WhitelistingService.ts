@@ -7,6 +7,10 @@ export default class WhitelistingService {
     return api.get(`project/${projectLinkTitle}/whitelist`);
   }
 
+  public static checkWhitelistCandidate(projectId: number, wallet: string): Promise<boolean> {
+    return api.post('whitelist/candidate/check', { projectId, wallet });
+  }
+
   public static updateSocialTasks(id: number, list: Array<TaskData>): Array<TaskData> {
     return list.map((item: TaskData) => item.id === id ? { ...item, isCompleted: true } : item);
   }
@@ -24,15 +28,18 @@ export default class WhitelistingService {
 
   public static restoreCompletedTask(list: Array<TaskData>): Array<TaskData> {
     let tasks = [...list];
+    const savedIds = sessionStorage.getItem('a-tasks');
 
-    try {
-      const ids = JSON.parse(sessionStorage.getItem('a-tasks'));
+    if (savedIds) {
+      try {
+        const ids = JSON.parse(savedIds);
 
-      ids.forEach((id: number) => {
-        tasks = this.updateSocialTasks(id, tasks);
-      });
-    } catch (e) {
-      LoggerService.error('Error during parsing JSON', e);
+        ids.forEach((id: number) => {
+          tasks = this.updateSocialTasks(id, tasks);
+        });
+      } catch (e) {
+        LoggerService.error('Error during parsing JSON', e);
+      }
     }
 
     return tasks;

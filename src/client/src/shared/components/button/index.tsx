@@ -16,7 +16,6 @@ type Props = {
   type: ButtonType,
   disabled?: boolean,
   href?: string,
-  width?: string,
   target?: '_blank' | '_parent' | '_self' | '_top',
   onClick?: (event: any) => void,
 }
@@ -30,60 +29,56 @@ export const Button = styled(({ id,
   type,
   disabled,
   href,
-  width,
   target,
   onClick }: Props) => {
-  const types: {[key: string]: {background: string, color: string, hoverBackground: string}} = {
-    gray: {
-      background: '#fafafa',
-      color: '#101313',
-      hoverBackground: '#e3e3e3',
-    },
-    black: {
-      background: '#272a2a',
-      color: '#fafafa',
-      hoverBackground: '#3f4141',
-    },
-    green: {
-      background: '#1b2a20',
-      color: '#87F696',
-      hoverBackground: '#28402d',
-    },
-
-    // Fallback
-    primary: {
-      background: '#fafafa',
-      color: '#101313',
-      hoverBackground: '#e3e3e3',
-    },
-    secondary: {
-      background: '#fafafa',
-      color: '#101313',
-      hoverBackground: '#e3e3e3',
-    },
-  };
-
   const theme = createTheme({
     components: {
       MuiButton: {
         styleOverrides: {
           sizeMedium: {
-            padding: '14px 24px',
-            whiteSpace: 'nowrap',
+            padding: '14px 24px !important',
+            minWidth: 'auto !important',
+            whiteSpace: 'nowrap'
           },
           sizeSmall: {
-            padding: '8.5px 24px',
-            whiteSpace: 'nowrap',
+            padding: '8.5px 24px !important',
+            minWidth: 'auto !important',
+            whiteSpace: 'nowrap'
           },
           containedPrimary: {
-            width: width ? `${width}px` : 'auto',
-            background: types[type || 'gray'].background,
-            color: types[type || 'gray'].color,
+            background: '#ff6633',
+            color: '#ffffff',
             ':hover': {
-              background: types[type || 'gray'].hoverBackground,
+              background: '#ee501b',
             },
             ':active': {
-              background: types[type || 'gray'].hoverBackground,
+              background: '#ee501b',
+            },
+          },
+          containedSecondary: {
+            background: '#ffffff',
+            color: '#222222',
+            ':hover': {
+              color: '#ffffff',
+              background: '#222222',
+            },
+            ':active': {
+              color: '#ffffff',
+              background: '#222222',
+            },
+          },
+          outlinedSecondary: {
+            borderColor: '#222222',
+            color: '#222222',
+            ':hover': {
+              boxShadow: '0 0 0 1px #222222',
+              borderColor: '#222222',
+              backgroundColor: 'transparent',
+            },
+            ':active': {
+              boxShadow: '0 0 0 1px #222222',
+              borderColor: '#222222',
+              backgroundColor: 'transparent',
             },
           },
         },
@@ -97,8 +92,8 @@ export const Button = styled(({ id,
         id={ id }
         href={ href }
         size={ size }
-        color="primary"
-        target={ target }
+        color={ type }
+        target= { target }
         variant={ variant }
         disabled={ disabled }
         className={ className }
@@ -111,10 +106,13 @@ export const Button = styled(({ id,
 })(({ theme }) => {
   return {
     fontFamily: 'DM Sans, sans-serif',
-    borderRadius: '10px',
+    borderRadius: 0,
     textTransform: 'none',
+    paddingLeft: '24px',
+    paddingRight: '24px',
     fontSize: '16px',
     lineHeight: '20px',
+    minWidth: '200px',
     boxShadow: 'none',
     [theme.breakpoints.down('sm')]: {
       minWidth: '100%',
