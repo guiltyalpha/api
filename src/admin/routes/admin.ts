@@ -2,7 +2,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 import { presaleEndHandler } from '../presaleEndHandler';
-import { getEmails } from '../services/email';
+import { getEmails, saveEmails } from '../services/email';
 import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
 import { saveImage } from '../services/image';
@@ -18,12 +18,14 @@ import {
   updateProject,
   updateSale,
 } from '../services/project';
+import { addShortLink, deleteShortLink } from '../services/shortLink';
 import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto } from '../types/dto/CreateProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { GenerateDataDto } from '../types/dto/GenerateDataDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
+import { ShortLinkDeleteDto, ShortLinkDto } from '../types/dto/ShortDto';
 
 export const admin = express.Router();
 
@@ -196,6 +198,16 @@ admin.get('/email', async (req, res, next) => {
   }
 });
 
+admin.post('/emails', async (req, res, next) => {
+  try {
+    const result = await saveEmails(req.body);
+
+    res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 admin.post('/main', async (req, res, next) => {
   try {
     const heroSectionDto = plainToClass(HeroSectionDto, req.body, {
@@ -274,6 +286,52 @@ admin.post('/generate-decimals', async (req, res, next) => {
     const data = calculateDecimalsAndExchangeRate(generateDataDto);
 
     res.send(data);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/short-link', async (req, res, next) => {
+  try {
+    const shortDataDto = plainToClass(ShortLinkDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(shortDataDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await addShortLink(shortDataDto);
+
+    res.send({ succes: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.delete('/short-link', async (req, res, next) => {
+  try {
+    const shortDataDto = plainToClass(ShortLinkDeleteDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(shortDataDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await deleteShortLink(shortDataDto);
+
+    res.send({ succes: true });
   } catch (err) {
     next(err);
   }

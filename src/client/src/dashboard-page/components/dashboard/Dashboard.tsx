@@ -111,7 +111,7 @@ function Dashboard() {
 
       return { networks, allocations, projectAbi };
     } catch (err) {
-      LoggerService.warn('Data fetching error', err);
+      LoggerService.error('Data fetching error', err);
     }
 
     return null;
@@ -166,7 +166,7 @@ function Dashboard() {
         }, 1000);
       })
       .catch((err: any) => {
-        LoggerService.warn('Data fetching error', err);
+        LoggerService.error('Data fetching error', err);
       });
   }
 

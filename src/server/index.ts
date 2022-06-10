@@ -1,4 +1,5 @@
 import express, { Application } from 'express';
+import cors from 'cors';
 
 import { getConfig } from './config';
 import { router } from './routes';
@@ -23,6 +24,7 @@ const init = async () => {
 
   log.info(`APP Server is running on port: ${config.APP_PORT}`);
 
+  server.use(cors());
   server.use(router);
 
   const gracefulShutdown = async () => {
