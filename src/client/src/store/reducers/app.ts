@@ -3,7 +3,7 @@ import { AppState, TThemne } from '@shared/models';
 
 const initialState: AppState = {
   isPageLoaded: true,
-  theme: 'dark',
+  theme: 'light',
 };
 
 const updateIsPageLoaded = (state: AppState, action: PayloadAction<boolean>) => {

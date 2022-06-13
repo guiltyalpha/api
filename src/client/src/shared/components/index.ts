@@ -5,14 +5,16 @@ import TextInput from './input/TextInput';
 import NumberFormatInput from './input/NumberFormatInput';
 import Loader from './loader/Loader';
 import ApplySection from './apply-section/ApplySection';
-import Card from './card/Card';
 import Tabs from './tabs/Tabs';
 import TabPanel from './tabs/tab-panel/TabPanel';
 import DropList from './drop-list/DropList';
 
+export { SkeletonLoader } from './skeleton-loader';
 export { Accordions } from './accordion';
+export { Select } from './select';
 export { Button } from './button';
 export { Modal } from './modal';
+export { Card } from './card';
 
 export {
   Icon,
@@ -22,7 +24,6 @@ export {
   NumberFormatInput,
   Loader,
   ApplySection,
-  Card,
   Tabs,
   TabPanel,
   DropList,

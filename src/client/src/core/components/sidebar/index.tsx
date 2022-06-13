@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import classnames from 'classnames';
 import { useLocation } from 'react-router-dom';
 
-import { Scroll } from '@core/components';
+import { Scroll, Decor } from '@core/components';
 import { PATHS, MENU } from './models';
 
 import { Sublinks } from './sublinks';
@@ -91,7 +91,7 @@ export const Sidebar = () => {
           </Box>
         </div>
 
-        <div className={ st['footer-decor'] }/>
+        <Decor />
       </footer>
     </section>
   )

@@ -1,3 +1,47 @@
+.c-font-bold {
+  font-weight: bold;
+}
+
+.c-font-italic {
+  font-style: italic;
+}
+
+.c-text-center {
+  text-align: center;
+}
+
+.c-letter-spacing-2 {
+  letter-spacing: 2px;
+}
+
+.c-font-color {
+  color: var(--text-color-2);
+}
+
+.c-font-family-1 {
+  font-family: var(--font-family-1);
+}
+
+.c-font-family-2 {
+  font-family: var(--font-family-2);
+}
+
+.c-fw-400 {
+  font-weight: 400;
+}
+
+.c-fw-500 {
+  font-weight: 500;
+}
+
+.c-fw-600 {
+  font-weight: 600;
+}
+
+.c-fw-700 {
+  font-weight: 700;
+}
+
 .c-font-12-15 {
   font-size: 12px;
   line-height: 15px;
@@ -8,9 +52,19 @@
   line-height: 16px;
 }
 
+.c-font-12-18 {
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .c-font-14-17 {
   font-size: 14px;
   line-height: 17px;
+}
+
+.c-font-14-20 {
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .c-font-14-24 {
@@ -28,27 +82,104 @@
   line-height: 26px;
 }
 
+.c-font-20-28 {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.c-font-24-31 {
+  font-size: 24px;
+  line-height: 31px;
+}
+
 .c-font-26-33 {
   font-size: 26px;
   line-height: 33px;
 }
 
-.font-color-2 {
-  color: var(--text-color-2);
+.c-font-28-36 {
+  font-size: 28px;
+  line-height: 36px;
 }
 
-.c-text-center {
-  text-align: center;
+.c-font-32-42 {
+  font-size: 32px;
+  line-height: 42px;
 }
 
-@media (min-width: 1280px) {
-  .c-lg-font-48-62 {
-    font-size: 48px;
-    line-height: 62px;
+.c-font-36-42 {
+  font-size: 36px;
+  line-height: 42px;
+}
+
+.c-font-40-48 {
+  font-size: 40px;
+  line-height: 48px;
+}
+
+.c-font-48-51 {
+  font-size: 48px;
+  line-height: 51px;
+}
+
+@media (min-width: 600px) {
+  .c-sm-font-12-16 {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .c-sm-font-16-22 {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .c-sm-font-20-26 {
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .c-sm-font-24-30 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .c-sm-font-28-34 {
+    font-size: 28px;
+    line-height: 34px;
   }
 
   .c-sm-font-36-42 {
     font-size: 36px;
     line-height: 42px;
+  }
+
+  .c-sm-font-40-48 {
+    font-size: 40px;
+    line-height: 48px;
+  }
+
+  .c-sm-font-48-56 {
+    font-size: 48px;
+    line-height: 56px;
+  }
+}
+
+@media (min-width: 900px) {
+  .c-md-font-32-38 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+
+  .c-md-font-48-56 {
+    font-size: 48px;
+    line-height: 56px;
+  }
+}
+
+
+@media (min-width: 1280px) {
+  .c-lg-font-48-56 {
+    font-size: 48px;
+    line-height: 56px;
   }
 }

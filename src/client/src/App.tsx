@@ -7,10 +7,10 @@ import { LoggerService, NetworksService } from '@core/services';
 import { updateNetworks, updateTheme } from '@store/reducers';
 import { RootState } from '@store/store';
 
-import Dashboard from './dashboard-page/components/dashboard/Dashboard';
+import { Dashboard } from './dashboard-page/components';
 import Project from './project-page/components/project/Project';
 import { TermsAndCondition } from './terms-and-condition-page';
-import NotFound from './core/components/not-found/NotFound';
+import { NotFound } from './core/components/not-found';
 import { PrivacyPolicy } from './privacy-policy-page';
 import { Header, Footer } from '@core/components';
 import Home from './home-page/components/home/Home';
@@ -25,7 +25,7 @@ import st from './app.module.css';
 export const App = () => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const scrollTo = useRef(null)
+  const scrollTo = useRef(null);
 
   const app = useSelector((state: RootState) => state.app);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
@@ -76,7 +76,7 @@ export const App = () => {
                 scrollTo={ scrollTo }
                 overflow-behavior="{ x: 'h', y: 's' }"
               >
-                <div>
+                <div className={ st['pages-wrapper'] }>
                   <Routes>
                     <Route path="/" exact element={<Home />} />
                     <Route path="/project/:id" exact element={<Project />} />

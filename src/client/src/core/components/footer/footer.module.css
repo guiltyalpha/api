@@ -1,4 +1,5 @@
 .footer {
+  position: relative;
   padding: 48px 55px;
   display: flex;
   justify-content: space-between;

@@ -1,0 +1,35 @@
+.wrapper {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 260px;
+  overflow: hidden;
+}
+
+.color {
+  position: absolute;
+  width: 100%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 70px;
+  border-top-right-radius: 70px;
+  border-top-left-radius: 70px;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(280.87deg, var(--decor-c1) 20.45%, var(--decor-c2) 41.25%, var(--decor-c3) 72.03%, var(--decor-c4) 94.43%);
+  opacity: 0.6;
+  filter: blur(35px);
+  overflow: hidden;
+}
+
+.icon {
+  position: absolute;
+  bottom: -391px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  max-width: 100%;
+}

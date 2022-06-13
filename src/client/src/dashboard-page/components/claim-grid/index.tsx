@@ -6,12 +6,29 @@ import { Box, CircularProgress, Grid } from '@mui/material';
 import { Card, Link } from '@shared/components';
 import { LoggerService } from '@core/services';
 import { Allocation, ButtonRenamingData } from '@base/dashboard-page/models';
-import { ClaimButton, Placeholder } from '@base/dashboard-page/components';
 import { DateService, HelperService, WalletService } from '@shared/services';
 import { RootState } from '@store/store';
 import { Network } from '@shared/models';
 
-function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: number, projectAbi: any, network: Network, onSuccess: () => void }) {
+import { ClaimButton } from './claim-button';
+
+type Props = {
+  list: Allocation[]
+  title: string
+  chainId: number
+  projectAbi: any
+  network: Network
+  onSuccess: () => void
+}
+
+export const ClaimGrid = ({
+  list,
+  title,
+  chainId,
+  projectAbi,
+  network,
+  onSuccess,
+}: Props) => {
   const defaultButtonName = 'Claim Tokens';
 
   const wallet = useSelector((state: RootState) => state.wallet);
@@ -23,7 +40,8 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
 
   const onSwitchNetworkClick = () => {
     setLoading(true);
-    WalletService.checkNetwork(props.chainId, wallet.network.chainId)
+
+    WalletService.checkNetwork(chainId, wallet.network.chainId)
       .then((state: string) => {
         setIsSameNetwork(state !== 'rejected');
         setLoading(false);
@@ -44,9 +62,10 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 97);
     const signer = provider.getSigner(address);
-    const contract = new ethers.Contract(allocation.projectAddress, props.projectAbi, signer);
+    const contract = new ethers.Contract(allocation.projectAddress, projectAbi, signer);
 
     setSaleInProgress(allocation.saleId);
+
     try {
       const revertedTransactionCode = 0;
       const claimData = await contract.claim(allocation.saleId.toString());
@@ -61,7 +80,7 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
       setButtonRenamingData({ name: 'Success', saleId: allocation.saleId });
       resetButtonName(allocation.saleId);
 
-      props.onSuccess();
+      onSuccess();
     } catch (err: any) {
       LoggerService.error('Error during claiming', err);
       requestFailed(allocation.saleId, err);
@@ -87,7 +106,7 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
     provider.on('network', (newNetwork) => {
-      setIsSameNetwork(newNetwork && newNetwork.chainId === props.chainId);
+      setIsSameNetwork(newNetwork && newNetwork.chainId === chainId);
     });
 
     return function cleanup() {
@@ -97,13 +116,13 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
 
   return (
     <>
-      {!!props.list?.length &&
+      {!!list?.length &&
         <Grid container
           className="c-sm-container"
           columnSpacing={ { xs: 1, md: 3 } }
           alignItems="stretch"
         >
-          { props.list.map((allocation: Allocation) => (
+          { list.map((allocation: Allocation) => (
             <Grid
               item
               mt={ 3 }
@@ -114,34 +133,33 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
             >
               <Card
                 status="Sale Ended"
-                network={props.network}
-                imgUrl={allocation.previewImage}
+                network={ network }
+                imgUrl={ allocation.previewImage }
                 imgAlt="project image"
-                title={allocation.projectName}
-                info={
-                  isSameNetwork
-                    ? (
-                      <ClaimButton
-                        allocation={allocation}
-                        type="primary"
-                        className="c-full-width"
-                        buttonRenamingData={ButtonRenamingData}
-                        saleInProgress={saleInProgress}
-                        onClick={onClaimed}
-                      />
-                    )
-                    : (
-                      loading
-                        ? <div className="c-flex-center c-full-width"><CircularProgress color="inherit" /></div>
-                        : (
-                          <div className="c-text-center c-full-width">
-                            <Link className="c-pointer" style={{ color: '#222222' }} underline="always" onClick={() => onSwitchNetworkClick()}> Switch the wallet network </Link>
+                title={ allocation.projectName }
+                info={ isSameNetwork ? (
+                  <ClaimButton
+                    allocation={ allocation }
+                    type="primary"
+                    className="c-full-width"
+                    buttonRenamingData={ ButtonRenamingData }
+                    saleInProgress={ saleInProgress }
+                    onClick={ onClaimed }
+                  />
+                ) : (
+                  loading ? <div className="c-flex-center c-full-width"><CircularProgress color="inherit" /></div> : (
+                    <div className="c-text-center c-full-width">
+                      <Link
+                        className="c-pointer"
+                        style={ { color: '#222222' } }
+                        underline="always"
+                        onClick={ () => onSwitchNetworkClick() }
+                      >Switch the wallet network</Link>
 
-                            <div>to check the ability to claim</div>
-                          </div>
-                        )
-                    )
-                }
+                      <div>to check the ability to claim</div>
+                    </div>
+                  )
+                ) }
               >
                 <div className="c-full-width">
                   <div className="c-flex-between">
@@ -178,18 +196,6 @@ function ClaimGrid(props: { list: Array<Allocation>, title: string, chainId: num
           ))}
         </Grid>
       }
-
-      { !props.list?.length &&
-        <Placeholder>
-          <>
-            <Box mt={ 27.5 }>You don&#39;t have any</Box>
-
-            <div>{ props.title } projects yet</div>
-          </>
-        </Placeholder>
-      }
     </>
   );
-}
-
-export default ClaimGrid;
+};

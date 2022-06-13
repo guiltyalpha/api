@@ -1,0 +1,5 @@
+.card {
+  display: block;
+  text-decoration: none;
+  flex: 1;
+}

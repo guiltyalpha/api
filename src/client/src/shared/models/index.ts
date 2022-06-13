@@ -5,6 +5,7 @@ export * from './Wallet';
 export * from './Loading';
 export * from './Card';
 export * from './DropList';
+export * from './Select';
 export * from './TabsData';
 export * from './AccordionType';
 export * from './AppType';

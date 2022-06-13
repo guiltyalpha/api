@@ -12,6 +12,7 @@
   --color-b4: #101313;
   --color-b5: #333333;
   --color-b7: rgba(34, 34, 34, 0.1);
+  --color-b8: #171c1c;
 
   /* orange */
   --color-o1: #EE501B;
@@ -28,6 +29,7 @@
   --color-g6: #909090;
   --color-g7: rgb(133, 146, 158);
   --color-g8: #fafafa;
+  --color-g9: #bbbbbb;
 
   /* green */
   --color-gr1: #00B99B;
@@ -41,11 +43,17 @@
   /* purple */
   --color-pr1: #9C16EF;
 
+  --xs: 0px;
   --sm: 600px;
+  --md: 900px;
+  --lg: 1280px;
+  --xl: 1536px;
+
   --header-height: 70px;
   --sidebar-width: 270px;
 
   --font-family-1: 'Space Grotesk', 'DM Sans', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-family-2: 'DM Sans', 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 
   /* Changeable variables */
 
@@ -131,13 +139,32 @@
   --sidebar-submenu-text-color: var(--color-g5);
   --sidebar-submenu-hover-text-color: var(--color-o2);
   --sidebar-footer-text: var(--color-b1);
-  --sidebar-decor-c1: var(--color-g3);
-  --sidebar-decor-c2: var(--color-g6);
-  --sidebar-decor-c3: var(--color-g5);
-  --sidebar-decor-c4: var(--color-b5);
+
+  /* select */
+  --select-color: var(--color-o2);
+  --select-item-text-color: var(--color-w1);
+  --select-background-hover-color: var(--color-w2);
 
   /* scrollbar */
   --scrollbar-background-color: var(--color-o2);
+
+  /* decor */
+  --decor-c1: var(--color-g3);
+  --decor-c2: var(--color-g6);
+  --decor-c3: var(--color-g5);
+  --decor-c4: var(--color-b5);
+
+  /* card */
+  --card-text-color: var(--color-b1);
+  --card-text-color-2: var(--color-g9);
+  --card-text-color-3: var(--color-gr1);
+  --card-border-color: var(--color-g9);
+  --card-background-color: var(--color-g4);
+  --card-loader-background-color: var(--color-g5);
+
+  /* placeholder */
+  --placeholder-text-color: var(--color-b3);
+  --placeholder-background-color: linear-gradient(180deg, rgba(255, 255, 255, 0.15) -11.21%, rgba(255, 255, 255, 0.15735) -2.91%, rgba(255, 255, 255, 0.180184) 5.39%, rgba(255, 255, 255, 0.219411) 13.69%, rgba(255, 255, 255, 0.2753) 22%, rgba(255, 255, 255, 0.347009) 30.3%, rgba(255, 255, 255, 0.432101) 38.6%, rgba(255, 255, 255, 0.526288) 46.9%, rgba(255, 255, 255, 0.623712) 55.2%, rgba(255, 255, 255, 0.717899) 63.5%, rgba(255, 255, 255, 0.802991) 71.8%, rgba(255, 255, 255, 0.8747) 80.1%, rgba(255, 255, 255, 0.930589) 88.4%, rgba(255, 255, 255, 0.969817) 96.7%, rgba(255, 255, 255, 0.99265) 105%, #101313 113.3%);
 }
 
 [data-theme="dark"] {
@@ -150,6 +177,9 @@
 
   /* text link */
   --text-link-color: var(--color-gr2);
+
+  /* text */
+  --text-color-2: var(--color-w1);
 
   /* button main */
   --button-main-text-color: var(--color-w1);
@@ -166,14 +196,33 @@
   --sidebar-submenu-text-color: var(--color-g5);
   --sidebar-submenu-hover-text-color: var(--color-gr2);
   --sidebar-footer-text: var(--color-w1);
-  --sidebar-decor-c1: var(--color-gr2);
-  --sidebar-decor-c2: var(--color-bl1);
-  --sidebar-decor-c3: var(--color-pr1);
-  --sidebar-decor-c4: var(--color-bl2);
+
+  /* decor */
+  --decor-c1: var(--color-gr2);
+  --decor-c2: var(--color-bl1);
+  --decor-c3: var(--color-pr1);
+  --decor-c4: var(--color-bl2);
 
   /* social-medial */
   --social-medial-hover-color: var(--color-gr2);
 
+
+  /* select */
+  --select-color: var(--color-gr2);
+  --select-item-text-color: var(--color-w1);
+
   /* scrollbar */
   --scrollbar-background-color: var(--color-gr2);
+
+  /* card */
+  --card-text-color: var(--color-b1);
+  --card-text-color-2: var(--color-g9);
+  --card-text-color-3: var(--color-gr1);
+  --card-border-color: var(--color-g9);
+  --card-background-color: var(--color-b8);
+  --card-loader-background-color: var(--color-g5);
+
+  /* placeholder */
+  --placeholder-text-color: var(--color-g3);
+  --placeholder-background-color: linear-gradient(180deg, rgba(16, 19, 19, 0.15) -11.21%, rgba(16, 19, 19, 0.15735) -2.91%, rgba(16, 19, 19, 0.180184) 5.39%, rgba(16, 19, 19, 0.219411) 13.69%, rgba(16, 19, 19, 0.2753) 22%, rgba(16, 19, 19, 0.347009) 30.3%, rgba(16, 19, 19, 0.432101) 38.6%, rgba(16, 19, 19, 0.526288) 46.9%, rgba(16, 19, 19, 0.623712) 55.2%, rgba(16, 19, 19, 0.717899) 63.5%, rgba(16, 19, 19, 0.802991) 71.8%, rgba(16, 19, 19, 0.8747) 80.1%, rgba(16, 19, 19, 0.930589) 88.4%, rgba(16, 19, 19, 0.969817) 96.7%, rgba(16, 19, 19, 0.99265) 105%, #101313 113.3%);
 }

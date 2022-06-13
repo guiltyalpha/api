@@ -407,6 +407,57 @@ function Icons() {
             <path d="M20 12H3" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
             <path d="M15 6L21 12L15 18" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
           </symbol>
+
+          <symbol id="decor" viewBox="0 0 757 528" fill="none">
+            <g clipPath="url(#clip0_668_3268)">
+              <mask id="mask0_668_3268" style={ { maskType: 'alpha' } } maskUnits="userSpaceOnUse" x="0" y="0" width="803" height="803">
+                <rect width="803" height="803" fill="url(#paint0_radial_668_3268)"/>
+              </mask>
+
+              <g mask="url(#mask0_668_3268)">
+                <line x1="0.5" y1="149.457" x2="802.5" y2="149.457" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="275.422" x2="802.5" y2="275.422" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="401.383" x2="802.5" y2="401.383" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="527.34" x2="802.5" y2="527.34" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="23.5" x2="802.5" y2="23.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="24.5001" y1="0.5" x2="24.5" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="150.46" y1="0.5" x2="150.46" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="276.421" y1="0.5" x2="276.421" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="402.382" y1="0.5" x2="402.382" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="528.343" y1="0.5" x2="528.343" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="654.304" y1="0.5" x2="654.304" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="780.265" y1="0.5" x2="780.265" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+
+                <g opacity="0.6" filter="url(#filter0_f_668_3268)">
+                  <path fillRule="evenodd" clipRule="evenodd" d="M351.569 213.245C456.315 208.962 541.173 261.596 629.529 304.748C758.575 367.772 954.125 400.895 973.336 516.906C992.662 633.611 839.919 727.221 709.96 790.454C604.652 841.692 475.124 833.306 351.569 819.431C249.942 808.018 167.007 767.611 85.1116 720.284C-17.1689 661.176 -176.086 614.774 -171.92 516.906C-167.75 418.95 -0.350342 385.63 101.882 326.328C181.982 279.864 251.106 217.354 351.569 213.245Z" fill="url(#paint1_linear_668_3268)"/>
+                </g>
+              </g>
+            </g>
+
+            <defs>
+              <filter id="filter0_f_668_3268" x="-274" y="111" width="1351" height="821" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+                <feFlood floodOpacity="0" result="BackgroundImageFix"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+                <feGaussianBlur stdDeviation="51" result="effect1_foregroundBlur_668_3268"/>
+              </filter>
+
+              <radialGradient id="paint0_radial_668_3268" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(401.5 401.5) rotate(90) scale(401.5)">
+                <stop stopColor="#C4C4C4"/>
+                <stop offset="1" stopColor="#C4C4C4" stopOpacity="0"/>
+              </radialGradient>
+
+              <linearGradient id="paint1_linear_668_3268" x1="656" y1="617" x2="-270.471" y2="406.586" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#87F696"/>
+                <stop offset="0.28125" stopColor="#00FFFF"/>
+                <stop offset="0.697144" stopColor="#9C16EF"/>
+                <stop offset="1" stopColor="#4200FF"/>
+              </linearGradient>
+
+              <clipPath id="clip0_668_3268">
+                <rect width="803" height="528" fill="white"/>
+              </clipPath>
+            </defs>
+          </symbol>
         </defs>
       </svg>
     </div>
