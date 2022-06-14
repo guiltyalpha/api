@@ -1,10 +1,9 @@
 import React from 'react';
 import classnames from 'classnames';
-import { Box } from '@mui/material';
 
 import { ProjectStatusService } from '@home-page/services';
 import { CardParams } from '@shared/models';
-import { SkeletonLoader } from '../skeleton-loader';
+import { Skeleton } from './skeleton';
 
 import st from './card.module.css';
 
@@ -13,7 +12,6 @@ export const Card = ({
   imgAlt,
   status,
   title,
-  subTitle,
   info,
   children,
   network,
@@ -23,100 +21,48 @@ export const Card = ({
 
   return (
       <div className={ classnames(st.card, { [st.loader]: !loaded }) }>
-        <div className={ classnames( st['card-img'], 'c-flex-center c-flex-items-center') }>
-          { imgUrl && imgAlt && loaded && (
-            <img src={ imgUrl } alt={ imgAlt } />
-          ) }
-
-          { !loaded && (
-            <SkeletonLoader
-              height="200px"
-              width='100%'
-            />
-          ) }
-        </div>
-
-        <div className={ st['card-info'] }>
-          <div className="c-flex c-flex-items-center">
-            { status && loaded && (
-              <p className={ classnames(st[transformedStatus], 'c-font-12-18 c-letter-spacing-2 c-font-color') }>{ status }</p>
+        { loaded && (
+          <div className={ st['img-wrapper'] }>
+            { status && (
+              <p className={ classnames(st[transformedStatus], 'c-font-12-16 c-letter-spacing-2 c-font-color c-font-family-1') }>{ status }</p>
             ) }
 
-            { !loaded && (
-              <SkeletonLoader
-                width='55%'
-              />
-            ) }
-
-            { !!network && loaded && (
-              <div className={ classnames( st['card-network'], 'c-flex') }>
-                <img className="c-vertical-middle" src={ network.icon } alt="network"/>
-
-                <span className="c-vertical-middle c-font-12-18">{ network.networkName }</span>
-              </div>
-            ) }
-
-            { !loaded && (
-              <Box
-                width='35%'
-                ml='auto'
-              >
-                <SkeletonLoader
-                  width='100%'
-                />
-              </Box>
+            { imgUrl && imgAlt && (
+              <img src={ imgUrl } alt={ imgAlt } />
             ) }
           </div>
+        ) }
 
-          { title && loaded && (
-            <Box mt={ 1 }>
-              <p className="c-font-bold c-font-20-28 c-font-color">{ title }</p>
-            </Box>
-          ) }
+        { loaded && (
+          <div className={ st.info }>
+            <div className={ st.header }>
+              { title && (
+                <p className={ classnames( st.title, 'c-font-bold c-font-20-24 c-font-color c-font-family-1') }>{ title }</p>
+              ) }
 
-          { !loaded && (
-            <Box
-              mt={ 2 }
-              mb={ 2 }
-            >
-              <SkeletonLoader width='75%'/>
-            </Box>
-          ) }
+              { !!network && (
+                <div className={ st.network }
+                >
+                  <img className="c-vertical-middle" src={ network.icon } alt="network"/>
+                </div>
+              ) }
+            </div>
 
-          { subTitle && loaded && (
-            <Box mt={ 1 } className={ st['card-description'] }>
-              <p className="c-font-16-22 c-clamp-four-lines c-font-color">{ subTitle }</p>
-            </Box>
-          ) }
+            { children && (
+              <>
+                { children }
+              </>
+            ) }
 
-          { !loaded && (
-            <Box
-              mt={ 1 }
-            >
-              <SkeletonLoader width='100%'/>
-            </Box>
-          ) }
+            { info && loaded && (
+              <>
+                { info }
+              </>
+            ) }
+          </div>
+        ) }
 
-          { children && loaded && (
-            <Box mt={ 2.5 } pt={ 2.5 } className={ classnames( st['card-details'], 'c-flex c-font-color') }>
-              { children }
-            </Box>
-          ) }
-
-          { info && loaded && (
-            <Box mt={ 2.5 } pt={ 2.5 } className={ classnames( st['card-details'], 'c-flex c-font-color') }>
-              { info }
-            </Box>
-          ) }
-
-          { !loaded && (
-            <Box
-              mt='auto'
-            >
-              <SkeletonLoader width='100%' height="48px" borderRadius={ 10 }/>
-            </Box>
-          ) }
-        </div>
+        { !loaded && <Skeleton /> }
       </div>
   );
 };

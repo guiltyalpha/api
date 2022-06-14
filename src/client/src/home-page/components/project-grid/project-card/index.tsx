@@ -1,6 +1,8 @@
 import React from 'react';
-
 import { Link } from 'react-router-dom';
+
+import { Box } from '@mui/material';
+
 import { ProjectCardParams } from '@home-page/models';
 import { Card } from '@shared/components';
 
@@ -11,7 +13,6 @@ export const ProjectCard = ({
   img,
   status,
   projectName,
-  projectDescription,
   saleDate,
   raise,
 }: ProjectCardParams) => {
@@ -25,21 +26,20 @@ export const ProjectCard = ({
         imgAlt="project image"
         status={ status }
         title={ projectName }
-        subTitle={ projectDescription }
       >
-        <>
+        <Box className={ st.details } mt={ 2.25 }>
           <div className={ st.detail }>
-            <p className="c-font-12-18 c-letter-spacing-2">SALE DATE:</p>
+            <p className="c-font-12-16 c-letter-spacing-2 c-font-color-2 c-font-family-1">SALE DATE:</p>
 
-            <p className="c-font-bold c-font-20-28">{ saleDate || 'TBA' }</p>
+            <p className="c-font-bold c-font-16-22 c-font-color c-font-family-1">{ saleDate || 'TBA' }</p>
           </div>
 
-          <div>
-            <p className="c-font-12-18 c-letter-spacing-2">RAISE:</p>
+          <div className={ st.detail }>
+            <p className="c-font-12-16 c-letter-spacing-2 c-font-color-2 c-font-family-1">RAISE:</p>
 
-            <p className="c-font-bold c-font-20-28">{ raise || 'TBA' }</p>
+            <p className="c-font-bold c-font-16-22 c-font-color c-font-family-1">{ raise || 'TBA' }</p>
           </div>
-        </>
+        </Box>
       </Card>
     </Link>
   );

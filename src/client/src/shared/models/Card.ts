@@ -6,7 +6,6 @@ export interface CardParams {
   status?: string
   title?: string
   info?: ReactElement
-  subTitle?: string
   children?: ReactElement
   loaded?: boolean
   network?: {

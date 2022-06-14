@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ethers } from 'ethers';
 import { useSelector } from 'react-redux';
 import { Box, CircularProgress, Grid } from '@mui/material';
+import classnames from 'classnames';
 
 import { Card, Link } from '@shared/components';
 import { LoggerService } from '@core/services';
@@ -12,9 +13,10 @@ import { Network } from '@shared/models';
 
 import { ClaimButton } from './claim-button';
 
+import st from './claim-grid.module.css';
+
 type Props = {
   list: Allocation[]
-  title: string
   chainId: number
   projectAbi: any
   network: Network
@@ -23,7 +25,6 @@ type Props = {
 
 export const ClaimGrid = ({
   list,
-  title,
   chainId,
   projectAbi,
   network,
@@ -132,65 +133,82 @@ export const ClaimGrid = ({
               key={ allocation.saleId }
             >
               <Card
-                status="Sale Ended"
                 network={ network }
                 imgUrl={ allocation.previewImage }
                 imgAlt="project image"
                 title={ allocation.projectName }
                 info={ isSameNetwork ? (
-                  <ClaimButton
-                    allocation={ allocation }
-                    type="primary"
-                    className="c-full-width"
-                    buttonRenamingData={ ButtonRenamingData }
-                    saleInProgress={ saleInProgress }
-                    onClick={ onClaimed }
-                  />
+                  <Box
+                    mt={ 2 }
+                  >
+                    <ClaimButton
+                      allocation={ allocation }
+                      type="primary"
+                      className="c-full-width"
+                      buttonRenamingData={ ButtonRenamingData }
+                      saleInProgress={ saleInProgress }
+                      onClick={ onClaimed }
+                    />
+                  </Box>
                 ) : (
                   loading ? <div className="c-flex-center c-full-width"><CircularProgress color="inherit" /></div> : (
-                    <div className="c-text-center c-full-width">
+                    <div className="c-text-center c-full-width c-font-16-22 c-font-color-2 c-font-family-1 c-fw-500">
                       <Link
                         className="c-pointer"
-                        style={ { color: '#222222' } }
+                        style={ { color: 'var(--text-color-3)' } }
                         underline="always"
                         onClick={ () => onSwitchNetworkClick() }
                       >Switch the wallet network</Link>
 
-                      <div>to check the ability to claim</div>
+                      <p>to check the ability to claim</p>
                     </div>
                   )
                 ) }
               >
-                <div className="c-full-width">
+                <Box
+                  mt={ 2 }
+                >
                   <div className="c-flex-between">
-                    <div className="c-font-16-22 c-font-bold">Available now:</div>
-                    <div className="c-font-16-22">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.tokenSymbol }</div>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Available now:</p>
+
+                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.tokenSymbol }</p>
                   </div>
 
                   <Box
                     className="c-flex-between"
-                    mt={ 1.25 }
+                    mt={ .25 }
                   >
-                    <div className="c-font-16-22 c-font-bold">Claimed:</div>
-                    <div className="c-font-16-22">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.tokenSymbol }</div>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Claimed:</p>
+
+                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.tokenSymbol }</p>
                   </Box>
 
                   <Box
                     className="c-flex-between"
-                    mt={ 1.25 }
+                    mt={ .25 }
                   >
-                    <div className="c-font-16-22 c-font-bold">Next claim:</div>
-                    <div className="c-font-16-22">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</div>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Next claim:</p>
+
+                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
                   </Box>
 
                   <Box
                     className="c-flex-between"
-                    mt={ 1.25 }
+                    mt={ .25 }
                   >
-                    <div className="c-font-16-22 c-font-bold">Price:</div>
-                    <div className="c-font-16-22">1 { allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</div>
+                    <div className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Price:</div>
+
+                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">1 { allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</p>
                   </Box>
-                </div>
+                </Box>
               </Card>
             </Grid>
           ))}

@@ -4,6 +4,7 @@
   /* white */
   --color-w1: #fff;
   --color-w2: rgba(250, 250, 250, 0.1);
+  --color-w3: rgba(250, 250, 250, 0.05);
 
   /* black */
   --color-b1: #222222;
@@ -11,8 +12,11 @@
   --color-b3: #666666;
   --color-b4: #101313;
   --color-b5: #333333;
+  --color-b6: #222a2a;
   --color-b7: rgba(34, 34, 34, 0.1);
   --color-b8: #171c1c;
+  --color-b9: rgba(34, 34, 34, 0.05);
+  --color-b10: #080909;
 
   /* orange */
   --color-o1: #EE501B;
@@ -30,6 +34,8 @@
   --color-g7: rgb(133, 146, 158);
   --color-g8: #fafafa;
   --color-g9: #bbbbbb;
+  --color-g10: #fbfbfb;
+  --color-g11: #dadada;
 
   /* green */
   --color-gr1: #00B99B;
@@ -61,6 +67,7 @@
 
   /* text */
   --text-color-2: var(--color-b2);
+  --text-color-3: var(--color-b3);
 
   /* text link */
   --text-link-color: var(--color-o2);
@@ -109,6 +116,11 @@
   --project-status-text-color: var(--color-w1);
   --project-status-background-color: var(--color-gr1);
   --project-partners-subtitle: var(--color-g7);
+
+  --project-detail-background-color: var(--color-b9);
+
+  --project-status-1-color: var(--color-o2);
+  --project-status-2-color: var(--text-color-2);
 
   /* sticky-menu */
   --sticky-menu-border-color: var(--color-b1);
@@ -159,8 +171,9 @@
   --card-text-color-2: var(--color-g9);
   --card-text-color-3: var(--color-gr1);
   --card-border-color: var(--color-g9);
-  --card-background-color: var(--color-g4);
-  --card-loader-background-color: var(--color-g5);
+  --card-background-color: var(--color-g10);
+  --card-background-hover-color: var(--color-g4);
+  --card-loader-background-color: var(--color-g11);
 
   /* placeholder */
   --placeholder-text-color: var(--color-b3);
@@ -180,6 +193,7 @@
 
   /* text */
   --text-color-2: var(--color-w1);
+  --text-color-3: var(--color-g8);
 
   /* button main */
   --button-main-text-color: var(--color-w1);
@@ -206,10 +220,15 @@
   /* social-medial */
   --social-medial-hover-color: var(--color-gr2);
 
-
   /* select */
   --select-color: var(--color-gr2);
   --select-item-text-color: var(--color-w1);
+
+  /* project */
+  --project-detail-background-color: var(--color-w3);
+
+  --project-status-1-color: var(--color-gr2);
+  --project-status-2-color: var(--color-g8);
 
   /* scrollbar */
   --scrollbar-background-color: var(--color-gr2);
@@ -220,7 +239,8 @@
   --card-text-color-3: var(--color-gr1);
   --card-border-color: var(--color-g9);
   --card-background-color: var(--color-b8);
-  --card-loader-background-color: var(--color-g5);
+  --card-background-hover-color: var(--color-b6);
+  --card-loader-background-color: var(--color-b10);
 
   /* placeholder */
   --placeholder-text-color: var(--color-g3);

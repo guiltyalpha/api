@@ -7,7 +7,7 @@ import { Button } from '@shared/components';
 type Props = {
   allocation: Allocation
   type: ButtonType
-  className: string
+  className?: string
   buttonRenamingData: ButtonRenamingData
   saleInProgress: string
   onClick: (data: Allocation) => void

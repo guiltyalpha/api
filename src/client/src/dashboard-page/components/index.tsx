@@ -7,7 +7,7 @@ import { WalletService } from '@shared/services';
 import { LoggerService } from '@core/services';
 import { RootState, store } from '@store/store';
 import { updatePageLoaded, fetchWalletData } from '@store/reducers';
-import { DropListItem, WalletData, Network } from '@shared/models';
+import { DropListItem, Network } from '@shared/models';
 import { Box } from '@mui/material';
 import { AllocationsData } from '../models';
 
@@ -248,7 +248,10 @@ export const Dashboard = () => {
   }, []);
 
   return (
-    <div className={ classnames(st.wrapper, 'c-wrap') }>
+    <Box
+      className={ classnames(st.wrapper, 'c-wrap') }
+      my={ 10 }
+    >
       { !wallet.isConnected && (
         <ConnectWallet
           connectWallet={ connectWallet }
@@ -281,34 +284,23 @@ export const Dashboard = () => {
           </section>
 
           { !cardsLoaded && (
-            <Box
-              mt={ 2 }
-              mb={ 10 }
-            >
+            <Box mt={ 2 }>
               <Placeholder loaded={ false }/>
             </Box>
           ) }
 
           { cardsLoaded && !fetchError && (allocatiosData as any)[chainFilterStatuses[activeChainFilterStatus].type].length > 0 && (
-            <Box
-              mb={ 10 }
-            >
-              <ClaimGrid
-                title={ activeChainFilterStatus === 0 ? 'active' : 'finished' }
-                list={ (allocatiosData as any)[chainFilterStatuses[activeChainFilterStatus].type] }
-                chainId={ chainId }
-                projectAbi={ projectAbi }
-                network={ network }
-                onSuccess={ () => fetchData() }
-              />
-            </Box>
+            <ClaimGrid
+              list={ (allocatiosData as any)[chainFilterStatuses[activeChainFilterStatus].type] }
+              chainId={ chainId }
+              projectAbi={ projectAbi }
+              network={ network }
+              onSuccess={ () => fetchData() }
+            />
           ) }
 
           { cardsLoaded && !fetchError && (allocatiosData as any)[chainFilterStatuses[activeChainFilterStatus].type].length === 0 && (
-            <Box
-              mt={ 2 }
-              mb={ 10 }
-            >
+            <Box mt={ 2 }>
               <Placeholder
                 title={ `You don't have any ${ chainFilterStatuses[activeChainFilterStatus].name.toLocaleLowerCase()}` }
                 subtitle={ `${ (listOfNetworks.find(el => el.value === chainId))?.name } projects yet` }
@@ -316,12 +308,8 @@ export const Dashboard = () => {
             </Box>
           ) }
 
-
           { cardsLoaded && fetchError && (
-            <Box
-              mt={ 2 }
-              mb={ 10 }
-            >
+            <Box mt={ 2 }>
               <Placeholder>
                 <>
                   <Box
@@ -339,6 +327,6 @@ export const Dashboard = () => {
           ) }
         </>
       )}
-    </div>
+    </Box>
   );
 };

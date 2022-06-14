@@ -6,7 +6,7 @@
     linear-gradient(
       to right,
       rgba(255, 255, 255, 0),
-      rgba(255, 255, 255, .5) 50%,
+      rgba(255, 255, 255, .15) 50%,
       rgba(255, 255, 255, 0) 80%
     ),
     var(--card-loader-background-color);

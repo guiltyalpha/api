@@ -7,64 +7,85 @@
   background-color: var(--card-background-color);
   border-radius: 16px;
   overflow: hidden;
-  transition: transform .3s;
+  transition: transform .3s, background-color .3s;
 }
 
 .card:not(.loader):hover {
   transform: scale(1.01);
+  background-color: var(--card-background-hover-color);
 }
 
-.card-img {
+.img-wrapper {
+  position: relative;
   width: 100%;
 }
 
-.card-img img {
+.img-wrapper img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  aspect-ratio: 1.58 / 1;
+  aspect-ratio: 1.82 / 1;
 }
 
-.card-network {
-  margin-left: 8px;
-  padding: 5px 8px;
-  background-color: #fef8eb;
-  letter-spacing: 2px;
-}
-
-.card-network img {
-  max-height: 19px;
-  max-width: 19px;
-  margin-right: 8px;
-}
-
-.card-info {
+.info {
   display: flex;
   flex-direction: column;
   flex-grow: 3;
   padding: 20px;
 }
 
+.header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.title {
+  padding-right: 30px;
+}
+
+.network {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.network img {
+  max-height: 19px;
+  max-width: 19px;
+}
+
 .card-details {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid var(--card-border-color);
 }
 
-.card-description {
-  flex-grow: 3;
+.tba,
+.ended,
+.whitelisting-closed,
+.sale,
+.whitelisting-open {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background-color: var(--card-background-color);
 }
 
 .tba,
 .ended,
 .whitelisting-closed {
-  color: var(--card-text-color);
+  color: var(--project-status-2-color);
 }
 
-.sale {
-  color: var(--card-text-color-2);
-}
-
+.sale,
 .whitelisting-open {
-  color: var(--card-text-color-3);
+  color: var(--project-status-1-color);
 }
