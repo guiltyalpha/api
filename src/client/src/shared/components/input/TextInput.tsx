@@ -16,6 +16,9 @@ function TextInput(props: TextFieldProps) {
               borderColor: '#dddddd',
               fontFamily: 'DM Sans, sans-serif',
             },
+            '& input::placeholder': {
+              fontSize: '16px',
+            },
             '& .MuiOutlinedInput-root': {
               'fieldset': {
                 borderRadius: 0,
