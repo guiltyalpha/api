@@ -76,11 +76,14 @@ function Project() {
   };
 
   const getRequestedData = (id: string) => {
-    const abiPromise = ProjectService.getAbi();
-    const projectPromise = ProjectService.getProject(id);
-    const projectCurrencyAbiPromise = ProjectService.getProjectCurrencyAbi();
+    ProjectService.getProject(id)
+      .then((projectData: GetProject) => {
+        const abiPromise = ProjectService.getAbi(projectData.isNFT ? 'erc721' : 'erc20');
+        const projectCurrencyAbiPromise = ProjectService.getProjectCurrencyAbi();
+        const projectPromise = Promise.resolve(projectData);
 
-    return Promise.all([abiPromise, projectCurrencyAbiPromise, projectPromise])
+        return Promise.all([abiPromise, projectCurrencyAbiPromise, projectPromise]);
+      })
       .then(async ([abiData, projectCurrencyAbiData, projectData]: [any, any, GetProject]) => {
         if (componentMounted.current) {
           setMarkdownData({
