@@ -44,7 +44,7 @@ const theme = createTheme({
   },
 });
 
-if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
+// if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   install(process.env.REACT_APP_GTAG);
   TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
   hotjar.initialize(process.env.REACT_APP_HJID, process.env.REACT_APP_HJSV);
@@ -56,7 +56,7 @@ if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
     environment: process.env.REACT_APP_ENVIRONMENT,
     tracesSampleRate: 1.0,
   });
-}
+// }
 
 ReactDOM.render(
   <React.StrictMode>
