@@ -527,7 +527,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
           >
             <span className="c-text-gray c-font-14-20">Price:</span>
 
-            <span className="c-font-14-20 c-nowrap">{`1 ${tokenCurrency} = ${pricePerToken} ${currency}`}</span>
+            <span className="c-font-14-20 c-nowrap">{`1 ${isNFT ? 'NFT' : tokenCurrency} = ${pricePerToken} ${currency}`}</span>
           </Box>
 
           { !sale.hideAllocation &&
@@ -538,7 +538,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
               >
                 <span className="c-text-gray c-font-14-20">Min/Max allocation:</span>
 
-                <span className="c-font-14-20 c-nowrap">{ minMaxAllocation } { currency }</span>
+                <span className="c-font-14-20 c-nowrap">{ minMaxAllocation } { isNFT ? 'NFT' : currency }</span>
               </Box>
 
               { !!availableAllocation
@@ -553,7 +553,7 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                 >
                   <span className="c-text-gray c-font-14-20">Available allocation:</span>
 
-                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(Math.round(availableAllocation)) } { currency }</span>
+                  <span className="c-font-14-20 c-nowrap">{ HelperService.addNumberSeparator(Math.round(availableAllocation)) } { isNFT ? 'NFT' : currency }</span>
                 </Box>
               )}
             </>
@@ -595,11 +595,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
                       <img
                         className={ classnames( st['token-avatar'], 'c-vertical-middle') }
                         src={ tokenAvatar }
-                        alt={ tokenCurrency }
+                        alt={ isNFT ? 'NFT' : tokenCurrency }
                       />
                     }
 
-                    <span className="c-vertical-middle">{ tokenCurrency }</span>
+                    <span className="c-vertical-middle">{ isNFT ? 'NFT' : tokenCurrency }</span>
                   </div>
 
                   <NumberInput
