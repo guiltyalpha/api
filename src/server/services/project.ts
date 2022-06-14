@@ -119,6 +119,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
+  console.log('SALE:', sale);
   const chain = getChain(sale.project.network);
 
   const precision = getPrecision(sale.minTokenPart);
@@ -126,7 +127,9 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
   const amount = Math.floor(transactionDto.amount * Math.pow(10, precision));
 
   const maxAmount = Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
-
+  console.log('precision:', precision);
+  console.log('amount:', amount);
+  console.log('maxAmount:', maxAmount);
   const messageHash = await callProjectContract(
     {
       contract: sale.project.projectAddress,
