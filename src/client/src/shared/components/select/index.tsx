@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import SelectUnstyled, {
   SelectUnstyledProps,
   selectUnstyledClasses,
@@ -160,25 +160,27 @@ export const Select = ({
   }, []);
 
   return (
-    <CustomSelect
-      value={ selected }
-      onChange={ handleChange }
-      disabled={ !isLoaded }
-    >
-      { items.map(item => (
-        <StyledOption
-          value={ item.value }
-          key={ item.name }
-          disabled={ !isLoaded }
-        >
-          { item.name }
+    <div style={ { position: 'relative' } }>
+      <CustomSelect
+        value={ selected }
+        onChange={ handleChange }
+        disabled={ !isLoaded }
+      >
+        { items.map(item => (
+          <StyledOption
+            value={ item.value }
+            key={ item.name }
+            disabled={ !isLoaded }
+          >
+            { item.name }
 
-          { item.value === selected &&
-            <Icon className="icon-le" name="check-mark" size="14" />
-          }
-        </StyledOption>
-      )) }
-    </CustomSelect>
+            { item.value === selected &&
+              <Icon className="icon-le" name="check-mark" size="14" />
+            }
+          </StyledOption>
+        )) }
+      </CustomSelect>
+    </div>
   );
 };
 
