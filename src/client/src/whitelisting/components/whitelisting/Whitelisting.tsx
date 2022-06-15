@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import classnames from 'classnames';
 import { Box } from '@mui/material';
-import { useFormik } from 'formik';
+import { FormikProps, useFormik } from 'formik';
 import * as yup from 'yup';
 import ReCAPTCHA from 'react-google-recaptcha';
+import { useSelector } from 'react-redux';
+import { RootState } from '@store/store';
 
 import { WhitelistForProject } from '@common/interfaces';
 import { LoggerService } from '@core/services';
@@ -15,9 +17,21 @@ import { TaskData, WhitelistData } from '@base/whitelisting/models';
 
 import st from './whitelisting.module.css';
 
+
+interface FormFields {
+  fullName: string;
+  email: string;
+  wallet: string;
+  twitter: string;
+  telegram: string;
+  reCaptchaToken: string;
+}
+
 function Whitelisting() {
   const navigate = useNavigate();
   const { projectLinkTitle } = useParams();
+
+  const wallet = useSelector((state: RootState) => state.wallet);
 
   const [whitelistData, setWhitelistData] = useState<WhitelistData>();
   const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
@@ -34,7 +48,7 @@ function Whitelisting() {
         setWhitelistData(data);
       })
       .catch((err: any) => {
-        LoggerService.error('Error during switching network', err);
+        LoggerService.error('Data fetching error', err);
       });
   };
 
@@ -60,7 +74,7 @@ function Whitelisting() {
     email: yup.string().email('The email address you\'ve entered is invalid').required('Required'),
     twitter: yup.string().required('Required'),
     telegram: yup.string().required('Required'),
-    reCaptchaToken: yup.string().required('Required'),
+    reCaptchaToken: yup.string().required('Required').nullable(),
     wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string) => {
       if (!wallet) return false;
 
@@ -70,11 +84,11 @@ function Whitelisting() {
     }),
   });
 
-  const formik = useFormik({
+  const formik: FormikProps<FormFields> = useFormik({
     initialValues: {
       fullName: '',
       email: '',
-      wallet: '',
+      wallet: wallet.address,
       twitter: '',
       telegram: '',
       reCaptchaToken: '',
