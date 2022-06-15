@@ -1,6 +1,6 @@
 export const SOCIAL_MEDIA_LINKS = {
-  telegram: 'https://t.me/CPADAnn',
-  discord: 'https://discord.gg/S6YgxUfH5S',
-  twitter: 'https://twitter.com/CpadLaunch',
-  medium: 'https://medium.com/@cpad.launch',
+  telegram: 'https://t.me/AlphaGuiltyAnn',
+  discord: 'https://discord.com/invite/S6YgxUfH5S',
+  twitter: 'http://twitter.com/AGuiltyOfficial',
+  medium: 'https://medium.com/@alpha.guilty',
 }
