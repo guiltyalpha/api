@@ -8,6 +8,7 @@ import { Project } from '../../db/entity/Project';
 import { logger } from '../../shared/logger';
 import { AddCandidateToWhitelistDto, CheckCandidateInWhitelistDto } from '../types/dto/WhitelistDto';
 import { createCandidate } from './candidate';
+import { verifyCaptcha } from './recaptcha';
 
 const log = logger(__filename);
 
@@ -18,6 +19,10 @@ export const addCandidateToWhitelist = async (addCandidateToWhitelistDto: AddCan
   $log.trace('check is whitelisting period open');
   const isSubscriptionPeriodEnded = await isSubscriptionPeriodActive(addCandidateToWhitelistDto.projectId);
   if (isSubscriptionPeriodEnded) throw new Error('isSubscriptionPeriodEnded');
+
+  $log.trace('check is captcha verified');
+  const recaptchaTokenVerified = await verifyCaptcha(addCandidateToWhitelistDto.reCaptchaToken);
+  if (!recaptchaTokenVerified) throw new Error('captcha token is not verified');
 
   $log.trace('check if wallet is whitelisted');
   const isCandidateWithWalletAddedToProject = await isWalletWhitelisted(

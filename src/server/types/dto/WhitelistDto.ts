@@ -26,6 +26,10 @@ export class AddCandidateToWhitelistDto {
   @Expose()
   @IsString()
   telegram!: string;
+
+  @Expose()
+  @IsString()
+  reCaptchaToken!: string;
 }
 
 export class CheckCandidateInWhitelistDto {
