@@ -193,7 +193,33 @@ const getParticipations = async (investorId: number, network: string): Promise<P
     order: { createdAt: 'ASC' },
   });
 
-  return participations.filter((x) => x.sale.project.network === network);;
+  return participations.filter((x) => x.sale.project.network === network);
+};
+
+export const getDashboardProjectsList = async (
+  wallet: string,
+  network: Project['network'],
+): Promise<{ list: DashboardProject[] }> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getDashboardProjectsList' });
+  $log.trace(
+    {
+      props: {
+        wallet,
+        network,
+      },
+    },
+    'getDashboardProjectsList',
+  );
+
+  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
+
+  if (!investor) return { list: [] };
+
+  const participations = await getParticipations(investor.id, network);
+
+  const list: DashboardProject[] = await getDashboardProjects(participations, investor.id);
+
+  return { list };
 };
 
 export const getDashboard = async (
