@@ -5,10 +5,11 @@ interface INetwork {
 
 export interface IApplication {
   id: number
-  name: string
-  network: INetwork
-  saleDate: any
-  tier: string
-  status: boolean
+  projectName: string
+  projectNetwork: INetwork
+  projectStartAt: string
+  projectEndAt: string
+  status: string
+  linkTitle: string
   options?: any
 }

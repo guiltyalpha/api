@@ -1,14 +1,10 @@
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.APPLIED,
+.PARTICIPATED,
+.NOT-FUNDED,
+.NOT-WHITELISTED {
+  color: var(--project-status-2-color);
 }
 
-.item {
-  background-color: var(--aplications-background-color);
-  border-bottom: 1px solid var(--aplications-border-color);
-}
-
-.item:first-child {
-  border-top: 1px solid var(--aplications-border-color);
+.WHITELISTED {
+  color: var(--project-status-1-color);
 }

@@ -1,13 +1,13 @@
 import * as React from 'react';
-// import classnames from 'classnames';
 import { styled } from '@mui/system';
 import { ITableColumn } from '@base/shared/models';
+import { SkeletonLoader } from '@base/shared/components';
 
 const HeaderRoot = React.forwardRef(function HeaderRoot(
   props: {
-    className?: string,
+    className?: string
     columns: ITableColumn<any>[]
-    mobile: number,
+    mobile: number
   },
   ref: React.ForwardedRef<any>,
 ) {
@@ -32,20 +32,21 @@ const HeaderRoot = React.forwardRef(function HeaderRoot(
 
 const BodyRoot = React.forwardRef(function BodyRoot(
   props: {
-    className?: string,
+    className?: string
     columns: ITableColumn<any>[]
     items: any[]
     emptyTitle?: string
     mobile: number
+    loaded: boolean
   },
   ref: React.ForwardedRef<any>,
 ) {
-  const { className, columns, items, emptyTitle, ...other } = props;
+  const { className, columns, items, emptyTitle, loaded, ...other } = props;
 
   return (
     <section className={ className } ref={ ref } { ...other }>
       <ul className="table-body-list">
-        { items && items.length > 0 ? (
+        { items && items.length > 0 && loaded && (
           items.map((item, ii) => (
             <li className='table-body-item' key={ ii }>
               <ul className='table-body-item-content-list'>
@@ -65,9 +66,32 @@ const BodyRoot = React.forwardRef(function BodyRoot(
               </ul>
             </li>
           ))
-        ) : (
+        ) }
+
+        { items && items.length === 0 && loaded && (
           <li className='table-body-item'>
             <p className="table-empty">{ emptyTitle ? emptyTitle : 'Nothing found' }</p>
+          </li>
+        ) }
+
+        { !loaded && (
+          <li className='table-body-item'>
+            <ul className='table-body-item-content-list'>
+              { columns.map((column, ic) => {
+                return (
+                  <li
+                    className='table-body-item-content-list-item'
+                    key={ ic }
+                    style={ { width: column.width } }
+                  >
+                    <SkeletonLoader
+                      height="22px"
+                      width='100%'
+                    />
+                  </li>
+                );
+              }) }
+            </ul>
           </li>
         ) }
       </ul>
@@ -134,8 +158,8 @@ const Body = styled(BodyRoot)(
       '&::after': {
         position: 'absolute',
         bottom: 0,
-        left: '20px',
-        right: '20px',
+        left: '15px',
+        right: '15px',
         content: '""',
         borderBottom: '1px solid var(--table-border-color)',
       },
@@ -144,8 +168,8 @@ const Body = styled(BodyRoot)(
         '&::before': {
           position: 'absolute',
           top: 0,
-          left: '20px',
-          right: '20px',
+          left: '15px',
+          right: '15px',
           content: '""',
           borderBottom: '1px solid var(--table-border-color)',
         },
@@ -208,6 +232,7 @@ interface ITable {
   items: any[] | []
   emptyTitle?: string
   mobile: number
+  loaded?: boolean
 }
 
 export const Table = ({
@@ -215,17 +240,26 @@ export const Table = ({
   items,
   emptyTitle,
   mobile,
+  loaded
 }: ITable) => {
   return (
     <Root>
-      <Header columns={ columns } mobile={ mobile } />
+      <Header
+        columns={ columns }
+        mobile={ mobile }
+      />
 
       <Body
         columns={ columns }
         items={ items }
         emptyTitle={ emptyTitle }
         mobile={ mobile }
+        loaded={ loaded }
       />
     </Root>
   );
+};
+
+Table.defaultProps = {
+  loaded: true
 }

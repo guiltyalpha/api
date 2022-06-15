@@ -1,27 +1,49 @@
-import React, { useRef, useEffect } from 'react';
+import React from 'react';
+import { Box } from '@mui/material';
+import { useNavigate } from'react-router-dom';
 
-import { DashboardService } from '@base/dashboard-page/services';
-import { LoggerService } from '@core/services';
-
-import { Table } from '@shared/components';
+import { Table, Link } from '@shared/components';
 import { ITableColumn, IApplication } from '@shared/models';
+import { IProject } from '@base/dashboard-page/models';
 
 import st from './applications.module.css';
 
-export const Applications = () => {
-  const componentMounted = useRef(true);
+type Props = {
+  projects: IProject[]
+  dataLoaded: boolean
+}
 
+export const Applications = ({
+  projects,
+  dataLoaded,
+}: Props) => {
+  let navigate = useNavigate();
   const columns: ITableColumn<IApplication>[] = [
     {
       header: 'Project Name',
-      render: ({ name }) => name,
+      render: ({ projectName, linkTitle, status }) => (
+        <Link
+          style={ { color: 'var(--table-body-text-color)', opacity: status !== 'WHITELISTED' ? .5 : 1 } }
+          underline="hover"
+          onClick={ () => navigate(linkTitle) }>
+            { projectName }
+        </Link>
+      ),
       width: '27%',
     },
     {
       header: 'Network',
-      render: ({ network }: IApplication) => (
+      render: ({ projectNetwork, status }: IApplication) => (
         <>
-          { network?.icon && <img src={ network?.icon } alt="" width="28" height="28" /> }
+          { projectNetwork?.icon && (
+            <img
+              src={ projectNetwork?.icon }
+              style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }
+              alt=""
+              width="22"
+              height="22"
+            />
+          ) }
         </>
       ),
       width: '10%',
@@ -29,17 +51,31 @@ export const Applications = () => {
     },
     {
       header: 'Sale date',
-      render: ({ saleDate }: IApplication) => saleDate,
+      render: ({ projectStartAt, projectEndAt, status }: IApplication) => (
+        <>
+          { projectStartAt && <p style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }>{ projectStartAt }</p> }
+
+          { projectEndAt && <p style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }>{ projectEndAt }</p> }
+        </>
+      ),
       width: '28%',
     },
     {
       header: 'Status',
-      render: ({ status }: IApplication) => status,
+      render: ({ status }: IApplication) => (
+        <p className={ st[status]} style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }>{ status }</p>
+      ),
       width: '23%',
     },
     {
       header: 'Options',
-      render: () => <button>Details</button>,
+      render: ({ linkTitle }) => (
+        <Link
+          underline="hover"
+          onClick={ () => navigate(linkTitle) }>
+            Details
+        </Link>
+      ),
       hideHeader: true,
       width: '12%',
       align: 'flex-end'
@@ -55,32 +91,19 @@ export const Applications = () => {
     },
   ];
 
-  const fetchData = async () => {
-    try {
-      const data = await DashboardService.getApplications();
-      console.log(data);
-
-    } catch (err) {
-      LoggerService.error('Error during fetch data', err);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-
-    return () => {
-      componentMounted.current = false;
-    }
-  }, []);
-
   return (
     <>
-      <p className="c-font-color c-font-16-22 c-sm-font-24-30 c-md-font-32-38 c-fw-700">Your applications</p>
+      <Box
+        component='p'
+        className="c-font-color c-font-16-22 c-sm-font-24-30 c-md-font-32-38 c-fw-700"
+        mb={ 1.375 }
+      >Your applications</Box>
 
       <Table
         mobile={ 1085 }
         columns={ columns }
-        items={ items }
+        items={ projects }
+        loaded={ dataLoaded }
         emptyTitle="You haven't participated in any projects"
       />
     </>

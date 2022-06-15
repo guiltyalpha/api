@@ -7,6 +7,6 @@ export default class DashboardService {
   }
 
   public static getApplications(): Promise<any> {
-    return api.get('dashboard');
+    return api.get('/dashboard/projects');
   }
 }
