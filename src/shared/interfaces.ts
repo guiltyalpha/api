@@ -76,4 +76,5 @@ export interface Dashboard {
   projectCurrency: string;
   pricePerToken: number;
   availableClaim: number;
+  isNft: boolean;
 }

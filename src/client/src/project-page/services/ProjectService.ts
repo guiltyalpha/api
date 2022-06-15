@@ -7,8 +7,8 @@ export default class ProjectService {
     return api.get(`project/${id}`);
   }
 
-  public static getAbi(): Promise<any> {
-    return api.get('abi');
+  public static getAbi(type: 'erc20' | 'erc721'): Promise<any> {
+    return api.get(`abi/${type}`);
   }
 
   public static getProjectCurrencyAbi(): Promise<any> {
