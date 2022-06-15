@@ -15,7 +15,6 @@
       "@styles/*": ["./src/styles/*"],
       "@core/*": ["./src/core/*"],
       "@home-page/*": ["./src/home-page/*"],
-      "@whitelisting/*": ["./src/whitelisting/*"],
       "@base/*": ["./src/*"],
       "@store/*": ["./src/store/*"],
       "@shared/*": ["./src/shared/*"]
