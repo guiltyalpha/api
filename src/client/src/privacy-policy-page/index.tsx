@@ -15,7 +15,7 @@ export const PrivacyPolicy = () => {
         component="p"
         className="c-font-16-22 font-color-2"
         sx={ { mb: 4 } }
-      >Herein is provided the privacy policy of Alphaguilty (owner and operator of <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link>) This Privacy Policy describes how <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> will manage end user’s personal information which we collect as a result of your use of <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link>, your use of our websites located at <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">https://alphaguilty.io</Link> and any pages or websites under the &#39;Alphaguilty&#39; brand including any tablet or mobile phone applications that are owned and/or operated by us or whenever we otherwise deal with you. Alphaguilty is committed to ensuring that the personal information we collect about you is protected and is used, stored and disclosed in accordance with the Privacy Act and this Privacy Policy.</Box>
+      >Herein is provided the privacy policy of AlphaGuilty (owner and operator of <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link>) This Privacy Policy describes how <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> will manage end user’s personal information which we collect as a result of your use of <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link>, your use of our websites located at <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">https://alphaguilty.io</Link> and any pages or websites under the &#39;AlphaGuilty&#39; brand including any tablet or mobile phone applications that are owned and/or operated by us or whenever we otherwise deal with you. AlphaGuilty is committed to ensuring that the personal information we collect about you is protected and is used, stored and disclosed in accordance with the Privacy Act and this Privacy Policy.</Box>
 
       <Box
         component="h2"
@@ -97,7 +97,7 @@ export const PrivacyPolicy = () => {
           <Box
             component="li"
             sx={ { mb: 1 } }
-          >To update you on technical progress of Alphaguilty.</Box>
+          >To update you on technical progress of AlphaGuilty.</Box>
 
           <Box
             component="li"
@@ -127,7 +127,7 @@ export const PrivacyPolicy = () => {
           <Box
             component="li"
             sx={ { mb: 1 } }
-          >To create aggregate data about Users through demographic profiling, statistical analysis of the database to provide to potential and existing Alphaguilty holders, and to allow for more efficient operation of alphaguilty.io’s business.</Box>
+          >To create aggregate data about Users through demographic profiling, statistical analysis of the database to provide to potential and existing AlphaGuilty holders, and to allow for more efficient operation of alphaguilty.io’s business.</Box>
 
           <Box
             component="li"

@@ -18,7 +18,7 @@ function ApplySection() {
           <p className="c-font-bold c-font-48-51 c-sm-font-36-42 c-text-center">Have a great project?</p>
         </Box>
         <Box mt={2.5}>
-          <p className="c-font-20-28 c-sm-font-16-22 c-text-center">Alphaguilty is a community governed launchpad to help you launch your projects in a way that is fair for all.</p>
+          <p className="c-font-20-28 c-sm-font-16-22 c-text-center">AlphaGuilty is a community governed launchpad to help you launch your projects in a way that is fair for all.</p>
         </Box>
         <Box mt={5}>
           <a className="c-button-link" href="https://forms.gle/71jfBWkr2rj7qrU28" target="_blank" rel="noreferrer" >
