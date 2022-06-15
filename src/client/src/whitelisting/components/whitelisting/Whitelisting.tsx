@@ -54,9 +54,13 @@ function Whitelisting() {
   const validationSchema = yup.object().shape({
     fullName: yup.string().required('Required'),
     email: yup.string().email('The email address you\'ve entered is invalid').required('Required'),
-    wallet: yup.string().required('Required'),
     twitter: yup.string().required('Required'),
     telegram: yup.string().required('Required'),
+    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string) => {
+      const data = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, wallet);
+
+      return !data.isWalletWhitelisted;
+    }),
   });
 
   const formik = useFormik({
@@ -69,7 +73,15 @@ function Whitelisting() {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      console.log(JSON.stringify(values));
+      const data = { ...values, projectId: whitelistData.projectId };
+
+      WhitelistingService.saveWhitelistCandidate(data)
+        .then(() => {
+          console.log('test');
+        })
+        .catch((e) => {
+          LoggerService.error('Data fetching error', e);
+        });
     },
   });
 

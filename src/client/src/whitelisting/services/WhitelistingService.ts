@@ -1,14 +1,18 @@
 import { api, LoggerService } from '@core/services';
 import { WhitelistForProject } from '@common/interfaces';
-import { TaskData } from '@whitelisting/models';
+import { TaskData, WhitelistSaveData } from '@whitelisting/models';
 
 export default class WhitelistingService {
   public static getSteps(projectLinkTitle: string): Promise<WhitelistForProject> {
     return api.get(`project/${projectLinkTitle}/whitelist`);
   }
 
-  public static checkWhitelistCandidate(projectId: number, wallet: string): Promise<boolean> {
+  public static checkWhitelistCandidate(projectId: number, wallet: string): Promise<{ isWalletWhitelisted: boolean }> {
     return api.post('whitelist/candidate/check', { projectId, wallet });
+  }
+
+  public static saveWhitelistCandidate(data: WhitelistSaveData): Promise<void> {
+    return api.post('whitelist/candidate', { ...data });
   }
 
   public static updateSocialTasks(id: number, list: Array<TaskData>): Array<TaskData> {
