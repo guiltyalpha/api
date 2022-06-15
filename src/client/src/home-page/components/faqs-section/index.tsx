@@ -24,13 +24,13 @@ export const FAQsSection = () => {
     },
     {
       id: 4,
-      title: 'Which projects does Alphaguilty launch?',
+      title: 'Which projects does AlphaGuilty launch?',
       text: 'We launch all kinds of assets, starting from regular utility tokens to multi-level NFTs.',
     },
     {
       id: 5,
       title: 'Who is your team and what is their background?',
-      text: 'Despite being a startup, we have a pretty big team comparatively. Our CEO, Mykhailo, comes from asset management in the traditional capital market with experience as portfolio manager and analyst. Nazar, CTO, is an experienced data scientist and software engineer. Jorge, CCO, is a professional in marketing management and finance with 10 years of experience. Alphaguilty has a professional team of programmers and community managers to ensure the effectiveness of every single business branch.',
+      text: 'Despite being a startup, we have a pretty big team comparatively. Our CEO, Mykhailo, comes from asset management in the traditional capital market with experience as portfolio manager and analyst. Nazar, CTO, is an experienced data scientist and software engineer. Jorge, CCO, is a professional in marketing management and finance with 10 years of experience. AlphaGuilty has a professional team of programmers and community managers to ensure the effectiveness of every single business branch.',
     },
   ];
 

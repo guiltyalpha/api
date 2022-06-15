@@ -75,7 +75,7 @@ function Footer() {
         </div>
 
         <div className="c-meta c-text-center">
-          <p>© 2022 Alphaguilty.</p>
+          <p>© 2022 AlphaGuilty.</p>
 
           <div className={ st.nav }>
             <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
