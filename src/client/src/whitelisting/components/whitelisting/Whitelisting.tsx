@@ -1,0 +1,262 @@
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import classnames from 'classnames';
+import { Box } from '@mui/material';
+import { useFormik } from 'formik';
+import * as yup from 'yup';
+
+import { WhitelistForProject } from '@common/interfaces';
+import { LoggerService } from '@core/services';
+import { WhitelistingService } from '@whitelisting/services';
+import { Button, Loader, TextInput } from '@shared/components';
+import Task from '@whitelisting/components/social-task/Task';
+import { TaskData, WhitelistData } from '@whitelisting/models';
+
+import st from './whitelisting.module.css';
+
+function Whitelisting() {
+  const { projectLinkTitle } = useParams();
+
+  const [whitelistData, setWhitelistData] = useState<WhitelistData>();
+  const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
+
+  const fetchData = () => {
+    WhitelistingService.getSteps(projectLinkTitle)
+      .then((data: WhitelistForProject) => {
+        const list = WhitelistingService.restoreCompletedTask([...data.socialTasks]);
+
+        setSocialTasks(list);
+        delete data.socialTasks;
+        setWhitelistData(data);
+      })
+      .catch((err: any) => {
+        LoggerService.error('Error during switching network', err);
+      });
+  };
+
+  const rememberCompletedTask = (list: Array<TaskData>) => {
+    WhitelistingService.rememberCompletedTask([...list]);
+  };
+
+  const updateSocialTasks = (id: number) => {
+    const updatedList = WhitelistingService.updateSocialTasks(id, [...socialTasks]);
+
+    setSocialTasks(updatedList);
+    return updatedList;
+  };
+
+  const onTaskCompleted = (id: number) => {
+    const list = updateSocialTasks(id);
+
+    rememberCompletedTask(list);
+  };
+
+  const validationSchema = yup.object().shape({
+    fullName: yup.string().required('Required'),
+    email: yup.string().email('The email address you\'ve entered is invalid').required('Required'),
+    twitter: yup.string().required('Required'),
+    telegram: yup.string().required('Required'),
+    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string) => {
+      const data = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, wallet);
+
+      return !data.isWalletWhitelisted;
+    }),
+  });
+
+  const formik = useFormik({
+    initialValues: {
+      fullName: '',
+      email: '',
+      wallet: '',
+      twitter: '',
+      telegram: '',
+    },
+    validationSchema: validationSchema,
+    onSubmit: (values) => {
+      const data = { ...values, projectId: whitelistData.projectId };
+
+      WhitelistingService.saveWhitelistCandidate(data)
+        .then(() => {
+          console.log('test');
+        })
+        .catch((e) => {
+          LoggerService.error('Data fetching error', e);
+        });
+    },
+  });
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  return (
+    <>
+      { !whitelistData && <Loader /> }
+      { whitelistData &&
+        <div className={ classnames(st.wrap, 'c-wrap') }>
+          <Box
+            mt={7.5}
+            component="h2"
+            className="c-font-48-51 c-sm-font-36-42"
+          >
+            {whitelistData.projectName} whitelist
+          </Box>
+          <Box
+            component="p"
+            className="c-font-20-28"
+          >
+            {whitelistData.projectInfo}
+          </Box>
+          <Box
+            mt={7.5}
+            component="h4"
+            className="c-font-32-42"
+          >
+            Basic information
+          </Box>
+          <Box
+            component="p"
+            className="c-font-16-22 c-text-gray"
+          >
+            {whitelistData.basicInfo}
+          </Box>
+
+          <form onSubmit={formik.handleSubmit}>
+            <Box className="c-flex-between">
+              <label className={ st['label-wrap'] }>
+                <Box
+                  mt={3.25}
+                  mb={0.75}
+                  className={ classnames( st.label, 'c-font-14-20' ) }
+                >
+                  FULL NAME
+                </Box>
+                <TextInput
+                  className="c-full-width"
+                  placeholder="Your name"
+                  id="fullName"
+                  name="fullName"
+                  value={formik.values.fullName}
+                  onChange={formik.handleChange}
+                  error={formik.touched.fullName && Boolean(formik.errors.fullName)}
+                  helperText={formik.touched.fullName && formik.errors.fullName}
+                />
+              </label>
+              <label className={ st['label-wrap'] }>
+                <Box
+                  mt={3.25}
+                  mb={0.75}
+                  className={ classnames( st.label, 'c-font-14-20' ) }
+                >
+                  EMAIL ADDRESS
+                </Box>
+                <TextInput
+                  className="c-full-width"
+                  placeholder="Email address"
+                  id="email"
+                  name="email"
+                  value={formik.values.email}
+                  onChange={formik.handleChange}
+                  error={formik.touched.email && Boolean(formik.errors.email)}
+                  helperText={formik.touched.email && formik.errors.email}
+                />
+              </label>
+            </Box>
+            <label className="c-full-width">
+              <Box
+                mt={3.25}
+                mb={0.75}
+                className={ classnames( st.label, 'c-font-14-20' ) }
+              >
+                WALLET ACCOUNT
+              </Box>
+              <TextInput
+                className="c-full-width"
+                placeholder="Wallet address"
+                id="wallet"
+                name="wallet"
+                value={formik.values.wallet}
+                onChange={formik.handleChange}
+                error={formik.touched.wallet && Boolean(formik.errors.wallet)}
+                helperText={formik.touched.wallet && formik.errors.wallet}
+              />
+            </label>
+            <Box className="c-flex-between">
+              <label className={ st['label-wrap'] }>
+                <Box
+                  mt={3.25}
+                  mb={0.75}
+                  className={ classnames( st.label, 'c-font-14-20' ) }
+                >
+                  TWITTER USERNAME
+                </Box>
+                <TextInput
+                  className="c-full-width"
+                  placeholder="@account"
+                  id="twitter"
+                  name="twitter"
+                  value={formik.values.twitter}
+                  onChange={formik.handleChange}
+                  error={formik.touched.twitter && Boolean(formik.errors.twitter)}
+                  helperText={formik.touched.twitter && formik.errors.twitter}
+                />
+              </label>
+              <label className={ st['label-wrap'] }>
+                <Box
+                  mt={3.25}
+                  mb={0.75}
+                  className={ classnames( st.label, 'c-font-14-20' ) }
+                >
+                  TELEGRAM USERNAME
+                </Box>
+                <TextInput
+                  className="c-full-width"
+                  placeholder="@account"
+                  id="telegram"
+                  name="telegram"
+                  value={formik.values.telegram}
+                  onChange={formik.handleChange}
+                  error={formik.touched.telegram && Boolean(formik.errors.telegram)}
+                  helperText={formik.touched.telegram && formik.errors.telegram}
+                />
+              </label>
+            </Box>
+
+            <Box
+              mt={7.5}
+              component="h4"
+              className="c-font-32-42"
+            >
+              Social media
+            </Box>
+            <Box
+              component="p"
+              className="c-font-16-22 c-text-gray"
+            >
+              Please complete the social tasks below. They&#39;re provide increased chances of getting whitelisted.
+            </Box>
+
+            <Box mt={3}>
+              {socialTasks.map((task) =>
+                <Task key={task.id} task={task} onCompleted={onTaskCompleted} />,
+              )}
+            </Box>
+
+            <Box mt={3.5} className="c-flex-center">
+              <Button
+                className={ st.button }
+                type='primary'
+                submit={true}
+                size="small"
+              >
+                Submit Application
+              </Button>
+            </Box>
+          </form>
+        </div>
+      }
+    </>
+  );
+}
+
+export default Whitelisting;

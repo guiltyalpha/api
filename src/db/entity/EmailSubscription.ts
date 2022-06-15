@@ -1,5 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, ValueTransformer } from 'typeorm';
 import crypto from 'crypto';
+import { encrypt } from '../helpers';
 
 import { getConfig } from '../../shared/config';
 
@@ -33,7 +34,7 @@ export class EmailSubscription {
 
   @Column('varchar', {
     unique: true,
-    transformer: emailTransformer,
+    transformer: encrypt,
   })
   email!: string;
 

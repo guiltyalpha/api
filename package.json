@@ -101,6 +101,7 @@
     "ethers": "^5.6.5",
     "express": "^4.17.2",
     "file-loader": "^6.2.0",
+    "formik": "^2.2.9",
     "fs-extra": "^10.0.0",
     "ga-gtag": "^1.1.1",
     "html-webpack-plugin": "^5.5.0",
@@ -111,6 +112,7 @@
     "mini-css-extract-plugin": "^2.4.5",
     "nanoid": "^3.3.4",
     "overlayscrollbars": "^1.13.2",
+    "pg": "^8.7.3",
     "pino": "^7.6.4",
     "postcss": "^8.4.4",
     "postcss-flexbugs-fixes": "^5.0.2",
@@ -149,7 +151,8 @@
     "webpack": "^5.70.0",
     "webpack-dev-server": "^4.6.0",
     "webpack-manifest-plugin": "^4.0.2",
-    "workbox-webpack-plugin": "^6.4.1"
+    "workbox-webpack-plugin": "^6.4.1",
+    "yup": "^0.32.11"
   },
   "browserslist": {
     "production": [

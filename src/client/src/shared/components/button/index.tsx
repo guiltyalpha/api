@@ -12,6 +12,7 @@ type Props = {
   size?: 'small' | 'medium' | 'large',
   variant?: 'text' | 'outlined' | 'contained',
   type: ButtonType,
+  submit?: boolean,
   disabled?: boolean,
   href?: string,
   target?: '_blank' | '_parent' | '_self' | '_top',
@@ -25,6 +26,7 @@ export const Button = styled(({ id,
   size,
   variant,
   type,
+  submit,
   disabled,
   href,
   target,
@@ -95,6 +97,7 @@ export const Button = styled(({ id,
         variant={ variant }
         disabled={ disabled }
         className={ className }
+        type={ submit ? 'submit' : 'button' }
         onClick={ onClick }
       >
         { loading ? <Icon name="loading" className="rotating"/> : children }

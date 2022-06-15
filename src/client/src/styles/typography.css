@@ -88,17 +88,23 @@
 
 .c-font-20-26 {
   font-size: 20px;
-  line-height: 26px;
-}
-
-.c-font-20-24 {
-  font-size: 20px;
-  line-height: 24px;
+  line-height: 26x;
 }
 
 .c-font-20-28 {
   font-size: 20px;
   line-height: 28px;
+}
+
+
+.c-font-24-31 {
+  font-size: 24px;
+  line-height: 31px;
+}
+
+.c-font-20-24 {
+  font-size: 20px;
+  line-height: 24px;
 }
 
 .c-font-24-31 {
@@ -124,6 +130,16 @@
 .c-font-36-42 {
   font-size: 36px;
   line-height: 42px;
+}
+
+.c-font-40-48 {
+  font-size: 40px;
+  line-height: 48px;
+}
+
+.c-font-48-51 {
+  font-size: 48px;
+  line-height: 51px;
 }
 
 .c-font-40-48 {
@@ -189,7 +205,6 @@
     line-height: 56px;
   }
 }
-
 
 @media (min-width: 1280px) {
   .c-lg-font-48-56 {

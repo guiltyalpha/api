@@ -1,0 +1,66 @@
+import { createQueryBuilder, getRepository } from 'typeorm';
+import * as correlator from 'correlation-id';
+
+import { Candidate } from './../../db/entity/Candidate';
+import { Investor } from '../../db/entity/Investor';
+import { Project } from '../../db/entity/Project';
+
+import { logger } from '../../shared/logger';
+import { AddCandidateToWhitelistDto, CheckCandidateInWhitelistDto } from '../types/dto/WhitelistDto';
+import { createCandidate } from './candidate';
+
+const log = logger(__filename);
+
+export const addCandidateToWhitelist = async (addCandidateToWhitelistDto: AddCandidateToWhitelistDto) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'addWalletToWhitelist' });
+  $log.trace('start to add wallet to whitelisted');
+
+  $log.trace('check is whitelisting period open');
+  const isSubscriptionPeriodEnded = await isSubscriptionPeriodActive(addCandidateToWhitelistDto.projectId);
+  if (isSubscriptionPeriodEnded) throw new Error('isSubscriptionPeriodEnded');
+
+  $log.trace('check if wallet is whitelisted');
+  const isCandidateWithWalletAddedToProject = await isWalletWhitelisted(
+    addCandidateToWhitelistDto.wallet,
+    addCandidateToWhitelistDto.projectId,
+  );
+  if (isCandidateWithWalletAddedToProject) throw new Error('The wallet has added to project whitelist');
+
+  $log.trace('create candidate and whitelist project');
+  await createCandidate(addCandidateToWhitelistDto);
+};
+
+export const checkIsCandidateInWhitelist = async (checkCandidateInWhitelistDto: CheckCandidateInWhitelistDto) => {
+  const isThisWalletWhitelisted = await isWalletWhitelisted(
+    checkCandidateInWhitelistDto.wallet,
+    checkCandidateInWhitelistDto.projectId,
+  );
+  return {
+    isWalletWhitelisted: isThisWalletWhitelisted,
+  };
+};
+
+const isWalletWhitelisted = async (wallet: Investor['wallet'], projectId: Project['id']) => {
+  const candidate = await createQueryBuilder()
+    .select('candidate.id', 'id')
+    .from(Candidate, 'candidate')
+    .innerJoin(Investor, 'investor', 'investor.id = candidate."investorId"')
+    .where('candidate.projectId = :projectId', { projectId })
+    .andWhere('investor.wallet = :wallet', { wallet: wallet.toLowerCase() })
+    .execute();
+
+  return !!candidate.length;
+};
+
+const isSubscriptionPeriodActive = async (id: Project['id']) => {
+  const project = await getRepository(Project).findOne({ where: { id } });
+  if (!project) throw new Error(`Project with id:${id} doesn't exist`);
+
+  const subscriptionStart = project.subscribeStartAt?.getTime();
+  const subscriptionEnd = project.subscribeEndAt?.getTime();
+
+  if (!subscriptionStart || !subscriptionEnd) return true;
+
+  const now = new Date().getTime();
+  return subscriptionStart >= now && now <= subscriptionEnd;
+};

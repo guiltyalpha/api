@@ -15,6 +15,7 @@ import { PrivacyPolicy } from './privacy-policy-page';
 import { Header, Footer } from '@core/components';
 import Home from './home-page/components/home/Home';
 import Shortener from './shortener/components/project/Shortener';
+import Whitelisting from './whitelisting/components/whitelisting/Whitelisting';
 import Icons from './core/components/icons/Icons';
 import { Sidebar, Scroll } from '@core/components';
 import { Loader } from '@shared/components';

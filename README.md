@@ -19,3 +19,9 @@ How to run tests:
 1. sudo docker-compose -f docker-compose.test.yml up --build
 2. npm run typeormTest -- migration:run
 3. npm run test
+
+Migrations:
+
+npm run typeorm -- migration:generate -n 'init'
+npm run typeorm -- migration:run
+npm run typeorm -- migration:revert
