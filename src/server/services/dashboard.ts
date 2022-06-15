@@ -95,6 +95,7 @@ const getDashboardSales = async (
       projectCurrency: participation.sale.project.projectCurrency as string,
       saleId: participation.saleId.toString(),
       availableClaim: 0,
+      isNft: participation.sale.project.projectType === 'INO',
     };
 
     const precision = getPrecision(participation.sale.minTokenPart);

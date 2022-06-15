@@ -16,6 +16,8 @@ import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
 
 const dataToSale = (data: CreateSaleDto) => {
+  validateVestingAmount(data.vesting);
+
   const sale = new Sale();
   sale.headImage = data.headImage;
   sale.hardCap = data.hardCap;
@@ -155,6 +157,16 @@ export const updateSale = async (id: Sale['id'], data: CreateSaleDto) => {
   const sale = dataToSale(data);
 
   await getRepository(Sale).update(id, sale);
+};
+
+const validateVestingAmount = (vesting: number[]) => {
+  let commonVesting = 0;
+
+  vesting.forEach((value, index) => {
+    if (index % 2 === 0) commonVesting += value;
+  });
+
+  if (commonVesting > 100) throw new Error('Amount of vesting value more than 100%');
 };
 
 export const createHeroSection = async (heroDto: HeroSectionDto) => {

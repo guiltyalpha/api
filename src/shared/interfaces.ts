@@ -111,6 +111,7 @@ export interface DashboardSale {
   projectCurrency: string;
   pricePerToken: number;
   availableClaim: number;
+  isNft: boolean;
 }
 
 export interface DashboardProject {
