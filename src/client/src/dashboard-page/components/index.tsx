@@ -179,6 +179,27 @@ export const Dashboard = () => {
 
     try {
       await dispatch(fetchWalletData());
+
+      if(!chainId) {
+        // console.log('Connect wallet: Chain Id null');
+        return;
+      }
+
+      const isNetworkExist = await getLocalNetwork(chainId);
+      const isWalletConnected = store.getState().wallet.isConnected;
+
+      if(isWalletConnected && isNetworkExist?.chainId) {
+        // console.log('Connect wallet: Request data flow');
+
+        fetchData();
+      }
+
+      if(isWalletConnected && !isNetworkExist?.chainId) {
+        const networks = store.getState().wallet.networks;
+        // console.log('Change network flow');
+
+        handleNetworkChange(networks[0].chainId);
+      }
     } catch (err: any) {
       LoggerService.error('Error during connecting wallet', err);
     } finally {
