@@ -15,7 +15,7 @@ import { DashboardService } from '@base/dashboard-page/services';
 import { Select, Button } from '@shared/components';
 import { Placeholder } from './placeholder';
 
-import st from './dashboard.module.css';
+import st from './allocations.module.css';
 import { ClaimGrid } from './claim-grid';
 
 const chainFilterStatuses = [
@@ -68,7 +68,7 @@ export const Allocations = () => {
 
       const [ address ] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
       const allocations = await DashboardService.getAllocations(address, networkName); // unstable part
-      const projectAbi = await ProjectService.getAbi(); // unstable part
+      const projectAbi = await ProjectService.getAbi('erc20'); // TODO check why always 'erc20'
 
       // console.log('Fetch data network:', network);
       // console.log('Fetch data allocations:', allocations);

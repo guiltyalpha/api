@@ -60,11 +60,11 @@ export const Dashboard = () => {
         >
           <Applications />
 
-          <Box
+          {/* <Box
             mt={ 10 }
           >
             <Allocations />
-          </Box>
+          </Box> */}
         </Box>
       ) }
     </>
