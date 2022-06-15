@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import classnames from 'classnames';
 import { Box } from '@mui/material';
 import { useFormik } from 'formik';
@@ -7,18 +7,20 @@ import * as yup from 'yup';
 
 import { WhitelistForProject } from '@common/interfaces';
 import { LoggerService } from '@core/services';
-import { WhitelistingService } from '@whitelisting/services';
+import { WhitelistingService } from '@base/whitelisting/services';
 import { Button, Loader, TextInput } from '@shared/components';
-import Task from '@whitelisting/components/social-task/Task';
-import { TaskData, WhitelistData } from '@whitelisting/models';
+import { InfoCard, Task } from '@base/whitelisting/components';
+import { TaskData, WhitelistData } from '@base/whitelisting/models';
 
 import st from './whitelisting.module.css';
 
 function Whitelisting() {
+  const navigate = useNavigate();
   const { projectLinkTitle } = useParams();
 
   const [whitelistData, setWhitelistData] = useState<WhitelistData>();
   const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
+  const [submitted, setSubmitted] = useState<boolean>(false);
 
   const fetchData = () => {
     WhitelistingService.getSteps(projectLinkTitle)
@@ -56,7 +58,9 @@ function Whitelisting() {
     email: yup.string().email('The email address you\'ve entered is invalid').required('Required'),
     twitter: yup.string().required('Required'),
     telegram: yup.string().required('Required'),
-    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string) => {
+    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string, data1) => {
+      if (!wallet) return false;
+
       const data = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, wallet);
 
       return !data.isWalletWhitelisted;
@@ -77,7 +81,7 @@ function Whitelisting() {
 
       WhitelistingService.saveWhitelistCandidate(data)
         .then(() => {
-          console.log('test');
+          setSubmitted(true);
         })
         .catch((e) => {
           LoggerService.error('Data fetching error', e);
@@ -85,14 +89,27 @@ function Whitelisting() {
     },
   });
 
+  const goToDashboard = () => {
+    navigate('/dashboard');
+  };
+
   useEffect(() => {
     fetchData();
   }, []);
 
   return (
     <>
+      {submitted &&
+        <InfoCard
+          title="Application submitted!"
+          subTitle1="You can track the status of your application"
+          subTitle2="on Dashboard and on our social media."
+          actionName="Go to Dashboard"
+          onAction={goToDashboard}
+        />
+      }
       { !whitelistData && <Loader /> }
-      { whitelistData &&
+      { whitelistData && !submitted &&
         <div className={ classnames(st.wrap, 'c-wrap') }>
           <Box
             mt={7.5}
