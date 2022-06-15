@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import { Box } from '@mui/material';
 import { useFormik } from 'formik';
 import * as yup from 'yup';
+import ReCAPTCHA from 'react-google-recaptcha';
 
 import { WhitelistForProject } from '@common/interfaces';
 import { LoggerService } from '@core/services';
@@ -21,6 +22,7 @@ function Whitelisting() {
   const [whitelistData, setWhitelistData] = useState<WhitelistData>();
   const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   const fetchData = () => {
     WhitelistingService.getSteps(projectLinkTitle)
@@ -58,7 +60,8 @@ function Whitelisting() {
     email: yup.string().email('The email address you\'ve entered is invalid').required('Required'),
     twitter: yup.string().required('Required'),
     telegram: yup.string().required('Required'),
-    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string, data1) => {
+    reCaptchaToken: yup.string().required('Required'),
+    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string) => {
       if (!wallet) return false;
 
       const data = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, wallet);
@@ -74,23 +77,31 @@ function Whitelisting() {
       wallet: '',
       twitter: '',
       telegram: '',
+      reCaptchaToken: '',
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
       const data = { ...values, projectId: whitelistData.projectId };
 
+      setSubmitting(true);
       WhitelistingService.saveWhitelistCandidate(data)
         .then(() => {
           setSubmitted(true);
+          setSubmitting(false);
         })
         .catch((e) => {
           LoggerService.error('Data fetching error', e);
+          setSubmitting(false);
         });
     },
   });
 
   const goToDashboard = () => {
     navigate('/dashboard');
+  };
+
+  const onRecaptchaChange = (value: any) => {
+    formik.setFieldValue('reCaptchaToken', value);
   };
 
   useEffect(() => {
@@ -260,11 +271,27 @@ function Whitelisting() {
             </Box>
 
             <Box mt={3.5} className="c-flex-center">
+              <div>
+                <ReCAPTCHA
+                  sitekey={process.env.REACT_APP_RECAPTCHA}
+                  onChange={onRecaptchaChange}
+                />
+                {formik.touched.reCaptchaToken && Boolean(formik.errors.reCaptchaToken) &&
+                  <Box className="c-text-error">
+                    {formik.errors.reCaptchaToken}
+                  </Box>
+                }
+              </div>
+            </Box>
+
+            <Box mt={3.5} className="c-flex-center">
               <Button
                 className={ st.button }
+                loading={submitting}
                 type='primary'
                 submit={true}
                 size="small"
+                disabled={!formik.isValid}
               >
                 Submit Application
               </Button>
