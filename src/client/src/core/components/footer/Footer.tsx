@@ -59,7 +59,7 @@ function Footer() {
         </div>
         <div className="c-footer-nav c-flex-items-center">
           <Link to="/" className="c-logo">
-            <Icon name="logo-white" height="22" width="80" />
+            <Icon name="logo" height="33" width="187" />
           </Link>
 
           <Navigation theme="dark"/>
@@ -75,7 +75,7 @@ function Footer() {
         </div>
 
         <div className="c-meta c-text-center">
-          <p>© 2022 CPAD.  All rights reserved.</p>
+          <p>© 2022 Alphaguilty.</p>
 
           <div className={ st.nav }>
             <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>

@@ -22,7 +22,7 @@ function Header() {
         <Navigation theme="light"/>
       </Box>
       <Link to="/" className="c-logo c-text-center">
-        <Icon name="logo-black" height="22" width="80" />
+        <Icon name="logo" height="33" width="187" />
       </Link>
       <Box className="c-header-actions c-flex-items-center c-flex-end" sx={{ display: { md: 'flex', sm: 'none', xs: 'none' } }} >
         <SocialMedia
