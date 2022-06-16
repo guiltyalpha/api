@@ -58,14 +58,15 @@ export interface ProjectSale {
 }
 
 export interface MenuParams {
-  project: GetProject
+  project: GetProject;
   sale: ProjectSale;
-  contract: ethers.Contract
-  projectCurrencyAbi: any
-  allowance: number
-  image?: boolean
-  sticky?: boolean
-  isProjects: boolean
+  contract: ethers.Contract;
+  projectCurrencyAbi: any;
+  allowance: number;
+  image?: boolean;
+  sticky?: boolean;
+  isProjects: boolean;
+  projectLinkTitle: string;
 }
 
 export type NetworkChangeStatus = 'initial' | 'changed' | 'rejected';

@@ -1,9 +1,10 @@
-require('dotenv').config();
-
+import * as dotenv from 'dotenv';
 import 'reflect-metadata';
 
 import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
+
+dotenv.config();
 
 export class MainConfigDto {
   @Expose()

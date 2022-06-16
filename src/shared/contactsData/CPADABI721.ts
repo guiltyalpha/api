@@ -415,6 +415,11 @@ export const CPADABI721 = [
         type: 'address',
       },
       {
+        internalType: 'uint256',
+        name: 'tokenDecimals',
+        type: 'uint256',
+      },
+      {
         internalType: 'address',
         name: 'stablecoin',
         type: 'address',

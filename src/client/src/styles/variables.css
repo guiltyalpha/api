@@ -5,14 +5,22 @@
   --color-w1: #fff;
 
   /* black */
+  --color-b0: #101313;
   --color-b1: #222222;
   --color-b2: #444444;
   --color-b3: #666666;
+  --color-b6: #272a2a;
   --color-b7: rgba(34, 34, 34, 0.1);
 
   /* orange */
   --color-o1: #EE501B;
   --color-o2: #ff6633;
+
+  /* yellow */
+  --color-y1: #ff764a;
+  --color-y2: #ff6633;
+  --color-y3: #fc5b3f;
+  --color-y4: #ee501b;
 
   /* gray */
   --color-g1: #f2f2f2;
@@ -27,8 +35,13 @@
   --color-gr1: #00B99B;
 
   --sm: 600px;
+  --md: 900px;
 
   /* Changeable variables */
+
+  /* base */
+  --base-background-color: var(--color-b0);
+  --base-font-color: var(--color-w1);
 
   /* text */
   --text-color-2: var(--color-b2);
