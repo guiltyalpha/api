@@ -69,13 +69,13 @@ const BodyRoot = React.forwardRef(function BodyRoot(
         ) }
 
         { items && items.length === 0 && loaded && (
-          <li className='table-body-item'>
+          <li className='table-body-empty c-user-select-none'>
             <p className="table-empty">{ emptyTitle ? emptyTitle : 'Nothing found' }</p>
           </li>
         ) }
 
         { !loaded && (
-          <li className='table-body-item'>
+          <li className='table-body-item c-user-select-none'>
             <ul className='table-body-item-content-list'>
               { columns.map((column, ic) => {
                 return (
@@ -181,6 +181,33 @@ const Body = styled(BodyRoot)(
 
       '&:hover': {
         backgroundColor: 'var(--table-item-hover-color)',
+      },
+    },
+
+    '.table-body-empty': {
+      position: 'relative',
+      padding: '26px 15px',
+      borderRadius: '16px',
+      transition: 'background-color .3s',
+
+      '&::after': {
+        position: 'absolute',
+        bottom: 0,
+        left: '15px',
+        right: '15px',
+        content: '""',
+        borderBottom: '1px solid var(--table-border-color)',
+      },
+
+      '&:first-of-type': {
+        '&::before': {
+          position: 'absolute',
+          top: 0,
+          left: '15px',
+          right: '15px',
+          content: '""',
+          borderBottom: '1px solid var(--table-border-color)',
+        },
       },
     },
 
