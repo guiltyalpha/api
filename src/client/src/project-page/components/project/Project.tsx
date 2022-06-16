@@ -202,6 +202,7 @@ function Project() {
                 <section className={ st.sales }>
                   { sales && sales.map((sale, si) => (
                     <StickyMenu
+                      projectLinkTitle={ id }
                       project={ projectData.project }
                       contract={ projectData.contract }
                       sale={ sale }
@@ -258,6 +259,7 @@ function Project() {
               <section className={ st.sticky }>
                 <div className={ st['sticky-content']}>
                   <StickyMenu
+                    projectLinkTitle={ id }
                     project={ projectData.project }
                     contract={ projectData.contract }
                     sale={ sales[0] }

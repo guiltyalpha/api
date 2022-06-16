@@ -1,9 +1,10 @@
-require('dotenv').config();
-
+import * as dotenv from 'dotenv';
 import 'reflect-metadata';
 
 import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
+
+dotenv.config();
 
 export class MainConfigDto {
   @Expose()
@@ -75,6 +76,16 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   REACT_APP_ENVIRONMENT!: 'dev' | 'prod';
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RECAPTCHA_BASE_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RECAPTCHA_SECRET!: string;
 }
 
 export interface Constants {

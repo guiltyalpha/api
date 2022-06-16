@@ -1,0 +1,16 @@
+.wrap {
+  max-width: 738px;
+}
+
+.label-wrap {
+  width: 49%;
+}
+
+.label {
+  letter-spacing: 3px;
+}
+
+.link {
+  color: var(--color-b1);
+  text-decoration: underline;
+}

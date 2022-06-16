@@ -209,7 +209,7 @@ export const Wallet = () => {
           <Icon name="metamask-logo" size="120"/>
 
           <Box
-            className="c-font-20-26 c-text-center"
+            className="c-font-20-28 c-text-center"
             component="p"
             mt={ 3.75 }
             mb={ 3 }
