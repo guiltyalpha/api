@@ -1,9 +1,10 @@
+import { SocialTask } from './../../db/entity/SocialTask';
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Project } from '../../db/entity/Project';
-import { GetProject, GetProjects, ProjectStatus } from '../../shared/interfaces';
+import { GetProject, GetProjects, GetProjectStatus, ProjectStatus, WhitelistForProject } from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
@@ -13,7 +14,8 @@ import { getChain } from '../../shared/chainId';
 import { Sale } from '../../db/entity/Sale';
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/saveFulfilledAllocationForSaleDto';
+import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+import { checkIsCandidateInWhitelist } from './whitelist';
 
 const log = logger(__filename);
 
@@ -27,11 +29,11 @@ export const getProjects = async (): Promise<GetProjects[]> => {
     relations: ['sales'],
   });
 
-  const formatedProject = projects.map((x) => {
+  return projects.map((x) => {
     const resp: GetProjects = {
       id: x.id,
       hardcap: x.sales
-        .filter((x) => x.deletedAt === null)
+        .filter((aSale) => aSale.deletedAt === null)
         .reduce(
           (previousValue, currentValue) =>
             previousValue + (currentValue[x.projectType === 'IDO' ? 'hardCap' : 'totalSupply'] || 0),
@@ -52,7 +54,26 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 
     return resp;
   });
-  return formatedProject;
+};
+
+export const getProjectsStatuses = async (): Promise<GetProjectStatus[]> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProjectsStatuses' });
+  $log.trace('getProjectsStatuses');
+
+  const projects = await getRepository(Project).find({
+    where: { deletedAt: IsNull() },
+    order: { projectStartAt: 'ASC' },
+    relations: ['sales'],
+  });
+
+  return projects.map((project) => {
+    const resp: GetProjectStatus = {
+      id: project.id,
+      status: getProjectStatusForHomeAndProjectPage(project),
+    };
+
+    return resp;
+  });
 };
 
 export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetProject> => {
@@ -109,6 +130,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         fulfilledAllocation: aSale.fulfilledAllocation,
       };
     }),
+    withWhitelist: !!project.whitelistBasicInfo,
   };
 
   return resp;
@@ -128,19 +150,68 @@ export const saveFulfilledAllocationForSale = async (
   await saleRepository.save(sale);
 };
 
+export const getWhitelistForProject = async (linkTitle: Project['linkTitle']): Promise<WhitelistForProject> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getWhitelistForProject' });
+  $log.trace({ props: { linkTitle } }, 'getWhitelistForProject');
+
+  const project = await getRepository(Project).findOneOrFail({
+    where: { linkTitle, deletedAt: IsNull() },
+  });
+
+  const socialTasks = await getRepository(SocialTask).find({
+    where: { projectId: project.id },
+    order: {
+      id: 'ASC',
+    },
+  });
+
+  return {
+    projectId: project.id,
+    projectName: project.projectName,
+    projectInfo: project.whitelistProjectInfo,
+    basicInfo: project.whitelistBasicInfo,
+    socialTasks,
+  };
+};
+
+export const getProjectStatus = async (projectId: Project['id']): Promise<GetProjectStatus> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getProjectStatus' });
+  $log.trace('getProjectStatus');
+
+  const project = await getRepository(Project).findOneOrFail({
+    where: { id: projectId, deletedAt: IsNull() },
+  });
+  const resp: GetProjectStatus = {
+    id: projectId,
+    status: getProjectStatusForHomeAndProjectPage(project),
+  };
+  return resp;
+};
+
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getTransactionData' });
   $log.trace({ props: { transactionDto } }, 'getTransactionData');
 
   const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
+  if (isProjectHasWhitelist(sale.project)) {
+    const { isWalletWhitelisted } = await checkIsCandidateInWhitelist({
+      wallet: transactionDto.wallet,
+      projectId: sale.projectId,
+    });
+    if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
+  }
+
   const chain = getChain(sale.project.network);
 
   const precision = getPrecision(sale.minTokenPart);
 
-  const amount = Math.floor(transactionDto.amount * Math.pow(10, precision));
+  const amount = precision == 0 ? transactionDto.amount : Math.floor(transactionDto.amount * Math.pow(10, precision));
 
-  const maxAmount = Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
+  const maxAmount =
+    precision == 0
+      ? sale.maxAllocation
+      : Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
   const messageHash = await callProjectContract(
     {
@@ -181,6 +252,10 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
     gasPrice: sale.gasPrice,
   };
+};
+
+const isProjectHasWhitelist = (project: Project) => {
+  return !!project.whitelistBasicInfo;
 };
 
 const getSignature = (messageHash: string, node: string) => {
