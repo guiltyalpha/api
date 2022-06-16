@@ -55,6 +55,7 @@ export interface ProjectSale {
   pricePerToken: number;
   hideAllocation: boolean;
   precision: number;
+  fulfilledAllocation: number;
 }
 
 export interface MenuParams {
