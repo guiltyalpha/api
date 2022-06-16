@@ -7,7 +7,6 @@ body {
 @import './styles/typography.css';
 @import './styles/helper.css';
 @import './styles/indents.css';
-@import './styles/helpers.css';
 
 .os-theme-dark > .os-scrollbar > .os-scrollbar-track > .os-scrollbar-handle, .os-theme-light > .os-scrollbar > .os-scrollbar-track > .os-scrollbar-handle, .os-theme-dark > .os-scrollbar > .os-scrollbar-track, .os-theme-light > .os-scrollbar > .os-scrollbar-track {
   border-radius: 0;
@@ -22,3 +21,6 @@ body {
   opacity: .8;
 }
 
+.grecaptcha-badge {
+  visibility: hidden;
+}

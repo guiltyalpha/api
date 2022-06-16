@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import classnames from 'classnames';
+import ReCAPTCHA from 'react-google-recaptcha';
 
 import { api } from '@core/services';
 import { Icon } from '@shared/components';
@@ -12,10 +13,15 @@ export const Subscription = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [isError, setIsError] = useState(false);
 
+  const recaptchaRef = useRef<ReCAPTCHA>();
+
   const submit = async () => {
     try {
-      await api.post('/email', { email: email });
+      setIsLoaded(false);
+      const token = await recaptchaRef.current.executeAsync();
+      recaptchaRef.current.reset();
 
+      await api.post('/email', { email: email, reCaptchaToken: token });
       setIsSuccess(true);
     } catch (error) {
       setIsError(true);
@@ -33,6 +39,12 @@ export const Subscription = () => {
   return (
     <div className={ st.wrapper }>
       <div className={ st['input-wrapper'] }>
+        <ReCAPTCHA
+          ref={ recaptchaRef }
+          size="invisible"
+          sitekey={ process.env.REACT_APP_RECAPTCHA }
+        />
+
         <input
           className={ classnames({ 'c-input-error': isError }, 'c-input') }
           value={ email }
@@ -46,7 +58,7 @@ export const Subscription = () => {
           onClick={ submit }
           disabled={ !isLoaded }
         >
-          { isLoaded && (!isSuccess || !isError) && (
+          { isLoaded && !isSuccess && (
             <Icon
               name="link-arrow-left"
               size="20"

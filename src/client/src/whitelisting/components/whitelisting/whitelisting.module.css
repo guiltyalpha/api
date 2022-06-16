@@ -10,6 +10,7 @@
   letter-spacing: 3px;
 }
 
-.field {
-
+.link {
+  color: var(--color-b1);
+  text-decoration: underline;
 }

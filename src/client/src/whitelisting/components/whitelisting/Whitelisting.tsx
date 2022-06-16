@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import classnames from 'classnames';
 import { Box } from '@mui/material';
-import { useFormik } from 'formik';
+import { FormikProps, useFormik } from 'formik';
 import * as yup from 'yup';
+import ReCAPTCHA from 'react-google-recaptcha';
+import { useSelector } from 'react-redux';
+import { RootState } from '@store/store';
 
 import { WhitelistForProject } from '@common/interfaces';
 import { LoggerService } from '@core/services';
@@ -14,13 +17,26 @@ import { TaskData, WhitelistData } from '@base/whitelisting/models';
 
 import st from './whitelisting.module.css';
 
+interface FormFields {
+  fullName: string;
+  email: string;
+  wallet: string;
+  twitter: string;
+  telegram: string;
+  reCaptchaToken: string;
+}
+
 function Whitelisting() {
   const navigate = useNavigate();
   const { projectLinkTitle } = useParams();
 
+  const wallet = useSelector((state: RootState) => state.wallet);
+
   const [whitelistData, setWhitelistData] = useState<WhitelistData>();
   const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
   const [submitted, setSubmitted] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [tasksDone, setTasksDone] = useState<boolean>(false);
 
   const fetchData = () => {
     WhitelistingService.getSteps(projectLinkTitle)
@@ -32,12 +48,12 @@ function Whitelisting() {
         setWhitelistData(data);
       })
       .catch((err: any) => {
-        LoggerService.error('Error during switching network', err);
+        LoggerService.error('Data fetching error', err);
       });
   };
 
-  const rememberCompletedTask = (list: Array<TaskData>) => {
-    WhitelistingService.rememberCompletedTask([...list]);
+  const rememberCompletedTask = (list: Array<TaskData>): Array<number> => {
+    return WhitelistingService.rememberCompletedTask([...list]);
   };
 
   const updateSocialTasks = (id: number) => {
@@ -50,47 +66,61 @@ function Whitelisting() {
   const onTaskCompleted = (id: number) => {
     const list = updateSocialTasks(id);
 
-    rememberCompletedTask(list);
+    const completedIds = rememberCompletedTask(list);
+
+    setTasksDone(socialTasks.length === completedIds.length);
   };
 
   const validationSchema = yup.object().shape({
     fullName: yup.string().required('Required'),
-    email: yup.string().email('The email address you\'ve entered is invalid').required('Required'),
+    email: yup.string().email('The email address you\'ve entered is invalid').required('Required').matches(/^\S{1,64}@\S{1,255}$/, 'The email address you\'ve entered is invalid'),
     twitter: yup.string().required('Required'),
     telegram: yup.string().required('Required'),
-    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string, data1) => {
-      if (!wallet) return false;
-
-      const data = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, wallet);
-
-      return !data.isWalletWhitelisted;
-    }),
+    reCaptchaToken: yup.string().required('Required').nullable(),
+    wallet: yup.string().required('Required'),
   });
 
-  const formik = useFormik({
+  const formik: FormikProps<FormFields> = useFormik({
     initialValues: {
       fullName: '',
       email: '',
-      wallet: '',
+      wallet: wallet.address,
       twitter: '',
       telegram: '',
+      reCaptchaToken: '',
     },
+    validateOnBlur: true,
     validationSchema: validationSchema,
-    onSubmit: (values) => {
+    onSubmit: async (values) => {
       const data = { ...values, projectId: whitelistData.projectId };
+
+      setSubmitting(true);
+      const candidateStatus = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, data.wallet);
+
+      if (candidateStatus.isWalletWhitelisted) {
+        formik.setFieldError('wallet', 'This wallet already applied to Project. You can only apply once');
+        setSubmitting(false);
+        return;
+      }
 
       WhitelistingService.saveWhitelistCandidate(data)
         .then(() => {
           setSubmitted(true);
+          setSubmitting(false);
         })
         .catch((e) => {
           LoggerService.error('Data fetching error', e);
+          setSubmitting(false);
         });
     },
   });
 
   const goToDashboard = () => {
     navigate('/dashboard');
+  };
+
+  const onRecaptchaChange = (value: any) => {
+    formik.setFieldValue('reCaptchaToken', value);
   };
 
   useEffect(() => {
@@ -260,16 +290,39 @@ function Whitelisting() {
             </Box>
 
             <Box mt={3.5} className="c-flex-center">
+              <div>
+                <ReCAPTCHA
+                  sitekey={process.env.REACT_APP_RECAPTCHA}
+                  onChange={onRecaptchaChange}
+                />
+                {formik.touched.reCaptchaToken && Boolean(formik.errors.reCaptchaToken) &&
+                  <Box className="c-text-error">
+                    {formik.errors.reCaptchaToken}
+                  </Box>
+                }
+              </div>
+            </Box>
+
+            <Box mt={3.5} className="c-flex-center">
               <Button
                 className={ st.button }
+                loading={submitting}
                 type='primary'
                 submit={true}
                 size="small"
+                disabled={!formik.isValid || !tasksDone}
               >
                 Submit Application
               </Button>
             </Box>
           </form>
+
+          <Box mt={2} className="c-text-center">
+            <div>By submitting this form, you agree to the</div>
+            <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
+            &nbsp;and&nbsp;
+            <Link to="/privacy-policy" className={ st.link }>Privacy Policy</Link>
+          </Box>
         </div>
       }
     </>
