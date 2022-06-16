@@ -31,6 +31,7 @@ export const App = () => {
     (async () => {
       try {
         const networks = await NetworksService.getNetworks();
+        console.log(networks);
 
         dispatch(updateNetworks(networks));
       } catch (error) {
