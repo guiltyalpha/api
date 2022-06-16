@@ -2,3 +2,7 @@
 @import './styles/typography.css';
 @import './styles/helper.css';
 @import './styles/indents.css';
+
+.grecaptcha-badge {
+  visibility: hidden;
+}

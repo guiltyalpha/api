@@ -1,16 +1,19 @@
-import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
-import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { getRepository, In, Not } from 'typeorm';
 import Web3 from 'web3';
-import { DeployHistory } from '../../db/entity/DeployHistory';
 
+import { getConfig } from '../config';
+import { getChain } from '../../shared/chainId';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
+
+import { Candidate } from './../../db/entity/Candidate';
+import { DeployHistory } from '../../db/entity/DeployHistory';
 import { HeroSection } from '../../db/entity/HeroSection';
 import { Project } from '../../db/entity/Project';
 import { Sale } from '../../db/entity/Sale';
 import { SocialTask } from '../../db/entity/SocialTask';
-import { getChain } from '../../shared/chainId';
-import { callProjectContract, ContractMethod } from '../../shared/contract';
-import { getConfig } from '../config';
+
+import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
+import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { CreateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { HeroSectionDto } from '../types/dto/HeroSectionDto';
@@ -111,6 +114,10 @@ export const deleteProject = (id: Project['id']) => {
 
 export const getSocialTasks = (projectId: Project['id']) => {
   return getRepository(SocialTask).find({ where: { projectId }, order: { id: 'ASC' } });
+};
+
+export const getWhitelistCandidates = (projectId: Project['id']) => {
+  return getRepository(Candidate).find({ where: { projectId }, order: { id: 'ASC' } });
 };
 
 export const createSocialTask = async (projectId: Project['id'], socialTaskDto: CreateSocialTaskDto) => {

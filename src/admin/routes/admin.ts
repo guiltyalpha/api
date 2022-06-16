@@ -3,7 +3,13 @@ import { validate } from 'class-validator';
 import express from 'express';
 
 import { UpdateSocialTaskDto, CreateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
-import { updateSocialTask, createSocialTask, getSocialTasks, deleteSocialTask } from './../services/project';
+import {
+  updateSocialTask,
+  createSocialTask,
+  getSocialTasks,
+  deleteSocialTask,
+  getWhitelistCandidates,
+} from './../services/project';
 import { getEmails, saveEmails } from '../services/email';
 import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
@@ -185,6 +191,18 @@ admin.delete('/project/:id/socialtask/:socialTaskId', async (req, res, next) => 
     await deleteSocialTask(projectId, socialTaskId);
 
     res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/project/:id/whitelist', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+    const projectId = parseInt(req.params.id, 10);
+
+    const whitelist = await getWhitelistCandidates(projectId);
+    res.send(whitelist);
   } catch (err) {
     next(err);
   }

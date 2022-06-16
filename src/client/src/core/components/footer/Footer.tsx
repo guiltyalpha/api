@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import ReCAPTCHA from 'react-google-recaptcha';
 
 import { Button, Icon, Navigation, SocialMedia } from '@shared/components';
 import { SOCIAL_MEDIA_LINKS } from '@shared/components/social-media/text';
@@ -12,18 +13,25 @@ function Footer() {
   const [email, setEmail] = useState('');
   const [isError, setIsError] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isloaded, setIsLoaded] = useState(true);
+  const recaptchaRef = useRef<ReCAPTCHA>();
 
   const errorClass = isError ? 'c-input-error' : '';
   const inputClasses = `c-input ${errorClass}`;
 
-  const submit = () => {
-    api.post('/email', { email: email })
-      .then(() => {
-        setIsSuccess(true);
-      })
-      .catch(() => {
-        setIsError(true);
-      });
+  const submit = async () => {
+    try {
+      setIsLoaded(false);
+      const token = await recaptchaRef.current.executeAsync();
+      recaptchaRef.current.reset();
+
+      await api.post('/email', { email: email, reCaptchaToken: token });
+      setIsSuccess(true);
+    } catch (error) {
+      setIsError(true);
+    } finally {
+      setIsLoaded(true);
+    }
   };
 
   const change = (event: any) => {
@@ -35,28 +43,46 @@ function Footer() {
     <footer className="c-footer c-sm-container c-flex-center c-flex-wrap">
       <div className="c-wrap">
         <div className="c-subscribe-form">
+          <ReCAPTCHA
+            ref={ recaptchaRef }
+            size="invisible"
+            sitekey={ process.env.REACT_APP_RECAPTCHA }
+          />
+
           <div className="c-subscribe-title c-font-28-36 c-sm-font-20-26">Subscribe to our newsletter</div>
-          {!isSuccess &&
+          { !isSuccess &&
             <div>
               <div className="c-flex-center c-sm-flex-column">
-                <input className={inputClasses} type="text" placeholder="Email address" value={email} onChange={change}/>
-                <Button type="primary" className="c-button" onClick={submit}>Subscribe</Button>
+                <input className={ inputClasses } type="text" placeholder="Email address" value={email} onChange={ change }/>
+
+                <Button
+                  type="primary"
+                  className="c-button"
+                  disabled={ !isloaded }
+                  onClick={ submit }>
+                    { !isloaded ? 'Loading...' : 'Subscribe' }
+                  </Button>
               </div>
             </div>
           }
-          {isSuccess &&
+
+          { isSuccess &&
             <p className="c-text-green c-font-28-36 c-sm-font-20-26 c-text-center">Thanks! We’ll email soon.</p>
           }
-          {isError &&
-            <p className="c-error c-text-error c-font-14-20">
-              <div>
+
+          { isError &&
+            <div className="c-error c-text-error c-font-14-20">
+              <p>
                 The email address you&#39;ve entered is invalid.
-              </div>
-              <div>
+              </p>
+
+              <p>
                 Please check the spelling, include the &#34;@&#34; symbol, and remove any spaces.
-              </div>
-            </p>}
+              </p>
+            </div>
+          }
         </div>
+
         <div className="c-footer-nav c-flex-items-center">
           <Link to="/" className="c-logo">
             <Icon name="logo" height="33" width="187" />

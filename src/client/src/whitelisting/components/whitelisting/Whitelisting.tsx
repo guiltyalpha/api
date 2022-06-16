@@ -17,7 +17,6 @@ import { TaskData, WhitelistData } from '@base/whitelisting/models';
 
 import st from './whitelisting.module.css';
 
-
 interface FormFields {
   fullName: string;
   email: string;
@@ -37,6 +36,7 @@ function Whitelisting() {
   const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [tasksDone, setTasksDone] = useState<boolean>(false);
 
   const fetchData = () => {
     WhitelistingService.getSteps(projectLinkTitle)
@@ -52,8 +52,8 @@ function Whitelisting() {
       });
   };
 
-  const rememberCompletedTask = (list: Array<TaskData>) => {
-    WhitelistingService.rememberCompletedTask([...list]);
+  const rememberCompletedTask = (list: Array<TaskData>): Array<number> => {
+    return WhitelistingService.rememberCompletedTask([...list]);
   };
 
   const updateSocialTasks = (id: number) => {
@@ -66,7 +66,9 @@ function Whitelisting() {
   const onTaskCompleted = (id: number) => {
     const list = updateSocialTasks(id);
 
-    rememberCompletedTask(list);
+    const completedIds = rememberCompletedTask(list);
+
+    setTasksDone(socialTasks.length === completedIds.length);
   };
 
   const validationSchema = yup.object().shape({
@@ -75,13 +77,7 @@ function Whitelisting() {
     twitter: yup.string().required('Required'),
     telegram: yup.string().required('Required'),
     reCaptchaToken: yup.string().required('Required').nullable(),
-    wallet: yup.string().required('Required').test('unique', 'This wallet already applied to Project. You can only apply once', async (wallet: string) => {
-      if (!wallet) return false;
-
-      const data = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, wallet);
-
-      return !data.isWalletWhitelisted;
-    }),
+    wallet: yup.string().required('Required'),
   });
 
   const formik: FormikProps<FormFields> = useFormik({
@@ -95,10 +91,18 @@ function Whitelisting() {
     },
     validateOnBlur: true,
     validationSchema: validationSchema,
-    onSubmit: (values) => {
+    onSubmit: async (values) => {
       const data = { ...values, projectId: whitelistData.projectId };
 
       setSubmitting(true);
+      const candidateStatus = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, data.wallet);
+
+      if (candidateStatus.isWalletWhitelisted) {
+        formik.setFieldError('wallet', 'This wallet already applied to Project. You can only apply once');
+        setSubmitting(false);
+        return;
+      }
+
       WhitelistingService.saveWhitelistCandidate(data)
         .then(() => {
           setSubmitted(true);
@@ -306,7 +310,7 @@ function Whitelisting() {
                 type='primary'
                 submit={true}
                 size="small"
-                disabled={!formik.isValid}
+                disabled={!formik.isValid || !tasksDone}
               >
                 Submit Application
               </Button>
