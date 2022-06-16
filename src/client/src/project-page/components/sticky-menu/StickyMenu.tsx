@@ -90,6 +90,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
     let timer: ReturnType<typeof setInterval>;
 
+    setTotalAllocation(sale.fulfilledAllocation);
+    setProgress(`${getProgressStatus(sale.fulfilledAllocation)}%`);
+
     if (wallet.isConnected) {
       checkWhitelistCandidate();
 
@@ -241,11 +244,11 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
     };
   }
 
-  const getProgressStatus = (fulfilled: number) => {
+  function getProgressStatus(fulfilled: number) {
     return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
-  };
+  }
 
-  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number, currencyDecimals: number) {
+  function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number, currencyDecimals: number, cb?: (ff: number) => void) {
     smartContract.getTokenSaleInfo(saleId.toString())
       .then((data: any) => {
         const fulfilledAllocationNumber = ethers.utils.formatUnits(data.fulfilledAllocation, currencyDecimals);
@@ -258,6 +261,8 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
           setTotalAllocation(fulfilled);
           setProgress(`${getProgressStatus(fulfilled)}%`);
         }
+
+        if (typeof cb === 'function') cb(fulfilled);
       })
       .catch((err: any) => LoggerService.error('Failed smart contract dara request', err));
   }
@@ -357,8 +362,12 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         requestFailed(error);
       } else {
         await refreshAccountAvailableAllocation();
-
-        refreshTotalAllocation(contract, sale.id, sale.precision);
+        refreshTotalAllocation(contract, sale.id, sale.precision, (fulfilledAllocation) => {
+          ProjectService.saveFulfilledAllocation(sale.id, fulfilledAllocation)
+            .catch((e) => {
+              LoggerService.error('Error during saving data', e);
+            });
+        });
 
         if (componentMounted.current) {
           setLoading(false);

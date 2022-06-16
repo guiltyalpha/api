@@ -114,6 +114,12 @@ export class Sale {
   })
   minTokenPart!: number;
 
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  fulfilledAllocation!: number;
+
   @ManyToOne(() => Project, { nullable: false, cascade: true })
   @JoinColumn()
   project!: Project;

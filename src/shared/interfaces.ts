@@ -77,6 +77,7 @@ export interface GetProject {
     pricePerToken: number;
     hideAllocation: boolean;
     precision: number;
+    fulfilledAllocation: number;
   }[];
   whitelist?: WhitelistForProject | null;
   withWhitelist: boolean;
