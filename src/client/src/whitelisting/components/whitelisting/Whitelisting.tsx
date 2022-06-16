@@ -36,6 +36,7 @@ function Whitelisting() {
   const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [tasksDone, setTasksDone] = useState<boolean>(false);
 
   const fetchData = () => {
     WhitelistingService.getSteps(projectLinkTitle)
@@ -51,8 +52,8 @@ function Whitelisting() {
       });
   };
 
-  const rememberCompletedTask = (list: Array<TaskData>) => {
-    WhitelistingService.rememberCompletedTask([...list]);
+  const rememberCompletedTask = (list: Array<TaskData>): Array<number> => {
+    return WhitelistingService.rememberCompletedTask([...list]);
   };
 
   const updateSocialTasks = (id: number) => {
@@ -65,7 +66,9 @@ function Whitelisting() {
   const onTaskCompleted = (id: number) => {
     const list = updateSocialTasks(id);
 
-    rememberCompletedTask(list);
+    const completedIds = rememberCompletedTask(list);
+
+    setTasksDone(socialTasks.length === completedIds.length);
   };
 
   const validationSchema = yup.object().shape({
@@ -307,7 +310,7 @@ function Whitelisting() {
                 type='primary'
                 submit={true}
                 size="small"
-                disabled={!formik.isValid}
+                disabled={!formik.isValid || !tasksDone}
               >
                 Submit Application
               </Button>

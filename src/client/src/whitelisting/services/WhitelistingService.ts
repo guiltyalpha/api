@@ -19,7 +19,7 @@ export default class WhitelistingService {
     return list.map((item: TaskData) => item.id === id ? { ...item, isCompleted: true } : item);
   }
 
-  public static rememberCompletedTask(list: Array<TaskData>) {
+  public static rememberCompletedTask(list: Array<TaskData>): Array<number> {
     const ids = list.reduce((prev, item) => {
       if (item.isCompleted) {
         prev.push(item.id);
@@ -28,6 +28,7 @@ export default class WhitelistingService {
     }, []);
 
     sessionStorage.setItem('a-tasks', JSON.stringify(ids));
+    return ids;
   }
 
   public static restoreCompletedTask(list: Array<TaskData>): Array<TaskData> {
