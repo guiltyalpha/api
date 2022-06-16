@@ -1,21 +1,25 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { useNavigate } from'react-router-dom';
+import { DateTime } from 'luxon';
 
 import { Table, Link } from '@shared/components';
-import { ITableColumn, IApplication } from '@shared/models';
+import { ITableColumn, IApplication, DropListItem, EApplicationStatuses } from '@shared/models';
 import { IProject } from '@base/dashboard-page/models';
 
 import st from './applications.module.css';
+import classNames from 'classnames';
 
 type Props = {
   projects: IProject[]
   dataLoaded: boolean
+  listOfNetworks: DropListItem[]
 }
 
 export const Applications = ({
   projects,
   dataLoaded,
+  listOfNetworks,
 }: Props) => {
   let navigate = useNavigate();
   const columns: ITableColumn<IApplication>[] = [
@@ -23,9 +27,9 @@ export const Applications = ({
       header: 'Project Name',
       render: ({ projectName, linkTitle, status }) => (
         <Link
-          style={ { color: 'var(--table-body-text-color)', opacity: status !== 'WHITELISTED' ? .5 : 1 } }
+          style={ { color: 'var(--table-body-text-color)', opacity: status !== 'Whitelisted' ? .5 : 1 } }
           underline="hover"
-          onClick={ () => navigate(linkTitle) }>
+          onClick={ () => navigate(linkTitle, { replace: true }) }>
             { projectName }
         </Link>
       ),
@@ -33,38 +37,54 @@ export const Applications = ({
     },
     {
       header: 'Network',
-      render: ({ projectNetwork, status }: IApplication) => (
-        <>
-          { projectNetwork?.icon && (
-            <img
-              src={ projectNetwork?.icon }
-              style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }
-              alt=""
-              width="22"
-              height="22"
-            />
-          ) }
-        </>
-      ),
+      render: ({ projectNetwork, status }: IApplication) => {
+        const network = listOfNetworks.find(network => network.name === projectNetwork);
+
+        return (
+          <>
+            { network?.img && (
+              <img
+                src={ network?.img }
+                style={ { opacity: status !== 'Whitelisted' ? .5 : 1 } }
+                alt={ projectNetwork }
+                width="28"
+                height="28"
+              />
+            ) }
+          </>
+        )
+      },
       width: '10%',
       align: 'center'
     },
     {
       header: 'Sale date',
-      render: ({ projectStartAt, projectEndAt, status }: IApplication) => (
-        <>
-          { projectStartAt && <p style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }>{ projectStartAt }</p> }
+      render: ({ projectStartAt, projectEndAt, status }: IApplication) => {
+        let date;
+        const daysDifference = Math.ceil(DateTime.fromISO(projectStartAt).toUTC().diff(DateTime.fromISO(projectEndAt).toUTC(), 'days').days)
 
-          { projectEndAt && <p style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }>{ projectEndAt }</p> }
-        </>
-      ),
+        if(daysDifference === 0) {
+          date = `${DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, HH:mm')} - ${DateTime.fromISO(projectEndAt).toUTC().toFormat('HH:mm')} UTC`;
+        } else {
+          date = `${DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, HH:mm')} - ${DateTime.fromISO(projectEndAt).toUTC().toFormat('MMM dd, HH:mm')} UTC`;;
+        }
+
+        return (
+          <p style={ { opacity: status !== 'Whitelisted' ? .5 : 1 } }>
+            { date }
+          </p>
+        )
+      },
       width: '28%',
     },
     {
       header: 'Status',
-      render: ({ status }: IApplication) => (
-        <p className={ st[status]} style={ { opacity: status !== 'WHITELISTED' ? .5 : 1 } }>{ status }</p>
-      ),
+      render: ({ status }: IApplication) => {
+
+        return (
+          <p className={ classNames(st[EApplicationStatuses[status]], 'c-font-13-28 c-fw-500') } style={ { opacity: status !== 'Whitelisted' ? .5 : 1 } }>{ status.toUpperCase() }</p>
+        )
+      },
       width: '23%',
     },
     {
@@ -72,22 +92,13 @@ export const Applications = ({
       render: ({ linkTitle }) => (
         <Link
           underline="hover"
-          onClick={ () => navigate(linkTitle) }>
+          onClick={ () => navigate(linkTitle, { replace: true }) }>
             Details
         </Link>
       ),
       hideHeader: true,
       width: '12%',
       align: 'flex-end'
-    },
-  ];
-
-  const items: any[] = [
-    {
-      name: '[Project Name]',
-      network: { networkName: '[Sample] Smith Journal 13', icon: 'https://cnlp-public-dev.s3.amazonaws.com/6wRzwjvsNp.png' },
-      saleDate: 'Mar 12, 11:00 – 16:00 UTC',
-      status: 'APPLIED'
     },
   ];
 

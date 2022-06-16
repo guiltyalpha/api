@@ -197,9 +197,6 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       ? sale.maxAllocation
       : Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
-  console.log('precision:', precision);
-  console.log('amount:', amount);
-  console.log('maxAmount:', maxAmount);
   const messageHash = await callProjectContract(
     {
       contract: sale.project.projectAddress,

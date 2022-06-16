@@ -263,6 +263,7 @@ export const Dashboard = () => {
           <Applications
             projects={ allocatiosData.list }
             dataLoaded={ dataLoaded }
+            listOfNetworks={ listOfNetworks }
           />
 
           <Box
