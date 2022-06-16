@@ -114,7 +114,7 @@
   transition: background-color .3s, color .3s;
 }
 
-.c-button-main:not(disabled) {
+.c-button-main:not(:disabled) {
   cursor: pointer;
 }
 
