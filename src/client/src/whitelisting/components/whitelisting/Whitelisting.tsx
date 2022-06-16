@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import classnames from 'classnames';
 import { Box } from '@mui/material';
 import { FormikProps, useFormik } from 'formik';
@@ -71,7 +71,7 @@ function Whitelisting() {
 
   const validationSchema = yup.object().shape({
     fullName: yup.string().required('Required'),
-    email: yup.string().email('The email address you\'ve entered is invalid').required('Required'),
+    email: yup.string().email('The email address you\'ve entered is invalid').required('Required').matches(/^\S{1,64}@\S{1,255}$/, 'The email address you\'ve entered is invalid'),
     twitter: yup.string().required('Required'),
     telegram: yup.string().required('Required'),
     reCaptchaToken: yup.string().required('Required').nullable(),
@@ -93,6 +93,7 @@ function Whitelisting() {
       telegram: '',
       reCaptchaToken: '',
     },
+    validateOnBlur: true,
     validationSchema: validationSchema,
     onSubmit: (values) => {
       const data = { ...values, projectId: whitelistData.projectId };
@@ -311,6 +312,13 @@ function Whitelisting() {
               </Button>
             </Box>
           </form>
+
+          <Box mt={2} className="c-text-center">
+            <div>By submitting this form, you agree to the</div>
+            <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
+            &nbsp;and&nbsp;
+            <Link to="/privacy-policy" className={ st.link }>Privacy Policy</Link>
+          </Box>
         </div>
       }
     </>
