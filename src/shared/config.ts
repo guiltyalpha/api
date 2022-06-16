@@ -43,6 +43,11 @@ export class MainConfigDto {
   IV!: string;
 
   @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  IV_LENGTH!: number;
+
+  @Expose()
   @IsString()
   @IsNotEmpty()
   ENCRYPTION_KEY!: string;

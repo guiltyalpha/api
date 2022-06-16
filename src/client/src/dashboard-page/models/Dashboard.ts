@@ -13,7 +13,24 @@ export interface Allocation {
   isNft: boolean;
 }
 
+export interface IProject {
+  projectId: number
+  projectName: string
+  projectNetwork: string
+  projectStartAt: string
+  projectEndAt: string
+  status: string
+  linkTitle: string
+}
+
 export interface AllocationsData {
-  active: Array<Allocation>;
-  finished: Array<Allocation>;
+  active: Allocation[]
+  finished: Allocation[]
+  list: IProject[]
+}
+
+export interface IStatusAllocation {
+  value: number
+  name: 'Active' | 'Completed'
+  type: 'active' | 'finished'
 }

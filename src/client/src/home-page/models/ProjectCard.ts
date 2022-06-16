@@ -4,7 +4,6 @@ export interface ProjectCardParams {
   img: string
   status: string
   projectName: string
-  projectDescription: string
   saleDate: string
   raise: string
 }

@@ -3,18 +3,29 @@
 
   /* white */
   --color-w1: #fff;
+  --color-w2: rgba(250, 250, 250, 0.1);
+  --color-w3: rgba(250, 250, 250, 0.05);
 
   /* black */
   --color-b0: #101313;
   --color-b1: #222222;
   --color-b2: #444444;
   --color-b3: #666666;
-  --color-b6: #272a2a;
+  --color-b4: #101313;
+  --color-b5: #333333;
+  --color-b6: #222a2a;
   --color-b7: rgba(34, 34, 34, 0.1);
+  --color-b8: #171c1c;
+  --color-b9: rgba(34, 34, 34, 0.05);
+  --color-b10: #080909;
+  --color-b11: #272a2a;
+  --color-b12: #222727;
 
   /* orange */
   --color-o1: #EE501B;
   --color-o2: #ff6633;
+  --color-o3: #fc5b3f;
+  --color-o2-0: rgba(255, 102, 51, 0.05);
 
   /* yellow */
   --color-y1: #ff764a;
@@ -30,12 +41,38 @@
   --color-g5: #999999;
   --color-g6: #909090;
   --color-g7: rgb(133, 146, 158);
+  --color-g8: #fafafa;
+  --color-g9: #bbbbbb;
+  --color-g10: #fbfbfb;
+  --color-g11: #dadada;
 
   /* green */
   --color-gr1: #00B99B;
+  --color-gr2: #87F696;
+  --color-gr2-o: rgba(135, 246, 150, 0.05);
 
+  /* blue */
+  --color-bl1: #00FFFF;
+  --color-bl2: #4200FF;
+
+  /* purple */
+  --color-pr1: #9C16EF;
+
+  --xs: 0px;
   --sm: 600px;
   --md: 900px;
+  --lg: 1280px;
+  --xl: 1536px;
+
+  --header-height: 70px;
+  --sidebar-width: 270px;
+
+  --font-family-1: 'Space Grotesk', 'DM Sans', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-family-2: 'DM Sans', 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+
+  /* Changeable variables */
+
+  --app-background-color: var(--color-w1);
 
   /* Changeable variables */
 
@@ -45,6 +82,41 @@
 
   /* text */
   --text-color-2: var(--color-b2);
+  --text-color-3: var(--color-b3);
+
+  /* text link */
+  --text-link-color: var(--color-o2);
+
+  /* header */
+  --header-background-color: var(--color-w1);
+  --header-border-color: var(--color-b7);
+  --header-logo-color: var(--color-o2);
+
+  /* footer */
+  --footer-background-color: var(--color-b4);
+  --footer-logo-color: var(--color-w1);
+  --footer-title-color: var(--color-w1);
+  --footer-nav-color: var(--color-g6);
+
+  /* button main */
+  --button-main-text-color: var(--color-b1);
+  --button-main-hover-text-color: var(--color-o2);
+  --button-main-background-color: transparent;
+  --button-main-hover-background-color: var(--color-o2-0);
+  --button-disabled-color: var(--color-b3);
+
+  /* input */
+  --input-text-color: var(--color-w1);
+  --input-placeholder-text-color: var(--color-g5);
+  --input-border-color: var(--color-g5);
+  --input-focus-border-color: var(--color-w1);
+  --input-error-color: var(--color-o3);
+
+  /* subscription */
+  --subscription-color: var(--color-w1);
+  --subscription-success-color: var(--color-gr2);
+  --subscription-hover-background-color: var(--color-w2);
+  --subscription-success-background-color: var(--color-gr2-o);
 
   /* accordion */
   --accordion-icon-color: var(--color-b1);
@@ -52,17 +124,18 @@
   --accordion-border-color: var(--color-b7);
   --accordion-content-text-color: var(--color-b3);
 
-  /* footer */
-  --footer-nav-color: var(--color-g6);
-
   /* project */
   --project-background-color: var(--color-b1);
   --project-tint-background-color: var(--color-b1);
   --project-title-color: var(--color-w1);
   --project-status-text-color: var(--color-w1);
   --project-status-background-color: var(--color-gr1);
-
   --project-partners-subtitle: var(--color-g7);
+
+  --project-detail-background-color: var(--color-b9);
+
+  --project-status-1-color: var(--color-o2);
+  --project-status-2-color: var(--text-color-2);
 
   /* sticky-menu */
   --sticky-menu-border-color: var(--color-b1);
@@ -85,4 +158,128 @@
   /* markdown */
   --markdown-link-color: var(--color-o2);
   --markdown-blockquote-background-color: var(--color-g1);
+
+  /* sidebar */
+  --sidebar-background-color: var(--color-w1);
+  --sidebar-border-color: var(--color-b7);
+  --sidebar-select-color: var(--color-b3);
+  --sidebar-submenu-text-color: var(--color-g5);
+  --sidebar-submenu-hover-text-color: var(--color-o2);
+  --sidebar-footer-text: var(--color-b1);
+
+  /* select */
+  --select-color: var(--color-o2);
+  --select-item-text-color: var(--color-w1);
+  --select-background-hover-color: var(--color-w2);
+
+  /* scrollbar */
+  --scrollbar-background-color: var(--color-o2);
+
+  /* decor */
+  --decor-c1: var(--color-g3);
+  --decor-c2: var(--color-g6);
+  --decor-c3: var(--color-g5);
+  --decor-c4: var(--color-b5);
+
+  /* card */
+  --card-text-color: var(--color-b1);
+  --card-text-color-2: var(--color-g9);
+  --card-text-color-3: var(--color-gr1);
+  --card-border-color: var(--color-g9);
+  --card-background-color: var(--color-g10);
+  --card-background-hover-color: var(--color-g4);
+  --card-loader-background-color: var(--color-g11);
+
+  /* placeholder */
+  --placeholder-text-color: var(--color-b3);
+  --placeholder-background-color: linear-gradient(180deg, rgba(255, 255, 255, 0.15) -11.21%, rgba(255, 255, 255, 0.15735) -2.91%, rgba(255, 255, 255, 0.180184) 5.39%, rgba(255, 255, 255, 0.219411) 13.69%, rgba(255, 255, 255, 0.2753) 22%, rgba(255, 255, 255, 0.347009) 30.3%, rgba(255, 255, 255, 0.432101) 38.6%, rgba(255, 255, 255, 0.526288) 46.9%, rgba(255, 255, 255, 0.623712) 55.2%, rgba(255, 255, 255, 0.717899) 63.5%, rgba(255, 255, 255, 0.802991) 71.8%, rgba(255, 255, 255, 0.8747) 80.1%, rgba(255, 255, 255, 0.930589) 88.4%, rgba(255, 255, 255, 0.969817) 96.7%, rgba(255, 255, 255, 0.99265) 105%, #101313 113.3%);
+
+  /* applications */
+  --aplications-background-color: var(--color-w1);
+  --aplications-border-color: var(--color-b11);
+
+  /* table */
+  --table-header-text-color: var(--color-b2);
+  --table-body-text-color: var(--color-b2);
+  --table-empty-list-text-color: var(--color-g5);
+  --table-border-color: var(--color-b7);
+  --table-item-hover-color: var(--color-g10);
+}
+
+[data-theme="dark"] {
+  --app-background-color: var(--color-b4);
+
+  /* header */
+  --header-background-color: var(--color-b4);
+  --header-border-color: var(--color-b5);
+  --header-logo-color: var(--color-gr2);
+
+  /* text link */
+  --text-link-color: var(--color-gr2);
+
+  /* text */
+  --text-color-2: var(--color-w1);
+  --text-color-3: var(--color-g8);
+
+  /* button main */
+  --button-main-text-color: var(--color-w1);
+  --button-main-hover-text-color: var(--color-gr2);
+  --button-main-background-color: transparent;
+  --button-main-hover-background-color: var(--color-gr2-o);
+  --button-disabled-color: var(--color-b3);
+
+  /* sidebar */
+  --sidebar-background-color: var(--color-b4);
+  --sidebar-border-color: var(--color-b5);
+  --sidebar-select-color: var(--color-g8);
+  --sidebar-disabled-color: var(--color-g8);
+  --sidebar-submenu-text-color: var(--color-g5);
+  --sidebar-submenu-hover-text-color: var(--color-gr2);
+  --sidebar-footer-text: var(--color-w1);
+
+  /* decor */
+  --decor-c1: var(--color-gr2);
+  --decor-c2: var(--color-bl1);
+  --decor-c3: var(--color-pr1);
+  --decor-c4: var(--color-bl2);
+
+  /* social-medial */
+  --social-medial-hover-color: var(--color-gr2);
+
+  /* select */
+  --select-color: var(--color-gr2);
+  --select-item-text-color: var(--color-w1);
+
+  /* project */
+  --project-detail-background-color: var(--color-w3);
+
+  --project-status-1-color: var(--color-gr2);
+  --project-status-2-color: var(--color-g8);
+
+  /* scrollbar */
+  --scrollbar-background-color: var(--color-gr2);
+
+  /* card */
+  --card-text-color: var(--color-b1);
+  --card-text-color-2: var(--color-g9);
+  --card-text-color-3: var(--color-gr1);
+  --card-border-color: var(--color-g9);
+  --card-background-color: var(--color-b8);
+  --card-background-hover-color: var(--color-b6);
+  --card-loader-background-color: var(--color-b10);
+
+  /* placeholder */
+  --placeholder-text-color: var(--color-g3);
+  --placeholder-background-color: linear-gradient(180deg, rgba(16, 19, 19, 0.15) -11.21%, rgba(16, 19, 19, 0.15735) -2.91%, rgba(16, 19, 19, 0.180184) 5.39%, rgba(16, 19, 19, 0.219411) 13.69%, rgba(16, 19, 19, 0.2753) 22%, rgba(16, 19, 19, 0.347009) 30.3%, rgba(16, 19, 19, 0.432101) 38.6%, rgba(16, 19, 19, 0.526288) 46.9%, rgba(16, 19, 19, 0.623712) 55.2%, rgba(16, 19, 19, 0.717899) 63.5%, rgba(16, 19, 19, 0.802991) 71.8%, rgba(16, 19, 19, 0.8747) 80.1%, rgba(16, 19, 19, 0.930589) 88.4%, rgba(16, 19, 19, 0.969817) 96.7%, rgba(16, 19, 19, 0.99265) 105%,var(--color-b4) 113.3%);
+
+  /* applications */
+  --aplications-background-color: var(--color-b4);
+  --aplications-border-color: var(--color-b11);
+
+  /* table */
+  --table-header-text-color: var(--color-b2);
+  --table-body-text-color: var(--color-g8);
+  --table-empty-list-text-color: var(--color-g5);
+  --table-border-color: var(--color-b5);
+  --table-item-hover-color: var(--color-b12);
 }

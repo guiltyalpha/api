@@ -1,6 +1,29 @@
+.footer {
+  position: relative;
+  padding: 48px 55px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  background-color: var(--footer-background-color);
+}
+
+.section {
+  width: 100%;
+}
+
+.logo {
+  margin-bottom: 12px;
+  display: block;
+  color: var(--footer-logo-color);
+}
+
+.copyright-text {
+  color: var(--footer-nav-color);
+}
+
 .nav {
   display: flex;
-  justify-content: center;
 }
 
 .link {
@@ -14,4 +37,30 @@
 
 .divider {
   margin: 0 .3rem;
+  color: var(--footer-nav-color);
+}
+
+.title {
+  margin-bottom: 12px;
+  color: var(--footer-title-color);
+}
+
+.email {
+  width: 100%;
+}
+
+@media (min-width: 930px) {
+  .section {
+    width: auto;
+  }
+
+  .section.email {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1200px) {
+  .email {
+    max-width: 320px;
+  }
 }

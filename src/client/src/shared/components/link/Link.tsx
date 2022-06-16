@@ -18,7 +18,7 @@ function Link(
       MuiLink: {
         styleOverrides: {
           root: {
-            color: '#FF764A',
+            color: 'var(--text-link-color)',
             textDecorationColor: 'inherit',
           },
         },
