@@ -345,7 +345,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         requestFailed(error);
       } else {
         await refreshAccountAvailableAllocation();
-
         refreshTotalAllocation(contract, sale.id, sale.precision, (fulfilledAllocation) => {
           ProjectService.saveFulfilledAllocation(sale.id, fulfilledAllocation)
             .catch((e) => {
