@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
 import { LoggerService, NetworksService } from '@core/services';
-import { updateNetworks, updateTheme } from '@store/reducers';
+import { updateNetworks } from '@store/reducers';
 import { RootState } from '@store/store';
 
 import { Dashboard } from './dashboard-page/components';
@@ -63,11 +63,6 @@ export const App = () => {
           data-theme={ app.theme }
         >
           <Header />
-
-          <button
-            className={ st['theme-btn'] }
-            onClick={ () => dispatch(updateTheme(app.theme === 'dark' ? 'light' : 'dark')) }
-          >Change theme</button>
 
           <div className={ st['content-wrapper'] }>
             <Sidebar />
