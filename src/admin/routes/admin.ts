@@ -1,8 +1,10 @@
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
+import { getEmails, saveEmails } from '../services/email';
 
 import { UpdateSocialTaskDto, CreateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
+
 import {
   updateSocialTask,
   createSocialTask,
@@ -10,7 +12,6 @@ import {
   deleteSocialTask,
   getWhitelistCandidates,
 } from './../services/project';
-import { getEmails, saveEmails } from '../services/email';
 import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
 import { saveImage } from '../services/image';

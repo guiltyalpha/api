@@ -263,7 +263,7 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   if (!signedTransaction.rawTransaction) throw new Error('Bad signedTransaction');
 
-  console.log('start sending');
+  console.log('start sending ', signedTransaction.transactionHash);
   const txResult = await web3.eth.sendSignedTransaction(signedTransaction.rawTransaction).catch((err) => err.receipt);
 
   console.log(txResult);

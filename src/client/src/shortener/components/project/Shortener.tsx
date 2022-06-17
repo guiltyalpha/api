@@ -1,41 +1,55 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '@store/store';
+
+import { updatePageLoaded } from '@store/reducers';
 import { ShortenerService } from '@base/shortener/services';
-import { Loader } from '@shared/components';
 
 function Shortener() {
+  const dispatch = useDispatch();
+  const componentMounted = useRef(true);
+
   const { param } = useParams();
-  const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [redirectUrl, setRedirectUrl] = useState<string>('');
+  const app = useSelector((state: RootState) => state.app);
 
   const getShortenerInfo = async () => {
+    if (componentMounted.current) {
+      dispatch(updatePageLoaded(false));
+    }
+
     try {
       const regex = new RegExp(/^https?:\/\//m);
       const data = await ShortenerService.getShortenerData(param);
 
-      if (data && data.redirectUrl && regex.test(`${data.redirectUrl}`)) {
-        window.location.replace(`${data.redirectUrl}`);
+      if(data && data.redirectUrl && regex.test(`${ data.redirectUrl }`)) {
+        window.location.replace(`${ data.redirectUrl }`);
       } else {
-        setRedirectUrl('404');
+        if (componentMounted.current) {
+          setRedirectUrl('404');
+        }
       }
     } catch (error) {
-      setRedirectUrl('404');
+      if (componentMounted.current) {
+        setRedirectUrl('404');
+      }
     } finally {
-      setIsLoaded(true);
+      if (componentMounted.current) {
+        dispatch(updatePageLoaded(true));
+      }
     }
   };
 
   useEffect(() => {
     getShortenerInfo();
+
+    return () => {
+      componentMounted.current = false;
+    }
   }, []);
 
-  return (
-    <>
-      { !isLoaded && <Loader /> }
-
-      { isLoaded && redirectUrl === '404' && <Navigate to="/404" /> }
-    </>
-  );
+  return app.isPageLoaded && redirectUrl === '404' && <Navigate to="/404" />;
 }
 
 export default Shortener;

@@ -49,7 +49,6 @@ function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
                 projectEndAt: data.projectEndAt,
               })}
               saleDate={DateService.formatDateWithYear(data.projectStartAt)}
-              projectDescription={data.shortDescription}
               projectName={data.projectName}/>
           </Grid>
         ))}

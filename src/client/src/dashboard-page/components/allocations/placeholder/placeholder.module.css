@@ -1,0 +1,33 @@
+.placeholder{
+  position: relative;
+  min-height: 346px;
+  display: flex;
+}
+
+.title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--placeholder-text-color);
+  background: var(--placeholder-background-color);
+}
+
+.info {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--placeholder-text-color);
+  background: var(--placeholder-background-color);
+}

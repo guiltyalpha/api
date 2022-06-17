@@ -120,10 +120,6 @@ function Icons() {
             <path d="M507.965 112.336C507.965 118.992 510.781 131.28 529.469 131.28C545.213 131.28 552.637 123.216 555.581 114.256V122.32C555.581 127.184 558.397 130 563.261 130H574.909V120.272H565.565V93.6479C565.565 76.4959 555.709 65.1039 537.277 65.1039C520.637 65.1039 510.781 74.5759 509.373 89.0399H520.637C521.661 78.4159 528.189 74.3199 537.021 74.3199C548.541 74.3199 553.661 79.8239 554.173 91.3439L529.213 93.7759C514.109 95.1839 507.965 102.224 507.965 112.336ZM519.229 110.928C519.229 104.784 523.325 102.608 531.133 101.84L554.173 99.4079C554.173 112.208 545.085 121.936 531.261 121.936C523.965 121.936 519.229 118.224 519.229 110.928Z" fill="currentColor"/>
           </symbol>
 
-          <symbol id="link-arrow-left" width="24" height="24" viewBox="0 2 26 26">
-            <path fillRule="evenodd" clipRule="evenodd" d="M15.5303 5.46978L15 4.93945L13.9393 6.00011L14.4697 6.53044L19.1893 11.2501H3H2.25V12.7501H3H19.1893L14.4697 17.4698L13.9393 18.0001L15 19.0608L15.5303 18.5304L21.5303 12.5304L22.0607 12.0001L21.5303 11.4698L15.5303 5.46978Z" fill="#FF764A"/>
-          </symbol>
-
           <symbol id="Ukraine" width="21" height="20" viewBox="0 0 21 20" fill="none">
             <path d="M20.4214 16.798C13.757 13.2721 7.09262 21.0651 0.428223 17.5395C0.428223 12.9202 0.428223 8.30099 0.428223 3.68182C7.09262 7.20752 13.7571 -0.585573 20.4214 2.94038C20.4214 7.55961 20.4214 12.1788 20.4214 16.798Z" fill="#FFD500"/>
             <path d="M16.6707 2.00062C11.2558 1.93912 5.83963 6.46043 0.424805 3.65068C0.424805 4.77327 0.424805 5.89458 0.424805 7.01723C0.424805 7.05416 0.424805 7.09105 0.424805 7.12798C0.424805 8.28475 0.424805 9.4485 0.424805 10.6053C7.0892 14.1647 13.7605 6.29251 20.4248 9.85223C20.4248 8.69927 20.4248 7.55005 20.4248 6.39708C20.4248 6.35646 20.4248 6.31588 20.4248 6.27526C20.4248 5.15636 20.4248 4.03874 20.4248 2.91978C19.1752 2.27133 17.9202 2.01482 16.6707 2.00062Z" fill="#005BBB"/>
@@ -195,7 +191,7 @@ function Icons() {
           </symbol>
 
           <symbol id="loading" viewBox="0 0 20 20">
-            <path d="M-4.37114e-07 10C-3.7202e-07 12.0478 0.628708 14.0463 1.80115 15.7253C2.97359 17.4043 4.63323 18.6828 6.55577 19.3881C8.4783 20.0935 10.571 20.1915 12.5511 19.6691C14.5312 19.1467 16.3031 18.029 17.6275 16.467C18.9518 14.905 19.7646 12.9741 19.9562 10.9353C20.1477 8.8964 19.7086 6.84789 18.6984 5.06661C17.6881 3.28533 16.1553 1.85716 14.3072 0.975128C12.459 0.0930914 10.3846 -0.200278 8.36439 0.134668L8.69544 2.13145C10.3068 1.8643 11.9613 2.09829 13.4354 2.80179C14.9094 3.5053 16.132 4.64441 16.9378 6.06515C17.7436 7.48589 18.0938 9.11977 17.941 10.746C17.7882 12.3721 17.1399 13.9122 16.0836 15.158C15.0273 16.4039 13.614 17.2954 12.0348 17.7121C10.4555 18.1287 8.7863 18.0505 7.25289 17.488C5.71949 16.9254 4.39576 15.9056 3.46063 14.5665C2.52549 13.2273 2.02404 11.6333 2.02404 10L-4.37114e-07 10Z" fill="white"/>
+            <path d="M-4.37114e-07 10C-3.7202e-07 12.0478 0.628708 14.0463 1.80115 15.7253C2.97359 17.4043 4.63323 18.6828 6.55577 19.3881C8.4783 20.0935 10.571 20.1915 12.5511 19.6691C14.5312 19.1467 16.3031 18.029 17.6275 16.467C18.9518 14.905 19.7646 12.9741 19.9562 10.9353C20.1477 8.8964 19.7086 6.84789 18.6984 5.06661C17.6881 3.28533 16.1553 1.85716 14.3072 0.975128C12.459 0.0930914 10.3846 -0.200278 8.36439 0.134668L8.69544 2.13145C10.3068 1.8643 11.9613 2.09829 13.4354 2.80179C14.9094 3.5053 16.132 4.64441 16.9378 6.06515C17.7436 7.48589 18.0938 9.11977 17.941 10.746C17.7882 12.3721 17.1399 13.9122 16.0836 15.158C15.0273 16.4039 13.614 17.2954 12.0348 17.7121C10.4555 18.1287 8.7863 18.0505 7.25289 17.488C5.71949 16.9254 4.39576 15.9056 3.46063 14.5665C2.52549 13.2273 2.02404 11.6333 2.02404 10L-4.37114e-07 10Z" fill="currentColor"/>
           </symbol>
 
           <symbol id="partner-hackless" viewBox="0 0 133 100">
@@ -336,7 +332,131 @@ function Icons() {
           </symbol>
 
           <symbol id="check-mark" viewBox="0 0 17 13" fill="none">
-            <path d="M1 6L6 11L16 1" stroke="#FF6633" strokeWidth="2"/>
+            <path d="M1 6L6 11L16 1" stroke="currentColor" strokeWidth="2"/>
+          </symbol>
+
+          <symbol id="menu-calendar" viewBox="0 0 24 24" fill="none">
+            <path d="M19.4993 5.33594H4.49935C4.03911 5.33594 3.66602 5.70903 3.66602 6.16927V19.5026C3.66602 19.9628 4.03911 20.3359 4.49935 20.3359H19.4993C19.9596 20.3359 20.3327 19.9628 20.3327 19.5026V6.16927C20.3327 5.70903 19.9596 5.33594 19.4993 5.33594Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M3.66602 10.3359H20.3327" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M3.66602 15.3359H20.3327" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M9.08398 3.66406V6.9974" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M14.916 3.66406V6.9974" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M9.08398 10.3359V20.3359" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M14.916 10.3359V20.3359" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M20.334 7.41406V18.2474" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M3.66602 7.41406V18.2474" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M7.83398 20.3359H16.1673" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+          </symbol>
+
+          <symbol id="menu-community" viewBox="0 0 24 24" fill="none">
+            <path d="M12.0007 10.3333C13.6115 10.3333 14.9173 9.0275 14.9173 7.41667C14.9173 5.80584 13.6115 4.5 12.0007 4.5C10.3898 4.5 9.08398 5.80584 9.08398 7.41667C9.08398 9.0275 10.3898 10.3333 12.0007 10.3333Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M7 5.02344C6.24437 5.5505 5.75 6.42615 5.75 7.41732C5.75 8.47828 6.3165 9.40695 7.1635 9.91732" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M17 5.02344C17.7556 5.5505 18.25 6.42615 18.25 7.41732C18.25 8.40845 17.7556 9.28415 17 9.8112" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M7 18.6641V19.4974H17V18.6641C17 17.1109 17 16.3344 16.7462 15.7218C16.408 14.905 15.759 14.2561 14.9423 13.9178C14.3297 13.6641 13.5531 13.6641 12 13.6641C10.4469 13.6641 9.67029 13.6641 9.05771 13.9178C8.24096 14.2561 7.59204 14.905 7.25375 15.7218C7 16.3344 7 17.1109 7 18.6641Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M20.3337 19.5013V19.0013C20.3337 17.1345 20.3337 16.201 19.9704 15.488C19.6508 14.8608 19.1409 14.3508 18.5137 14.0312" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M3.66602 19.5013V19.0013C3.66602 17.1345 3.66602 16.201 4.02933 15.488C4.3489 14.8608 4.85884 14.3508 5.48604 14.0312" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+          </symbol>
+
+          <symbol id="menu-dashboard" viewBox="0 0 24 24" fill="none">
+            <path d="M20.3327 4.08594H3.66602V9.08594H20.3327V4.08594Z" stroke="currentColor" strokeWidth="1.66667"/>
+            <path d="M3.66602 19.0959L8.73918 13.9705L11.4806 16.5959L14.8319 13.25L16.6988 15.07" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M20.334 8.73828V19.5716" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M3.66602 8.73828V14.5716" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M7.42383 19.9141H20.334" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M9.08398 6.58594H17.834" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M6.16602 6.58203H6.58268" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+          </symbol>
+
+          <symbol id="menu-home" viewBox="0 0 24 24" fill="none">
+            <path d="M8.66602 20.3307H3.66602V10.3307L11.9993 3.66406L20.3327 10.3307V20.3307H15.3327M8.66602 20.3307V12.8307H15.3327V20.3307M8.66602 20.3307H15.3327" stroke="currentColor" strokeWidth="2"/>
+          </symbol>
+
+          <symbol id="menu-knowledge" viewBox="0 0 24 24" fill="none">
+            <path d="M4.08398 4.91406H8.66732C10.5083 4.91406 12.0007 6.40644 12.0007 8.2474V19.4974C12.0007 18.1167 10.8814 16.9974 9.50065 16.9974H4.08398V4.91406Z" stroke="currentColor" strokeWidth="1.66667"/>
+            <path d="M19.9167 4.91406H15.3333C13.4924 4.91406 12 6.40644 12 8.2474V19.4974C12 18.1167 13.1193 16.9974 14.5 16.9974H19.9167V4.91406Z" stroke="currentColor" strokeWidth="1.66667"/>
+          </symbol>
+
+          <symbol id="menu-launchpad" viewBox="0 0 24 24" fill="none">
+            <path d="M9.35262 3.94725L12.0001 2L14.6476 3.94725C16.4411 5.26634 17.5001 7.35991 17.5001 9.58624V18.5H6.50012V9.58624C6.50012 7.35991 7.55916 5.26634 9.35262 3.94725Z" stroke="currentColor" strokeWidth="1.66667"/>
+            <path fillRule="evenodd" clipRule="evenodd" d="M6.50012 8.5L3.50012 11.5V15.5L6.50012 14V8.5Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path fillRule="evenodd" clipRule="evenodd" d="M17.5002 8.5L20.5002 11.5V15.5L17.5002 14V8.5Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M9 19.5V21" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M12 19.5V22" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M15 19.5V21" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <circle cx="11.9998" cy="9.59844" r="1.2" fill="currentColor"/>
+          </symbol>
+
+          <symbol id="menu-marketplace" viewBox="0 0 24 24" fill="none">
+            <path d="M3.25 4.5H4.70833L5.33333 7M5.33333 7L7.41667 15.3333H18.25L20.3333 7H5.33333Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M7.41602 19.5C8.10637 19.5 8.66602 18.9404 8.66602 18.25C8.66602 17.5596 8.10637 17 7.41602 17C6.72566 17 6.16602 17.5596 6.16602 18.25C6.16602 18.9404 6.72566 19.5 7.41602 19.5Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+            <path d="M18.25 19.5C18.9404 19.5 19.5 18.9404 19.5 18.25C19.5 17.5596 18.9404 17 18.25 17C17.5596 17 17 17.5596 17 18.25C17 18.9404 17.5596 19.5 18.25 19.5Z" stroke="currentColor" strokeWidth="1.66667" strokeLinecap="square"/>
+          </symbol>
+
+          <symbol id="menu-more" viewBox="0 0 24 24" fill="none">
+            <path d="M11.9993 20.3307C16.6017 20.3307 20.3327 16.5998 20.3327 11.9974C20.3327 7.39502 16.6017 3.66406 11.9993 3.66406C7.39697 3.66406 3.66602 7.39502 3.66602 11.9974C3.66602 16.5998 7.39697 20.3307 11.9993 20.3307Z" stroke="currentColor" strokeWidth="1.66667"/>
+            <path d="M7.83398 13.25C8.52434 13.25 9.08398 12.6904 9.08398 12C9.08398 11.3096 8.52434 10.75 7.83398 10.75C7.14363 10.75 6.58398 11.3096 6.58398 12C6.58398 12.6904 7.14363 13.25 7.83398 13.25Z" fill="currentColor"/>
+            <path d="M12 13.25C12.6904 13.25 13.25 12.6904 13.25 12C13.25 11.3096 12.6904 10.75 12 10.75C11.3096 10.75 10.75 11.3096 10.75 12C10.75 12.6904 11.3096 13.25 12 13.25Z" fill="currentColor"/>
+            <path d="M16.166 13.25C16.8564 13.25 17.416 12.6904 17.416 12C17.416 11.3096 16.8564 10.75 16.166 10.75C15.4757 10.75 14.916 11.3096 14.916 12C14.916 12.6904 15.4757 13.25 16.166 13.25Z" fill="currentColor"/>
+          </symbol>
+
+          <symbol id="menu-select" viewBox="0 0 24 24" fill="none">
+            <path d="M18.5 9L12.5 15L6.5 9" stroke="currentColor" strokeWidth="2"/>
+          </symbol>
+
+          <symbol id="link-arrow-left" viewBox="0 0 24 24" fill="none">
+            <path d="M20 12H3" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
+            <path d="M15 6L21 12L15 18" stroke="currentColor" strokeWidth="2" strokeLinecap="square"/>
+          </symbol>
+
+          <symbol id="decor" viewBox="0 0 757 528" fill="none">
+            <g clipPath="url(#clip0_668_3268)">
+              <mask id="mask0_668_3268" style={ { maskType: 'alpha' } } maskUnits="userSpaceOnUse" x="0" y="0" width="803" height="803">
+                <rect width="803" height="803" fill="url(#paint0_radial_668_3268)"/>
+              </mask>
+
+              <g mask="url(#mask0_668_3268)">
+                <line x1="0.5" y1="149.457" x2="802.5" y2="149.457" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="275.422" x2="802.5" y2="275.422" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="401.383" x2="802.5" y2="401.383" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="527.34" x2="802.5" y2="527.34" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="0.5" y1="23.5" x2="802.5" y2="23.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="24.5001" y1="0.5" x2="24.5" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="150.46" y1="0.5" x2="150.46" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="276.421" y1="0.5" x2="276.421" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="402.382" y1="0.5" x2="402.382" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="528.343" y1="0.5" x2="528.343" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="654.304" y1="0.5" x2="654.304" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+                <line x1="780.265" y1="0.5" x2="780.265" y2="802.5" stroke="#87F696" strokeLinecap="square" strokeDasharray="0.01 8"/>
+
+                <g opacity="0.6" filter="url(#filter0_f_668_3268)">
+                  <path fillRule="evenodd" clipRule="evenodd" d="M351.569 213.245C456.315 208.962 541.173 261.596 629.529 304.748C758.575 367.772 954.125 400.895 973.336 516.906C992.662 633.611 839.919 727.221 709.96 790.454C604.652 841.692 475.124 833.306 351.569 819.431C249.942 808.018 167.007 767.611 85.1116 720.284C-17.1689 661.176 -176.086 614.774 -171.92 516.906C-167.75 418.95 -0.350342 385.63 101.882 326.328C181.982 279.864 251.106 217.354 351.569 213.245Z" fill="url(#paint1_linear_668_3268)"/>
+                </g>
+              </g>
+            </g>
+
+            <defs>
+              <filter id="filter0_f_668_3268" x="-274" y="111" width="1351" height="821" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+                <feFlood floodOpacity="0" result="BackgroundImageFix"/>
+                <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+                <feGaussianBlur stdDeviation="51" result="effect1_foregroundBlur_668_3268"/>
+              </filter>
+
+              <radialGradient id="paint0_radial_668_3268" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(401.5 401.5) rotate(90) scale(401.5)">
+                <stop stopColor="#C4C4C4"/>
+                <stop offset="1" stopColor="#C4C4C4" stopOpacity="0"/>
+              </radialGradient>
+
+              <linearGradient id="paint1_linear_668_3268" x1="656" y1="617" x2="-270.471" y2="406.586" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#87F696"/>
+                <stop offset="0.28125" stopColor="#00FFFF"/>
+                <stop offset="0.697144" stopColor="#9C16EF"/>
+                <stop offset="1" stopColor="#4200FF"/>
+              </linearGradient>
+
+              <clipPath id="clip0_668_3268">
+                <rect width="803" height="528" fill="white"/>
+              </clipPath>
+            </defs>
           </symbol>
 
           <symbol id="st-twitter" viewBox="0 0 60 60" fill="none">
@@ -403,7 +523,6 @@ function Icons() {
           <symbol id="green-check-mark" viewBox="0 0 16 12" fill="none">
             <path d="M2 6L6 10L14 2" stroke="#87F696" strokeWidth="2" strokeLinecap="square"/>
           </symbol>
-
         </defs>
       </svg>
     </div>
