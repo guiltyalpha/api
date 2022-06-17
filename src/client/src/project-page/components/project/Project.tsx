@@ -80,7 +80,7 @@ function Project() {
       .then((projectData: GetProject) => {
         let projectType: 'erc20' | 'erc721' = projectData.isNFT ? 'erc721' : 'erc20';
 
-        //Support old sales
+        //Support old sales (LOT.TRADE)
         projectType = projectData.projectName === 'LOT.TRADE' ? 'erc20' : projectType;
 
         const abiPromise = ProjectService.getAbi(projectType);
