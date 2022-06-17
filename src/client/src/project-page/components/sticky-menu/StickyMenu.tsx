@@ -349,7 +349,6 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         value: project.projectCurrency ? 0 : ethers.utils.parseUnits(value, 18),
         maxFeePerGas: feeData.maxFeePerGas,
         gasLimit: signatureData.gasLimit,
-        gasPrice: signatureData.gasPrice,
         nonce,
       };
 
