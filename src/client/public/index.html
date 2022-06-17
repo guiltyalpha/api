@@ -16,8 +16,8 @@
         default-src 'none';
         img-src 'self' data: %REACT_APP_S3_BUCKET% *.google-analytics.com *.googletagmanager.com http://*.hotjar.com https://*.hotjar.com http://*.hotjar.io https://*.hotjar.io;
         manifest-src 'self' %REACT_APP_ENDPOINT_HOST%;
-        script-src-elem 'self' %REACT_APP_ENDPOINT_HOST% https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ static.hotjar.com https://*.sentry.io https://js.sentry-cdn.com https://browser.sentry-cdn.com *.googletagmanager.com sha256-N9Tk9H/1+MCwArlgQuO0ZLedoK8VRze7XUaqN816lK4= http://*.hotjar.com https://*.hotjar.com http://*.hotjar.io https://*.hotjar.io 'unsafe-inline';
-        style-src-elem 'self' %REACT_APP_ENDPOINT_HOST% fonts.googleapis.com 'unsafe-inline';
+        script-src 'self' %REACT_APP_ENDPOINT_HOST% https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ static.hotjar.com https://*.sentry.io https://js.sentry-cdn.com https://browser.sentry-cdn.com *.googletagmanager.com sha256-N9Tk9H/1+MCwArlgQuO0ZLedoK8VRze7XUaqN816lK4= http://*.hotjar.com https://*.hotjar.com http://*.hotjar.io https://*.hotjar.io 'unsafe-inline';
+        style-src 'self' %REACT_APP_ENDPOINT_HOST% fonts.googleapis.com 'unsafe-inline';
         font-src 'self' fonts.gstatic.com http://*.hotjar.com https://*.hotjar.com http://*.hotjar.io https://*.hotjar.io;
         frame-src https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.hotjar.com http://*.hotjar.io https://*.hotjar.io;
       "
