@@ -73,7 +73,12 @@ function Project() {
   const getRequestedData = (id: string) => {
     ProjectService.getProject(id)
       .then((projectData: GetProject) => {
-        const abiPromise = ProjectService.getAbi(projectData.isNFT ? 'erc721' : 'erc20');
+        let projectType: 'erc20' | 'erc721' = projectData.isNFT ? 'erc721' : 'erc20';
+
+        //Support old sales
+        projectType = projectData.projectName === 'LOT.TRADE' ? 'erc20' : projectType;
+
+        const abiPromise = ProjectService.getAbi(projectType);
         const projectCurrencyAbiPromise = ProjectService.getProjectCurrencyAbi();
         const projectPromise = Promise.resolve(projectData);
 
