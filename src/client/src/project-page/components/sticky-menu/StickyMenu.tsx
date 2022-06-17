@@ -348,9 +348,12 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
         to: project.projectAddress,
         value: project.projectCurrency ? 0 : ethers.utils.parseUnits(value, 18),
         maxFeePerGas: feeData.maxFeePerGas,
-        gasLimit: signatureData.gasLimit,
         nonce,
       };
+
+      if (project.isNFT) {
+        tx.gasLimit = signatureData.gasLimit;
+      }
 
       const transaction = await signer.sendTransaction(tx);
 
