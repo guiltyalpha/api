@@ -1,4 +1,5 @@
 import express, { Application } from 'express';
+import * as swaggerUI from 'swagger-ui-express';
 
 import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
@@ -6,6 +7,8 @@ import { logger } from './../shared/logger';
 import { router } from './routes';
 import { validateABI } from '../shared/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
+import { RegisterRoutes } from './routes/routes';
+import * as swaggerJson from '../swagger.json';
 
 const log = logger(__filename);
 
@@ -28,7 +31,9 @@ const initAdmin = async () => {
 
   log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
 
-  admin.use(router);
+  // admin.use(router);
+  RegisterRoutes(admin);
+  admin.use(['/openapi', '/docs', '/swagger'], swaggerUI.serve, swaggerUI.setup(swaggerJson));
 
   presaleEndHandler();
 

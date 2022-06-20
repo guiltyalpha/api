@@ -1,0 +1,12 @@
+{
+  "entryFile": "src/admin/index.ts",
+  "noImplicitAdditionalProperties": "throw-on-extras",
+  "controllerPathGlobs": ["src/admin/routes/*.ts"],
+  "spec": {
+    "outputDirectory": "src",
+    "specVersion": 3
+  },
+  "routes": {
+    "routesDir": "src/admin/routes"
+  }
+}
