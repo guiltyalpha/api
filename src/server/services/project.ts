@@ -1,7 +1,6 @@
 import Web3 from 'web3';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
-import currencyjs from 'currency.js';
 
 import { Project } from '../../db/entity/Project';
 import { GetProject, GetProjects, ProjectStatus } from '../../shared/interfaces';
@@ -14,6 +13,7 @@ import { getChain } from '../../shared/chainId';
 import { Sale } from '../../db/entity/Sale';
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
+import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
 
 const log = logger(__filename);
 
@@ -95,22 +95,37 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
     chainId: chain.chainId,
     projectCurrencyIcon: generateS3Path(project.projectCurrencyIcon),
     status: getProjectStatusForHomeAndProjectPage(project),
-    sales: sales.map((x) => {
+    sales: sales.map((aSale) => {
       return {
-        id: x.id,
-        totalSupply: x.totalSupply,
-        headImage: generateS3Path(x.headImage),
-        hardCap: project.projectType === 'IDO' ? x.hardCap : x.totalSupply,
-        minAllocation: x.minAllocation,
-        maxAllocation: x.maxAllocation,
-        pricePerToken: x.pricePerToken,
-        hideAllocation: x.hideAllocation,
-        precision: getPrecision(x.minTokenPart),
+        id: aSale.id,
+        totalSupply: aSale.totalSupply,
+        headImage: generateS3Path(aSale.headImage),
+        hardCap: project.projectType === 'IDO' ? aSale.hardCap : aSale.totalSupply,
+        minAllocation: aSale.minAllocation,
+        maxAllocation: aSale.maxAllocation,
+        pricePerToken: aSale.pricePerToken,
+        hideAllocation: aSale.hideAllocation,
+        precision: getPrecision(aSale.minTokenPart),
+        fulfilledAllocation: aSale.fulfilledAllocation,
       };
     }),
   };
 
   return resp;
+};
+
+export const saveFulfilledAllocationForSale = async (
+  saveFulfilledAllocationDto: SaveFulfilledAllocationForSaleDto,
+  id: Sale['id'],
+) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'saveFulfilledAllocationForSale' });
+  $log.trace({ props: { saveFulfilledAllocationDto } }, 'save fulfilledAllocation For Sale');
+
+  const saleRepository = getRepository(Sale);
+  const sale = await saleRepository.findOneOrFail({ where: { id } });
+
+  sale.fulfilledAllocation = saveFulfilledAllocationDto.fulfilledAllocation;
+  await saleRepository.save(sale);
 };
 
 export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {

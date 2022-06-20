@@ -45,6 +45,7 @@ export enum ContractMethod {
   getTokenSaleParticipantInfo = 'getTokenSaleParticipantInfo',
   getClaimableAmount = 'getClaimableAmount',
   flipAdminStatus = 'flipAdminStatus',
+  getTokenSaleInfo = 'getTokenSaleInfo',
 }
 
 interface GetMessageHashData {
@@ -97,6 +98,10 @@ interface FlipAdminStatusData {
   $1wallet: string;
 }
 
+interface GetTokenSaleInfoData {
+  $1saleId: string;
+}
+
 export type ContractMethodInput<TContractMethod extends ContractMethod = ContractMethod> =
   TContractMethod extends ContractMethod.getMessageHash
     ? GetMessageHashData
@@ -114,6 +119,8 @@ export type ContractMethodInput<TContractMethod extends ContractMethod = Contrac
     ? GetClaimableAmountData
     : TContractMethod extends ContractMethod.flipAdminStatus
     ? FlipAdminStatusData
+    : TContractMethod extends ContractMethod.getTokenSaleInfo
+    ? GetTokenSaleInfoData
     : null;
 
 export interface ContractEvent<TContractMethod extends ContractMethod = ContractMethod> {

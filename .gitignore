@@ -132,3 +132,4 @@ override.tf.json
 .terraform*
 
 test-report.xml
+Makefile
