@@ -13,7 +13,7 @@ import { getChain } from '../../shared/chainId';
 import { Sale } from '../../db/entity/Sale';
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/saveFulfilledAllocationForSaleDto';
+import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
 
 const log = logger(__filename);
 

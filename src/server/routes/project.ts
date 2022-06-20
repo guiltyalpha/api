@@ -10,7 +10,7 @@ import {
   saveFulfilledAllocationForSale,
 } from '../services/project';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/saveFulfilledAllocationForSaleDto';
+import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
 
 export const project = express.Router();
 
