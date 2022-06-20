@@ -48,9 +48,13 @@ router.get('/:redirect', async (req, res, next) => {
 
     if (!shortName) throw new Error('no short param');
 
-    const shortLink = await getRepository(ShortLink).findOneOrFail({ where: { shortLink: shortName } });
+    const shortLink = await getRepository(ShortLink).findOne({ where: { shortLink: shortName } });
 
-    return res.send({ redirectUrl: shortLink.source });
+    if (shortLink) {
+      return res.send({ redirectUrl: shortLink.source });
+    } else {
+      return res.status(404).send(`Cannot GET /${shortName}`);
+    }
   } catch (err) {
     next(err);
   }
