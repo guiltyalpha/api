@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as ethers from 'ethers';
 import { Box } from '@mui/material';
 import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
+import { DateTime } from 'luxon';
 
 import { NumberInput } from '@base/project-page/components';
 import { ProjectService } from '@base/project-page/services';
@@ -83,6 +84,9 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
     let timer: ReturnType<typeof setInterval>;
 
+    setTotalAllocation(sale.fulfilledAllocation);
+    setProgress(`${getProgressStatus(sale.fulfilledAllocation)}%`);
+
     if (wallet.isConnected) {
       WalletService.checkNetwork(project.chainId, wallet.network.chainId)
         .then(() => {
@@ -103,7 +107,13 @@ function StickyMenu({ project, sale, contract, projectCurrencyAbi, allowance, im
 
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
+    const daysDifference = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
+
     provider.on('network', (newNetwork) => {
+      if( daysDifference <= 0) {
+        return;
+      }
+
       if (newNetwork && newNetwork.chainId === project.chainId) {
         refreshTotalAllocation(contract, sale.id, sale.precision);
         timer = setInterval(() => {
