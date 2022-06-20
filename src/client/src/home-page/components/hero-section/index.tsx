@@ -7,7 +7,13 @@ import { Button, Icon } from '@shared/components';
 import { HelperService } from '@shared/services';
 import { HeroSectionData } from '@home-page/models';
 
-function HeroSections(props: {data: HeroSectionData}) {
+type Props = {
+  data: HeroSectionData
+}
+
+export const HeroSections = ({
+  data,
+}: Props) => {
   const isSmall = HelperService.isSmallBP()();
   const { hash } = useLocation();
 
@@ -45,27 +51,44 @@ function HeroSections(props: {data: HeroSectionData}) {
         </a>
       </Grid>
 
-      { props.data && (
-        <Grid item md={6} mt={isSmall ? 10 : 2.5} className="c-hero-section-img">
-          <Link to={`project/${props.data.linkTitle}`} className="c-hero-section-link c-text-no-decoration">
-            {props.data.image && <img className="c-vertical-middle" src={props.data.image} alt="NFT collection that supports Armed Forces of Ukraine"/>}
-            {props.data.description && <div className="c-hero-section-img-description">
-              <p className="c-font-bold c-font-14-20 c-sm-font-12-16">FEATURED PROJECT:</p>
-              <p className="c-font-24-31 c-sm-font-20-26">
-                {props.data.description}
-              </p>
-              <Box mt={1}>
-                <span className="c-text-orange">
-                  View More
-                  <Icon className="c-hero-section-icon c-vertical-middle" name="link-arrow-left" color="light-orange"/>
-                </span>
-              </Box>
-            </div>}
+      { data && (
+        <Grid
+          className="c-hero-section-img"
+          mt={ isSmall ? 10 : 2.5 }
+          md={ 6 }
+          item
+        >
+          <Link
+            to={`project/${ data.linkTitle }`}
+            className="c-hero-section-link c-text-no-decoration"
+          >
+            { data.image && (
+              <img
+                className="c-vertical-middle"
+                src={ data.image }
+                alt="NFT collection that supports Armed Forces of Ukraine"
+              />
+            ) }
+
+            { data.description && (
+              <div className="c-hero-section-img-description">
+                <p className="c-font-bold c-font-14-20 c-sm-font-12-16">FEATURED PROJECT:</p>
+
+                <p className="c-font-24-31 c-sm-font-20-26">
+                  { data.description }
+                </p>
+
+                <Box mt={ 1 }>
+                  <span className="c-text-orange">
+                    View More
+                    <Icon className="c-hero-section-icon c-vertical-middle" name="link-arrow-left" color="light-orange"/>
+                  </span>
+                </Box>
+              </div>
+            ) }
           </Link>
         </Grid>
       ) }
     </Grid>
   );
 }
-
-export default HeroSections;

@@ -3,13 +3,18 @@ import { useDispatch } from 'react-redux';
 
 import { updatePageLoaded } from '@store/reducers';
 
-import { GetProjects } from '@common/interfaces';
-import { HeroSections, Features, ProjectGrid, Partners, FAQsSection } from '@home-page/components';
 import { HomeService } from '@home-page/services';
+import { GetProjects } from '@common/interfaces';
 import { HeroSectionData } from '@home-page/models';
-import { ApplySection } from '@shared/components';
 
-function Home() {
+import { ApplySection } from './components/apply-section';
+import { HeroSections } from './components/hero-section';
+import { Features } from './components/features';
+import { ProjectGrid } from './components/project-grid';
+import { Partners } from './components/partners';
+import { FAQsSection } from './components/faqs-section';
+
+export const Home = () => {
   const dispatch = useDispatch();
   const componentMounted = useRef(true);
 
@@ -58,12 +63,10 @@ function Home() {
 
         <Partners />
 
-        <ApplySection />
-
         <FAQsSection />
+
+        <ApplySection />
       </div>
     </div>
   );
-}
-
-export default Home;
+};

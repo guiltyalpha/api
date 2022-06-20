@@ -4,7 +4,6 @@ import Link from './link/Link';
 import TextInput from './input/TextInput';
 import NumberFormatInput from './input/NumberFormatInput';
 import Loader from './loader/Loader';
-import ApplySection from './apply-section/ApplySection';
 import DropList from './drop-list/DropList';
 
 export { SkeletonLoader } from './skeleton-loader';
@@ -22,6 +21,5 @@ export {
   TextInput,
   NumberFormatInput,
   Loader,
-  ApplySection,
   DropList,
 };

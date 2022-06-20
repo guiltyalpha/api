@@ -13,7 +13,7 @@ import { TermsAndCondition } from './terms-and-condition-page';
 import { NotFound } from './core/components/not-found';
 import { PrivacyPolicy } from './privacy-policy-page';
 import { Header, Footer } from '@core/components';
-import Home from './home-page/components/home/Home';
+import { Home } from './home-page';
 import Shortener from './shortener/components/project/Shortener';
 import Whitelisting from './whitelisting/components/whitelisting/Whitelisting';
 import Icons from './core/components/icons/Icons';

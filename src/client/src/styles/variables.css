@@ -119,10 +119,12 @@
   --subscription-success-background-color: var(--color-gr2-o);
 
   /* accordion */
-  --accordion-icon-color: var(--color-b1);
-  --accordion-icon-hover-color: var(--color-o1);
+  --accordion-hover-background-color: var(--color-g10);
+  --accordion-text-color: var(--color-b2);
+  --accordion-icon-color: var(--color-b2);
+  --accordion-icon-hover-color: var(--color-b9);
   --accordion-border-color: var(--color-b7);
-  --accordion-content-text-color: var(--color-b3);
+  --accordion-content-text-color: var(--color-b2);
 
   /* project */
   --project-background-color: var(--color-b1);
@@ -131,9 +133,7 @@
   --project-status-text-color: var(--color-w1);
   --project-status-background-color: var(--color-gr1);
   --project-partners-subtitle: var(--color-g7);
-
   --project-detail-background-color: var(--color-b9);
-
   --project-status-1-color: var(--color-o2);
   --project-status-2-color: var(--text-color-2);
 
@@ -153,7 +153,7 @@
   /* partner */
   --partner-border-color: var(--color-b1);
   --partner-border-2-color: var(--color-g3);
-  --partner-box-shadow-color: var(--color-b1);
+  --partner-background-color: var(--color-g10);
 
   /* markdown */
   --markdown-link-color: var(--color-o2);
@@ -221,6 +221,14 @@
   --text-color-2: var(--color-w1);
   --text-color-3: var(--color-g8);
 
+  /* accordion */
+  --accordion-hover-background-color: var(--color-b12);
+  --accordion-text-color: var(--color-w1);
+  --accordion-icon-color: var(--color-w1);
+  --accordion-icon-hover-color: var(--color-w3);
+  --accordion-border-color: var(--color-b5);
+  --accordion-content-text-color: var(--color-w1);
+
   /* button main */
   --button-main-text-color: var(--color-w1);
   --button-main-hover-text-color: var(--color-gr2);
@@ -252,9 +260,13 @@
 
   /* project */
   --project-detail-background-color: var(--color-w3);
-
   --project-status-1-color: var(--color-gr2);
   --project-status-2-color: var(--color-g8);
+
+  /* partner */
+  --partner-border-color: var(--color-b1);
+  --partner-border-2-color: var(--color-g3);
+  --partner-background-color: var(--color-b1);
 
   /* scrollbar */
   --scrollbar-background-color: var(--color-gr2);

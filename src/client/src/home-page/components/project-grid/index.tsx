@@ -2,12 +2,21 @@ import React from 'react';
 import { Box, Grid } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 
-import { GetProjects } from '@common/interfaces';
-import { ProjectCard } from '@home-page/components';
 import { ProjectStatusService } from '@home-page/services';
 import { HelperService, DateService } from '@shared/services';
+import { GetProjects } from '@common/interfaces';
 
-function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
+import { ProjectCard } from './project-card';
+
+type Props = {
+  projects: GetProjects[]
+  title: string
+}
+
+export const ProjectGrid = ({
+  projects,
+  title
+}: Props) => {
   const isSmall = HelperService.isSmallBP()();
   const { hash } = useLocation();
 
@@ -20,14 +29,14 @@ function ProjectGrid(props: {projects: Array<GetProjects>, title: string}) {
   };
 
   return (
-    <Box id="upcoming-project" mt={isSmall ? 0 : 8} pt={10} onLoad={scrollToView}>
-      <h3 className="c-sm-container c-font-40-48 c-sm-font-28-34">{props.title}</h3>
+    <Box id="upcoming-project" mt={isSmall ? 0 : 8} pt={10} onLoad={ scrollToView }>
+      <h3 className="c-sm-container c-font-40-48 c-sm-font-28-34">{ title }</h3>
       <Grid container
         className="c-sm-container"
         columnSpacing={{ xs: 1, md: 3 }}
         alignItems="stretch"
       >
-        {props.projects.map((data) => (
+        { projects.map((data) => (
           <Grid
             className="c-flex"
             item

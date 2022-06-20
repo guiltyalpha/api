@@ -22,19 +22,7 @@ import { App } from './App';
 
 const theme = createTheme({
   typography: {
-    fontFamily: [
-      'DM Sans',
-      '-apple-system',
-      'BlinkMacSystemFont',
-      '"Segoe UI"',
-      'Roboto',
-      '"Helvetica Neue"',
-      'Arial',
-      'sans-serif',
-      '"Apple Color Emoji"',
-      '"Segoe UI Emoji"',
-      '"Segoe UI Symbol"',
-    ].join(','),
+    fontFamily: 'var(--font-family-1)',
   },
   breakpoints: {
     values: {

@@ -7,17 +7,12 @@
   width: 100%;
   display: block;
   padding: 0 20px 20px;
-  border: 1px solid var(--partner-border-color);
+  background-color: var(--partner-background-color);
+  border-radius: 16px;
 }
 
 .partner svg {
-  filter: brightness(0%);
-}
-
-.partner:hover,
-.partner:focus,
-.partner:active {
-  box-shadow: 0 0 0 1px var(--partner-box-shadow-color);
+  filter: brightness(0%) invert(100%);
 }
 
 .partner:hover svg,

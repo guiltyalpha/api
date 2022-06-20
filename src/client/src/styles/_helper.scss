@@ -4,14 +4,6 @@
   opacity: 0;
 }
 
-.c-wrap {
-  display: block;
-  margin: 0 auto;
-  padding: 0 20px;
-  width: 100%;
-  max-width: 1180px;
-}
-
 .c-flex {
   display: flex;
 }
@@ -108,10 +100,6 @@
 }
 
 @media (max-width: $sm) {
-  .c-wrap {
-    padding: 0;
-  }
-
   .c-sm-container {
     padding: 0 20px;
   }
