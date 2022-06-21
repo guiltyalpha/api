@@ -1,12 +1,18 @@
 import React from 'react';
-import { Box, Grid } from '@mui/material';
+import { Box } from '@mui/material';
 import { useLocation } from 'react-router-dom';
+import { Splide, SplideTrack, SplideSlide } from '@splidejs/react-splide';
+import classNames from 'classnames';
+
 
 import { ProjectStatusService } from '@home-page/services';
 import { HelperService, DateService } from '@shared/services';
 import { GetProjects } from '@common/interfaces';
+import { Icon } from '@base/shared/components';
 
 import { ProjectCard } from './project-card';
+
+import st from './project-grid.module.css';
 
 type Props = {
   projects: GetProjects[]
@@ -28,44 +34,79 @@ export const ProjectGrid = ({
   };
 
   return (
-    <Box id="upcoming-project" mt={ 10 } onLoad={ scrollToView }>
+    <Box
+      id="upcoming-project"
+      className={ st.wrapper }
+      mt={ 10 }
+      onLoad={ scrollToView }
+    >
       <Box
         className='c-font-32-38 c-fw-500 c-font-color c-font-family-1'
         component='h3'
         mb={ 3 }
       >{ title }</Box>
 
-      <Grid container
-        className="c-sm-container"
-        columnSpacing={{ xs: 1, md: 1.5 }}
-        alignItems="stretch"
-      >
-        { projects.map((data) => (
-          <Grid
-            className="c-flex"
-            item
-            lg={ 4 }
-            sm={ 6 }
-            xs={ 12 }
-            mt={ 1.5 }
-            key={ data.id }
-          >
-            <ProjectCard
-              id={ data.id }
-              linkTitle={ data.linkTitle }
-              img={ data.previewImage }
-              raise={ data.hardcap ? `${HelperService.addNumberSeparator(data.hardcap)} ${ data.projectCurrency }` : ''}
-              status={ ProjectStatusService.getProjectStatus({
-                subscribeStartAt: data.subscribeStartAt,
-                subscribeEndAt: data.subscribeEndAt,
-                projectStartAt: data.projectStartAt,
-                projectEndAt: data.projectEndAt,
-              }) }
-              saleDate={ DateService.formatDateWithYear(data.projectStartAt) }
-              projectName={ data.projectName }/>
-          </Grid>
-        ))}
-      </Grid>
+      { projects.length && (
+        <Splide
+          className={ st['slider-wrapper'] }
+          options={ {
+            rewind: false,
+            fixedWidth: '256px',
+            gap: 12,
+            pagination: false,
+            trimSpace: false,
+            perMove: 1,
+          } }
+          tag="section"
+          hasTrack={ false }
+        >
+          <div className={ st.list }>
+            <SplideTrack>
+              { projects.map((data) => (
+                <SplideSlide key={ data.id }>
+                  <ProjectCard
+                    id={ data.id }
+                    linkTitle={ data.linkTitle }
+                    img={ data.previewImage }
+                    network={ data.network as any }
+                    raise={ data.hardcap ? `${HelperService.addNumberSeparator(data.hardcap)} ${ data.projectCurrency }` : ''}
+                    status={ ProjectStatusService.getProjectStatus({
+                      subscribeStartAt: data.subscribeStartAt,
+                      subscribeEndAt: data.subscribeEndAt,
+                      projectStartAt: data.projectStartAt,
+                      projectEndAt: data.projectEndAt,
+                    }) }
+                    saleDate={ DateService.formatDateWithYear(data.projectStartAt) }
+                    projectName={ data.projectName }
+                  />
+                </SplideSlide>
+              ))}
+            </SplideTrack>
+
+            <div className={ classNames(st.nav, 'splide__arrows') }>
+              <button
+                className={ classNames(st.btn, 'splide__arrow splide__arrow--prev') }
+                style={ { transform: 'rotate(90deg)' } }
+              >
+                <Icon
+                  size="16"
+                  name="menu-select"
+                />
+              </button>
+
+              <button
+                className={ classNames(st.btn, 'splide__arrow splide__arrow--next') }
+                style={ { transform: 'rotate(-90deg)' } }
+              >
+                <Icon
+                  size="24"
+                  name="menu-select"
+                />
+              </button>
+            </div>
+          </div>
+        </Splide>
+      ) }
     </Box>
   );
 }

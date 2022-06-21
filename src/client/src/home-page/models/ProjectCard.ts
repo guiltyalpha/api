@@ -1,3 +1,8 @@
+export interface INetwork {
+  networkName: string
+  icon: string
+}
+
 export interface ProjectCardParams {
   id: number
   linkTitle: string
@@ -6,6 +11,7 @@ export interface ProjectCardParams {
   projectName: string
   saleDate: string
   raise: string
+  network?: INetwork
 }
 
 export interface ProjectApiData {

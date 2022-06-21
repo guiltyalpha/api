@@ -29,35 +29,36 @@ export const Home = () => {
 
     const networks = store.getState().wallet.networks;
 
-    const networksData = networks.map((item) => (
-      {
-        img: item.icon,
-        name: item.networkName,
-        value: item.chainId,
-      }
-    ));
-
     Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
       .then(([allProjects, heroSection]: [Array<GetProjects>, HeroSectionData]) => {
         const lProjects: GetProjects[] = [];
         const uProjects: GetProjects[] = [];
 
-        console.log('allProjects:', allProjects);
-        console.log('networksData:', networksData);
+        const updatedProjectsData = allProjects.map(p => {
+          const network = networks.find(n => n.networkName === p.network);
 
-        allProjects.forEach((p) => {
+          return {
+            ...p,
+            network: {
+              icon: network.icon,
+              networkName: p.network,
+            }
+          }
+        });
+
+        updatedProjectsData.forEach((p) => {
           if(p.status === ProjectStatus.Sale || p.status === ProjectStatus.Live) {
-            lProjects.push(p);
+            lProjects.push(p as any);
           }
 
           if(p.status != ProjectStatus.Ended && p.status === ProjectStatus.Sale) {
-            uProjects.push(p);
+            uProjects.push(p as any);
           }
         });
 
         if (componentMounted.current) {
-          setUpcomingProjects(uProjects);
           setLiveProjects(lProjects);
+          setUpcomingProjects(uProjects);
           setHeroSection(heroSection);
 
           dispatch(updatePageLoaded(true));
@@ -70,20 +71,18 @@ export const Home = () => {
   }, []);
 
   return (
-    <div className="c-wrap">
-      <div className="c-hidden">
-        { heroSection && <HeroSections data={ heroSection }/> }
+    <div className="c-hidden">
+      { heroSection && <HeroSections data={ heroSection }/> }
 
-        { !!liveProjects?.length && <ProjectGrid projects={ liveProjects } title="Live"/> }
+      { !!liveProjects?.length && <ProjectGrid projects={ liveProjects } title="Live"/> }
 
-        { !!upcomingProjects?.length && <ProjectGrid projects={ upcomingProjects } title="Upcoming projects"/> }
+      { !!upcomingProjects?.length && <ProjectGrid projects={ upcomingProjects } title="Upcoming projects"/> }
 
-        <Partners />
+      <Partners />
 
-        <FAQsSection />
+      <FAQsSection />
 
-        <ApplySection />
-      </div>
+      <ApplySection />
     </div>
   );
 };

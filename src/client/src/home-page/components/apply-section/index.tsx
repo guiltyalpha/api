@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 import { useSelector } from 'react-redux';
-import classNames from 'classnames';
+import classnames from 'classnames';
 
 import { RootState } from '@store/store';
 import { Button } from '@shared/components';
@@ -14,7 +14,7 @@ export const ApplySection = () => {
 
   return (
     <Box
-      className={ st.wrapper }
+      className={ classnames(st.wrapper, 'c-wrap') }
       component="section"
       mt={ 6 }
     >
@@ -28,7 +28,7 @@ export const ApplySection = () => {
         </Box>
 
         <Box
-          className={ classNames(st.text, 'c-font-20-28 c-font-family-2 c-font-color') }
+          className={ classnames(st.text, 'c-font-20-28 c-font-family-2 c-font-color') }
           component="p"
           mt={ 2 }
           mb={ 5 }

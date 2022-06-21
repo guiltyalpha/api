@@ -14,6 +14,7 @@ export const ProjectCard = ({
   status,
   projectName,
   saleDate,
+  network,
   raise,
 }: ProjectCardParams) => {
   return (
@@ -25,6 +26,7 @@ export const ProjectCard = ({
         imgUrl={ img }
         imgAlt="project image"
         status={ status }
+        network={ network }
         title={ projectName }
       >
         <Box

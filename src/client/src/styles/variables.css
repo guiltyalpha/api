@@ -151,7 +151,7 @@
   --social-medial-hover-color: var(--color-o1);
 
   /* partner */
-  --partner-border-color: var(--color-b1);
+  --partner-border-color: var(--color-g3);
   --partner-text-color: var(--color-b2);
   --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
@@ -207,6 +207,11 @@
   --table-empty-list-text-color: var(--color-g5);
   --table-border-color: var(--color-b7);
   --table-item-hover-color: var(--color-g10);
+
+  /* slider */
+  --slider-btn-color: var(--color-g9);
+  --slider-btn-background-color: var(--color-g10);
+  --slider-btn-border-color: var(--color-b9);
 }
 
 [data-theme="dark"] {
@@ -267,7 +272,7 @@
   --project-status-2-color: var(--color-g8);
 
   /* partner */
-  --partner-border-color: var(--color-b1);
+  --partner-border-color: var(--color-g3);
   --partner-text-color: var(--color-w1);
   --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
@@ -300,4 +305,9 @@
   --table-empty-list-text-color: var(--color-g5);
   --table-border-color: var(--color-b5);
   --table-item-hover-color: var(--color-b12);
+
+  /* slider */
+  --slider-btn-color: var(--color-w1);
+  --slider-btn-background-color: var(--color-b8);
+  --slider-btn-border-color: var(--color-w2);
 }

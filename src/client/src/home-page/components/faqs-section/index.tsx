@@ -34,12 +34,13 @@ export const FAQsSection = () => {
 
   return (
     <Box
-      component='section'
+      className="c-wrap"
+      component="section"
       mt={ 10 }
     >
       <Box
-        component='h3'
-        className='c-font-32-38 c-fw-500 c-font-color c-font-family-1'
+        component="h3"
+        className="c-font-32-38 c-fw-500 c-font-color c-font-family-1"
         mb={ 3 }
       >Frequently asked questions</Box>
 

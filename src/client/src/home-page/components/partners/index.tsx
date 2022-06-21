@@ -12,6 +12,7 @@ import st from './partners.module.css';
 export const Partners = () => {
   return (
     <Box
+      className="c-wrap"
       mt={ 10 }
     >
       <Box
