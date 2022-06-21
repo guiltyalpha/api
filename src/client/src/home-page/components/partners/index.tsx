@@ -2,27 +2,29 @@ import React from 'react';
 import classnames from 'classnames';
 import { Box, Grid } from '@mui/material';
 
-import { PARTNERS_INFO } from '@home-page/components/partners/text';
 import { PartnerInfo } from '@home-page/models';
 import { Icon } from '@shared/components';
-import { HelperService } from '@shared/services';
+
+import { PARTNERS_INFO } from './text';
 
 import st from './partners.module.css';
 
-function Partners() {
-  const isSmall = HelperService.isSmallBP()();
-
+export const Partners = () => {
   return (
     <Box
-      mt={ isSmall ? 0 : 8 }
-      pt={ 10 }
+      className="c-wrap"
+      mt={ 10 }
     >
-      <h3 className="c-sm-container c-font-40-48 c-sm-font-28-34">Our Partners</h3>
+      <Box
+        className='c-font-32-38 c-fw-500 c-font-color c-font-family-1'
+        component='h3'
+        mb={ 3 }
+      >Our Partners</Box>
 
       <Grid
         container
         className="c-sm-container"
-        columnSpacing={{ xs: 1, md: 3 }}
+        columnSpacing={{ xs: 1, md: 1.5 }}
         alignItems="stretch"
       >
         { PARTNERS_INFO.map(({ logo, title, subTitle, url }: PartnerInfo) => (
@@ -33,7 +35,7 @@ function Partners() {
             md={ 4 }
             sm={ 6 }
             xs={ 12 }
-            mt={ 3.75 }
+            mt={ 1.5 }
             key={ logo.id }
           >
             <a
@@ -42,7 +44,7 @@ function Partners() {
               target="_blank"
               href={ url }
             >
-              <div className={ classnames(st['partner-logo'], 'c-flex-center c-flex-items-center') }>
+              <div className={ classnames(st['partner-logo'], st[logo.id]) }>
                 <Icon
                   name={ logo.id }
                   height={ logo.height }
@@ -51,17 +53,15 @@ function Partners() {
               </div>
 
               <Box
-                className="c-font-16-22 c-font-bold c-text-black c-text-center"
+                className={ classnames(st.title, 'c-font-16-22 c-font-bold c-text-center') }
                 mt={ 2.5 }
               >{ title }</Box>
 
-              <div className="c-font-16-22 c-text-gray c-text-center">{ subTitle }</div>
+              <div className={ classnames(st.subtitle, 'c-font-14-19 c-text-center') }>{ subTitle }</div>
             </a>
           </Grid>
         )) }
       </Grid>
     </Box>
   );
-}
-
-export default Partners;
+};

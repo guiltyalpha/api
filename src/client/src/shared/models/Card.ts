@@ -1,3 +1,4 @@
+import { INetwork } from '@home-page/models';
 import { ReactElement } from 'react';
 
 export interface CardParams {
@@ -8,8 +9,5 @@ export interface CardParams {
   info?: ReactElement
   children?: ReactElement
   loaded?: boolean
-  network?: {
-    icon: string
-    networkName: string
-  }
+  network?: INetwork
 }

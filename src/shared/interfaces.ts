@@ -21,6 +21,7 @@ export enum ProjectStatus {
   'Whitelisting Closed' = 'Whitelisting Closed',
   'Sale' = 'Sale',
   'Ended' = 'Ended',
+  'Live' = 'Live'
 }
 
 export enum SocialMedia {

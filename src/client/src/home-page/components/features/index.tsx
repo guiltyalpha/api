@@ -4,7 +4,7 @@ import { Grid, Box } from '@mui/material';
 import { Icon } from '@shared/components';
 import { HelperService } from '@shared/services';
 
-function Features() {
+export const Features = () => {
   const isSmall = HelperService.isSmallBP()();
 
   return (
@@ -47,6 +47,4 @@ function Features() {
       </Grid>
     </Grid>
   );
-}
-
-export default Features;
+};

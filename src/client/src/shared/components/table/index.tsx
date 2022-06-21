@@ -144,7 +144,7 @@ const Body = styled(BodyRoot)(
     fontWeight: 400,
 
     '.table-body-list': {
-      margin: '0 -15px',
+      margin: '0 -20px',
       padding: 0,
       listStyle: 'none',
     },
@@ -158,8 +158,8 @@ const Body = styled(BodyRoot)(
       '&::after': {
         position: 'absolute',
         bottom: 0,
-        left: '15px',
-        right: '15px',
+        left: '20px',
+        right: '20px',
         content: '""',
         borderBottom: '1px solid var(--table-border-color)',
       },
@@ -168,8 +168,8 @@ const Body = styled(BodyRoot)(
         '&::before': {
           position: 'absolute',
           top: 0,
-          left: '15px',
-          right: '15px',
+          left: '20px',
+          right: '20px',
           content: '""',
           borderBottom: '1px solid var(--table-border-color)',
         },
@@ -193,8 +193,8 @@ const Body = styled(BodyRoot)(
       '&::after': {
         position: 'absolute',
         bottom: 0,
-        left: '15px',
-        right: '15px',
+        left: '20px',
+        right: '20px',
         content: '""',
         borderBottom: '1px solid var(--table-border-color)',
       },
@@ -203,8 +203,8 @@ const Body = styled(BodyRoot)(
         '&::before': {
           position: 'absolute',
           top: 0,
-          left: '15px',
-          right: '15px',
+          left: '20px',
+          right: '20px',
           content: '""',
           borderBottom: '1px solid var(--table-border-color)',
         },

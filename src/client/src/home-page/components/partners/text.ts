@@ -34,8 +34,8 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   {
     logo: {
       id: 'partner-cosima',
-      height: 103,
-      width: 103,
+      height: 92,
+      width: 183,
     },
     title: 'Cosima Capital',
     subTitle: 'Investment partner',

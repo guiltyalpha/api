@@ -1,9 +1,7 @@
 import React from "react";
-import classnames from 'classnames';
+import { Box } from '@mui/material';
 import { Accordions } from '@shared/components';
 import { IAccordionItem } from '@shared/models';
-
-import st from './faqs.module.css';
 
 export const FAQsSection = () => {
   const faqs: IAccordionItem[] = [
@@ -35,10 +33,18 @@ export const FAQsSection = () => {
   ];
 
   return (
-    <section className={ st.wrapper }>
-      <h3 className={ classnames(st.title, 'c-font-40-48 c-sm-font-28-34') }>Frequently asked questions</h3>
+    <Box
+      className="c-wrap"
+      component="section"
+      mt={ 10 }
+    >
+      <Box
+        component="h3"
+        className="c-font-32-38 c-fw-500 c-font-color c-font-family-1"
+        mb={ 3 }
+      >Frequently asked questions</Box>
 
       <Accordions items={ faqs } />
-    </section>
+    </Box>
   );
 };
