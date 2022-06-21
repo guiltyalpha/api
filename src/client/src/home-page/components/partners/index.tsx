@@ -43,7 +43,7 @@ export const Partners = () => {
               target="_blank"
               href={ url }
             >
-              <div className={ classnames(st['partner-logo'], st[logo.id], 'c-flex-center c-flex-items-center') }>
+              <div className={ classnames(st['partner-logo'], st[logo.id]) }>
                 <Icon
                   name={ logo.id }
                   height={ logo.height }

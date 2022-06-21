@@ -156,6 +156,7 @@
   --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
   --partner-background-color: var(--color-g10);
+  --partner-hover-background-color: var(--color-g4);
 
   /* markdown */
   --markdown-link-color: var(--color-o2);
@@ -271,6 +272,7 @@
   --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
   --partner-background-color: var(--color-b1);
+  --partner-hover-background-color: var(--color-b6);
 
   /* scrollbar */
   --scrollbar-background-color: var(--color-gr2);

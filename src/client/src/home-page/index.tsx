@@ -1,15 +1,15 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 
+import { store } from '@store/store';
 import { updatePageLoaded } from '@store/reducers';
 
 import { HomeService } from '@home-page/services';
-import { GetProjects } from '@common/interfaces';
+import { GetProjects, ProjectStatus } from '@common/interfaces';
 import { HeroSectionData } from '@home-page/models';
 
 import { ApplySection } from './components/apply-section';
 import { HeroSections } from './components/hero-section';
-import { Features } from './components/features';
 import { ProjectGrid } from './components/project-grid';
 import { Partners } from './components/partners';
 import { FAQsSection } from './components/faqs-section';
@@ -18,8 +18,8 @@ export const Home = () => {
   const dispatch = useDispatch();
   const componentMounted = useRef(true);
 
-  const [upcomingProjects, setUpcomingProjects] = useState<Array<GetProjects> | null>(null);
-  const [previousProjects, setPreviousProjects] = useState<Array<GetProjects> | null>(null);
+  const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
+  const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
   const [heroSection, setHeroSection] = useState<HeroSectionData | null>(null);
 
   useEffect(() => {
@@ -27,18 +27,37 @@ export const Home = () => {
       dispatch(updatePageLoaded(false));
     }
 
+    const networks = store.getState().wallet.networks;
+
+    const networksData = networks.map((item) => (
+      {
+        img: item.icon,
+        name: item.networkName,
+        value: item.chainId,
+      }
+    ));
+
     Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
       .then(([allProjects, heroSection]: [Array<GetProjects>, HeroSectionData]) => {
-        const uProjects: Array<GetProjects> = [];
-        const pProjects: Array<GetProjects> = [];
+        const lProjects: GetProjects[] = [];
+        const uProjects: GetProjects[] = [];
+
+        console.log('allProjects:', allProjects);
+        console.log('networksData:', networksData);
 
         allProjects.forEach((p) => {
-          (p.projectEndAt && new Date(p.projectEndAt) < new Date()) ? pProjects.push(p) : uProjects.push(p);
+          if(p.status === ProjectStatus.Sale || p.status === ProjectStatus.Live) {
+            lProjects.push(p);
+          }
+
+          if(p.status != ProjectStatus.Ended && p.status === ProjectStatus.Sale) {
+            uProjects.push(p);
+          }
         });
 
         if (componentMounted.current) {
           setUpcomingProjects(uProjects);
-          setPreviousProjects(pProjects);
+          setLiveProjects(lProjects);
           setHeroSection(heroSection);
 
           dispatch(updatePageLoaded(true));
@@ -55,9 +74,9 @@ export const Home = () => {
       <div className="c-hidden">
         { heroSection && <HeroSections data={ heroSection }/> }
 
-        { !!upcomingProjects?.length && <ProjectGrid projects={ upcomingProjects } title="Upcoming projects"/> }
+        { !!liveProjects?.length && <ProjectGrid projects={ liveProjects } title="Live"/> }
 
-        { !!previousProjects?.length && <ProjectGrid projects={ previousProjects } title="Previous projects"/> }
+        { !!upcomingProjects?.length && <ProjectGrid projects={ upcomingProjects } title="Upcoming projects"/> }
 
         <Partners />
 

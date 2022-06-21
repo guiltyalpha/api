@@ -18,7 +18,6 @@ export const ProjectGrid = ({
   title
 }: Props) => {
   const { hash } = useLocation();
-  // console.log(projects);
 
   const scrollToView = () => {
     if (hash) {
