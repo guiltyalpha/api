@@ -4,11 +4,11 @@ import * as swaggerUI from 'swagger-ui-express';
 import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
 import { logger } from './../shared/logger';
-import { router } from './routes';
 import { validateABI } from '../shared/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
-import { RegisterRoutes } from './routes/routes';
-import * as swaggerJson from '../swagger.json';
+import { RegisterRoutes } from './routes';
+import * as swaggerJson from './swagger.json';
+import { errorHandler } from './controllers/errorHandling';
 
 const log = logger(__filename);
 
@@ -33,7 +33,8 @@ const initAdmin = async () => {
 
   // admin.use(router);
   RegisterRoutes(admin);
-  admin.use(['/openapi', '/docs', '/swagger'], swaggerUI.serve, swaggerUI.setup(swaggerJson));
+  admin.use(['/docs'], swaggerUI.serve, swaggerUI.setup(swaggerJson));
+  admin.use(errorHandler);
 
   presaleEndHandler();
 
