@@ -152,6 +152,8 @@
 
   /* partner */
   --partner-border-color: var(--color-b1);
+  --partner-text-color: var(--color-b2);
+  --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
   --partner-background-color: var(--color-g10);
 
@@ -265,6 +267,8 @@
 
   /* partner */
   --partner-border-color: var(--color-b1);
+  --partner-text-color: var(--color-w1);
+  --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
   --partner-background-color: var(--color-b1);
 

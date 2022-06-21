@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-
+import classnames from 'classnames';
 import { Box } from '@mui/material';
 
 import { ProjectCardParams } from '@home-page/models';
@@ -27,18 +27,27 @@ export const ProjectCard = ({
         status={ status }
         title={ projectName }
       >
-        <Box className={ st.details } mt={ 2.25 }>
-          <div className={ st.detail }>
-            <p className="c-font-12-16 c-letter-spacing-2 c-font-color-2 c-font-family-1">SALE DATE:</p>
+        <Box
+          mt={ 4.75 }
+        >
+          <div className="c-flex-between">
+            <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Sale Date:</p>
 
-            <p className="c-font-bold c-font-16-22 c-font-color c-font-family-1">{ saleDate || 'TBA' }</p>
+            <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+
+            <p className="c-font-14-19 c-fw-500 c-font-color-2 c-font-family-1">{ saleDate || 'TBA' }</p>
           </div>
 
-          <div className={ st.detail }>
-            <p className="c-font-12-16 c-letter-spacing-2 c-font-color-2 c-font-family-1">RAISE:</p>
+          <Box
+            className="c-flex-between"
+            mt={ .25 }
+          >
+            <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Raise:</p>
 
-            <p className="c-font-bold c-font-16-22 c-font-color c-font-family-1">{ raise || 'TBA' }</p>
-          </div>
+            <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+
+            <p className="c-font-14-19 c-fw-500 c-font-color-2 c-font-family-1">{ raise || 'TBA' }</p>
+          </Box>
         </Box>
       </Card>
     </Link>

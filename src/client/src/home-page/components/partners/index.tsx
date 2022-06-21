@@ -43,7 +43,7 @@ export const Partners = () => {
               target="_blank"
               href={ url }
             >
-              <div className={ classnames(st['partner-logo'], 'c-flex-center c-flex-items-center') }>
+              <div className={ classnames(st['partner-logo'], st[logo.id], 'c-flex-center c-flex-items-center') }>
                 <Icon
                   name={ logo.id }
                   height={ logo.height }
@@ -52,11 +52,11 @@ export const Partners = () => {
               </div>
 
               <Box
-                className="c-font-16-22 c-font-bold c-text-black c-text-center"
+                className={ classnames(st.title, 'c-font-16-22 c-font-bold c-text-center') }
                 mt={ 2.5 }
               >{ title }</Box>
 
-              <div className="c-font-16-22 c-text-gray c-text-center">{ subTitle }</div>
+              <div className={ classnames(st.subtitle, 'c-font-14-19 c-text-center') }>{ subTitle }</div>
             </a>
           </Grid>
         )) }

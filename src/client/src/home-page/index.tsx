@@ -55,8 +55,6 @@ export const Home = () => {
       <div className="c-hidden">
         { heroSection && <HeroSections data={ heroSection }/> }
 
-        <Features />
-
         { !!upcomingProjects?.length && <ProjectGrid projects={ upcomingProjects } title="Upcoming projects"/> }
 
         { !!previousProjects?.length && <ProjectGrid projects={ previousProjects } title="Previous projects"/> }

@@ -45,30 +45,6 @@ export const Allocations = ({
   handleNetworkChange,
   setActiveChainFilterStatus,
 }: Props) => {
-  // async function onSuccess() {
-  //   Promise.all([fetchData(), new Promise((resolve) => { setTimeout(resolve, 6000); })])
-  //     .then(async ([data]) => {
-  //       setLoading(true);
-  //       setTabsData(null);
-
-  //       const network = await getNetwork(await getClientChainId());
-
-  //       setTimeout(() => {
-  //         if (data) {
-  //           const { networks, allocations, projectAbi } = data;
-
-  //           updateNetworksData(networks);
-  //           updateTabsData(allocations, projectAbi, network.chainId, network);
-  //         }
-
-  //         setLoading(false);
-  //       }, 1000);
-  //     })
-  //     .catch((err: any) => {
-  //       LoggerService.error('Data fetching error', err);
-  //     });
-  // }
-
   return (
     <>
       { wallet.isConnected && (
