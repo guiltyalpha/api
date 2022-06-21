@@ -5,7 +5,7 @@ import { store } from '@store/store';
 import { updatePageLoaded } from '@store/reducers';
 
 import { HomeService } from '@home-page/services';
-import { GetProjects, ProjectStatus } from '@common/interfaces';
+import { GetProjects } from '@common/interfaces';
 import { HeroSectionData } from '@home-page/models';
 
 import { ApplySection } from './components/apply-section';
@@ -47,11 +47,11 @@ export const Home = () => {
         });
 
         updatedProjectsData.forEach((p) => {
-          if(p.status === ProjectStatus.Sale || p.status === ProjectStatus.Live) {
+          if(p.status === 'Sale' || p.status === 'Live') {
             lProjects.push(p as any);
           }
 
-          if(p.status != ProjectStatus.Ended && p.status === ProjectStatus.Sale) {
+          if(p.status != 'Ended' && p.status === 'Sale') {
             uProjects.push(p as any);
           }
         });
