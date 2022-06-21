@@ -13,6 +13,7 @@ export interface GetProjects {
   projectCurrency: string | null;
   linkTitle: string | null;
   status: ProjectStatus | null;
+  network: string;
 }
 
 export enum ProjectStatus {

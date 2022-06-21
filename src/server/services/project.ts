@@ -29,30 +29,31 @@ export const getProjects = async (): Promise<GetProjects[]> => {
     relations: ['sales'],
   });
 
-  return projects.map((x) => {
-    const resp: GetProjects = {
-      id: x.id,
-      hardcap: x.sales
+  return projects.map((aProject) => {
+    const returnedProject: GetProjects = {
+      id: aProject.id,
+      hardcap: aProject.sales
         .filter((aSale) => aSale.deletedAt === null)
         .reduce(
           (previousValue, currentValue) =>
-            previousValue + (currentValue[x.projectType === 'IDO' ? 'hardCap' : 'totalSupply'] || 0),
+            previousValue + (currentValue[aProject.projectType === 'IDO' ? 'hardCap' : 'totalSupply'] || 0),
           0,
         ),
 
-      projectCurrency: x.projectType === 'IDO' ? x.projectCurrency : 'NFT',
-      projectEndAt: x.projectEndAt,
-      projectStartAt: x.projectStartAt,
-      projectName: x.projectName,
-      subscribeEndAt: x.subscribeEndAt,
-      subscribeStartAt: x.subscribeStartAt,
-      shortDescription: x.shortDescription,
-      previewImage: generateS3Path(x.previewImage),
-      linkTitle: x.linkTitle,
-      status: getProjectStatusForHomeAndProjectPage(x),
+      projectCurrency: aProject.projectType === 'IDO' ? aProject.projectCurrency : 'NFT',
+      projectEndAt: aProject.projectEndAt,
+      projectStartAt: aProject.projectStartAt,
+      projectName: aProject.projectName,
+      subscribeEndAt: aProject.subscribeEndAt,
+      subscribeStartAt: aProject.subscribeStartAt,
+      shortDescription: aProject.shortDescription,
+      previewImage: generateS3Path(aProject.previewImage),
+      linkTitle: aProject.linkTitle,
+      status: getProjectStatusForHomeAndProjectPage(aProject),
+      network: aProject.network,
     };
 
-    return resp;
+    return returnedProject;
   });
 };
 
