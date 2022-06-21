@@ -40,7 +40,7 @@ export const Home = () => {
           return {
             ...p,
             network: {
-              icon: network.icon,
+              icon: network?.icon,
               networkName: p.network,
             }
           }
