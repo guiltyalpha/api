@@ -50,14 +50,14 @@ export const Item = ({
 
         { data.image && (
           <div className={ st.img }>
-            <img src={ data.image } alt="change this" />
+            <img src={ data.image } alt={ data.projectName } />
           </div>
         ) }
       </div>
 
       <div className={ st.decor }>
         { data.image && (
-          <img src={ data.image } alt="change this" />
+          <img src={ data.image } alt={ data.projectName } />
         ) }
       </div>
     </div>
