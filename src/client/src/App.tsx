@@ -3,22 +3,32 @@ import { Route, Routes } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
-import { LoggerService, NetworksService } from '@core/services';
+import { LoggerService, NetworksService } from '@services';
 import { updateNetworks } from '@store/reducers';
 import { RootState } from '@store/store';
 
-import { Dashboard } from './dashboard-page/components';
-import Project from './project-page/components/project/Project';
-import { TermsAndCondition } from './terms-and-condition-page';
-import { NotFound } from './core/components/not-found';
-import { PrivacyPolicy } from './privacy-policy-page';
-import { Header, Footer } from '@core/components';
-import { Home } from './home-page';
-import Shortener from './shortener/components/project/Shortener';
-import Whitelisting from './whitelisting/components/whitelisting/Whitelisting';
-import Icons from './core/components/icons/Icons';
-import { Sidebar, Scroll } from '@core/components';
-import { Loader } from '@shared/components';
+import {  } from './views/not-found';
+
+import {
+  TermsAndCondition,
+  PrivacyPolicy,
+  Whitelisting,
+  Shortener,
+  Dashboard,
+  Project,
+  NotFound,
+  Home,
+} from '@views';
+
+import {
+  Icons,
+  Sidebar,
+  Scroll,
+  Header,
+  Footer,
+} from '@components';
+
+import { Loader } from '@components';
 import { isDesktop } from 'react-device-detect';
 
 import st from './app.module.css';
@@ -74,15 +84,15 @@ export const App = () => {
               >
                 <div className={ st['pages-wrapper'] }>
                   <Routes>
-                    <Route path="/" exact element={<Home />} />
-                    <Route path="/project/:id" exact element={<Project />} />
-                    { isDesktop && <Route path="/dashboard" exact element={<Dashboard />} /> }
-                    <Route path="/whitelisting/:projectLinkTitle" element={<Whitelisting />} />
-                    <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
-                    <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
-                    <Route path="/404" element={<NotFound />} />
-                    <Route path="/:param" exact element={<Shortener />} />
-                    <Route path="*" element={<NotFound />} />
+                    <Route path="/" exact element={ <Home /> }/>
+                    <Route path="/project/:id" exact element={ <Project /> } />
+                    { isDesktop && <Route path="/dashboard" exact element={ <Dashboard /> } /> }
+                    <Route path="/whitelisting/:projectLinkTitle" element={ <Whitelisting /> } />
+                    <Route path="/terms-and-condition" exact element={ <TermsAndCondition /> } />
+                    <Route path="/privacy-policy" exact element={ <PrivacyPolicy /> } />
+                    <Route path="/404" element={ <NotFound />} />
+                    <Route path="/:param" exact element={ <Shortener /> } />
+                    <Route path="*" element={ <NotFound /> } />
                   </Routes>
 
                   <Footer />

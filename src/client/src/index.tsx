@@ -18,7 +18,7 @@ import * as Sentry from '@sentry/react';
 import { BrowserTracing } from '@sentry/tracing';
 
 import { store } from './store/store';
-import { LoggerService } from './core/services';
+import { LoggerService } from './services';
 import { App } from './App';
 
 const theme = createTheme({

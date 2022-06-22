@@ -212,6 +212,11 @@
   --slider-btn-color: var(--color-g9);
   --slider-btn-background-color: var(--color-g10);
   --slider-btn-border-color: var(--color-b9);
+
+  /* hero-section */
+  --hero-section-background-color: var(--color-g10);
+  --hero-section-type-color: var(--color-o2);
+  --hero-section-slider-pagination-color: var(--color-g5);
 }
 
 [data-theme="dark"] {
@@ -310,4 +315,9 @@
   --slider-btn-color: var(--color-w1);
   --slider-btn-background-color: var(--color-b8);
   --slider-btn-border-color: var(--color-w2);
+
+  /* hero-section */
+  --hero-section-background-color: var(--color-b8);
+  --hero-section-type-color: var(--color-gr2);
+  --hero-section-slider-pagination-color: var(--color-g8);
 }

@@ -4,7 +4,14 @@ import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Project } from '../../db/entity/Project';
-import { GetProject, GetProjects, GetProjectStatus, ProjectStatus, WhitelistForProject } from '../../shared/interfaces';
+import {
+  GetProject,
+  GetProjects,
+  GetProjectStatus,
+  HeroSectionData,
+  ProjectStatus,
+  WhitelistForProject,
+} from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
@@ -278,17 +285,23 @@ export const heroSection = async () => {
   const $log = log.child({ traceId: correlator.getId(), method: 'heroSection' });
   $log.trace('heroSection');
 
-  const hero = await getRepository(HeroSection).findOne({ where: { status: true }, relations: ['project'] });
+  const heroSections = await getRepository(HeroSection).find({ where: { status: true }, relations: ['project'] });
 
-  if (!hero) return { success: false };
+  if (!heroSections.length) return { success: false };
 
-  const result = {
-    image: generateS3Path(hero.image),
-    linkTitle: hero.project?.linkTitle,
-    description: hero.description,
-  };
-
-  return result;
+  return heroSections.map((aHeroSection) => {
+    return {
+      image: generateS3Path(aHeroSection.image),
+      projectId: aHeroSection.projectId,
+      projectName: aHeroSection.project?.projectName,
+      description: aHeroSection.description,
+      linkTitle: aHeroSection.project?.linkTitle,
+      priorityNumber: aHeroSection.priorityNumber,
+      status: aHeroSection.status,
+      createdAt: aHeroSection.createdAt.toISOString(),
+      updatedAt: aHeroSection.updatedAt.toISOString(),
+    } as HeroSectionData;
+  });
 };
 
 const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus | null => {

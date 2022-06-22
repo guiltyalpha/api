@@ -1,7 +1,3 @@
-.c-hidden {
-  opacity: 0;
-}
-
 .c-wrap {
   display: block;
   margin: 0 auto;
@@ -89,6 +85,10 @@
 
 .c-pointer {
   cursor: pointer;
+}
+
+.c-text-decoration-none {
+  text-decoration: none;
 }
 
 .c-clamp-four-lines {

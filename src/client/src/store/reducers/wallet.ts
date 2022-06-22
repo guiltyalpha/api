@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { WalletService } from '@shared/services';
-import { WalletData, WalletState, Network } from '@shared/models';
+import { WalletService } from '@services';
+import { WalletData, WalletState, Network } from '@models';
 
 const initialState: WalletState = {
   isConnected: false,
