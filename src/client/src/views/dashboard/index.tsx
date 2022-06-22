@@ -14,9 +14,9 @@ import { ProjectService } from '@views/project/services';
 import { AllocationsData, IStatusAllocation } from './models';
 import { DashboardService } from './services';
 
-import { ConnectWallet } from './components/connect-wallet';
-import { Applications } from './components/applications';
-import { Allocations } from './components/allocations';
+import { ConnectWallet } from './connect-wallet';
+import { Applications } from './applications';
+import { Allocations } from './allocations';
 
 import st from './dashboard.module.css';
 

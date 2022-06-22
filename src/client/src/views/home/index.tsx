@@ -8,11 +8,11 @@ import { GetProjects } from '@common/interfaces';
 import { HomeService } from './services';
 import { HeroSectionData } from './models';
 
-import { ApplySection } from './components/apply-section';
-import { HeroSections } from './components/hero-section';
-import { ProjectGrid } from './components/project-grid';
-import { FAQsSection } from './components/faqs-section';
-import { Partners } from './components/partners';
+import { ApplySection } from './apply-section';
+import { HeroSections } from './hero-section';
+import { ProjectGrid } from './project-grid';
+import { FAQsSection } from './faqs-section';
+import { Partners } from './partners';
 
 export const Home = () => {
   const dispatch = useDispatch();

@@ -16,8 +16,8 @@ import { LoggerService } from '@services';
 import { WhitelistingService } from './services';
 import { TaskData, WhitelistData } from './models';
 
-import { InfoCard } from './components/info-card';
-import { Task } from './components/social-task';
+import { InfoCard } from './info-card';
+import { Task } from './social-task';
 
 import st from './whitelisting.module.css';
 

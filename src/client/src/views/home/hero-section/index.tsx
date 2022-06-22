@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 
-import { HeroSectionData } from '../../models';
+import { HeroSectionData } from '../models';
 
 import st from './hero.module.css';
 

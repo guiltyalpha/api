@@ -4,7 +4,7 @@ import { Box, Grid } from '@mui/material';
 
 import { Icon } from '@components';
 
-import { PartnerInfo } from '../../models';
+import { PartnerInfo } from '../models';
 import { PARTNERS_INFO } from './text';
 
 import st from './partners.module.css';

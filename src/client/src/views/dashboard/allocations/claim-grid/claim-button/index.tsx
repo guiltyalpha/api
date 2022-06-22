@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { ButtonType } from '@models';
 import { Button } from '@components';
 
-import { Allocation, ButtonRenamingData } from '../../../../models';
+import { Allocation, ButtonRenamingData } from '../../../models';
 
 type Props = {
   allocation: Allocation

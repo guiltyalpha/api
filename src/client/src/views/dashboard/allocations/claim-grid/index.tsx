@@ -9,7 +9,7 @@ import { Network } from '@models';
 import { DateService, HelperService, WalletService, LoggerService } from '@services';
 import { Card, Link } from '@components';
 
-import { Allocation, ButtonRenamingData } from '../../../models';
+import { Allocation, ButtonRenamingData } from '../../models';
 
 import { ClaimButton } from './claim-button';
 
