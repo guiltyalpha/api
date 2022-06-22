@@ -22,9 +22,7 @@ export const Home = () => {
   const [heroSection, setHeroSection] = useState<HeroSectionData[]>([]);
 
   useEffect(() => {
-    if (componentMounted.current) {
-      dispatch(updatePageLoaded(false));
-    }
+    dispatch(updatePageLoaded(false));
 
     const networks = store.getState().wallet.networks;
 

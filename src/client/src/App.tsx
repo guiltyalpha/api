@@ -84,15 +84,15 @@ export const App = () => {
               >
                 <div className={ st['pages-wrapper'] }>
                   <Routes>
-                    <Route path="/" exact element={<Home />} />
-                    <Route path="/project/:id" exact element={<Project />} />
-                    { isDesktop && <Route path="/dashboard" exact element={<Dashboard />} /> }
-                    <Route path="/whitelisting/:projectLinkTitle" element={<Whitelisting />} />
-                    <Route path="/terms-and-condition" exact element={<TermsAndCondition />} />
-                    <Route path="/privacy-policy" exact element={<PrivacyPolicy />} />
-                    <Route path="/404" element={<NotFound />} />
-                    <Route path="/:param" exact element={<Shortener />} />
-                    <Route path="*" element={<NotFound />} />
+                    <Route path="/" exact element={ <Home /> }/>
+                    <Route path="/project/:id" exact element={ <Project /> } />
+                    { isDesktop && <Route path="/dashboard" exact element={ <Dashboard /> } /> }
+                    <Route path="/whitelisting/:projectLinkTitle" element={ <Whitelisting /> } />
+                    <Route path="/terms-and-condition" exact element={ <TermsAndCondition /> } />
+                    <Route path="/privacy-policy" exact element={ <PrivacyPolicy /> } />
+                    <Route path="/404" element={ <NotFound />} />
+                    <Route path="/:param" exact element={ <Shortener /> } />
+                    <Route path="*" element={ <NotFound /> } />
                   </Routes>
 
                   <Footer />
