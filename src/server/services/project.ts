@@ -4,7 +4,14 @@ import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Project } from '../../db/entity/Project';
-import { GetProject, GetProjects, GetProjectStatus, ProjectStatus, WhitelistForProject } from '../../shared/interfaces';
+import {
+  GetProject,
+  GetProjects,
+  GetProjectStatus,
+  HeroSectionData,
+  ProjectStatus,
+  WhitelistForProject,
+} from '../../shared/interfaces';
 import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
@@ -285,13 +292,15 @@ export const heroSection = async () => {
   return heroSections.map((aHeroSection) => {
     return {
       image: generateS3Path(aHeroSection.image),
-      projectName: aHeroSection.project?.projectName,
-      linkTitle: aHeroSection.project?.linkTitle,
-      description: aHeroSection.description,
-      priorityNumber: aHeroSection.priorityNumber,
       projectId: aHeroSection.projectId,
+      projectName: aHeroSection.project?.projectName,
+      description: aHeroSection.description,
+      linkTitle: aHeroSection.project?.linkTitle,
+      priorityNumber: aHeroSection.priorityNumber,
       status: aHeroSection.status,
-    };
+      createdAt: aHeroSection.createdAt.toISOString(),
+      updatedAt: aHeroSection.updatedAt.toISOString(),
+    } as HeroSectionData;
   });
 };
 

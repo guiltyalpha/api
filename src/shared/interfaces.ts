@@ -102,6 +102,16 @@ export interface WhitelistForProject {
   socialTasks: SocialTask[];
 }
 
+export interface HeroSectionData {
+  createdAt: string;
+  description: string;
+  linkTitle: string;
+  image: string;
+  projectId: number;
+  status: boolean;
+  updatedAt: string;
+}
+
 export interface DashboardSale {
   previewImage: string;
   projectName: string;
