@@ -1,4 +1,4 @@
-import { api } from '@base/services';
+import { api } from '@services';
 import { AllocationsData } from '../models';
 
 export class DashboardService {

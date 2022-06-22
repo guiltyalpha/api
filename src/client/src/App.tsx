@@ -3,7 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
-import { LoggerService, NetworksService } from '@base/services';
+import { LoggerService, NetworksService } from '@services';
 import { updateNetworks } from '@store/reducers';
 import { RootState } from '@store/store';
 

@@ -12,7 +12,7 @@ import {
   Subscription,
 } from '@components';
 
-import { SOCIAL_MEDIA_LINKS } from '@base/components/social-media/text';
+import { SOCIAL_MEDIA_LINKS } from '@components/social-media/text';
 
 import { RootState } from '@store/store';
 import { PRODUCTS_LINKS, KNOWLEDGE_BASE_LINKS } from './models';

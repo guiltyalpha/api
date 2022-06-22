@@ -1,4 +1,4 @@
-import { ProjectStatusParams } from '@base/views/home/models';
+import { ProjectStatusParams } from '@views/home/models';
 
 export class ProjectStatusService {
   public static getProjectStatus(dates: ProjectStatusParams): string {

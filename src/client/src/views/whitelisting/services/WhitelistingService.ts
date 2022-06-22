@@ -1,4 +1,4 @@
-import { api, LoggerService } from '@base/services';
+import { api, LoggerService } from '@services';
 import { WhitelistForProject } from '@common/interfaces';
 import { TaskData, WhitelistSaveData } from '../models';
 

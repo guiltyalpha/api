@@ -1,6 +1,6 @@
 import * as ethers from 'ethers';
 import { BigNumberish } from '@ethersproject/bignumber';
-import { NetworkChangeStatus, NetworkData, WalletData, WalletTokenData } from '@base/models';
+import { NetworkChangeStatus, NetworkData, WalletData, WalletTokenData } from '@models';
 import { LoggerService } from './LoggerService';
 import { store } from '@store/store';
 

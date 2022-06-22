@@ -3,10 +3,9 @@ import { useDispatch } from 'react-redux';
 
 import { store } from '@store/store';
 import { updatePageLoaded } from '@store/reducers';
-import { GetProjects } from '@common/interfaces';
+import { GetProjects, HeroSectionData } from '@common/interfaces';
 
 import { HomeService } from './services';
-import { HeroSectionData } from './models';
 
 import { ApplySection } from './apply-section';
 import { HeroSections } from './hero-section';

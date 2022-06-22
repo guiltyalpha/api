@@ -1,4 +1,4 @@
-import { LoadingStatus } from '@base/models/Loading';
+import { LoadingStatus } from '@models/Loading';
 import { GetProject } from '@common/interfaces';
 import { ethers } from 'ethers';
 
