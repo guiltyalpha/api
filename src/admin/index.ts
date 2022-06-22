@@ -1,5 +1,6 @@
 import express, { Application } from 'express';
 import * as swaggerUI from 'swagger-ui-express';
+import bodyParser from 'body-parser';
 
 import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
@@ -30,6 +31,13 @@ const initAdmin = async () => {
   const httpServer = admin.listen(config.ADMIN_PORT); //for websocket connection
 
   log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
+
+  admin.use(
+    bodyParser.urlencoded({
+      extended: true,
+    }),
+  );
+  admin.use(bodyParser.json());
 
   // admin.use(router);
   RegisterRoutes(admin);
