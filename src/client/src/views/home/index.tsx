@@ -20,7 +20,7 @@ export const Home = () => {
 
   const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
   const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
-  const [heroSection, setHeroSection] = useState<HeroSectionData | null>(null);
+  const [heroSection, setHeroSection] = useState<HeroSectionData[]>([]);
 
   useEffect(() => {
     if (componentMounted.current) {
@@ -30,7 +30,7 @@ export const Home = () => {
     const networks = store.getState().wallet.networks;
 
     Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
-      .then(([allProjects, heroSection]: [Array<GetProjects>, HeroSectionData]) => {
+      .then(([allProjects, heroSection]: [GetProjects[], HeroSectionData[]]) => {
         const lProjects: GetProjects[] = [];
         const uProjects: GetProjects[] = [];
 

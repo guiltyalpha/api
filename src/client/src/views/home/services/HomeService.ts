@@ -7,7 +7,7 @@ export class HomeService {
     return api.get('project');
   }
 
-  public static getHeroSection(): Promise<HeroSectionData> {
+  public static getHeroSection(): Promise<HeroSectionData[]> {
     return api.get('main');
   }
 }
