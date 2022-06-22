@@ -11,13 +11,19 @@
     "jsx": "react",
     "tsx": "react",
     "paths": {
+      "@base": ["./src"],
+      "@base/*": ["./src/*"],
+      "@services": ["./src/services"],
+      "@services/*": ["./src/services/*"],
+      "@components": ["./src/components"],
+      "@components/*": ["./src/components/*"],
+      "@views": ["src/views"],
+      "@views/*": ["src/views/*"],
+      "@models": ["./src/models"],
+      "@models/*": ["./src/models/*"],
       "@common/*": ["./../shared/*"],
       "@styles/*": ["./src/styles/*"],
-      "@core/*": ["./src/core/*"],
-      "@home-page/*": ["./src/home-page/*"],
-      "@base/*": ["./src/*"],
       "@store/*": ["./src/store/*"],
-      "@shared/*": ["./src/shared/*"]
     },
     "lib": [
       "dom"

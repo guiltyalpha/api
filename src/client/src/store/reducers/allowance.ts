@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { WalletService } from '@shared/services';
-import { WalletTokenData, WalletTokenParams } from '@shared/models';
+
+import { WalletService } from '@services';
+import { WalletTokenData, WalletTokenParams } from '@models';
 
 const initialState: WalletTokenData = {
   status: 'idle',
