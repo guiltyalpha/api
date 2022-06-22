@@ -32,7 +32,7 @@ import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto, UpdateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { GenerateDataDto } from '../types/dto/GenerateDataDto';
-import { HeroSectionDto } from '../types/dto/HeroSectionDto';
+import { CreateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
 import { ShortLinkDeleteDto, ShortLinkDto } from '../types/dto/ShortDto';
 
@@ -316,7 +316,7 @@ admin.post('/emails', async (req, res, next) => {
 
 admin.post('/main', async (req, res, next) => {
   try {
-    const heroSectionDto = plainToClass(HeroSectionDto, req.body, {
+    const heroSectionDto = plainToClass(CreateHeroSectionDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });

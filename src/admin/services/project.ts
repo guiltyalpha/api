@@ -16,7 +16,7 @@ import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project
 import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { CreateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
-import { HeroSectionDto } from '../types/dto/HeroSectionDto';
+import { CreateHeroSectionDto } from '../types/dto/HeroSectionDto';
 
 const dataToSale = (data: CreateSaleDto) => {
   validateVestingAmount(data.vesting);
@@ -176,22 +176,58 @@ const validateVestingAmount = (vesting: number[]) => {
   if (commonVesting > 100) throw new Error('Amount of vesting value more than 100%');
 };
 
-export const createHeroSection = async (heroDto: HeroSectionDto) => {
-  const heroExist = await getRepository(HeroSection).findOne({ where: { projectId: heroDto.projectId } });
-
+const dataToHeroSection = (heroDto: CreateHeroSectionDto) => {
   const hero = new HeroSection();
 
   hero.description = heroDto.description;
   hero.image = heroDto.image;
   hero.projectId = heroDto.projectId;
   hero.status = true;
+  hero.priorityNumber = heroDto.priorityNumber;
 
-  if (heroExist) {
-    await getRepository(HeroSection).update(heroExist.id, hero);
-  } else {
-    const res = await getRepository(HeroSection).save(hero);
-    await getRepository(HeroSection).update({ id: Not(In([res.id])) }, { status: false });
+  return hero;
+};
+
+const updatePriorityHeroSections = (heroSections: HeroSection[], newHeroSection: HeroSection) => {
+  let foundHeroSectionWihSamePriority = false;
+  for (let index = 0; index < heroSections.length; index++) {
+    if (foundHeroSectionWihSamePriority) heroSections[index].priorityNumber += 1;
+
+    if (heroSections[index].priorityNumber === newHeroSection.priorityNumber) {
+      heroSections.splice(index, 0, newHeroSection);
+      foundHeroSectionWihSamePriority = true;
+    }
   }
+  return heroSections;
+};
+
+const isNewHeroSectionHasSamePriority = (
+  heroSections: HeroSection[],
+  newHeroSectionPriorityNumber: HeroSection['priorityNumber'],
+) => {
+  return !!heroSections.find((aHeroSection) => aHeroSection.projectId === newHeroSectionPriorityNumber);
+};
+
+export const createHeroSection = async (heroDto: CreateHeroSectionDto) => {
+  const heroSectionRepository = getRepository(HeroSection);
+
+  const heroSections = await heroSectionRepository.find({ order: { priorityNumber: 'ASC' } });
+
+  const isHeroExist = !!heroSections.find((aHeroSection) => aHeroSection.projectId === heroDto.projectId);
+
+  if (isHeroExist) {
+    throw new Error('HeroSection with this projectId has already existed');
+  }
+
+  const newHeroSection = dataToHeroSection(heroDto);
+
+  if (isNewHeroSectionHasSamePriority(heroSections, heroDto.priorityNumber)) {
+    const updatedHeroSections = updatePriorityHeroSections(heroSections, newHeroSection);
+    await heroSectionRepository.save(updatedHeroSections);
+    return;
+  }
+  heroSections.push(newHeroSection);
+  await heroSectionRepository.save(heroSections);
 };
 
 export const deploySale = async (saleId: Sale['id']) => {

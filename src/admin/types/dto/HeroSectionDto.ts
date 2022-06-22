@@ -1,7 +1,7 @@
 import { Expose } from 'class-transformer';
-import { IsNumber, IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
-export class HeroSectionDto {
+export class CreateHeroSectionDto {
   @Expose()
   @IsString()
   image!: string;
@@ -11,6 +11,32 @@ export class HeroSectionDto {
   description!: string;
 
   @Expose()
+  @IsNumber()
+  priorityNumber!: number;
+
+  @Expose()
+  @IsNumber()
+  projectId!: number;
+}
+
+export class UpdateHeroSectionDto {
+  @Expose()
+  @IsOptional()
+  @IsString()
+  image!: string;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  description!: string;
+
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  priorityNumber!: number;
+
+  @Expose()
+  @IsOptional()
   @IsNumber()
   projectId!: number;
 }

@@ -278,17 +278,19 @@ export const heroSection = async () => {
   const $log = log.child({ traceId: correlator.getId(), method: 'heroSection' });
   $log.trace('heroSection');
 
-  const hero = await getRepository(HeroSection).findOne({ where: { status: true }, relations: ['project'] });
+  const heroSections = await getRepository(HeroSection).find({ where: { status: true }, relations: ['project'] });
 
-  if (!hero) return { success: false };
+  if (!heroSections.length) return { success: false };
 
-  const result = {
-    image: generateS3Path(hero.image),
-    linkTitle: hero.project?.linkTitle,
-    description: hero.description,
-  };
-
-  return result;
+  return heroSections.map((aHeroSection) => {
+    return {
+      image: generateS3Path(aHeroSection.image),
+      projectName: aHeroSection.project?.projectName,
+      linkTitle: aHeroSection.project?.linkTitle,
+      description: aHeroSection.description,
+      priorityNumber: aHeroSection.priorityNumber,
+    };
+  });
 };
 
 const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus | null => {

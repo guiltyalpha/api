@@ -28,6 +28,9 @@ export class HeroSection {
   @Column('boolean', { default: false })
   status!: boolean;
 
+  @Column('numeric', { default: 1 })
+  priorityNumber!: number;
+
   @CreateDateColumn()
   createdAt!: Date;
 
