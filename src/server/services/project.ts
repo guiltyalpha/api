@@ -289,6 +289,8 @@ export const heroSection = async () => {
       linkTitle: aHeroSection.project?.linkTitle,
       description: aHeroSection.description,
       priorityNumber: aHeroSection.priorityNumber,
+      projectId: aHeroSection.projectId,
+      status: aHeroSection.status,
     };
   });
 };
