@@ -24,6 +24,7 @@
 
 .c-font-color-2 {
   color: var(--text-color-3);
+  opacity: .6;
 }
 
 .c-font-family-1 {

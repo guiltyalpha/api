@@ -139,19 +139,27 @@ export const Wallet = () => {
           <Button
             id="connect-wallet-btn"
             type="secondary"
-            variant="outlined"
             size="small"
+            variant="outlined"
             onClick={ handleClick }
           >
             <Box className="c-flex-items-center">
               <Box
-                className="c-font-16-22"
+                className="c-font-16-20"
                 mr={ 2 }
               >{ wallet.shortAddress }</Box>
 
-              { !anchorEl && <Icon name="dropdown-down" size="12"/> }
-
-              { !!anchorEl && <Icon name="dropdown-up" size="12"/> }
+              <Box
+                sx={ { display: 'flex', alignItems: 'center', justifyContent: 'center' } }
+                mx={ -.5 }
+                my={ -.6 }
+                style={ { transform: !!anchorEl ? 'rotate(180deg)' : null} }
+              >
+                <Icon
+                  name="menu-select"
+                  size="24"
+                />
+              </Box>
             </Box>
           </Button>
 

@@ -5,6 +5,9 @@
   --color-w1: #fff;
   --color-w2: rgba(250, 250, 250, 0.1);
   --color-w3: rgba(250, 250, 250, 0.05);
+  --color-w4: rgba(250, 250, 250, 0.3);
+  --color-w5: rgba(250, 250, 250, 0.5);
+  --color-w6: rgba(250, 250, 250, 0.2);
 
   /* black */
   --color-b0: #101313;
@@ -20,6 +23,7 @@
   --color-b10: #080909;
   --color-b11: #272a2a;
   --color-b12: #222727;
+  --color-b13: #161310;
 
   /* orange */
   --color-o1: #EE501B;
@@ -45,10 +49,12 @@
   --color-g9: #bbbbbb;
   --color-g10: #fbfbfb;
   --color-g11: #dadada;
+  --color-g12: #484d49;
 
   /* green */
   --color-gr1: #00B99B;
   --color-gr2: #87F696;
+  --color-gr3: #66de76;
   --color-gr2-o: rgba(135, 246, 150, 0.05);
 
   /* blue */
@@ -103,7 +109,26 @@
   --button-main-hover-text-color: var(--color-o2);
   --button-main-background-color: transparent;
   --button-main-hover-background-color: var(--color-o2-0);
-  --button-disabled-color: var(--color-b3);
+  --button-main-disabled-color: var(--color-b3);
+  --button-main-soon-text-color: var(--color-o2);
+  --button-main-soon-background-color: var(--color-o2-0);
+
+  /* button primary */
+  --button-primary-text-color: var(--color-w1);
+  --button-primary-background-color: var(--color-y2);
+  --button-primary-hover-background-color: var(--color-y4);
+  --button-primary-disabled-background-color: var(--color-g4);
+
+  /* button secondary */
+  --button-secondary-text-color: var(--color-b2);
+  --button-secondary-background-color: var(--color-g4);
+  --button-secondary-hover-background-color: var(--color-g2);
+
+  /* button outlined */
+  --button-secondary-outlined-text-color: var(--color-b2);
+  --button-secondary-outlined-background-color: var(--color-g10);
+  --button-secondary-outlined-border-color: var(--color-g2);
+  --button-secondary-outlined-hover-background-color: var(--color-g4);
 
   /* input */
   --input-text-color: var(--color-w1);
@@ -217,6 +242,9 @@
   --hero-section-background-color: var(--color-g10);
   --hero-section-type-color: var(--color-o2);
   --hero-section-slider-pagination-color: var(--color-g5);
+
+  /* image */
+  --image-background-color: var(--color-g4);
 }
 
 [data-theme="dark"] {
@@ -247,7 +275,26 @@
   --button-main-hover-text-color: var(--color-gr2);
   --button-main-background-color: transparent;
   --button-main-hover-background-color: var(--color-gr2-o);
-  --button-disabled-color: var(--color-b3);
+  --button-main-disabled-color: var(--color-b3);
+  --button-main-soon-text-color: var(--color-gr2);
+  --button-main-soon-background-color: var(--color-gr2-o);
+
+  /* button primary */
+  --button-primary-text-color: var(--color-b13);
+  --button-primary-background-color: var(--color-gr2);
+  --button-primary-hover-background-color: var(--color-gr3);
+  --button-primary-disabled-background-color: var(--color-w6);
+
+  /* button secondary */
+  --button-secondary-text-color: var(--color-g8);
+  --button-secondary-background-color: var(--color-w4);
+  --button-secondary-hover-background-color: var(--color-w5);
+
+  /* button outlined */
+  --button-secondary-outlined-text-color: var(--color-g8);
+  --button-secondary-outlined-background-color: var(--color-b0);
+  --button-secondary-outlined-border-color: var(--color-w4);
+  --button-secondary-outlined-hover-background-color: var(--color-b1);
 
   /* sidebar */
   --sidebar-background-color: var(--color-b4);
@@ -320,4 +367,7 @@
   --hero-section-background-color: var(--color-b8);
   --hero-section-type-color: var(--color-gr2);
   --hero-section-slider-pagination-color: var(--color-g8);
+
+  /* image */
+  --image-background-color: var(--color-g12);
 }

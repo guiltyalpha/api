@@ -8,11 +8,13 @@ import st from './image.module.css';
 type Props = {
   src: string
   alt: string
+  size?: string
 };
 
 export const Image = ({
   src,
-  alt
+  alt,
+  size,
 }: Props) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
@@ -47,7 +49,7 @@ export const Image = ({
         <div className={ st['loader-wrapper'] }>
           <Icon
             name="image-error"
-            size="90"
+            size={ size }
           />
         </div>
       ) }
@@ -58,4 +60,5 @@ export const Image = ({
 Image.defaultProps = {
   src: '',
   alt: 'image',
+  size: '55'
 } as Partial<Props>;
