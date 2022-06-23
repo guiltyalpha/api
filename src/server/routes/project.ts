@@ -55,8 +55,7 @@ project.post('/sale/:id/fulfilled-allocation', async (req, res, next) => {
     if (validationErrors.length) {
       return next(validationErrors);
     }
-
-    await saveFulfilledAllocationForSale(saveFulfilledAllocationForSaleDto, sale);
+    // await saveFulfilledAllocationForSale(saveFulfilledAllocationForSaleDto, sale);
     res.send({ success: true });
   } catch (err) {
     next(err);
