@@ -29,9 +29,7 @@ export const Card = ({
               <p className={ classnames(st[transformedStatus], 'c-font-12-16 c-letter-spacing-2 c-font-color c-font-family-1') }>{ status }</p>
             ) }
 
-            { imgUrl && imgAlt && (
-              <Image src={ imgUrl } alt={ imgAlt }/>
-            ) }
+            <Image src={ imgUrl } alt={ imgAlt }/>
           </div>
         ) }
 

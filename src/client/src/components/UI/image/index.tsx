@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import classnames from 'classnames';
 
 import { Icon, SkeletonLoader } from '@components';
@@ -18,18 +18,19 @@ export const Image = ({
   const [error, setError] = useState<boolean>(false);
   const [imgSrc, setImgSrc] = useState<string>(src);
 
-  const image = useRef(null);
-
   useEffect(() => {
-    setImgSrc(src);
-    image.current.classList.add('lazyload');
+    if(src === "") {
+      setLoaded(false);
+      setError(true);
+    } else {
+      setImgSrc(src);
+    }
   }, [src]);
 
   return (
     <div className={ st.wrapper }>
       <img
-        ref={ image }
-        className={ classnames( { opacity: !loaded || error }, 'lazyload') }
+        className={ classnames( { [st.opacity]: !loaded || error }, 'lazyload') }
         data-src={ imgSrc }
         alt={ alt }
         onError={ () => setError(true) }
