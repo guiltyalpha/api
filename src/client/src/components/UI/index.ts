@@ -7,6 +7,7 @@ export { Scroll } from './scroll';
 export { Select } from './select';
 export { Loader } from './loader';
 export { Table } from './table';
+export { Image } from './image';
 export { Modal } from './modal';
 export { Icons } from './icons';
 export { Input } from './input';

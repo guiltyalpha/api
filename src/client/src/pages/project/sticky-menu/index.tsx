@@ -11,8 +11,8 @@ import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reduce
 import { fetchWalletData } from '@store/reducers/wallet';
 import { AppDispatch, RootState } from '@store/store';
 
-import { ProjectService } from '@views/project/services';
-import { WhitelistingService } from '@views/whitelisting/services';
+import { ProjectService } from '@pages/project/services';
+import { WhitelistingService } from '@pages/whitelisting/services';
 
 import { EVENTS } from '@services/EventEmitter';
 import {

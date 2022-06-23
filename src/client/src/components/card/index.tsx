@@ -2,7 +2,8 @@ import React from 'react';
 import classnames from 'classnames';
 
 import { CardParams } from '@models';
-import { ProjectStatusService } from '@views/home/services';
+import { ProjectStatusService } from '@pages/home/services';
+import { Image } from '@components';
 
 import { Skeleton } from './skeleton';
 
@@ -29,7 +30,7 @@ export const Card = ({
             ) }
 
             { imgUrl && imgAlt && (
-              <img src={ imgUrl } alt={ imgAlt } />
+              <Image src={ imgUrl } alt={ imgAlt }/>
             ) }
           </div>
         ) }

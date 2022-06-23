@@ -1,4 +1,4 @@
-import { INetwork } from '@views/home/models';
+import { INetwork } from '@pages/home/models';
 import { ReactElement } from 'react';
 
 export interface CardParams {

@@ -1,6 +1,6 @@
 import { api } from '@services';
 import { GetProject } from '@common/interfaces';
-import { SignatureData } from '@views/project/models';
+import { SignatureData } from '@pages/project/models';
 
 export class ProjectService {
   public static getProject(id: string): Promise<GetProject> {

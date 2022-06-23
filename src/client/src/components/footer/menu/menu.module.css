@@ -13,7 +13,19 @@
   transition: color .3s;
 }
 
-.link:hover,
-.link.active {
+.disabled {
+  cursor: not-allowed;
+}
+
+.soon {
+  margin-left: 8px;
+  padding: 2px 4px;
+  color: var(--button-main-hover-text-color);
+  background-color: var(--button-main-hover-background-color);
+  border-radius: 62px;
+}
+
+.link:not(.disabled):hover,
+.link:not(.disabled).active {
   color: var(--sidebar-submenu-hover-text-color);
 }

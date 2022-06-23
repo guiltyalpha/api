@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import classNames from 'classnames';
 
 import { HeroSectionData } from '@common/interfaces';
-import { Button } from '@components';
+import { Button, Image } from '@components';
 
 type Props = {
   data: HeroSectionData
@@ -50,7 +50,7 @@ export const Item = ({
 
         { data.image && (
           <div className={ st.img }>
-            <img src={ data.image } alt={ data.projectName } />
+            <Image src={ data.image } alt={ data.projectName }/>
           </div>
         ) }
       </div>

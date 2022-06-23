@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 
+import 'lazysizes';
 import 'overlayscrollbars/css/OverlayScrollbars.css';
 import '@splidejs/react-splide/css/core';
 import './index.scss';

@@ -9,7 +9,7 @@ import * as ethers from 'ethers';
 import { GetProject } from '@common/interfaces';
 import { updatePageLoaded } from '@store/reducers';
 
-import { ProjectStatusService } from '@views/home/services';
+import { ProjectStatusService } from '@pages/home/services';
 import { LoggerService, HelperService, WalletService  } from '@services';
 import { Button, Link, SocialMedia } from '@components';
 import { ProjectSale } from '@models';

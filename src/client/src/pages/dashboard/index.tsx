@@ -9,7 +9,7 @@ import { DropListItem, Network } from '@models';
 import { RootState, store } from '@store/store';
 import { updatePageLoaded, fetchWalletData } from '@store/reducers';
 
-import { ProjectService } from '@views/project/services';
+import { ProjectService } from '@pages/project/services';
 
 import { AllocationsData, IStatusAllocation } from './models';
 import { DashboardService } from './services';

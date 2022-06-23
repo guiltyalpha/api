@@ -7,8 +7,6 @@ import { LoggerService, NetworksService } from '@services';
 import { updateNetworks } from '@store/reducers';
 import { RootState } from '@store/store';
 
-import {  } from './views/not-found';
-
 import {
   TermsAndCondition,
   PrivacyPolicy,
@@ -18,7 +16,7 @@ import {
   Project,
   NotFound,
   Home,
-} from '@views';
+} from '@pages';
 
 import {
   Icons,
