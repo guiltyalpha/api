@@ -268,10 +268,6 @@ export const StickyMenu = ({
         const fulfilledAllocation = WalletService.toNumber(fulfilledAllocationNumber);
         const fulfilled = isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
 
-        console.log('fulfilledAllocationNumber:', fulfilledAllocationNumber);
-        console.log('fulfilledAllocation:', fulfilledAllocation);
-        console.log('fulfilled:', fulfilled);
-
         totalAllocationValue = fulfilled;
 
         if (componentMounted.current) {
