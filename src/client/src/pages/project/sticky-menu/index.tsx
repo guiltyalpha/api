@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
 import * as ethers from 'ethers';
+import { DateTime } from 'luxon';
 
 import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reducers/allowance';
 import { fetchWalletData } from '@store/reducers/wallet';
@@ -129,14 +130,20 @@ export const StickyMenu = ({
 
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
+    const daysDifferenceEnd = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
+    const daysDifferenceStart = Math.ceil(DateTime.fromISO((project as any).projectStartAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
+
     provider.on('network', (newNetwork) => {
+      if( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {
+        return;
+      }
+
       if (newNetwork && newNetwork.chainId === project.chainId) {
         refreshTotalAllocation(contract, sale.id, sale.precision);
         timer = setInterval(() => {
           refreshTotalAllocation(contract, sale.id, sale.precision);
         }, 6000);
       } else {
-        clearStateOnNetworkChange();
         clearIntervalTimer(timer);
       }
     });
@@ -162,13 +169,6 @@ export const StickyMenu = ({
   function clearIntervalTimer(timer: ReturnType<typeof setInterval>) {
     if (timer) {
       clearInterval(timer);
-    }
-  }
-
-  function clearStateOnNetworkChange() {
-    if (componentMounted.current) {
-      setTotalAllocation(0);
-      setProgress('0%');
     }
   }
 
