@@ -130,10 +130,11 @@ export const StickyMenu = ({
 
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
-    const daysDifference = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
+    const daysDifferenceEnd = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
+    const daysDifferenceStart = Math.ceil(DateTime.fromISO((project as any).projectStartAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
 
     provider.on('network', (newNetwork) => {
-      if( daysDifference <= 0) {
+      if( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {
         return;
       }
 
