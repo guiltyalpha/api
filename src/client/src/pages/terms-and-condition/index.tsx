@@ -5,7 +5,7 @@ import { Link } from '@components';
 
 export const TermsAndCondition = () => {
   return (
-    <div className="c-page-content">
+    <div className="c-page-content c-font-family-1">
       <Box
         component="h1"
         className="c-font-26-33 c-lg-font-48-56 c-font-color"
@@ -116,7 +116,7 @@ export const TermsAndCondition = () => {
           sx={ { mb: 1 } }
         >you are (i) aged 18 or over, (ii) you are of the age of majority in your jurisdiction, (iii) you are accessing the Service from a jurisdiction in which it is legal to do so, (iv) you are not a Politically Exposed Person (PEP) nor are you on any U.S. or EU Sanctions lists or terrorism finance watchlists, and (v) that you will inform AlphaGuilty immediately if you enter onto one of these lists or change your residence to a prohibited jurisdiction.</Box>
 
-        <p>You warrant that should you discover a bug or error that may lead to an exploit of the Service or other loss of funds from AlphaGuilty, you have the responsibility to notify AlphaGuilty at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link> in a timely manner. Furthermore, any attempt by you to use such a discovered exploit or bug for illicit financial gain is illegal and strictly prohibited under this Agreement. AlphaGuilty reserves the right to prosecute to the fullest extent of the law anyone who exploits or attempts to exploit the Service in an unlawful manner. Such exploits or bugs should be disclosed in a responsible manner and in strict confidence with <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link> and no other entity.</p>
+        <p>You warrant that should you discover a bug or error that may lead to an exploit of the Service or other loss of funds from AlphaGuilty, you have the responsibility to notify AlphaGuilty at <Link href="mailto:support@alphaguilty.io" target="_blank" rel="noreferrer" underline="hover">support@alphaguilty.io</Link> in a timely manner. Furthermore, any attempt by you to use such a discovered exploit or bug for illicit financial gain is illegal and strictly prohibited under this Agreement. AlphaGuilty reserves the right to prosecute to the fullest extent of the law anyone who exploits or attempts to exploit the Service in an unlawful manner. Such exploits or bugs should be disclosed in a responsible manner and in strict confidence with <Link href="mailto:support@alphaguilty.io" target="_blank" rel="noreferrer" underline="hover">support@alphaguilty.io</Link> and no other entity.</p>
       </Box>
 
       <Box
@@ -243,7 +243,7 @@ export const TermsAndCondition = () => {
         component="p"
         className="c-font-16-22 c-font-color"
         sx={ { mb: 4 } }
-      >If a User wishes to make a complaint, please contact AlphaGuilty&#39;s customer service team at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>. Should any dispute not be resolved to your satisfaction you may pursue remedies in the governing law jurisdiction set forth below.</Box>
+      >If a User wishes to make a complaint, please contact AlphaGuilty&#39;s customer service team at <Link href="mailto:support@alphaguilty.io" target="_blank" rel="noreferrer" underline="hover">support@alphaguilty.io</Link>. Should any dispute not be resolved to your satisfaction you may pursue remedies in the governing law jurisdiction set forth below.</Box>
 
       <Box
         component="h2"

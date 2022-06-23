@@ -5,7 +5,7 @@ import { Link } from '@components';
 
 export const PrivacyPolicy = () => {
   return (
-    <div className="c-page-content">
+    <div className="c-page-content c-font-family-1">
       <Box
         component="h1"
         className="c-font-26-33 c-lg-font-48-56 c-font-color"
@@ -169,7 +169,7 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >Occasionally we may use your Personal Information to inform you about <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link>&#39;s products or services or about promotional activities which <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> believes may be of interest or of benefit to you. We may do this via email, SMS, telephone or mail. If you no longer wish to receive marketing or promotional material from <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> at all or in any particular form, you may contact us at any time by email to <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link> with your request with which we will comply as soon as is practical.</Box>
+        >Occasionally we may use your Personal Information to inform you about <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link>&#39;s products or services or about promotional activities which <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> believes may be of interest or of benefit to you. We may do this via email, SMS, telephone or mail. If you no longer wish to receive marketing or promotional material from <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> at all or in any particular form, you may contact us at any time by email to <Link href="mailto:support@alphaguilty.io" target="_blank" rel="noreferrer" underline="hover">support@alphaguilty.io</Link> with your request with which we will comply as soon as is practical.</Box>
 
         <p>From time to time we may contact you in relation to the management and administration of your <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> account. These communications can be via any of the modes of contact recorded when registering as a User. Such communication does not affect your opt-in or opt-out status for direct marketing communications.</p>
       </Box>
@@ -210,7 +210,7 @@ export const PrivacyPolicy = () => {
         <Box
           component="p"
           sx={ { mb: 1 } }
-        >alphaguilty.io’s employees, agents and contractors are required to maintain the confidentiality of Users’ Personal Information and trading behaviour.</Box>
+        ><Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> ’s employees, agents and contractors are required to maintain the confidentiality of Users’ Personal Information and trading behaviour.</Box>
 
         <Box
           component="p"
@@ -240,7 +240,7 @@ export const PrivacyPolicy = () => {
         component="p"
         className="c-font-16-22 c-font-color"
         sx={ { mb: 4 } }
-      >You may access the Personal Information collected by <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> by contacting us at <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>. We will give you access to your Personal Information in the manner requested if that is possible and within a reasonable period. If we refuse your request or cannot give you access in the manner you have requested, we will do what we can to meet your requirements by other means. We may not be required to give you access to your Personal Information in certain circumstances which are set out in the APPs including where it may have an unreasonable impact on other individual&#39;s privacy. If we refuse access for such reasons, we will advise you in writing of the refusal and our reasons and the complaint mechanisms available to you.</Box>
+      >You may access the Personal Information collected by <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> by contacting us at <Link href="mailto:support@alphaguilty.io" target="_blank" rel="noreferrer" underline="hover">support@alphaguilty.io</Link>. We will give you access to your Personal Information in the manner requested if that is possible and within a reasonable period. If we refuse your request or cannot give you access in the manner you have requested, we will do what we can to meet your requirements by other means. We may not be required to give you access to your Personal Information in certain circumstances which are set out in the APPs including where it may have an unreasonable impact on other individual&#39;s privacy. If we refuse access for such reasons, we will advise you in writing of the refusal and our reasons and the complaint mechanisms available to you.</Box>
 
       <Box
         component="h2"
@@ -263,7 +263,7 @@ export const PrivacyPolicy = () => {
         component="p"
         className="c-font-16-22 c-font-color"
         sx={ { mb: 4 } }
-      >If you have any queries, requests for access or correction or complaints relating to the handling of your personal information, please contact us by email <Link href="mailto:support@cpadnft.io" target="_blank" rel="noreferrer" underline="hover">support@cpadnft.io</Link>.</Box>
+      >If you have any queries, requests for access or correction or complaints relating to the handling of your personal information, please contact us by email <Link href="mailto:support@alphaguilty.io" target="_blank" rel="noreferrer" underline="hover">support@alphaguilty.io</Link>.</Box>
 
       <Box
         component="h2"
@@ -271,7 +271,7 @@ export const PrivacyPolicy = () => {
         sx={ { mb: 1.25, fontWeight: 700 } }
       >Updates to this Privacy Policy</Box>
 
-      <p className="c-font-16-22 c-font-color"><Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">Alphaguilty.io</Link> may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">Alphaguilty.io</Link> and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.</p>
+      <p className="c-font-16-22 c-font-color"><Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.</p>
     </div>
   );
 };

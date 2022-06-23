@@ -8,10 +8,13 @@ import { Icon } from '../icon';
 const BootstrapDialog = styled(Dialog)(() => ({
   '& .MuiPaper-root': {
     margin: '20px',
-    borderRadius: '0',
+    borderRadius: '16px',
+    backgroundColor: 'var(--modal-background-color)',
   },
   '& .MuiDialogContent-root': {
     padding: '47px',
+    color: 'var(--text-color-2)',
+    backgroundColor: 'transparent',
   },
 }));
 
@@ -33,6 +36,8 @@ const BootstrapDialogTitle = styled((props: DialogHeader) => {
   );
 })(() => ({
   position: 'relative',
+  color: 'var(--text-color-2)',
+
   '& svg': {
     position: 'absolute',
     top: '19px',

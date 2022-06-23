@@ -24,6 +24,7 @@
   --color-b11: #272a2a;
   --color-b12: #222727;
   --color-b13: #161310;
+  --color-b14: #383c3c;
 
   /* orange */
   --color-o1: #EE501B;
@@ -245,6 +246,9 @@
 
   /* image */
   --image-background-color: var(--color-g4);
+
+  /* modal */
+  --modal-background-color: var(--color-g4);
 }
 
 [data-theme="dark"] {
@@ -370,4 +374,7 @@
 
   /* image */
   --image-background-color: var(--color-g12);
+
+  /* modal */
+  --modal-background-color: var(--color-b14);
 }

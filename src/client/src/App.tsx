@@ -46,6 +46,10 @@ export const App = () => {
   }, [pathname, app.isPageLoaded]);
 
   useEffect(() => {
+    document.body.dataset.theme = app.theme;
+  }, [app.theme]);
+
+  useEffect(() => {
     (async () => {
       try {
         const networks = await NetworksService.getNetworks();
@@ -66,10 +70,7 @@ export const App = () => {
       { !isLoaded ? (
         <Loader />
       ) : (
-        <div
-          className={ st.wrapper }
-          data-theme={ app.theme }
-        >
+        <div className={ st.wrapper }>
           <Header />
 
           <div className={ st['content-wrapper'] }>
