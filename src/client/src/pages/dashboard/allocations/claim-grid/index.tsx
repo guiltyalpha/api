@@ -151,8 +151,15 @@ export const ClaimGrid = ({
                     />
                   </Box>
                 ) : (
-                  loading ? <div className="c-flex-center c-full-width"><CircularProgress color="inherit" /></div> : (
-                    <div className="c-text-center c-full-width c-font-16-22 c-font-color-2 c-font-family-1 c-fw-500">
+                  loading ? (
+                    <div className="c-flex-center c-full-width">
+                      <CircularProgress color="inherit" />
+                    </div>
+                  ) : (
+                    <Box
+                      className="c-text-center c-full-width c-font-16-22 c-font-color-2 c-font-family-1 c-fw-500"
+                      mt={ 2.25 }
+                    >
                       <Link
                         className="c-pointer"
                         style={ { color: 'var(--text-color-3)' } }
@@ -161,7 +168,7 @@ export const ClaimGrid = ({
                       >Switch the wallet network</Link>
 
                       <p>to check the ability to claim</p>
-                    </div>
+                    </Box>
                   )
                 ) }
               >

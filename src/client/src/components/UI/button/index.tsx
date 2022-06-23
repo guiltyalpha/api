@@ -43,44 +43,48 @@ export const Button = styled(({ id,
             whiteSpace: 'nowrap'
           },
           sizeSmall: {
-            padding: '8.5px 24px !important',
+            padding: '10px 20px !important',
             minWidth: 'auto !important',
             whiteSpace: 'nowrap'
           },
           containedPrimary: {
-            background: '#ff6633',
-            color: '#ffffff',
+            background: 'var(--button-primary-background-color)',
+            color: 'var(--button-primary-text-color)',
+
             ':hover': {
-              background: '#ee501b',
+              background: 'var(--button-primary-hover-background-color)',
             },
+
             ':active': {
-              background: '#ee501b',
+              background: 'var(--button-primary-hover-background-color)',
             },
+
+            '&:disabled': {
+              background: 'var(--button-primary-disabled-background-color)',
+              cursor: 'not-allowed',
+            }
           },
           containedSecondary: {
-            background: '#ffffff',
-            color: '#222222',
+            background: 'var(--button-secondary-background-color)',
+            color: 'var(--button-secondary-text-color)',
             ':hover': {
-              color: '#ffffff',
-              background: '#222222',
+              background: 'var(--button-secondary-hover-background-color)',
             },
             ':active': {
-              color: '#ffffff',
-              background: '#222222',
+              background: 'var(--button-secondary-hover-background-color)',
             },
           },
           outlinedSecondary: {
-            borderColor: '#222222',
-            color: '#222222',
+            borderColor: 'var(--button-secondary-outlined-border-color)',
+            background: 'var(--button-secondary-outlined-background-color)',
+            color: 'var(--button-secondary-outlined-text-color)',
             ':hover': {
-              boxShadow: '0 0 0 1px #222222',
-              borderColor: '#222222',
-              backgroundColor: 'transparent',
+              background: 'var(--button-secondary-outlined-hover-background-color)',
+              borderColor: 'var(--button-secondary-outlined-border-color)',
             },
             ':active': {
-              boxShadow: '0 0 0 1px #222222',
-              borderColor: '#222222',
-              backgroundColor: 'transparent',
+              background: 'var(--button-secondary-outlined-hover-background-color)',
+              borderColor: 'var(--button-secondary-outlined-border-color)',
             },
           },
         },
@@ -109,7 +113,7 @@ export const Button = styled(({ id,
 })(({ theme }) => {
   return {
     fontFamily: 'DM Sans, sans-serif',
-    borderRadius: 0,
+    borderRadius: '10px',
     textTransform: 'none',
     paddingLeft: '24px',
     paddingRight: '24px',

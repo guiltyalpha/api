@@ -20,8 +20,8 @@
 .soon {
   margin-left: 8px;
   padding: 2px 4px;
-  color: var(--button-main-hover-text-color);
-  background-color: var(--button-main-hover-background-color);
+  color: var(--button-main-soon-text-color);
+  background-color: var(--button-main-soon-background-color);
   border-radius: 62px;
 }
 
