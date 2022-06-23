@@ -18,6 +18,7 @@
 .img-wrapper {
   position: relative;
   width: 100%;
+  background-color: var(--card-background-hover-color);
 }
 
 .img-wrapper img {
@@ -31,7 +32,6 @@
 .info {
   display: flex;
   flex-direction: column;
-  flex-grow: 3;
   padding: 20px;
 }
 
