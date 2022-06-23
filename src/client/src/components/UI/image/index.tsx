@@ -29,7 +29,7 @@ export const Image = ({
     <div className={ st.wrapper }>
       <img
         ref={ image }
-        className={ classnames( { opacity: !loaded || error }, st.image, 'lazyload') }
+        className={ classnames( { opacity: !loaded && !error }, st.image, 'lazyload') }
         data-src={ imgSrc }
         alt={ alt }
         onError={ () => setError(true) }
@@ -46,7 +46,7 @@ export const Image = ({
         <div className={ st['loader-wrapper'] }>
           <Icon
             name="image-error"
-            size="30px"
+            size="90"
           />
         </div>
       ) }

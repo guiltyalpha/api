@@ -48,10 +48,13 @@ export const Home = () => {
             lProjects.push(p as any);
           }
 
-          if(p.status != 'Ended' && p.status === 'Sale') {
+          if(p.status != 'Ended' && p.status != 'Sale') {
             uProjects.push(p as any);
           }
         });
+
+        lProjects.sort((a, b) => new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime());
+        uProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
 
         if (componentMounted.current) {
           setLiveProjects(lProjects);
