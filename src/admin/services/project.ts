@@ -16,7 +16,7 @@ import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project
 import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { CreateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
-import { CreateHeroSectionDto } from '../types/dto/HeroSectionDto';
+import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 
 const dataToSale = (data: CreateSaleDto) => {
   validateVestingAmount(data.vesting);
@@ -188,15 +188,26 @@ const dataToHeroSection = (heroDto: CreateHeroSectionDto) => {
   return hero;
 };
 
-const updatePriorityHeroSections = (heroSections: HeroSection[], newHeroSection: HeroSection) => {
-  let foundHeroSectionWihSamePriority = false;
-  for (let index = 0; index < heroSections.length; index++) {
-    if (foundHeroSectionWihSamePriority) heroSections[index].priorityNumber += 1;
+const updatePriorityHeroSections = (
+  heroSections: HeroSection[],
+  heroSectionIdForMoving?: number,
+  newPriorityNumber?: number,
+) => {
+  if (heroSectionIdForMoving && newPriorityNumber) {
+    const heroSectionForMoving = heroSections.find(
+      (aHeroSection) => aHeroSection.id === heroSectionIdForMoving,
+    ) as HeroSection;
 
-    if (heroSections[index].priorityNumber === newHeroSection.priorityNumber) {
-      heroSections.splice(index, 0, newHeroSection);
-      foundHeroSectionWihSamePriority = true;
-    }
+    const indexOfHeroSectionForMoving = heroSections.indexOf(heroSectionForMoving);
+    // remove record from array
+    heroSections.splice(indexOfHeroSectionForMoving, 1);
+    // push record to new position
+    heroSections.splice(newPriorityNumber - 1, 0, heroSectionForMoving);
+  }
+
+  // update other priority numbers
+  for (let index = 0; index < heroSections.length; index++) {
+    heroSections[index].priorityNumber = index + 1;
   }
   return heroSections;
 };
@@ -206,6 +217,12 @@ const isNewHeroSectionHasSamePriority = (
   newHeroSectionPriorityNumber: HeroSection['priorityNumber'],
 ) => {
   return !!heroSections.find((aHeroSection) => aHeroSection.projectId === newHeroSectionPriorityNumber);
+};
+
+export const getHeroSections = () => {
+  const heroSectionRepository = getRepository(HeroSection);
+
+  return heroSectionRepository.find({ order: { priorityNumber: 'ASC' } });
 };
 
 export const createHeroSection = async (heroDto: CreateHeroSectionDto) => {
@@ -221,13 +238,66 @@ export const createHeroSection = async (heroDto: CreateHeroSectionDto) => {
 
   const newHeroSection = dataToHeroSection(heroDto);
 
+  if (heroSections.length === 0 && heroDto.priorityNumber !== 1)
+    throw new Error('priorityNumber value is wrong, must be 1');
+
   if (isNewHeroSectionHasSamePriority(heroSections, heroDto.priorityNumber)) {
-    const updatedHeroSections = updatePriorityHeroSections(heroSections, newHeroSection);
+    const savedHeroSection = await heroSectionRepository.save(newHeroSection);
+    heroSections.push(savedHeroSection);
+    const updatedHeroSections = updatePriorityHeroSections(
+      heroSections,
+      savedHeroSection.id,
+      savedHeroSection.priorityNumber,
+    );
     await heroSectionRepository.save(updatedHeroSections);
     return;
   }
-  heroSections.push(newHeroSection);
-  await heroSectionRepository.save(heroSections);
+
+  if (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length)
+    throw new Error('priorityNumber value is wrong, must be subsequence');
+
+  await heroSectionRepository.save(newHeroSection);
+};
+
+export const updateHeroSection = async (heroSectionId: number, heroDto: UpdateHeroSectionDto) => {
+  const heroSectionRepository = getRepository(HeroSection);
+
+  const heroSections = await heroSectionRepository.find({ order: { priorityNumber: 'ASC' } });
+
+  const heroSection = heroSections.find((aHeroSection) => aHeroSection.id === heroSectionId);
+
+  if (!heroSection) {
+    throw new Error('HeroSection with this heroSectionId does not exist');
+  }
+
+  if (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length)
+    throw new Error('priorityNumber value is wrong, must be subsequence');
+
+  const isPriorityNumberChanged = heroDto.priorityNumber !== heroSection.priorityNumber;
+
+  if (!isPriorityNumberChanged) {
+    const updatedHeroSection = { ...heroSection, ...heroDto };
+    await heroSectionRepository.save(updatedHeroSection);
+    return;
+  }
+
+  const indexOfHeroSection = heroSections.indexOf(heroSection);
+  heroSections[indexOfHeroSection] = { ...heroSections[indexOfHeroSection], ...heroDto };
+  const updatedHeroSections = updatePriorityHeroSections(heroSections, heroSectionId, heroDto.priorityNumber);
+
+  await heroSectionRepository.save(updatedHeroSections);
+};
+
+export const deleteHeroSection = async (heroSectionId: number) => {
+  const heroSectionRepository = getRepository(HeroSection);
+
+  await heroSectionRepository.delete({ id: heroSectionId });
+
+  const heroSections = await heroSectionRepository.find({ order: { priorityNumber: 'ASC' } });
+
+  const updatedHeroSections = updatePriorityHeroSections(heroSections);
+
+  await heroSectionRepository.save(updatedHeroSections);
 };
 
 export const deploySale = async (saleId: Sale['id']) => {

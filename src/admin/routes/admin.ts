@@ -11,6 +11,9 @@ import {
   getSocialTasks,
   deleteSocialTask,
   getWhitelistCandidates,
+  updateHeroSection,
+  deleteHeroSection,
+  getHeroSections,
 } from './../services/project';
 import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
@@ -32,7 +35,7 @@ import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto, UpdateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto } from '../types/dto/CreateSaleDto';
 import { GenerateDataDto } from '../types/dto/GenerateDataDto';
-import { CreateHeroSectionDto } from '../types/dto/HeroSectionDto';
+import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
 import { ShortLinkDeleteDto, ShortLinkDto } from '../types/dto/ShortDto';
 
@@ -294,7 +297,7 @@ admin.post('/image', async (req, res, next) => {
   }
 });
 
-admin.get('/email', async (req, res, next) => {
+admin.get('/email', async (_req, res, next) => {
   try {
     const emails = await getEmails();
 
@@ -309,6 +312,15 @@ admin.post('/emails', async (req, res, next) => {
     const result = await saveEmails(req.body);
 
     res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/main', async (_req, res, next) => {
+  try {
+    const heroSections = await getHeroSections();
+    res.send(heroSections);
   } catch (err) {
     next(err);
   }
@@ -330,6 +342,46 @@ admin.post('/main', async (req, res, next) => {
     }
 
     await createHeroSection(heroSectionDto);
+
+    res.send({ succes: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.put('/main/:heroSectionId', async (req, res, next) => {
+  try {
+    if (!req.params.heroSectionId) next(new Error('No heroSection Id'));
+
+    const heroSectionId = parseInt(req.params.heroSectionId, 10);
+
+    const heroSectionDto = plainToClass(UpdateHeroSectionDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(heroSectionDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await updateHeroSection(heroSectionId, heroSectionDto);
+
+    res.send({ succes: true });
+  } catch (err) {
+    next(err);
+  }
+});
+admin.delete('/main/:heroSectionId', async (req, res, next) => {
+  try {
+    if (!req.params.heroSectionId) next(new Error('No heroSection Id'));
+
+    const heroSectionId = parseInt(req.params.heroSectionId, 10);
+
+    await deleteHeroSection(heroSectionId);
 
     res.send({ succes: true });
   } catch (err) {
