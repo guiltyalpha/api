@@ -1,6 +1,6 @@
 import { AxiosRequestConfig } from 'axios';
 
-import { request, shortenerRequest } from '@base/services';
+import { request, shortenerRequest } from '@services';
 
 function get(url: string, params?: any): Promise<any> {
   const config: AxiosRequestConfig = {

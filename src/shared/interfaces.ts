@@ -108,6 +108,8 @@ export interface HeroSectionData {
   linkTitle: string;
   image: string;
   projectId: number;
+  projectName: string;
+  priorityNumber: number;
   status: boolean;
   updatedAt: string;
 }

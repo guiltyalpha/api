@@ -3,10 +3,9 @@ import { useDispatch } from 'react-redux';
 
 import { store } from '@store/store';
 import { updatePageLoaded } from '@store/reducers';
-import { GetProjects } from '@common/interfaces';
+import { GetProjects, HeroSectionData } from '@common/interfaces';
 
 import { HomeService } from './services';
-import { HeroSectionData } from './models';
 
 import { ApplySection } from './apply-section';
 import { HeroSections } from './hero-section';
@@ -20,17 +19,15 @@ export const Home = () => {
 
   const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
   const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
-  const [heroSection, setHeroSection] = useState<HeroSectionData | null>(null);
+  const [heroSection, setHeroSection] = useState<HeroSectionData[]>([]);
 
   useEffect(() => {
-    if (componentMounted.current) {
-      dispatch(updatePageLoaded(false));
-    }
+    dispatch(updatePageLoaded(false));
 
     const networks = store.getState().wallet.networks;
 
     Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
-      .then(([allProjects, heroSection]: [Array<GetProjects>, HeroSectionData]) => {
+      .then(([allProjects, heroSection]: [GetProjects[], HeroSectionData[]]) => {
         const lProjects: GetProjects[] = [];
         const uProjects: GetProjects[] = [];
 

@@ -11,8 +11,6 @@
     "jsx": "react",
     "tsx": "react",
     "paths": {
-      "@base": ["./src"],
-      "@base/*": ["./src/*"],
       "@services": ["./src/services"],
       "@services/*": ["./src/services/*"],
       "@components": ["./src/components"],

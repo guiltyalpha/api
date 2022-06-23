@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import classnames from 'classnames';
 import { useLocation } from 'react-router-dom';
 
-import { Scroll, Decor } from '@base/components';
+import { Scroll, Decor } from '@components';
 import { PATHS, MENU } from './models';
 
 import { Sublinks } from './sublinks';

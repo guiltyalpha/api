@@ -87,6 +87,10 @@
   cursor: pointer;
 }
 
+.c-text-decoration-none {
+  text-decoration: none;
+}
+
 .c-clamp-four-lines {
   overflow: hidden;
   display: -webkit-box;

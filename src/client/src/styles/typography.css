@@ -10,6 +10,10 @@
   text-align: center;
 }
 
+.c-uppercase {
+  text-transform: uppercase;
+}
+
 .c-letter-spacing-2 {
   letter-spacing: 2px;
 }
@@ -106,6 +110,11 @@
   line-height: 28px;
 }
 
+.c-font-20-24 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
 .c-font-20-26 {
   font-size: 20px;
   line-height: 26px;
@@ -167,14 +176,9 @@
   line-height: 51px;
 }
 
-.c-font-40-48 {
-  font-size: 40px;
-  line-height: 48px;
-}
-
-.c-font-48-51 {
+.c-font-48-56 {
   font-size: 48px;
-  line-height: 51px;
+  line-height: 56px;
 }
 
 @media (min-width: 600px) {

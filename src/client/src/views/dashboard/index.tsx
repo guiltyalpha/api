@@ -212,6 +212,10 @@ export const Dashboard = () => {
     dispatch(updatePageLoaded(true));
     createListOfNetworks();
 
+    if(!WalletService.ethereum) {
+      return;
+    }
+
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
     provider.on('network', async (newNetwork, oldNetwork) => {

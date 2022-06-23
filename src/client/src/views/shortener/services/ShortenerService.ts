@@ -1,4 +1,4 @@
-import { api } from '@base/services';
+import { api } from '@services';
 import { GetProject } from '@common/interfaces';
 
 export class ShortenerService {
