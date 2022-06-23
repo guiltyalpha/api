@@ -51,6 +51,7 @@ export const Subscription = () => {
           placeholder="Email address"
           type="text"
           onChange={ change }
+          onKeyPress={ (e) => e.key === 'Enter' && submit() }
         />
 
         <button
