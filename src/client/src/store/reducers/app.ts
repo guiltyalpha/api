@@ -2,12 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AppState, TThemne } from '@models';
 
 const initialState: AppState = {
-  isPageLoaded: true,
   theme: 'dark',
-};
-
-const updateIsPageLoaded = (state: AppState, action: PayloadAction<boolean>) => {
-  state.isPageLoaded = action.payload;
 };
 
 const updateThemeValue = (state: AppState, action: PayloadAction<TThemne>) => {
@@ -18,13 +13,11 @@ export const appSlice = createSlice({
   name: 'app',
   initialState,
   reducers: {
-    updatePageLoaded: updateIsPageLoaded,
     updateTheme: updateThemeValue
   },
 });
 
 export const {
-  updatePageLoaded,
   updateTheme,
 } = appSlice.actions;
 

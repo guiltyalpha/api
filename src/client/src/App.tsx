@@ -23,28 +23,28 @@ import {
   Sidebar,
   Scroll,
   Header,
+  Loader,
   Footer,
   CookiePopup,
 } from '@components';
 
-import { Loader } from '@components';
 import { isDesktop } from 'react-device-detect';
 
 import st from './app.module.css';
 
 export const App = () => {
   const dispatch = useDispatch();
-  const { pathname } = useLocation();
+  const location = useLocation();
   const scrollTo = useRef(null);
 
   const app = useSelector((state: RootState) => state.app);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   useEffect(() => {
-    if(scrollTo.current && app.isPageLoaded) {
+    if(scrollTo.current && isLoaded) {
       scrollTo.current(0);
     }
-  }, [pathname, app.isPageLoaded]);
+  }, [location]);
 
   useEffect(() => {
     document.body.dataset.theme = app.theme;
@@ -99,8 +99,6 @@ export const App = () => {
                   <Footer />
                 </div>
               </Scroll>
-
-              { !app.isPageLoaded && <Loader /> }
             </div>
           </div>
         </div>

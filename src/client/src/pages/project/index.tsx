@@ -1,17 +1,16 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { isDesktop } from 'react-device-detect';
-import { useDispatch  } from 'react-redux';
 import classnames from 'classnames';
 import { Box, Grid } from '@mui/material';
 import * as ethers from 'ethers';
 
 import { GetProject } from '@common/interfaces';
-import { updatePageLoaded } from '@store/reducers';
 
 import { ProjectStatusService } from '@pages/home/services';
 import { LoggerService, WalletService  } from '@services';
 
+import { Loader } from '@components';
 import { ProjectSale } from '@models';
 
 import { ProjectService } from './services';
@@ -24,7 +23,6 @@ import st from './projects.module.css';
 import { IProjectData, IMarkdown } from './models';
 
 export const Project = () => {
-  const dispatch = useDispatch();
   const componentMounted = useRef(true);
 
   const { id } = useParams();
@@ -36,6 +34,7 @@ export const Project = () => {
     allowance: null,
   });
 
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [markdownData, setMarkdownData] = useState<IMarkdown>();
   const [sales, setSales] = useState<ProjectSale[]>(null);
   const [status, setStatus] = useState<string>('');
@@ -103,13 +102,13 @@ export const Project = () => {
         if (componentMounted.current) {
           setSales(projectData.sales);
           setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
-          dispatch(updatePageLoaded(true));
+          setIsLoaded(true);
         }
       })
       .catch((error) => {
         if (error?.data?.success === false && componentMounted.current) {
           setIsError(true);
-          dispatch(updatePageLoaded(true));
+          setIsLoaded(true);
         }
       });
   };
@@ -131,12 +130,10 @@ export const Project = () => {
   ]);
 
   useEffect(() => {
-    dispatch(updatePageLoaded(false));
-
     id ? getRequestedData(id) : () => {
       if (componentMounted.current) {
         setIsError(true);
-        dispatch(updatePageLoaded(true));
+        setIsLoaded(true);
       }
     }
 
@@ -145,7 +142,9 @@ export const Project = () => {
     }
   }, []);
 
-  return (
+  return !isLoaded ? (
+    <Loader />
+  ) : (
     <>
       { isError && <Navigate to="/404" /> }
 

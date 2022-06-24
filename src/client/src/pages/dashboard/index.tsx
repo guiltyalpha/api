@@ -7,7 +7,7 @@ import * as ethers from 'ethers';
 import { WalletService, LoggerService } from '@services';
 import { DropListItem, Network } from '@models';
 import { RootState, store } from '@store/store';
-import { updatePageLoaded, fetchWalletData } from '@store/reducers';
+import { fetchWalletData } from '@store/reducers';
 
 import { ProjectService } from '@pages/project/services';
 
@@ -209,7 +209,6 @@ export const Dashboard = () => {
   };
 
   useEffect(() => {
-    dispatch(updatePageLoaded(true));
     createListOfNetworks();
 
     if(!WalletService.ethereum) {
