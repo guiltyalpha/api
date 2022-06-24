@@ -70,6 +70,16 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  FUJI_NODE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  AVALANCHE_NODE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   PRIVATE_KEY_FOR_SIGN!: string;
 
   @Expose()
