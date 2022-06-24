@@ -1,0 +1,23 @@
+.wrapper {
+  position: fixed;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  z-index: 9999999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content {
+  width: 100%;
+  max-width: 525px;
+  margin: 0 16px;
+  padding: 0 16px 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  background-color: var(--cookie-popup-background-color);
+  border: 1px solid var(--cookie-popup-border-color);
+  border-radius: 16px;
+}

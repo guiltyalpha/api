@@ -249,6 +249,10 @@
 
   /* modal */
   --modal-background-color: var(--color-g4);
+
+  /* cookie popup */
+  --cookie-popup-background-color: var(--color-g10);
+  --cookie-popup-border-color: var(--color-g2);
 }
 
 [data-theme="dark"] {
@@ -377,4 +381,8 @@
 
   /* modal */
   --modal-background-color: var(--color-b14);
+
+  /* cookie popup */
+  --cookie-popup-background-color: var(--color-b8);
+  --cookie-popup-border-color: var(--color-w4);
 }
