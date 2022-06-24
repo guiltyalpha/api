@@ -11,5 +11,6 @@ export { Image } from './image';
 export { Modal } from './modal';
 export { Icons } from './icons';
 export { Input } from './input';
+export { Menu } from './menu';
 export { Link } from './link';
 export { Icon } from './icon';
