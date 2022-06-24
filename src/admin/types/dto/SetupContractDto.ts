@@ -9,6 +9,6 @@ export class SetupContractDto {
 
   @Expose()
   @IsString()
-  @IsIn(['BSC_TEST', 'RINKEBY'])
-  network!: 'BSC_TEST' | 'RINKEBY';
+  @IsIn(['BSC_TEST', 'RINKEBY', 'FUJI'])
+  network!: 'BSC_TEST' | 'RINKEBY' | 'FUJI';
 }
