@@ -40,7 +40,10 @@ export const Item = ({
           <Box
             mt={ 4.75 }
           >
-            <Link className="c-text-decoration-none" to={ `project/${ data.linkTitle }` }>
+            <Link
+              className="c-text-decoration-none"
+              to={ `project/${ data.linkTitle }` }
+            >
               <Button
                 type='primary'
               >Go to the Project</Button>

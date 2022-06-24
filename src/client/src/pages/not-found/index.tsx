@@ -1,11 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
 import { useSelector } from 'react-redux';
 
 import { RootState } from '@store/store';
-import { Button, Decor } from '@components';
+import { Button, Decor, Link } from '@components';
 
 import st from './not-found.module.css';
 

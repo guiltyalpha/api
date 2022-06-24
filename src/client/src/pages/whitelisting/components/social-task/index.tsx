@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import classnames from 'classnames';
 
 import { Button, Icon, Link } from '@components';
-import { TaskData } from '../models';
+import { TaskData } from '../../models';
 
 import st from './task.module.css';
 

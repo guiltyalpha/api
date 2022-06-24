@@ -24,6 +24,7 @@ import {
   Scroll,
   Header,
   Footer,
+  CookiePopup,
 } from '@components';
 
 import { Loader } from '@components';
@@ -66,6 +67,7 @@ export const App = () => {
   return (
     <>
       <Icons />
+      <CookiePopup />
 
       { !isLoaded ? (
         <Loader />

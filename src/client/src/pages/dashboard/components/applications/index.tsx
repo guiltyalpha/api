@@ -1,6 +1,5 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import { useNavigate } from'react-router-dom';
 import classNames from 'classnames';
 import { DateTime } from 'luxon';
 
@@ -22,7 +21,6 @@ export const Applications = ({
   dataLoaded,
   listOfNetworks,
 }: Props) => {
-  let navigate = useNavigate();
   const columns: ITableColumn<IApplication>[] = [
     {
       header: 'Project Name',
@@ -30,7 +28,8 @@ export const Applications = ({
         <Link
           style={ { color: 'var(--table-body-text-color)', opacity: status !== 'Whitelisted' ? .5 : 1 } }
           underline="hover"
-          onClick={ () => navigate(linkTitle, { replace: true }) }>
+          to={ linkTitle }
+        >
             { projectName }
         </Link>
       ),
@@ -93,7 +92,8 @@ export const Applications = ({
       render: ({ linkTitle }) => (
         <Link
           underline="hover"
-          onClick={ () => navigate(linkTitle, { replace: true }) }>
+          to={ linkTitle }
+        >
             Details
         </Link>
       ),
