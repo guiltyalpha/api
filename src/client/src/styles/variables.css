@@ -25,6 +25,7 @@
   --color-b12: #222727;
   --color-b13: #161310;
   --color-b14: #383c3c;
+  --color-b15: #2D3232;
 
   /* orange */
   --color-o1: #EE501B;
@@ -253,6 +254,12 @@
   /* cookie popup */
   --cookie-popup-background-color: var(--color-g10);
   --cookie-popup-border-color: var(--color-g2);
+
+  /* menu */
+  --menu-background-color: var(--color-g10);
+  --menu-border-color: var(--color-g2);
+  --menu-text-color: var(--color-b2);
+  --menu-item-hover-background-color: var(--color-g4);
 }
 
 [data-theme="dark"] {
@@ -301,7 +308,7 @@
   /* button outlined */
   --button-secondary-outlined-text-color: var(--color-g8);
   --button-secondary-outlined-background-color: var(--color-b0);
-  --button-secondary-outlined-border-color: var(--color-w4);
+  --button-secondary-outlined-border-color: var(--color-w2);
   --button-secondary-outlined-hover-background-color: var(--color-b1);
 
   /* sidebar */
@@ -385,4 +392,10 @@
   /* cookie popup */
   --cookie-popup-background-color: var(--color-b8);
   --cookie-popup-border-color: var(--color-w4);
+
+  /* menu */
+  --menu-background-color: var(--color-b8);
+  --menu-border-color: var(--color-w2);
+  --menu-text-color: var(--color-g8);
+  --menu-item-hover-background-color: var(--color-b15);
 }

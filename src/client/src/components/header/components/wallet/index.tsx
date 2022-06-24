@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Menu, MenuItem } from '@mui/material';
+import { Box } from '@mui/material';
 import * as ethers from 'ethers';
 import { useDispatch, useSelector } from 'react-redux';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
 
-import { Button, Icon, Modal } from '@components';
+import { Button, Icon, Modal, Menu } from '@components';
 import { RootState } from '@store/store';
 import {
   resetAddress,
@@ -22,39 +21,6 @@ export const Wallet = () => {
   const dispatch = useDispatch();
 
   const [anchorEl, setAnchorEl] = useState<Element | null>(null);
-
-  const theme = createTheme({
-    components: {
-      MuiMenu: {
-        styleOverrides: {
-          root: {
-            '& .MuiPaper-root': {
-              marginTop: '1px',
-              borderRadius: 0,
-              boxShadow: '0px 12px 20px -5px rgba(0, 0, 0, 0.1), 0 0 0 1px #dddddd',
-            },
-          },
-          list: {
-            padding: 0,
-          },
-        },
-      },
-      MuiMenuItem: {
-        styleOverrides: {
-          root: {
-            borderRadius: 0,
-            margin: '8px 8px',
-            padding: '12px 16px',
-            fontFamily: 'DM Sans, sans-serif',
-            '&.Mui-disabled': {
-              margin: '0',
-              padding: '20px 24px',
-            },
-          },
-        },
-      },
-    },
-  });
 
   const getWalletBtnSelector = () => {
     return document.querySelector('#connect-wallet-btn');
@@ -113,6 +79,50 @@ export const Wallet = () => {
     location.reload();
   };
 
+  const menuItems = [
+    {
+      id: 1,
+      disabled: true,
+      style: { opacity: 1 },
+      render: () => (
+        <>
+          <Box
+            className="c-flex-items-center c-font-16-22"
+            mr={ 5 }
+          >
+            <Icon
+              name="wallet"
+              size="20"
+            />
+
+            <Box ml={ 1 }>My Wallet</Box>
+          </Box>
+
+          <Box>{ wallet.shortAddress }</Box>
+        </>
+      ),
+    },
+    {
+      id: 2,
+      render: () => (
+        <>
+          <Box
+            className="c-flex-items-center c-font-16-22"
+            mr={ 5 }
+            onClick={ disconnect }
+          >
+            <Icon
+              name="exit"
+              size="20"
+            />
+
+            <Box ml={ 1 }>Disconnect</Box>
+          </Box>
+        </>
+      )
+    },
+  ];
+
   useEffect(() => {
     const ethereum: any = WalletService.ethereum;
 
@@ -123,7 +133,7 @@ export const Wallet = () => {
   }, []);
 
   return (
-    <ThemeProvider theme={theme}>
+    <>
       { !wallet.isConnected && (
         <Button
           type="primary"
@@ -165,46 +175,9 @@ export const Wallet = () => {
 
           <Menu
             anchorEl={ anchorEl }
-            open={ !!anchorEl }
-            onClose={ handleClose }
-            anchorOrigin={ { vertical: 'bottom', horizontal: 'right' } }
-            transformOrigin={ { vertical: 'top', horizontal: 'right' } }
-          >
-            <MenuItem
-              className="c-flex-between"
-              style={{ opacity: 1 }}
-              divider={ true }
-              disabled={ true }
-            >
-              <Box
-                className="c-flex-items-center"
-                mr={ 5 }
-              >
-                <Icon
-                  name="wallet"
-                  size="20"
-                />
-
-                <Box ml={ 1 }>My Wallet</Box>
-              </Box>
-
-              <Box>{ wallet.shortAddress }</Box>
-            </MenuItem>
-
-            <MenuItem onClick={ disconnect }>
-              <Box
-                className="c-flex-items-center"
-                mr={ 5 }
-              >
-                <Icon
-                  name="exit"
-                  size="20"
-                />
-
-                <Box ml={ 1 }>Disconnect</Box>
-              </Box>
-            </MenuItem>
-          </Menu>
+            items={ menuItems }
+            handleClose={ handleClose }
+          />
         </>
       ) }
 
@@ -238,6 +211,6 @@ export const Wallet = () => {
           }</Button>
         </section>
       </Modal>
-    </ThemeProvider>
+    </>
   );
 };
