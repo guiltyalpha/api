@@ -261,8 +261,8 @@ export const Dashboard = () => {
       ) : (
         <Box
           className={ classnames(st.wrapper, 'c-wrap') }
-          mt={ 6.87 }
-          mb={ 10 }
+          mt={ 5 }
+          mb={ 5 }
         >
           <Applications
             projects={ allocatiosData.list }

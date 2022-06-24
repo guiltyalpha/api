@@ -5,11 +5,11 @@ import { Link } from '@components';
 
 export const TermsAndCondition = () => {
   return (
-    <div className="c-page-content c-font-family-1">
+    <div className="c-wrap-2 c-font-family-1">
       <Box
         component="h1"
         className="c-font-26-33 c-lg-font-48-56 c-font-color"
-        sx={ { mb: 4, fontWeight: 700 } }
+        sx={ { mb: 4, mt: 5, fontWeight: 700 } }
       >Terms & Condition</Box>
 
       <Box
@@ -334,7 +334,7 @@ export const TermsAndCondition = () => {
 
       <Box
         className="c-font-16-22 c-font-color"
-        sx={ { mb: 4 } }
+        sx={ { mb: 5 } }
       >
         <Box
           component="p"

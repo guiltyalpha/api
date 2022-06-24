@@ -1,9 +1,15 @@
 .c-wrap {
-  display: block;
   margin: 0 auto;
   padding: 0 55px;
   width: 100%;
   max-width: 1180px;
+}
+
+.c-wrap-2 {
+  margin: 0 auto;
+  padding: 0 55px;
+  width: 100%;
+  max-width: 850px;
 }
 
 .c-flex {

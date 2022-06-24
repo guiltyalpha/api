@@ -5,11 +5,11 @@ import { Link } from '@components';
 
 export const PrivacyPolicy = () => {
   return (
-    <div className="c-page-content c-font-family-1">
+    <div className="c-wrap-2 c-font-family-1">
       <Box
         component="h1"
         className="c-font-26-33 c-lg-font-48-56 c-font-color"
-        sx={ { mb: 4, fontWeight: 700 } }
+        sx={ { mb: 4, mt: 5, fontWeight: 700 } }
       >Privacy Policy</Box>
 
       <Box
@@ -271,7 +271,13 @@ export const PrivacyPolicy = () => {
         sx={ { mb: 1.25, fontWeight: 700 } }
       >Updates to this Privacy Policy</Box>
 
-      <p className="c-font-16-22 c-font-color"><Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.</p>
+      <Box
+        className="c-font-16-22 c-font-color"
+        component="p"
+        mb={ 5 }
+      >
+        <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> may review, change and update this Privacy Policy to reflect our current practices and obligations. We will publish our current Privacy Policy on our website at <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link> and the changes will take effect at the time of publishing. You should review this privacy policy regularly and remain familiar with its terms.
+      </Box>
     </div>
   );
 };

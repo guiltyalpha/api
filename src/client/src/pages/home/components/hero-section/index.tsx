@@ -24,7 +24,7 @@ export const HeroSections = ({
     <Box
       className="c-wrap c-user-select-none"
       component="section"
-      mt={ 6.87 }
+      mt={ 5 }
     >
       { data.length && data.length === 1 && (
         <Item data={ data[0] } />

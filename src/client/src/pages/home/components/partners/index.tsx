@@ -24,7 +24,7 @@ export const Partners = () => {
       <Grid
         container
         className="c-sm-container"
-        columnSpacing={{ xs: 1, md: 1.5 }}
+        columnSpacing={ { xs: 1, md: 1.5 } }
         alignItems="stretch"
       >
         { PARTNERS_INFO.map(({ logo, title, subTitle, url }: PartnerInfo) => (

@@ -4,6 +4,7 @@ export { CookiePopup } from './cookie-popup';
 export { Sidebar } from './sidebar';
 export { Header } from './header';
 export { Footer } from './footer';
+export { Status} from './status';
 export { Decor } from './decor';
 export { Card } from './card';
 export * from './UI';
