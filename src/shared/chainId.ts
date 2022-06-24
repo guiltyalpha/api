@@ -20,5 +20,13 @@ export const getChain = (network: Project['network']) => {
     case 'BSC_TEST': {
       return { chainId: 97, node: config.BSC_TEST_NODE };
     }
+
+    case 'FUJI': {
+      return { chainId: 43113, node: config.FUJI_NODE };
+    }
+
+    case 'AVALANCHE': {
+      return { chainId: 43114, node: config.AVALANCHE_NODE };
+    }
   }
 };
