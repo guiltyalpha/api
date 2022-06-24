@@ -3,9 +3,9 @@ import classnames from 'classnames';
 import { NavLink } from 'react-router-dom';
 
 import { Icon } from '@components';
-import { PATHS, IMenuItem } from '../models';
+import { PATHS, IMenuItem } from '../../models';
 
-import st from '../sidebar.module.css';
+import st from '../../sidebar.module.css';
 
 type Props = {
   openedMenu: number,

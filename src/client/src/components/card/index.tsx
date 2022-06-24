@@ -5,7 +5,7 @@ import { CardParams } from '@models';
 import { ProjectStatusService } from '@pages/home/services';
 import { Image } from '@components';
 
-import { Skeleton } from './skeleton';
+import { Skeleton } from './components/skeleton';
 
 import st from './card.module.css';
 

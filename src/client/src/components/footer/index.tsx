@@ -16,7 +16,7 @@ import { SOCIAL_MEDIA_LINKS } from '@components/social-media/text';
 
 import { RootState } from '@store/store';
 import { PRODUCTS_LINKS, KNOWLEDGE_BASE_LINKS } from './models';
-import { Menu } from './menu';
+import { Menu } from './components/menu';
 
 import st from './footer.module.css';
 

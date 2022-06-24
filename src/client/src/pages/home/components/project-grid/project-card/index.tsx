@@ -5,7 +5,7 @@ import { Box } from '@mui/material';
 
 import { Card } from '@components';
 
-import { ProjectCardParams } from '../../models';
+import { ProjectCardParams } from '../../../models';
 
 import st from './project.module.css';
 

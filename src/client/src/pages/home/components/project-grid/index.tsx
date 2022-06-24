@@ -9,7 +9,7 @@ import { GetProjects } from '@common/interfaces';
 
 import { Icon } from '@components';
 
-import { ProjectStatusService } from '../services';
+import { ProjectStatusService } from '../../services';
 
 import { ProjectCard } from './project-card';
 

@@ -4,7 +4,7 @@ import { Box } from '@mui/material';
 import { DropListItem, Network, WalletState } from '@models';
 import { Select, Button } from '@components';
 
-import { AllocationsData, IStatusAllocation } from '../models';
+import { AllocationsData, IStatusAllocation } from '../../models';
 import { Placeholder } from './placeholder';
 import { ClaimGrid } from './claim-grid';
 

@@ -6,8 +6,8 @@ import { useLocation } from 'react-router-dom';
 import { Scroll, Decor } from '@components';
 import { PATHS, MENU } from './models';
 
-import { Sublinks } from './sublinks';
-import { SLink } from './link';
+import { Sublinks } from './components/sublinks';
+import { SLink } from './components/link';
 
 import st from './sidebar.module.css';
 

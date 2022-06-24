@@ -4,7 +4,7 @@ import { NavLink } from 'react-router-dom';
 
 import { Icon } from '@components';
 
-import { IMenuItem } from '../models';
+import { IMenuItem } from '../../models';
 
 type Props = {
   link: IMenuItem

@@ -4,7 +4,7 @@ import { Box } from '@mui/material';
 
 import { Icon } from '@components';
 
-import { Wallet } from './wallet';
+import { Wallet } from './components/wallet';
 
 import st from './header.module.css';
 

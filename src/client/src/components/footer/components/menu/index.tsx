@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import classnames from 'classnames';
 import { useLocation } from 'react-router-dom';
 
-import { IMenuLink } from '../models';
+import { IMenuLink } from '../../models';
 
 import st from './menu.module.css';
 

@@ -15,8 +15,8 @@ import { Button, Link, SocialMedia } from '@components';
 import { ProjectSale } from '@models';
 
 import { ProjectService } from './services';
-import { StickyMenu } from './sticky-menu';
-import { Markdown } from './markdown';
+import { StickyMenu } from './components/sticky-menu';
+import { Markdown } from './components/markdown';
 
 import st from './projects.module.css';
 

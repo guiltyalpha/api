@@ -7,7 +7,7 @@ import { DateTime } from 'luxon';
 import { ITableColumn, IApplication, DropListItem, EApplicationStatuses } from '@models';
 import { Table, Link } from '@components';
 
-import { IProject } from '../models';
+import { IProject } from '../../models';
 
 import st from './applications.module.css';
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
 
-import { SkeletonLoader } from '../../UI/skeleton-loader';
+import { SkeletonLoader } from '../../../UI/skeleton-loader';
 
 import st from './skeleton.module.css';
 
