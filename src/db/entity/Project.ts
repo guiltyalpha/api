@@ -49,7 +49,7 @@ export class Project {
     unique: false,
     default: 'ETH',
   })
-  network!: 'BSC' | 'ETH' | 'RINKEBY' | 'BSC_TEST';
+  network!: 'BSC' | 'ETH' | 'RINKEBY' | 'BSC_TEST' | 'FUJI' | 'AVALANCHE';
 
   @Column('varchar', {
     unique: false,

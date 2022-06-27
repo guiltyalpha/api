@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { AppState, TThemne } from '@shared/models';
+import { AppState, TThemne } from '@models';
 
 const initialState: AppState = {
   isPageLoaded: true,

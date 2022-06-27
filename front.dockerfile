@@ -1,4 +1,4 @@
-FROM public.ecr.aws/f2g8j8i0/node:16.13.2-alpine3.15 as build
+FROM public.ecr.aws/f2g8j8i0/node:16.13.2-alpine3.15-cured as build
 
 WORKDIR /app
 
@@ -38,7 +38,7 @@ RUN npm run client:build
 
 
 # nginx state for serving content
-FROM public.ecr.aws/f2g8j8i0/nginx:1.20.2
+FROM public.ecr.aws/f2g8j8i0/nginx:1.21.6-alpine-cured
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build /usr/share/nginx/html
 EXPOSE 80

@@ -13,6 +13,7 @@ export interface GetProjects {
   projectCurrency: string | null;
   linkTitle: string | null;
   status: ProjectStatus | null;
+  network: string;
 }
 
 export enum ProjectStatus {
@@ -20,6 +21,7 @@ export enum ProjectStatus {
   'Whitelisting Closed' = 'Whitelisting Closed',
   'Sale' = 'Sale',
   'Ended' = 'Ended',
+  'Live' = 'Live',
 }
 
 export enum SocialMedia {
@@ -98,6 +100,18 @@ export interface WhitelistForProject {
   projectInfo: string | null;
   basicInfo: string | null;
   socialTasks: SocialTask[];
+}
+
+export interface HeroSectionData {
+  createdAt: string;
+  description: string;
+  linkTitle: string;
+  image: string;
+  projectId: number;
+  projectName: string;
+  priorityNumber: number;
+  status: boolean;
+  updatedAt: string;
 }
 
 export interface DashboardSale {

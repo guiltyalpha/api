@@ -98,6 +98,8 @@ const getDashboardSales = async (
       isNft: participation.sale.project.projectType === 'INO',
     };
 
+    const node = getChain(participation.sale.project.network);
+
     const precision = getPrecision(participation.sale.minTokenPart);
 
     if (participation.boughtAllocation === participation.claimedAllocation) {
@@ -119,11 +121,21 @@ const getDashboardSales = async (
         }
       }
 
-      sale.availableClaim = (sale.boughtAllocation * claimablePercentage) / 100 - sale.claimedAllocation;
+      sale.availableClaim = await callProjectContract(
+        {
+          contract: participation.sale.project.projectAddress,
+          method: ContractMethod.getClaimableAmount,
+          params: {
+            $1saleId: participation.saleId.toString(),
+            $2wallet: wallet,
+          },
+        },
+        'call',
+        node.node,
+        participation.sale.project.projectType === 'INO',
+      );
 
       if (sale.availableClaim > 0) {
-        const node = getChain(participation.sale.project.network);
-
         const participantInfo = await callProjectContract(
           {
             contract: participation.sale.project.projectAddress,

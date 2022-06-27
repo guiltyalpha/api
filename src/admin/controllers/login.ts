@@ -1,12 +1,16 @@
-import { Controller, Get, Route } from 'tsoa';
+import { Controller, Post, Route, Body } from 'tsoa';
+import { generateToken } from '../services/generateToken';
+import { LoginDto } from '../types/dto/loginDto';
 
 @Route('login')
-export class UsersController extends Controller {
+export class LoginController extends Controller {
   /**
-   * Endpoint for healthcheck
+   * Endpoint for logining
    */
-  @Get()
-  public getHealthcheck() {
-    return { success: true };
+  @Post()
+  public login(@Body() loginDto: LoginDto) {
+    const token = generateToken(loginDto.login, loginDto.password);
+
+    return { token };
   }
 }

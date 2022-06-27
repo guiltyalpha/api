@@ -10,6 +10,10 @@
   text-align: center;
 }
 
+.c-uppercase {
+  text-transform: uppercase;
+}
+
 .c-letter-spacing-2 {
   letter-spacing: 2px;
 }
@@ -20,6 +24,7 @@
 
 .c-font-color-2 {
   color: var(--text-color-3);
+  opacity: .6;
 }
 
 .c-font-family-1 {
@@ -44,6 +49,11 @@
 
 .c-fw-700 {
   font-weight: 700;
+}
+
+.c-font-10-12 {
+  font-size: 10px;
+  line-height: 12px;
 }
 
 .c-font-12-15 {
@@ -106,6 +116,11 @@
   line-height: 28px;
 }
 
+.c-font-20-24 {
+  font-size: 20px;
+  line-height: 24px;
+}
+
 .c-font-20-26 {
   font-size: 20px;
   line-height: 26px;
@@ -147,6 +162,11 @@
   line-height: 42px;
 }
 
+.c-font-32-38 {
+  font-size: 32px;
+  line-height: 38px;
+}
+
 .c-font-36-42 {
   font-size: 36px;
   line-height: 42px;
@@ -162,14 +182,9 @@
   line-height: 51px;
 }
 
-.c-font-40-48 {
-  font-size: 40px;
-  line-height: 48px;
-}
-
-.c-font-48-51 {
+.c-font-48-56 {
   font-size: 48px;
-  line-height: 51px;
+  line-height: 56px;
 }
 
 @media (min-width: 600px) {

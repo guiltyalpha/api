@@ -122,52 +122,52 @@ export class UpdateProjectDto {
   @Expose()
   @IsString()
   @IsOptional()
-  projectName!: string;
+  projectName?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  network!: Project['network'];
+  network?: Project['network'];
 
   @Expose()
   @IsString()
   @IsOptional()
-  tokenSymbol!: string;
+  tokenSymbol?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  projectType!: 'IDO' | 'INO';
+  projectType?: 'IDO' | 'INO';
 
   @Expose()
   @IsString()
   @IsOptional()
-  projectAddress!: string;
+  projectAddress?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  tokenAddress!: string | null;
+  tokenAddress?: string | null;
 
   @Expose()
   @IsString()
   @IsOptional()
-  backgroundImage!: string;
+  backgroundImage?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  avatar!: string;
+  avatar?: string;
 
   @Expose()
   @IsOptional()
   @IsDateString()
-  subscribeStartAt!: Date | null;
+  subscribeStartAt?: Date | null;
 
   @Expose()
   @IsOptional()
   @IsDateString()
-  subscribeEndAt!: Date | null;
+  subscribeEndAt?: Date | null;
 
   @Expose()
   @IsOptional()
@@ -179,65 +179,65 @@ export class UpdateProjectDto {
   @Expose()
   @IsString()
   @IsOptional()
-  projectDescription!: string;
+  projectDescription?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  projectCurrency!: string | null;
+  projectCurrency?: string | null;
 
   @Expose()
   @IsOptional()
   @IsDateString()
-  projectStartAt!: Date | null;
+  projectStartAt?: Date | null;
 
   @Expose()
   @IsOptional()
   @IsDateString()
-  projectEndAt!: Date | null;
+  projectEndAt?: Date | null;
 
   @Expose()
   @IsString()
   @IsOptional()
-  shortDescription!: string;
+  shortDescription?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  previewImage!: string;
+  previewImage?: string;
 
   @Expose()
   @IsOptional()
   @IsString()
-  participateButton!: string;
+  participateButton?: string;
 
   @Expose()
   @IsBoolean()
   @IsOptional()
-  showStickyMenu!: boolean;
+  showStickyMenu?: boolean;
 
   @Expose()
   @IsString()
   @IsOptional()
-  projectCurrencyAddress!: string;
+  projectCurrencyAddress?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  projectCurrencyIcon!: string;
+  projectCurrencyIcon?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  linkTitle!: string;
+  linkTitle?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  whitelistProjectInfo!: string;
+  whitelistProjectInfo?: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  whitelistBasicInfo!: string;
+  whitelistBasicInfo?: string;
 }

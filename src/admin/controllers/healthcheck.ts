@@ -1,7 +1,7 @@
 import { Controller, Get, Route } from 'tsoa';
 
 @Route('healthcheck')
-export class UsersController extends Controller {
+export class healthcheckController extends Controller {
   /**
    * Endpoint for healthcheck
    */

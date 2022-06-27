@@ -1,0 +1,59 @@
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+.partner {
+  width: 100%;
+  display: block;
+  padding: 0 20px 20px;
+  color: var(--partner-text-color);
+  background-color: var(--partner-background-color);
+  border-radius: 16px;
+  transition: transform .3s, background-color .3s;
+}
+
+.title {
+  color: var(--partner-text-color);
+}
+
+.subtitle {
+  color: var(--partner-text-color-2);
+}
+
+.partner-logo {
+  height: 160px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 1px solid var(--partner-border-2-color);
+}
+
+.partner-logo svg {
+  flex: 1;
+}
+
+.partner:hover {
+  transform: scale(1.01);
+  background-color: var(--partner-hover-background-color);
+}
+
+.partner :not(.caps-coin) svg {
+  filter: grayscale(100%);
+}
+
+.partner .caps-coin svg {
+  filter: invert(50%);
+}
+
+.partner :not(.caps-coin):hover svg,
+.partner :not(.caps-coin):focus svg,
+.partner :not(.caps-coin):active svg {
+  filter: none;
+}
+
+.partner .caps-coin:hover svg,
+.partner .caps-coin:focus svg,
+.partner .caps-coin:active svg {
+  filter: invert(50%);
+}

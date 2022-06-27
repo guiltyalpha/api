@@ -1,4 +1,4 @@
-import express, { Application } from 'express';
+import express, { Application, Response } from 'express';
 import * as swaggerUI from 'swagger-ui-express';
 import bodyParser from 'body-parser';
 
@@ -42,6 +42,11 @@ const initAdmin = async () => {
   // admin.use(router);
   RegisterRoutes(admin);
   admin.use(['/docs'], swaggerUI.serve, swaggerUI.setup(swaggerJson));
+  admin.use(function notFoundHandler(_req, res: Response) {
+    res.status(404).send({
+      message: 'Not Found',
+    });
+  });
   admin.use(errorHandler);
 
   presaleEndHandler();
