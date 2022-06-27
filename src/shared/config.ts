@@ -50,36 +50,6 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  ETH_NODE!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  BSC_NODE!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  RINKEBY_NODE!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  BSC_TEST_NODE!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  FUJI_NODE!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  AVALANCHE_NODE!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   PRIVATE_KEY_FOR_SIGN!: string;
 
   @Expose()

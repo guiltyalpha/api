@@ -18,7 +18,7 @@ export const handleFinishedSale = async (saleId: number) => {
       return;
     }
 
-    const chain = getChain(sale.project.network);
+    const chain = await getChain(sale.project.network);
 
     const saleParticipants = await callProjectContract(
       {

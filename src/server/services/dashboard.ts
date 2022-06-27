@@ -122,7 +122,7 @@ const getDashboardSales = async (
       sale.availableClaim = (sale.boughtAllocation * claimablePercentage) / 100 - sale.claimedAllocation;
 
       if (sale.availableClaim > 0) {
-        const node = getChain(participation.sale.project.network);
+        const node = await getChain(participation.sale.project.network);
 
         const participantInfo = await callProjectContract(
           {

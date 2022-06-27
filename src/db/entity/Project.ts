@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, Up
 import { Candidate } from './Candidate';
 import { SocialTask } from './SocialTask';
 import { Sale } from './Sale';
+import { Network } from './Network';
 
 export interface Media {
   discord?: string;
@@ -49,7 +50,7 @@ export class Project {
     unique: false,
     default: 'ETH',
   })
-  network!: 'BSC' | 'ETH' | 'RINKEBY' | 'BSC_TEST' | 'FUJI' | 'AVALANCHE';
+  network!: Network['networkName'];
 
   @Column('varchar', {
     unique: false,

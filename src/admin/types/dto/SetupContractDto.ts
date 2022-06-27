@@ -1,5 +1,6 @@
 import { Expose } from 'class-transformer';
 import { IsIn, IsString } from 'class-validator';
+import { Network } from '../../../db/entity/Network';
 
 export class SetupContractDto {
   @Expose()
@@ -9,6 +10,5 @@ export class SetupContractDto {
 
   @Expose()
   @IsString()
-  @IsIn(['BSC_TEST', 'RINKEBY', 'FUJI'])
-  network!: 'BSC_TEST' | 'RINKEBY' | 'FUJI';
+  network!: Network['networkName'];
 }
