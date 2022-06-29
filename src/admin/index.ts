@@ -39,9 +39,17 @@ const initAdmin = async () => {
   );
   admin.use(bodyParser.json());
 
-  // admin.use(router);
   RegisterRoutes(admin);
-  admin.use(['/docs'], swaggerUI.serve, swaggerUI.setup(swaggerJson));
+
+  if (config.ADMIN_NODE_ENV !== 'PROD')
+    admin.use(
+      ['/docs'],
+      swaggerUI.serve,
+      swaggerUI.setup(swaggerJson, {
+        customSiteTitle: 'Admin',
+      }),
+    );
+
   admin.use(function notFoundHandler(_req, res: Response) {
     res.status(404).send({
       message: 'Not Found',
