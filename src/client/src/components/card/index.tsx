@@ -36,12 +36,11 @@ export const Card = ({
           <div className={ st.info }>
             <div className={ st.header }>
               { title && (
-                <p className={ classnames( st.title, 'c-font-bold c-font-20-24 c-font-color c-font-family-1') }>{ title }</p>
+                <p className={ classnames( st.title, 'c-font-bold c-font-20-24 c-font-color') }>{ title }</p>
               ) }
 
               { !!network && network.icon && (
-                <div className={ st.network }
-                >
+                <div className={ st.network }>
                   <img className="c-vertical-middle" src={ network.icon } alt="network"/>
                 </div>
               ) }

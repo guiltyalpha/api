@@ -5,10 +5,10 @@ import { Link } from '@components';
 
 export const PrivacyPolicy = () => {
   return (
-    <div className="c-wrap-2 c-font-family-1">
+    <div className="c-wrap-2">
       <Box
         component="h1"
-        className="c-font-26-33 c-lg-font-48-56 c-font-color"
+        className="c-font-48-56 c-font-color"
         sx={ { mb: 4, mt: 5, fontWeight: 700 } }
       >Privacy Policy</Box>
 

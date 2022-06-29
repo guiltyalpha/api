@@ -34,22 +34,22 @@ export const ProjectCard = ({
           mt={ 4.75 }
         >
           <div className="c-flex-between">
-            <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Sale Date:</p>
+            <p className="c-font-14-19 c-fw-400 c-font-color-2">Sale Date:</p>
 
-            <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+            <div className={ st.decor }></div>
 
-            <p className="c-font-14-19 c-fw-500 c-font-color-2 c-font-family-1">{ saleDate || 'TBA' }</p>
+            <p className="c-font-14-19 c-fw-500 c-font-color-2">{ saleDate || 'TBA' }</p>
           </div>
 
           <Box
             className="c-flex-between"
             mt={ .25 }
           >
-            <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Raise:</p>
+            <p className="c-font-14-19 c-fw-400 c-font-color-2">Raise:</p>
 
-            <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+            <div className={ st.decor }></div>
 
-            <p className="c-font-14-19 c-fw-500 c-font-color-2 c-font-family-1">{ raise || 'TBA' }</p>
+            <p className="c-font-14-19 c-fw-500 c-font-color-2">{ raise || 'TBA' }</p>
           </Box>
         </Box>
       </Card>

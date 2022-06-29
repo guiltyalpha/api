@@ -3,7 +3,9 @@ import { Box } from '@mui/material';
 
 import { IProjectData } from '../../models';
 
-import { Button, Link, SocialMedia, Status } from '@components';
+import { Button, Link, SocialMedia, Status, Image } from '@components';
+
+import st from '../../projects.module.css';
 
 type Props = {
   projectData: IProjectData
@@ -15,8 +17,19 @@ export const Header = ({
   status,
 }: Props) => {
   return (
-    <header className="c-font-color c-font-family-1">
-      { status && <Status status={ status } />}
+    <header className="c-font-color">
+      <Box sx={ { display: 'flex', alignItems: 'center' } }>
+        { status && <Status status={ status } />}
+
+        { projectData?.project?.projectCurrencyIcon && (
+          <Box
+            className={ st.network }
+            ml={ 1.5 }
+          >
+            <img src={ projectData?.project?.projectCurrencyIcon } alt={ projectData?.project?.projectCurrency }/>
+          </Box>
+        ) }
+      </Box>
 
       <Box mt={ 1.75 }>
         <h1 className="c-font-48-56">{ projectData.project?.projectName }</h1>
@@ -28,8 +41,7 @@ export const Header = ({
 
       <Box mt={ 1.87 }>
         <SocialMedia
-          size="24"
-          color="white"
+          size="20"
           align="left"
           web={ projectData.project?.media?.projectSite }
           instagram={ projectData.project?.media?.instagram }
@@ -46,7 +58,7 @@ export const Header = ({
       </Box>
 
       { projectData.project?.participateButton && (
-        <Box mt={ 5 }>
+      <Box mt={ 5 }>
           <Link
             href={ projectData.project.participateButton }
             target="_blank"
@@ -55,6 +67,15 @@ export const Header = ({
           >
             <Button type="secondary">Buy Now</Button>
           </Link>
+        </Box>
+      ) }
+
+      { projectData.project?.backgroundImage && (
+        <Box
+          className={ st.image }
+          mt={ 5 }
+        >
+          <Image src={ projectData.project?.backgroundImage } alt={ projectData.project?.projectName }/>
         </Box>
       ) }
     </header>

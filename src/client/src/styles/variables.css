@@ -26,12 +26,16 @@
   --color-b13: #161310;
   --color-b14: #383c3c;
   --color-b15: #2D3232;
+  --color-b16: #434545;
+  --color-b17: #565959;
 
   /* orange */
   --color-o1: #EE501B;
   --color-o2: #ff6633;
   --color-o3: #fc5b3f;
+  --color-o4: #FFA500;
   --color-o2-0: rgba(255, 102, 51, 0.05);
+  --color-o3-0: rgba(255, 165, 0, 0.1);
 
   /* yellow */
   --color-y1: #ff764a;
@@ -75,8 +79,7 @@
   --header-height: 70px;
   --sidebar-width: 270px;
 
-  --font-family-1: 'Space Grotesk', 'DM Sans', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-  --font-family-2: 'DM Sans', 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-family-1: 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 
   /* Changeable variables */
 
@@ -112,8 +115,8 @@
   --button-main-background-color: transparent;
   --button-main-hover-background-color: var(--color-o2-0);
   --button-main-disabled-color: var(--color-b3);
-  --button-main-soon-text-color: var(--color-o2);
-  --button-main-soon-background-color: var(--color-o2-0);
+  --button-main-soon-text-color: var(--color-o4);
+  --button-main-soon-background-color: var(--color-o3-0);
 
   /* button primary */
   --button-primary-text-color: var(--color-w1);
@@ -175,7 +178,9 @@
   --progress-bar-background-color-fill: var(--color-o2);
 
   /* social-medial */
+  --social-medial-color: var(--color-b2);
   --social-medial-hover-color: var(--color-o1);
+  --social-medial-hover-background-color: var(--color-b7);
 
   /* partner */
   --partner-border-color: var(--color-g3);
@@ -260,6 +265,7 @@
   --menu-border-color: var(--color-g2);
   --menu-text-color: var(--color-b2);
   --menu-item-hover-background-color: var(--color-g4);
+  --menu-item-disabled-color: var(--color-b17);
 }
 
 [data-theme="dark"] {
@@ -274,7 +280,7 @@
   --text-link-color: var(--color-gr2);
 
   /* text */
-  --text-color-2: var(--color-w1);
+  --text-color-2: var(--color-g8);
   --text-color-3: var(--color-g8);
 
   /* accordion */
@@ -286,13 +292,13 @@
   --accordion-content-text-color: var(--color-w1);
 
   /* button main */
-  --button-main-text-color: var(--color-w1);
+  --button-main-text-color: var(--color-g8);
   --button-main-hover-text-color: var(--color-gr2);
   --button-main-background-color: transparent;
   --button-main-hover-background-color: var(--color-gr2-o);
-  --button-main-disabled-color: var(--color-b3);
-  --button-main-soon-text-color: var(--color-gr2);
-  --button-main-soon-background-color: var(--color-gr2-o);
+  --button-main-disabled-color: var(--color-b16);
+  --button-main-soon-text-color: var(--color-o4);
+  --button-main-soon-background-color: var(--color-o3-0);
 
   /* button primary */
   --button-primary-text-color: var(--color-b13);
@@ -327,7 +333,9 @@
   --decor-c4: var(--color-bl2);
 
   /* social-medial */
-  --social-medial-hover-color: var(--color-gr2);
+  --social-medial-color: var(--color-g8);
+  --social-medial-hover-color: var(--color-o1);
+  --social-medial-hover-background-color: var(--color-w2);
 
   /* select */
   --select-color: var(--color-gr2);
@@ -398,4 +406,5 @@
   --menu-border-color: var(--color-w2);
   --menu-text-color: var(--color-g8);
   --menu-item-hover-background-color: var(--color-b15);
+  --menu-item-disabled-color: var(--color-b17);
 }

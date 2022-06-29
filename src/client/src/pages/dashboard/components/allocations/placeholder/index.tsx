@@ -23,7 +23,7 @@ export const Placeholder = ({
     <section className={ classnames(st.placeholder, 'c-sm-container') }>
       { title &&
         <Box
-          className={ classnames( st.title, 'c-font-16-22 c-sm-font-20-26 c-font-family-1 text-center') }
+          className={ classnames( st.title, 'c-font-16-22 c-sm-font-20-26 text-center') }
           sx={ { fontWeight: 400 } }
         >
           <span>
@@ -60,7 +60,7 @@ export const Placeholder = ({
       </Grid>
 
       { children && loaded && (
-        <div className={ classnames(st.info, 'c-font-16-22 c-sm-font-20-26 c-font-family-1 text-center') }>
+        <div className={ classnames(st.info, 'c-font-16-22 c-sm-font-20-26 text-center') }>
           { children }
         </div>
       ) }

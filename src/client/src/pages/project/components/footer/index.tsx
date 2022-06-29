@@ -17,15 +17,14 @@ export const Footer = ({
   markdownData,
 }: Props) => {
   return (
-    <footer className="c-font-color c-font-family-1">
+    <footer className="c-font-color">
       { markdownData && (
         <Markdown bucket={ markdownData.bucket }>{ markdownData.md }</Markdown>
       ) }
 
       <Box mt={ 0.75 }>
         <SocialMedia
-          size="24"
-          color="white"
+          size="20"
           align="left"
           web={ projectData.project?.media?.projectSite }
           instagram={ projectData.project?.media?.instagram }

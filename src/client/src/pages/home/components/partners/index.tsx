@@ -16,7 +16,7 @@ export const Partners = () => {
       mt={ 8.5 }
     >
       <Box
-        className='c-font-32-38 c-fw-500 c-font-color c-font-family-1'
+        className='c-font-32-38 c-fw-500 c-font-color'
         component='h3'
         mb={ 3 }
       >Our Partners</Box>

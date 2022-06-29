@@ -41,7 +41,7 @@ export const FAQsSection = () => {
     >
       <Box
         component="h3"
-        className="c-font-32-38 c-fw-500 c-font-color c-font-family-1"
+        className="c-font-32-38 c-fw-500 c-font-color"
         mb={ 3 }
       >Frequently asked questions</Box>
 

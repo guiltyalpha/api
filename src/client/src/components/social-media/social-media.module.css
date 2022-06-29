@@ -1,36 +1,29 @@
 .social-network {
-  margin: 0;
+  margin: 0 -10px;
   padding: 0;
   flex-wrap: wrap;
   list-style: none;
 }
 
-:global(.c-header-actions) .social-network {
-  flex-wrap: nowrap;
-  padding: 1px 38px 0 0;
-}
-
-.social-network.left li {
-  margin-top: 18px;
-  margin-right: 18px;
-}
 
 .social-network.right {
   justify-content: flex-end;
 }
 
-.social-network.right li {
-  margin-left: 18px;
-}
-
 .social-network li a {
-  color: inherit;
-  transition: color .3s;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--social-medial-color);
+  border-radius: 6px;
+  transition: background-color .3s;
 }
 
 .social-network li a:hover,
 .social-network li a:active {
-  color: var(--social-medial-hover-color);
+  background-color: var(--social-medial-hover-background-color);
 }
 
 @media (min-width: 600px) {
@@ -40,16 +33,7 @@
 }
 
 @media (max-width: 600px) {
-  .social-network .c-align-left li {
-    margin-top: 25px;
-    margin-right: 25px;
-  }
-
   .social-network .c-align-right {
     justify-content: flex-end;
-  }
-
-  .social-network .c-align-right li {
-    margin-left: 25px;
   }
 }

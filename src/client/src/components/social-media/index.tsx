@@ -143,6 +143,22 @@ export const SocialMedia = ({
         </li>
       ) }
 
+      { reddit && (
+        <li>
+          <a
+            href={ reddit }
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Icon
+              className="c-vertical-middle"
+              size={ size }
+              name="reddit"
+            />
+          </a>
+        </li>
+      ) }
+
       { github && (
         <li>
           <a
@@ -170,22 +186,6 @@ export const SocialMedia = ({
               className="c-vertical-middle"
               size={ size }
               name="linkedin"
-            />
-          </a>
-        </li>
-      ) }
-
-      { reddit && (
-        <li>
-          <a
-            href={ reddit }
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Icon
-              className="c-vertical-middle"
-              size={ size }
-              name="reddit"
             />
           </a>
         </li>
