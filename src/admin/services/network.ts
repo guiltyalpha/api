@@ -1,6 +1,11 @@
+import e from 'express';
 import { getRepository } from 'typeorm';
 import { Network } from '../../db/entity/Network';
-import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
+import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/CreateNetworkDto';
+
+export const getNetworks = async () => {
+  return getRepository(Network).find();
+};
 
 export const createNetwork = async (createNetworkDto: CreateNetworkDto) => {
   const network = new Network();
@@ -13,4 +18,19 @@ export const createNetwork = async (createNetworkDto: CreateNetworkDto) => {
   network.rpcUrl = createNetworkDto.rpcUrl;
 
   await getRepository(Network).save(network);
+};
+
+export const updateNetwork = async (id: Network['id'], createNetworkDto: UpdateNetworkDto) => {
+  const networkRepository = getRepository(Network);
+  const network = await networkRepository.findOne({
+    id,
+  });
+  if (network) {
+    const updatedNetwork = { ...network, ...createNetworkDto };
+    await networkRepository.save(updatedNetwork);
+  }
+};
+
+export const deleteNetwork = (id: Network['id']) => {
+  return getRepository(Network).delete({ id });
 };

@@ -99,7 +99,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
     order: { pricePerToken: 'ASC' },
   });
 
-  const chain = getChain(project.network);
+  const chain = await getChain(project.network);
 
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
@@ -210,7 +210,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
   }
 
-  const chain = getChain(sale.project.network);
+  const chain = await getChain(sale.project.network);
 
   const precision = getPrecision(sale.minTokenPart);
 
