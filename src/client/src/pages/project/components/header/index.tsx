@@ -58,7 +58,7 @@ export const Header = ({
       </Box>
 
       { projectData.project?.participateButton && (
-      <Box mt={ 5 }>
+        <Box mt={ 3 }>
           <Link
             href={ projectData.project.participateButton }
             target="_blank"
@@ -73,7 +73,7 @@ export const Header = ({
       { projectData.project?.backgroundImage && (
         <Box
           className={ st.image }
-          mt={ 5 }
+          mt={ 3 }
         >
           <Image src={ projectData.project?.backgroundImage } alt={ projectData.project?.projectName }/>
         </Box>
