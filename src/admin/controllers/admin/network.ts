@@ -15,6 +15,7 @@ export class NetworkController extends Controller {
    */
   @Get()
   public getNetwork() {
+    throw new Error('test error');
     return getNetworks();
   }
 

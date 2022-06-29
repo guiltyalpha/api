@@ -50,7 +50,7 @@ const initAdmin = async () => {
       }),
     );
 
-  admin.use(function notFoundHandler(_req, res: Response) {
+  admin.use((_req, res: Response) => {
     res.status(404).send({
       message: 'Not Found',
     });
