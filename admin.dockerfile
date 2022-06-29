@@ -7,7 +7,6 @@ COPY package*.json ./
 RUN npm ci
 
 COPY tsconfig.json ./
-COPY nodemon.json ./
 COPY src/admin/ src/admin/
 COPY src/db/ src/db/
 COPY src/shared src/shared
