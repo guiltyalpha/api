@@ -23,20 +23,20 @@ export class UpdateHeroSectionDto {
   @Expose()
   @IsOptional()
   @IsString()
-  image!: string;
+  image?: string;
 
   @Expose()
   @IsOptional()
   @IsString()
-  description!: string;
+  description?: string;
 
   @Expose()
   @IsOptional()
   @IsNumber()
-  priorityNumber!: number;
+  priorityNumber?: number;
 
   @Expose()
   @IsOptional()
   @IsNumber()
-  projectId!: number;
+  projectId?: number;
 }

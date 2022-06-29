@@ -33,7 +33,7 @@ import {
 import { addShortLink, deleteShortLink } from '../services/shortLink';
 import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto, UpdateProjectDto } from '../types/dto/project/ProjectDto';
-import { CreateSaleDto } from '../types/dto/CreateSaleDto';
+import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { GenerateDataDto } from '../types/dto/GenerateDataDto';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
@@ -237,12 +237,12 @@ admin.post('/sale', async (req, res, next) => {
 
 admin.put('/sale/:id', async (req, res, next) => {
   try {
-    const createSaleDto = plainToClass(CreateSaleDto, req.body, {
+    const updateSaleDto = plainToClass(UpdateSaleDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
-    const validationErrors = await validate(createSaleDto, {
+    const validationErrors = await validate(updateSaleDto, {
       validationError: { target: false, value: false },
     });
 
@@ -252,7 +252,7 @@ admin.put('/sale/:id', async (req, res, next) => {
 
     const saleId = parseInt(req.params.id, 10);
 
-    await updateSale(saleId, createSaleDto);
+    await updateSale(saleId, updateSaleDto);
 
     res.send({ success: true });
   } catch (err) {

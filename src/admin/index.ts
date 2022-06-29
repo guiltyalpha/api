@@ -1,11 +1,15 @@
-import express, { Application } from 'express';
+import express, { Application, Response } from 'express';
+import * as swaggerUI from 'swagger-ui-express';
+import bodyParser from 'body-parser';
 
 import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
 import { logger } from './../shared/logger';
-import { router } from './routes';
 import { validateABI } from '../shared/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
+import { RegisterRoutes } from './routes';
+import * as swaggerJson from './swagger.json';
+import { errorHandler } from './controllers/errorHandling';
 
 const log = logger(__filename);
 
@@ -28,7 +32,30 @@ const initAdmin = async () => {
 
   log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
 
-  admin.use(router);
+  admin.use(
+    bodyParser.urlencoded({
+      extended: true,
+    }),
+  );
+  admin.use(bodyParser.json());
+
+  RegisterRoutes(admin);
+
+  if (config.ADMIN_NODE_ENV !== 'PROD')
+    admin.use(
+      ['/docs'],
+      swaggerUI.serve,
+      swaggerUI.setup(swaggerJson, {
+        customSiteTitle: 'Admin',
+      }),
+    );
+
+  admin.use((_req, res: Response) => {
+    res.status(404).send({
+      message: 'Not Found',
+    });
+  });
+  admin.use(errorHandler);
 
   presaleEndHandler();
 
