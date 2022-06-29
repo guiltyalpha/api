@@ -713,7 +713,7 @@ export function RegisterRoutes(app: express.Router) {
             function HeroSectionController_updateHeroSection(request: any, response: any, next: any) {
             const args = {
                     heroSectionId: {"in":"path","name":"heroSectionId","required":true,"dataType":"double"},
-                    createHeroSectionDto: {"in":"body","name":"createHeroSectionDto","required":true,"ref":"UpdateHeroSectionDto"},
+                    updateHeroSectionDto: {"in":"body","name":"updateHeroSectionDto","required":true,"ref":"UpdateHeroSectionDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

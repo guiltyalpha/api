@@ -1746,12 +1746,12 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"succes": {
+										"success": {
 											"type": "boolean"
 										}
 									},
 									"required": [
-										"succes"
+										"success"
 									],
 									"type": "object"
 								}
