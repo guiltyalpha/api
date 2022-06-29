@@ -22,9 +22,9 @@ export class HeroSectionController extends Controller {
   @Post()
   @Middlewares<RequestHandler>(bodyValidatingMidlleware(CreateHeroSectionDto))
   public async createHeroSection(@Body() createHeroSectionDto: CreateHeroSectionDto) {
-    const projectId = await createHeroSection(createHeroSectionDto);
+    const heroSectionId = await createHeroSection(createHeroSectionDto);
 
-    return { id: projectId };
+    return { id: heroSectionId };
   }
 
   /**
@@ -32,10 +32,10 @@ export class HeroSectionController extends Controller {
    */
   @Put('{heroSectionId}')
   @Middlewares<RequestHandler>(bodyValidatingMidlleware(UpdateHeroSectionDto))
-  public async updateHeroSection(@Path() heroSectionId: number, @Body() createHeroSectionDto: UpdateHeroSectionDto) {
-    await updateHeroSection(heroSectionId, createHeroSectionDto);
+  public async updateHeroSection(@Path() heroSectionId: number, @Body() updateHeroSectionDto: UpdateHeroSectionDto) {
+    await updateHeroSection(heroSectionId, updateHeroSectionDto);
 
-    return { succes: true };
+    return { success: true };
   }
 
   /**
