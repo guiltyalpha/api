@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Box } from '@mui/material';
 
 import { ButtonType } from '@models';
 import { Button } from '@components';
@@ -41,7 +42,7 @@ export const ClaimButton = ({
     }
   }, [buttonRenamingData]);
 
-  return (
+  return allocation.availableClaim > 0 ? (
     <Button
       type={ type }
       className={ className }
@@ -51,5 +52,13 @@ export const ClaimButton = ({
     >
       { `${buttonName} ${ allocation?.availableClaim } {${allocation?.tokenSymbol}}` }
     </Button>
+  ) : (
+    <Box
+      className="c-text-center c-full-width c-font-16-22 c-font-color-2 c-fw-500"
+      component="p"
+      mt={ 3.75 }
+    >
+      No Available Tokens
+    </Box>
   );
 }
