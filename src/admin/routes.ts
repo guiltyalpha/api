@@ -39,7 +39,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "tokenTypeForSale": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["ERC20"]},{"dataType":"enum","enums":["ERC721"]}],"required":true},
-            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["FUJI"]}],"required":true},
+            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -143,7 +143,7 @@ const models: TsoaRoute.Models = {
             "linkTitle": {"dataType":"string","required":true},
             "shortDescription": {"dataType":"string","required":true},
             "projectName": {"dataType":"string","required":true},
-            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]}],"required":true},
+            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
             "tokenSymbol": {"dataType":"string","required":true},
             "projectType": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["IDO"]},{"dataType":"enum","enums":["INO"]}],"required":true},
             "projectAddress": {"dataType":"string","required":true},
@@ -264,10 +264,38 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Network": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
+            "chainId": {"dataType":"double","required":true},
+            "icon": {"dataType":"string","required":true},
+            "rpcUrl": {"dataType":"string","required":true},
+            "blockExplorer": {"dataType":"string","required":true},
+            "currencySymbol": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateNetworkDto": {
         "dataType": "refObject",
         "properties": {
-            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]}],"required":true},
+            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
+            "chainId": {"dataType":"double","required":true},
+            "icon": {"dataType":"string","required":true},
+            "rpcUrl": {"dataType":"string","required":true},
+            "blockExplorer": {"dataType":"string","required":true},
+            "currencySymbol": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateNetworkDto": {
+        "dataType": "refObject",
+        "properties": {
+            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
             "chainId": {"dataType":"double","required":true},
             "icon": {"dataType":"string","required":true},
             "rpcUrl": {"dataType":"string","required":true},
@@ -312,7 +340,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "projectName": {"dataType":"string","required":true},
-            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]}],"required":true},
+            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
             "tokenSymbol": {"dataType":"string","required":true},
             "projectType": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["IDO"]},{"dataType":"enum","enums":["INO"]}],"required":true},
             "projectAddress": {"dataType":"string","required":true},
@@ -344,7 +372,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "projectName": {"dataType":"string"},
-            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]}]},
+            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}]},
             "tokenSymbol": {"dataType":"string"},
             "projectType": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["IDO"]},{"dataType":"enum","enums":["INO"]}]},
             "projectAddress": {"dataType":"string"},
@@ -756,6 +784,31 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/network',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(NetworkController)),
+            ...(fetchMiddlewares<RequestHandler>(NetworkController.prototype.getNetwork)),
+
+            function NetworkController_getNetwork(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new NetworkController();
+
+
+              const promise = controller.getNetwork.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.post('/admin/network',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(NetworkController)),
@@ -776,6 +829,59 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.createNetwork.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.put('/admin/network/:networkId',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(NetworkController)),
+            ...(fetchMiddlewares<RequestHandler>(NetworkController.prototype.updateNetworkById)),
+
+            function NetworkController_updateNetworkById(request: any, response: any, next: any) {
+            const args = {
+                    networkId: {"in":"path","name":"networkId","required":true,"dataType":"double"},
+                    updateNetworkDto: {"in":"body","name":"updateNetworkDto","required":true,"ref":"UpdateNetworkDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new NetworkController();
+
+
+              const promise = controller.updateNetworkById.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.delete('/admin/network/:networkId',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(NetworkController)),
+            ...(fetchMiddlewares<RequestHandler>(NetworkController.prototype.deleteNetworkById)),
+
+            function NetworkController_deleteNetworkById(request: any, response: any, next: any) {
+            const args = {
+                    networkId: {"in":"path","name":"networkId","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new NetworkController();
+
+
+              const promise = controller.deleteNetworkById.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
