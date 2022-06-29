@@ -24,7 +24,7 @@ export const Menu = ({
             <p className={ classnames(st.link, st.disabled, 'c-font-16-22') }>
               { link.title }
 
-              <span className={ classnames( st.soon, 'c-font-10-12') }>SOON</span>
+              <span className={ classnames( st.soon, 'c-font-16-22') }>( soon )</span>
             </p>
           ) : link.type === 'self' ? (
             <NavLink

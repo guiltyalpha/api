@@ -112,7 +112,7 @@ export const Button = styled(({ id,
   );
 })(({ theme }) => {
   return {
-    fontFamily: 'DM Sans, sans-serif',
+    fontFamily: 'var(--font-family-1)',
     borderRadius: '10px',
     textTransform: 'none',
     paddingLeft: '24px',

@@ -12,11 +12,12 @@
   min-width: 260px;
 }
 
-.avatar {
+.avatar img {
   width: 100%;
-  max-height: 298px;
-  margin: 0 auto;
+  height: 100%;
   display: block;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
 }
 
 .content {

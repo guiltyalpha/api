@@ -14,7 +14,7 @@ export const Input = (props: TextFieldProps) => {
               lineHeight: '28px',
               fontSize: '20px',
               borderColor: '#dddddd',
-              fontFamily: 'DM Sans, sans-serif',
+              fontFamily: 'var(--font-family-1)',
             },
             '& input::placeholder': {
               fontSize: '16px',

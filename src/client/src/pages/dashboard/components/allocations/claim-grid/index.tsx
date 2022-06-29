@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { ethers } from 'ethers';
 import { useSelector } from 'react-redux';
 import { Box, CircularProgress, Grid } from '@mui/material';
-import classnames from 'classnames';
 
 import { RootState } from '@store/store';
 import { Network } from '@models';
@@ -61,7 +60,7 @@ export const ClaimGrid = ({
 
   const onClaimed = async (allocation: Allocation) => {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 97);
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 97); // TODO change to current network id
     const signer = provider.getSigner(address);
     const contract = new ethers.Contract(allocation.projectAddress, projectAbi, signer);
 
@@ -157,7 +156,7 @@ export const ClaimGrid = ({
                     </div>
                   ) : (
                     <Box
-                      className="c-text-center c-full-width c-font-16-22 c-font-color-2 c-font-family-1 c-fw-500"
+                      className="c-text-center c-full-width c-font-16-22 c-font-color-2 c-fw-500"
                       mt={ 2.25 }
                     >
                       <Link
@@ -176,44 +175,44 @@ export const ClaimGrid = ({
                   mt={ 2 }
                 >
                   <div className="c-flex-between">
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Available now:</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">Available now:</p>
 
-                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+                    <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.isNft ? 'NFT' : allocation.tokenSymbol }</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.isNft ? 'NFT' : allocation.tokenSymbol }</p>
                   </div>
 
                   <Box
                     className="c-flex-between"
                     mt={ .25 }
                   >
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Claimed:</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">Claimed:</p>
 
-                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+                    <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.isNft ? 'NFT' : allocation.tokenSymbol }</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.isNft ? 'NFT' : allocation.tokenSymbol }</p>
                   </Box>
 
                   <Box
                     className="c-flex-between"
                     mt={ .25 }
                   >
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Next claim:</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">Next claim:</p>
 
-                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+                    <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
                   </Box>
 
                   <Box
                     className="c-flex-between"
                     mt={ .25 }
                   >
-                    <div className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">Price:</div>
+                    <div className="c-font-14-19 c-fw-400 c-font-color-2">Price:</div>
 
-                    <div className={ classnames(st.decor, 'c-font-family-1') }></div>
+                    <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2 c-font-family-1">1 { allocation.isNft ? 'NFT' : allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">1 { allocation.isNft ? 'NFT' : allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</p>
                   </Box>
                 </Box>
               </Card>
