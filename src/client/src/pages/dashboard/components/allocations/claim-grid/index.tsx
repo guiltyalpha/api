@@ -29,7 +29,7 @@ export const ClaimGrid = ({
   network,
   onSuccess,
 }: Props) => {
-  const defaultButtonName = 'Claim Tokens';
+  const defaultButtonName = 'Claim';
 
   const wallet = useSelector((state: RootState) => state.wallet);
 
@@ -60,7 +60,7 @@ export const ClaimGrid = ({
 
   const onClaimed = async (allocation: Allocation) => {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 97); // TODO change to current network id
+    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
     const signer = provider.getSigner(address);
     const contract = new ethers.Contract(allocation.projectAddress, projectAbi, signer);
 

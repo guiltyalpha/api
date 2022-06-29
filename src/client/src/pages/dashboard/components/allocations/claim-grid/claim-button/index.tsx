@@ -49,7 +49,7 @@ export const ClaimButton = ({
       disabled={ isDisabled }
       onClick={ () => onClick(allocation) }
     >
-      { buttonName }
+      { `${buttonName} ${ allocation?.availableClaim } {${allocation?.tokenSymbol}}` }
     </Button>
   );
 }
