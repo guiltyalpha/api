@@ -1,4 +1,4 @@
-import { CPADABI20 } from './contactsData/CPADABI20';
+import { AGABI20 } from './contactsData/AGABI20';
 
 import { logger } from './../shared/logger';
 
@@ -70,7 +70,7 @@ export const validateABI = () => {
   ];
 
   validatedFunctions.forEach((vf) => {
-    const res = CPADABI20.find((af) => af.name === vf.name);
+    const res = AGABI20.find((af) => af.name === vf.name);
 
     if (!res || res.inputs.length !== vf.inputs.length) throw new Error('abi length validation ' + vf.name);
 

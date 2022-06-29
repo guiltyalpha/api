@@ -1,4 +1,4 @@
-export const CPADABI721 = [
+export const AGABI20 = [
   {
     anonymous: false,
     inputs: [
@@ -47,50 +47,6 @@ export const CPADABI721 = [
       },
     ],
     name: 'ERC20Withdrawal',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'tokenId',
-        type: 'uint256',
-      },
-    ],
-    name: 'ERC721Withdrawal',
-    type: 'event',
-  },
-  {
-    anonymous: false,
-    inputs: [
-      {
-        indexed: false,
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-      {
-        indexed: false,
-        internalType: 'uint256',
-        name: 'amount',
-        type: 'uint256',
-      },
-    ],
-    name: 'EtherWithdrawal',
     type: 'event',
   },
   {
@@ -270,6 +226,11 @@ export const CPADABI721 = [
             type: 'address',
           },
           {
+            internalType: 'uint256',
+            name: 'tokenDecimals',
+            type: 'uint256',
+          },
+          {
             internalType: 'address',
             name: 'stablecoin',
             type: 'address',
@@ -315,7 +276,7 @@ export const CPADABI721 = [
             type: 'uint256',
           },
         ],
-        internalType: 'struct CPADNFTSaleContract.TokenSale',
+        internalType: 'struct AlphaGuiltyTokenSale.TokenSale',
         name: '',
         type: 'tuple',
       },
@@ -351,7 +312,7 @@ export const CPADABI721 = [
             type: 'uint256',
           },
         ],
-        internalType: 'struct CPADNFTSaleContract.User',
+        internalType: 'struct AlphaGuiltyTokenSale.User',
         name: '',
         type: 'tuple',
       },
@@ -532,29 +493,6 @@ export const CPADABI721 = [
     inputs: [
       {
         internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-      {
-        internalType: 'bool',
-        name: 'approved',
-        type: 'bool',
-      },
-    ],
-    name: 'setApprovalForAll',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
         name: 'walletAddress',
         type: 'address',
       },
@@ -583,29 +521,6 @@ export const CPADABI721 = [
       },
     ],
     name: 'transferERC20',
-    outputs: [],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-  {
-    inputs: [
-      {
-        internalType: 'address',
-        name: 'token',
-        type: 'address',
-      },
-      {
-        internalType: 'address',
-        name: 'walletAddress',
-        type: 'address',
-      },
-      {
-        internalType: 'uint256',
-        name: 'tokenId',
-        type: 'uint256',
-      },
-    ],
-    name: 'transferERC721',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',

@@ -1,6 +1,6 @@
 import express from 'express';
-import { CPADABI721 } from '../../shared/contactsData/CPADABI721';
-import { CPADABI20 } from '../../shared/contactsData/CPADABI20';
+import { AGABI721 } from '../../shared/contactsData/AGABI721';
+import { AGABI20 } from '../../shared/contactsData/AGABI20';
 
 import { projectCurrencyABI } from '../../shared/projectCurrencyABI';
 
@@ -13,7 +13,7 @@ abiFunctions.get('/abi/:type', async (req, res, next) => {
 
     if (!['erc20', 'erc721'].includes(type)) throw new Error('no type');
 
-    res.send(type === 'erc20' ? CPADABI20 : CPADABI721);
+    res.send(type === 'erc20' ? AGABI20 : AGABI721);
   } catch (err) {
     next(err);
   }

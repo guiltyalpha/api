@@ -113,6 +113,7 @@ const getDashboardSales = async (
       let claimablePercentage = 0;
 
       for (let i = 1; i < participation.sale.vesting.length; i += 2) {
+        console.log(new Date(participation.sale.vesting[i]))
         if (new Date() >= new Date(participation.sale.vesting[i])) {
           claimablePercentage += participation.sale.vesting[i - 1];
         } else {
