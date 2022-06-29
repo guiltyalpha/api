@@ -53,7 +53,7 @@ export const HeroSections = ({
         >
           <div className={ st.list }>
             <SplideTrack>
-              { data.map((data, id) => (
+              { data.sort((a, b) => a.priorityNumber - b.priorityNumber).map((data, id) => (
                 <SplideSlide key={ id }>
                   <Item data={ data } />
                 </SplideSlide>
