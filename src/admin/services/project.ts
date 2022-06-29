@@ -330,7 +330,6 @@ export const deploySale = async (saleId: Sale['id']) => {
   const config = getConfig();
 
   const web3 = new Web3(chain.node);
-console.log(Math.round((sale.project.projectEndAt?.getTime() as number) / 1000))
   const transactionData = await callProjectContract(
     {
       contract: sale.project.projectAddress,
