@@ -1,49 +1,44 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { isDesktop } from 'react-device-detect';
-import { useDispatch  } from 'react-redux';
 import classnames from 'classnames';
-import { Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import * as ethers from 'ethers';
 
 import { GetProject } from '@common/interfaces';
-import { updatePageLoaded } from '@store/reducers';
 
 import { ProjectStatusService } from '@pages/home/services';
-import { LoggerService, HelperService, WalletService  } from '@services';
-import { Button, Link, SocialMedia } from '@components';
+import { LoggerService, WalletService  } from '@services';
+
+import { Loader } from '@components';
 import { ProjectSale } from '@models';
 
 import { ProjectService } from './services';
+
 import { StickyMenu } from './components/sticky-menu';
-import { Markdown } from './components/markdown';
+import { Header } from './components/header';
+import { Footer } from './components/footer';
 
 import st from './projects.module.css';
+import { IProjectData, IMarkdown } from './models';
 
 export const Project = () => {
-  const dispatch = useDispatch();
   const componentMounted = useRef(true);
 
   const { id } = useParams();
 
-  const [projectData, setProjectData] = useState<{
-    project: GetProject,
-    projectCurrencyAbi: any,
-    contract: ethers.ethers.Contract,
-    allowance: number
-  }>({
+  const [projectData, setProjectData] = useState<IProjectData>({
     project: null,
     contract: null,
     projectCurrencyAbi: null,
     allowance: null,
   });
 
-  const [markdownData, setMarkdownData] = useState<{ md: string, bucket: string }>();
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [markdownData, setMarkdownData] = useState<IMarkdown>();
   const [sales, setSales] = useState<ProjectSale[]>(null);
   const [status, setStatus] = useState<string>('');
   const [isError, setIsError] = useState<boolean>(false);
-
-  const isSmall = HelperService.isSmallBP()();
 
   const parseMd = (text: string): string => {
     try {
@@ -107,13 +102,13 @@ export const Project = () => {
         if (componentMounted.current) {
           setSales(projectData.sales);
           setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
-          dispatch(updatePageLoaded(true));
+          setIsLoaded(true);
         }
       })
       .catch((error) => {
         if (error?.data?.success === false && componentMounted.current) {
           setIsError(true);
-          dispatch(updatePageLoaded(true));
+          setIsLoaded(true);
         }
       });
   };
@@ -135,12 +130,10 @@ export const Project = () => {
   ]);
 
   useEffect(() => {
-    dispatch(updatePageLoaded(false));
-
     id ? getRequestedData(id) : () => {
       if (componentMounted.current) {
         setIsError(true);
-        dispatch(updatePageLoaded(true));
+        setIsLoaded(true);
       }
     }
 
@@ -149,80 +142,83 @@ export const Project = () => {
     }
   }, []);
 
-  return (
+  return !isLoaded ? (
+    <Loader />
+  ) : (
     <>
       { isError && <Navigate to="/404" /> }
 
-      { projectData.project && (
-        <section className={ st.wrapper }>
-          <div
-            className={ st['hero-image'] }
-            style={ { backgroundImage: `url(${projectData.project?.backgroundImage})` } }
-          />
+      { projectData.project && isProject && (
+        <Box
+          className={ classnames(st.container, 'c-wrap') }
+          mt={ 5 }
+          mb={ 5 }
+        >
+          <section className={ st['info-wrapper'] }>
+            <Header
+              projectData={ projectData }
+              status={ status }
+            />
 
-          <div className={ classnames(st.container, 'c-flex') }>
-            <div className={ st['info-wrapper'] }>
-              <section
-                className={ st.project }
+            <Footer
+              projectData={ projectData }
+              markdownData={ markdownData }
+            />
+          </section>
+
+          { sales && (
+            <section className={ st.sticky }>
+              <div className={ st['sticky-content']}>
+                <StickyMenu
+                  projectLinkTitle={ id }
+                  project={ projectData.project }
+                  contract={ projectData.contract }
+                  sale={ sales[0] }
+                  projectCurrencyAbi={ projectData.projectCurrencyAbi }
+                  allowance={ projectData.allowance }
+                  image={ false }
+                  sticky
+                />
+              </div>
+            </section>
+          ) }
+        </Box>
+      ) }
+
+      { projectData.project && isProjects && (
+        <Box
+          className={ classnames(st.container) }
+          sx={ { flexDirection: 'column' } }
+          mt={ 5 }
+          mb={ 5 }
+        >
+          <div className="c-wrap-2">
+            <Header
+              projectData={ projectData }
+              status={ status }
+            />
+          </div>
+
+          { sales && (
+            <div className="c-wrap">
+              <Grid
+                container
+                className="c-sm-container"
+                columnSpacing={ { xs: 1, md: 1.5 } }
+                alignItems="stretch"
               >
-                <div className={ classnames({ 'c-flex': isProject }, st['hero-container']) }>
-                  <div className={ classnames(st.tint) }>
-                    {status &&
-                      <div className={ classnames(st.status, `c-font-14-20 c-font-bold c-status-${ProjectStatusService.transformStatus(status)}`) }>
-                        {status}
-                      </div>
-                    }
 
-                    <div
-                      className={ st.info }
-                    >
-                      <Box mt={isSmall ? 2 : 3}>
-                        <h3 className="c-font-48-51 c-sm-font-36-42">{ projectData.project?.projectName }</h3>
-                      </Box>
-
-                      <Box mt={2}>
-                        <p className="c-font-20-28 c-sm-font-16-22">{ projectData.project?.shortDescription }</p>
-                      </Box>
-
-                      <Box mt={ 1.87 }>
-                        <SocialMedia
-                          size="24"
-                          color="white"
-                          align="left"
-                          telegram={ projectData.project?.media?.telegram }
-                          discord={ projectData.project?.media?.discord }
-                          instagram={ projectData.project?.media?.instagram }
-                          twitter={ projectData.project?.media?.twitter }
-                          github={ projectData.project?.media?.github }
-                          linkedin={ projectData.project?.media?.linkedin }
-                          web={ projectData.project?.media?.projectSite }
-                          facebook={ projectData.project?.media?.facebook }
-                          reddit={ projectData.project?.media?.reddit }
-                          youtube={ projectData.project?.media?.youtube }
-                          medium={ projectData.project?.media?.medium }
-                        />
-                      </Box>
-
-                      { projectData.project?.participateButton && (
-                        <Box mt={5}>
-                          <Link
-                            href={ projectData.project.participateButton }
-                            target="_blank"
-                            rel="noreferrer"
-                            underline="none"
-                          >
-                            <Button type="secondary">Buy Now</Button>
-                          </Link>
-                        </Box>
-                      ) }
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              { isProjects && (
-                <section className={ st.sales }>
-                  { sales && sales.map((sale, si) => (
+                { sales.map((sale, si) => (
+                  <Grid
+                    className={ st.item }
+                    item
+                    lg={ 3 }
+                    md={ 4 }
+                    sm={ 6 }
+                    xs={ 12 }
+                    mt={ 1.5 }
+                    key={ sale.id }
+                  >
                     <StickyMenu
                       projectLinkTitle={ id }
                       project={ projectData.project }
@@ -233,69 +229,73 @@ export const Project = () => {
                       key={ si }
                       isProjects
                     />
-                  ))}
-                </section>
-              ) }
-
-              <Box
-                className={ classnames( st.description, { [st['content-container']]: !isProject } ) }
-                mb={ isSmall ? 1.25 : 5 }
-              >
-                { markdownData && <Markdown bucket={ markdownData.bucket }>{ markdownData.md }</Markdown> }
-
-                <Box mt={ isSmall ? 0 : 0.75 }>
-                  <SocialMedia
-                    color="black"
-                    align="left"
-                    size="24"
-                    telegram={ projectData.project?.media?.telegram }
-                    discord={ projectData.project?.media?.discord }
-                    instagram={ projectData.project?.media?.instagram }
-                    twitter={ projectData.project?.media?.twitter }
-                    github={ projectData.project?.media?.github }
-                    linkedin={ projectData.project?.media?.linkedin }
-                    web={ projectData.project?.media?.projectSite }
-                    facebook={ projectData.project?.media?.facebook }
-                    reddit={ projectData.project?.media?.reddit }
-                    youtube={ projectData.project?.media?.youtube }
-                    medium={ projectData.project?.media?.medium }
-                  />
-                </Box>
-
-                <Box mt={3}>
-                  {projectData.project?.participateButton &&
-                    <Link
-                      href={ projectData.project.participateButton }
-                      target="_blank"
-                      rel="noreferrer"
-                      underline="none"
-                    >
-                      <Button type="primary">Buy Now</Button>
-                    </Link>
-                  }
-                </Box>
-              </Box>
+                  </Grid>
+                )) }
+              </Grid>
             </div>
+          ) }
 
-            { isProject && sales && (
-              <section className={ st.sticky }>
-                <div className={ st['sticky-content']}>
+          <div className="c-wrap-2">
+            <Footer
+              projectData={ projectData }
+              markdownData={ markdownData }
+            />
+          </div>
+        </Box>
+      ) }
+
+      {/* { projectData.project && isProject && (
+        <Box
+          className={ classnames(st.container, 'c-wrap') }
+          mt={ 6.87 }
+        >
+          <section className={ st['info-wrapper'] }>
+            <Header
+              projectData={ projectData }
+              status={ status }
+            />
+
+            { isProjects && (
+              <section className={ st.sales }>
+                { sales && sales.map((sale, si) => (
                   <StickyMenu
                     projectLinkTitle={ id }
                     project={ projectData.project }
                     contract={ projectData.contract }
-                    sale={ sales[0] }
+                    sale={ sale }
                     projectCurrencyAbi={ projectData.projectCurrencyAbi }
                     allowance={ projectData.allowance }
-                    image={ false }
-                    sticky
+                    key={ si }
+                    isProjects
                   />
-                </div>
+                ))}
               </section>
             ) }
-          </div>
-        </section>
-      ) }
+
+            <Footer
+              projectData={ projectData }
+              markdownData={ markdownData }
+            />
+          </section>
+
+          { isProject && sales && (
+            <section className={ st.sticky }>
+              <div className={ st['sticky-content']}>
+                <StickyMenu
+                  projectLinkTitle={ id }
+                  project={ projectData.project }
+                  contract={ projectData.contract }
+                  sale={ sales[0] }
+                  projectCurrencyAbi={ projectData.projectCurrencyAbi }
+                  allowance={ projectData.allowance }
+                  image={ false }
+                  sticky
+                />
+              </div>
+            </section>
+          ) }
+        </Box>
+      ) } */}
     </>
   );
 }

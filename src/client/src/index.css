@@ -1,12 +1,23 @@
-body {
-  overflow: hidden;
-}
-
 @import './styles/animations.css';
 @import './styles/variables.css';
 @import './styles/typography.css';
 @import './styles/helper.css';
-@import './styles/indents.css';
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-family-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
 
 .os-theme-dark > .os-scrollbar > .os-scrollbar-track > .os-scrollbar-handle, .os-theme-light > .os-scrollbar > .os-scrollbar-track > .os-scrollbar-handle, .os-theme-dark > .os-scrollbar > .os-scrollbar-track, .os-theme-light > .os-scrollbar > .os-scrollbar-track {
   border-radius: 0;

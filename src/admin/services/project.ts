@@ -3,6 +3,7 @@ import Web3 from 'web3';
 
 import { getConfig } from '../config';
 import { getChain } from '../../shared/chainId';
+
 import { callProjectContract, ContractMethod } from '../../shared/contract';
 
 import { Candidate } from './../../db/entity/Candidate';
@@ -308,7 +309,7 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   if (!sale) throw new Error('no sale' + saleId);
 
-  const chain = getChain(sale.project.network);
+  const chain = await getChain(sale.project.network);
 
   console.log('start project cur');
 

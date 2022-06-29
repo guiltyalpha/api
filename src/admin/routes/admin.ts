@@ -18,7 +18,7 @@ import {
 import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
 import { saveImage } from '../services/image';
-import { createNetwork } from '../services/network';
+import { getNetworks, updateNetwork, createNetwork, deleteNetwork } from '../services/network';
 import {
   createHeroSection,
   createProject,
@@ -31,7 +31,7 @@ import {
   updateSale,
 } from '../services/project';
 import { addShortLink, deleteShortLink } from '../services/shortLink';
-import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
+import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/CreateNetworkDto';
 import { CreateProjectDto, UpdateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { GenerateDataDto } from '../types/dto/GenerateDataDto';
@@ -403,6 +403,16 @@ admin.post('/sale/:id/deploy', async (req, res, next) => {
   }
 });
 
+admin.get('/network', async (req, res, next) => {
+  try {
+    const networks = await getNetworks();
+
+    res.send(networks);
+  } catch (err) {
+    next(err);
+  }
+});
+
 admin.post('/network', async (req, res, next) => {
   try {
     const createNetworkDto = plainToClass(CreateNetworkDto, req.body, {
@@ -421,6 +431,46 @@ admin.post('/network', async (req, res, next) => {
     await createNetwork(createNetworkDto);
 
     res.send(true);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.put('/network/:id', async (req, res, next) => {
+  if (!req.params.id) next(new Error('No network id'));
+  try {
+    const updateNetworkDto = plainToClass(UpdateNetworkDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(updateNetworkDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    const networkId = parseInt(req.params.id, 10);
+
+    await updateNetwork(networkId, updateNetworkDto);
+
+    res.send(true);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.delete('/network/:id', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No network id'));
+
+    const networkId = parseInt(req.params.id, 10);
+
+    await deleteNetwork(networkId);
+
+    res.send({ success: true });
   } catch (err) {
     next(err);
   }

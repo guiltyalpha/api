@@ -38,7 +38,7 @@ export const DropList = ({
             borderColor: '#222222',
           },
           select: {
-            fontFamily: 'DM Sans, sans-serif',
+            fontFamily: 'var(--font-family-1)',
             '.c-icon': {
               display: 'none',
             },
@@ -63,7 +63,7 @@ export const DropList = ({
       MuiMenuItem: {
         styleOverrides: {
           root: {
-            fontFamily: 'DM Sans, sans-serif',
+            fontFamily: 'var(--font-family-1)',
             padding: '10px 20px',
             '&:focus': {
               backgroundColor: '#ffffff',

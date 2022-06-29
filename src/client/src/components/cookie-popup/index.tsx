@@ -18,7 +18,7 @@ export const CookiePopup = () => {
     <div className={ classnames(st.wrapper, 'slide-in-bottom') }>
       <section className={ st.content }>
         <Box
-          className="c-font-14-19 c-font-family-1"
+          className="c-font-14-19"
           component="p"
           mr={ 3 }
           mt={ 2 }

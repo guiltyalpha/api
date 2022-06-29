@@ -18,7 +18,7 @@ import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
 import { MintContractDto } from '../types/dto/MintContractDto';
 
 export const setupContract = async (setupContracDto: SetupContractDto) => {
-  const chain = getChain(setupContracDto.network);
+  const chain = await getChain(setupContracDto.network);
 
   const config = getConfig();
 
@@ -228,7 +228,7 @@ const deployContract = async (web3: Web3, bin: string, abi: AbiItem[], account: 
 };
 
 export const mintNfts = async (mintContractDto: MintContractDto) => {
-  const chain = getChain('BSC_TEST');
+  const chain = await getChain('BSC_TEST');
 
   const config = getConfig();
 

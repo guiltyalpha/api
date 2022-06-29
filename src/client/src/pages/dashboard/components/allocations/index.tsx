@@ -50,7 +50,7 @@ export const Allocations = ({
       { wallet.isConnected && (
         <>
           <section className={ st['items-head'] }>
-            <p className="c-font-color c-font-16-22 c-sm-font-24-30 c-md-font-32-38 c-fw-700 c-user-select-none">Your</p>
+            <p className="c-font-color c-font-16-22 c-sm-font-24-30 c-md-font-32-38 c-fw-500 c-user-select-none">Your</p>
 
             <Select
               selectedValue={ activeChainFilterStatus }
@@ -58,7 +58,7 @@ export const Allocations = ({
               onSelected={ setActiveChainFilterStatus }
             />
 
-            <p className="c-font-color c-font-16-22 c-sm-font-24-30 c-md-font-32-38 c-fw-700 c-user-select-none">alocations in</p>
+            <p className="c-font-color c-font-16-22 c-sm-font-24-30 c-md-font-32-38 c-fw-500 c-user-select-none">allocations in</p>
 
             { selectedChainId && listOfNetworks.length > 0 && networkSelect && (
               <Select

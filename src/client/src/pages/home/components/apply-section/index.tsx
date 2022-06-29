@@ -18,7 +18,7 @@ export const ApplySection = () => {
     >
       <div className={ st.content }>
         <Box
-          className="c-font-36-42 c-sm-font-40-48 c-md-font-48-56 c-font-family-1 c-font-color"
+          className="c-font-36-42 c-sm-font-40-48 c-md-font-48-56 c-font-color"
           component="h1"
           sx={ { fontWeight: 500 } }
         >
@@ -26,7 +26,7 @@ export const ApplySection = () => {
         </Box>
 
         <Box
-          className={ classnames(st.text, 'c-font-20-28 c-font-family-2 c-font-color') }
+          className={ classnames(st.text, 'c-font-20-28 c-font-color') }
           component="p"
           mt={ 2 }
           mb={ 5 }

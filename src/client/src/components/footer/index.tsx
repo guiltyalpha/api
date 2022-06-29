@@ -34,7 +34,10 @@ export const Footer = () => {
         <p className={ classnames(st['copyright-text'], 'c-font-12-16') }>© 2022 AlphaGuilty.</p>
 
         <div className={ classnames(st.nav, 'c-font-12-16') }>
-          <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
+          <Link
+            to="/terms-and-condition"
+            className={ st.link }
+          >Terms of Service</Link>
 
           <p className={ st.divider }>|</p>
 
@@ -67,15 +70,16 @@ export const Footer = () => {
 
         <Subscription />
 
-        <SocialMedia
-          color="white"
-          size="24"
-          align="left"
-          twitter={ SOCIAL_MEDIA_LINKS.twitter }
-          telegram={ SOCIAL_MEDIA_LINKS.telegram }
-          discord={ SOCIAL_MEDIA_LINKS.discord }
-          medium={ SOCIAL_MEDIA_LINKS.medium }
-        />
+        <Box mt={ 1.5 }>
+          <SocialMedia
+            size="20"
+            align="left"
+            twitter={ SOCIAL_MEDIA_LINKS.twitter }
+            telegram={ SOCIAL_MEDIA_LINKS.telegram }
+            discord={ SOCIAL_MEDIA_LINKS.discord }
+            medium={ SOCIAL_MEDIA_LINKS.medium }
+          />
+        </Box>
       </section>
     </footer>
   );

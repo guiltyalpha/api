@@ -113,6 +113,7 @@ const Header = styled(HeaderRoot)(
     fontFamily: 'var(--font-family-1)',
     fontSize: '14px',
     lineHeight: '19px',
+    letterSpacing: '3px',
     fontWeight: 500,
     textTransform: 'uppercase',
     display: 'none',
@@ -141,7 +142,7 @@ const Body = styled(BodyRoot)(
   ({ theme, mobile }) => ({
     color: 'var(--table-body-text-color)',
     fontFamily: 'var(--font-family-1)',
-    fontSize: '16px',
+    fontSize: '20px',
     lineHeight: '28px',
     fontWeight: 400,
 

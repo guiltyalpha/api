@@ -14,15 +14,13 @@
 }
 
 .disabled {
+  color: var(--menu-item-disabled-color);
   cursor: not-allowed;
 }
 
 .soon {
-  margin-left: 8px;
-  padding: 2px 4px;
-  color: var(--button-main-soon-text-color);
-  background-color: var(--button-main-soon-background-color);
-  border-radius: 62px;
+  margin-left: 4px;
+  color: var(--menu-item-disabled-color);
 }
 
 .link:not(.disabled):hover,

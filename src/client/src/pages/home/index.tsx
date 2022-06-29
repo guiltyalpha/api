@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useDispatch } from 'react-redux';
 
 import { store } from '@store/store';
-import { updatePageLoaded } from '@store/reducers';
 import { GetProjects, HeroSectionData } from '@common/interfaces';
+
+import { Loader } from '@components';
 
 import { HomeService } from './services';
 
@@ -14,16 +14,14 @@ import { FAQsSection } from './components/faqs-section';
 import { Partners } from './components/partners';
 
 export const Home = () => {
-  const dispatch = useDispatch();
   const componentMounted = useRef(true);
 
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
   const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
   const [heroSection, setHeroSection] = useState<HeroSectionData[]>([]);
 
   useEffect(() => {
-    dispatch(updatePageLoaded(false));
-
     const networks = store.getState().wallet.networks;
 
     Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
@@ -61,7 +59,7 @@ export const Home = () => {
           setUpcomingProjects(uProjects);
           setHeroSection(heroSection);
 
-          dispatch(updatePageLoaded(true));
+          setIsLoaded(true);
         }
       });
 
@@ -70,7 +68,9 @@ export const Home = () => {
     }
   }, []);
 
-  return (
+  return !isLoaded ? (
+    <Loader />
+  ) : (
     <div>
       { heroSection && <HeroSections data={ heroSection }/> }
 

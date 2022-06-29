@@ -98,7 +98,7 @@ const getDashboardSales = async (
       isNft: participation.sale.project.projectType === 'INO',
     };
 
-    const node = getChain(participation.sale.project.network);
+    const node = await getChain(participation.sale.project.network);
 
     const precision = getPrecision(participation.sale.minTokenPart);
 
@@ -136,6 +136,8 @@ const getDashboardSales = async (
       );
 
       if (sale.availableClaim > 0) {
+        const node = await getChain(participation.sale.project.network);
+
         const participantInfo = await callProjectContract(
           {
             contract: participation.sale.project.projectAddress,
