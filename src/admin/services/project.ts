@@ -254,13 +254,14 @@ export const createHeroSection = async (heroDto: CreateHeroSectionDto) => {
       savedHeroSection.priorityNumber,
     );
     await heroSectionRepository.save(updatedHeroSections);
-    return;
+    return newHeroSection.id;
   }
 
-  if (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length)
+  if (heroSections.length > 0 && (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length))
     throw new Error('priorityNumber value is wrong, must be subsequence');
 
   await heroSectionRepository.save(newHeroSection);
+  return newHeroSection.id;
 };
 
 export const updateHeroSection = async (heroSectionId: number, heroDto: UpdateHeroSectionDto) => {

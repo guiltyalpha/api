@@ -259,6 +259,7 @@ const models: TsoaRoute.Models = {
             "image": {"dataType":"string"},
             "description": {"dataType":"string"},
             "priorityNumber": {"dataType":"double"},
+            "status": {"dataType":"boolean"},
             "projectId": {"dataType":"double"},
         },
         "additionalProperties": false,
