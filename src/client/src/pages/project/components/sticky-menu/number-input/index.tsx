@@ -3,24 +3,32 @@ import { NumberFormatValues, SourceInfo } from 'react-number-format';
 
 import { NumberFormatInput } from '@components';
 
-export const NumberInput = (
-  props: {
-    className: string,
-    decimalScale: number,
-    disabled?: boolean,
-    inputRef?: React.RefObject<HTMLInputElement>,
-    value?: string,
-    onValueChange?: (values: NumberFormatValues, sourceInfo: SourceInfo) => void,
-  }) => {
+type Props = {
+  className: string,
+  decimalScale: number,
+  disabled?: boolean,
+  inputRef?: React.RefObject<HTMLInputElement>,
+  value?: string,
+  onValueChange?: (values: NumberFormatValues, sourceInfo: SourceInfo) => void,
+};
+
+export const NumberInput = ({
+  className,
+  decimalScale,
+  disabled,
+  inputRef,
+  value,
+  onValueChange,
+}: Props) => {
   return (
     <NumberFormatInput
-      decimalScale={props.decimalScale}
-      className={props.className}
-      inputProps={{ disabled: props.disabled }}
-      thousandSeparator={true}
-      inputRef={props.inputRef}
-      value={props.value}
-      onValueChange={props.onValueChange}
+      decimalScale={ decimalScale }
+      className={ className }
+      inputProps={ { disabled: disabled } }
+      thousandSeparator={ true }
+      inputRef={ inputRef }
+      value={ value }
+      onValueChange={ onValueChange }
     />
   );
 }

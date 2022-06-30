@@ -48,3 +48,11 @@
   height: 100%;
   object-fit: cover;
 }
+
+.items {
+  margin-top: 40px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}

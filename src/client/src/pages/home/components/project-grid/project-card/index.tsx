@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import classnames from 'classnames';
 import { Box } from '@mui/material';
 
 import { Card } from '@components';
@@ -38,7 +37,7 @@ export const ProjectCard = ({
 
             <div className={ st.decor }></div>
 
-            <p className="c-font-14-19 c-fw-500 c-font-color-2">{ saleDate || 'TBA' }</p>
+            <p className="c-font-14-19 c-fw-500 c-font-color">{ saleDate || 'TBA' }</p>
           </div>
 
           <Box
@@ -49,7 +48,7 @@ export const ProjectCard = ({
 
             <div className={ st.decor }></div>
 
-            <p className="c-font-14-19 c-fw-500 c-font-color-2">{ raise || 'TBA' }</p>
+            <p className="c-font-14-19 c-fw-500 c-font-color">{ raise || 'TBA' }</p>
           </Box>
         </Box>
       </Card>
