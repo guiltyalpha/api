@@ -4,240 +4,75 @@ import { Project } from '../../../../db/entity/Project';
 import { MediaDto } from './MediaDto';
 import { CreateSocialTaskDto } from './SocialTaskDto';
 
+export enum ProjectType {
+  IDO = 'IDO',
+  INO = 'INO',
+}
+
 export class CreateProjectDto {
-  @Expose()
-  @IsString()
   projectName!: string;
-
-  @Expose()
-  @IsString()
-  network!: Project['network'];
-
-  @Expose()
-  @IsString()
-  tokenSymbol!: string;
-
-  @Expose()
-  @IsString()
-  projectType!: 'IDO' | 'INO';
-
-  @Expose()
-  @IsString()
+  projectType!: ProjectType;
   projectAddress!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  tokenAddress!: string | null;
-
-  @Expose()
-  @IsString()
-  backgroundImage!: string;
-
-  @Expose()
-  @IsString()
-  avatar!: string;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  subscribeStartAt!: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  subscribeEndAt!: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsInstance(MediaDto)
-  @ValidateNested()
-  @Type(() => MediaDto)
-  media?: MediaDto;
-
-  @Expose()
-  @IsString()
   projectDescription!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  projectCurrency!: string | null;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  projectStartAt!: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  projectEndAt!: Date | null;
-
-  @Expose()
-  @IsString()
-  shortDescription!: string;
-
-  @Expose()
-  @IsString()
-  previewImage!: string;
-
-  @Expose()
-  @IsOptional()
-  @IsString()
-  participateButton!: string;
-
-  @Expose()
-  @IsBoolean()
-  showStickyMenu!: boolean;
-
-  @Expose()
-  @IsString()
+  projectCurrency?: string | null;
+  projectStartAt?: Date | null;
+  projectEndAt?: Date | null;
   projectCurrencyAddress!: string;
-
-  @Expose()
-  @IsString()
   projectCurrencyIcon!: string;
 
-  @Expose()
-  @IsString()
+  network!: Project['network'];
+
+  tokenSymbol!: string;
+  tokenAddress?: string | null;
+
+  backgroundImage!: string;
+  avatar!: string;
+  media!: MediaDto;
+  shortDescription!: string;
+  previewImage!: string;
+
+  participateButton?: string | null;
+  showStickyMenu!: boolean;
+
   linkTitle!: string;
 
-  @Expose()
-  @IsString()
-  @IsOptional()
-  whitelistProjectInfo!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  whitelistBasicInfo!: string;
-
-  @Expose()
-  @IsOptional()
-  socialTasks!: CreateSocialTaskDto[];
+  subscribeStartAt?: Date | null;
+  subscribeEndAt?: Date | null;
+  whitelistProjectInfo?: string | null;
+  whitelistBasicInfo?: string | null;
+  socialTasks?: CreateSocialTaskDto[] | null;
 }
 
 export class UpdateProjectDto {
-  @Expose()
-  @IsString()
-  @IsOptional()
   projectName?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  network?: Project['network'];
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  tokenSymbol?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  projectType?: 'IDO' | 'INO';
-
-  @Expose()
-  @IsString()
-  @IsOptional()
+  projectType?: ProjectType;
   projectAddress?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  tokenAddress?: string | null;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  backgroundImage?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  avatar?: string;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  subscribeStartAt?: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  subscribeEndAt?: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsInstance(MediaDto)
-  @ValidateNested()
-  @Type(() => MediaDto)
-  media?: MediaDto;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
   projectDescription?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  projectCurrency?: string | null;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  projectStartAt?: Date | null;
-
-  @Expose()
-  @IsOptional()
-  @IsDateString()
-  projectEndAt?: Date | null;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  shortDescription?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  previewImage?: string;
-
-  @Expose()
-  @IsOptional()
-  @IsString()
-  participateButton?: string;
-
-  @Expose()
-  @IsBoolean()
-  @IsOptional()
-  showStickyMenu?: boolean;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
+  projectCurrency?: string;
+  projectStartAt?: Date;
+  projectEndAt?: Date;
   projectCurrencyAddress?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
   projectCurrencyIcon?: string;
 
-  @Expose()
-  @IsString()
-  @IsOptional()
-  linkTitle?: string;
+  network?: Project['network'];
 
-  @Expose()
-  @IsString()
-  @IsOptional()
-  whitelistProjectInfo?: string;
+  tokenSymbol?: string;
+  tokenAddress?: string;
 
-  @Expose()
-  @IsString()
-  @IsOptional()
-  whitelistBasicInfo?: string;
+  backgroundImage?: string;
+  avatar?: string;
+  media?: MediaDto;
+  shortDescription?: string;
+  previewImage?: string;
+
+  participateButton?: string;
+  showStickyMenu?: boolean;
+
+  linkTitle?: string | null;
+
+  subscribeStartAt?: Date | null;
+  subscribeEndAt?: Date | null;
+  whitelistProjectInfo?: string | null;
+  whitelistBasicInfo?: string | null;
+  socialTasks?: CreateSocialTaskDto[] | null;
 }

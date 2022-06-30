@@ -20,13 +20,13 @@ export const createNetwork = async (createNetworkDto: CreateNetworkDto) => {
   await getRepository(Network).save(network);
 };
 
-export const updateNetwork = async (id: Network['id'], createNetworkDto: UpdateNetworkDto) => {
+export const updateNetwork = async (id: Network['id'], updateNetworkDto: UpdateNetworkDto) => {
   const networkRepository = getRepository(Network);
   const network = await networkRepository.findOne({
     id,
   });
   if (network) {
-    const updatedNetwork = { ...network, ...createNetworkDto };
+    const updatedNetwork = { ...network, ...updateNetworkDto };
     await networkRepository.save(updatedNetwork);
   }
 };

@@ -1,7 +1,5 @@
-import { RequestHandler } from 'express';
-import { Controller, Body, Post, Route, Tags, Middlewares, Security } from 'tsoa';
+import { Controller, Body, Post, Route, Tags, Security } from 'tsoa';
 
-import { bodyValidatingMidlleware } from '../middlewares';
 import { mintNfts, setupContract } from '../services/setupContract';
 import { MintContractDto } from '../types/dto/MintContractDto';
 import { SetupContractDto } from '../types/dto/SetupContractDto';
@@ -14,7 +12,6 @@ export class CpadController extends Controller {
    * setup contract
    */
   @Post('setup')
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(SetupContractDto))
   public createProject(@Body() setupContractDto: SetupContractDto) {
     return setupContract(setupContractDto);
   }
@@ -23,7 +20,6 @@ export class CpadController extends Controller {
    * Mint nft
    */
   @Post('mint')
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(MintContractDto))
   public mintNfts(@Body() mintContractDto: MintContractDto) {
     return mintNfts(mintContractDto);
   }

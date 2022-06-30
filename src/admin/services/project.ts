@@ -1,4 +1,4 @@
-import { getRepository, In, Not } from 'typeorm';
+import { getRepository } from 'typeorm';
 import Web3 from 'web3';
 
 import { getConfig } from '../config';
@@ -24,7 +24,7 @@ const dataToSale = (data: CreateSaleDto) => {
 
   const sale = new Sale();
   sale.headImage = data.headImage;
-  sale.hardCap = data.hardCap;
+  sale.hardCap = data.hardCap || null;
   sale.totalSupply = data.totalSupply;
   sale.maxAllocation = data.maxAllocation;
   sale.minAllocation = data.minAllocation;
@@ -49,26 +49,26 @@ const dataToProject = (data: CreateProjectDto) => {
   project.backgroundImage = data.backgroundImage;
   project.media = data.media;
   project.projectAddress = data.projectAddress;
-  project.projectCurrency = data.projectCurrency;
-  project.projectEndAt = data.projectEndAt;
-  project.projectStartAt = data.projectStartAt;
+  project.projectCurrency = data.projectCurrency || null;
+  project.projectEndAt = data.projectEndAt || null;
+  project.projectStartAt = data.projectStartAt || null;
   project.projectType = data.projectType;
   project.projectDescription = data.projectDescription;
   project.projectName = data.projectName;
-  project.subscribeEndAt = data.subscribeEndAt;
-  project.subscribeStartAt = data.subscribeStartAt;
-  project.tokenAddress = data.tokenAddress;
+  project.subscribeEndAt = data.subscribeEndAt || null;
+  project.subscribeStartAt = data.subscribeStartAt || null;
+  project.tokenAddress = data.tokenAddress || null;
   project.tokenSymbol = data.tokenSymbol;
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
-  project.participateButton = data.participateButton;
+  project.participateButton = data.participateButton || null;
   project.showStickyMenu = data.showStickyMenu;
   project.projectCurrencyAddress = data.projectCurrencyAddress;
   project.projectCurrencyIcon = data.projectCurrencyIcon;
   project.network = data.network;
   project.linkTitle = data.linkTitle;
-  project.whitelistProjectInfo = data.whitelistProjectInfo;
-  project.whitelistBasicInfo = data.whitelistBasicInfo;
+  project.whitelistProjectInfo = data.whitelistProjectInfo || null;
+  project.whitelistBasicInfo = data.whitelistBasicInfo || null;
 
   return project;
 };
@@ -105,7 +105,7 @@ export const updateProject = async (id: Project['id'], data: UpdateProjectDto) =
   const project = await projectRepository.findOne({
     id,
   });
-  const updatedProject = { ...project, ...data };
+  const updatedProject = { ...project, ...data } as Project;
   await projectRepository.save(updatedProject);
 };
 

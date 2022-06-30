@@ -1,6 +1,4 @@
-import { RequestHandler } from 'express';
-import { Body, Controller, Delete, Get, Middlewares, Path, Post, Put, Route, Security, Tags } from 'tsoa';
-import { bodyValidatingMidlleware } from '../../middlewares';
+import { Body, Controller, Delete, Get, Path, Post, Put, Route, Security, Tags } from 'tsoa';
 import { createHeroSection, deleteHeroSection, getHeroSections, updateHeroSection } from '../../services/project';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../../types/dto/HeroSectionDto';
 
@@ -20,7 +18,6 @@ export class HeroSectionController extends Controller {
    * Create new hero section
    */
   @Post()
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(CreateHeroSectionDto))
   public async createHeroSection(@Body() createHeroSectionDto: CreateHeroSectionDto) {
     const heroSectionId = await createHeroSection(createHeroSectionDto);
 
@@ -31,7 +28,6 @@ export class HeroSectionController extends Controller {
    * Update hero section by heroSectionId
    */
   @Put('{heroSectionId}')
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(UpdateHeroSectionDto))
   public async updateHeroSection(@Path() heroSectionId: number, @Body() updateHeroSectionDto: UpdateHeroSectionDto) {
     await updateHeroSection(heroSectionId, updateHeroSectionDto);
 

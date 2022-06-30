@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { ValidateError } from 'tsoa';
 
 import { errorToLoggerProps, logger } from '../../shared/logger';
 import { getConfig } from '../config';
@@ -17,8 +18,12 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
     log.error('Validation Failed');
     return res.status(err.statusCode).send(responseHandler('Validation Faile', err.message));
   }
+  if (err instanceof ValidateError) {
+    log.error('Validation Failed');
+    return res.status(400).send(responseHandler('Validation Faile', JSON.stringify(err.fields)));
+  }
 
-  log.error({ props: errorToLoggerProps(err) });
+  log.error(`${err.name} - ${err.message}`);
   return res.status(500).send(responseHandler('Internal Server Error', err.message));
 }
 

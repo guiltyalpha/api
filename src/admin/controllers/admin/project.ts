@@ -1,8 +1,12 @@
-import { RequestHandler } from 'express';
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Middlewares, Security } from 'tsoa';
-import { bodyValidatingMidlleware } from '../../middlewares/validating';
+import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
-import { createProject, deleteProject, getProject, updateProject } from '../../services/project';
+import {
+  createProject,
+  deleteProject,
+  getProject,
+  getWhitelistCandidates,
+  updateProject,
+} from '../../services/project';
 import { CreateProjectDto, UpdateProjectDto } from '../../types/dto/project/ProjectDto';
 
 @Route('admin/project')
@@ -21,7 +25,6 @@ export class ProjectController extends Controller {
    * Create new project
    */
   @Post()
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(CreateProjectDto))
   public async createProject(@Body() createProjectDto: CreateProjectDto) {
     const projectId = await createProject(createProjectDto);
 
@@ -32,7 +35,6 @@ export class ProjectController extends Controller {
    * Update project by projectId
    */
   @Put('{projectId}')
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(UpdateProjectDto))
   public async updateProject(@Path() projectId: number, @Body() updateProjectDto: UpdateProjectDto) {
     await updateProject(projectId, updateProjectDto);
 
@@ -47,5 +49,13 @@ export class ProjectController extends Controller {
     await deleteProject(projectId);
 
     return { success: true };
+  }
+
+  /**
+   * Get whitelisted candidates by projectId
+   */
+  @Get('{projectId}/whitelist')
+  public getWhitelistedCandidates(@Path() projectId: number) {
+    return getWhitelistCandidates(projectId);
   }
 }
