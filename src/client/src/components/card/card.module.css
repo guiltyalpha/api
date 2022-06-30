@@ -42,6 +42,7 @@
 
 .title {
   padding-right: 30px;
+  word-break: break-word;
 }
 
 @supports ((display: -webkit-box) or (-webkit-box-orient: vertical) or (-webkit-line-clamp: 2)) {

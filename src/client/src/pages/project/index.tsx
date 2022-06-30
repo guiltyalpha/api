@@ -50,11 +50,11 @@ export const Project = () => {
     return text;
   };
 
-  function setupSmartContractData(
+  const setupSmartContractData = (
     abi: ethers.ethers.ContractInterface,
     contractAddress: string,
     chainId: number,
-  ): ethers.ethers.Contract {
+  ): ethers.ethers.Contract => {
     if (WalletService.ethereum) {
       const node = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
 
@@ -72,49 +72,44 @@ export const Project = () => {
     }, 0);
   };
 
-  const getRequestedData = (id: string) => {
-    ProjectService.getProject(id)
-      .then((projectData: GetProject) => {
-        const abiPromise = ProjectService.getAbi(projectData.isNFT ? 'erc721' : 'erc20');
-        const projectCurrencyAbiPromise = ProjectService.getProjectCurrencyAbi();
-        const projectPromise = Promise.resolve(projectData);
+  const getRequestedData = async (id: string) => {
+    try {
+      const projectData = await ProjectService.getProject(id);
+      const abiData = await ProjectService.getAbi(projectData.isNFT ? 'erc721' : 'erc20');
+      const projectCurrencyAbiData = await ProjectService.getProjectCurrencyAbi();
 
-        return Promise.all([abiPromise, projectCurrencyAbiPromise, projectPromise]);
-      })
-      .then(async ([abiData, projectCurrencyAbiData, projectData]: [any, any, GetProject]) => {
-        if (componentMounted.current) {
-          setMarkdownData({
-            md: parseMd(projectData.projectDescription),
-            bucket: projectData.bucket,
-          });
+      if (componentMounted.current) {
+        setMarkdownData({
+          md: parseMd(projectData.projectDescription),
+          bucket: projectData.bucket,
+        });
 
-          setStatus(ProjectStatusService.getProjectStatus({
-            subscribeStartAt: projectData.subscribeStartAt,
-            subscribeEndAt: projectData.subscribeEndAt,
-            projectStartAt: projectData.projectStartAt,
-            projectEndAt: projectData.projectEndAt,
-          }));
-        }
+        setStatus(ProjectStatusService.getProjectStatus({
+          subscribeStartAt: projectData.subscribeStartAt,
+          subscribeEndAt: projectData.subscribeEndAt,
+          projectStartAt: projectData.projectStartAt,
+          projectEndAt: projectData.projectEndAt,
+        }));
+      }
 
-        const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
-        const allowance = getAllowance(projectData);
+      const contract = setupSmartContractData(abiData, projectData.projectAddress, projectData.chainId);
+      const allowance = getAllowance(projectData);
 
-        if (componentMounted.current) {
-          setSales(projectData.sales);
-          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
-          setIsLoaded(true);
-        }
-      })
-      .catch((error) => {
-        if (error?.data?.success === false && componentMounted.current) {
-          setIsError(true);
-          setIsLoaded(true);
-        }
-      });
+      if (componentMounted.current) {
+        setSales(projectData.sales);
+        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
+        setIsLoaded(true);
+      }
+    } catch (error: any) {
+      if (error?.data?.success === false && componentMounted.current) {
+        setIsError(true);
+        setIsLoaded(true);
+      }
+    }
   };
 
   const isProject = useMemo(() => {
-    return projectData.project?.showStickyMenu && isDesktop && sales.length === 1;
+    return projectData.project?.showStickyMenu && sales.length === 1;
   }, [
     projectData,
     isDesktop,
@@ -122,7 +117,11 @@ export const Project = () => {
   ]);
 
   const isProjects = useMemo(() => {
-    return projectData.project?.showStickyMenu && isDesktop && sales.length > 1;
+    if(!projectData || !sales) {
+      return false;
+    }
+
+    return projectData.project?.showStickyMenu  && sales.length > 1 || sales.length === 0;
   }, [
     projectData,
     isDesktop,
@@ -131,10 +130,8 @@ export const Project = () => {
 
   useEffect(() => {
     id ? getRequestedData(id) : () => {
-      if (componentMounted.current) {
-        setIsError(true);
-        setIsLoaded(true);
-      }
+      setIsError(true);
+      setIsLoaded(true);
     }
 
     return () => {
@@ -148,7 +145,7 @@ export const Project = () => {
     <>
       { isError && <Navigate to="/404" /> }
 
-      { projectData.project && isProject && (
+      { projectData.project && isProject && !isError && (
         <Box
           className={ classnames(st.container, 'c-wrap') }
           mt={ 5 }
@@ -166,7 +163,7 @@ export const Project = () => {
             />
           </section>
 
-          { sales && (
+          { sales && isDesktop && (
             <section className={ st.sticky }>
               <div className={ st['sticky-content']}>
                 <StickyMenu
@@ -185,7 +182,7 @@ export const Project = () => {
         </Box>
       ) }
 
-      { projectData.project && isProjects && (
+      { projectData.project && isProjects && !isError && (
         <Box
           className={ classnames(st.container) }
           sx={ { flexDirection: 'column' } }
@@ -199,7 +196,7 @@ export const Project = () => {
             />
           </div>
 
-          { sales && (
+          { sales && isDesktop && (
             <div className="c-wrap">
               <Grid
                 container
@@ -243,59 +240,6 @@ export const Project = () => {
           </div>
         </Box>
       ) }
-
-      {/* { projectData.project && isProject && (
-        <Box
-          className={ classnames(st.container, 'c-wrap') }
-          mt={ 6.87 }
-        >
-          <section className={ st['info-wrapper'] }>
-            <Header
-              projectData={ projectData }
-              status={ status }
-            />
-
-            { isProjects && (
-              <section className={ st.sales }>
-                { sales && sales.map((sale, si) => (
-                  <StickyMenu
-                    projectLinkTitle={ id }
-                    project={ projectData.project }
-                    contract={ projectData.contract }
-                    sale={ sale }
-                    projectCurrencyAbi={ projectData.projectCurrencyAbi }
-                    allowance={ projectData.allowance }
-                    key={ si }
-                    isProjects
-                  />
-                ))}
-              </section>
-            ) }
-
-            <Footer
-              projectData={ projectData }
-              markdownData={ markdownData }
-            />
-          </section>
-
-          { isProject && sales && (
-            <section className={ st.sticky }>
-              <div className={ st['sticky-content']}>
-                <StickyMenu
-                  projectLinkTitle={ id }
-                  project={ projectData.project }
-                  contract={ projectData.contract }
-                  sale={ sales[0] }
-                  projectCurrencyAbi={ projectData.projectCurrencyAbi }
-                  allowance={ projectData.allowance }
-                  image={ false }
-                  sticky
-                />
-              </div>
-            </section>
-          ) }
-        </Box>
-      ) } */}
     </>
   );
 }

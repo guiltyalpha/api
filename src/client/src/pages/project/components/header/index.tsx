@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box } from '@mui/material';
 
+import { store } from '@store/store';
 import { IProjectData } from '../../models';
 
 import { Button, Link, SocialMedia, Status, Image } from '@components';
@@ -16,17 +17,27 @@ export const Header = ({
   projectData,
   status,
 }: Props) => {
+  const network = useMemo(() => {
+    const networks = store.getState().wallet.networks;
+    const network = networks.find(n => n.chainId === projectData.project.chainId);
+
+    return network;
+  }, [projectData]);
+
   return (
     <header className="c-font-color">
       <Box sx={ { display: 'flex', alignItems: 'center' } }>
-        { status && <Status status={ status } />}
-
-        { projectData?.project?.projectCurrencyIcon && (
+        { status &&
           <Box
-            className={ st.network }
-            ml={ 1.5 }
+            mr={ 1.5 }
           >
-            <img src={ projectData?.project?.projectCurrencyIcon } alt={ projectData?.project?.projectCurrency }/>
+            <Status status={ status } />
+          </Box>
+        }
+
+        { network && (
+          <Box className={ st.network }>
+            <img src={ network.icon } alt={ network.networkName }/>
           </Box>
         ) }
       </Box>
