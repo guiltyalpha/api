@@ -296,14 +296,19 @@ const models: TsoaRoute.Models = {
     "UpdateNetworkDto": {
         "dataType": "refObject",
         "properties": {
-            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
-            "chainId": {"dataType":"double","required":true},
-            "icon": {"dataType":"string","required":true},
-            "rpcUrl": {"dataType":"string","required":true},
-            "blockExplorer": {"dataType":"string","required":true},
-            "currencySymbol": {"dataType":"string","required":true},
+            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}]},
+            "chainId": {"dataType":"double"},
+            "icon": {"dataType":"string"},
+            "rpcUrl": {"dataType":"string"},
+            "blockExplorer": {"dataType":"string"},
+            "currencySymbol": {"dataType":"string"},
         },
         "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ProjectType": {
+        "dataType": "refEnum",
+        "enums": ["IDO","INO"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "MediaDto": {
@@ -341,30 +346,30 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "projectName": {"dataType":"string","required":true},
-            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
-            "tokenSymbol": {"dataType":"string","required":true},
-            "projectType": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["IDO"]},{"dataType":"enum","enums":["INO"]}],"required":true},
+            "projectType": {"ref":"ProjectType","required":true},
             "projectAddress": {"dataType":"string","required":true},
-            "tokenAddress": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
-            "backgroundImage": {"dataType":"string","required":true},
-            "avatar": {"dataType":"string","required":true},
-            "subscribeStartAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
-            "subscribeEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
-            "media": {"ref":"MediaDto"},
             "projectDescription": {"dataType":"string","required":true},
-            "projectCurrency": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
-            "projectStartAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
-            "projectEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
-            "shortDescription": {"dataType":"string","required":true},
-            "previewImage": {"dataType":"string","required":true},
-            "participateButton": {"dataType":"string","required":true},
-            "showStickyMenu": {"dataType":"boolean","required":true},
+            "projectCurrency": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "projectStartAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "projectEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "projectCurrencyAddress": {"dataType":"string","required":true},
             "projectCurrencyIcon": {"dataType":"string","required":true},
+            "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
+            "tokenSymbol": {"dataType":"string","required":true},
+            "tokenAddress": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "backgroundImage": {"dataType":"string","required":true},
+            "avatar": {"dataType":"string","required":true},
+            "media": {"ref":"MediaDto","required":true},
+            "shortDescription": {"dataType":"string","required":true},
+            "previewImage": {"dataType":"string","required":true},
+            "participateButton": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "showStickyMenu": {"dataType":"boolean","required":true},
             "linkTitle": {"dataType":"string","required":true},
-            "whitelistProjectInfo": {"dataType":"string","required":true},
-            "whitelistBasicInfo": {"dataType":"string","required":true},
-            "socialTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateSocialTaskDto"},"required":true},
+            "subscribeStartAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "subscribeEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "whitelistProjectInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "whitelistBasicInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "socialTasks": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"CreateSocialTaskDto"}},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
     },
@@ -373,29 +378,30 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "projectName": {"dataType":"string"},
+            "projectType": {"ref":"ProjectType"},
+            "projectAddress": {"dataType":"string"},
+            "projectDescription": {"dataType":"string"},
+            "projectCurrency": {"dataType":"string"},
+            "projectStartAt": {"dataType":"datetime"},
+            "projectEndAt": {"dataType":"datetime"},
+            "projectCurrencyAddress": {"dataType":"string"},
+            "projectCurrencyIcon": {"dataType":"string"},
             "network": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}]},
             "tokenSymbol": {"dataType":"string"},
-            "projectType": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["IDO"]},{"dataType":"enum","enums":["INO"]}]},
-            "projectAddress": {"dataType":"string"},
-            "tokenAddress": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "tokenAddress": {"dataType":"string"},
             "backgroundImage": {"dataType":"string"},
             "avatar": {"dataType":"string"},
-            "subscribeStartAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "subscribeEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "media": {"ref":"MediaDto"},
-            "projectDescription": {"dataType":"string"},
-            "projectCurrency": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "projectStartAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "projectEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "shortDescription": {"dataType":"string"},
             "previewImage": {"dataType":"string"},
             "participateButton": {"dataType":"string"},
             "showStickyMenu": {"dataType":"boolean"},
-            "projectCurrencyAddress": {"dataType":"string"},
-            "projectCurrencyIcon": {"dataType":"string"},
-            "linkTitle": {"dataType":"string"},
-            "whitelistProjectInfo": {"dataType":"string"},
-            "whitelistBasicInfo": {"dataType":"string"},
+            "linkTitle": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "subscribeStartAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "subscribeEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "whitelistProjectInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "whitelistBasicInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "socialTasks": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"CreateSocialTaskDto"}},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
     },
@@ -406,7 +412,7 @@ const models: TsoaRoute.Models = {
             "tokenHolder": {"dataType":"string","required":true},
             "totalSupply": {"dataType":"double","required":true},
             "headImage": {"dataType":"string","required":true},
-            "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "hardCap": {"dataType":"double"},
             "vesting": {"dataType":"array","array":{"dataType":"double"},"required":true},
             "minAllocation": {"dataType":"double","required":true},
             "maxAllocation": {"dataType":"double","required":true},
@@ -429,7 +435,7 @@ const models: TsoaRoute.Models = {
             "tokenHolder": {"dataType":"string"},
             "totalSupply": {"dataType":"double"},
             "headImage": {"dataType":"string"},
-            "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "hardCap": {"dataType":"double"},
             "vesting": {"dataType":"array","array":{"dataType":"double"}},
             "minAllocation": {"dataType":"double"},
             "maxAllocation": {"dataType":"double"},
@@ -458,11 +464,11 @@ const models: TsoaRoute.Models = {
     "UpdateSocialTaskDto": {
         "dataType": "refObject",
         "properties": {
-            "socialMedia": {"ref":"SocialMedia","required":true},
-            "taskTitle": {"dataType":"string","required":true},
-            "taskDescription": {"dataType":"string","required":true},
-            "actionTitle": {"dataType":"string","required":true},
-            "actionLink": {"dataType":"string","required":true},
+            "socialMedia": {"ref":"SocialMedia"},
+            "taskTitle": {"dataType":"string"},
+            "taskDescription": {"dataType":"string"},
+            "actionTitle": {"dataType":"string"},
+            "actionLink": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -988,6 +994,32 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.deleteProject.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/project/:projectId/whitelist',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(ProjectController)),
+            ...(fetchMiddlewares<RequestHandler>(ProjectController.prototype.getWhitelistedCandidates)),
+
+            function ProjectController_getWhitelistedCandidates(request: any, response: any, next: any) {
+            const args = {
+                    projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new ProjectController();
+
+
+              const promise = controller.getWhitelistedCandidates.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

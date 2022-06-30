@@ -1,6 +1,4 @@
-import { RequestHandler } from 'express';
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Middlewares, Security } from 'tsoa';
-import { bodyValidatingMidlleware } from '../../middlewares/validating';
+import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
 import { createSocialTask, deleteSocialTask, getSocialTasks, updateSocialTask } from '../../services/project';
 import { CreateSocialTaskDto, UpdateSocialTaskDto } from '../../types/dto/project/SocialTaskDto';
@@ -21,7 +19,6 @@ export class SocialTaskController extends Controller {
    * Create new socialtasks for whitelisted project
    */
   @Post()
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(CreateSocialTaskDto))
   public async createSocialTaskByProjectId(
     @Path() projectId: number,
     @Body() createSocialTaskDto: CreateSocialTaskDto,
@@ -34,7 +31,6 @@ export class SocialTaskController extends Controller {
    * Update socialtasks by socialTaskId
    */
   @Put('{socialTaskId}')
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(UpdateSocialTaskDto))
   public async updateSocialTaskByProjectId(
     @Path() projectId: number,
     @Path() socialTaskId: number,

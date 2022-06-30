@@ -1,6 +1,4 @@
-import { RequestHandler } from 'express';
-import { Controller, Path, Body, Post, Put, Delete, Route, Tags, Middlewares, Security } from 'tsoa';
-import { bodyValidatingMidlleware } from '../../middlewares/validating';
+import { Controller, Path, Body, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
 import { createSale, deleteSale, deploySale, updateSale } from '../../services/project';
 import { CreateSaleDto, UpdateSaleDto } from '../../types/dto/SaleDto';
@@ -13,7 +11,6 @@ export class SaleController extends Controller {
    * Create new sale
    */
   @Post()
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(CreateSaleDto))
   public async createSale(@Body() createSaleDto: CreateSaleDto) {
     const saleId = await createSale(createSaleDto);
 
@@ -24,7 +21,6 @@ export class SaleController extends Controller {
    * Update sale by saleId
    */
   @Put('{saleId}')
-  @Middlewares<RequestHandler>(bodyValidatingMidlleware(UpdateSaleDto))
   public async updateSale(@Path() saleId: number, @Body() updateSaleDto: UpdateSaleDto) {
     await updateSale(saleId, updateSaleDto);
 

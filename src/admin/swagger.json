@@ -861,16 +861,15 @@
 						"type": "string"
 					}
 				},
-				"required": [
-					"networkName",
-					"chainId",
-					"icon",
-					"rpcUrl",
-					"blockExplorer",
-					"currencySymbol"
-				],
 				"type": "object",
 				"additionalProperties": false
+			},
+			"ProjectType": {
+				"enum": [
+					"IDO",
+					"INO"
+				],
+				"type": "string"
 			},
 			"MediaDto": {
 				"properties": {
@@ -947,56 +946,11 @@
 					"projectName": {
 						"type": "string"
 					},
-					"network": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						]
-					},
-					"tokenSymbol": {
-						"type": "string"
-					},
 					"projectType": {
-						"type": "string",
-						"enum": [
-							"IDO",
-							"INO"
-						]
+						"$ref": "#/components/schemas/ProjectType"
 					},
 					"projectAddress": {
 						"type": "string"
-					},
-					"tokenAddress": {
-						"type": "string",
-						"nullable": true
-					},
-					"backgroundImage": {
-						"type": "string"
-					},
-					"avatar": {
-						"type": "string"
-					},
-					"subscribeStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"subscribeEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"media": {
-						"$ref": "#/components/schemas/MediaDto"
 					},
 					"projectDescription": {
 						"type": "string"
@@ -1015,6 +969,43 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"projectCurrencyAddress": {
+						"type": "string"
+					},
+					"projectCurrencyIcon": {
+						"type": "string"
+					},
+					"network": {
+						"type": "string",
+						"enum": [
+							"BSC",
+							"ETH",
+							"RINKEBY",
+							"BSC_TEST",
+							"FUJI",
+							"AVALANCHE",
+							"POLYGON",
+							"MUMBAI",
+							"HARMONY",
+							"HARMONY_TEST"
+						]
+					},
+					"tokenSymbol": {
+						"type": "string"
+					},
+					"tokenAddress": {
+						"type": "string",
+						"nullable": true
+					},
+					"backgroundImage": {
+						"type": "string"
+					},
+					"avatar": {
+						"type": "string"
+					},
+					"media": {
+						"$ref": "#/components/schemas/MediaDto"
+					},
 					"shortDescription": {
 						"type": "string"
 					},
@@ -1022,58 +1013,57 @@
 						"type": "string"
 					},
 					"participateButton": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"showStickyMenu": {
 						"type": "boolean"
 					},
-					"projectCurrencyAddress": {
-						"type": "string"
-					},
-					"projectCurrencyIcon": {
-						"type": "string"
-					},
 					"linkTitle": {
 						"type": "string"
 					},
+					"subscribeStartAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"subscribeEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
 					"whitelistProjectInfo": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"whitelistBasicInfo": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"socialTasks": {
 						"items": {
 							"$ref": "#/components/schemas/CreateSocialTaskDto"
 						},
-						"type": "array"
+						"type": "array",
+						"nullable": true
 					}
 				},
 				"required": [
 					"projectName",
-					"network",
-					"tokenSymbol",
 					"projectType",
 					"projectAddress",
-					"tokenAddress",
-					"backgroundImage",
-					"avatar",
-					"subscribeStartAt",
-					"subscribeEndAt",
 					"projectDescription",
-					"projectCurrency",
-					"projectStartAt",
-					"projectEndAt",
-					"shortDescription",
-					"previewImage",
-					"participateButton",
-					"showStickyMenu",
 					"projectCurrencyAddress",
 					"projectCurrencyIcon",
-					"linkTitle",
-					"whitelistProjectInfo",
-					"whitelistBasicInfo",
-					"socialTasks"
+					"network",
+					"tokenSymbol",
+					"backgroundImage",
+					"avatar",
+					"media",
+					"shortDescription",
+					"previewImage",
+					"showStickyMenu",
+					"linkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1083,6 +1073,32 @@
 					"projectName": {
 						"type": "string"
 					},
+					"projectType": {
+						"$ref": "#/components/schemas/ProjectType"
+					},
+					"projectAddress": {
+						"type": "string"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"projectCurrency": {
+						"type": "string"
+					},
+					"projectStartAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"projectEndAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"projectCurrencyAddress": {
+						"type": "string"
+					},
+					"projectCurrencyIcon": {
+						"type": "string"
+					},
 					"network": {
 						"type": "string",
 						"enum": [
@@ -1101,19 +1117,8 @@
 					"tokenSymbol": {
 						"type": "string"
 					},
-					"projectType": {
-						"type": "string",
-						"enum": [
-							"IDO",
-							"INO"
-						]
-					},
-					"projectAddress": {
-						"type": "string"
-					},
 					"tokenAddress": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"backgroundImage": {
 						"type": "string"
@@ -1121,35 +1126,8 @@
 					"avatar": {
 						"type": "string"
 					},
-					"subscribeStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"subscribeEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
 					"media": {
 						"$ref": "#/components/schemas/MediaDto"
-					},
-					"projectDescription": {
-						"type": "string"
-					},
-					"projectCurrency": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
 					},
 					"shortDescription": {
 						"type": "string"
@@ -1163,20 +1141,34 @@
 					"showStickyMenu": {
 						"type": "boolean"
 					},
-					"projectCurrencyAddress": {
-						"type": "string"
-					},
-					"projectCurrencyIcon": {
-						"type": "string"
-					},
 					"linkTitle": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
+					},
+					"subscribeStartAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"subscribeEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
 					},
 					"whitelistProjectInfo": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"whitelistBasicInfo": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
+					},
+					"socialTasks": {
+						"items": {
+							"$ref": "#/components/schemas/CreateSocialTaskDto"
+						},
+						"type": "array",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -1196,8 +1188,7 @@
 					},
 					"hardCap": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"vesting": {
 						"items": {
@@ -1254,7 +1245,6 @@
 					"tokenHolder",
 					"totalSupply",
 					"headImage",
-					"hardCap",
 					"vesting",
 					"minAllocation",
 					"maxAllocation",
@@ -1285,8 +1275,7 @@
 					},
 					"hardCap": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"vesting": {
 						"items": {
@@ -1376,13 +1365,6 @@
 						"type": "string"
 					}
 				},
-				"required": [
-					"socialMedia",
-					"taskTitle",
-					"taskDescription",
-					"actionTitle",
-					"actionLink"
-				],
 				"type": "object",
 				"additionalProperties": false
 			}
@@ -2223,6 +2205,46 @@
 						}
 					}
 				}
+			}
+		},
+		"/admin/project/{projectId}/whitelist": {
+			"get": {
+				"operationId": "GetWhitelistedCandidates",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Candidate"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get whitelisted candidates by projectId",
+				"tags": [
+					"project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
 			}
 		},
 		"/admin/sale": {
