@@ -391,6 +391,11 @@
   --hero-section-type-color: var(--color-gr2);
   --hero-section-slider-pagination-color: var(--color-g8);
 
+
+  /* markdown */
+  --markdown-link-color: var(--color-gr2);
+  --markdown-blockquote-background-color: var(--color-b12);
+
   /* image */
   --image-background-color: var(--color-g12);
 

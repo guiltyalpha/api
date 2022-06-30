@@ -3,6 +3,7 @@
   font-style: normal;
   font-weight: 500;
   line-height: 56px;
+  letter-spacing: -0.02em;
 }
 
 .markdown h2 {
@@ -16,7 +17,7 @@
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 28px;
+  line-height: 24px;
 }
 
 .markdown h4 {
