@@ -1,12 +1,8 @@
-import { Expose } from 'class-transformer';
-import { IsString } from 'class-validator';
+import { Example } from 'tsoa';
 
 export class LoginDto {
-  @Expose()
-  @IsString()
+  @Example('somelogintest')
   login!: string;
-
-  @Expose()
-  @IsString()
+  @Example('adminPasswordtest')
   password!: string;
 }
