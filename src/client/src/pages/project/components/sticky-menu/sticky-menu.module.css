@@ -1,15 +1,17 @@
 .wrapper {
-  width: 100%;
-  max-width: 300px;
+  position: relative;
+  width: 263px;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--sticky-menu-border-color);
+  background-color: var(--sticky-menu-background-color);
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 .wrapper.sticky {
   width: 40vw;
-  max-width: 364px;
-  min-width: 260px;
+  max-width: 350px;
+  min-width: 263px;
 }
 
 .avatar img {
@@ -21,53 +23,110 @@
 }
 
 .content {
-  padding: 20px 20px 25px 20px;
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  background-color: var(--sticky-menu-background-color);
-  overflow: hidden;
-}
-
-.info-wrapper {
-  flex: 1;
-}
-
-.info {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-}
-
-.calculator {
-  margin-bottom: auto;
-}
-
-.button-wrap {
   position: relative;
+  margin-top: -75px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(34, 39, 39, 0) 0%, rgba(34, 39, 39, 0.0086472) 6.67%, rgba(34, 39, 39, 0.03551) 13.33%, rgba(34, 39, 39, 0.0816599) 20%, rgba(34, 39, 39, 0.147411) 26.67%, rgba(34, 39, 39, 0.231775) 33.33%, rgba(34, 39, 39, 0.331884) 40%, rgba(34, 39, 39, 0.442691) 46.67%, rgba(34, 39, 39, 0.557309) 53.33%, rgba(34, 39, 39, 0.668116) 60%, rgba(34, 39, 39, 0.768225) 66.67%, rgba(34, 39, 39, 0.852589) 73.33%, rgba(34, 39, 39, 0.91834) 80%, rgba(34, 39, 39, 0.96449) 86.67%, rgba(34, 39, 39, 0.991353) 93.33%, #222727 100%);
 }
 
-.sale-end-error {
-  position: absolute;
-  top: 47px;
-  left: 0;
+.content.sticky {
+  margin-top: 0;
 }
 
 .goal {
   display: flex;
   align-items: center;
+  justify-content: center;
+  color: var(--sticky-menu-goal-color);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.info-decor {
+  height: 15px;
+  min-width: 10px;
+  flex: 1;
+  margin: 0 5px 5px;
+  background-image: linear-gradient(to right, var(--sticky-menu-info-title-color) 33%, rgba(255,255,255,0) 0%);
+  background-position: bottom;
+  background-size: 5px 1px;
+  background-repeat: repeat-x;
 }
 
 .progress-bar {
   height: 5px;
   width: 100%;
+  border-radius: 36px;
   background-color: var(--progress-bar-background-color);
 }
 
 .progress {
   height: 5px;
   max-width: 100%;
+  border-radius: 36px;
   background-color: var(--progress-bar-background-color-fill);
+}
+
+.soldout-wrapper {
+  position: relative;
+  min-height: 155px;
+  margin: auto -36px -15px;
+  padding: 16px 0;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.soldout {
+  height: 55px;
+  width: 100%;
+  transform: rotate(-14deg);
+}
+
+.soldout span {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--sticky-menu-sold-out-background-color);
+  border: 4px solid var(--sticky-menu-sold-out-border-color);
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: 4px;
+  z-index: 2;
+}
+
+.soldout::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  content: '';
+  width: 100%;
+  height: 100%;
+  background-color: var(--sticky-menu-sold-out-background-color);
+  border: 4px solid var(--sticky-menu-sold-out-border-color);
+  transform: rotate(28deg);
+}
+
+.calculator {
+  margin-bottom: 16px;
 }
 
 .text-field input {
@@ -92,46 +151,4 @@
 .token-avatar {
   max-height: 20px;
   max-width: 20px;
-}
-
-.soldout-wrapper {
-  position: relative;
-  min-height: 175px;
-  margin: 0 -67px -25px;
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.soldout {
-  height: 55px;
-  width: 390px;
-  transform: rotate(-14deg);
-}
-
-.soldout span {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: var(--sticky-menu-sold-out-background-color);
-  border: 1px solid var(--sticky-menu-sold-out-border-color);
-  font-size: 28px;
-  line-height: 39px;
-  z-index: 2;
-}
-
-.soldout::after {
-  position: absolute;
-  top: 0;
-  left: 0;
-  content: '';
-  width: 100%;
-  height: 100%;
-  background-color: var(--sticky-menu-sold-out-background-color);
-  border: 1px solid var(--sticky-menu-sold-out-border-color);
-  transform: rotate(28deg);
 }

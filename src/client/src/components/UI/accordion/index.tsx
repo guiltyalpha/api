@@ -32,6 +32,9 @@ const Accordion = styled((props: AccordionProps) => (
     content: '""',
     borderBottom: '1px solid var(--accordion-border-color)',
   },
+  '&.Mui-expanded': {
+    backgroundColor: 'var(--accordion-expanded-background-color)',
+  }
 }));
 
 const AccordionSummary = styled((props: AccordionSummaryProps) => (
