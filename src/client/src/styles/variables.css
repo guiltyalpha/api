@@ -262,7 +262,7 @@
   --menu-item-disabled-color: var(--color-b17);
 
   /* sticky menu */
-  --sticky-menu-background-color: var(--color-b8);
+  --sticky-menu-background-color: var(--color-b12);
   --sticky-menu-goal-color: var(--color-g8);
   --sticky-menu-info-title-color: var(--color-g11);
   --sticky-menu-sold-out-background-color: var(--color-b18);
