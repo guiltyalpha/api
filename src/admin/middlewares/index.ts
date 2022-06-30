@@ -1,0 +1,1 @@
+export { bodyValidatingMidlleware } from './validating';

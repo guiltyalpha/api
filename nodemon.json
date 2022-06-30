@@ -1,5 +1,6 @@
 {
   "restartable": "rs",
   "ext": "*",
-  "watch": ["src/server/", "src/admin/"]
+  "watch": ["src/server/", "src/admin/"],
+  "ignore": ["src/admin/routes.ts", "src/admin/swagger.json"]
 }

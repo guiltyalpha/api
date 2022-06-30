@@ -27,14 +27,6 @@
   opacity: .6;
 }
 
-.c-font-family-1 {
-  font-family: var(--font-family-1);
-}
-
-.c-font-family-2 {
-  font-family: var(--font-family-2);
-}
-
 .c-fw-400 {
   font-weight: 400;
 }

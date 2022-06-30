@@ -37,14 +37,14 @@ export const MENU: IMenuItem[] = [
     sublist: [
       {
         id: 1,
-        path: 'https://twitter.com/CpadLaunch',
+        path: 'https://twitter.com/AGuiltyOfficial',
         title: 'Twitter',
         type: 'redirect',
         status: true,
       },
       {
         id: 2,
-        path: 'https://t.me/CPADAnn',
+        path: 'https://t.me/AlphaGuiltyAnn',
         title: 'Telegram',
         type: 'redirect',
         status: true,
@@ -58,7 +58,7 @@ export const MENU: IMenuItem[] = [
       },
       {
         id: 4,
-        path: 'https://medium.com/@cpad.launch',
+        path: 'https://medium.com/@alpha.guilty',
         title: 'Medium',
         type: 'redirect',
         status: true,

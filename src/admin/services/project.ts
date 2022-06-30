@@ -16,7 +16,7 @@ import { SocialTask } from '../../db/entity/SocialTask';
 import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
 import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { CreateProjectDto } from '../types/dto/project/ProjectDto';
-import { CreateSaleDto } from '../types/dto/CreateSaleDto';
+import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 
 const dataToSale = (data: CreateSaleDto) => {
@@ -162,10 +162,13 @@ export const getProject = async (id: Project['id']) => {
   return getRepository(Project).findOne({ where: { id }, relations: ['sales', 'socialTasks'] });
 };
 
-export const updateSale = async (id: Sale['id'], data: CreateSaleDto) => {
-  const sale = dataToSale(data);
+export const updateSale = async (id: Sale['id'], data: UpdateSaleDto) => {
+  const saleRepositiry = getRepository(Sale);
+  const sale = getRepository(Sale).find({ where: { id } });
 
-  await getRepository(Sale).update(id, sale);
+  const updatedSale = { ...sale, ...data };
+
+  await saleRepositiry.save(updatedSale);
 };
 
 const validateVestingAmount = (vesting: number[]) => {
@@ -252,13 +255,14 @@ export const createHeroSection = async (heroDto: CreateHeroSectionDto) => {
       savedHeroSection.priorityNumber,
     );
     await heroSectionRepository.save(updatedHeroSections);
-    return;
+    return newHeroSection.id;
   }
 
-  if (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length)
+  if (heroSections.length > 0 && (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length))
     throw new Error('priorityNumber value is wrong, must be subsequence');
 
   await heroSectionRepository.save(newHeroSection);
+  return newHeroSection.id;
 };
 
 export const updateHeroSection = async (heroSectionId: number, heroDto: UpdateHeroSectionDto) => {
@@ -272,7 +276,7 @@ export const updateHeroSection = async (heroSectionId: number, heroDto: UpdateHe
     throw new Error('HeroSection with this heroSectionId does not exist');
   }
 
-  if (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length)
+  if (heroDto.priorityNumber && (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length))
     throw new Error('priorityNumber value is wrong, must be subsequence');
 
   const isPriorityNumberChanged = heroDto.priorityNumber !== heroSection.priorityNumber;

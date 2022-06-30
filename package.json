@@ -17,7 +17,10 @@
     "dev:typeorm": "ts-node ./node_modules/.bin/typeorm --config ./src/db/configCli.ts",
     "typeormTest": "node --require ts-node/register ./node_modules/typeorm/cli.js --config ./test/configCli.ts",
     "admin:dev": "NO_MIGRATIONS=1 nodemon --config nodemon.json src/admin/index.ts",
+    "admin:debug": "NO_MIGRATIONS=1 nodemon --config nodemon.json --exec npm run admin:dev:start",
+    "admin:dev:start": "npm run admin:docs && node -r ts-node/register --inspect=0.0.0.0:9001 src/admin/index.ts",
     "admin:start": "NO_MIGRATIONS=1 node dist/admin/index.js",
+    "admin:docs": "npx tsoa spec-and-routes -c src/admin/tsoa-admin.json",
     "test": "DB_NAME=test DB_HOST=localhost DB_PASSWORD=test DB_USER=test DB_PORT=8432 jest --detectOpenHandles"
   },
   "repository": {
@@ -148,8 +151,10 @@
     "semver": "^7.3.5",
     "source-map-loader": "^3.0.0",
     "style-loader": "^3.3.1",
+    "swagger-ui-express": "^4.4.0",
     "tailwindcss": "^3.0.2",
     "terser-webpack-plugin": "^5.2.5",
+    "tsoa": "^4.1.0",
     "typeorm": "0.2.41",
     "web-vitals": "^2.1.4",
     "web3": "^1.7.1",

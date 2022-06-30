@@ -26,7 +26,7 @@ import {
 
 import { MenuParams, SaleData, WalletData, WalletTokenData } from '@models';
 
-import { Button, Icon } from '@components';
+import { Button, Icon, Image } from '@components';
 
 import { NumberInput } from './number-input';
 
@@ -608,11 +608,12 @@ export const StickyMenu = ({
   return (
     <div className={ classnames({ [st.sticky]: sticky }, st.wrapper) }>
       { image && (
-        <img
-          className={ st.avatar }
-          src={ sale.headImage }
-          alt="Token avatar"
-        />
+        <div className={ st.avatar }>
+          <Image
+            src={ sale.headImage }
+            alt="avatar"
+          />
+        </div>
       ) }
 
       <div className={ st.content }>

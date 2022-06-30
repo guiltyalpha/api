@@ -24,7 +24,7 @@ export const HeroSections = ({
     <Box
       className="c-wrap c-user-select-none"
       component="section"
-      mt={ 6.87 }
+      mt={ 5 }
     >
       { data.length && data.length === 1 && (
         <Item data={ data[0] } />
@@ -53,7 +53,7 @@ export const HeroSections = ({
         >
           <div className={ st.list }>
             <SplideTrack>
-              { data.map((data, id) => (
+              { data.sort((a, b) => a.priorityNumber - b.priorityNumber).map((data, id) => (
                 <SplideSlide key={ id }>
                   <Item data={ data } />
                 </SplideSlide>

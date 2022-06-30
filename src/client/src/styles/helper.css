@@ -1,9 +1,15 @@
 .c-wrap {
-  display: block;
   margin: 0 auto;
   padding: 0 55px;
   width: 100%;
   max-width: 1180px;
+}
+
+.c-wrap-2 {
+  margin: 0 auto;
+  padding: 0 55px;
+  width: 100%;
+  max-width: 850px;
 }
 
 .c-flex {
@@ -110,6 +116,7 @@
   background-color: var(--button-main-background-color);
   border: none;
   border-radius: 10px;
+  font-family: var(--font-family-1);
   text-decoration: none;
   transition: background-color .3s, color .3s;
 }

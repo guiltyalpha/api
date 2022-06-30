@@ -17,7 +17,6 @@ const Accordion = styled((props: AccordionProps) => (
   margin: '0 -20px',
   backgroundColor: 'transparent',
   borderRadius: '16px',
-  fontFamily: 'var(c-font-family-1)',
   transition: 'background-color .3s',
   '&:before': {
     display: 'none',

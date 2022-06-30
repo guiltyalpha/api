@@ -42,7 +42,7 @@ export const ProjectGrid = ({
       onLoad={ scrollToView }
     >
       <Box
-        className='c-font-32-38 c-fw-500 c-font-color c-font-family-1'
+        className='c-font-32-38 c-fw-500 c-font-color'
         component='h3'
         mb={ 3 }
       >{ title }</Box>

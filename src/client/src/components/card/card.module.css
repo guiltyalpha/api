@@ -42,6 +42,7 @@
 
 .title {
   padding-right: 30px;
+  word-break: break-word;
 }
 
 @supports ((display: -webkit-box) or (-webkit-box-orient: vertical) or (-webkit-line-clamp: 2)) {
@@ -78,27 +79,9 @@
   justify-content: space-between;
 }
 
-.tba,
-.ended,
-.whitelisting-closed,
-.sale,
-.whitelisting-open {
+.card :global(.c-status) {
   position: absolute;
   top: 8px;
   left: 8px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background-color: var(--card-background-color);
   z-index: 1;
-}
-
-.tba,
-.ended,
-.whitelisting-closed {
-  color: var(--project-status-2-color);
-}
-
-.sale,
-.whitelisting-open {
-  color: var(--project-status-1-color);
 }

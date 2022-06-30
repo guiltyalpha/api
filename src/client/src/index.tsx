@@ -6,7 +6,6 @@ import { BrowserRouter } from 'react-router-dom';
 import 'lazysizes';
 import 'overlayscrollbars/css/OverlayScrollbars.css';
 import '@splidejs/react-splide/css/core';
-import './index.scss';
 import './index.css';
 
 import reportWebVitals from './reportWebVitals';

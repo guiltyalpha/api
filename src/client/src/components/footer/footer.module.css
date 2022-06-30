@@ -28,11 +28,13 @@
 
 .link {
   color: var(--footer-nav-color);
-  text-decoration: none;
+  text-decoration: underline;
+  transition: color .3s;
 }
 
 .link:hover {
-  text-decoration: underline;
+  color: var(--text-link-color);
+  text-decoration: none;
 }
 
 .divider {
