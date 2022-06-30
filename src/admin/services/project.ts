@@ -34,6 +34,7 @@ const dataToSale = (data: CreateSaleDto) => {
   sale.projectId = data.projectId;
   sale.gasLimit = data.gasLimit;
   sale.gasPrice = data.gasPrice;
+  sale.handled = data.handled;
   sale.hideAllocation = data.hideAllocation;
   sale.generatedStableDecimals = data.generatedStableDecimals;
   sale.generatedTokenDecimals = data.generatedTokenDecimals;
@@ -333,7 +334,6 @@ export const deploySale = async (saleId: Sale['id']) => {
   const config = getConfig();
 
   const web3 = new Web3(chain.node);
-
   const transactionData = await callProjectContract(
     {
       contract: sale.project.projectAddress,
