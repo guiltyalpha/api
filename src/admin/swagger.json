@@ -57,10 +57,12 @@
 			"LoginDto": {
 				"properties": {
 					"login": {
-						"type": "string"
+						"type": "string",
+						"example": "somelogintest"
 					},
 					"password": {
-						"type": "string"
+						"type": "string",
+						"example": "adminPasswordtest"
 					}
 				},
 				"required": [

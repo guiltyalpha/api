@@ -2,15 +2,7 @@ import { RequestHandler } from 'express';
 import { Controller, Path, Body, Post, Put, Delete, Route, Tags, Middlewares, Security } from 'tsoa';
 import { bodyValidatingMidlleware } from '../../middlewares/validating';
 
-import {
-  createSale,
-  deleteProject,
-  deleteSale,
-  deploySale,
-  getProject,
-  updateProject,
-  updateSale,
-} from '../../services/project';
+import { createSale, deleteSale, deploySale, updateSale } from '../../services/project';
 import { CreateSaleDto, UpdateSaleDto } from '../../types/dto/SaleDto';
 
 @Route('admin/sale')
