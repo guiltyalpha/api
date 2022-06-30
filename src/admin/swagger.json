@@ -714,6 +714,9 @@
 						"type": "number",
 						"format": "double"
 					},
+					"status": {
+						"type": "boolean"
+					},
 					"projectId": {
 						"type": "number",
 						"format": "double"
@@ -1703,7 +1706,10 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"id": {}
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
 									},
 									"required": [
 										"id"

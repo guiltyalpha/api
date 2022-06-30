@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsString, IsBoolean } from 'class-validator';
 
 export class CreateHeroSectionDto {
   @Expose()
@@ -34,6 +34,11 @@ export class UpdateHeroSectionDto {
   @IsOptional()
   @IsNumber()
   priorityNumber?: number;
+
+  @Expose()
+  @IsOptional()
+  @IsBoolean()
+  status?: boolean;
 
   @Expose()
   @IsOptional()
