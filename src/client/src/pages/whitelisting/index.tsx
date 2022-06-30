@@ -310,11 +310,10 @@ export const Whitelisting = () => {
             <Box mt={3.5} className="c-flex-center">
               <Button
                 className={ st.button }
-                loading={submitting}
+                loading={ submitting }
                 type='primary'
-                submit={true}
                 size="small"
-                disabled={!formik.isValid || !tasksDone}
+                disabled={ !formik.isValid || !tasksDone }
               >
                 Submit Application
               </Button>

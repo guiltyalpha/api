@@ -42,14 +42,13 @@ export const Footer = ({
 
       <Box mt={ 3 }>
         { projectData.project?.participateButton &&
-          <Link
+          <Button
+            type="primary"
             href={ projectData.project.participateButton }
             target="_blank"
-            rel="noreferrer"
-            underline="none"
           >
-            <Button type="primary">Buy Now</Button>
-          </Link>
+            Buy Now
+          </Button>
         }
       </Box>
     </footer>

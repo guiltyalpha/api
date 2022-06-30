@@ -38,7 +38,6 @@ export const Task = ({
         <Button
           className={ st.button }
           type={ isCompleted ? 'secondary' : 'primary' }
-          variant={ isCompleted ? 'outlined' : 'contained' }
           size="small"
         >
           {actionTitle}
@@ -48,7 +47,6 @@ export const Task = ({
         <Button
           className={ st.button }
           type={ isCompleted ? 'secondary' : 'primary' }
-          variant={ isCompleted ? 'outlined' : 'contained' }
           size="small"
           onClick={() => handleCompleted(id)}
         >

@@ -7,6 +7,8 @@ import { LoggerService, NetworksService } from '@services';
 import { updateNetworks } from '@store/reducers';
 import { RootState } from '@store/store';
 
+import { Button } from '@components';
+
 import {
   TermsAndCondition,
   PrivacyPolicy,

@@ -4,7 +4,7 @@ import { Box } from '@mui/material';
 import { store } from '@store/store';
 import { IProjectData } from '../../models';
 
-import { Button, Link, SocialMedia, Status, Image } from '@components';
+import { Button, SocialMedia, Status, Image } from '@components';
 
 import st from '../../projects.module.css';
 
@@ -70,14 +70,13 @@ export const Header = ({
 
       { projectData.project?.participateButton && (
         <Box mt={ 3 }>
-          <Link
+          <Button
+            type="secondary"
             href={ projectData.project.participateButton }
             target="_blank"
-            rel="noreferrer"
-            underline="none"
           >
-            <Button type="secondary">Buy Now</Button>
-          </Link>
+            Buy Now
+          </Button>
         </Box>
       ) }
 

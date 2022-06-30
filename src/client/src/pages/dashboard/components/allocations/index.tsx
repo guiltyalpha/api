@@ -107,7 +107,7 @@ export const Allocations = ({
 
                   <Button
                     type="primary"
-                    onClick={ () => fetchData() }
+                    onClick={ fetchData }
                   >Try again</Button>
                 </>
               </Placeholder>

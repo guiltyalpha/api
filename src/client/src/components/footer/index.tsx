@@ -1,29 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
 import classnames from 'classnames';
 import { Box } from '@mui/material';
 
-import { updateTheme } from '@store/reducers';
 import {
   Icon,
-  Button,
   SocialMedia,
   Subscription,
 } from '@components';
 
 import { SOCIAL_MEDIA_LINKS } from '@components/social-media/text';
 
-import { RootState } from '@store/store';
 import { PRODUCTS_LINKS, KNOWLEDGE_BASE_LINKS } from './models';
 import { Menu } from './components/menu';
 
 import st from './footer.module.css';
 
 export const Footer = () => {
-  const dispatch = useDispatch();
-  const app = useSelector((state: RootState) => state.app);
-
   return (
     <footer className={ st.footer }>
       <section className={ st.section }>
@@ -43,14 +36,6 @@ export const Footer = () => {
 
           <Link to="/privacy-policy" className={ classnames(st.link, 'c-font-12-16') }>Privacy Policy</Link>
         </div>
-
-        <Box mt={ 1 }>
-          <Button
-            type="primary"
-            size="small"
-            onClick={ () => dispatch(updateTheme(app.theme === 'dark' ? 'light' : 'dark')) }
-          >Change theme</Button>
-        </Box>
       </section>
 
       <section className={ st.section }>

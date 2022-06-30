@@ -45,7 +45,7 @@ export const CookiePopup = () => {
           <Button
             type="primary"
             size="small"
-            onClick={ () => handleAgree() }
+            onClick={ handleAgree }
           >Agree</Button>
         </Box>
       </section>

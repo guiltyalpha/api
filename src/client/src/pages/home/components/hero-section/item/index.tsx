@@ -40,14 +40,11 @@ export const Item = ({
           <Box
             mt={ 4.75 }
           >
-            <Link
-              className="c-text-decoration-none"
-              to={ `project/${ data.linkTitle }` }
-            >
-              <Button
-                type='primary'
-              >Go to the Project</Button>
-            </Link>
+            <Button
+              type="primary"
+              href={ `project/${ data.linkTitle }` }
+              target="_self"
+            >Go to the Project</Button>
           </Box>
         </div>
 

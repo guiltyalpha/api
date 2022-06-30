@@ -148,9 +148,8 @@ export const Wallet = () => {
         <>
           <Button
             id="connect-wallet-btn"
-            type="secondary"
+            type="outlined"
             size="small"
-            variant="outlined"
             onClick={ handleClick }
           >
             <Box className="c-flex-items-center">

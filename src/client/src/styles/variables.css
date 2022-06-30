@@ -3,11 +3,12 @@
 
   /* white */
   --color-w1: #fff;
-  --color-w2: rgba(250, 250, 250, 0.1);
-  --color-w3: rgba(250, 250, 250, 0.05);
-  --color-w4: rgba(250, 250, 250, 0.3);
-  --color-w5: rgba(250, 250, 250, 0.5);
-  --color-w6: rgba(250, 250, 250, 0.2);
+  --color-wr-005: rgba(250, 250, 250, 0.05);
+  --color-wr-01: rgba(250, 250, 250, 0.1);
+  --color-wr-02: rgba(250, 250, 250, 0.2);
+  --color-wr-03: rgba(250, 250, 250, 0.3);
+  --color-wr-04: rgba(250, 250, 250, 0.4);
+  --color-wr-05: rgba(250, 250, 250, 0.5);
 
   /* black */
   --color-b0: #101313;
@@ -61,6 +62,8 @@
   --color-gr1: #00B99B;
   --color-gr2: #87F696;
   --color-gr3: #66de76;
+  --color-gr4: #9ef7aa;
+  --color-gr5: #b5f8be;
   --color-gr2-o: rgba(135, 246, 150, 0.05);
 
   /* blue */
@@ -145,7 +148,7 @@
   /* subscription */
   --subscription-color: var(--color-w1);
   --subscription-success-color: var(--color-gr2);
-  --subscription-hover-background-color: var(--color-w2);
+  --subscription-hover-background-color: var(--color-wr-01);
   --subscription-success-background-color: var(--color-gr2-o);
 
   /* accordion */
@@ -205,7 +208,7 @@
   /* select */
   --select-color: var(--color-o2);
   --select-item-text-color: var(--color-w1);
-  --select-background-hover-color: var(--color-w2);
+  --select-background-hover-color: var(--color-wr-01);
 
   /* scrollbar */
   --scrollbar-background-color: var(--color-o2);
@@ -287,7 +290,7 @@
   --accordion-hover-background-color: var(--color-b12);
   --accordion-text-color: var(--color-w1);
   --accordion-icon-color: var(--color-w1);
-  --accordion-icon-hover-color: var(--color-w3);
+  --accordion-icon-hover-color: var(--color-wr-005);
   --accordion-border-color: var(--color-b5);
   --accordion-content-text-color: var(--color-w1);
 
@@ -301,21 +304,38 @@
   --button-main-soon-background-color: var(--color-o3-0);
 
   /* button primary */
-  --button-primary-text-color: var(--color-b13);
+  --button-primary-text-color: var(--color-b0);
   --button-primary-background-color: var(--color-gr2);
-  --button-primary-hover-background-color: var(--color-gr3);
-  --button-primary-disabled-background-color: var(--color-w6);
+  --button-primary-hover-background-color: var(--color-gr4);
+  --button-primary-pressed-background-color: var(--color-gr5);
+  --button-primary-focus-background-color: var(--color-gr4);
+  --button-primary-disabled-background-color: var(--color-b2);
 
   /* button secondary */
   --button-secondary-text-color: var(--color-g8);
-  --button-secondary-background-color: var(--color-w4);
-  --button-secondary-hover-background-color: var(--color-w5);
+  --button-secondary-background-color: var(--color-wr-01);
+  --button-secondary-hover-background-color: var(--color-wr-02);
+  --button-secondary-pressed-background-color: var(--color-wr-03);
+  --button-secondary-focus-background-color: var(--color-wr-02);
+  --button-secondary-disabled-background-color: var(--color-b2);
+
+  /* button ghost */
+  --button-ghost-text-color: var(--color-g8);
+  --button-ghost-background-color: 'transparent';
+  --button-ghost-hover-background-color: var(--color-wr-01);
+  --button-ghost-pressed-background-color: var(--color-wr-03);
+  --button-ghost-focus-background-color: var(--color-b12);
+  --button-ghost-focus-border-color: var(--color-b14);
+  --button-ghost-disabled-background-color: var(--color-b2);
 
   /* button outlined */
-  --button-secondary-outlined-text-color: var(--color-g8);
-  --button-secondary-outlined-background-color: var(--color-b0);
-  --button-secondary-outlined-border-color: var(--color-w2);
-  --button-secondary-outlined-hover-background-color: var(--color-b1);
+  --button-outlined-text-color: var(--color-g8);
+  --button-outlined-background-color: var(--color-b0);
+  --button-outlined-border-color: var(--color-b14);
+  --button-outlined-hover-background-color: var(--color-b1);
+  --button-outlined-pressed-background-color: var(--color-b1);
+  --button-outlined-focus-background-color: var(--color-b1);
+  --button-outlined-disabled-background-color: var(--color-b2);
 
   /* sidebar */
   --sidebar-background-color: var(--color-b4);
@@ -335,14 +355,14 @@
   /* social-medial */
   --social-medial-color: var(--color-g8);
   --social-medial-hover-color: var(--color-o1);
-  --social-medial-hover-background-color: var(--color-w2);
+  --social-medial-hover-background-color: var(--color-wr-01);
 
   /* select */
   --select-color: var(--color-gr2);
   --select-item-text-color: var(--color-w1);
 
   /* project */
-  --project-detail-background-color: var(--color-w3);
+  --project-detail-background-color: var(--color-wr-005);
   --project-status-1-color: var(--color-gr2);
   --project-status-2-color: var(--color-g8);
 
@@ -384,7 +404,7 @@
   /* slider */
   --slider-btn-color: var(--color-w1);
   --slider-btn-background-color: var(--color-b8);
-  --slider-btn-border-color: var(--color-w2);
+  --slider-btn-border-color: var(--color-wr-01);
 
   /* hero-section */
   --hero-section-background-color: var(--color-b8);
@@ -404,11 +424,11 @@
 
   /* cookie popup */
   --cookie-popup-background-color: var(--color-b8);
-  --cookie-popup-border-color: var(--color-w4);
+  --cookie-popup-border-color: var(--color-wr-04);
 
   /* menu */
   --menu-background-color: var(--color-b8);
-  --menu-border-color: var(--color-w2);
+  --menu-border-color: var(--color-wr-01);
   --menu-text-color: var(--color-g8);
   --menu-item-hover-background-color: var(--color-b15);
   --menu-item-disabled-color: var(--color-b17);

@@ -4,7 +4,7 @@ import classnames from 'classnames';
 import { useSelector } from 'react-redux';
 
 import { RootState } from '@store/store';
-import { Button, Decor, Link } from '@components';
+import { Button, Decor } from '@components';
 
 import st from './not-found.module.css';
 
@@ -33,9 +33,7 @@ export const NotFound = () => {
           Sorry, the page you are looking for doesn't exist or has been moved.
         </Box>
 
-        <Link to="/" className="c-text-no-decoration">
-          <Button type="primary">Back to Homepage</Button>
-        </Link>
+        <Button type="primary" href='/' target='_self'>Back to Homepage</Button>
       </div>
 
       { app.theme === 'dark' && <Decor icon /> }
