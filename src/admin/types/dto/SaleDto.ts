@@ -1,6 +1,3 @@
-import { Expose } from 'class-transformer';
-import { IsArray, IsBoolean, IsInt, IsNumber, IsOptional, IsString } from 'class-validator';
-
 export class CreateSaleDto {
   tokenHolder!: string;
   totalSupply!: number;
@@ -18,6 +15,7 @@ export class CreateSaleDto {
   generatedStableDecimals!: number;
   exchangeRate!: number;
   minTokenPart!: number;
+  handled!: boolean;
 }
 
 export class UpdateSaleDto {
@@ -37,4 +35,5 @@ export class UpdateSaleDto {
   generatedStableDecimals?: number;
   exchangeRate?: number;
   minTokenPart?: number;
+  handled?: boolean;
 }

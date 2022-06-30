@@ -1239,6 +1239,9 @@
 					"minTokenPart": {
 						"type": "number",
 						"format": "double"
+					},
+					"handled": {
+						"type": "boolean"
 					}
 				},
 				"required": [
@@ -1256,7 +1259,8 @@
 					"generatedTokenDecimals",
 					"generatedStableDecimals",
 					"exchangeRate",
-					"minTokenPart"
+					"minTokenPart",
+					"handled"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1326,6 +1330,9 @@
 					"minTokenPart": {
 						"type": "number",
 						"format": "double"
+					},
+					"handled": {
+						"type": "boolean"
 					}
 				},
 				"type": "object",
