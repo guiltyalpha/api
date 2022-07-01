@@ -10,6 +10,10 @@
   text-align: center;
 }
 
+.c-text-right {
+  text-align: right;
+}
+
 .c-uppercase {
   text-transform: uppercase;
 }
@@ -23,8 +27,11 @@
 }
 
 .c-font-color-2 {
-  color: var(--text-color-3);
-  opacity: .6;
+  color: var(--color-g10);
+}
+
+.c-font-color-3 {
+  color: var(--color-gr2);
 }
 
 .c-fw-400 {
@@ -56,6 +63,11 @@
 .c-font-12-16 {
   font-size: 12px;
   line-height: 16px;
+}
+
+.c-font-12-17 {
+  font-size: 12px;
+  line-height: 17px;
 }
 
 .c-font-12-18 {

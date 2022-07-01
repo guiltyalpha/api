@@ -18,6 +18,7 @@ import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { CreateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
+import { WrongParameterError } from '../errors';
 
 const dataToSale = (data: CreateSaleDto) => {
   validateVestingAmount(data.vesting);
@@ -164,7 +165,7 @@ export const getProject = async (id: Project['id']) => {
 
 export const updateSale = async (id: Sale['id'], data: UpdateSaleDto) => {
   const saleRepositiry = getRepository(Sale);
-  const sale = await getRepository(Sale).findOne({ where: { id } });
+  const sale = await saleRepositiry.findOne({ where: { id } });
 
   const updatedSale = { ...sale, ...data };
 
@@ -178,7 +179,7 @@ const validateVestingAmount = (vesting: number[]) => {
     if (index % 2 === 0) commonVesting += value;
   });
 
-  if (commonVesting > 100) throw new Error('Amount of vesting value more than 100%');
+  if (commonVesting > 100) throw new WrongParameterError('Amount of vesting value more than 100%');
 };
 
 const dataToHeroSection = (heroDto: CreateHeroSectionDto) => {
@@ -221,7 +222,7 @@ const isNewHeroSectionHasSamePriority = (
   heroSections: HeroSection[],
   newHeroSectionPriorityNumber: HeroSection['priorityNumber'],
 ) => {
-  return !!heroSections.find((aHeroSection) => aHeroSection.projectId === newHeroSectionPriorityNumber);
+  return !!heroSections.find((aHeroSection) => aHeroSection.priorityNumber === newHeroSectionPriorityNumber);
 };
 
 export const getHeroSections = () => {
@@ -238,13 +239,13 @@ export const createHeroSection = async (heroDto: CreateHeroSectionDto) => {
   const isHeroExist = !!heroSections.find((aHeroSection) => aHeroSection.projectId === heroDto.projectId);
 
   if (isHeroExist) {
-    throw new Error('HeroSection with this projectId has already existed');
+    throw new WrongParameterError('HeroSection with this projectId has already existed');
   }
 
   const newHeroSection = dataToHeroSection(heroDto);
 
   if (heroSections.length === 0 && heroDto.priorityNumber !== 1)
-    throw new Error('priorityNumber value is wrong, must be 1');
+    throw new WrongParameterError('priorityNumber value is wrong, must be 1');
 
   if (isNewHeroSectionHasSamePriority(heroSections, heroDto.priorityNumber)) {
     const savedHeroSection = await heroSectionRepository.save(newHeroSection);
@@ -258,8 +259,8 @@ export const createHeroSection = async (heroDto: CreateHeroSectionDto) => {
     return newHeroSection.id;
   }
 
-  if (heroSections.length > 0 && (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length))
-    throw new Error('priorityNumber value is wrong, must be subsequence');
+  if (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length + 1)
+    throw new WrongParameterError('priorityNumber value is wrong, must be subsequence');
 
   await heroSectionRepository.save(newHeroSection);
   return newHeroSection.id;
@@ -273,11 +274,11 @@ export const updateHeroSection = async (heroSectionId: number, heroDto: UpdateHe
   const heroSection = heroSections.find((aHeroSection) => aHeroSection.id === heroSectionId);
 
   if (!heroSection) {
-    throw new Error('HeroSection with this heroSectionId does not exist');
+    throw new WrongParameterError('HeroSection with this heroSectionId does not exist');
   }
 
   if (heroDto.priorityNumber && (heroDto.priorityNumber < 1 || heroDto.priorityNumber > heroSections.length))
-    throw new Error('priorityNumber value is wrong, must be subsequence');
+    throw new WrongParameterError('priorityNumber value is wrong, must be subsequence');
 
   const isPriorityNumberChanged = heroDto.priorityNumber !== heroSection.priorityNumber;
 
@@ -309,7 +310,7 @@ export const deleteHeroSection = async (heroSectionId: number) => {
 export const deploySale = async (saleId: Sale['id']) => {
   const sale = await getRepository(Sale).findOne({ where: { id: saleId }, relations: ['project'] });
 
-  if (!sale) throw new Error('no sale' + saleId);
+  if (!sale) throw new WrongParameterError('no sale' + saleId);
 
   const chain = await getChain(sale.project.network);
 

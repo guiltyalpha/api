@@ -1,2 +1,2 @@
 export { AuthenticationError } from './authenticationError';
-export { AdminValidationError } from './adminValidationError';
+export { WrongParameterError } from './wrongParameterError';

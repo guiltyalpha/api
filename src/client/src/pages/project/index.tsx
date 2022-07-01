@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { isDesktop } from 'react-device-detect';
 import classnames from 'classnames';
-import { Box, Grid } from '@mui/material';
+import { Box } from '@mui/material';
 import * as ethers from 'ethers';
 
 import { GetProject } from '@common/interfaces';
@@ -197,38 +197,19 @@ export const Project = () => {
           </div>
 
           { sales && isDesktop && (
-            <div className="c-wrap">
-              <Grid
-                container
-                className="c-sm-container"
-                columnSpacing={ { xs: 1, md: 1.5 } }
-                alignItems="stretch"
-              >
-
-                { sales.map((sale, si) => (
-                  <Grid
-                    className={ st.item }
-                    item
-                    lg={ 3 }
-                    md={ 4 }
-                    sm={ 6 }
-                    xs={ 12 }
-                    mt={ 1.5 }
-                    key={ sale.id }
-                  >
-                    <StickyMenu
-                      projectLinkTitle={ id }
-                      project={ projectData.project }
-                      contract={ projectData.contract }
-                      sale={ sale }
-                      projectCurrencyAbi={ projectData.projectCurrencyAbi }
-                      allowance={ projectData.allowance }
-                      key={ si }
-                      isProjects
-                    />
-                  </Grid>
-                )) }
-              </Grid>
+            <div className={ classnames( st.items, 'c-wrap-3') }>
+              { sales.map((sale) => (
+                <StickyMenu
+                  projectLinkTitle={ id }
+                  project={ projectData.project }
+                  contract={ projectData.contract }
+                  sale={ sale }
+                  projectCurrencyAbi={ projectData.projectCurrencyAbi }
+                  allowance={ projectData.allowance }
+                  key={ sale.id }
+                  isProjects
+                />
+              )) }
             </div>
           ) }
 

@@ -12,6 +12,13 @@
   max-width: 850px;
 }
 
+.c-wrap-3 {
+  margin: 0 auto;
+  padding: 0 55px;
+  width: 100%;
+  max-width: 1200px;
+}
+
 .c-flex {
   display: flex;
 }
@@ -57,7 +64,7 @@
 }
 
 .c-text-error {
-  color: var(--color-y3);
+  color: var(--color-o3);
 }
 
 .c-text-green {

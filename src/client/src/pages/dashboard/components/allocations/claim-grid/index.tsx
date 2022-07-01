@@ -161,7 +161,7 @@ export const ClaimGrid = ({
                     >
                       <Link
                         className="c-pointer"
-                        style={ { color: 'var(--text-color-3)' } }
+                        style={ { color: 'var(--text-color-2)' } }
                         underline="always"
                         onClick={ () => onSwitchNetworkClick() }
                       >Switch the wallet network</Link>
