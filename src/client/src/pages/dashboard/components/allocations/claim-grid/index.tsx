@@ -8,6 +8,8 @@ import { Network } from '@models';
 import { DateService, HelperService, WalletService, LoggerService } from '@services';
 import { Card, Link } from '@components';
 
+import { DashboardService } from '../../../services';
+
 import { Allocation, ButtonRenamingData } from '../../../models';
 
 import { ClaimButton } from './claim-button';
@@ -59,14 +61,14 @@ export const ClaimGrid = ({
   };
 
   const onClaimed = async (allocation: Allocation) => {
-    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
-    const signer = provider.getSigner(address);
-    const contract = new ethers.Contract(allocation.projectAddress, projectAbi, signer);
-
-    setSaleInProgress(allocation.saleId);
-
     try {
+      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+      const provider = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
+      const signer = provider.getSigner(address);
+      const contract = new ethers.Contract(allocation.projectAddress, projectAbi, signer);
+
+      setSaleInProgress(allocation.saleId);
+
       const revertedTransactionCode = 0;
       const claimData = await contract.claim(allocation.saleId.toString());
       const claimState = await provider.waitForTransaction(claimData.hash);
@@ -79,6 +81,8 @@ export const ClaimGrid = ({
       setSaleInProgress(null);
       setButtonRenamingData({ name: 'Success', saleId: allocation.saleId });
       resetButtonName(allocation.saleId);
+
+      await DashboardService.updateClaimedAllocation({ saleId: +allocation.saleId, wallet: address });
 
       onSuccess();
     } catch (err: any) {
