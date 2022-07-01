@@ -56,11 +56,8 @@ export const ProjectGrid = ({
             gap: 12,
             pagination: false,
             trimSpace: false,
-            perMove: 1,
-            dragMinThreshold: {
-              mouse: 2,
-              touch: 4,
-            },
+            perPage: 3,
+            perMove: 3,
             flickPower: 300,
           } }
           tag="section"

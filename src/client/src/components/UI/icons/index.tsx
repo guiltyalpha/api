@@ -179,8 +179,8 @@ export const Icons = () => {
           </symbol>
 
           <symbol id="arrows-exchange" viewBox="0 0 24 24" fill="none">
-            <path d="M14.5 2.5V20.5L20.5 14.4497" stroke="#222222" strokeWidth="2" strokeLinecap="square"/>
-            <path d="M10 21.5V3.50001L4 9.55029" stroke="#222222" strokeWidth="2" strokeLinecap="square"/>
+            <path d="M17.2083 17.3966C15.8593 18.6989 14.0232 19.5 12 19.5C7.85788 19.5 4.5 16.1421 4.5 12V19.6667" stroke="currentColor" strokeWidth="1.5"/>
+            <path d="M6.60352 6.79167C7.96747 5.37873 9.88118 4.5 12.0001 4.5C16.1423 4.5 19.5001 7.85787 19.5001 12V4.5" stroke="currentColor" strokeWidth="1.5"/>
           </symbol>
 
           <symbol id="arrow-down-exchange" viewBox="0 0 24 24">
