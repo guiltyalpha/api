@@ -1,6 +1,16 @@
 import express from 'express';
+import { plainToClass } from 'class-transformer';
+import { validate } from 'class-validator';
+
 import { Project } from '../../db/entity/Project';
-import { getDashboard, getDashboardProjectsStatuses, getDashboardProjectsList } from '../services/dashboard';
+import { UpdateClaimedAllocationDto } from '../types/dto/UpdateClaimedAllocationDto';
+
+import {
+  getDashboard,
+  getDashboardProjectsStatuses,
+  getDashboardProjectsList,
+  updateClaimedAllocation,
+} from '../services/dashboard';
 
 export const dashboard = express.Router();
 
@@ -44,6 +54,28 @@ dashboard.get('/dashboard/projects/statuses', async (req, res, next) => {
     const result = await getDashboardProjectsStatuses(wallet.toLowerCase(), network);
 
     res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+dashboard.put('/dashboard/update-claimed-allocation', async (req, res, next) => {
+  try {
+    const saveFulfilledAllocationForSaleDto = plainToClass(UpdateClaimedAllocationDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(saveFulfilledAllocationForSaleDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await updateClaimedAllocation(saveFulfilledAllocationForSaleDto);
+    res.send({ success: true });
   } catch (err) {
     next(err);
   }
