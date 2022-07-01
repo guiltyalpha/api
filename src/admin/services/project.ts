@@ -164,7 +164,7 @@ export const getProject = async (id: Project['id']) => {
 
 export const updateSale = async (id: Sale['id'], data: UpdateSaleDto) => {
   const saleRepositiry = getRepository(Sale);
-  const sale = getRepository(Sale).find({ where: { id } });
+  const sale = await getRepository(Sale).findOne({ where: { id } });
 
   const updatedSale = { ...sale, ...data };
 
