@@ -1,10 +1,9 @@
 import React, { ReactElement } from 'react';
 import { styled } from '@mui/material/styles';
 import { useNavigate } from'react-router-dom';
+import { CircularProgress } from '@mui/material';
 
 import { ButtonType, BtnTypes, BtnSizes } from '@models';
-
-import { Icon } from '../icon';
 
 type Props = {
   id?: string,
@@ -54,7 +53,7 @@ export const Button = styled(({
         }
       } }
     >
-      { loading ? <Icon name="loading" className="rotating"/> : children }
+      { loading ? <p className="loadtrt"><CircularProgress size={ 16 } color="inherit" /></p> : children }
     </button>
     ) : (
       <button
@@ -65,7 +64,7 @@ export const Button = styled(({
         type='button'
         onClick={ onClick }
       >
-        { loading ? <Icon name="loading" className="rotating"/> : children }
+        { loading ? <p className="loadtrt"><CircularProgress size={ 16 } color="inherit" /></p> : children }
       </button>
   );
 })(({ size, type }) => {
@@ -81,6 +80,12 @@ export const Button = styled(({
     outline: 'none',
     cursor: 'pointer',
     transition: 'background-color .3s, border .3s, color .3s',
+    '.loadtrt': {
+      height: '20px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     ...BtnTypes[type],
   }
 });

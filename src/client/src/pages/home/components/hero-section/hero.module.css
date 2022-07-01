@@ -7,6 +7,7 @@
   border-radius: 16px;
   overflow: hidden;
   background-color: var(--hero-section-background-color);
+  cursor: pointer;
 }
 
 .decor {

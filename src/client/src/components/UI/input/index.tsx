@@ -45,8 +45,8 @@ export const Input = (props: TextFieldProps) => {
   });
 
   return (
-    <ThemeProvider theme={theme}>
-      <TextField {...props} />
+    <ThemeProvider theme={ theme }>
+      <TextField { ...props } />
     </ThemeProvider>
   );
 };

@@ -24,9 +24,8 @@ export const NumberInput = ({
     <NumberFormatInput
       decimalScale={ decimalScale }
       className={ className }
-      inputProps={ { disabled: disabled } }
+      disabled={ disabled }
       thousandSeparator={ true }
-      inputRef={ inputRef }
       value={ value }
       onValueChange={ onValueChange }
     />
