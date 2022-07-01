@@ -8,6 +8,8 @@ import { Participation } from '../../db/entity/Participation';
 import { Project } from '../../db/entity/Project';
 import { getChain } from '../../shared/chainId';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
+import { UpdateClaimedAllocationDto } from '../types/dto/UpdateClaimedAllocationDto';
+
 import {
   DashboardSale,
   DashboardProject,
@@ -223,7 +225,6 @@ export const getDashboardProjectsList = async (
     },
     'getDashboardProjectsList',
   );
-
   const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
 
   if (!investor) return { list: [] };
@@ -249,7 +250,6 @@ export const getDashboard = async (
     },
     'getDashboard',
   );
-
   const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
 
   if (!investor) return { active: [], finished: [], list: [] };
@@ -309,24 +309,23 @@ export const getDashboardProjectsStatuses = async (
   };
 };
 
-export const updateClaimedAllocation = async (wallet: string, saleId: string) => {
+export const updateClaimedAllocation = async (UpdateClaimedAllocationDto: UpdateClaimedAllocationDto) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateClaimedAllocation' });
   $log.trace(
     {
       props: {
-        wallet,
-        saleId,
+        wallet: UpdateClaimedAllocationDto.wallet,
+        saleId: UpdateClaimedAllocationDto.saleId,
       },
     },
     'updateClaimedAllocation',
   );
-
-  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
+  const investor = await getRepository(Investor).findOne({ where: { wallet: UpdateClaimedAllocationDto.wallet } });
 
   if (!investor) return;
 
   const participation = await getRepository(Participation).findOneOrFail({
-    where: { investorId: investor.id, saleId },
+    where: { investorId: investor.id, saleId: UpdateClaimedAllocationDto.saleId },
     relations: ['sale', 'sale.project'],
   });
   if (participation.sale.vesting.length <= 0) return;
@@ -345,13 +344,13 @@ export const updateClaimedAllocation = async (wallet: string, saleId: string) =>
     availableClaim = Math.floor(availableClaim);
   }
 
-  if (availableClaim === 0) return;
+  // if (availableClaim === 0) return;
 
-  const updatingTime = new Date();
+  const updatingTime = new Date(participation.updatedAt);
   updatingTime.setMinutes(updatingTime.getSeconds() + 10); // timestamp
   if (new Date(updatingTime) < new Date()) {
-    const participantInfo = await getParticipationInfo(participation, wallet);
-    const claimedAllocation = participantInfo[1];
+    const participantInfo = await getParticipationInfo(participation, UpdateClaimedAllocationDto.wallet);
+    const claimedAllocation = parseInt(participantInfo[1]);
     if (claimedAllocation !== participation.claimedAllocation) {
       await getRepository(Participation).update(participation.id, { claimedAllocation });
     }
