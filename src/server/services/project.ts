@@ -1,9 +1,16 @@
-import { SocialTask } from './../../db/entity/SocialTask';
 import Web3 from 'web3';
+import { AbiItem } from 'web3-utils';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
+import { SocialTask } from './../../db/entity/SocialTask';
 import { Project } from '../../db/entity/Project';
+import { Sale } from '../../db/entity/Sale';
+import { HeroSection } from '../../db/entity/HeroSection';
+
+import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
+
 import {
   GetProject,
   GetProjects,
@@ -12,16 +19,17 @@ import {
   ProjectStatus,
   WhitelistForProject,
 } from '../../shared/interfaces';
+
 import { getConfig } from '../config';
+
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callProjectContract, ContractMethod } from '../../shared/contract';
-import { generateS3Path } from './generateS3Path';
-import { HeroSection } from '../../db/entity/HeroSection';
+import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+
 import { getChain } from '../../shared/chainId';
-import { Sale } from '../../db/entity/Sale';
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+
+import { generateS3Path } from './generateS3Path';
 import { checkIsCandidateInWhitelist } from './whitelist';
 import { checkIsTransactionTokenCorrect, generateTransactionToken, saveTransactionToken } from './authToken';
 
@@ -63,6 +71,29 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 
     return returnedProject;
   });
+};
+
+export const getNftGasLimmit = async (sale: Sale, node: string, amount: number): Promise<number> => {
+  const tokenSaleinfo = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.getTokenSaleInfo,
+      params: {
+        $1saleId: sale.id.toString(),
+      },
+    },
+    'call',
+    node,
+    sale.project.projectType === 'INO',
+  );
+
+  const tokenAddress = tokenSaleinfo[0];
+  const tokenHolderAddress = tokenSaleinfo[1];
+
+  const web3 = new Web3(node);
+  const erc721Contract = new web3.eth.Contract(ERC721ABI as AbiItem[], tokenAddress);
+  const tokenBalance = await erc721Contract.methods.balanceOf(tokenHolderAddress).call();
+  return 80000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
 };
 
 export const getProjectsStatuses = async (): Promise<GetProjectStatus[]> => {
@@ -201,73 +232,72 @@ export const getProjectStatus = async (projectId: Project['id']): Promise<GetPro
   return resp;
 };
 
-// export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
-export const getTransactionData = async () => {
+export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getTransactionData' });
-  // $log.trace({ props: { transactionDto } }, 'getTransactionData');
+  $log.trace({ props: { transactionDto } }, 'getTransactionData');
 
-  // const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
+  const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
-  // if (isProjectHasWhitelist(sale.project)) {
-  //   const { isWalletWhitelisted } = await checkIsCandidateInWhitelist({
-  //     wallet: transactionDto.wallet,
-  //     projectId: sale.projectId,
-  //   });
-  //   if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
-  // }
+  if (isProjectHasWhitelist(sale.project)) {
+    const { isWalletWhitelisted } = await checkIsCandidateInWhitelist({
+      wallet: transactionDto.wallet,
+      projectId: sale.projectId,
+    });
+    if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
+  }
 
-  // const chain = await getChain(sale.project.network);
+  const chain = await getChain(sale.project.network);
 
-  // const precision = getPrecision(sale.minTokenPart);
+  const precision = getPrecision(sale.minTokenPart);
 
-  // const amount = precision == 0 ? transactionDto.amount : Math.floor(transactionDto.amount * Math.pow(10, precision));
+  const amount = precision == 0 ? transactionDto.amount : Math.floor(transactionDto.amount * Math.pow(10, precision));
 
-  // const maxAmount =
-  //   precision == 0
-  //     ? sale.maxAllocation
-  //     : Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
+  const maxAmount =
+    precision == 0
+      ? sale.maxAllocation
+      : Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
-  // const messageHash = await callProjectContract(
-  //   {
-  //     contract: sale.project.projectAddress,
-  //     method: ContractMethod.getMessageHash,
-  //     params: {
-  //       $1investorWallet: transactionDto.wallet,
-  //       $2amount: amount,
-  //       $3maxAmount: maxAmount,
-  //       $4saleId: sale.id.toString(),
-  //     },
-  //   },
-  //   'call',
-  //   chain.node,
-  //   sale.project.projectType === 'INO',
-  // );
+  const messageHash = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.getMessageHash,
+      params: {
+        $1investorWallet: transactionDto.wallet,
+        $2amount: amount,
+        $3maxAmount: maxAmount,
+        $4saleId: sale.id.toString(),
+      },
+    },
+    'call',
+    chain.node,
+    sale.project.projectType === 'INO',
+  );
 
-  // const signatureData = getSignature(messageHash, chain.node);
+  const signatureData = getSignature(messageHash, chain.node);
 
-  // const transactionData = await callProjectContract(
-  //   {
-  //     contract: sale.project.projectAddress,
-  //     method: ContractMethod.participate,
-  //     params: {
-  //       $1amount: amount,
-  //       $2maxAmount: maxAmount,
-  //       $3saleId: sale.id.toString(),
-  //       $4signature: signatureData.signature,
-  //     },
-  //   },
-  //   'abi',
-  //   chain.node,
-  //   sale.project.projectType === 'INO',
-  // );
+  const transactionData = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.participate,
+      params: {
+        $1amount: amount,
+        $2maxAmount: maxAmount,
+        $3saleId: sale.id.toString(),
+        $4signature: signatureData.signature,
+      },
+    },
+    'abi',
+    chain.node,
+    sale.project.projectType === 'INO',
+  );
 
   const transactionToken = generateTransactionToken();
   await saveTransactionToken(transactionToken);
 
   return {
-    // transactionData,
-    // gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
-    // gasPrice: sale.gasPrice,
+    transactionData,
+    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    gasPrice: sale.gasPrice,
     transactionToken,
   };
 };

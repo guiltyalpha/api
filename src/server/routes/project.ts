@@ -58,7 +58,6 @@ project.post('/sale/:id/fulfilled-allocation', async (req, res, next) => {
     if (validationErrors.length) {
       return next(validationErrors);
     }
-
     await saveFulfilledAllocationForSale(saveFulfilledAllocationForSaleDto, sale);
     res.send({ success: true });
   } catch (err) {
@@ -108,23 +107,22 @@ project.get('/projects/statuses', async (req, res, next) => {
 
 project.post('/sale/:id/transaction', async (req, res, next) => {
   try {
-    // const sale = parseInt(req.params.id, 10);
+    const sale = parseInt(req.params.id, 10);
 
-    // const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
-    //   enableImplicitConversion: true,
-    //   excludeExtraneousValues: true,
-    // });
+    const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
 
-    // const validationErrors = await validate(transactionDto, {
-    //   validationError: { target: false, value: false },
-    // });
+    const validationErrors = await validate(transactionDto, {
+      validationError: { target: false, value: false },
+    });
 
-    // if (validationErrors.length) {
-    //   return next(validationErrors);
-    // }
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
 
-    // const result = await getTransactionData(transactionDto, sale);
-    const result = await getTransactionData();
+    const result = await getTransactionData(transactionDto, sale);
 
     return res.send(result);
   } catch (err) {

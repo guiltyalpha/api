@@ -18,11 +18,24 @@ export const saveTransactionToken = async (token: string) => {
 };
 
 export const checkIsTransactionTokenCorrect = async (token: string) => {
-  const tokenRecord = await getRepository(AuthToken).findOne({
+  const authTokenRepository = getRepository(AuthToken);
+  const tokenRecord = await authTokenRepository.findOne({
     where: {
       token,
     },
   });
+
+  if (!tokenRecord) return false;
+
+  // remove this token and other older records
+  await authTokenRepository
+    .createQueryBuilder()
+    .delete()
+    .where('id=:id', {
+      id: tokenRecord.id,
+    })
+    .orWhere('"activedTo" < now()')
+    .execute();
 
   return true;
 };

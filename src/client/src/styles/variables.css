@@ -183,8 +183,8 @@
   /* accordion */
   --accordion-expanded-background-color: var(--color-b12);
   --accordion-hover-background-color: var(--color-wr-01);
-  --accordion-text-color: var(--color-w1);
-  --accordion-icon-color: var(--color-w1);
+  --accordion-text-color: var(--color-g8);
+  --accordion-icon-color: var(--color-g8);
   --accordion-icon-hover-color: var(--color-wr-005);
   --accordion-border-color: var(--color-b5);
   --accordion-content-text-color: var(--color-g8);
