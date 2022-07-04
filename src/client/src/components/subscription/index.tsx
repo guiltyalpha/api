@@ -39,11 +39,13 @@ export const Subscription = () => {
   return (
     <div className={ st.wrapper }>
       <div className={ st['input-wrapper'] }>
-        <ReCAPTCHA
-          ref={ recaptchaRef }
-          size="invisible"
-          sitekey={ process.env.REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC }
-        />
+        { process.env.REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC && (
+          <ReCAPTCHA
+            ref={ recaptchaRef }
+            size="invisible"
+            sitekey={ process.env.REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC }
+          />
+        )}
 
         <input
           className={ classnames({ 'c-input-error': isError }, 'c-input') }
