@@ -36,6 +36,8 @@ const theme = createTheme({
   },
 });
 
+console.log(process.env);
+
 if (process.env.REACT_APP_ENVIRONMENT === 'prod') {
   install(process.env.REACT_APP_GTAG);
   TagManager.initialize({ gtmId: process.env.REACT_APP_GTM });
