@@ -296,8 +296,8 @@ export const Whitelisting = () => {
             <Box mt={3.5} className="c-flex-center">
               <div>
                 <ReCAPTCHA
-                  sitekey={process.env.REACT_APP_RECAPTCHA}
-                  onChange={onRecaptchaChange}
+                  sitekey={ process.env.REACT_APP_RECAPTCHA_CHECKBOX_PUBLIC }
+                  onChange={ onRecaptchaChange }
                 />
                 {formik.touched.reCaptchaToken && Boolean(formik.errors.reCaptchaToken) &&
                   <Box className="c-text-error">
