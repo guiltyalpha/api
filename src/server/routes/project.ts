@@ -9,6 +9,8 @@ import {
   getProjectsStatuses,
   getTransactionData,
   heroSection,
+  getWhitelistForProject,
+  getProjectStatus,
 } from '../services/project';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
@@ -106,22 +108,23 @@ project.get('/projects/statuses', async (req, res, next) => {
 
 project.post('/sale/:id/transaction', async (req, res, next) => {
   try {
-    const sale = parseInt(req.params.id, 10);
+    // const sale = parseInt(req.params.id, 10);
 
-    const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
-      enableImplicitConversion: true,
-      excludeExtraneousValues: true,
-    });
+    // const transactionDto = plainToClass(GenerateTransactionHashDto, req.body, {
+    //   enableImplicitConversion: true,
+    //   excludeExtraneousValues: true,
+    // });
 
-    const validationErrors = await validate(transactionDto, {
-      validationError: { target: false, value: false },
-    });
+    // const validationErrors = await validate(transactionDto, {
+    //   validationError: { target: false, value: false },
+    // });
 
-    if (validationErrors.length) {
-      return next(validationErrors);
-    }
+    // if (validationErrors.length) {
+    //   return next(validationErrors);
+    // }
 
-    const result = await getTransactionData(transactionDto, sale);
+    // const result = await getTransactionData(transactionDto, sale);
+    const result = await getTransactionData();
 
     return res.send(result);
   } catch (err) {
@@ -138,10 +141,3 @@ project.get('/main', async (req, res, next) => {
     next(err);
   }
 });
-function getWhitelistForProject(projectLinkTitle: string) {
-  throw new Error('Function not implemented.');
-}
-
-function getProjectStatus(projectId: number) {
-  throw new Error('Function not implemented.');
-}

@@ -23,6 +23,7 @@ import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
 import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
 import { checkIsCandidateInWhitelist } from './whitelist';
+import { checkIsTransactionTokenCorrect, generateTransactionToken, saveTransactionToken } from './authToken';
 
 const log = logger(__filename);
 
@@ -151,6 +152,10 @@ export const saveFulfilledAllocationForSale = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'saveFulfilledAllocationForSale' });
   $log.trace({ props: { saveFulfilledAllocationDto } }, 'save fulfilledAllocation For Sale');
 
+  const isTokenCorrect = await checkIsTransactionTokenCorrect(saveFulfilledAllocationDto.transactionToken);
+
+  if (!isTokenCorrect) throw new Error('Token is wrong');
+
   const saleRepository = getRepository(Sale);
   const sale = await saleRepository.findOneOrFail({ where: { id } });
 
@@ -196,69 +201,74 @@ export const getProjectStatus = async (projectId: Project['id']): Promise<GetPro
   return resp;
 };
 
-export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
+// export const getTransactionData = async (transactionDto: GenerateTransactionHashDto, saleId: Sale['id']) => {
+export const getTransactionData = async () => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getTransactionData' });
-  $log.trace({ props: { transactionDto } }, 'getTransactionData');
+  // $log.trace({ props: { transactionDto } }, 'getTransactionData');
 
-  const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
+  // const sale = await getRepository(Sale).findOneOrFail({ where: { id: saleId }, relations: ['project'] });
 
-  if (isProjectHasWhitelist(sale.project)) {
-    const { isWalletWhitelisted } = await checkIsCandidateInWhitelist({
-      wallet: transactionDto.wallet,
-      projectId: sale.projectId,
-    });
-    if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
-  }
+  // if (isProjectHasWhitelist(sale.project)) {
+  //   const { isWalletWhitelisted } = await checkIsCandidateInWhitelist({
+  //     wallet: transactionDto.wallet,
+  //     projectId: sale.projectId,
+  //   });
+  //   if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
+  // }
 
-  const chain = await getChain(sale.project.network);
+  // const chain = await getChain(sale.project.network);
 
-  const precision = getPrecision(sale.minTokenPart);
+  // const precision = getPrecision(sale.minTokenPart);
 
-  const amount = precision == 0 ? transactionDto.amount : Math.floor(transactionDto.amount * Math.pow(10, precision));
+  // const amount = precision == 0 ? transactionDto.amount : Math.floor(transactionDto.amount * Math.pow(10, precision));
 
-  const maxAmount =
-    precision == 0
-      ? sale.maxAllocation
-      : Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
+  // const maxAmount =
+  //   precision == 0
+  //     ? sale.maxAllocation
+  //     : Math.floor((sale.maxAllocation / sale.pricePerToken) * Math.pow(10, precision));
 
-  const messageHash = await callProjectContract(
-    {
-      contract: sale.project.projectAddress,
-      method: ContractMethod.getMessageHash,
-      params: {
-        $1investorWallet: transactionDto.wallet,
-        $2amount: amount,
-        $3maxAmount: maxAmount,
-        $4saleId: sale.id.toString(),
-      },
-    },
-    'call',
-    chain.node,
-    sale.project.projectType === 'INO',
-  );
+  // const messageHash = await callProjectContract(
+  //   {
+  //     contract: sale.project.projectAddress,
+  //     method: ContractMethod.getMessageHash,
+  //     params: {
+  //       $1investorWallet: transactionDto.wallet,
+  //       $2amount: amount,
+  //       $3maxAmount: maxAmount,
+  //       $4saleId: sale.id.toString(),
+  //     },
+  //   },
+  //   'call',
+  //   chain.node,
+  //   sale.project.projectType === 'INO',
+  // );
 
-  const signatureData = getSignature(messageHash, chain.node);
+  // const signatureData = getSignature(messageHash, chain.node);
 
-  const transactionData = await callProjectContract(
-    {
-      contract: sale.project.projectAddress,
-      method: ContractMethod.participate,
-      params: {
-        $1amount: amount,
-        $2maxAmount: maxAmount,
-        $3saleId: sale.id.toString(),
-        $4signature: signatureData.signature,
-      },
-    },
-    'abi',
-    chain.node,
-    sale.project.projectType === 'INO',
-  );
+  // const transactionData = await callProjectContract(
+  //   {
+  //     contract: sale.project.projectAddress,
+  //     method: ContractMethod.participate,
+  //     params: {
+  //       $1amount: amount,
+  //       $2maxAmount: maxAmount,
+  //       $3saleId: sale.id.toString(),
+  //       $4signature: signatureData.signature,
+  //     },
+  //   },
+  //   'abi',
+  //   chain.node,
+  //   sale.project.projectType === 'INO',
+  // );
+
+  const transactionToken = generateTransactionToken();
+  await saveTransactionToken(transactionToken);
 
   return {
-    transactionData,
-    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
-    gasPrice: sale.gasPrice,
+    // transactionData,
+    // gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    // gasPrice: sale.gasPrice,
+    transactionToken,
   };
 };
 

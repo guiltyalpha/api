@@ -1,0 +1,28 @@
+import { randomBytes } from 'crypto';
+import { getRepository } from 'typeorm';
+
+import { AuthToken } from '../../db/entity/AuthToken';
+import { constants } from '../../shared/config';
+
+export const generateTransactionToken = () => {
+  const token = randomBytes(constants.authTokenBufferLength).toString('hex');
+  return token;
+};
+
+export const saveTransactionToken = async (token: string) => {
+  const authTokenRecord = new AuthToken();
+  authTokenRecord.token = token;
+  authTokenRecord.activedTo = new Date(Date.now() + constants.autoTokenActiveTime);
+
+  return getRepository(AuthToken).save(authTokenRecord);
+};
+
+export const checkIsTransactionTokenCorrect = async (token: string) => {
+  const tokenRecord = await getRepository(AuthToken).findOne({
+    where: {
+      token,
+    },
+  });
+
+  return true;
+};
