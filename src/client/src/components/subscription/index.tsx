@@ -42,7 +42,7 @@ export const Subscription = () => {
         <ReCAPTCHA
           ref={ recaptchaRef }
           size="invisible"
-          sitekey={ process.env.REACT_APP_RECAPTCHA }
+          sitekey={ process.env.REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC }
         />
 
         <input
