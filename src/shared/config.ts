@@ -60,11 +60,6 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  REACT_APP_RECAPTCHA!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   RECAPTCHA_BASE_URL!: string;
 
   @Expose()
