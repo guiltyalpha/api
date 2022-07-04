@@ -4,8 +4,12 @@ import { NumberFormatValues, SourceInfo } from 'react-number-format';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
+<<<<<<< HEAD:src/client/src/pages/project/components/sticky-menu/index.tsx
 import classnames from 'classnames';
 import * as ethers from 'ethers';
+=======
+import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
+>>>>>>> 872687191de309e61b9d08310ff12c5c97116db2:src/client/src/project-page/components/sticky-menu/StickyMenu.tsx
 import { DateTime } from 'luxon';
 
 import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reducers/allowance';
