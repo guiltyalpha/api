@@ -1,5 +1,4 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { Project } from './Project';
 
 @Entity()
 export class Network {
@@ -9,7 +8,17 @@ export class Network {
   @Column('varchar', {
     unique: false,
   })
-  networkName!: Project['network'];
+  networkName!:
+    | 'BSC'
+    | 'ETH'
+    | 'RINKEBY'
+    | 'BSC_TEST'
+    | 'FUJI'
+    | 'AVALANCHE'
+    | 'POLYGON'
+    | 'MUMBAI'
+    | 'HARMONY'
+    | 'HARMONY_TEST';
 
   @Column('numeric', {
     unique: false,

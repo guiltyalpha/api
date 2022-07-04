@@ -1,0 +1,26 @@
+{
+  "entryFile": "src/admin/index.ts",
+  "noImplicitAdditionalProperties": "throw-on-extras",
+  "controllerPathGlobs": ["src/admin/controllers/*.ts", "src/admin/controllers/*/*.ts"],
+  "spec": {
+    "outputDirectory": "src/admin",
+    "specVersion": 3,
+    "name": "AlphaGuilty admin documentation page",
+    "description": "There is auto documentation for admin pannel",
+    "securityDefinitions": {
+      "jwt": {
+        "type": "http",
+        "description": "Expected \"authorization\" header",
+        "in": "header",
+        "name": "authorization",
+        "scheme": "bearer",
+        "template": "Bearer {apiKey}"
+      }
+    }
+  },
+  "routes": {
+    "routesDir": "src/admin/",
+    "routesFileName": "routes.ts",
+    "authenticationModule": "src/admin/services/authentication.ts"
+  }
+}

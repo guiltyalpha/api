@@ -3,44 +3,191 @@
 
   /* white */
   --color-w1: #fff;
+  --color-wr-005: rgba(250, 250, 250, 0.05);
+  --color-wr-01: rgba(250, 250, 250, 0.1);
+  --color-wr-02: rgba(250, 250, 250, 0.2);
+  --color-wr-03: rgba(250, 250, 250, 0.3);
+  --color-wr-04: rgba(250, 250, 250, 0.4);
+  --color-wr-05: rgba(250, 250, 250, 0.5);
 
   /* black */
+  --color-b0: #101313;
   --color-b1: #222222;
   --color-b2: #444444;
-  --color-b3: #666666;
-  --color-b7: rgba(34, 34, 34, 0.1);
+  --color-b4: #101313;
+  --color-b5: #333333;
+  --color-b6: #222a2a;
+  --color-b8: #171c1c;
+  --color-b10: #080909;
+  --color-b11: #272a2a;
+  --color-b12: #222727;
+  --color-b14: #383c3c;
+  --color-b15: #2D3232;
+  --color-b16: #434545;
+  --color-b17: #565959;
+  --color-b18: #4d5151;
 
   /* orange */
-  --color-o1: #EE501B;
-  --color-o2: #ff6633;
+  --color-o3: #fc5b3f;
+  --color-o4: #FFA500;
+  --color-o3-0: rgba(255, 165, 0, 0.1);
+  --color-o4-0: rgba(252, 91, 63, 0.1);
 
   /* gray */
-  --color-g1: #f2f2f2;
   --color-g2: #e9e9e9;
   --color-g3: #cccccc;
   --color-g4: #f4f4f4;
   --color-g5: #999999;
   --color-g6: #909090;
   --color-g7: rgb(133, 146, 158);
+  --color-g8: #fafafa;
+  --color-g9: #bbbbbb;
+  --color-g10: #a3a5a5;
+  --color-g11: #a3a6a6;
+  --color-g12: #484d49;
+  --color-g13: #e3e3e3;
 
   /* green */
   --color-gr1: #00B99B;
+  --color-gr2: #87F696;
+  --color-gr4: #9ef7aa;
+  --color-gr5: #b5f8be;
+  --color-gr6: #223427;
+  --color-gr7: #28402D;
+  --color-gr2-o: rgba(135, 246, 150, 0.05);
 
+  /* blue */
+  --color-bl1: #00FFFF;
+  --color-bl2: #4200FF;
+
+  /* purple */
+  --color-pr1: #9C16EF;
+
+  --xs: 0px;
   --sm: 600px;
+  --md: 900px;
+  --lg: 1280px;
+  --xl: 1536px;
 
-  /* Changeable variables */
+  --header-height: 70px;
+  --sidebar-width: 270px;
+
+  --font-family-1: 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+[data-theme="dark"] {
+  --app-background-color: var(--color-b4);
 
   /* text */
-  --text-color-2: var(--color-b2);
+  --text-color-2: var(--color-g8);
 
-  /* accordion */
-  --accordion-icon-color: var(--color-b1);
-  --accordion-icon-hover-color: var(--color-o1);
-  --accordion-border-color: var(--color-b7);
-  --accordion-content-text-color: var(--color-b3);
+  /* text link */
+  --text-link-color: var(--color-gr2);
+
+  /* header */
+  --header-background-color: var(--color-b4);
+  --header-border-color: var(--color-b5);
+  --header-logo-color: var(--color-gr2);
 
   /* footer */
+  --footer-background-color: var(--color-b4);
+  --footer-logo-color: var(--color-w1);
+  --footer-title-color: var(--color-w1);
   --footer-nav-color: var(--color-g6);
+
+  /* button main */
+  --button-main-text-color: var(--color-g8);
+  --button-main-hover-text-color: var(--color-gr2);
+  --button-main-background-color: transparent;
+  --button-main-hover-background-color: var(--color-gr2-o);
+  --button-main-disabled-color: var(--color-b16);
+  --button-main-soon-text-color: var(--color-o4);
+  --button-main-soon-background-color: var(--color-o3-0);
+
+  /* button primary */
+  --button-primary-text-color: var(--color-b0);
+  --button-primary-background-color: var(--color-gr2);
+  --button-primary-hover-background-color: var(--color-gr4);
+  --button-primary-pressed-background-color: var(--color-gr5);
+  --button-primary-focus-background-color: var(--color-gr4);
+  --button-primary-disabled-background-color: var(--color-b2);
+
+  /* button secondary */
+  --button-secondary-text-color: var(--color-g8);
+  --button-secondary-background-color: var(--color-wr-01);
+  --button-secondary-hover-background-color: var(--color-wr-02);
+  --button-secondary-pressed-background-color: var(--color-wr-03);
+  --button-secondary-focus-background-color: var(--color-wr-02);
+  --button-secondary-disabled-background-color: var(--color-b2);
+
+  /* button ghost */
+  --button-ghost-text-color: var(--color-g8);
+  --button-ghost-background-color: 'transparent';
+  --button-ghost-hover-background-color: var(--color-wr-01);
+  --button-ghost-pressed-background-color: var(--color-wr-03);
+  --button-ghost-focus-background-color: var(--color-b12);
+  --button-ghost-focus-border-color: var(--color-b14);
+  --button-ghost-disabled-background-color: var(--color-b2);
+
+  /* button outlined */
+  --button-outlined-text-color: var(--color-g8);
+  --button-outlined-background-color: var(--color-b0);
+  --button-outlined-border-color: var(--color-b14);
+  --button-outlined-hover-background-color: var(--color-b1);
+  --button-outlined-pressed-background-color: var(--color-b1);
+  --button-outlined-focus-background-color: var(--color-b1);
+  --button-outlined-disabled-background-color: var(--color-b2);
+
+  /* button w-primary */
+  --button-wprimary-text-color: var(--color-b0);
+  --button-wprimary-background-color: var(--color-g8);
+  --button-wprimary-hover-background-color: var(--color-g13);
+  --button-wprimary-border-color: var(--color-gr2);
+  --button-wprimary-pressed-background-color: var(--color-g13);
+  --button-wprimary-focus-background-color: var(--color-g13);
+  --button-wprimary-disabled-background-color: var(--color-b2);
+
+  /* button checked */
+  --button-checked-text-color: var(--color-gr2);
+  --button-checked-background-color: var(--color-gr6);
+  --button-checked-hover-background-color: var(--color-gr7);
+  --button-checked-border-color: var(--color-gr2);
+  --button-checked-pressed-background-color: var(--color-gr7);
+  --button-checked-focus-background-color: var(--color-gr7);
+  --button-checked-disabled-background-color: var(--color-b2);
+  --button-checked-disabled-text-color: var(--color-b0);
+
+  /* button checked */
+  --button-error-text-color: var(--color-o3);
+  --button-error-background-color: var(--color-o4-0);
+  --button-error-hover-background-color: var(--color-o4-0);
+  --button-error-border-color: var(--color-o3);
+  --button-error-pressed-background-color: var(--color-o4-0);
+  --button-error-focus-background-color: var(--color-o4-0);
+  --button-error-disabled-background-color: var(--color-b2);
+  --button-error-disabled-text-color: var(--color-b0);
+
+  /* input */
+  --input-text-color: var(--color-w1);
+  --input-placeholder-text-color: var(--color-g5);
+  --input-border-color: var(--color-g5);
+  --input-focus-border-color: var(--color-w1);
+  --input-error-color: var(--color-o3);
+
+  /* subscription */
+  --subscription-color: var(--color-w1);
+  --subscription-success-color: var(--color-gr2);
+  --subscription-hover-background-color: var(--color-wr-01);
+  --subscription-success-background-color: var(--color-gr2-o);
+
+  /* accordion */
+  --accordion-expanded-background-color: var(--color-b12);
+  --accordion-hover-background-color: var(--color-wr-01);
+  --accordion-text-color: var(--color-w1);
+  --accordion-icon-color: var(--color-w1);
+  --accordion-icon-hover-color: var(--color-wr-005);
+  --accordion-border-color: var(--color-b5);
+  --accordion-content-text-color: var(--color-g8);
 
   /* project */
   --project-background-color: var(--color-b1);
@@ -48,28 +195,121 @@
   --project-title-color: var(--color-w1);
   --project-status-text-color: var(--color-w1);
   --project-status-background-color: var(--color-gr1);
-
   --project-partners-subtitle: var(--color-g7);
-
-  /* sticky-menu */
-  --sticky-menu-border-color: var(--color-b1);
-  --sticky-menu-background-color: var(--color-w1);
-  --sticky-menu-sold-out-background-color: var(--color-g4);
-  --sticky-menu-sold-out-border-color: var(--color-b1);
+  --project-detail-background-color: var(--color-wr-005);
+  --project-status-1-color: var(--color-gr2);
+  --project-status-2-color: var(--color-g8);
 
   /* progress-bar */
-  --progress-bar-background-color: var(--color-g2);
-  --progress-bar-background-color-fill: var(--color-o2);
+  --progress-bar-background-color: var(--color-wr-02);
+  --progress-bar-background-color-fill: var(--color-gr2);
 
   /* social-medial */
-  --social-medial-hover-color: var(--color-o1);
+  --social-medial-color: var(--color-g8);
+  --social-medial-hover-background-color: var(--color-wr-01);
 
   /* partner */
-  --partner-border-color: var(--color-b1);
+  --partner-border-color: var(--color-g3);
+  --partner-text-color: var(--color-g8);
+  --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
-  --partner-box-shadow-color: var(--color-b1);
+  --partner-background-color: var(--color-b1);
+  --partner-hover-background-color: var(--color-b6);
 
   /* markdown */
-  --markdown-link-color: var(--color-o2);
-  --markdown-blockquote-background-color: var(--color-g1);
+  --markdown-link-color: var(--color-gr2);
+  --markdown-blockquote-background-color: var(--color-b12);
+
+  /* sidebar */
+  --sidebar-background-color: var(--color-b4);
+  --sidebar-border-color: var(--color-b5);
+  --sidebar-select-color: var(--color-g8);
+  --sidebar-disabled-color: var(--color-g8);
+  --sidebar-submenu-text-color: var(--color-g5);
+  --sidebar-submenu-hover-text-color: var(--color-gr2);
+  --sidebar-footer-text: var(--color-w1);
+
+  /* select */
+  --select-color: var(--color-gr2);
+  --select-item-text-color: var(--color-w1);
+  --select-background-hover-color: var(--color-wr-01);
+
+  /* scrollbar */
+  --scrollbar-background-color: var(--color-gr2);
+
+  /* decor */
+  --decor-c1: var(--color-gr2);
+  --decor-c2: var(--color-bl1);
+  --decor-c3: var(--color-pr1);
+  --decor-c4: var(--color-bl2);
+
+  /* card */
+  --card-text-color: var(--color-b1);
+  --card-text-color-2: var(--color-g9);
+  --card-text-color-3: var(--color-gr1);
+  --card-border-color: var(--color-g9);
+  --card-background-color: var(--color-b8);
+  --card-background-hover-color: var(--color-b6);
+  --card-loader-background-color: var(--color-b10);
+
+  /* placeholder */
+  --placeholder-text-color: var(--color-g3);
+  --placeholder-background-color: linear-gradient(180deg, rgba(16, 19, 19, 0.15) -11.21%, rgba(16, 19, 19, 0.15735) -2.91%, rgba(16, 19, 19, 0.180184) 5.39%, rgba(16, 19, 19, 0.219411) 13.69%, rgba(16, 19, 19, 0.2753) 22%, rgba(16, 19, 19, 0.347009) 30.3%, rgba(16, 19, 19, 0.432101) 38.6%, rgba(16, 19, 19, 0.526288) 46.9%, rgba(16, 19, 19, 0.623712) 55.2%, rgba(16, 19, 19, 0.717899) 63.5%, rgba(16, 19, 19, 0.802991) 71.8%, rgba(16, 19, 19, 0.8747) 80.1%, rgba(16, 19, 19, 0.930589) 88.4%, rgba(16, 19, 19, 0.969817) 96.7%, rgba(16, 19, 19, 0.99265) 105%,var(--color-b4) 113.3%);
+
+  /* applications */
+  --aplications-background-color: var(--color-b4);
+  --aplications-border-color: var(--color-b11);
+
+  /* table */
+  --table-header-text-color: var(--color-b2);
+  --table-body-text-color: var(--color-g8);
+  --table-empty-list-text-color: var(--color-g5);
+  --table-border-color: var(--color-b5);
+  --table-item-hover-color: var(--color-b12);
+
+  /* slider */
+  --slider-btn-color: var(--color-w1);
+  --slider-btn-background-color: var(--color-b8);
+  --slider-btn-border-color: var(--color-wr-01);
+
+  /* hero-section */
+  --hero-section-background-color: var(--color-b8);
+  --hero-section-type-color: var(--color-gr2);
+  --hero-section-slider-pagination-color: var(--color-g8);
+
+  /* image */
+  --image-background-color: var(--color-g12);
+
+  /* modal */
+  --modal-background-color: var(--color-b14);
+
+  /* cookie popup */
+  --cookie-popup-background-color: var(--color-b8);
+  --cookie-popup-border-color: var(--color-wr-04);
+
+  /* menu */
+  --menu-background-color: var(--color-b8);
+  --menu-border-color: var(--color-wr-01);
+  --menu-text-color: var(--color-g8);
+  --menu-item-hover-background-color: var(--color-b15);
+  --menu-item-disabled-color: var(--color-b17);
+
+  /* sticky menu */
+  --sticky-menu-background-color: var(--color-b12);
+  --sticky-menu-goal-color: var(--color-g8);
+  --sticky-menu-info-title-color: var(--color-g11);
+  --sticky-menu-sold-out-background-color: var(--color-b18);
+  --sticky-menu-sold-out-border-color: var(--color-b12);
+  --sticky-menu-calculator-border-color: var(--color-b15);
+  --sticky-menu-calculator-error-border-color: var(--color-o3);
+  --sticky-menu-calculator-btn-text-color: var(--color-gr2);
+  --sticky-menu-calculator-input-text-color: var(--color-g8);
+  --sticky-menu-calculator-input-background-color: var(--color-b8);
+  --sticky-menu-calculator-input-disabled-background-color: var(--color-b15);
+  --sticky-menu-calculator-currency-text-color: var(--color-b18);
+
+  /* tooltip */
+  --tooltip-text-color: var(--color-g8);
+  --tooltip-background-color: var(--color-b8);
+  --tooltip-border-color: var(--color-b15);
 }

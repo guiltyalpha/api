@@ -9,16 +9,16 @@ import { SetupContractDto } from '../types/dto/SetupContractDto';
 import { ERC20ABI } from '../../shared/contactsData/ERC20ABI';
 import { ERC20BIN } from '../../shared/contactsData/ERC20BIN';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
-import { CPADBIN721 } from '../../shared/contactsData/CPADBIN721';
-import { CPADABI721 } from '../../shared/contactsData/CPADABI721';
-import { CPADBIN20 } from '../../shared/contactsData/CPADBIN20';
-import { CPADABI20 } from '../../shared/contactsData/CPADABI20';
+import { AGBIN721 } from '../../shared/contactsData/AGBIN721';
+import { AGABI721 } from '../../shared/contactsData/AGABI721';
+import { AGBIN20 } from '../../shared/contactsData/AGBIN20';
+import { AGABI20 } from '../../shared/contactsData/AGABI20';
 import { ERC721BIN } from '../../shared/contactsData/ERC721BIN';
 import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
 import { MintContractDto } from '../types/dto/MintContractDto';
 
 export const setupContract = async (setupContracDto: SetupContractDto) => {
-  const chain = getChain(setupContracDto.network);
+  const chain = await getChain(setupContracDto.network);
 
   const config = getConfig();
 
@@ -26,11 +26,11 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
 
   const accountForDeploy = web3.eth.accounts.privateKeyToAccount(config.PRIVATE_KEY_FOR_DEPLOY);
 
-  console.log('deploy CPAD contract');
+  console.log('deploy AG contract');
   const cpadContractAddress = await deployContract(
     web3,
-    setupContracDto.tokenTypeForSale === 'ERC721' ? CPADBIN721 : CPADBIN20,
-    (setupContracDto.tokenTypeForSale === 'ERC721' ? CPADABI721 : CPADABI20) as AbiItem[],
+    setupContracDto.tokenTypeForSale === 'ERC721' ? AGBIN721 : AGBIN20,
+    (setupContracDto.tokenTypeForSale === 'ERC721' ? AGABI721 : AGABI20) as AbiItem[],
     accountForDeploy,
     [],
   );
@@ -228,7 +228,7 @@ const deployContract = async (web3: Web3, bin: string, abi: AbiItem[], account: 
 };
 
 export const mintNfts = async (mintContractDto: MintContractDto) => {
-  const chain = getChain('BSC_TEST');
+  const chain = await getChain('BSC_TEST');
 
   const config = getConfig();
 

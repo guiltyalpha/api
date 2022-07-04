@@ -1,0 +1,53 @@
+import { NextFunction, Request, Response } from 'express';
+import { ValidateError } from 'tsoa';
+
+import { logger } from '../../shared/logger';
+import { getConfig } from '../config';
+import { AuthenticationError, WrongParameterError } from '../errors';
+
+const log = logger(__filename);
+const { ADMIN_NODE_ENV } = getConfig();
+
+export function errorHandler(err, _req: Request, res: Response, next: NextFunction): Response | void {
+  let statusCode;
+  let response;
+  switch (true) {
+    case err instanceof AuthenticationError:
+      log.error(`Authentication Failed: ${err.message}`);
+      statusCode = 401;
+      response = responseHandler('Authentication error', err.message);
+      break;
+
+    case err instanceof ValidateError:
+      log.error(`Validation Failed: ${err.message}`);
+      statusCode = 400;
+      response = responseHandler('Validation Failed', err.message);
+      break;
+
+    case err instanceof WrongParameterError:
+      log.error(`Wrong parameter: ${err.message}`);
+      statusCode = 400;
+      response = responseHandler('Bad request', err.message);
+      break;
+
+    default:
+      log.error(`Internal Server Error: ${err.name} - ${err.message}`);
+      statusCode = 500;
+      response = responseHandler('Internal Server Error', err.message);
+      break;
+  }
+
+  return res.status(statusCode).send(response);
+}
+
+function responseHandler(message: string, details: string) {
+  if (ADMIN_NODE_ENV === 'PROD')
+    return {
+      message,
+    };
+
+  return {
+    message,
+    details,
+  };
+}

@@ -1,12 +1,24 @@
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
-import { presaleEndHandler } from '../presaleEndHandler';
 import { getEmails, saveEmails } from '../services/email';
+
+import { UpdateSocialTaskDto, CreateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
+
+import {
+  updateSocialTask,
+  createSocialTask,
+  getSocialTasks,
+  deleteSocialTask,
+  getWhitelistCandidates,
+  updateHeroSection,
+  deleteHeroSection,
+  getHeroSections,
+} from './../services/project';
 import { calculateDecimalsAndExchangeRate } from '../services/generateData';
 
 import { saveImage } from '../services/image';
-import { createNetwork } from '../services/network';
+import { getNetworks, updateNetwork, createNetwork, deleteNetwork } from '../services/network';
 import {
   createHeroSection,
   createProject,
@@ -19,32 +31,19 @@ import {
   updateSale,
 } from '../services/project';
 import { addShortLink, deleteShortLink } from '../services/shortLink';
-import { CreateNetworkDto } from '../types/dto/CreateNetworkDto';
-import { CreateProjectDto } from '../types/dto/CreateProjectDto';
-import { CreateSaleDto } from '../types/dto/CreateSaleDto';
+import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/CreateNetworkDto';
+import { CreateProjectDto, UpdateProjectDto } from '../types/dto/project/ProjectDto';
+import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { GenerateDataDto } from '../types/dto/GenerateDataDto';
-import { HeroSectionDto } from '../types/dto/HeroSectionDto';
+import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { ImageDto } from '../types/dto/ImageDto';
 import { ShortLinkDeleteDto, ShortLinkDto } from '../types/dto/ShortDto';
 
 export const admin = express.Router();
 
-admin.get('/project/:id', async (req, res, next) => {
-  try {
-    const projectId = parseInt(req.params.id, 10);
-
-    const project = await getProject(projectId);
-
-    res.send(project);
-  } catch (err) {
-    next(err);
-  }
-});
-
 admin.post('/project', async (req, res, next) => {
   try {
     const createProjectDto = plainToClass(CreateProjectDto, req.body, {
-      enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
@@ -64,14 +63,30 @@ admin.post('/project', async (req, res, next) => {
   }
 });
 
+admin.get('/project/:id', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+
+    const projectId = parseInt(req.params.id, 10);
+
+    const project = await getProject(projectId);
+
+    res.send(project);
+  } catch (err) {
+    next(err);
+  }
+});
+
 admin.put('/project/:id', async (req, res, next) => {
   try {
-    const createProjectDto = plainToClass(CreateProjectDto, req.body, {
+    if (!req.params.id) next(new Error('No project id'));
+
+    const updateProjectDto = plainToClass(UpdateProjectDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
-    const validationErrors = await validate(createProjectDto, {
+    const validationErrors = await validate(updateProjectDto, {
       validationError: { target: false, value: false },
     });
 
@@ -81,9 +96,117 @@ admin.put('/project/:id', async (req, res, next) => {
 
     const projectId = parseInt(req.params.id, 10);
 
-    await updateProject(projectId, createProjectDto);
+    await updateProject(projectId, updateProjectDto);
 
     res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.delete('/project/:id', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+
+    const projectId = parseInt(req.params.id, 10);
+
+    await deleteProject(projectId);
+
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/project/:id/socialtask', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+    const projectId = parseInt(req.params.id, 10);
+
+    const socialTasks = await getSocialTasks(projectId);
+    res.send(socialTasks);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.post('/project/:id/socialtask', async (req, res, next) => {
+  try {
+    const createSocialTaskDto = plainToClass(CreateSocialTaskDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(createSocialTaskDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    const projectId = parseInt(req.params.id, 10);
+
+    await createSocialTask(projectId, createSocialTaskDto);
+
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.put('/project/:id/socialtask/:socialTaskId', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+    if (!req.params.socialTaskId) next(new Error('No socialtask id'));
+
+    const updateSocialTaskDto = plainToClass(UpdateSocialTaskDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(updateSocialTaskDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    const projectId = parseInt(req.params.id, 10);
+    const socialTaskId = parseInt(req.params.socialTaskId, 10);
+
+    await updateSocialTask(projectId, socialTaskId, updateSocialTaskDto);
+
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.delete('/project/:id/socialtask/:socialTaskId', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+    if (!req.params.socialTaskId) next(new Error('No socialtask id'));
+
+    const projectId = parseInt(req.params.id, 10);
+    const socialTaskId = parseInt(req.params.socialTaskId, 10);
+
+    await deleteSocialTask(projectId, socialTaskId);
+
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/project/:id/whitelist', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No project id'));
+    const projectId = parseInt(req.params.id, 10);
+
+    const whitelist = await getWhitelistCandidates(projectId);
+    res.send(whitelist);
   } catch (err) {
     next(err);
   }
@@ -114,12 +237,12 @@ admin.post('/sale', async (req, res, next) => {
 
 admin.put('/sale/:id', async (req, res, next) => {
   try {
-    const createSaleDto = plainToClass(CreateSaleDto, req.body, {
+    const updateSaleDto = plainToClass(UpdateSaleDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
 
-    const validationErrors = await validate(createSaleDto, {
+    const validationErrors = await validate(updateSaleDto, {
       validationError: { target: false, value: false },
     });
 
@@ -129,7 +252,7 @@ admin.put('/sale/:id', async (req, res, next) => {
 
     const saleId = parseInt(req.params.id, 10);
 
-    await updateSale(saleId, createSaleDto);
+    await updateSale(saleId, updateSaleDto);
 
     res.send({ success: true });
   } catch (err) {
@@ -144,20 +267,6 @@ admin.delete('/sale/:id', async (req, res, next) => {
     const saleId = parseInt(req.params.id, 10);
 
     await deleteSale(saleId);
-
-    res.send({ success: true });
-  } catch (err) {
-    next(err);
-  }
-});
-
-admin.delete('/project/:id', async (req, res, next) => {
-  try {
-    if (!req.params.id) next(new Error('No project id'));
-
-    const projectId = parseInt(req.params.id, 10);
-
-    await deleteProject(projectId);
 
     res.send({ success: true });
   } catch (err) {
@@ -188,7 +297,7 @@ admin.post('/image', async (req, res, next) => {
   }
 });
 
-admin.get('/email', async (req, res, next) => {
+admin.get('/email', async (_req, res, next) => {
   try {
     const emails = await getEmails();
 
@@ -208,9 +317,18 @@ admin.post('/emails', async (req, res, next) => {
   }
 });
 
+admin.get('/main', async (_req, res, next) => {
+  try {
+    const heroSections = await getHeroSections();
+    res.send(heroSections);
+  } catch (err) {
+    next(err);
+  }
+});
+
 admin.post('/main', async (req, res, next) => {
   try {
-    const heroSectionDto = plainToClass(HeroSectionDto, req.body, {
+    const heroSectionDto = plainToClass(CreateHeroSectionDto, req.body, {
       enableImplicitConversion: true,
       excludeExtraneousValues: true,
     });
@@ -231,6 +349,46 @@ admin.post('/main', async (req, res, next) => {
   }
 });
 
+admin.put('/main/:heroSectionId', async (req, res, next) => {
+  try {
+    if (!req.params.heroSectionId) next(new Error('No heroSection Id'));
+
+    const heroSectionId = parseInt(req.params.heroSectionId, 10);
+
+    const heroSectionDto = plainToClass(UpdateHeroSectionDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(heroSectionDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    await updateHeroSection(heroSectionId, heroSectionDto);
+
+    res.send({ succes: true });
+  } catch (err) {
+    next(err);
+  }
+});
+admin.delete('/main/:heroSectionId', async (req, res, next) => {
+  try {
+    if (!req.params.heroSectionId) next(new Error('No heroSection Id'));
+
+    const heroSectionId = parseInt(req.params.heroSectionId, 10);
+
+    await deleteHeroSection(heroSectionId);
+
+    res.send({ succes: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 admin.post('/sale/:id/deploy', async (req, res, next) => {
   try {
     if (!req.params.id) next(new Error('No sale id'));
@@ -240,6 +398,16 @@ admin.post('/sale/:id/deploy', async (req, res, next) => {
     const result = await deploySale(saleId);
 
     res.send(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.get('/network', async (req, res, next) => {
+  try {
+    const networks = await getNetworks();
+
+    res.send(networks);
   } catch (err) {
     next(err);
   }
@@ -263,6 +431,46 @@ admin.post('/network', async (req, res, next) => {
     await createNetwork(createNetworkDto);
 
     res.send(true);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.put('/network/:id', async (req, res, next) => {
+  if (!req.params.id) next(new Error('No network id'));
+  try {
+    const updateNetworkDto = plainToClass(UpdateNetworkDto, req.body, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(updateNetworkDto, {
+      validationError: { target: false, value: false },
+    });
+
+    if (validationErrors.length) {
+      return next(validationErrors);
+    }
+
+    const networkId = parseInt(req.params.id, 10);
+
+    await updateNetwork(networkId, updateNetworkDto);
+
+    res.send(true);
+  } catch (err) {
+    next(err);
+  }
+});
+
+admin.delete('/network/:id', async (req, res, next) => {
+  try {
+    if (!req.params.id) next(new Error('No network id'));
+
+    const networkId = parseInt(req.params.id, 10);
+
+    await deleteNetwork(networkId);
+
+    res.send({ success: true });
   } catch (err) {
     next(err);
   }

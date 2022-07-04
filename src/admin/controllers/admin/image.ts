@@ -1,0 +1,35 @@
+import { plainToClass } from 'class-transformer';
+import { validate } from 'class-validator';
+import { Request as ExpressRequest } from 'express';
+import { Controller, Post, Route, Tags, Security, Request } from 'tsoa';
+
+import { saveImage } from '../../services/image';
+import { ImageDto } from '../../types/dto/ImageDto';
+
+@Route('admin/image')
+@Tags('image')
+@Security('jwt')
+export class ImageController extends Controller {
+  /**
+   * save image
+   */
+  @Post()
+  public async saveImage(@Request() req: ExpressRequest) {
+    const { formData } = req.context;
+
+    const saveImageDto = plainToClass(ImageDto, formData, {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    });
+
+    const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+    if (validationErrors.length) {
+      throw validationErrors;
+    }
+
+    const imageUrl = await saveImage(saveImageDto);
+
+    return { url: imageUrl };
+  }
+}

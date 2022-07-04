@@ -1,6 +1,9 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
+import { Candidate } from './Candidate';
+import { SocialTask } from './SocialTask';
 import { Sale } from './Sale';
+import { Network } from './Network';
 
 export interface Media {
   discord?: string;
@@ -47,7 +50,7 @@ export class Project {
     unique: false,
     default: 'ETH',
   })
-  network!: 'BSC' | 'ETH' | 'RINKEBY' | 'BSC_TEST';
+  network!: Network['networkName'];
 
   @Column('varchar', {
     unique: false,
@@ -153,6 +156,24 @@ export class Project {
   @Column('boolean', { default: false })
   showStickyMenu!: boolean;
 
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  whitelistProjectInfo!: string | null;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  whitelistBasicInfo!: string | null;
+
   @OneToMany(() => Sale, (s) => s.project)
   sales!: Sale[];
+
+  @OneToMany(() => SocialTask, (st) => st.project)
+  socialTasks?: SocialTask[];
+
+  @OneToMany(() => Candidate, (c) => c.project)
+  candidate?: Candidate[];
 }

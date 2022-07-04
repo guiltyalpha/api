@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "admin - Attach",
+      "port": 9001,
+      "request": "attach",
+      "cwd": "${workspaceRoot}",
+      "sourceMaps": true,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"],
+      "type": "node"
+    },
+    {
+      "name": "server - Attach",
+      "port": 9002,
+      "request": "attach",
+      "cwd": "${workspaceRoot}",
+      "sourceMaps": true,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**"],
+      "type": "node"
+    }
+  ]
+}

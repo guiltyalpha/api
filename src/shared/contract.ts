@@ -2,8 +2,8 @@ import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
 import * as correlator from 'correlation-id';
 
-import { CPADABI721 } from './contactsData/CPADABI721';
-import { CPADABI20 } from './contactsData/CPADABI20';
+import { AGABI721 } from './contactsData/AGABI721';
+import { AGABI20 } from './contactsData/AGABI20';
 
 import { projectCurrencyABI } from './projectCurrencyABI';
 import { Project } from '../db/entity/Project';
@@ -23,7 +23,7 @@ export const callProjectContract = async <TContractMethod extends ContractMethod
 
   const web3 = new Web3(node);
 
-  const contract = new web3.eth.Contract((isNFT ? CPADABI721 : CPADABI20) as AbiItem[], data.contract);
+  const contract = new web3.eth.Contract((isNFT ? AGABI721 : AGABI20) as AbiItem[], data.contract);
 
   if (type === 'abi') {
     const result = await contract.methods[data.method](...Object.values(data.params)).encodeABI();

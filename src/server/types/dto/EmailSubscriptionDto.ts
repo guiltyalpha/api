@@ -6,4 +6,8 @@ export class EmailSubscriptionDto {
   @IsString()
   @IsEmail()
   email!: string;
+
+  @Expose()
+  @IsString()
+  reCaptchaToken!: string;
 }

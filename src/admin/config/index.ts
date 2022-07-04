@@ -4,6 +4,11 @@ import { Constants, constants, MainConfigDto } from '../../shared/config';
 
 class ConfigDto extends MainConfigDto {
   @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ADMIN_NODE_ENV!: 'DEV' | 'PROD';
+
+  @Expose()
   @IsInt()
   @IsNotEmpty()
   ADMIN_PORT!: number;

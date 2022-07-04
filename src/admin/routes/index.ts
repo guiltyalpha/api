@@ -5,7 +5,6 @@ import { errorRequestHandler } from './errorHandler';
 import { parseFormData } from '../services/formDataParser';
 import { admin } from './admin';
 import { login } from './login';
-import { auth } from './auth';
 import { contract } from './contract';
 
 export const router = express.Router();
@@ -20,7 +19,7 @@ router.use(parseFormData);
 
 router.use(login);
 
-router.use(auth);
+// router.use(auth);
 
 router.use('/admin', admin);
 router.use('/cpad', contract);

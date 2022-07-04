@@ -13,6 +13,7 @@ export interface GetProjects {
   projectCurrency: string | null;
   linkTitle: string | null;
   status: ProjectStatus | null;
+  network: string;
 }
 
 export enum ProjectStatus {
@@ -20,6 +21,23 @@ export enum ProjectStatus {
   'Whitelisting Closed' = 'Whitelisting Closed',
   'Sale' = 'Sale',
   'Ended' = 'Ended',
+  'Live' = 'Live',
+}
+
+export enum SocialMedia {
+  facebook = 'facebook',
+  twitter = 'twitter',
+  instagram = 'instagram',
+  telegram = 'telegram',
+  discord = 'discord',
+  reddit = 'reddit',
+  youtube = 'youtube',
+  medium = 'medium',
+}
+
+export interface GetProjectStatus {
+  id: number;
+  status: ProjectStatus | null;
 }
 
 export interface GetProject {
@@ -61,10 +79,42 @@ export interface GetProject {
     pricePerToken: number;
     hideAllocation: boolean;
     precision: number;
+    fulfilledAllocation: number;
   }[];
+  whitelist?: WhitelistForProject | null;
+  withWhitelist: boolean;
 }
 
-export interface Dashboard {
+export interface SocialTask {
+  id: number;
+  socialMedia: SocialMedia;
+  taskTitle: string;
+  taskDescription: string;
+  actionTitle: string;
+  actionLink: string;
+}
+
+export interface WhitelistForProject {
+  projectId: number;
+  projectName: string;
+  projectInfo: string | null;
+  basicInfo: string | null;
+  socialTasks: SocialTask[];
+}
+
+export interface HeroSectionData {
+  createdAt: string;
+  description: string;
+  linkTitle: string;
+  image: string;
+  projectId: number;
+  projectName: string;
+  priorityNumber: number;
+  status: boolean;
+  updatedAt: string;
+}
+
+export interface DashboardSale {
   previewImage: string;
   projectName: string;
   tokenSymbol: string;
@@ -77,4 +127,27 @@ export interface Dashboard {
   pricePerToken: number;
   availableClaim: number;
   isNft: boolean;
+}
+
+export interface DashboardProject {
+  projectId: number;
+  projectName: string;
+  projectNetwork: string;
+  projectStartAt: Date | null;
+  projectEndAt: Date | null;
+  status: string | null;
+  linkTitle: string | null;
+}
+
+export interface DashboardProjectStatuses {
+  projectId: number;
+  status: string | null;
+}
+
+export enum CandidatProjectStatus {
+  'Applied' = 'Applied',
+  'Whitelisted' = 'Whitelisted',
+  'Not Whitelisted' = 'Not Whitelisted',
+  'Not Funded' = 'Not Funded',
+  'Participated' = 'Participated',
 }

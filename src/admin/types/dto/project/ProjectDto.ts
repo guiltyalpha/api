@@ -1,0 +1,78 @@
+import { Expose, Type } from 'class-transformer';
+import { IsBoolean, IsDateString, IsInstance, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { Project } from '../../../../db/entity/Project';
+import { MediaDto } from './MediaDto';
+import { CreateSocialTaskDto } from './SocialTaskDto';
+
+export enum ProjectType {
+  IDO = 'IDO',
+  INO = 'INO',
+}
+
+export class CreateProjectDto {
+  projectName!: string;
+  projectType!: ProjectType;
+  projectAddress!: string;
+  projectDescription!: string;
+  projectCurrency?: string | null;
+  projectStartAt?: Date | null;
+  projectEndAt?: Date | null;
+  projectCurrencyAddress!: string;
+  projectCurrencyIcon!: string;
+
+  network!: Project['network'];
+
+  tokenSymbol!: string;
+  tokenAddress?: string | null;
+
+  backgroundImage!: string;
+  avatar!: string;
+  media!: MediaDto;
+  shortDescription!: string;
+  previewImage!: string;
+
+  participateButton?: string | null;
+  showStickyMenu!: boolean;
+
+  linkTitle!: string;
+
+  subscribeStartAt?: Date | null;
+  subscribeEndAt?: Date | null;
+  whitelistProjectInfo?: string | null;
+  whitelistBasicInfo?: string | null;
+  socialTasks?: CreateSocialTaskDto[] | null;
+}
+
+export class UpdateProjectDto {
+  projectName?: string;
+  projectType?: ProjectType;
+  projectAddress?: string;
+  projectDescription?: string;
+  projectCurrency?: string;
+  projectStartAt?: Date;
+  projectEndAt?: Date;
+  projectCurrencyAddress?: string;
+  projectCurrencyIcon?: string;
+
+  network?: Project['network'];
+
+  tokenSymbol?: string;
+  tokenAddress?: string;
+
+  backgroundImage?: string;
+  avatar?: string;
+  media?: MediaDto;
+  shortDescription?: string;
+  previewImage?: string;
+
+  participateButton?: string;
+  showStickyMenu?: boolean;
+
+  linkTitle?: string | null;
+
+  subscribeStartAt?: Date | null;
+  subscribeEndAt?: Date | null;
+  whitelistProjectInfo?: string | null;
+  whitelistBasicInfo?: string | null;
+  socialTasks?: CreateSocialTaskDto[] | null;
+}
