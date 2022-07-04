@@ -57,7 +57,7 @@ export class UpdateProjectDto {
   network?: Project['network'];
 
   tokenSymbol?: string;
-  tokenAddress?: string;
+  tokenAddress?: string | null;
 
   backgroundImage?: string;
   avatar?: string;
@@ -65,7 +65,7 @@ export class UpdateProjectDto {
   shortDescription?: string;
   previewImage?: string;
 
-  participateButton?: string;
+  participateButton?: string | null;
   showStickyMenu?: boolean;
 
   linkTitle?: string | null;

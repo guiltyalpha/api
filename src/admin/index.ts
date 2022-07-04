@@ -1,21 +1,11 @@
-import express, { Application, Response } from 'express';
-import * as swaggerUI from 'swagger-ui-express';
-import bodyParser from 'body-parser';
-
 import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
 import { logger } from './../shared/logger';
 import { validateABI } from '../shared/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
-// import { router } from './routes/index';
-import { RegisterRoutes } from './routes';
-import * as swaggerJson from './swagger.json';
-import { parseFormData } from './services/formDataParser';
-import { errorHandler } from './controllers/errorHandling';
+import { admin } from './app';
 
 const log = logger(__filename);
-
-export const admin: Application = express();
 
 const initAdmin = async () => {
   validateABI();
@@ -33,34 +23,6 @@ const initAdmin = async () => {
   const httpServer = admin.listen(config.ADMIN_PORT); //for websocket connection
 
   log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
-
-  admin.use(
-    bodyParser.urlencoded({
-      extended: false,
-    }),
-  );
-  admin.use(bodyParser.json());
-  admin.use(parseFormData);
-
-  RegisterRoutes(admin);
-
-  if (config.ADMIN_NODE_ENV !== 'PROD')
-    admin.use(
-      ['/docs'],
-      swaggerUI.serve,
-      swaggerUI.setup(swaggerJson, {
-        customSiteTitle: 'Admin',
-      }),
-    );
-
-  admin.use((_req, res: Response) => {
-    res.status(404).send({
-      message: 'Not Found',
-    });
-  });
-  admin.use(errorHandler);
-
-  // admin.use(router);
 
   presaleEndHandler();
 

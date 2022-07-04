@@ -5,6 +5,9 @@ import { createHash } from 'crypto';
 import { resolve } from 'path';
 
 import { entities } from './entity';
+import { logger } from '../shared/logger';
+
+const log = logger(__filename);
 
 // Set type parser for numeric (includes decimal) types
 pg.types.setTypeParser(
@@ -73,7 +76,7 @@ export const initDBConnection = async (dbConfig: DBConfig) => {
 
   const connection = await createConnection(connectionOptions);
 
-  console.log(`Db connection established`);
+  log.info(`Db connection established`);
 
   return connection;
 };

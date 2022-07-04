@@ -6,7 +6,7 @@ module.exports = {
   },
   testEnvironment: 'node',
   testPathIgnorePatterns: ['data_volumes', 'node_modules'],
-  collectCoverage: true,
+  collectCoverage: false,
   testResultsProcessor: 'jest-sonar-reporter',
   coveragePathIgnorePatterns: ['/node_modules/', '/data_volumes/', '/data_volumes_test/', '/terraform/', '/test/'],
 };
