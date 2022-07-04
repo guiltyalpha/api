@@ -1,9 +1,11 @@
 import { SocialTask } from './../../db/entity/SocialTask';
 import Web3 from 'web3';
+import { AbiItem } from 'web3-utils';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Project } from '../../db/entity/Project';
+import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
 import {
   GetProject,
   GetProjects,
@@ -62,6 +64,29 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 
     return returnedProject;
   });
+};
+
+export const getNftGasLimmit = async (sale: Sale, node: string, amount: number): Promise<number> => {
+  const tokenSaleinfo = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.getTokenSaleInfo,
+      params: {
+        $1saleId: sale.id.toString(),
+      },
+    },
+    'call',
+    node,
+    sale.project.projectType === 'INO',
+  );
+
+  const tokenAddress = tokenSaleinfo[0];
+  const tokenHolderAddress = tokenSaleinfo[1];
+
+  const web3 = new Web3(node);
+  const erc721Contract = new web3.eth.Contract(ERC721ABI as AbiItem[], tokenAddress);
+  const tokenBalance = await erc721Contract.methods.balanceOf(tokenHolderAddress).call();
+  return 80000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
 };
 
 export const getProjectsStatuses = async (): Promise<GetProjectStatus[]> => {
@@ -257,7 +282,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   return {
     transactionData,
-    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : await getNftGasLimmit(sale, chain.node, amount),
     gasPrice: sale.gasPrice,
   };
 };
