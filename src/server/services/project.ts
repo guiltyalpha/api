@@ -296,7 +296,7 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   return {
     transactionData,
-    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : sale.gasLimit * transactionDto.amount,
+    gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : await getNftGasLimmit(sale, chain.node, amount),
     gasPrice: sale.gasPrice,
     transactionToken,
   };
