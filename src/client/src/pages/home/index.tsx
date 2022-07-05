@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { store } from '@store/store';
 import { GetProjects, HeroSectionData } from '@common/interfaces';
 
-import { Loader } from '@components';
+import { Loader, Button } from '@components';
 
 import { HomeService } from './services';
 
@@ -82,7 +82,19 @@ export const Home = () => {
 
       { !!liveProjects?.length && <ProjectGrid projects={ liveProjects } title="Live"/> }
 
-      { !!upcomingProjects?.length && <ProjectGrid projects={ upcomingProjects } title="Upcoming projects"/> }
+      { !!upcomingProjects?.length && (
+        <ProjectGrid
+          projects={ upcomingProjects }
+          title="Upcoming projects"
+          nav={
+            <Button
+              type="link"
+              href="/launcher"
+              target="_self"
+            >See all</Button>
+          }
+        />
+      ) }
 
       <Partners />
 

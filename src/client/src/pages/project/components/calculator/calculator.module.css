@@ -82,6 +82,10 @@
   outline: none;
 }
 
+.btn:hover {
+  text-decoration: underline;
+}
+
 .btn:focus-visible {
   border-radius: 6px;
   outline: 1px solid;
