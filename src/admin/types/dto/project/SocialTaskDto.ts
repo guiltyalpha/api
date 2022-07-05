@@ -11,9 +11,9 @@ export class CreateSocialTaskDto {
 }
 
 export class UpdateSocialTaskDto {
-  socialMedia?: SocialMedia;
-  taskTitle?: string;
-  taskDescription?: string;
-  actionTitle?: string;
-  actionLink?: string;
+  socialMedia?: SocialMedia | null;
+  taskTitle?: string | null;
+  taskDescription?: string | null;
+  actionTitle?: string | null;
+  actionLink?: string | null;
 }

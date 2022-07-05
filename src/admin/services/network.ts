@@ -26,7 +26,7 @@ export const updateNetwork = async (id: Network['id'], updateNetworkDto: UpdateN
     id,
   });
   if (network) {
-    const updatedNetwork = { ...network, ...updateNetworkDto };
+    const updatedNetwork = { ...network, ...updateNetworkDto } as Network;
     await networkRepository.save(updatedNetwork);
   }
 };
