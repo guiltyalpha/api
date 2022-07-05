@@ -377,7 +377,7 @@ export const StickyMenu = ({
       } else {
         await refreshAccountAvailableAllocation();
         refreshTotalAllocation(contract, sale.id, sale.precision, (fulfilledAllocation) => {
-          ProjectService.saveFulfilledAllocation(sale.id, fulfilledAllocation)
+          ProjectService.saveFulfilledAllocation(sale.id, fulfilledAllocation, signatureData.transactionToken)
             .catch((e) => {
               LoggerService.error('Error during saving data', e);
             });

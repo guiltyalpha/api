@@ -76,11 +76,17 @@ export class MainConfigDto {
 export interface Constants {
   algorithm: string;
   maxImageSize: number;
+  authTokenBufferLength: number;
+  authTokenLength: number;
+  autoTokenActiveTime: number;
 }
 
 export const constants: Constants = {
   algorithm: 'aes-256-ctr',
   maxImageSize: Math.floor(20 * 1024 * 1024),
+  authTokenBufferLength: 24,
+  authTokenLength: 48,
+  autoTokenActiveTime: 600_000,
 };
 
 interface MergedConfig extends Constants, MainConfigDto {}

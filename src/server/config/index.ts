@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsString, validate, IsOptional } from 'class-validator';
+import { IsInt, IsNotEmpty, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 import { Constants, constants, MainConfigDto } from '../../shared/config';

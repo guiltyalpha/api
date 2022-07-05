@@ -1,11 +1,16 @@
-import { SocialTask } from './../../db/entity/SocialTask';
 import Web3 from 'web3';
 import { AbiItem } from 'web3-utils';
 import { getRepository, IsNull } from 'typeorm';
 import * as correlator from 'correlation-id';
 
+import { SocialTask } from './../../db/entity/SocialTask';
 import { Project } from '../../db/entity/Project';
+import { Sale } from '../../db/entity/Sale';
+import { HeroSection } from '../../db/entity/HeroSection';
+
 import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
+import { callProjectContract, ContractMethod } from '../../shared/contract';
+
 import {
   GetProject,
   GetProjects,
@@ -14,17 +19,19 @@ import {
   ProjectStatus,
   WhitelistForProject,
 } from '../../shared/interfaces';
+
 import { getConfig } from '../config';
+
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { callProjectContract, ContractMethod } from '../../shared/contract';
-import { generateS3Path } from './generateS3Path';
-import { HeroSection } from '../../db/entity/HeroSection';
+import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+
 import { getChain } from '../../shared/chainId';
-import { Sale } from '../../db/entity/Sale';
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+
+import { generateS3Path } from './generateS3Path';
 import { checkIsCandidateInWhitelist } from './whitelist';
+import { checkIsTransactionTokenCorrect, generateTransactionToken, saveTransactionToken } from './authToken';
 
 const log = logger(__filename);
 
@@ -176,6 +183,10 @@ export const saveFulfilledAllocationForSale = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'saveFulfilledAllocationForSale' });
   $log.trace({ props: { saveFulfilledAllocationDto } }, 'save fulfilledAllocation For Sale');
 
+  const isTokenCorrect = await checkIsTransactionTokenCorrect(saveFulfilledAllocationDto.transactionToken);
+
+  if (!isTokenCorrect) throw new Error('Token is wrong');
+
   const saleRepository = getRepository(Sale);
   const sale = await saleRepository.findOneOrFail({ where: { id } });
 
@@ -280,10 +291,14 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
     sale.project.projectType === 'INO',
   );
 
+  const transactionToken = generateTransactionToken();
+  await saveTransactionToken(transactionToken);
+
   return {
     transactionData,
     gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : await getNftGasLimmit(sale, chain.node, amount),
     gasPrice: sale.gasPrice,
+    transactionToken,
   };
 };
 

@@ -2,9 +2,10 @@ import { GetProject } from "@common/interfaces";
 import * as ethers from 'ethers';
 
 export interface SignatureData {
-  gasLimit: number;
-  gasPrice: number;
-  transactionData: string;
+  gasLimit: number
+  gasPrice: number
+  transactionData: string
+  transactionToken: string
 }
 
 export interface IProjectData {

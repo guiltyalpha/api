@@ -19,7 +19,7 @@ export class ProjectService {
     return api.post(`/sale/${id}/transaction`, data);
   }
 
-  public static saveFulfilledAllocation(id: number, fulfilledAllocation: number): Promise<SignatureData> {
-    return api.post(`/sale/${id}/fulfilled-allocation`, { fulfilledAllocation });
+  public static saveFulfilledAllocation(id: number, fulfilledAllocation: number, transactionToken: string): Promise<SignatureData> {
+    return api.post(`/sale/${id}/fulfilled-allocation`, { fulfilledAllocation, transactionToken });
   }
 }
