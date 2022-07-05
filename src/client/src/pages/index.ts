@@ -4,5 +4,6 @@ export { Whitelisting } from './whitelisting';
 export { Dashboard } from './dashboard';
 export { Shortener } from './shortener';
 export { NotFound } from './not-found';
+export { Launcher } from './launcher';
 export { Project } from './project';
 export { Home } from './home';

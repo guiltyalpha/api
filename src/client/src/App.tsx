@@ -13,8 +13,9 @@ import {
   Whitelisting,
   Shortener,
   Dashboard,
-  Project,
   NotFound,
+  Launcher,
+  Project,
   Home,
 } from '@pages';
 
@@ -91,6 +92,7 @@ export const App = () => {
                     <Route path="/whitelisting/:projectLinkTitle" element={ <Whitelisting /> } />
                     <Route path="/terms-and-condition" exact element={ <TermsAndCondition /> } />
                     <Route path="/privacy-policy" exact element={ <PrivacyPolicy /> } />
+                    <Route path="/launcher" exact element={ <Launcher /> } />
                     <Route path="/404" element={ <NotFound />} />
                     <Route path="/:param" exact element={ <Shortener /> } />
                     <Route path="*" element={ <NotFound /> } />

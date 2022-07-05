@@ -1,4 +1,4 @@
-export type ButtonType = 'primary' | 'secondary' | 'outlined' | 'ghost' | 'w-primary' | 'checked' | 'error';
+export type ButtonType = 'primary' | 'secondary' | 'outlined' | 'ghost' | 'link' | 'w-primary' | 'checked' | 'error';
 
 export const BtnSizes: any = {
   small: {
@@ -144,7 +144,7 @@ export const BtnTypes: any = {
       cursor: 'not-allowed',
     },
   },
-  'checked': {
+  checked: {
     color: 'var(--button-checked-text-color)',
     background: 'var(--button-checked-background-color)',
     ':hover': {
@@ -171,7 +171,7 @@ export const BtnTypes: any = {
       cursor: 'not-allowed',
     },
   },
-  'error': {
+  error: {
     color: 'var(--button-error-text-color)',
     background: 'var(--button-error-background-color)',
     ':hover': {
@@ -195,6 +195,32 @@ export const BtnTypes: any = {
     '&:disabled': {
       color: 'var(--button-error-disabled-text-color)',
       background: 'var(--button-error-disabled-background-color)',
+      cursor: 'not-allowed',
+    },
+  },
+  link: {
+    padding: '0 8px',
+    color: 'var(--button-link-text-color)',
+    background: 'transparent',
+    ':hover': {
+      textDecoration: 'underline',
+    },
+    ':active': {
+      textDecoration: 'underline',
+    },
+    ':visited': {
+      textDecoration: 'underline',
+    },
+    ':focus': {
+      textDecoration: 'underline',
+    },
+    ':focus-visible': {
+      textDecoration: 'underline',
+      outline: '2px solid var(--button-link-border-color)',
+      outlineOffset: '2px',
+    },
+    '&:disabled': {
+      color: 'var(--button-link-disabled-text-color)',
       cursor: 'not-allowed',
     },
   },
