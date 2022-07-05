@@ -19,6 +19,8 @@ import { CreateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { WrongParameterError } from '../errors';
+import { nullProject1648116243966 } from '../../db/migration/1648116243966-nullProject';
+import { MediaDto } from '../types/dto/project/MediaDto';
 
 const dataToSale = (data: CreateSaleDto) => {
   validateVestingAmount(data.vesting);
@@ -139,7 +141,7 @@ export const updateSocialTask = async (
     id: socialTaskId,
     projectId,
   });
-  const updatedSocialTask = { ...socialTask, ...data };
+  const updatedSocialTask = { ...socialTask, ...data } as SocialTask;
   await socialTaskRepository.save(updatedSocialTask);
 };
 
@@ -167,7 +169,7 @@ export const updateSale = async (id: Sale['id'], data: UpdateSaleDto) => {
   const saleRepositiry = getRepository(Sale);
   const sale = await saleRepositiry.findOne({ where: { id } });
 
-  const updatedSale = { ...sale, ...data };
+  const updatedSale = { ...sale, ...data } as Sale;
 
   await saleRepositiry.save(updatedSale);
 };
@@ -283,14 +285,18 @@ export const updateHeroSection = async (heroSectionId: number, heroDto: UpdateHe
   const isPriorityNumberChanged = heroDto.priorityNumber !== heroSection.priorityNumber;
 
   if (!isPriorityNumberChanged) {
-    const updatedHeroSection = { ...heroSection, ...heroDto };
+    const updatedHeroSection = { ...heroSection, ...heroDto } as HeroSection;
     await heroSectionRepository.save(updatedHeroSection);
     return;
   }
 
   const indexOfHeroSection = heroSections.indexOf(heroSection);
-  heroSections[indexOfHeroSection] = { ...heroSections[indexOfHeroSection], ...heroDto };
-  const updatedHeroSections = updatePriorityHeroSections(heroSections, heroSectionId, heroDto.priorityNumber);
+  heroSections[indexOfHeroSection] = { ...heroSections[indexOfHeroSection], ...heroDto } as HeroSection;
+  const updatedHeroSections = updatePriorityHeroSections(
+    heroSections,
+    heroSectionId,
+    heroSections[indexOfHeroSection].priorityNumber,
+  );
 
   await heroSectionRepository.save(updatedHeroSections);
 };

@@ -2,7 +2,7 @@ export class CreateSaleDto {
   tokenHolder!: string;
   totalSupply!: number;
   headImage!: string;
-  hardCap?: number;
+  hardCap?: number | null;
   vesting!: number[];
   minAllocation!: number;
   maxAllocation!: number;
@@ -19,21 +19,21 @@ export class CreateSaleDto {
 }
 
 export class UpdateSaleDto {
-  tokenHolder?: string;
-  totalSupply?: number;
-  headImage?: string;
-  hardCap?: number;
-  vesting?: number[];
-  minAllocation?: number;
-  maxAllocation?: number;
-  pricePerToken?: number;
-  projectId?: number;
-  gasLimit?: number;
-  gasPrice?: number;
-  hideAllocation?: boolean;
-  generatedTokenDecimals?: number;
-  generatedStableDecimals?: number;
-  exchangeRate?: number;
-  minTokenPart?: number;
-  handled?: boolean;
+  tokenHolder?: string | null;
+  totalSupply?: number | null;
+  headImage?: string | null;
+  hardCap?: number | null;
+  vesting?: number[] | null;
+  minAllocation?: number | null;
+  maxAllocation?: number | null;
+  pricePerToken?: number | null;
+  projectId?: number | null;
+  gasLimit?: number | null;
+  gasPrice?: number | null;
+  hideAllocation?: boolean | null;
+  generatedTokenDecimals?: number | null;
+  generatedStableDecimals?: number | null;
+  exchangeRate?: number | null;
+  minTokenPart?: number | null;
+  handled?: boolean | null;
 }

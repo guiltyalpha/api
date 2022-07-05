@@ -6,18 +6,18 @@ import { Sale } from './Sale';
 import { Network } from './Network';
 
 export interface Media {
-  discord?: string;
-  telegram?: string;
-  instagram?: string;
-  twitter?: string;
-  whitepaper?: string;
-  projectSite?: string;
-  facebook?: string;
-  reddit?: string;
-  youtube?: string;
-  medium?: string;
-  github?: string;
-  linkedin?: string;
+  discord?: string | null;
+  telegram?: string | null;
+  instagram?: string | null;
+  twitter?: string | null;
+  whitepaper?: string | null;
+  projectSite?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
+  youtube?: string | null;
+  medium?: string | null;
+  github?: string | null;
+  linkedin?: string | null;
 }
 
 export interface TierCondition {
