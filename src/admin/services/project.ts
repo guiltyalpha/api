@@ -19,8 +19,6 @@ import { CreateProjectDto } from '../types/dto/project/ProjectDto';
 import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { WrongParameterError } from '../errors';
-import { nullProject1648116243966 } from '../../db/migration/1648116243966-nullProject';
-import { MediaDto } from '../types/dto/project/MediaDto';
 
 const dataToSale = (data: CreateSaleDto) => {
   validateVestingAmount(data.vesting);
