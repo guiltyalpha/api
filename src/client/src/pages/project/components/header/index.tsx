@@ -47,7 +47,7 @@ export const Header = ({
       </Box>
 
       <Box mt={ 2 }>
-        <p className="c-font-20-28 c-sm-font-16-22">{ projectData.project?.shortDescription }</p>
+        <p className="c-font-16-22">{ projectData.project?.shortDescription }</p>
       </Box>
 
       <Box mt={ 1.87 }>
