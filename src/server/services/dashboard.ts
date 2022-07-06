@@ -153,10 +153,12 @@ const getDashboardSales = async (
 
         const claimedAllocation = participantInfo[1];
 
-        sale.availableClaim = currencyjs((boughtAllocation * claimablePercentage) / 100 - claimedAllocation, {
-          precision,
-        }).multiply(participation.sale.minTokenPart).value;
-        if (participation.sale.project.projectType === 'INO') {
+        sale.availableClaim = (boughtAllocation * claimablePercentage) / 100 - claimedAllocation;
+        if (participation.sale.project.projectType !== 'INO') {
+          sale.availableClaim = currencyjs(sale.availableClaim, {
+            precision,
+          }).multiply(participation.sale.minTokenPart).value;
+        } else {
           sale.availableClaim = Math.floor(sale.availableClaim);
         }
 
