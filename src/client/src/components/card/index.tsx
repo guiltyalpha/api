@@ -37,7 +37,7 @@ export const Card = ({
           <div className={ st.info }>
             <div className={ st.header }>
               { isNFT !== undefined && (
-                <p className="c-fw-500 c-font-12-15 c-uppercase c-font-color-3">
+                <p className="c-fw-500 c-font-12-24 c-uppercase c-font-color-3">
                   { isNFT ? 'NFT sale' : 'Token sale' }
                 </p>
               ) }
