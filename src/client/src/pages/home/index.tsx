@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 
 import { store } from '@store/store';
 import { GetProjects, HeroSectionData } from '@common/interfaces';
+import { LoggerService } from '@services';
 
 import { Loader, Button } from '@components';
 
@@ -21,53 +22,61 @@ export const Home = () => {
   const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
   const [heroSection, setHeroSection] = useState<HeroSectionData[]>([]);
 
-  useEffect(() => {
+  const getProjects = async () => {
     const networks = store.getState().wallet.networks;
 
-    Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
-      .then(([allProjects, heroSection]: [GetProjects[], HeroSectionData[]]) => {
-        const lProjects: GetProjects[] = [];
-        const uProjects: GetProjects[] = [];
+    try {
+      const [allProjects, heroSection]: [GetProjects[], HeroSectionData[]] = await Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
+      const lProjects: GetProjects[] = [];
+      const uProjects: GetProjects[] = [];
 
-        const updatedProjectsData = allProjects.map(p => {
-          const network = networks.find(n => n.networkName === p.network);
+      const updatedProjectsData = allProjects.map(p => {
+        const network = networks.find(n => n.networkName === p.network);
 
-          return {
-            ...p,
-            network: {
-              icon: network?.icon,
-              networkName: p.network,
-            }
+        return {
+          ...p,
+          network: {
+            icon: network?.icon,
+            networkName: p.network,
           }
-        });
-
-        updatedProjectsData.forEach((p) => {
-          if(p.status === 'Sale' || p.status === 'Live') {
-            lProjects.push(p as any);
-          }
-
-          if(p.status != 'Ended' && p.status != 'Sale') {
-            uProjects.push(p as any);
-          }
-        });
-
-        lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
-        uProjects.sort((a, b) => {
-          if(a.projectStartAt && b.projectStartAt) {
-            return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
-          }
-
-          return 1;
-        });
-
-        if (componentMounted.current) {
-          setLiveProjects(lProjects);
-          setUpcomingProjects(uProjects);
-          setHeroSection(heroSection);
-
-          setIsLoaded(true);
         }
       });
+
+      updatedProjectsData.forEach((p) => {
+        if(p.status === 'Sale' || p.status === 'Live') {
+          lProjects.push(p as any);
+        }
+
+        if(p.status != 'Ended' && p.status != 'Sale') {
+          uProjects.push(p as any);
+        }
+      });
+
+      lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+      uProjects.sort((a, b) => {
+        if(a.projectStartAt && b.projectStartAt) {
+          return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
+        }
+
+        return 1;
+      });
+
+      if (componentMounted.current) {
+        setLiveProjects(lProjects);
+        setUpcomingProjects(uProjects);
+        setHeroSection(heroSection);
+      }
+    } catch (err: any) {
+      LoggerService.error('Error during getting projects on home page', err);
+    } finally {
+      if (componentMounted.current) {
+        setIsLoaded(true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    getProjects();
 
     return () => {
       componentMounted.current = false;
