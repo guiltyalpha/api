@@ -51,8 +51,39 @@ export const createProjectWithWhitelist = {
     },
   ],
 };
+export const createProjectForSale = {
+  projectName: 'testProjectNameWithWhitelist',
+  projectType: 'IDO',
+  projectAddress: '0x533fE4A041512Eb79932aAeD1ECC2Dc36451302D',
+  projectDescription: 'test project description',
+  projectCurrency: 'SHOT',
+  projectCurrencyAddress: '0x8B4558c020785287608D74DD819c4945dBdDF1Cb',
+  projectCurrencyIcon: 'random.png',
+  projectStartAt: '2022-03-30',
+  projectEndAt: '2022-07-30',
+  shortDescription: 'All in one financial service for businesses',
 
-export const updateProjectfields = {
+  network: 'RINKEBY',
+
+  tokenSymbol: 'AMPR',
+  tokenAddress: '0x35c5568861BcE3C638fA69ba544f749C3112C106',
+
+  backgroundImage: 'random.png',
+  avatar: '000',
+  showStickyMenu: false,
+  linkTitle: 'testProjectTitleForSale',
+  previewImage: 'random.png',
+
+  media: {
+    twitter: 'https://twitter.com/test',
+    facebook: 'https://www.facebook.com/test',
+    linkedin: 'https://www.linkedin.com/company/test/',
+    telegram: 'https://t.me/test',
+    projectSite: 'https://projectSite.com',
+  },
+};
+
+export const updateProjectFields = {
   projectName: 'updatedTestProjectNameWithWhitelist',
   projectDescription: 'updated test project description',
   showStickyMenu: true,

@@ -60,27 +60,33 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  REACT_APP_RECAPTCHA!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   RECAPTCHA_BASE_URL!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  RECAPTCHA_SECRET!: string;
+  RECAPTCHA_INVISIBLE_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RECAPTCHA_CHECKBOX_SECRET!: string;
 }
 
 export interface Constants {
   algorithm: string;
   maxImageSize: number;
+  authTokenBufferLength: number;
+  authTokenLength: number;
+  autoTokenActiveTime: number;
 }
 
 export const constants: Constants = {
   algorithm: 'aes-256-ctr',
   maxImageSize: Math.floor(20 * 1024 * 1024),
+  authTokenBufferLength: 24,
+  authTokenLength: 48,
+  autoTokenActiveTime: 600_000,
 };
 
 interface MergedConfig extends Constants, MainConfigDto {}

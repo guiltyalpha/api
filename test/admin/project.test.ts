@@ -2,15 +2,15 @@ import 'jest';
 import request from 'supertest';
 import { admin } from '../../src/admin/app';
 import { loginCredentials } from '../assets/login';
-import { createProjectWithWhitelist, updateProjectfields } from '../assets/project';
+import { createProjectWithWhitelist, updateProjectFields } from '../assets/project';
 
 import { dbClear, dbConnection } from '../testDb';
 
-describe('test server functions', () => {
+describe('test admin project endpoints', () => {
   let connection;
   beforeAll(async () => {
     connection = await dbConnection();
-
+    jest.setTimeout(10000);
     await dbClear(connection);
   });
 
@@ -42,11 +42,10 @@ describe('test server functions', () => {
   });
 
   test('update project with whitelist by projectId', async () => {
-    console.log({ ...createProjectWithWhitelist, ...updateProjectfields });
     const res = await request(admin)
       .put(`/admin/project/${projectId}`)
       .set('Authorization', 'bearer ' + bearer)
-      .send({ ...createProjectWithWhitelist, ...updateProjectfields });
+      .send(updateProjectFields);
 
     expect(res.statusCode).toBe(200);
   });
@@ -57,7 +56,7 @@ describe('test server functions', () => {
       .set('Authorization', 'bearer ' + bearer);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body).toEqual(expect.objectContaining(updateProjectfields));
+    expect(res.body).toEqual(expect.objectContaining(updateProjectFields));
   });
 
   test('delete project with whitelist', async () => {

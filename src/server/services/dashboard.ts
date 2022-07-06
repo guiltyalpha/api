@@ -8,6 +8,8 @@ import { Participation } from '../../db/entity/Participation';
 import { Project } from '../../db/entity/Project';
 import { getChain } from '../../shared/chainId';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
+import { UpdateClaimedAllocationDto } from '../types/dto/UpdateClaimedAllocationDto';
+
 import {
   DashboardSale,
   DashboardProject,
@@ -47,6 +49,26 @@ const getDashboardProjects = async (
   }
 
   return list;
+};
+
+const getParticipationInfo = async (participation: Participation, wallet: string) => {
+  const node = await getChain(participation.sale.project.network);
+
+  const participantInfo = await callProjectContract(
+    {
+      contract: participation.sale.project.projectAddress,
+      method: ContractMethod.getTokenSaleParticipantInfo,
+      params: {
+        $1saleId: participation.saleId.toString(),
+        $2wallet: wallet,
+      },
+    },
+    'call',
+    node.node,
+    participation.sale.project.projectType === 'INO',
+  );
+
+  return participantInfo;
 };
 
 const getCandidatProjectStatus = (
@@ -98,8 +120,6 @@ const getDashboardSales = async (
       isNft: participation.sale.project.projectType === 'INO',
     };
 
-    const node = await getChain(participation.sale.project.network);
-
     const precision = getPrecision(participation.sale.minTokenPart);
 
     if (participation.boughtAllocation === participation.claimedAllocation) {
@@ -113,7 +133,6 @@ const getDashboardSales = async (
       let claimablePercentage = 0;
 
       for (let i = 1; i < participation.sale.vesting.length; i += 2) {
-        console.log(new Date(participation.sale.vesting[i]))
         if (new Date() >= new Date(participation.sale.vesting[i])) {
           claimablePercentage += participation.sale.vesting[i - 1];
         } else {
@@ -122,36 +141,13 @@ const getDashboardSales = async (
         }
       }
 
-      sale.availableClaim = await callProjectContract(
-        {
-          contract: participation.sale.project.projectAddress,
-          method: ContractMethod.getClaimableAmount,
-          params: {
-            $1saleId: participation.saleId.toString(),
-            $2wallet: wallet,
-          },
-        },
-        'call',
-        node.node,
-        participation.sale.project.projectType === 'INO',
-      );
+      sale.availableClaim = (sale.boughtAllocation * claimablePercentage) / 100 - sale.claimedAllocation;
+      if (participation.sale.project.projectType === 'INO') {
+        sale.availableClaim = Math.floor(sale.availableClaim);
+      }
 
       if (sale.availableClaim > 0) {
-        const node = await getChain(participation.sale.project.network);
-
-        const participantInfo = await callProjectContract(
-          {
-            contract: participation.sale.project.projectAddress,
-            method: ContractMethod.getTokenSaleParticipantInfo,
-            params: {
-              $1saleId: participation.saleId.toString(),
-              $2wallet: wallet,
-            },
-          },
-          'call',
-          node.node,
-          participation.sale.project.projectType === 'INO',
-        );
+        const participantInfo = await getParticipationInfo(participation, wallet);
 
         const boughtAllocation = participantInfo[0];
 
@@ -160,6 +156,9 @@ const getDashboardSales = async (
         sale.availableClaim = currencyjs((boughtAllocation * claimablePercentage) / 100 - claimedAllocation, {
           precision,
         }).multiply(participation.sale.minTokenPart).value;
+        if (participation.sale.project.projectType === 'INO') {
+          sale.availableClaim = Math.floor(sale.availableClaim);
+        }
 
         if (sale.claimedAllocation < claimedAllocation) {
           await getRepository(Participation).update(participation.id, { claimedAllocation });
@@ -226,7 +225,6 @@ export const getDashboardProjectsList = async (
     },
     'getDashboardProjectsList',
   );
-
   const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
 
   if (!investor) return { list: [] };
@@ -252,7 +250,6 @@ export const getDashboard = async (
     },
     'getDashboard',
   );
-
   const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
 
   if (!investor) return { active: [], finished: [], list: [] };
@@ -310,4 +307,54 @@ export const getDashboardProjectsStatuses = async (
   return {
     statusesList,
   };
+};
+
+export const updateClaimedAllocation = async (UpdateClaimedAllocationDto: UpdateClaimedAllocationDto) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'updateClaimedAllocation' });
+  $log.trace(
+    {
+      props: {
+        wallet: UpdateClaimedAllocationDto.wallet,
+        saleId: UpdateClaimedAllocationDto.saleId,
+      },
+    },
+    'updateClaimedAllocation',
+  );
+  const investor = await getRepository(Investor).findOne({ where: { wallet: UpdateClaimedAllocationDto.wallet } });
+
+  if (!investor) return;
+
+  const participation = await getRepository(Participation).findOneOrFail({
+    where: { investorId: investor.id, saleId: UpdateClaimedAllocationDto.saleId },
+    relations: ['sale', 'sale.project'],
+  });
+  if (participation.sale.vesting.length <= 0) return;
+  let claimablePercentage = 0;
+
+  for (let i = 1; i < participation.sale.vesting.length; i += 2) {
+    if (new Date() >= new Date(participation.sale.vesting[i])) {
+      claimablePercentage += participation.sale.vesting[i - 1];
+    }
+  }
+
+  if (claimablePercentage === 0) return;
+
+  let availableClaim = (participation.boughtAllocation * claimablePercentage) / 100 - participation.claimedAllocation;
+  if (participation.sale.project.projectType === 'INO') {
+    availableClaim = Math.floor(availableClaim);
+  }
+
+  // if (availableClaim === 0) return;
+
+  const updatingTime = new Date(participation.updatedAt);
+  updatingTime.setMinutes(updatingTime.getSeconds() + 10); // timestamp
+  if (new Date(updatingTime) < new Date()) {
+    const participantInfo = await getParticipationInfo(participation, UpdateClaimedAllocationDto.wallet);
+    const claimedAllocation = parseInt(participantInfo[1]);
+    if (claimedAllocation !== participation.claimedAllocation) {
+      await getRepository(Participation).update(participation.id, { claimedAllocation });
+    }
+  }
+
+  return;
 };

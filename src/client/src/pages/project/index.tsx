@@ -109,6 +109,10 @@ export const Project = () => {
   };
 
   const isProject = useMemo(() => {
+    if(!projectData || !sales) {
+      return false;
+    }
+
     return projectData.project?.showStickyMenu && sales.length === 1;
   }, [
     projectData,
@@ -121,7 +125,7 @@ export const Project = () => {
       return false;
     }
 
-    return projectData.project?.showStickyMenu  && sales.length > 1 || sales.length === 0;
+    return sales.length > 1 || sales.length === 0 || !projectData.project?.showStickyMenu;
   }, [
     projectData,
     isDesktop,
@@ -145,7 +149,7 @@ export const Project = () => {
     <>
       { isError && <Navigate to="/404" /> }
 
-      { projectData.project && isProject && !isError && (
+      { isProject && !isError && (
         <Box
           className={ classnames(st.container, 'c-wrap') }
           mt={ 5 }
@@ -182,7 +186,7 @@ export const Project = () => {
         </Box>
       ) }
 
-      { projectData.project && isProjects && !isError && (
+      { isProjects && !isError && (
         <Box
           className={ classnames(st.container) }
           sx={ { flexDirection: 'column' } }
@@ -196,7 +200,7 @@ export const Project = () => {
             />
           </div>
 
-          { sales && isDesktop && (
+          { sales && isDesktop && projectData.project?.showStickyMenu && (
             <div className={ classnames( st.items, 'c-wrap-3') }>
               { sales.map((sale) => (
                 <StickyMenu

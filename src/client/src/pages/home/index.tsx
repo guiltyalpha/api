@@ -51,8 +51,14 @@ export const Home = () => {
           }
         });
 
-        lProjects.sort((a, b) => new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime());
-        uProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+        lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+        uProjects.sort((a, b) => {
+          if(a.projectStartAt && b.projectStartAt) {
+            return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
+          }
+
+          return 1;
+        });
 
         if (componentMounted.current) {
           setLiveProjects(lProjects);

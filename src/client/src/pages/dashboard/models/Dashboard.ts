@@ -34,3 +34,8 @@ export interface IStatusAllocation {
   name: 'Active' | 'Completed'
   type: 'active' | 'finished'
 }
+
+export interface IClaimedAllocation {
+  saleId: number
+  wallet: string
+}

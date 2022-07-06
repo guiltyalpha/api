@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import { Link } from 'react-router-dom';
 import classNames from 'classnames';
+import { useNavigate } from'react-router-dom';
 
 import { HeroSectionData } from '@common/interfaces';
 import { Button, Image } from '@components';
@@ -15,8 +15,15 @@ import st from '../hero.module.css';
 export const Item = ({
   data,
 }: Props) => {
+  let navigate = useNavigate();
+
   return (
-    <div className={ st.wrapper }>
+    <div
+      className={ st.wrapper }
+      onClick={ () => {
+        navigate(`project/${ data.linkTitle }`)
+      }}
+    >
       <div className={ st.content }>
         <div className={ st.text }>
           <p className={ classNames(st.type, 'c-font-14-19 c-fw-500 c-letter-spacing-2 c-uppercase') }>Featured Project</p>
@@ -42,8 +49,6 @@ export const Item = ({
           >
             <Button
               type="primary"
-              href={ `project/${ data.linkTitle }` }
-              target="_self"
             >Go to the Project</Button>
           </Box>
         </div>

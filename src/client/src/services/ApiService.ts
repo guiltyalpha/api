@@ -13,6 +13,14 @@ function get(url: string, params?: any): Promise<any> {
   return request(config);
 }
 
+function put(url: string, data?: any): Promise<any> {
+  return request({
+    url,
+    method: 'PUT',
+    data,
+  });
+}
+
 function post(url: string, data: any) {
   return request({
     url: url,
@@ -33,5 +41,5 @@ function shortenerGet(url: string, params?: any): Promise<any> {
 }
 
 export default {
-  get, post, shortenerGet,
+  get, post, put, shortenerGet,
 };

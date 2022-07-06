@@ -6,9 +6,9 @@ export class CreateHeroSectionDto {
 }
 
 export class UpdateHeroSectionDto {
-  image?: string;
-  description?: string;
-  priorityNumber?: number;
-  status?: boolean;
-  projectId?: number;
+  image?: string | null;
+  description?: string | null;
+  priorityNumber?: number | null;
+  status?: boolean | null;
+  projectId?: number | null;
 }

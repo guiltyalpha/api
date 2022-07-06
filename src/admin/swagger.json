@@ -103,40 +103,52 @@
 			"Media": {
 				"properties": {
 					"discord": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"telegram": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"instagram": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"twitter": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"whitepaper": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"projectSite": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"facebook": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"reddit": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"youtube": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"medium": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"github": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"linkedin": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -707,21 +719,26 @@
 			"UpdateHeroSectionDto": {
 				"properties": {
 					"image": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"priorityNumber": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"status": {
-						"type": "boolean"
+						"type": "boolean",
+						"nullable": true
 					},
 					"projectId": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -842,23 +859,29 @@
 							"MUMBAI",
 							"HARMONY",
 							"HARMONY_TEST"
-						]
+						],
+						"nullable": true
 					},
 					"chainId": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"icon": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"rpcUrl": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"blockExplorer": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"currencySymbol": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -874,40 +897,52 @@
 			"MediaDto": {
 				"properties": {
 					"telegram": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"discord": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"instagram": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"twitter": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"whitepaper": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"projectSite": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"facebook": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"reddit": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"youtube": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"medium": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"github": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"linkedin": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -1071,33 +1106,46 @@
 			"UpdateProjectDto": {
 				"properties": {
 					"projectName": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"projectType": {
-						"$ref": "#/components/schemas/ProjectType"
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/ProjectType"
+							}
+						],
+						"nullable": true
 					},
 					"projectAddress": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"projectDescription": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"projectCurrency": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"projectStartAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"projectEndAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"projectCurrencyAddress": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"projectCurrencyIcon": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"network": {
 						"type": "string",
@@ -1112,34 +1160,48 @@
 							"MUMBAI",
 							"HARMONY",
 							"HARMONY_TEST"
-						]
+						],
+						"nullable": true
 					},
 					"tokenSymbol": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"tokenAddress": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"backgroundImage": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"avatar": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"media": {
-						"$ref": "#/components/schemas/MediaDto"
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/MediaDto"
+							}
+						],
+						"nullable": true
 					},
 					"shortDescription": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"previewImage": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"participateButton": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"showStickyMenu": {
-						"type": "boolean"
+						"type": "boolean",
+						"nullable": true
 					},
 					"linkTitle": {
 						"type": "string",
@@ -1188,7 +1250,8 @@
 					},
 					"hardCap": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"vesting": {
 						"items": {
@@ -1268,71 +1331,88 @@
 			"UpdateSaleDto": {
 				"properties": {
 					"tokenHolder": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"totalSupply": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"headImage": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"hardCap": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"vesting": {
 						"items": {
 							"type": "number",
 							"format": "double"
 						},
-						"type": "array"
+						"type": "array",
+						"nullable": true
 					},
 					"minAllocation": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"maxAllocation": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"pricePerToken": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"projectId": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"gasLimit": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"gasPrice": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"hideAllocation": {
-						"type": "boolean"
+						"type": "boolean",
+						"nullable": true
 					},
 					"generatedTokenDecimals": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"generatedStableDecimals": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"exchangeRate": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"minTokenPart": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"handled": {
-						"type": "boolean"
+						"type": "boolean",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -1357,19 +1437,28 @@
 			"UpdateSocialTaskDto": {
 				"properties": {
 					"socialMedia": {
-						"$ref": "#/components/schemas/SocialMedia"
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/SocialMedia"
+							}
+						],
+						"nullable": true
 					},
 					"taskTitle": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"taskDescription": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"actionTitle": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"actionLink": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",

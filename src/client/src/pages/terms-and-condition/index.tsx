@@ -10,7 +10,7 @@ export const TermsAndCondition = () => {
         component="h1"
         className="c-font-48-56 c-font-color"
         sx={ { mb: 4, mt: 5, fontWeight: 700 } }
-      >Terms & Condition</Box>
+      >Terms & Conditions</Box>
 
       <Box
         component="p"

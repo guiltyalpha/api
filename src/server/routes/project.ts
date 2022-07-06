@@ -9,6 +9,8 @@ import {
   getProjectsStatuses,
   getTransactionData,
   heroSection,
+  getWhitelistForProject,
+  getProjectStatus,
 } from '../services/project';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
@@ -56,7 +58,6 @@ project.post('/sale/:id/fulfilled-allocation', async (req, res, next) => {
     if (validationErrors.length) {
       return next(validationErrors);
     }
-
     await saveFulfilledAllocationForSale(saveFulfilledAllocationForSaleDto, sale);
     res.send({ success: true });
   } catch (err) {
@@ -138,10 +139,3 @@ project.get('/main', async (req, res, next) => {
     next(err);
   }
 });
-function getWhitelistForProject(projectLinkTitle: string) {
-  throw new Error('Function not implemented.');
-}
-
-function getProjectStatus(projectId: number) {
-  throw new Error('Function not implemented.');
-}

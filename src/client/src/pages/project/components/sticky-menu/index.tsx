@@ -21,14 +21,14 @@ import {
   DateService,
   HelperService,
   WalletService,
-  eventEmitter
+  eventEmitter,
 } from '@services';
 
 import { MenuParams, SaleData, WalletData, WalletTokenData } from '@models';
 
-import { Button, Icon, Image } from '@components';
+import { Button, Image } from '@components';
 
-import { NumberInput } from './number-input';
+import { Calculator } from '../calculator';
 
 import st from './sticky-menu.module.css';
 
@@ -41,7 +41,7 @@ export const StickyMenu = ({
   image,
   sticky,
   isProjects,
-  projectLinkTitle
+  projectLinkTitle,
 }: MenuParams) => {
   const componentMounted = useRef(true);
   const navigate = useNavigate();
@@ -67,8 +67,6 @@ export const StickyMenu = ({
 
   const saleDate = getSaleDate(project.projectStartAt, project.projectEndAt);
   const minMaxAllocation = `${HelperService.addNumberSeparator(sale.minAllocation)} / ${HelperService.addNumberSeparator(sale.maxAllocation)}`;
-  const tokenAvatar = project.tokenAvatar;
-  const projectCurrencyIcon = project.projectCurrencyIcon;
   const hardcap = `${HelperService.addNumberSeparator(sale.hardCap)}`;
   const pricePerToken = `${HelperService.addNumberSeparator(sale.pricePerToken)}`;
   const isNFT = project.isNFT;
@@ -134,7 +132,7 @@ export const StickyMenu = ({
     const daysDifferenceStart = Math.ceil(DateTime.fromISO((project as any).projectStartAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
 
     provider.on('network', (newNetwork) => {
-      if( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {
+      if ( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {
         return;
       }
 
@@ -379,7 +377,7 @@ export const StickyMenu = ({
       } else {
         await refreshAccountAvailableAllocation();
         refreshTotalAllocation(contract, sale.id, sale.precision, (fulfilledAllocation) => {
-          ProjectService.saveFulfilledAllocation(sale.id, fulfilledAllocation)
+          ProjectService.saveFulfilledAllocation(sale.id, fulfilledAllocation, signatureData.transactionToken)
             .catch((e) => {
               LoggerService.error('Error during saving data', e);
             });
@@ -437,7 +435,7 @@ export const StickyMenu = ({
       if (!checkSaleUnavailability() && project.withWhitelist && new Date() < new Date(project.subscribeEndAt)) {
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLY_NOW);
       } else if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved) {
-        setSubmitButtonName(`Approve ${ project.projectCurrency }`);
+        setSubmitButtonName(`Approve ${project.projectCurrency}`);
       }
 
       await refreshAccountAvailableAllocation();
@@ -623,28 +621,31 @@ export const StickyMenu = ({
           className={ st.info }
           mt={ 2 }
         >
-          { !!saleDate && (
-            <Box
-              className={ st['info-item'] }
-              mb={ .5 }
-            >
-              <span className="c-font-14-19 c-font-color-2">Sale date:</span>
 
-              <div className={ st['info-decor'] }></div>
+          <Box
+            className={ st['info-item'] }
+            mb={ .5 }
+          >
+            <span className="c-font-14-19 c-font-color-2">Sale date:</span>
 
-              { saleDate.isTheSameDate &&
-                <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ saleDate.startSale } - { saleDate.endSale } UTC</p>
-              }
+            <div className={ st['info-decor'] } />
 
-              { !saleDate.isTheSameDate &&
-                <div className="c-font-14-19 c-font-color c-nowrap c-text-right">
-                  <p>{ saleDate.startSale } UTC</p>
+            { !!saleDate && !!saleDate.startSale && saleDate.isTheSameDate &&
+              <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ saleDate.startSale } - { saleDate.endSale } UTC</p>
+            }
 
-                  <p>{ saleDate.endSale } UTC</p>
-                </div>
-              }
-            </Box>
-          )}
+            { !!saleDate && !!saleDate.startSale && !saleDate.isTheSameDate &&
+              <div className="c-font-14-19 c-font-color c-nowrap c-text-right">
+                <p>{ saleDate.startSale } UTC</p>
+
+                <p>{ saleDate.endSale } UTC</p>
+              </div>
+            }
+
+            { !saleDate &&
+              <div className="c-font-14-19 c-font-color c-nowrap c-text-right">TBA</div>
+            }
+          </Box>
 
           <Box
             className={ st['info-item'] }
@@ -652,9 +653,12 @@ export const StickyMenu = ({
           >
             <p className="c-font-14-19 c-font-color-2">Price:</p>
 
-            <div className={ st['info-decor'] }></div>
+            <div className={ st['info-decor'] } />
 
-            <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{`1 ${isNFT ? 'NFT' : tokenCurrency} = ${pricePerToken} ${currency}`}</p>
+            <p className="c-font-14-19 c-font-color c-nowrap c-text-right">
+              {!!sale.pricePerToken && `1 ${isNFT ? 'NFT' : tokenCurrency} = ${pricePerToken} ${currency}`}
+              {!sale.pricePerToken && 'TBA'}
+            </p>
           </Box>
 
           { !sale.hideAllocation &&
@@ -665,7 +669,7 @@ export const StickyMenu = ({
               >
                 <p className="c-font-14-19 c-font-color-2">Min/Max allocation:</p>
 
-                <div className={ st['info-decor'] }></div>
+                <div className={ st['info-decor'] } />
 
                 <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ minMaxAllocation } { isNFT ? 'NFT' : currency }</p>
               </Box>
@@ -678,11 +682,11 @@ export const StickyMenu = ({
                 && (
                   <Box
                     className={ st['info-item'] }
-                    mb={ 2 }
+                    mb={ .5 }
                   >
                     <p className="c-font-14-19 c-font-color-2">Available allocation:</p>
 
-                    <div className={ st['info-decor'] }></div>
+                    <div className={ st['info-decor'] } />
 
                     <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ HelperService.addNumberSeparator(Math.round(availableAllocation)) } { isNFT ? 'NFT' : currency }</p>
                   </Box>
@@ -691,7 +695,7 @@ export const StickyMenu = ({
             </>
           }
 
-          <Box className={ st['info-item'] }>
+          <Box className={ st['info-item'] } mt={ 1.5 }>
             <p className="c-font-14-20">
               <span className="c-font-color-3">{ HelperService.addNumberSeparator(Math.round(totalAllocation)) }</span>
 
@@ -721,83 +725,20 @@ export const StickyMenu = ({
             && !isSaleUnavailable
             && totalAllocation !== sale.hardCap
             && !checkWhitelistingPeriod()
-            &&
-            <div className={ st.calculator }>
-              <Box className={ st['text-field-wrap'] }>
-                <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
-                  { !isNFT && !!tokenAvatar &&
-                    <img
-                      className={ classnames( st['token-avatar'], 'c-vertical-middle') }
-                      src={ tokenAvatar }
-                      alt={ isNFT ? 'NFT' : tokenCurrency }
-                    />
-                  }
-
-                  <span className="c-vertical-middle">{ isNFT ? 'NFT' : tokenCurrency }</span>
-                </div>
-
-                <NumberInput
-                  className={ classnames(st['text-field'], 'c-full-width') }
-                  decimalScale={ isNFT ? 0 : 2 }
-                  value={ tokenInputValue }
-                  onValueChange={ onTokenChange() }
-                />
-
-                <Box
-                  className="c-font-14-20 c-text-error"
-                  mt={ 0.5 }
-                >{ tokenError }</Box>
-              </Box>
-
-              <Box
-                className="c-text-center"
-                mt={ 0.5 }
-              >
-                { !isNFT &&
-                  <Icon
-                    className="c-vertical-middle"
-                    name="arrows-exchange"
-                  />
-                }
-
-                { isNFT &&
-                  <Icon
-                    className="c-vertical-middle"
-                    name="arrow-down-exchange"
-                  />
-                }
-              </Box>
-
-              <Box
-                className={ st['text-field-wrap'] }
-                mt={ 0.5 }
-              >
-                <div className={ classnames(st['text-field-currency'], 'c-font-20-28') }>
-                  { !!projectCurrencyIcon &&
-                    <img
-                      className={ classnames(st['token-avatar'], 'c-vertical-middle') }
-                      src={ projectCurrencyIcon }
-                      alt={ currency }
-                    />
-                  }
-
-                  <span className="c-vertical-middle">{ currency }</span>
-                </div>
-
-                <NumberInput
-                  className={ classnames(st['text-field'], 'c-full-width') }
-                  decimalScale={ getDecimalScale() }
-                  disabled={ isNFT }
-                  value={ currencyInputValue }
-                  onValueChange={ onCurrencyChange() }
-                />
-
-                <Box
-                  className="c-font-14-20 c-text-error"
-                  mt={ 0.5 }
-                >{ currencyError }</Box>
-              </Box>
-            </div>
+            && (
+              <Calculator
+                isNFT={ isNFT }
+                tokenCurrency={ tokenCurrency }
+                tokenInputValue={ tokenInputValue }
+                currencyError={ currencyError }
+                tokenError={ tokenError }
+                currencyInputValue={ currencyInputValue }
+                currency={ currency }
+                onTokenChange={ onTokenChange }
+                onCurrencyChange={ onCurrencyChange }
+                getDecimalScale={ getDecimalScale }
+              />
+            )
           }
 
           { Math.round(totalAllocation) >= sale.hardCap && isProjects ? (
@@ -810,7 +751,7 @@ export const StickyMenu = ({
             <Box mt={ 'auto' }>
               <Button
                 className="c-full-width"
-                type="primary"
+                type="primary" // change type of button to error when error will be true
                 loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
                 disabled={
                   (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
@@ -830,7 +771,7 @@ export const StickyMenu = ({
                 { buttonName }
               </Button>
 
-              {/* Todo check if we need this */}
+              {/* Todo check if we need it */}
               <Box
                 className="c-font-14-20 c-text-center c-text-error"
                 ref={ error }

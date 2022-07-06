@@ -1,6 +1,4 @@
-export type ButtonType = 'primary' | 'secondary' | 'outlined' | 'ghost' | 'w-primary' | 'w-secondary' | 'checked';
-
-// 'primary' | 'secondary' | 'outlined' | 'ghost': are ready
+export type ButtonType = 'primary' | 'secondary' | 'outlined' | 'ghost' | 'w-primary' | 'checked' | 'error';
 
 export const BtnSizes: any = {
   small: {
@@ -117,6 +115,86 @@ export const BtnTypes: any = {
     },
     '&:disabled': {
       background: 'var(--button-outlined-disabled-background-color)',
+      cursor: 'not-allowed',
+    },
+  },
+  'w-primary': {
+    color: 'var(--button-wprimary-text-color)',
+    background: 'var(--button-wprimary-background-color)',
+    ':hover': {
+      background: 'var(--button-wprimary-hover-background-color)',
+    },
+    ':active': {
+      background: 'var(--button-wprimary-hover-background-color)',
+    },
+    ':visited': {
+      background: 'var(--button-wprimary-pressed-background-color)',
+    },
+    ':focus': {
+      background: 'var(--button-wprimary-focus-background-color)',
+      outline: '2px solid var(--button-wprimary-hover-background-color)',
+      outlineOffset: '2px',
+    },
+    ':focus-visible': {
+      outline: '2px solid var(--button-wprimary-border-color)',
+      outlineOffset: '2px',
+    },
+    '&:disabled': {
+      background: 'var(--button-wprimary-disabled-background-color)',
+      cursor: 'not-allowed',
+    },
+  },
+  'checked': {
+    color: 'var(--button-checked-text-color)',
+    background: 'var(--button-checked-background-color)',
+    ':hover': {
+      background: 'var(--button-checked-hover-background-color)',
+    },
+    ':active': {
+      background: 'var(--button-checked-hover-background-color)',
+    },
+    ':visited': {
+      background: 'var(--button-checked-pressed-background-color)',
+    },
+    ':focus': {
+      background: 'var(--button-checked-focus-background-color)',
+      outline: '2px solid var(--button-checked-hover-background-color)',
+      outlineOffset: '2px',
+    },
+    ':focus-visible': {
+      outline: '2px solid var(--button-checked-border-color)',
+      outlineOffset: '2px',
+    },
+    '&:disabled': {
+      color: 'var(--button-checked-disabled-text-color)',
+      background: 'var(--button-checked-disabled-background-color)',
+      cursor: 'not-allowed',
+    },
+  },
+  'error': {
+    color: 'var(--button-error-text-color)',
+    background: 'var(--button-error-background-color)',
+    ':hover': {
+      background: 'var(--button-error-hover-background-color)',
+    },
+    ':active': {
+      background: 'var(--button-error-hover-background-color)',
+    },
+    ':visited': {
+      background: 'var(--button-error-pressed-background-color)',
+    },
+    ':focus': {
+      background: 'var(--button-error-focus-background-color)',
+      outline: '2px solid var(--button-error-hover-background-color)',
+      outlineOffset: '2px',
+    },
+    ':focus-visible': {
+      outline: '2px solid var(--button-error-border-color)',
+      outlineOffset: '2px',
+    },
+    '&:disabled': {
+      color: 'var(--button-error-disabled-text-color)',
+      background: 'var(--button-error-disabled-background-color)',
       cursor: 'not-allowed',
     },
   },

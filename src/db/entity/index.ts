@@ -9,8 +9,10 @@ import { Participation } from './Participation';
 import { Network } from './Network';
 import { SocialTask } from './SocialTask';
 import { ShortLink } from './ShortLink';
+import { AuthToken } from './AuthToken';
 
 export const entities = [
+  AuthToken,
   Project,
   EmailSubscription,
   HeroSection,
