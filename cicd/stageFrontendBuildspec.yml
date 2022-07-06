@@ -1,0 +1,24 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      docker: 19
+  pre_build:
+    commands:
+      - $(aws ecr get-login --region $AWS_DEFAULT_REGION --no-include-email)
+      - REPOSITORY_URI=047633881922.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/cnlp-frontend-dev
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - IMAGE_TAG=$COMMIT_HASH
+  build:
+    commands:
+      - aws s3 cp s3://codepipeline-bucket-16790891966166894234/dev-frontend.env ./
+      - set -o allexport; source ./dev-frontend.env; set +o allexport
+      - docker build --build-arg REACT_APP_ENDPOINT_HOST=$REACT_APP_ENDPOINT_HOST --build-arg REACT_APP_SENTRY_DNS=$REACT_APP_SENTRY_DNS --build-arg REACT_APP_SHORTENER_HOST=$REACT_APP_SHORTENER_HOST --build-arg REACT_APP_API_HOST=$REACT_APP_API_HOST --build-arg REACT_APP_RECAPTCHA=$REACT_APP_RECAPTCHA --build-arg REACT_APP_S3_BUCKET=$REACT_APP_S3_BUCKET --build-arg REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC=$REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC --build-arg REACT_APP_RECAPTCHA_CHECKBOX_PUBLIC=$REACT_APP_RECAPTCHA_CHECKBOX_PUBLIC -f front.dockerfile -t $REPOSITORY_URI:latest .
+      - docker tag $REPOSITORY_URI:latest $REPOSITORY_URI:$IMAGE_TAG
+  post_build:
+    commands:
+      - docker push $REPOSITORY_URI:latest
+      - docker push $REPOSITORY_URI:$IMAGE_TAG
+      - printf '[{"name":"frontend","imageUri":"%s"}]' $REPOSITORY_URI:$IMAGE_TAG > imagedefinitions.json
+artifacts:
+  files: imagedefinitions.json
