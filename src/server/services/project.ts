@@ -56,7 +56,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
           0,
         ),
 
-      projectCurrency: aProject.projectType === 'IDO' ? aProject.projectCurrency : 'NFT',
+      projectCurrency: isNftProject(aProject) ? 'NFT' : aProject.projectCurrency,
       projectEndAt: aProject.projectEndAt,
       projectStartAt: aProject.projectStartAt,
       projectName: aProject.projectName,
@@ -67,6 +67,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
       linkTitle: aProject.linkTitle,
       status: getProjectStatusForHomeAndProjectPage(aProject),
       network: aProject.network,
+      isNFT: isNftProject(aProject),
     };
 
     return returnedProject;
@@ -304,6 +305,10 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
 const isProjectHasWhitelist = (project: Project) => {
   return !!project.whitelistBasicInfo;
+};
+
+const isNftProject = (aProject: Project) => {
+  return aProject.projectType === 'IDO';
 };
 
 const getSignature = (messageHash: string, node: string) => {

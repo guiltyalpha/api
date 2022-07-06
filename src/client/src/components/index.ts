@@ -1,6 +1,7 @@
 export { Subscription } from './subscription';
 export { SocialMedia } from './social-media';
 export { CookiePopup } from './cookie-popup';
+export { ProjectCard } from './project-card';
 export { Sidebar } from './sidebar';
 export { Header } from './header';
 export { Footer } from './footer';

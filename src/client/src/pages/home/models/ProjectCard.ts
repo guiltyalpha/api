@@ -3,17 +3,6 @@ export interface INetwork {
   icon: string
 }
 
-export interface ProjectCardParams {
-  id: number
-  linkTitle: string
-  img: string
-  status: string
-  projectName: string
-  saleDate: string
-  raise: string
-  network?: INetwork
-}
-
 export interface ProjectApiData {
   accessType: string;
   avatar: string;

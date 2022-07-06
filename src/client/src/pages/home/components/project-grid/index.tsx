@@ -7,11 +7,9 @@ import classNames from 'classnames';
 import { HelperService, DateService } from '@services';
 import { GetProjects } from '@common/interfaces';
 
-import { Icon } from '@components';
+import { Icon, ProjectCard  } from '@components';
 
 import { ProjectStatusService } from '../../services';
-
-import { ProjectCard } from './project-card';
 
 import st from './project-grid.module.css';
 
@@ -126,5 +124,3 @@ export const ProjectGrid = ({
     </Box>
   );
 }
-
-export default ProjectGrid;

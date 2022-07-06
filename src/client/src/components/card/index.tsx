@@ -17,6 +17,7 @@ export const Card = ({
   children,
   network,
   loaded,
+  isNFT,
 }: CardParams) => {
   return (
       <div className={ classnames(st.card, { [st.loader]: !loaded }) }>
@@ -35,6 +36,12 @@ export const Card = ({
         { loaded && (
           <div className={ st.info }>
             <div className={ st.header }>
+              { isNFT !== undefined && (
+                <p className="c-fw-500 c-font-12-15 c-uppercase c-font-color-3">
+                  { isNFT ? 'NFT sale' : 'Token sale' }
+                </p>
+              ) }
+
               { title && (
                 <p className={ classnames( st.title, 'c-font-bold c-font-20-24 c-font-color') }>{ title }</p>
               ) }
