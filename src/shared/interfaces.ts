@@ -14,6 +14,7 @@ export interface GetProjects {
   linkTitle: string | null;
   status: ProjectStatus | null;
   network: string | {};
+  isNFT: boolean;
 }
 
 export enum ProjectStatus {

@@ -8,12 +8,14 @@ import { Loader } from '@components';
 
 import { HomeService } from '@pages/home/services';
 
+import { ProjectGrid } from './project-grid';
+
 export const Launcher = () => {
   const componentMounted = useRef(true);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
-  const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
-  const [previousProjects, setPreviousProjects] = useState<GetProjects[] | null>(null);
-  const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
+  const [liveProjects, setLiveProjects] = useState<GetProjects[]>([]);
+  const [previousProjects, setPreviousProjects] = useState<GetProjects[]>([]);
+  const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[]>([]);
 
   const getProjects = async () => {
     const networks = store.getState().wallet.networks;
@@ -25,7 +27,6 @@ export const Launcher = () => {
       const pProjects: GetProjects[] = [];
       const uProjects: GetProjects[] = [];
 
-
       allProjects.forEach((p) => {
         const network = networks.find(n => n.networkName === p.network);
 
@@ -34,25 +35,40 @@ export const Launcher = () => {
           networkName: p.network,
         }
 
-      //   if(p.status === 'Sale' || p.status === 'Live') {
-      //     lProjects.push(p as any);
-      //   }
+        if(p.status === 'Sale' || p.status === 'Live') {
+          lProjects.push(p as any);
+        }
 
-      //   if(p.status != 'Ended' && p.status != 'Sale') {
-      //     uProjects.push(p as any);
-      //   }
+        if(p.status != 'Ended' && p.status != 'Sale') {
+          uProjects.push(p as any);
+        }
+
+        if(p.status === 'Ended') {
+          pProjects.push(p as any);
+        }
       });
 
-      console.log('allProjects: ', allProjects);
+      lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+      uProjects.sort((a, b) => {
+        if(a.projectStartAt && b.projectStartAt) {
+          return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
+        }
 
-      // lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
-      // uProjects.sort((a, b) => {
-      //   if(a.projectStartAt && b.projectStartAt) {
-      //     return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
-      //   }
+        return 1;
+      });
+      pProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
 
-      //   return 1;
-      // });
+      if(lProjects.length && componentMounted.current) {
+        setLiveProjects(lProjects)
+      }
+
+      if(uProjects.length && componentMounted.current) {
+        setUpcomingProjects(uProjects)
+      }
+
+      if(pProjects.length && componentMounted.current) {
+        setPreviousProjects(pProjects)
+      }
 
       if (componentMounted.current) {
         setIsLoaded(true);
@@ -77,16 +93,34 @@ export const Launcher = () => {
       className="c-wrap"
       component="section"
       mt={ 5 }
-      mb={ 5 }
       sx={ { flex: 1 } }
     >
-      <Box
-        className="c-font-36-42 c-sm-font-40-48 c-md-font-48-56 c-font-color"
-        component="h1"
-        sx={ { fontWeight: 500 } }
-      >
-        Launcher
-      </Box>
+      { liveProjects.length > 0 && (
+        <Box mb={ 7.5 }>
+          <ProjectGrid
+            title="Live"
+            projects={ liveProjects }
+          />
+        </Box>
+      ) }
+
+      { upcomingProjects.length > 0 && (
+        <Box mb={ 7.5 }>
+          <ProjectGrid
+            title="Upcoming projects"
+            projects={ upcomingProjects }
+          />
+        </Box>
+      ) }
+
+      { previousProjects.length > 0 && (
+        <Box mb={ 7.5 }>
+          <ProjectGrid
+            title="Previous projects"
+            projects={ previousProjects }
+          />
+        </Box>
+      ) }
     </Box>
   ) : (
     <Loader />
