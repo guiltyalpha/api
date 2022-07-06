@@ -17,7 +17,8 @@ export const createNetwork = async (createNetworkDto: CreateNetworkDto) => {
   network.currencySymbol = createNetworkDto.currencySymbol;
   network.rpcUrl = createNetworkDto.rpcUrl;
 
-  await getRepository(Network).save(network);
+  const savedNetwork = await getRepository(Network).save(network);
+  return savedNetwork.id;
 };
 
 export const updateNetwork = async (id: Network['id'], updateNetworkDto: UpdateNetworkDto) => {

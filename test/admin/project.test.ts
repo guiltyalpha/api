@@ -9,12 +9,14 @@ import { dbClear, dbConnection } from '../testDb';
 describe('test admin project endpoints', () => {
   let connection;
   beforeAll(async () => {
-    connection = await dbConnection();
     jest.setTimeout(10000);
+    connection = await dbConnection();
     await dbClear(connection);
   });
 
   afterAll(async () => {
+    jest.setTimeout(10000);
+    await dbClear(connection);
     await connection.close();
   });
 

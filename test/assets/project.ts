@@ -19,7 +19,7 @@ export const createProjectWithWhitelist = {
   avatar: '000',
   showStickyMenu: false,
   participateButton: null,
-  linkTitle: 'testWithWhitelist',
+  linkTitle: `test-${process.hrtime()}`,
   previewImage: 'random.png',
 
   media: {
@@ -71,7 +71,7 @@ export const createProjectForSale = {
   backgroundImage: 'random.png',
   avatar: '000',
   showStickyMenu: false,
-  linkTitle: 'testProjectTitleForSale',
+  linkTitle: `test-${process.hrtime()}`,
   previewImage: 'random.png',
 
   media: {
@@ -87,4 +87,17 @@ export const updateProjectFields = {
   projectName: 'updatedTestProjectNameWithWhitelist',
   projectDescription: 'updated test project description',
   showStickyMenu: true,
+};
+
+export const createSocialTaskForWhitelistedProject = {
+  socialMedia: 'reddit',
+  taskTitle: 'some title',
+  taskDescription: 'some description',
+  actionTitle: 'subscribe',
+  actionLink: 'randomlink',
+};
+
+export const updateSocialTaskForWhitelistedProject = {
+  taskTitle: 'updated title',
+  taskDescription: 'updated description',
 };
