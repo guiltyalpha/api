@@ -30,19 +30,14 @@ export const Home = () => {
       const lProjects: GetProjects[] = [];
       const uProjects: GetProjects[] = [];
 
-      const updatedProjectsData = allProjects.map(p => {
+      allProjects.forEach((p) => {
         const network = networks.find(n => n.networkName === p.network);
 
-        return {
-          ...p,
-          network: {
-            icon: network?.icon,
-            networkName: p.network,
-          }
+        p.network = {
+          icon: network?.icon,
+          networkName: p.network,
         }
-      });
 
-      updatedProjectsData.forEach((p) => {
         if(p.status === 'Sale' || p.status === 'Live') {
           lProjects.push(p as any);
         }

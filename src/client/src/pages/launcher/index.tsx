@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 
 import { store } from '@store/store';
 import { LoggerService } from '@services';
+import { GetProjects } from '@common/interfaces';
 import { Loader } from '@components';
 
 import { HomeService } from '@pages/home/services';
@@ -10,13 +11,48 @@ import { HomeService } from '@pages/home/services';
 export const Launcher = () => {
   const componentMounted = useRef(true);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
+  const [previousProjects, setPreviousProjects] = useState<GetProjects[] | null>(null);
+  const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
 
   const getProjects = async () => {
     const networks = store.getState().wallet.networks;
 
     try {
       const allProjects = await HomeService.getProjects();
+
+      const lProjects: GetProjects[] = [];
+      const pProjects: GetProjects[] = [];
+      const uProjects: GetProjects[] = [];
+
+
+      allProjects.forEach((p) => {
+        const network = networks.find(n => n.networkName === p.network);
+
+        p.network = {
+          icon: network?.icon,
+          networkName: p.network,
+        }
+
+      //   if(p.status === 'Sale' || p.status === 'Live') {
+      //     lProjects.push(p as any);
+      //   }
+
+      //   if(p.status != 'Ended' && p.status != 'Sale') {
+      //     uProjects.push(p as any);
+      //   }
+      });
+
       console.log('allProjects: ', allProjects);
+
+      // lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+      // uProjects.sort((a, b) => {
+      //   if(a.projectStartAt && b.projectStartAt) {
+      //     return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
+      //   }
+
+      //   return 1;
+      // });
 
       if (componentMounted.current) {
         setIsLoaded(true);
