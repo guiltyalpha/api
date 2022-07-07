@@ -106,7 +106,7 @@ export const Allocations = ({
                   >Ouch! Something went wrong</Box>
 
                   <Button
-                    type="primary"
+                    style="primary"
                     onClick={ fetchData }
                   >Try again</Button>
                 </>

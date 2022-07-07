@@ -22,6 +22,10 @@
   letter-spacing: 2px;
 }
 
+.c-letter-spacing-3 {
+  letter-spacing: 3px;
+}
+
 .c-font-color {
   color: var(--text-color-2);
 }
@@ -32,6 +36,10 @@
 
 .c-font-color-3 {
   color: var(--color-gr2);
+}
+
+.c-font-color-4 {
+  color: var(--color-o3);
 }
 
 .c-fw-400 {

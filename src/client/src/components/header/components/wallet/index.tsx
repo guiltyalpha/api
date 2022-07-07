@@ -136,7 +136,7 @@ export const Wallet = () => {
     <>
       { !wallet.isConnected && (
         <Button
-          type="primary"
+          style="primary"
           size="small"
           loading={ wallet.status === 'pending' }
           disabled={ wallet.status === 'pending' }
@@ -148,7 +148,7 @@ export const Wallet = () => {
         <>
           <Button
             id="connect-wallet-btn"
-            type="outlined"
+            style="outlined"
             size="small"
             onClick={ handleClick }
           >
@@ -199,7 +199,7 @@ export const Wallet = () => {
           }</Box>
 
           <Button
-            type="primary"
+            style="primary"
             size="small"
             href={ !wallet.isMetamaskInstalledClicked ? "https://metamask.io/download/" : null }
             target="_blank"

@@ -48,7 +48,7 @@ export const Item = ({
             mt={ 4.75 }
           >
             <Button
-              type="primary"
+              style="primary"
             >Go to the Project</Button>
           </Box>
         </div>
