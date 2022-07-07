@@ -359,7 +359,7 @@ export const StickyMenu = ({
         from: wallet.address,
         to: project.projectAddress,
         value: project.projectCurrency ? 0 : ethers.utils.parseUnits(value, 18),
-        maxFeePerGas: feeData.maxFeePerGas,
+        gasPrice: feeData.gasPrice,
         nonce,
       };
 
