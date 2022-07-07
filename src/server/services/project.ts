@@ -308,7 +308,7 @@ const isProjectHasWhitelist = (project: Project) => {
 };
 
 const isNftProject = (aProject: Project) => {
-  return aProject.projectType === 'IDO';
+  return aProject.projectType === 'INO';
 };
 
 const getSignature = (messageHash: string, node: string) => {
