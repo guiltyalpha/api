@@ -10,4 +10,17 @@ export interface CardParams {
   children?: ReactElement
   loaded?: boolean
   network?: INetwork
+  isNFT?: boolean
+}
+
+export interface ProjectCardParams {
+  id: number
+  linkTitle: string
+  img: string
+  status: string
+  projectName: string
+  saleDate: string
+  raise: string
+  network?: INetwork
+  isNFT?: boolean
 }

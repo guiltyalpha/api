@@ -13,7 +13,8 @@ export interface GetProjects {
   projectCurrency: string | null;
   linkTitle: string | null;
   status: ProjectStatus | null;
-  network: string;
+  network: string | {};
+  isNFT: boolean;
 }
 
 export enum ProjectStatus {
@@ -126,7 +127,7 @@ export interface DashboardSale {
   projectCurrency: string;
   pricePerToken: number;
   availableClaim: number;
-  isNft: boolean;
+  isNFT: boolean;
 }
 
 export interface DashboardProject {

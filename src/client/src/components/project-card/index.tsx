@@ -2,9 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Box } from '@mui/material';
 
-import { Card } from '@components';
-
-import { ProjectCardParams } from '../../../models';
+import { ProjectCardParams } from '@models';
+import { Card } from '../card';
 
 import st from './project.module.css';
 
@@ -16,6 +15,7 @@ export const ProjectCard = ({
   saleDate,
   network,
   raise,
+  isNFT,
 }: ProjectCardParams) => {
   return (
     <Link
@@ -28,6 +28,7 @@ export const ProjectCard = ({
         status={ status }
         network={ network }
         title={ projectName }
+        isNFT={ isNFT }
       >
         <Box
           mt={ 4.75 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Box } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Splide, SplideTrack, SplideSlide } from '@splidejs/react-splide';
@@ -7,22 +7,22 @@ import classNames from 'classnames';
 import { HelperService, DateService } from '@services';
 import { GetProjects } from '@common/interfaces';
 
-import { Icon } from '@components';
+import { Icon, ProjectCard  } from '@components';
 
 import { ProjectStatusService } from '../../services';
-
-import { ProjectCard } from './project-card';
 
 import st from './project-grid.module.css';
 
 type Props = {
   projects: GetProjects[]
   title: string
+  nav?: ReactElement
 }
 
 export const ProjectGrid = ({
   projects,
-  title
+  title,
+  nav,
 }: Props) => {
   const { hash } = useLocation();
 
@@ -37,15 +37,26 @@ export const ProjectGrid = ({
   return (
     <Box
       id="upcoming-project"
+      component="section"
       className={ st.wrapper }
       mt={ 10 }
       onLoad={ scrollToView }
     >
-      <Box
-        className='c-font-32-38 c-fw-500 c-font-color'
-        component='h3'
-        mb={ 3 }
-      >{ title }</Box>
+      <header className={ st.header }>
+        <Box
+          className='c-font-32-38 c-fw-500 c-font-color'
+          component='h3'
+          mb={ 3 }
+          mr={ 1 }
+        >{ title }</Box>
+
+        { nav && (
+          <Box
+            mb={ 3 }
+            mr={ 5 }
+          >{ nav  }</Box>
+        ) }
+      </header>
 
       { projects.length && (
         <Splide
@@ -81,6 +92,7 @@ export const ProjectGrid = ({
                     }) }
                     saleDate={ DateService.formatDateWithYear(data.projectStartAt) }
                     projectName={ data.projectName }
+                    isNFT={ data.isNFT }
                   />
                 </SplideSlide>
               ))}
@@ -113,5 +125,3 @@ export const ProjectGrid = ({
     </Box>
   );
 }
-
-export default ProjectGrid;

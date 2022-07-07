@@ -2,6 +2,12 @@
   padding-left: 55px;
 }
 
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
 .slider-wrapper :global(.splide__track) {
   padding: 12px!important;
 }

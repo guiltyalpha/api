@@ -67,26 +67,11 @@ export const MENU: IMenuItem[] = [
   },
   {
     id: PathsIds.LAUNCHPAD,
+    path: '/launcher',
     icon: 'menu-launchpad',
-    title: 'Launchpad',
-    status: false,
+    title: 'Launcher',
+    status: true,
     type: 'self',
-    sublist: [
-      {
-        id: 1,
-        path: '/nft-launchpad',
-        title: 'NFT Launchpad',
-        type: 'self',
-        status: false,
-      },
-      {
-        id: 2,
-        path: '/token-launchpad',
-        title: 'Token Launchpad',
-        type: 'self',
-        status: false,
-      }
-    ]
   },
   {
     id: PathsIds.MARKETPLACE,
@@ -145,7 +130,7 @@ export const MENU: IMenuItem[] = [
     id: PathsIds.CALENDAR,
     path: '/calendar',
     icon: 'menu-calendar',
-    title: 'Event calendar',
+    title: 'Smart reminder',
     type: 'self',
     status: false,
   },
