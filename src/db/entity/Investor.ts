@@ -1,4 +1,6 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Candidate } from './Candidate';
+import { Participation } from './Participation';
 
 @Entity()
 export class Investor {
@@ -15,6 +17,12 @@ export class Investor {
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @OneToMany(() => Candidate, (c) => c.investor)
+  candidate?: Candidate[];
+
+  @OneToMany(() => Participation, (c) => c.investor)
+  participation?: Participation[];
 
   // @Column('varchar', {
   //   unique: false,

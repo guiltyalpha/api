@@ -1,31 +1,30 @@
 import 'jest';
 import request from 'supertest';
+
 import { admin } from '../../src/admin/app';
+import { Project } from '../../src/db/entity/Project';
 import { loginCredentials } from '../assets/login';
 import {
   createProjectWithWhitelist,
   createSocialTaskForWhitelistedProject,
-  updateProjectFields,
   updateSocialTaskForWhitelistedProject,
 } from '../assets/project';
 
 import { dbClear, dbConnection } from '../testDb';
 
 describe('test admin socialTask endpoints', () => {
-  let connection;
+  const removeProjectIds: number[] = [];
+  let connection, bearer, projectId, socialTaskId;
+
   beforeAll(async () => {
-    jest.setTimeout(10000);
     connection = await dbConnection();
-    await dbClear(connection);
   });
 
   afterAll(async () => {
     jest.setTimeout(10000);
-    await dbClear(connection);
+    await dbClear(connection, Project, removeProjectIds);
     await connection.close();
   });
-
-  let bearer, projectId, socialTaskId;
 
   test("get bearer for project's endpoint", async () => {
     const res = await request(admin).post('/login').send(loginCredentials.correct);
@@ -46,6 +45,7 @@ describe('test admin socialTask endpoints', () => {
     expect(typeof projectResponse.body.id).toBe('number');
 
     projectId = projectResponse.body.id;
+    removeProjectIds.push(projectId);
 
     const socialTaskResponse = await request(admin)
       .post(`/admin/project/${projectId}/socialtask`)

@@ -1,6 +1,7 @@
 import 'jest';
 import request from 'supertest';
 import { admin } from '../../src/admin/app';
+import { Project } from '../../src/db/entity/Project';
 import { loginCredentials } from '../assets/login';
 import { createProjectForSale } from '../assets/project';
 import { createSale, updateSale } from '../assets/sale';
@@ -8,20 +9,18 @@ import { createSale, updateSale } from '../assets/sale';
 import { dbClear, dbConnection } from '../testDb';
 
 describe('test admin sale endpoints', () => {
-  let connection;
+  let connection, bearer, projectId, saleId;
+  const removeProjectIds: number[] = [];
+
   beforeAll(async () => {
-    jest.setTimeout(10000);
     connection = await dbConnection();
-    await dbClear(connection);
   });
 
   afterAll(async () => {
     jest.setTimeout(10000);
-    await dbClear(connection);
+    await dbClear(connection, Project, removeProjectIds);
     await connection.close();
   });
-
-  let bearer, projectId, saleId;
 
   test('get bearer for sale endpoints', async () => {
     const res = await request(admin).post('/login').send(loginCredentials.correct);
@@ -42,6 +41,7 @@ describe('test admin sale endpoints', () => {
     expect(typeof projectResponse.body.id).toBe('number');
 
     projectId = projectResponse.body.id;
+    removeProjectIds.push(projectId);
 
     const saleResponse = await request(admin)
       .post('/admin/sale')

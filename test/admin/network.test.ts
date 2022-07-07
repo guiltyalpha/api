@@ -2,26 +2,24 @@ import 'jest';
 import request from 'supertest';
 
 import { admin } from '../../src/admin/app';
+import { Network } from '../../src/db/entity/Network';
 import { loginCredentials } from '../assets/login';
 import { createNetwork, updateNetwork } from '../assets/network';
 
 import { dbClear, dbConnection } from '../testDb';
 
 describe('test admin sale endpoints', () => {
-  let connection;
+  let connection, bearer, networkId;
+  const deleteNetworkIds: number[] = [];
   beforeAll(async () => {
-    jest.setTimeout(10000);
     connection = await dbConnection();
-    await dbClear(connection);
   });
 
   afterAll(async () => {
     jest.setTimeout(10000);
-    await dbClear(connection);
+    await dbClear(connection, Network, deleteNetworkIds);
     await connection.close();
   });
-
-  let bearer, networkId;
 
   test('get bearer for network endpoints', async () => {
     const res = await request(admin).post('/login').send(loginCredentials.correct);
@@ -41,6 +39,7 @@ describe('test admin sale endpoints', () => {
     expect(projectResponse.statusCode).toBe(200);
 
     networkId = projectResponse.body.id;
+    deleteNetworkIds.push(networkId);
   });
 
   test('update network by saleId', async () => {

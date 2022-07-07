@@ -1,22 +1,22 @@
 import 'jest';
 import request from 'supertest';
 import { admin } from '../../src/admin/app';
+import { Project } from '../../src/db/entity/Project';
 import { loginCredentials } from '../assets/login';
 import { createProjectWithWhitelist, updateProjectFields } from '../assets/project';
 
 import { dbClear, dbConnection } from '../testDb';
 
 describe('test admin project endpoints', () => {
+  const removeProjectIds: number[] = [];
   let connection;
   beforeAll(async () => {
-    jest.setTimeout(10000);
     connection = await dbConnection();
-    await dbClear(connection);
   });
 
   afterAll(async () => {
     jest.setTimeout(10000);
-    await dbClear(connection);
+    await dbClear(connection, Project, removeProjectIds);
     await connection.close();
   });
 
@@ -41,6 +41,7 @@ describe('test admin project endpoints', () => {
     expect(typeof res.body.id).toBe('number');
 
     projectId = res.body.id;
+    removeProjectIds.push(projectId);
   });
 
   test('update project with whitelist by projectId', async () => {
