@@ -7,7 +7,7 @@ type Props = {
   className: string,
   decimalScale: number,
   disabled?: boolean,
-  inputRef?: React.RefObject<HTMLInputElement>,
+  getInputRef?: ((el: HTMLInputElement) => void) | React.Ref<any>,
   value?: string,
   onValueChange?: (values: NumberFormatValues, sourceInfo: SourceInfo) => void,
 };
@@ -16,7 +16,7 @@ export const NumberInput = ({
   className,
   decimalScale,
   disabled,
-  inputRef,
+  getInputRef,
   value,
   onValueChange,
 }: Props) => {
@@ -27,7 +27,8 @@ export const NumberInput = ({
       disabled={ disabled }
       thousandSeparator={ true }
       value={ value }
+      getInputRef={ getInputRef }
       onValueChange={ onValueChange }
     />
   );
-}
+};

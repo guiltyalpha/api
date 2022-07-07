@@ -257,7 +257,7 @@ export const StickyMenu = ({
   }
 
   function getProgressStatus(fulfilled: number) {
-    return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
+    return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 10000) / 100 : 0;
   }
 
   function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number, currencyDecimals: number, cb?: (ff: number) => void) {
@@ -563,13 +563,13 @@ export const StickyMenu = ({
   };
 
   const onTokenChange = () => {
-    return (data: NumberFormatValues, sourceInfo: SourceInfo) => {
+    return (data: NumberFormatValues, sourceInfo?: SourceInfo) => {
       const { floatValue = 0, formattedValue } = data;
 
       if (componentMounted.current) {
         setTokenInputValue(formattedValue);
 
-        if (sourceInfo.source === 'prop') return;
+        if (sourceInfo?.source === 'prop') return;
 
         const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
         const rounderIndex = STABLECOIN_UNITS.includes(project.projectCurrency) ? 100 : 1000000;
@@ -586,10 +586,10 @@ export const StickyMenu = ({
   };
 
   const onCurrencyChange = () => {
-    return (data: NumberFormatValues, sourceInfo: SourceInfo) => {
+    return (data: NumberFormatValues, sourceInfo?: SourceInfo) => {
       const { floatValue = 0, formattedValue } = data;
 
-      if (sourceInfo.source === 'prop') return;
+      if (sourceInfo?.source === 'prop') return;
 
       if (componentMounted.current) {
         setCurrencyInputValue(formattedValue);
@@ -601,6 +601,16 @@ export const StickyMenu = ({
         validateOnCurrencyChange(data.floatValue, value);
       }
     };
+  };
+
+  const onMaxClick = () => {
+    const value = availableAllocation > (sale.hardCap - totalAllocation) ? sale.hardCap - totalAllocation : availableAllocation;
+
+    if (value < 0.00001) return;
+
+    const formattedValue = HelperService.addNumberSeparator(value);
+
+    onCurrencyChange()({ floatValue: value, formattedValue, value: formattedValue });
   };
 
   return (
@@ -697,7 +707,7 @@ export const StickyMenu = ({
 
           <Box className={ st['info-item'] } mt={ 1.5 }>
             <p className="c-font-14-20">
-              <span className="c-font-color-3">{ HelperService.addNumberSeparator(Math.round(totalAllocation)) }</span>
+              <span className="c-font-color-3">{ HelperService.addNumberSeparator(Math.round(totalAllocation * 1000) / 1000) }</span>
 
               <Box
                 component="span"
@@ -734,9 +744,10 @@ export const StickyMenu = ({
                 tokenError={ tokenError }
                 currencyInputValue={ currencyInputValue }
                 currency={ currency }
+                getDecimalScale={ getDecimalScale }
                 onTokenChange={ onTokenChange }
                 onCurrencyChange={ onCurrencyChange }
-                getDecimalScale={ getDecimalScale }
+                onMaxClick={ onMaxClick }
               />
             )
           }
