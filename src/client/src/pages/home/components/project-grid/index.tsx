@@ -92,6 +92,7 @@ export const ProjectGrid = ({
                     }) }
                     saleDate={ DateService.formatDateWithYear(data.projectStartAt) }
                     projectName={ data.projectName }
+                    isNFT={ data.isNFT }
                   />
                 </SplideSlide>
               ))}
