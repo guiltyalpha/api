@@ -97,7 +97,7 @@ export const getNftGasLimmit = async (sale: Sale, node: string, amount: number):
   let generalGasLimit = 180000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
 
   if (sale.vesting.length == 0) {
-    const claimungGas = 80000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
+    const claimungGas = 100000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
     generalGasLimit = generalGasLimit + claimungGas;
   }
   return generalGasLimit;
