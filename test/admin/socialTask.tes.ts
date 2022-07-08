@@ -1,16 +1,20 @@
 import 'jest';
 import request from 'supertest';
+
 import { admin } from '../../src/admin/app';
 import { Project } from '../../src/db/entity/Project';
 import { loginCredentials } from '../assets/login';
-import { createProjectForSale } from '../assets/project';
-import { createSale, updateSale } from '../assets/sale';
+import {
+  createProjectWithWhitelist,
+  createSocialTaskForWhitelistedProject,
+  updateSocialTaskForWhitelistedProject,
+} from '../assets/project';
 
 import { dbClear, dbConnection } from '../testDb';
 
-describe('test admin sale endpoints', () => {
-  let connection, bearer, projectId, saleId;
+describe('test admin socialTask endpoints', () => {
   const removeProjectIds: number[] = [];
+  let connection, bearer, projectId, socialTaskId;
 
   beforeAll(async () => {
     connection = await dbConnection();
@@ -22,7 +26,7 @@ describe('test admin sale endpoints', () => {
     await connection.close();
   });
 
-  test('get bearer for sale endpoints', async () => {
+  test("get bearer for project's endpoint", async () => {
     const res = await request(admin).post('/login').send(loginCredentials.correct);
 
     expect(res.statusCode).toBe(200);
@@ -31,11 +35,11 @@ describe('test admin sale endpoints', () => {
     bearer = res.body.token;
   });
 
-  test('create project and sale', async () => {
+  test('create project with whitelist and one socialTask', async () => {
     const projectResponse = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectForSale);
+      .send(createProjectWithWhitelist());
 
     expect(projectResponse.statusCode).toBe(200);
     expect(typeof projectResponse.body.id).toBe('number');
@@ -43,45 +47,40 @@ describe('test admin sale endpoints', () => {
     projectId = projectResponse.body.id;
     removeProjectIds.push(projectId);
 
-    const saleResponse = await request(admin)
-      .post('/admin/sale')
+    const socialTaskResponse = await request(admin)
+      .post(`/admin/project/${projectId}/socialtask`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(createSale(projectId));
+      .send(createSocialTaskForWhitelistedProject);
 
-    expect(saleResponse.statusCode).toBe(200);
-    expect(typeof saleResponse.body.id).toBe('number');
-    saleId = saleResponse.body.id;
+    expect(socialTaskResponse.statusCode).toBe(200);
+    expect(typeof socialTaskResponse.body.id).toBe('number');
+
+    socialTaskId = socialTaskResponse.body.id;
   });
 
-  test('update sale by saleId', async () => {
+  test('update socialTask by socialTaskId', async () => {
     const res = await request(admin)
-      .put(`/admin/sale/${saleId}`)
+      .put(`/admin/project/${projectId}/socialtask/${socialTaskId}`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(updateSale);
+      .send(updateSocialTaskForWhitelistedProject);
 
     expect(res.statusCode).toBe(200);
   });
 
-  test('get project by projectId for checking sale', async () => {
+  test('get project with socialtasks by projectId', async () => {
     const res = await request(admin)
-      .get(`/admin/project/${projectId}`)
+      .get(`/admin/project/${projectId}/socialtask`)
       .set('Authorization', 'bearer ' + bearer);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.sales[0]).toEqual(expect.objectContaining(updateSale));
+    expect(res.body[2]).toEqual(expect.objectContaining(updateSocialTaskForWhitelistedProject));
   });
 
-  test('delete sale and project', async () => {
-    const removeSale = await request(admin)
-      .delete(`/admin/sale/${saleId}`)
-      .set('Authorization', 'bearer ' + bearer);
-
-    expect(removeSale.statusCode).toBe(200);
-
-    const removeProject = await request(admin)
+  test('delete project with whitelist', async () => {
+    const res = await request(admin)
       .delete(`/admin/project/${projectId}`)
       .set('Authorization', 'bearer ' + bearer);
 
-    expect(removeProject.statusCode).toBe(200);
+    expect(res.statusCode).toBe(200);
   });
 });

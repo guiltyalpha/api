@@ -35,7 +35,7 @@ describe('test admin project endpoints', () => {
     const res = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectWithWhitelist);
+      .send(createProjectWithWhitelist());
 
     expect(res.statusCode).toBe(200);
     expect(typeof res.body.id).toBe('number');

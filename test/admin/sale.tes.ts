@@ -1,20 +1,16 @@
 import 'jest';
 import request from 'supertest';
-
 import { admin } from '../../src/admin/app';
 import { Project } from '../../src/db/entity/Project';
 import { loginCredentials } from '../assets/login';
-import {
-  createProjectWithWhitelist,
-  createSocialTaskForWhitelistedProject,
-  updateSocialTaskForWhitelistedProject,
-} from '../assets/project';
+import { createProjectForSale } from '../assets/project';
+import { createSale, updateSale } from '../assets/sale';
 
 import { dbClear, dbConnection } from '../testDb';
 
-describe('test admin socialTask endpoints', () => {
+describe('test admin sale endpoints', () => {
+  let connection, bearer, projectId, saleId;
   const removeProjectIds: number[] = [];
-  let connection, bearer, projectId, socialTaskId;
 
   beforeAll(async () => {
     connection = await dbConnection();
@@ -26,7 +22,7 @@ describe('test admin socialTask endpoints', () => {
     await connection.close();
   });
 
-  test("get bearer for project's endpoint", async () => {
+  test('get bearer for sale endpoints', async () => {
     const res = await request(admin).post('/login').send(loginCredentials.correct);
 
     expect(res.statusCode).toBe(200);
@@ -35,11 +31,11 @@ describe('test admin socialTask endpoints', () => {
     bearer = res.body.token;
   });
 
-  test('create project with whitelist and one socialTask', async () => {
+  test('create project and sale', async () => {
     const projectResponse = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectWithWhitelist);
+      .send(createProjectForSale());
 
     expect(projectResponse.statusCode).toBe(200);
     expect(typeof projectResponse.body.id).toBe('number');
@@ -47,40 +43,45 @@ describe('test admin socialTask endpoints', () => {
     projectId = projectResponse.body.id;
     removeProjectIds.push(projectId);
 
-    const socialTaskResponse = await request(admin)
-      .post(`/admin/project/${projectId}/socialtask`)
+    const saleResponse = await request(admin)
+      .post('/admin/sale')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createSocialTaskForWhitelistedProject);
+      .send(createSale(projectId));
 
-    expect(socialTaskResponse.statusCode).toBe(200);
-    expect(typeof socialTaskResponse.body.id).toBe('number');
-
-    socialTaskId = socialTaskResponse.body.id;
+    expect(saleResponse.statusCode).toBe(200);
+    expect(typeof saleResponse.body.id).toBe('number');
+    saleId = saleResponse.body.id;
   });
 
-  test('update socialTask by socialTaskId', async () => {
+  test('update sale by saleId', async () => {
     const res = await request(admin)
-      .put(`/admin/project/${projectId}/socialtask/${socialTaskId}`)
+      .put(`/admin/sale/${saleId}`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(updateSocialTaskForWhitelistedProject);
+      .send(updateSale);
 
     expect(res.statusCode).toBe(200);
   });
 
-  test('get project with socialtasks by projectId', async () => {
+  test('get project by projectId for checking sale', async () => {
     const res = await request(admin)
-      .get(`/admin/project/${projectId}/socialtask`)
+      .get(`/admin/project/${projectId}`)
       .set('Authorization', 'bearer ' + bearer);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body[2]).toEqual(expect.objectContaining(updateSocialTaskForWhitelistedProject));
+    expect(res.body.sales[0]).toEqual(expect.objectContaining(updateSale));
   });
 
-  test('delete project with whitelist', async () => {
-    const res = await request(admin)
+  test('delete sale and project', async () => {
+    const removeSale = await request(admin)
+      .delete(`/admin/sale/${saleId}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(removeSale.statusCode).toBe(200);
+
+    const removeProject = await request(admin)
       .delete(`/admin/project/${projectId}`)
       .set('Authorization', 'bearer ' + bearer);
 
-    expect(res.statusCode).toBe(200);
+    expect(removeProject.statusCode).toBe(200);
   });
 });
