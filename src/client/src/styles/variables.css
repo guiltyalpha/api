@@ -26,6 +26,7 @@
   --color-b16: #434545;
   --color-b17: #565959;
   --color-b18: #4d5151;
+  --color-b19: #6d6f6f;
 
   /* orange */
   --color-o3: #fc5b3f;
@@ -173,10 +174,11 @@
   --button-link-disabled-text-color: var(--color-b0);
 
   /* input */
-  --input-text-color: var(--color-w1);
-  --input-placeholder-text-color: var(--color-g5);
-  --input-border-color: var(--color-g5);
-  --input-focus-border-color: var(--color-w1);
+  --input-text-color: var(--color-g8);
+  --input-placeholder-text-color: var(--color-b19);
+  --input-border-color: var(--color-b19);
+  --input-focus-border-color: var(--color-g8);
+  --input-focus-outline-border-color: var(--color-gr2);
   --input-error-color: var(--color-o3);
 
   /* subscription */
@@ -317,4 +319,7 @@
   --tooltip-text-color: var(--color-g8);
   --tooltip-background-color: var(--color-b8);
   --tooltip-border-color: var(--color-b15);
+
+  /* whitelist */
+  --whitelist-border-color: var(--color-wr-01);
 }

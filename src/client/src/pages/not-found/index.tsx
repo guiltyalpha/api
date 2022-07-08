@@ -1,42 +1,14 @@
 import React from 'react';
-import { Box } from '@mui/material';
-import classnames from 'classnames';
-import { useSelector } from 'react-redux';
-
-import { RootState } from '@store/store';
-import { Button, Decor } from '@components';
-
-import st from './not-found.module.css';
+import { InfoCard } from '@components';
 
 export const NotFound = () => {
-  const app = useSelector((state: RootState) => state.app);
-
   return (
-    <section className={ classnames(st.wrapper, 'c-wrap') }>
-      <div className={ st.content }>
-        <Box
-          className="c-font-36-42 c-sm-font-40-48 c-md-font-48-56 c-font-color"
-          component="h1"
-          sx={ { fontWeight: 500 } }
-        >
-          404
-          <br/>
-          Page not found...
-        </Box>
-
-        <Box
-          className="c-font-20-28 c-font-color"
-          component="p"
-          mt={ 2 }
-          mb={ 5 }
-        >
-          Sorry, the page you are looking for doesn't exist or has been moved.
-        </Box>
-
-        <Button type="primary" href='/' target='_self'>Back to Homepage</Button>
-      </div>
-
-      { app.theme === 'dark' && <Decor icon /> }
-    </section>
+    <InfoCard
+      title="Page not found..."
+      subTitle="Sorry, the page you are looking for doesn't exist"
+      subTitle2="or has been moved."
+      href="/"
+      actionName="Back to Homepage"
+    />
   );
 }

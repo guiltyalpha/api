@@ -44,7 +44,7 @@ export const ClaimButton = ({
 
   return allocation.availableClaim > 0 ? (
     <Button
-      type={ type }
+      style={ type }
       className={ className }
       loading={ allocation.saleId === saleInProgress }
       disabled={ isDisabled }

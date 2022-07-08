@@ -10,11 +10,11 @@ import { RootState, store } from '@store/store';
 import { fetchWalletData } from '@store/reducers';
 
 import { ProjectService } from '@pages/project/services';
+import { InfoCard } from '@components';
 
 import { AllocationsData, IStatusAllocation } from './models';
 import { DashboardService } from './services';
 
-import { ConnectWallet } from './components/connect-wallet';
 import { Applications } from './components/applications';
 import { Allocations } from './components/allocations';
 
@@ -253,9 +253,12 @@ export const Dashboard = () => {
   return (
     <>
       { !wallet.isConnected ? (
-        <ConnectWallet
-          connectWallet={ connectWallet }
-          loading={ walletLoaded }
+        <InfoCard
+          title="Please, connect wallet"
+          subTitle="Connect your wallet and start participating in sales"
+          actionName="Connect Wallet"
+          loading={ !walletLoaded }
+          onClick={ connectWallet }
         />
       ) : (
         <Box
