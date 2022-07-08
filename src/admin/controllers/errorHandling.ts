@@ -19,9 +19,9 @@ export function errorHandler(err, _req: Request, res: Response, next: NextFuncti
       break;
 
     case err instanceof ValidateError:
-      log.error(`Validation Failed: ${err.message}`);
+      log.error(`Validation Failed: ${JSON.stringify(err.fields)}`);
       statusCode = 400;
-      response = responseHandler('Validation Failed', err.message);
+      response = responseHandler('Validation Failed', err.fields);
       break;
 
     case err instanceof WrongParameterError:

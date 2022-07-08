@@ -354,6 +354,7 @@ export const StickyMenu = ({
       const nonce = await provider.getTransactionCount(wallet.address, 'latest');
       const signer = provider.getSigner(wallet.address);
 
+
       const tx: TransactionRequest = {
         data: signatureData.transactionData,
         from: wallet.address,
