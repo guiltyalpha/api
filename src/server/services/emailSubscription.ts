@@ -2,11 +2,10 @@ import { createQueryBuilder } from 'typeorm';
 
 import { EmailSubscription } from '../../db/entity/EmailSubscription';
 import { EmailSubscriptionDto } from '../types/dto/EmailSubscriptionDto';
-import { ReCaptchaType } from '../types/recaptcha';
 import { verifyReCaptcha } from './recaptcha';
 
 export const subscribeEmail = async (data: EmailSubscriptionDto) => {
-  const recaptchaTokenVerified = await verifyReCaptcha(data.reCaptchaToken, ReCaptchaType.invisible);
+  const recaptchaTokenVerified = await verifyReCaptcha(data.reCaptchaToken);
 
   if (!recaptchaTokenVerified) throw new Error('captcha token is not verified');
 
