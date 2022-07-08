@@ -7,10 +7,11 @@ export interface TaskData extends SocialTask {
 }
 
 export interface WhitelistSaveData {
-  projectId: number;
-  fullName: string;
-  email: string;
-  wallet: string;
-  twitter: string;
-  telegram: string;
+  projectId: number
+  fullName: string
+  email: string
+  wallet: string
+  twitter: string
+  telegram: string
+  reCaptchaToken?: string
 }

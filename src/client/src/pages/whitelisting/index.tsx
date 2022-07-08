@@ -88,46 +88,49 @@ export const Whitelisting = () => {
   const validationSchema = yup.object({
     fullName: yup.string().required('Required'),
     email: yup.string().email('The email address you\'ve entered is invalid').required('Required').matches(/^\S{1,64}@\S{1,255}$/, 'The email address you\'ve entered is invalid'),
-    twitter: yup.string().required('Required'),
-    telegram: yup.string().required('Required'),
-    wallet: yup.string().required('Required'),
+    twitter: yup.string().required('Required').matches(/^@\S{1,255}$/, 'The twitter username you\'ve entered is invalid'),
+    telegram: yup.string().required('Required').matches(/^@\S{1,255}$/, 'The telegram username you\'ve entered is invalid'),
+    wallet: yup.string().required('Required').matches(/0x[a-fA-F0-9]{40}/g, 'The wallet account you\'ve entered is invalid'),
   });
 
   const sendForm = async (values: FormFields ) => {
-    const data = { ...values, projectId: whitelistData.projectId };
-    console.log('data: ', data);
+    if (componentMounted.current) {
+      setSubmitting(true);
+    }
 
-    const token = await recaptchaRef.current.executeAsync();
-    recaptchaRef.current.reset();
+    try {
+      const data = { ...values, projectId: whitelistData.projectId };
 
-    console.log('token: ', token);
+      const reCaptchaToken = await recaptchaRef.current.executeAsync();
+      recaptchaRef.current.reset();
 
-    // setSubmitting(true);
+      // console.log('data: ', data);
+      // console.log('token: ', reCaptchaToken);
 
-    // try {
-    //   const candidateStatus = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, data.wallet);
+      const candidateStatus = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, data.wallet);
+      // console.log(candidateStatus);
 
-    //   if (candidateStatus.isWalletWhitelisted) {
-    //     formik.setFieldError('wallet', 'This wallet already applied to Project. You can only apply once');
+      if (candidateStatus.isWalletWhitelisted) {
+        formik.setFieldError('wallet', 'This wallet already applied to Project. You can only apply once');
 
-    //     if (componentMounted.current) {
-    //       setSubmitting(false);
-    //     }
-    //     return;
-    //   }
+        if (componentMounted.current) {
+          setSubmitting(false);
+        }
+        return;
+      }
 
-    //   await WhitelistingService.saveWhitelistCandidate(data);
+      const res = await WhitelistingService.saveWhitelistCandidate({ ...data, reCaptchaToken });
 
-    //   if (componentMounted.current) {
-    //     setSubmitted(true);
-    //     setSubmitting(false);
-    //   }
-    // } catch (err: any) {
-    //   LoggerService.error('Data fetching error', err);
-    //   if (componentMounted.current) {
-    //     setSubmitting(false);
-    //   }
-    // }
+      if (componentMounted.current) {
+        setSubmitted(true);
+        setSubmitting(false);
+      }
+    } catch (err: any) {
+      LoggerService.error('Data fetching error', err);
+      if (componentMounted.current) {
+        setSubmitting(false);
+      }
+    }
   };
 
   const formik: FormikProps<FormFields> = useFormik({
