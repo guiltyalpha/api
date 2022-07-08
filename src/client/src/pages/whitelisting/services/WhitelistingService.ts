@@ -11,7 +11,7 @@ export class WhitelistingService {
     return api.post('whitelist/candidate/check', { projectId, wallet });
   }
 
-  public static saveWhitelistCandidate(data: WhitelistSaveData): Promise<void> {
+  public static saveWhitelistCandidate(data: WhitelistSaveData): Promise<{ success: boolean }> {
     return api.post('whitelist/candidate', { ...data });
   }
 
