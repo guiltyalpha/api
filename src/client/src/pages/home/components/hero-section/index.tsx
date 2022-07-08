@@ -38,10 +38,10 @@ export const HeroSections = ({
             perMove: 1,
             rewind: true,
             rewindByDrag: true,
+            pagination: false,
             autoplay: true,
             interval: 5000,
             trimSpace: false,
-            pagination: false,
             dragMinThreshold: {
               mouse: 2,
               touch: 4,

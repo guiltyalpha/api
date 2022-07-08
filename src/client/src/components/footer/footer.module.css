@@ -1,6 +1,7 @@
 .footer {
   position: relative;
-  padding: 48px 55px;
+  padding-top: 40px;
+  padding-bottom: 40px;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -51,6 +52,12 @@
   width: 100%;
 }
 
+@media (min-width: 768px) {
+  .footer-wrapper {
+    box-shadow: 0 0 6px #000;
+  }
+}
+
 @media (min-width: 930px) {
   .section {
     width: auto;
@@ -64,5 +71,12 @@
 @media (min-width: 1200px) {
   .email {
     max-width: 320px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .footer {
+    padding-top: 48px;
+    padding-bottom: 48px;
   }
 }
