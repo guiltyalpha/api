@@ -1,11 +1,11 @@
 import 'jest';
 import request from 'supertest';
-import { admin } from '../../src/admin/app';
-import { Project } from '../../src/db/entity/Project';
-import { loginCredentials } from '../assets/login';
-import { createProjectWithWhitelist, updateProjectFields } from '../assets/project';
+import { admin } from '../../../src/admin/app';
+import { Project } from '../../../src/db/entity/Project';
+import { loginCredentials } from '../../assets/login';
+import { createProjectWithWhitelist, updateProjectFields } from '../../assets/project';
 
-import { dbClear, dbConnection } from '../testDb';
+import { dbClear, dbConnection } from '../../testDb';
 
 describe('test admin project endpoints', () => {
   const removeProjectIds: number[] = [];

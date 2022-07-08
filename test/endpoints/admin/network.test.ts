@@ -1,12 +1,12 @@
 import 'jest';
 import request from 'supertest';
 
-import { admin } from '../../src/admin/app';
-import { Network } from '../../src/db/entity/Network';
-import { loginCredentials } from '../assets/login';
-import { createNetwork, updateNetwork } from '../assets/network';
+import { admin } from '../../../src/admin/app';
+import { Network } from '../../../src/db/entity/Network';
+import { loginCredentials } from '../../assets/login';
+import { createNetwork, updateNetwork } from '../../assets/network';
 
-import { dbClear, dbConnection } from '../testDb';
+import { dbClear, dbConnection } from '../../testDb';
 
 describe('test admin sale endpoints', () => {
   let connection, bearer, networkId;

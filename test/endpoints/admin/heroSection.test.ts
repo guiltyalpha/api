@@ -1,17 +1,13 @@
 import 'jest';
 import request from 'supertest';
 
-import { admin } from '../../src/admin/app';
-import { Project } from '../../src/db/entity/Project';
-import { createHeroSection, updateHeroSection } from '../assets/heroSection';
-import { loginCredentials } from '../assets/login';
-import {
-  createProjectWithWhitelist,
-  createSocialTaskForWhitelistedProject,
-  updateSocialTaskForWhitelistedProject,
-} from '../assets/project';
+import { admin } from '../../../src/admin/app';
+import { Project } from '../../../src/db/entity/Project';
+import { createHeroSection, updateHeroSection } from '../../assets/heroSection';
+import { loginCredentials } from '../../assets/login';
+import { createProjectWithWhitelist } from '../../assets/project';
 
-import { dbClear, dbConnection } from '../testDb';
+import { dbClear, dbConnection } from '../../testDb';
 
 describe('test admin heroSection endpoints', () => {
   const removeProjectIds: number[] = [];
@@ -22,7 +18,6 @@ describe('test admin heroSection endpoints', () => {
   });
 
   afterAll(async () => {
-    jest.setTimeout(10000);
     await dbClear(connection, Project, removeProjectIds);
     await connection.close();
   });
@@ -37,7 +32,6 @@ describe('test admin heroSection endpoints', () => {
   });
 
   test('create two projects with whitelist and two hero sections', async () => {
-    jest.setTimeout(100000);
     const firstProjectResponse = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
@@ -81,23 +75,23 @@ describe('test admin heroSection endpoints', () => {
     secondHeroSectionId = secondHeroSectionResponse.body.id;
   });
 
-  // test('update firstHeroSection and secondHeroSection', async () => {
-  //   const updatedFirstHeroSectionResponse = await request(admin)
-  //     .put(`/admin/main/${firstHeroSectionId}`)
-  //     .set('Authorization', 'bearer ' + bearer)
-  //     .send(updateHeroSection(1));
+  test('update firstHeroSection and secondHeroSection', async () => {
+    const updatedFirstHeroSectionResponse = await request(admin)
+      .put(`/admin/main/${firstHeroSectionId}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateHeroSection(1));
 
-  //   expect(updatedFirstHeroSectionResponse.statusCode).toBe(200);
-  // });
+    expect(updatedFirstHeroSectionResponse.statusCode).toBe(200);
+  });
 
-  // test('get project with socialtasks by projectId', async () => {
-  //   const res = await request(admin)
-  //     .get(`/admin/main/`)
-  //     .set('Authorization', 'bearer ' + bearer);
+  test('get project with socialtasks by projectId', async () => {
+    const res = await request(admin)
+      .get(`/admin/main/`)
+      .set('Authorization', 'bearer ' + bearer);
 
-  //   expect(res.statusCode).toBe(200);
-  //   expect(res.body[0]).toEqual(expect.objectContaining(updateHeroSection(1)));
-  // });
+    expect(res.statusCode).toBe(200);
+    expect(res.body[0]).toEqual(expect.objectContaining(updateHeroSection(1)));
+  });
 
   test('delete project with whitelist', async () => {
     const firstDeleteResponse = await request(admin)
