@@ -94,7 +94,7 @@ export const getNftGasLimmit = async (sale: Sale, node: string, amount: number):
   const web3 = new Web3(node);
   const erc721Contract = new web3.eth.Contract(ERC721ABI as AbiItem[], tokenAddress);
   const tokenBalance = await erc721Contract.methods.balanceOf(tokenHolderAddress).call();
-  return 80000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
+  return 100000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
 };
 
 export const getProjectsStatuses = async (): Promise<GetProjectStatus[]> => {
@@ -294,7 +294,6 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
 
   const transactionToken = generateTransactionToken();
   await saveTransactionToken(transactionToken);
-
   return {
     transactionData,
     gasLimit: sale.project.projectType === 'IDO' ? sale.gasLimit : await getNftGasLimmit(sale, chain.node, amount),
