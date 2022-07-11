@@ -173,6 +173,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         maxAllocation: aSale.maxAllocation,
         pricePerToken: aSale.pricePerToken,
         hideAllocation: aSale.hideAllocation,
+        hideProgress: aSale.hideProgress,
         precision: getPrecision(aSale.minTokenPart),
         fulfilledAllocation: aSale.fulfilledAllocation,
       };
