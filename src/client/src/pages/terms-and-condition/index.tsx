@@ -8,24 +8,24 @@ export const TermsAndCondition = () => {
     <div className="c-wrap-2">
       <Box
         component="h1"
-        className="c-font-48-56 c-font-color"
-        sx={ { mb: 4, mt: 5, fontWeight: 700 } }
+        className="c-font-32-38 c-sm-font-48-56 c-font-color"
+        sx={ { mb: { xs: 3, sm: 4 }, mt: { xs: 3, sm: 5 }, fontWeight: 700 } }
       >Terms & Conditions</Box>
 
       <Box
         component="p"
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >This end user agreement (the &#34;Agreement&#34;) should be read by you (the &#34;User&#34; or &#34;you&#34;) in its entirety prior to your use of AlphaGuilty&#39;s service or products. Be aware that this Agreement constitutes a legally binding agreement between you and AlphaGuilty (referred to herein as &#34;AlphaGuilty&#34;, &#34;us&#34; or &#34;we&#34;) which owns and operates the website on the Internet and the Service at <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">https://alphaguilty.io/​</Link>  (the &#34;Service&#34;). You consent to adhering to all the terms set forth in this Agreement when/if you are provided with an “I Agree” button and clicking on it.</Box>
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >1. Grant of License</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -53,12 +53,12 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >2. No Warranties</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -71,24 +71,24 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >3. Authority / Terms of Service</Box>
 
       <Box
         component="p"
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >You agree to the rules of the Service provided and described on the <Link href="http://alphaguilty.io/" target="_blank" rel="noreferrer" underline="hover">alphaguilty.io</Link>  website. AlphaGuilty retains all authority over the issuing, maintenance, and closing of the Service. The decision of AlphaGuilty&#39;s management, concerning any use of the Service, or dispute resolution, is final and shall not be open to review or appeal.</Box>
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >4. Your Representations and Warranties</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -121,12 +121,12 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >5. Prohibited Uses</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -154,12 +154,12 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >6. Know your Customer (“KYC”) and Anti-Money Laundering (AML) Policy</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -199,12 +199,12 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >7. Breach</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -217,12 +217,12 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >8. Limitations and Liability</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -235,72 +235,72 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >9. Disputes</Box>
 
       <Box
         component="p"
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >If a User wishes to make a complaint, please contact AlphaGuilty&#39;s customer service team at <Link href="mailto:support@alphaguilty.io" target="_blank" rel="noreferrer" underline="hover">support@alphaguilty.io</Link>. Should any dispute not be resolved to your satisfaction you may pursue remedies in the governing law jurisdiction set forth below.</Box>
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >10. Amendment</Box>
 
       <Box
         component="p"
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >AlphaGuilty reserves the right to update or modify this Agreement or any part thereof at any time or otherwise change the Service without notice and you will be bound by such amended Agreement upon posting. Therefore, we encourage you to check the terms and conditions contained in the version of the Agreement in force at such time. Your continued use of the Service shall be deemed to attest to your agreement to any amendments to the Agreement.</Box>
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >11. Governing Law</Box>
 
       <Box
         component="p"
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >The Agreement and any matters relating hereto shall be governed by, and construed in accordance with, the laws of the British Virgin Islands. You irrevocably agree that, subject as provided below, the courts of the British Virgin Islands shall have exclusive jurisdiction in relation to any claim, dispute or difference concerning the Agreement and any matter arising therefrom and irrevocably waive any right that it may have to object to an action being brought in those courts, or to claim that the action has been brought in an inconvenient forum, or that those courts do not have jurisdiction. Nothing in this clause shall limit the right of AlphaGuilty to take proceedings against you in any other court of competent jurisdiction, nor shall the taking of proceedings in any one or more jurisdictions preclude the taking of proceedings in any other jurisdictions, whether concurrently or not, to the extent permitted by the law of such other jurisdiction.</Box>
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >12. Severability</Box>
 
       <Box
         component="p"
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >If a provision of this Agreement is or becomes illegal, invalid or unenforceable in any jurisdiction, that shall not affect the validity or enforceability in that jurisdiction of any other provision hereof or the validity or enforceability in other jurisdictions of that or any other provision hereof.</Box>
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >13. Assignment</Box>
 
       <Box
         component="p"
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >AlphaGuilty reserves the right to assign this agreement, in whole or in part, at any time without notice. The User may not assign any of his/her rights or obligations under this Agreement.</Box>
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >14. Miscellaneous</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 4 } }
       >
         <Box
@@ -328,12 +328,12 @@ export const TermsAndCondition = () => {
 
       <Box
         component="h2"
-        className="c-font-20-28 c-font-color"
+        className="c-font-20-24 c-sm-font-20-28 c-font-color"
         sx={ { mb: 1.25, fontWeight: 700 } }
       >15. Cryptocurrency</Box>
 
       <Box
-        className="c-font-16-22 c-font-color"
+        className="c-font-14-19 c-sm-font-16-22 c-font-color"
         sx={ { mb: 5 } }
       >
         <Box
