@@ -75,6 +75,9 @@ export class Sale {
   @Column('boolean', { default: false })
   hideAllocation!: boolean;
 
+  @Column('boolean', { default: false })
+  hideProgress!: boolean;
+
   @CreateDateColumn()
   createdAt!: Date;
 

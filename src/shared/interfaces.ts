@@ -79,6 +79,7 @@ export interface GetProject {
     maxAllocation: number;
     pricePerToken: number;
     hideAllocation: boolean;
+    hideProgress: boolean;
     precision: number;
     fulfilledAllocation: number;
   }[];
