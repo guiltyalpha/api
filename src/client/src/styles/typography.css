@@ -193,7 +193,7 @@
   line-height: 56px;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .c-sm-font-12-16 {
     font-size: 12px;
     line-height: 16px;
@@ -219,6 +219,11 @@
     line-height: 34px;
   }
 
+  .c-sm-font-32-38 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+
   .c-sm-font-36-42 {
     font-size: 36px;
     line-height: 42px;
@@ -235,7 +240,22 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
+  .c-md-font-14-19 {
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .c-md-font-20-24 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .c-md-font-20-28 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
   .c-md-font-32-38 {
     font-size: 32px;
     line-height: 38px;
@@ -248,7 +268,21 @@
 }
 
 @media (min-width: 1280px) {
+  .c-mg-font-48-56 {
+    font-size: 48px;
+    line-height: 56px;
+  }
+}
+
+@media (min-width: 1440px) {
   .c-lg-font-48-56 {
+    font-size: 48px;
+    line-height: 56px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .c-xlg-font-48-56 {
     font-size: 48px;
     line-height: 56px;
   }
