@@ -1,3 +1,5 @@
+import { isMobile } from "react-device-detect";
+
 export interface IMenuLink {
   id: number
   path: string
@@ -9,16 +11,9 @@ export interface IMenuLink {
 export const PRODUCTS_LINKS: IMenuLink[] = [
   {
     id: 1,
-    path: '/nft-launchpad',
-    title: 'NFT Launchpad',
-    disabled: true,
-    type: 'self',
-  },
-  {
-    id: 2,
-    path: '/token-launchpad',
-    title: 'Token Launchpad',
-    disabled: true,
+    path: '/launcher',
+    title: 'Launcher',
+    disabled: false,
     type: 'self',
   },
   {
@@ -32,7 +27,7 @@ export const PRODUCTS_LINKS: IMenuLink[] = [
     id: 4,
     path: '/dashboard',
     title: 'Dashboard',
-    disabled: false,
+    disabled: isMobile,
     type: 'self',
   },
 ];
@@ -41,7 +36,7 @@ export const KNOWLEDGE_BASE_LINKS: IMenuLink[] = [
   {
     id: 1,
     path: '/calendar',
-    title: 'Event calendar',
+    title: 'Smart reminder',
     disabled: true,
     type: 'self',
   },

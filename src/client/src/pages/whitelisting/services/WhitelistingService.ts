@@ -11,15 +11,15 @@ export class WhitelistingService {
     return api.post('whitelist/candidate/check', { projectId, wallet });
   }
 
-  public static saveWhitelistCandidate(data: WhitelistSaveData): Promise<void> {
+  public static saveWhitelistCandidate(data: WhitelistSaveData): Promise<{ success: boolean }> {
     return api.post('whitelist/candidate', { ...data });
   }
 
-  public static updateSocialTasks(id: number, list: Array<TaskData>): Array<TaskData> {
+  public static updateSocialTasks(id: number, list: TaskData[]): TaskData[] {
     return list.map((item: TaskData) => item.id === id ? { ...item, isCompleted: true } : item);
   }
 
-  public static rememberCompletedTask(list: Array<TaskData>): Array<number> {
+  public static rememberCompletedTask(list: TaskData[], name: string): Array<number> {
     const ids = list.reduce((prev, item) => {
       if (item.isCompleted) {
         prev.push(item.id);
@@ -27,13 +27,13 @@ export class WhitelistingService {
       return prev;
     }, []);
 
-    sessionStorage.setItem('a-tasks', JSON.stringify(ids));
+    sessionStorage.setItem(`a-${name}-tasks`, JSON.stringify(ids));
     return ids;
   }
 
-  public static restoreCompletedTask(list: Array<TaskData>): Array<TaskData> {
+  public static restoreCompletedTask(list: TaskData[], name: string): TaskData[] {
     let tasks = [...list];
-    const savedIds = sessionStorage.getItem('a-tasks');
+    const savedIds = sessionStorage.getItem(`a-${name}-tasks`);
 
     if (savedIds) {
       try {

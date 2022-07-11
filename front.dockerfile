@@ -41,7 +41,7 @@ RUN npm run client:build
 
 # nginx state for serving content
 FROM public.ecr.aws/f2g8j8i0/nginx:1.21.6-alpine-cured
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/
 COPY --from=build /app/build /usr/share/nginx/html
 EXPOSE 80
 

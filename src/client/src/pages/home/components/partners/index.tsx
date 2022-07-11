@@ -13,26 +13,23 @@ export const Partners = () => {
   return (
     <Box
       className="c-wrap"
-      mt={ 8.5 }
+      mt={ { xs: 3, sm: 4.5 } }
     >
       <Box
-        className='c-font-32-38 c-fw-500 c-font-color'
+        className='c-font-20-24 c-sm-font-32-38 c-fw-500 c-font-color'
         component='h3'
-        mb={ 3 }
       >Our Partners</Box>
 
       <Grid
         container
-        className="c-sm-container"
-        columnSpacing={ { xs: 1, md: 1.5 } }
+        columnSpacing={ { xs: 1.5 } }
         alignItems="stretch"
       >
         { PARTNERS_INFO.map(({ logo, title, subTitle, url }: PartnerInfo) => (
           <Grid
             className={ st.item }
             item
-            lg={ 3 }
-            md={ 4 }
+            md={ 3 }
             sm={ 6 }
             xs={ 12 }
             mt={ 1.5 }

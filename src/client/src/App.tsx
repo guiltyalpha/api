@@ -13,8 +13,9 @@ import {
   Whitelisting,
   Shortener,
   Dashboard,
-  Project,
   NotFound,
+  Launcher,
+  Project,
   Home,
 } from '@pages';
 
@@ -76,7 +77,7 @@ export const App = () => {
           <Header />
 
           <div className={ st['content-wrapper'] }>
-            <Sidebar />
+            { !location.pathname.includes('whitelisting') && <Sidebar /> }
 
             <div className={ st.content }>
               <Scroll
@@ -91,12 +92,13 @@ export const App = () => {
                     <Route path="/whitelisting/:projectLinkTitle" element={ <Whitelisting /> } />
                     <Route path="/terms-and-condition" exact element={ <TermsAndCondition /> } />
                     <Route path="/privacy-policy" exact element={ <PrivacyPolicy /> } />
+                    <Route path="/launcher" exact element={ <Launcher /> } />
                     <Route path="/404" element={ <NotFound />} />
                     <Route path="/:param" exact element={ <Shortener /> } />
                     <Route path="*" element={ <NotFound /> } />
                   </Routes>
 
-                  <Footer />
+                  { !location.pathname.includes('whitelisting') && <Footer /> }
                 </div>
               </Scroll>
             </div>

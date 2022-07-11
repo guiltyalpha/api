@@ -1,15 +1,50 @@
 .header {
+  position: relative;
   height: var(--header-height);
-  padding: 15px 30px;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
   background: var(--header-background-color);
-  border-bottom: 1px solid var(--header-border-color);
+  z-index: 3;
 }
 
 .logo {
+  width: 146px;
+  height: 25px;
   margin-right: 20px;
   display: inline-flex;
   align-items: center;
   color: var(--header-logo-color);
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  color: var(--nav-menu-icon-color);
+  cursor: pointer;
+}
+
+.wallet {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .header {
+    box-shadow: 0 2px 6px var(--header-box-shadow-color);
+  }
+}
+
+@media (min-width: 1280px) {
+  .logo {
+    width: 187px;
+    height: 32px;
+  }
+
+  .menu {
+    display: none;
+  }
+
+  .wallet {
+    display: block;
+  }
 }

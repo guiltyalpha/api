@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
+import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 
+import { RootState } from '@store/store';
 import { Scroll, Decor } from '@components';
 import { PATHS, MENU } from './models';
 
@@ -14,6 +16,7 @@ import st from './sidebar.module.css';
 export const Sidebar = () => {
   const location = useLocation();
   const [openedMenu, setOpenedMenu] = useState<number>(null);
+  const app = useSelector((state: RootState) => state.app);
 
   const handleOpenMenu = (id: number) => {
     if(id !== openedMenu) {
@@ -36,7 +39,7 @@ export const Sidebar = () => {
   }, [location.pathname])
 
   return (
-    <section className={ classnames(st.wrapper, 'c-user-select-none') }>
+    <section className={ classnames(st.wrapper, { [st.opend]: app.isMenuOpen }, 'c-user-select-none') }>
       { MENU.length && (
         <nav className={ st['nav-wrapper'] }>
           <Scroll
@@ -70,28 +73,30 @@ export const Sidebar = () => {
       ) }
 
       <footer className={ st.footer }>
-        <div className={ st['footer-content'] }>
-          <Box
-            component="p"
-            className={ classnames(st['footer-title'], 'c-font-20-26') }
-            sx={ { mb: 1.5, fontWeight: 600 } }
-          >
-            Have a great project?
-          </Box>
+        <div className={ st['footer-bord'] }>
+          <div className={ st['footer-content'] }>
+            <Box
+              component="p"
+              className={ classnames(st['footer-title'], 'c-font-20-26') }
+              sx={ { mb: 1.5, fontWeight: 600 } }
+            >
+              Have a great project?
+            </Box>
 
-          <Box
-            component="a"
-            className="c-font-16-22 c-text-link"
-            sx={ { fontWeight: 500 } }
-            href="https://forms.gle/71jfBWkr2rj7qrU28"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Get in Touch
-          </Box>
+            <Box
+              component="a"
+              className="c-font-16-22 c-text-link"
+              sx={ { fontWeight: 500 } }
+              href="https://forms.gle/71jfBWkr2rj7qrU28"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Get in Touch
+            </Box>
+          </div>
+
+          <Decor />
         </div>
-
-        <Decor />
       </footer>
     </section>
   )

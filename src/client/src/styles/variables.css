@@ -26,6 +26,8 @@
   --color-b16: #434545;
   --color-b17: #565959;
   --color-b18: #4d5151;
+  --color-b19: #6d6f6f;
+  --color-b20: #000;
 
   /* orange */
   --color-o3: #fc5b3f;
@@ -69,8 +71,10 @@
   --lg: 1280px;
   --xl: 1536px;
 
-  --header-height: 70px;
+  --header-height: 58px;
   --sidebar-width: 270px;
+  --sidebar-max-width: 360px;
+  --sidebar-width-n: -360px;
 
   --font-family-1: 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', "Segoe UI", 'Roboto', "Helvetica Neue", 'Arial', 'sans-serif', "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
@@ -88,6 +92,7 @@
   --header-background-color: var(--color-b4);
   --header-border-color: var(--color-b5);
   --header-logo-color: var(--color-gr2);
+  --header-box-shadow-color: var(--color-b20);
 
   /* footer */
   --footer-background-color: var(--color-b4);
@@ -157,7 +162,7 @@
   --button-checked-disabled-background-color: var(--color-b2);
   --button-checked-disabled-text-color: var(--color-b0);
 
-  /* button checked */
+  /* button error */
   --button-error-text-color: var(--color-o3);
   --button-error-background-color: var(--color-o4-0);
   --button-error-hover-background-color: var(--color-o4-0);
@@ -167,11 +172,17 @@
   --button-error-disabled-background-color: var(--color-b2);
   --button-error-disabled-text-color: var(--color-b0);
 
+  /* button link */
+  --button-link-text-color: var(--color-gr2);
+  --button-link-border-color: var(--color-gr2);
+  --button-link-disabled-text-color: var(--color-b0);
+
   /* input */
-  --input-text-color: var(--color-w1);
-  --input-placeholder-text-color: var(--color-g5);
-  --input-border-color: var(--color-g5);
-  --input-focus-border-color: var(--color-w1);
+  --input-text-color: var(--color-g8);
+  --input-placeholder-text-color: var(--color-b19);
+  --input-border-color: var(--color-b19);
+  --input-focus-border-color: var(--color-g8);
+  --input-focus-outline-border-color: var(--color-gr2);
   --input-error-color: var(--color-o3);
 
   /* subscription */
@@ -182,7 +193,7 @@
 
   /* accordion */
   --accordion-expanded-background-color: var(--color-b12);
-  --accordion-hover-background-color: var(--color-wr-01);
+  --accordion-hover-background-color: var(--color-b8);
   --accordion-text-color: var(--color-g8);
   --accordion-icon-color: var(--color-g8);
   --accordion-icon-hover-color: var(--color-wr-005);
@@ -213,7 +224,7 @@
   --partner-text-color: var(--color-g8);
   --partner-text-color-2: var(--color-g5);
   --partner-border-2-color: var(--color-g3);
-  --partner-background-color: var(--color-b1);
+  --partner-background-color: var(--color-b8);
   --partner-hover-background-color: var(--color-b6);
 
   /* markdown */
@@ -228,6 +239,7 @@
   --sidebar-submenu-text-color: var(--color-g5);
   --sidebar-submenu-hover-text-color: var(--color-gr2);
   --sidebar-footer-text: var(--color-w1);
+  --sidebar-box-shadow-color: var(--color-b20);
 
   /* select */
   --select-color: var(--color-gr2);
@@ -287,6 +299,9 @@
   --cookie-popup-background-color: var(--color-b8);
   --cookie-popup-border-color: var(--color-wr-04);
 
+  /* nav-menu */
+  --nav-menu-icon-color: var(--color-g8);
+
   /* menu */
   --menu-background-color: var(--color-b8);
   --menu-border-color: var(--color-wr-01);
@@ -312,4 +327,13 @@
   --tooltip-text-color: var(--color-g8);
   --tooltip-background-color: var(--color-b8);
   --tooltip-border-color: var(--color-b15);
+
+  /* whitelist */
+  --whitelist-border-color: var(--color-wr-01);
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --header-height: 70px;
+  }
 }

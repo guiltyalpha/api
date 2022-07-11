@@ -1,5 +1,11 @@
 .wrapper {
-  padding-left: 55px;
+  padding-left: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
 .slider-wrapper :global(.splide__track) {
@@ -45,8 +51,15 @@
   margin-left: auto;
 }
 
-@media (min-width: 1450px) {
+@media (min-width: 768px) {
+  .wrapper {
+    padding-left: 24px;
+  }
+}
+
+@media (min-width: 1440px) {
   .wrapper {
     margin-left: calc((100% - 1180px) / 2);
+    padding-left: 55px;
   }
 }

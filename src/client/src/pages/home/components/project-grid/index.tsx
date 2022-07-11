@@ -1,28 +1,28 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Box } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Splide, SplideTrack, SplideSlide } from '@splidejs/react-splide';
-import classNames from 'classnames';
+import classnames from 'classnames';
 
 import { HelperService, DateService } from '@services';
 import { GetProjects } from '@common/interfaces';
 
-import { Icon } from '@components';
+import { Icon, ProjectCard  } from '@components';
 
 import { ProjectStatusService } from '../../services';
-
-import { ProjectCard } from './project-card';
 
 import st from './project-grid.module.css';
 
 type Props = {
   projects: GetProjects[]
   title: string
+  nav?: ReactElement
 }
 
 export const ProjectGrid = ({
   projects,
-  title
+  title,
+  nav,
 }: Props) => {
   const { hash } = useLocation();
 
@@ -37,15 +37,24 @@ export const ProjectGrid = ({
   return (
     <Box
       id="upcoming-project"
+      component="section"
       className={ st.wrapper }
-      mt={ 10 }
+      mt={ { xs: 5, sm: 7.5 } }
       onLoad={ scrollToView }
     >
-      <Box
-        className='c-font-32-38 c-fw-500 c-font-color'
-        component='h3'
-        mb={ 3 }
-      >{ title }</Box>
+      <header className={ st.header }>
+        <Box
+          className='c-font-20-24 c-sm-font-32-38 c-fw-500 c-font-color'
+          component='h3'
+          mr={ 1 }
+        >{ title }</Box>
+
+        { nav && (
+          <Box
+            mr={ 5 }
+          >{ nav  }</Box>
+        ) }
+      </header>
 
       { projects.length && (
         <Splide
@@ -56,9 +65,20 @@ export const ProjectGrid = ({
             gap: 12,
             pagination: false,
             trimSpace: false,
-            perPage: 3,
-            perMove: 3,
+            mediaQuery: 'min',
+            perPage: 1,
+            perMove: 1,
             flickPower: 300,
+            breakpoints: {
+              570: {
+                perPage: 2,
+                perMove: 2,
+              },
+              850: {
+                perPage: 3,
+                perMove: 3,
+              },
+            }
           } }
           tag="section"
           hasTrack={ false }
@@ -81,14 +101,15 @@ export const ProjectGrid = ({
                     }) }
                     saleDate={ DateService.formatDateWithYear(data.projectStartAt) }
                     projectName={ data.projectName }
+                    isNFT={ data.isNFT }
                   />
                 </SplideSlide>
               ))}
             </SplideTrack>
 
-            <div className={ classNames(st.nav, 'splide__arrows') }>
+            <div className={ classnames(st.nav, 'splide__arrows') }>
               <button
-                className={ classNames(st.btn, 'splide__arrow splide__arrow--prev') }
+                className={ classnames(st.btn, 'splide__arrow splide__arrow--prev') }
                 style={ { transform: 'rotate(90deg)' } }
               >
                 <Icon
@@ -98,7 +119,7 @@ export const ProjectGrid = ({
               </button>
 
               <button
-                className={ classNames(st.btn, 'splide__arrow splide__arrow--next') }
+                className={ classnames(st.btn, 'splide__arrow splide__arrow--next') }
                 style={ { transform: 'rotate(-90deg)' } }
               >
                 <Icon
@@ -113,5 +134,3 @@ export const ProjectGrid = ({
     </Box>
   );
 }
-
-export default ProjectGrid;

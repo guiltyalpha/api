@@ -183,7 +183,7 @@ export const ClaimGrid = ({
 
                     <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.isNft ? 'NFT' : allocation.tokenSymbol }</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.isNFT ? 'NFT' : allocation.tokenSymbol }</p>
                   </div>
 
                   <Box
@@ -194,7 +194,7 @@ export const ClaimGrid = ({
 
                     <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.isNft ? 'NFT' : allocation.tokenSymbol }</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.isNFT ? 'NFT' : allocation.tokenSymbol }</p>
                   </Box>
 
                   <Box
@@ -216,7 +216,7 @@ export const ClaimGrid = ({
 
                     <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">1 { allocation.isNft ? 'NFT' : allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</p>
+                    <p className="c-font-14-19 c-fw-400 c-font-color-2">1 { allocation.isNFT ? 'NFT' : allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</p>
                   </Box>
                 </Box>
               </Card>

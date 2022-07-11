@@ -66,11 +66,6 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   RECAPTCHA_INVISIBLE_SECRET!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  RECAPTCHA_CHECKBOX_SECRET!: string;
 }
 
 export interface Constants {

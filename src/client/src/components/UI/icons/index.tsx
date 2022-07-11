@@ -136,15 +136,15 @@ export const Icons = () => {
             </defs>
           </symbol>
 
-          <symbol id="menu-close" viewBox="0 0 30 30">
-            <path d="M8 22L22.1421 7.85786" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"/>
-            <path d="M22.1421 22L7.99995 7.85786" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square"/>
+          <symbol id="menu-close" width="24" height="24" viewBox="0 0 24 24">
+            <path d="M19.0596 4.91724L4.94087 19.0828" stroke="currentColor" strokeWidth="1.5"/>
+            <path d="M19.083 19.0593L4.91748 4.94062" stroke="currentColor" strokeWidth="1.5"/>
           </symbol>
 
-          <symbol id="menu-open" width="30" height="30" viewBox="0 0 30 30">
-            <path d="M5 7H25" stroke="#222222" strokeWidth="2.5" strokeLinecap="square"/>
-            <path d="M5 15H25" stroke="#222222" strokeWidth="2.5" strokeLinecap="square"/>
-            <path d="M5 23H25" stroke="#222222" strokeWidth="2.5" strokeLinecap="square"/>
+          <symbol id="menu-open" width="24" height="24" viewBox="0 0 24 24">
+            <path d="M3.97461 5.97485H19.9746" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"/>
+            <path d="M3.97461 11.9749H19.9746" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"/>
+            <path d="M3.97461 17.9749H19.9746" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square"/>
           </symbol>
 
           <symbol id="wallet" viewBox="0 0 24 24" fill="none">
