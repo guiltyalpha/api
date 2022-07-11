@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   background: var(--header-background-color);
-  z-index: 2;
+  z-index: 3;
 }
 
 .logo {
