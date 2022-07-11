@@ -16,8 +16,7 @@ describe('test admin sale endpoints', () => {
   });
 
   afterAll(async () => {
-    jest.setTimeout(10000);
-    await dbClear(connection, Network, deleteNetworkIds);
+    await dbClear(connection, Network, 'id', deleteNetworkIds);
     await connection.close();
   });
 

@@ -1,12 +1,12 @@
 import 'jest';
 import request from 'supertest';
-import { admin } from '../../src/admin/app';
-import { Project } from '../../src/db/entity/Project';
-import { loginCredentials } from '../assets/login';
-import { createProjectForSale } from '../assets/project';
-import { createSale, updateSale } from '../assets/sale';
+import { admin } from '../../../src/admin/app';
+import { Project } from '../../../src/db/entity/Project';
+import { loginCredentials } from '../../assets/login';
+import { createProjectForSale } from '../../assets/project';
+import { createSale, updateSale } from '../../assets/sale';
 
-import { dbClear, dbConnection } from '../testDb';
+import { dbClear, dbConnection } from '../../testDb';
 
 describe('test admin sale endpoints', () => {
   let connection, bearer, projectId, saleId;
@@ -17,8 +17,7 @@ describe('test admin sale endpoints', () => {
   });
 
   afterAll(async () => {
-    jest.setTimeout(10000);
-    await dbClear(connection, Project, removeProjectIds);
+    await dbClear(connection, Project, 'id', removeProjectIds);
     await connection.close();
   });
 

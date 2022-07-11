@@ -18,7 +18,7 @@ describe('test admin heroSection endpoints', () => {
   });
 
   afterAll(async () => {
-    await dbClear(connection, Project, removeProjectIds);
+    await dbClear(connection, Project, 'id', removeProjectIds);
     await connection.close();
   });
 

@@ -15,8 +15,7 @@ describe('test admin project endpoints', () => {
   });
 
   afterAll(async () => {
-    jest.setTimeout(10000);
-    await dbClear(connection, Project, removeProjectIds);
+    await dbClear(connection, Project, 'id', removeProjectIds);
     await connection.close();
   });
 

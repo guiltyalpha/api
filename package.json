@@ -22,7 +22,8 @@
     "admin:start": "NO_MIGRATIONS=1 node dist/admin/index.js",
     "admin:docs": "npx tsoa spec-and-routes -c src/admin/tsoa-admin.json",
     "test": "jest --runInBand --detectOpenHandles",
-    "test:endpoints": "jest --testPathPattern=test/endpoints --runInBand --detectOpenHandles"
+    "test:endpoints": "jest test/endpoints --runInBand --detectOpenHandles",
+    "test:unit": "jest test/unit --runInBand --detectOpenHandles"
   },
   "repository": {
     "type": "git",

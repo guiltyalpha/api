@@ -20,11 +20,18 @@ export async function dbConnection() {
   return connection;
 }
 
-export async function dbClear(connection, entity: any, ids: number[]) {
+export async function dbClear(connection, entity: any, key = 'id', ids: number[] | string[]) {
   const isEntityExist = entities.includes(entity);
   if (!isEntityExist) throw new Error();
 
   await connection.query(
-    `DELETE FROM ${getManager().getRepository(entity.name).metadata.tableName}  WHERE id IN (${ids})`,
+    `DELETE FROM ${getManager().getRepository(entity.name).metadata.tableName} WHERE "${key}" IN (${ids})`,
   );
+}
+
+export async function dbTruncate(connection, entity: any) {
+  const isEntityExist = entities.includes(entity);
+  if (!isEntityExist) throw new Error();
+
+  await connection.query(`TRUNCATE TABLE ${getManager().getRepository(entity.name).metadata.tableName}`);
 }

@@ -1,16 +1,16 @@
 import 'jest';
 import request from 'supertest';
 
-import { admin } from '../../src/admin/app';
-import { Project } from '../../src/db/entity/Project';
-import { loginCredentials } from '../assets/login';
+import { admin } from '../../../src/admin/app';
+import { Project } from '../../../src/db/entity/Project';
+import { loginCredentials } from '../../assets/login';
 import {
   createProjectWithWhitelist,
   createSocialTaskForWhitelistedProject,
   updateSocialTaskForWhitelistedProject,
-} from '../assets/project';
+} from '../../assets/project';
 
-import { dbClear, dbConnection } from '../testDb';
+import { dbClear, dbConnection } from '../../testDb';
 
 describe('test admin socialTask endpoints', () => {
   const removeProjectIds: number[] = [];
@@ -21,8 +21,7 @@ describe('test admin socialTask endpoints', () => {
   });
 
   afterAll(async () => {
-    jest.setTimeout(10000);
-    await dbClear(connection, Project, removeProjectIds);
+    await dbClear(connection, Project, 'id', removeProjectIds);
     await connection.close();
   });
 
