@@ -205,6 +205,9 @@
 					"hideAllocation": {
 						"type": "boolean"
 					},
+					"hideProgress": {
+						"type": "boolean"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -268,6 +271,7 @@
 					"gasLimit",
 					"gasPrice",
 					"hideAllocation",
+					"hideProgress",
 					"createdAt",
 					"updatedAt",
 					"deletedAt",
@@ -1350,6 +1354,9 @@
 					"hideAllocation": {
 						"type": "boolean"
 					},
+					"hideProgress": {
+						"type": "boolean"
+					},
 					"generatedTokenDecimals": {
 						"type": "number",
 						"format": "double"
@@ -1382,6 +1389,7 @@
 					"gasLimit",
 					"gasPrice",
 					"hideAllocation",
+					"hideProgress",
 					"generatedTokenDecimals",
 					"generatedStableDecimals",
 					"exchangeRate",
@@ -1450,6 +1458,10 @@
 						"nullable": true
 					},
 					"hideAllocation": {
+						"type": "boolean",
+						"nullable": true
+					},
+					"hideProgress": {
 						"type": "boolean",
 						"nullable": true
 					},
