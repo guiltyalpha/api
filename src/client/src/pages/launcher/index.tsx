@@ -92,11 +92,11 @@ export const Launcher = () => {
     <Box
       className="c-wrap"
       component="section"
-      mt={ 5 }
+      mt={ { xs: 3, sm: 5 } }
       sx={ { flex: 1 } }
     >
       { liveProjects.length > 0 && (
-        <Box mb={ 7.5 }>
+        <Box mb={ { xs: 5, sm: 7.5 } }>
           <ProjectGrid
             title="Live"
             projects={ liveProjects }
@@ -105,7 +105,7 @@ export const Launcher = () => {
       ) }
 
       { upcomingProjects.length > 0 && (
-        <Box mb={ 7.5 }>
+        <Box mb={ { xs: 5, sm: 7.5 } }>
           <ProjectGrid
             title="Upcoming projects"
             projects={ upcomingProjects }
@@ -114,7 +114,7 @@ export const Launcher = () => {
       ) }
 
       { previousProjects.length > 0 && (
-        <Box mb={ 7.5 }>
+        <Box mb={ { xs: 5, sm: 7.5 } }>
           <ProjectGrid
             title="Previous projects"
             projects={ previousProjects }
