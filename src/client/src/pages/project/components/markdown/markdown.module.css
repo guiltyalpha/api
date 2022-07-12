@@ -7,10 +7,10 @@
 }
 
 .markdown h2 {
-  font-size: 32px;
+  font-size: 20px;
   font-style: normal;
   font-weight: 500;
-  line-height: 38px;
+  line-height: 24px;
 }
 
 .markdown h3 {
@@ -42,9 +42,9 @@
 }
 
 .markdown p {
-  font-size: 16px;
+  font-size: 14px;
   font-style: normal;
-  line-height: 22px;
+  line-height: 19px;
 }
 
 .markdown em {
@@ -85,23 +85,6 @@
   overflow: hidden;
 }
 
-.markdown table {
-  width: 100%;
-  table-layout: fixed;
-}
-
-.markdown table td {
-  padding: 0 20px;
-}
-
-.markdown table td:first-child {
-  padding-left: 0;
-}
-
-.markdown table td:last-child {
-  padding-right: 0;
-}
-
 .profile-content {
   margin-top: 20px;
 }
@@ -137,7 +120,7 @@
   }
 }
 
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   .markdown h1 {
     font-size: 48px;
     line-height: 56px;
@@ -145,7 +128,7 @@
 
   .markdown h2 {
     font-size: 32px;
-    line-height: 40px;
+    line-height: 38px;
   }
 
   .markdown h3 {
@@ -154,7 +137,7 @@
   }
 
   .markdown p {
-    font-size: 18px;
-    line-height: 24px;
+    font-size: 16px;
+    line-height: 22px;
   }
 }

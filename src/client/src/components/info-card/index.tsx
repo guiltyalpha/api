@@ -47,7 +47,7 @@ export const InfoCard = ({
         ) }
 
         <Box
-          className="c-font-36-42 c-sm-font-40-48 c-md-font-48-56 c-font-color"
+          className="c-font-32-38 c-sm-font-48-56 c-font-color"
           component="h1"
           sx={ { fontWeight: 500 } }
         >
@@ -55,7 +55,7 @@ export const InfoCard = ({
         </Box>
 
         <Box
-          className="c-font-20-28 c-font-color"
+          className="c-font-14-19 c-sm-font-20-28 c-font-color"
           component="p"
           mt={ 2 }
         >
@@ -63,7 +63,7 @@ export const InfoCard = ({
         </Box>
 
         <Box
-          className="c-font-20-28 c-font-color"
+          className="c-font-14-19 c-sm-font-20-28 c-font-color"
           component="p"
         >
           { subTitle2 }
