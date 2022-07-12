@@ -43,7 +43,7 @@ export const CookiePopup = () => {
           sx={ { flex: 1 } }
         >
           <Button
-            type="primary"
+            style="primary"
             size="small"
             onClick={ handleAgree }
           >Agree</Button>

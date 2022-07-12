@@ -37,6 +37,7 @@ const dataToSale = (data: CreateSaleDto) => {
   sale.gasPrice = data.gasPrice;
   sale.handled = data.handled;
   sale.hideAllocation = data.hideAllocation;
+  sale.hideProgress = data.hideProgress;
   sale.generatedStableDecimals = data.generatedStableDecimals;
   sale.generatedTokenDecimals = data.generatedTokenDecimals;
   sale.exchangeRate = data.exchangeRate;

@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Box } from '@mui/material';
-import classNames from 'classnames';
+import classnames from 'classnames';
 import { Splide, SplideTrack, SplideSlide } from '@splidejs/react-splide';
 
 import { HeroSectionData } from '@common/interfaces';
@@ -21,11 +20,7 @@ export const HeroSections = ({
   const [currentIndex, setCurrentIndex] = useState<number>(0);
 
   return (
-    <Box
-      className="c-wrap c-user-select-none"
-      component="section"
-      mt={ 5 }
-    >
+    <section className={ classnames( st.wrap, 'c-wrap c-user-select-none') }>
       { data.length && data.length === 1 && (
         <Item data={ data[0] } />
       ) }
@@ -38,10 +33,10 @@ export const HeroSections = ({
             perMove: 1,
             rewind: true,
             rewindByDrag: true,
+            pagination: false,
             autoplay: true,
             interval: 5000,
             trimSpace: false,
-            pagination: false,
             dragMinThreshold: {
               mouse: 2,
               touch: 4,
@@ -63,9 +58,9 @@ export const HeroSections = ({
               ))}
             </SplideTrack>
 
-            <div className={ classNames(st.nav, 'splide__arrows') }>
+            <div className={ classnames(st.nav, 'splide__arrows') }>
               <button
-                className={ classNames(st.btn, 'splide__arrow splide__arrow--prev') }
+                className={ classnames(st.btn, 'splide__arrow splide__arrow--prev') }
                 style={ { transform: 'rotate(90deg)' } }
               >
                 <Icon
@@ -75,7 +70,7 @@ export const HeroSections = ({
               </button>
 
               <button
-                className={ classNames(st.btn, 'splide__arrow splide__arrow--next') }
+                className={ classnames(st.btn, 'splide__arrow splide__arrow--next') }
                 style={ { transform: 'rotate(-90deg)' } }
               >
                 <Icon
@@ -85,10 +80,10 @@ export const HeroSections = ({
               </button>
             </div>
 
-            <ul className={ classNames(st.pagination, 'splide__pagination') }>
+            <ul className={ classnames(st.pagination, 'splide__pagination') }>
               { data.map((item, id) => (
                 <li
-                  className={ classNames(st['pagination-item'], { [st.active]: id === currentIndex }) }
+                  className={ classnames(st['pagination-item'], { [st.active]: id === currentIndex }) }
                   key={ id }
                   style={ { width: `${ 100 / data.length - 4}%` } }
                   onClick={() => slider.current.go(id)}
@@ -98,6 +93,6 @@ export const HeroSections = ({
           </div>
         </Splide>
       ) }
-    </Box>
+    </section>
   );
 }

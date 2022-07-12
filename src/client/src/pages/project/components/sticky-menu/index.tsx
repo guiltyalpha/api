@@ -354,6 +354,7 @@ export const StickyMenu = ({
       const nonce = await provider.getTransactionCount(wallet.address, 'latest');
       const signer = provider.getSigner(wallet.address);
 
+
       const tx: TransactionRequest = {
         data: signatureData.transactionData,
         from: wallet.address,
@@ -762,7 +763,7 @@ export const StickyMenu = ({
             <Box mt={ 'auto' }>
               <Button
                 className="c-full-width"
-                type="primary" // change type of button to error when error will be true
+                style="primary" // change type of button to error when error will be true
                 loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
                 disabled={
                   (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'

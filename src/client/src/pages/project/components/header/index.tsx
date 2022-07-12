@@ -71,7 +71,7 @@ export const Header = ({
       { projectData.project?.participateButton && (
         <Box mt={ 3 }>
           <Button
-            type="secondary"
+            style="secondary"
             href={ projectData.project.participateButton }
             target="_blank"
           >

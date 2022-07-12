@@ -1,3 +1,5 @@
+import { isMobile } from "react-device-detect";
+
 export interface IMenuItem {
   id: number
   path?: string
@@ -6,6 +8,7 @@ export interface IMenuItem {
   sublist?: IMenuItem[]
   type: 'self' | 'redirect'
   status: boolean
+  closeMenu?: boolean
 }
 
 enum PathsIds {
@@ -27,6 +30,7 @@ export const MENU: IMenuItem[] = [
     title: 'Home',
     type: 'self',
     status: true,
+    closeMenu: true,
   },
   {
     id: PathsIds.COMMUNITY,
@@ -41,6 +45,7 @@ export const MENU: IMenuItem[] = [
         title: 'Twitter',
         type: 'redirect',
         status: true,
+        closeMenu: true,
       },
       {
         id: 2,
@@ -48,6 +53,7 @@ export const MENU: IMenuItem[] = [
         title: 'Telegram',
         type: 'redirect',
         status: true,
+        closeMenu: true,
       },
       {
         id: 3,
@@ -55,6 +61,7 @@ export const MENU: IMenuItem[] = [
         title: 'Discord',
         type: 'redirect',
         status: true,
+        closeMenu: true,
       },
       {
         id: 4,
@@ -62,6 +69,7 @@ export const MENU: IMenuItem[] = [
         title: 'Medium',
         type: 'redirect',
         status: true,
+        closeMenu: true,
       }
     ],
   },
@@ -72,6 +80,7 @@ export const MENU: IMenuItem[] = [
     title: 'Launcher',
     status: true,
     type: 'self',
+    closeMenu: true,
   },
   {
     id: PathsIds.MARKETPLACE,
@@ -80,14 +89,16 @@ export const MENU: IMenuItem[] = [
     title: 'NFT marketplace',
     type: 'self',
     status: false,
+    closeMenu: true,
   },
   {
     id: PathsIds.DASHBOARD,
     path: '/dashboard',
     icon: 'menu-dashboard',
     type: 'self',
-    status: true,
+    status: isMobile ? false : true,
     title: 'Dashboard',
+    closeMenu: true,
   },
   {
     id: PathsIds.KNOWLEDGE,
@@ -102,6 +113,7 @@ export const MENU: IMenuItem[] = [
         title: 'Analytics',
         type: 'self',
         status: false,
+        closeMenu: true,
       },
       {
         id: 2,
@@ -109,6 +121,7 @@ export const MENU: IMenuItem[] = [
         title: 'Rankings',
         type: 'self',
         status: false,
+        closeMenu: true,
       },
       {
         id: 3,
@@ -116,6 +129,7 @@ export const MENU: IMenuItem[] = [
         title: 'Podcasts',
         type: 'self',
         status: false,
+        closeMenu: true,
       },
       {
         id: 4,
@@ -123,6 +137,7 @@ export const MENU: IMenuItem[] = [
         title: 'Videos',
         type: 'self',
         status: false,
+        closeMenu: true,
       },
     ],
   },
@@ -133,6 +148,7 @@ export const MENU: IMenuItem[] = [
     title: 'Smart reminder',
     type: 'self',
     status: false,
+    closeMenu: true,
   },
   {
     id: PathsIds.MORE,
@@ -147,6 +163,7 @@ export const MENU: IMenuItem[] = [
         title: 'Terms and Conditions',
         type: 'self',
         status: true,
+        closeMenu: true,
       },
       {
         id: 2,
@@ -154,6 +171,7 @@ export const MENU: IMenuItem[] = [
         title: 'Privacy Policy',
         type: 'self',
         status: true,
+        closeMenu: true,
       },
     ],
   },

@@ -1,3 +1,5 @@
+import { isMobile } from "react-device-detect";
+
 export interface IMenuLink {
   id: number
   path: string
@@ -25,7 +27,7 @@ export const PRODUCTS_LINKS: IMenuLink[] = [
     id: 4,
     path: '/dashboard',
     title: 'Dashboard',
-    disabled: false,
+    disabled: isMobile,
     type: 'self',
   },
 ];

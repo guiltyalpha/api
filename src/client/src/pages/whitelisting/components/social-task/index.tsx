@@ -2,7 +2,7 @@ import React from 'react';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
 
-import { Button, Icon, Link } from '@components';
+import { Button, Icon } from '@components';
 import { TaskData } from '../../models';
 
 import st from './task.module.css';
@@ -23,44 +23,53 @@ export const Task = ({
   };
 
   return (
-    <Box className={ classnames(st.container, 'c-flex-items-center') } pt={2} pb={2}>
+    <Box
+      className={ classnames(st.container, 'c-flex-items-center') }
+      pt={ 2 }
+      pb={ 2 }
+    >
       <Icon name={`st-${socialMedia}`} size="60" />
-      <Box className="c-flex-grow" ml={2} mt={1}>
-        <div className="c-font-16-22">{taskTitle}</div>
-        <div className="c-font-16-22 c-text-gray">{taskDescription}</div>
+
+      <Box
+        className="c-flex-grow"
+        ml={ 2 }
+        mt={ 1 }
+      >
+        <p className="c-font-16-22 c-font-color">{ taskTitle }</p>
+
+        <p className="c-font-16-22 c-font-color-2">{ taskDescription }</p>
       </Box>
-      <Link
+
+      <Button
+        className={ st.button }
+        style={ isCompleted ? 'checked' : 'w-primary' }
         href={ actionLink }
         target="_blank"
-        rel="noreferrer"
-        underline="none"
+        size="small"
       >
-        <Button
-          className={ st.button }
-          type={ isCompleted ? 'secondary' : 'primary' }
-          size="small"
-        >
-          {actionTitle}
-        </Button>
-      </Link>
+        { actionTitle }
+      </Button>
+
       <Box ml={1}>
         <Button
           className={ st.button }
-          type={ isCompleted ? 'secondary' : 'primary' }
+          style={ isCompleted ? 'checked' : 'secondary' }
           size="small"
-          onClick={() => handleCompleted(id)}
+          onClick={() => {
+            if(!isCompleted) {
+              handleCompleted(id);
+            }
+          } }
         >
-          <>
-            { isCompleted &&
-              <Box>
-                <Icon
-                  name="check-mark"
-                  width="16"
-                  height="12"
-                />
-              </Box> }
-            { !isCompleted && 'I did this' }
-          </>
+          { isCompleted ? (
+            <Icon
+              name="check-mark"
+              width="16"
+              height="12"
+            />
+          ) : (
+            'I did this'
+          ) }
         </Button>
       </Box>
     </Box>

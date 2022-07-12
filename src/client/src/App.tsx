@@ -77,7 +77,7 @@ export const App = () => {
           <Header />
 
           <div className={ st['content-wrapper'] }>
-            <Sidebar />
+            { !location.pathname.includes('whitelisting') && <Sidebar /> }
 
             <div className={ st.content }>
               <Scroll
@@ -98,7 +98,7 @@ export const App = () => {
                     <Route path="*" element={ <NotFound /> } />
                   </Routes>
 
-                  <Footer />
+                  { !location.pathname.includes('whitelisting') && <Footer /> }
                 </div>
               </Scroll>
             </div>

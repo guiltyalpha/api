@@ -11,6 +11,7 @@ export class CreateSaleDto {
   gasLimit!: number;
   gasPrice!: number;
   hideAllocation!: boolean;
+  hideProgress!: boolean;
   generatedTokenDecimals!: number;
   generatedStableDecimals!: number;
   exchangeRate!: number;
@@ -31,6 +32,7 @@ export class UpdateSaleDto {
   gasLimit?: number | null;
   gasPrice?: number | null;
   hideAllocation?: boolean | null;
+  hideProgress?: boolean | null;
   generatedTokenDecimals?: number | null;
   generatedStableDecimals?: number | null;
   exchangeRate?: number | null;
