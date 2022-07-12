@@ -51,7 +51,7 @@ export const ProjectGrid = ({
 
         { nav && (
           <Box
-            mr={ 5 }
+            mr={ { xs: 1, sm: 2, xl: 5.87 } }
           >{ nav  }</Box>
         ) }
       </header>

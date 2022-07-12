@@ -1,5 +1,6 @@
 .footer-wrapper {
   margin-bottom: 1px;
+  box-shadow: 0 0 6px var(--header-box-shadow-color);
 }
 
 .footer {
@@ -90,10 +91,6 @@
   .bl3 {
     order: 2;
     flex: 1;
-  }
-
-  .footer-wrapper {
-    box-shadow: 0 0 6px #000;
   }
 }
 

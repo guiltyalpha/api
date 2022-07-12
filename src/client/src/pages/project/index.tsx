@@ -32,6 +32,7 @@ export const Project = () => {
     contract: null,
     projectCurrencyAbi: null,
     allowance: null,
+    isNFT: false,
   });
 
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
@@ -97,7 +98,7 @@ export const Project = () => {
 
       if (componentMounted.current) {
         setSales(projectData.sales);
-        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
+        setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance, isNFT: projectData.isNFT });
         setIsLoaded(true);
       }
     } catch (error: any) {
@@ -153,7 +154,6 @@ export const Project = () => {
         <Box
           className={ classnames(st.container, 'c-wrap') }
           mt={ 5 }
-          mb={ 5 }
         >
           <section className={ st['info-wrapper'] }>
             <Header
@@ -161,10 +161,12 @@ export const Project = () => {
               status={ status }
             />
 
-            <Footer
-              projectData={ projectData }
-              markdownData={ markdownData }
-            />
+            <Box mt={ { xs: 2, sm: 5 } }>
+              <Footer
+                projectData={ projectData }
+                markdownData={ markdownData }
+              />
+            </Box>
           </section>
 
           { sales && isDesktop && (
@@ -191,7 +193,6 @@ export const Project = () => {
           className={ classnames(st.container) }
           sx={ { flexDirection: 'column' } }
           mt={ 5 }
-          mb={ 5 }
         >
           <div className="c-wrap-2">
             <Header
@@ -200,7 +201,7 @@ export const Project = () => {
             />
           </div>
 
-          { sales && isDesktop && projectData.project?.showStickyMenu && (
+          { sales.length > 0 && isDesktop && projectData.project?.showStickyMenu && (
             <div className={ classnames( st.items, 'c-wrap-3') }>
               { sales.map((sale) => (
                 <StickyMenu
@@ -217,12 +218,15 @@ export const Project = () => {
             </div>
           ) }
 
-          <div className="c-wrap-2">
+          <Box
+            className="c-wrap-2"
+            mt={ { xs: 2, sm: 5 } }
+          >
             <Footer
               projectData={ projectData }
               markdownData={ markdownData }
             />
-          </div>
+          </Box>
         </Box>
       ) }
     </>

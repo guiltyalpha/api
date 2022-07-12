@@ -18,9 +18,9 @@ export const CookiePopup = () => {
     <div className={ classnames(st.wrapper, 'slide-in-bottom') }>
       <section className={ st.content }>
         <Box
-          className="c-font-14-19"
+          className={ classnames(st['test-wrapper'], 'c-font-14-19') }
           component="p"
-          mr={ 3 }
+          mr={ { sm: 3 } }
           mt={ 2 }
         >
           <Box
@@ -38,11 +38,11 @@ export const CookiePopup = () => {
         </Box>
 
         <Box
-          ml="auto"
+          className={ st.button }
           mt={ 2 }
-          sx={ { flex: 1 } }
         >
           <Button
+            className={ st.button }
             style="primary"
             size="small"
             onClick={ handleAgree }
