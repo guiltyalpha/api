@@ -1,6 +1,11 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
-import { createSocialTask, deleteSocialTask, getSocialTasks, updateSocialTask } from '../../services/project';
+import {
+  createSocialTask,
+  deleteSocialTask,
+  getSocialTasks,
+  updateSocialTask,
+} from '../../services/project/socialTask';
 import { CreateSocialTaskDto, UpdateSocialTaskDto } from '../../types/dto/project/SocialTaskDto';
 
 @Route('admin/project/:projectId/socialtask')
