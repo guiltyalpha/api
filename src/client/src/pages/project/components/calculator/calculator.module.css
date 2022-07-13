@@ -13,6 +13,7 @@
 }
 
 .input-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   background-color: var(--sticky-menu-calculator-input-background-color);
@@ -109,4 +110,14 @@
   border: 2px solid var(--sticky-menu-calculator-input-background-color);
   border-radius: 50%;
   z-index: 1;
+}
+
+.tooltip-helper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  display: inline-block;
+  visibility: hidden;
+  overflow: hidden;
 }

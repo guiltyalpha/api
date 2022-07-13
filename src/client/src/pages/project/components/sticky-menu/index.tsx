@@ -41,7 +41,6 @@ export const StickyMenu = ({
   allowance,
   image,
   sticky,
-  isProjects,
   projectLinkTitle,
 }: MenuParams) => {
   const componentMounted = useRef(true);
@@ -52,9 +51,10 @@ export const StickyMenu = ({
   const dispatch = useDispatch<AppDispatch>();
 
   const [loading, setLoading] = useState<boolean>(false);
-  const [progress, setProgress] = useState<string>('0%');
+  const [progress, setProgress] = useState<number>(0);
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
+  const [exceedingAllocation, setExceedingAllocation] = useState<boolean>(false);
   const [isWhitelistingCandidate, setIsWhitelistingCandidate] = useState<boolean>(null);
   const [submitButtonName, setSubmitButtonName] = useState<string>('Connect Wallet');
   const [totalAllocation, setTotalAllocation] = useState<number>(0);
@@ -63,8 +63,6 @@ export const StickyMenu = ({
   const [tokenInputValue, setTokenInputValue] = useState<string>('');
   const [tokenError, setTokenError] = useState<string>('');
   const [currencyError, setCurrencyError] = useState<string>('');
-
-  let totalAllocationValue = 0;
 
   const saleDate = getSaleDate(project.projectStartAt, project.projectEndAt);
   const minMaxAllocation = `${HelperService.addNumberSeparator(sale.minAllocation)} / ${HelperService.addNumberSeparator(sale.maxAllocation)}`;
@@ -82,8 +80,6 @@ export const StickyMenu = ({
   balanceFontSizeClass = goal.length < 21 ? 'c-font-20-28' : balanceFontSizeClass;
   balanceFontSizeClass = goal.length < 13 ? 'c-font-32-42' : balanceFontSizeClass;
 
-  const error: React.RefObject<HTMLElement> = React.createRef();
-
   const STABLECOIN_UNITS = [
     'USDT',
     'BUSD',
@@ -99,13 +95,16 @@ export const StickyMenu = ({
     FAILED: 'Failed',
   };
 
+  const MAX_SOLD_OUT_PROGRESS_VALUE = 99.995;
+  const EXCEEDING_ALLOCATION_ERROR_REASON = 'You\'re exceeding total remaining allocation';
+
   useEffect(() => {
     if (!WalletService.ethereum) return null;
 
     let timer: ReturnType<typeof setInterval>;
 
     setTotalAllocation(sale.fulfilledAllocation);
-    setProgress(`${getProgressStatus(sale.fulfilledAllocation)}%`);
+    setProgress(getProgressStatus(sale.fulfilledAllocation));
 
     if (wallet.isConnected) {
       checkWhitelistCandidate();
@@ -257,8 +256,12 @@ export const StickyMenu = ({
     };
   }
 
-  function getProgressStatus(fulfilled: number) {
-    return project && sale.hardCap ? Math.round((fulfilled / sale.hardCap) * 100) : 0;
+  function getProgressStatus(fulfilled: number): number {
+    const state = fulfilled / sale.hardCap * 100;
+
+    if (!project || !sale.hardCap) return 0;
+
+    return state > MAX_SOLD_OUT_PROGRESS_VALUE ? 100 : state;
   }
 
   function refreshTotalAllocation(smartContract: ethers.ethers.Contract, saleId: number, currencyDecimals: number, cb?: (ff: number) => void) {
@@ -268,11 +271,9 @@ export const StickyMenu = ({
         const fulfilledAllocation = WalletService.toNumber(fulfilledAllocationNumber);
         const fulfilled = isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
 
-        totalAllocationValue = fulfilled;
-
         if (componentMounted.current) {
           setTotalAllocation(fulfilled);
-          setProgress(`${getProgressStatus(fulfilled)}%`);
+          setProgress(getProgressStatus(fulfilled));
         }
 
         if (typeof cb === 'function') cb(fulfilled);
@@ -308,22 +309,11 @@ export const StickyMenu = ({
     let isUnavailable = false;
     let buttonName = SUBMIT_BUTTON_NAMES.BUY_NOW;
 
-    if (Math.round(totalAllocationValue) >= sale.hardCap) {
-      isUnavailable = true;
-      buttonName = SUBMIT_BUTTON_NAMES.SALE_ENDED;
-    }
-
-    if (now < new Date(project.subscribeStartAt)) {
-      isUnavailable = true;
+    if (checkWhitelistingPeriod()) {
       buttonName = SUBMIT_BUTTON_NAMES.APPLY_NOW;
     }
 
     if (now >= new Date(project.subscribeEndAt) && now < new Date(project.projectStartAt)) {
-      isUnavailable = true;
-    }
-
-    if (now >= new Date(project.projectEndAt)) {
-      buttonName = SUBMIT_BUTTON_NAMES.SALE_ENDED;
       isUnavailable = true;
     }
 
@@ -341,6 +331,22 @@ export const StickyMenu = ({
       && new Date() <= new Date(project.subscribeEndAt);
   }
 
+  function checkSalePeriod(): boolean {
+    return project.projectStartAt && project.projectEndAt
+      && new Date() >= new Date(project.projectStartAt)
+      && new Date() <= new Date(project.projectEndAt);
+  }
+
+  function hex_to_ascii(str: string): string {
+    const hex  = str.toString();
+    let text = '';
+
+    for (let n = 0; n < hex.length; n += 2) {
+      text += String.fromCharCode(parseInt(hex.substr(n, 2), 16));
+    }
+    return text;
+  }
+
   const continuePurchasing = async () => {
     if (componentMounted.current) {
       setLoading(true);
@@ -354,7 +360,6 @@ export const StickyMenu = ({
       const feeData = await provider.getFeeData();
       const nonce = await provider.getTransactionCount(wallet.address, 'latest');
       const signer = provider.getSigner(wallet.address);
-
 
       const tx: TransactionRequest = {
         data: signatureData.transactionData,
@@ -375,7 +380,11 @@ export const StickyMenu = ({
       const revertedTransactionCode = 0;
 
       if (state.status === revertedTransactionCode) {
-        requestFailed(error);
+        const completedTransaction = await provider.getTransaction(transaction.hash);
+        const code = await provider.call(completedTransaction, completedTransaction.blockNumber);
+        const reason = hex_to_ascii(code.substring(138));
+
+        requestFailed(reason);
       } else {
         await refreshAccountAvailableAllocation();
         refreshTotalAllocation(contract, sale.id, sale.precision, (fulfilledAllocation) => {
@@ -418,9 +427,14 @@ export const StickyMenu = ({
       }
     }
 
+    if (typeof error === 'string' && error.includes(EXCEEDING_ALLOCATION_ERROR_REASON)) {
+      setExceedingAllocation(true);
+    }
+
     setTimeout(() => {
       if (componentMounted.current) {
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+        setExceedingAllocation(false);
       }
     }, 2000);
   }
@@ -432,11 +446,15 @@ export const StickyMenu = ({
     await continuePurchasing();
   }
 
+  function checkApproveDates(): boolean {
+    return new Date() > new Date(project.projectStartAt) && new Date() < new Date(project.projectEndAt);
+  }
+
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
     if (walletData.address) {
-      if (!checkSaleUnavailability() && project.withWhitelist && new Date() < new Date(project.subscribeEndAt)) {
+      if (!checkSaleUnavailability() && project.withWhitelist && checkWhitelistingPeriod()) {
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLY_NOW);
-      } else if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved) {
+      } else if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved && checkApproveDates()) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       }
 
@@ -565,13 +583,13 @@ export const StickyMenu = ({
   };
 
   const onTokenChange = () => {
-    return (data: NumberFormatValues, sourceInfo: SourceInfo) => {
+    return (data: NumberFormatValues, sourceInfo?: SourceInfo) => {
       const { floatValue = 0, formattedValue } = data;
 
       if (componentMounted.current) {
         setTokenInputValue(formattedValue);
 
-        if (sourceInfo.source === 'prop') return;
+        if (sourceInfo?.source === 'prop') return;
 
         const value = sale?.pricePerToken ? sale.pricePerToken * floatValue : 0;
         const rounderIndex = STABLECOIN_UNITS.includes(project.projectCurrency) ? 100 : 1000000;
@@ -588,10 +606,10 @@ export const StickyMenu = ({
   };
 
   const onCurrencyChange = () => {
-    return (data: NumberFormatValues, sourceInfo: SourceInfo) => {
+    return (data: NumberFormatValues, sourceInfo?: SourceInfo) => {
       const { floatValue = 0, formattedValue } = data;
 
-      if (sourceInfo.source === 'prop') return;
+      if (sourceInfo?.source === 'prop') return;
 
       if (componentMounted.current) {
         setCurrencyInputValue(formattedValue);
@@ -603,6 +621,16 @@ export const StickyMenu = ({
         validateOnCurrencyChange(data.floatValue, value);
       }
     };
+  };
+
+  const onMaxClick = () => {
+    const value = availableAllocation > (sale.hardCap - totalAllocation) ? sale.hardCap - totalAllocation : availableAllocation;
+
+    if (value < 0.00001) return;
+
+    const formattedValue = HelperService.addNumberSeparator(value);
+
+    onCurrencyChange()({ floatValue: value, formattedValue, value: formattedValue });
   };
 
   return (
@@ -697,36 +725,45 @@ export const StickyMenu = ({
             </>
           }
 
-          <Box className={ st['info-item'] } mt={ 1.5 }>
-            <p className="c-font-14-20">
-              <span className="c-font-color-3">{ HelperService.addNumberSeparator(Math.round(totalAllocation)) }</span>
+          {!sale.hideProgress &&
+            <Box className={st['info-item']} mt={1.5}>
+              <p className="c-font-14-20">
+                <span className="c-font-color-3">
+                  {progress === 100
+                    ? HelperService.addNumberSeparator(sale.hardCap)
+                    : HelperService.addNumberSeparator(Math.floor(totalAllocation * 1000) / 1000)}
+                </span>
 
-              <Box
-                component="span"
-                className="c-font-color-2"
-                ml={ .5 }
-              >/ { hardcap } { isNFT ? 'NFT' : currency }</Box>
-            </p>
+                <Box
+                  component="span"
+                  className="c-font-color-2"
+                  ml={.5}
+                >/ {hardcap} {isNFT ? 'NFT' : currency}</Box>
+              </p>
 
-            <p className="c-font-14-20 c-font-color-3">{ progress }</p>
-          </Box>
+              <p className="c-font-14-20 c-font-color-3">{progress.toFixed(2)}%</p>
+            </Box>
+          }
 
-          <Box
-            className={ st['progress-bar'] }
-            mt={ 0.5 }
-            mb={ { xs: isDesktop && 2 } }
-          >
-            <div className={ st.progress } style={ { width: progress } } />
-          </Box>
+          {!sale.hideProgress &&
+            <Box
+              className={ st['progress-bar'] }
+              mt={ 0.5 }
+              mb={ { xs: isDesktop && 2 } }
+            >
+              <div className={st.progress} style={{ width: `${progress.toFixed(2)}%` }}/>
+            </Box>
+          }
 
-          { wallet.isConnected && Math.round(totalAllocation) < sale.hardCap
-            && (
-              tokenInfo.isTokenApproved || tokenInfo.status === 'idle'
-              && !tokenInfo.isTokenApproved
-            )
-            && !isSaleUnavailable
-            && totalAllocation !== sale.hardCap
+          { wallet.isConnected
+            && progress !== 100
             && !checkWhitelistingPeriod()
+            && (
+              tokenInfo.isTokenApproved && checkSalePeriod()
+              || !checkSalePeriod()
+            )
+            && new Date() < new Date(project.projectEndAt)
+            && !( wallet.status === 'pending' || tokenInfo.status === 'pending' || loading )
             && (
               <Calculator
                 isNFT={ isNFT }
@@ -736,22 +773,28 @@ export const StickyMenu = ({
                 tokenError={ tokenError }
                 currencyInputValue={ currencyInputValue }
                 currency={ currency }
+                getDecimalScale={ getDecimalScale }
                 onTokenChange={ onTokenChange }
                 onCurrencyChange={ onCurrencyChange }
-                getDecimalScale={ getDecimalScale }
+                onMaxClick={ onMaxClick }
               />
             )
           }
-
-          { Math.round(totalAllocation) >= sale.hardCap && isProjects ? (
-            <div className={ classnames(st['soldout-wrapper'], 'c-user-select-none') }>
-              <p className={ st.soldout }>
+          { new Date() > new Date(project.projectEndAt)  ? (
+            <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
+              <p className={ st.label }>
+                <span className="c-font-color c-fw-500">SALE ENDED!</span>
+              </p>
+            </div>
+          ) : progress === 100 && !exceedingAllocation ? (
+            <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
+              <p className={ st.label }>
                 <span className="c-font-color c-fw-500">SOLD OUT!</span>
               </p>
             </div>
           ) : (
             <Box mt={ 'auto' }>
-              { isDesktop && (
+              { isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW && (
                 <Button
                   className="c-full-width"
                   style="primary" // change type of button to error when error will be true
@@ -767,7 +810,7 @@ export const StickyMenu = ({
                         || ( !currencyInputValue || currencyInputValue === '0' )
                       )
                     ))
-                    && !checkWhitelistingPeriod()
+                    || wallet.isConnected && !checkWhitelistingPeriod() && !checkSalePeriod()
                   }
                   onClick={ processConnectWallet }
                 >
@@ -775,39 +818,7 @@ export const StickyMenu = ({
                 </Button>
               ) }
 
-              { isMobile && buttonName === 'Apply Now' && (
-                <Button
-                  className="c-full-width"
-                  style="primary" // change type of button to error when error will be true
-                  loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
-                  disabled={
-                    (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
-                    || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
-                    || (
-                      wallet.isConnected
-                      && tokenInfo.isTokenApproved
-                      && (
-                        ( !tokenInputValue || tokenInputValue === '0' )
-                        || ( !currencyInputValue || currencyInputValue === '0' )
-                      )
-                    ))
-                    && !checkWhitelistingPeriod()
-                  }
-                  onClick={ processConnectWallet }
-                >
-                  { buttonName }
-                </Button>
-              ) }
-
-              {/* Todo check if we need it */}
-              { isDesktop && (
-                <Box
-                  className="c-font-14-20 c-text-center c-text-error"
-                  ref={ error }
-                />
-              ) }
-
-              { isDesktop && wallet.isConnected && (Math.round(totalAllocation) >= sale.hardCap) &&
+              { exceedingAllocation &&
                 <Box
                   className="c-font-14-20 c-text-center c-text-error"
                   mt={ .5 }
@@ -824,5 +835,4 @@ export const StickyMenu = ({
 StickyMenu.defaultProps = {
   image: true,
   sticky: false,
-  isProjects: false,
 } as Partial<MenuParams>;

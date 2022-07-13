@@ -5,10 +5,10 @@ import { default as CTooltip, TooltipProps, tooltipClasses } from '@mui/material
 const StyledTooltip = styled(({ className, ...props }: TooltipProps) => (
   <CTooltip { ...props } arrow classes={ { popper: className } } />
 ))(() => ({
-  [`& .${ tooltipClasses.arrow }`]: {
+  [`& .${tooltipClasses.arrow}`]: {
     color: 'var(--tooltip-border-color)',
   },
-  [`& .${ tooltipClasses.tooltip }`]: {
+  [`& .${tooltipClasses.tooltip}`]: {
     border: '1px solid var(--tooltip-border-color)',
     backgroundColor: 'var(--tooltip-background-color)',
     color: 'var(--tooltip-text-color)',
@@ -23,7 +23,7 @@ const StyledTooltip = styled(({ className, ...props }: TooltipProps) => (
       content: '""',
       border: '6px solid transparent',
       borderTop: '6px solid var(--tooltip-background-color)',
-    }
+    },
   },
 }));
 
@@ -64,4 +64,4 @@ export const Tooltip = ({
       { children }
     </StyledTooltip>
   );
-}
+};

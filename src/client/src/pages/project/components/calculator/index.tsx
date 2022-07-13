@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { RefObject, useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
 
@@ -9,16 +9,17 @@ import { NumberInput } from '../number-input';
 import st from './calculator.module.css';
 
 type Props = {
-  isNFT: boolean
-  tokenCurrency: string
-  tokenInputValue: string
-  currencyError: string
-  tokenError: string
-  currencyInputValue: string
-  currency: string
-  onTokenChange: () => any
-  onCurrencyChange: () => any
-  getDecimalScale: () => number
+  isNFT: boolean,
+  tokenCurrency: string,
+  tokenInputValue: string,
+  currencyError: string,
+  tokenError: string,
+  currencyInputValue: string,
+  currency: string,
+  getDecimalScale: () => number,
+  onTokenChange: () => any,
+  onCurrencyChange: () => any,
+  onMaxClick: () => void,
 };
 
 export const Calculator = ({
@@ -29,21 +30,41 @@ export const Calculator = ({
   tokenError,
   currencyInputValue,
   currency,
+  getDecimalScale,
   onTokenChange,
   onCurrencyChange,
-  getDecimalScale,
+  onMaxClick,
 }: Props) => {
+  const [isCurrencyTooltipEnabled, setCurrencyTooltipEnabled] = useState<boolean>(false);
+  const [isTokenTooltipEnabled, setTokenTooltipEnabled] = useState<boolean>(false);
+
+  const tooltipCurrencyInputHelperRef: RefObject<HTMLDivElement> = React.createRef();
+  const tooltipTokenInputHelperRef: RefObject<HTMLDivElement> = React.createRef();
+  const currencyInputRef: RefObject<HTMLInputElement> = React.createRef();
+  const tokenInputRef: RefObject<HTMLInputElement> = React.createRef();
+
+  useEffect(() => {
+    setCurrencyTooltipEnabled(tooltipCurrencyInputHelperRef.current.offsetWidth > currencyInputRef.current.offsetWidth - 24);
+  }, [tooltipCurrencyInputHelperRef, currencyInputRef]);
+
+  useEffect(() => {
+    setTokenTooltipEnabled(tooltipTokenInputHelperRef.current.offsetWidth > tokenInputRef.current.offsetWidth - 24);
+  }, [tooltipTokenInputHelperRef, tokenInputRef]);
+
   return (
     <div className={ st.calculator }>
       <div className={ classnames(st.form, { [st.error]: tokenError || currencyError } ) }>
         <Box className={ classnames(st['input-wrap'], { [st.disabled]: isNFT }) }>
+          <div className={ st['tooltip-helper'] } ref={ tooltipCurrencyInputHelperRef }>{currencyInputValue}</div>
+          <div className={ st['tooltip-helper'] } ref={ tooltipTokenInputHelperRef }>{currencyInputValue}</div>
           <Tooltip
-            value={ currencyInputValue !== 'NaN' ? currencyInputValue : '' }
+            value={ isCurrencyTooltipEnabled ? currencyInputValue : '' }
             placement="top"
             arrow
           >
             <div className={ st.input }>
               <NumberInput
+                getInputRef={ currencyInputRef }
                 className={ st['text-field'] }
                 decimalScale={ getDecimalScale() }
                 disabled={ isNFT }
@@ -60,7 +81,7 @@ export const Calculator = ({
               <button
                 className={ classnames(st.btn, 'c-font-16-22') }
                 type="button"
-                onClick={ () => console.log('max logic') }
+                onClick={ onMaxClick }
               >MAX</button>
             </Box>
           ) }
@@ -74,12 +95,13 @@ export const Calculator = ({
 
         <Box className={ st['input-wrap'] }>
           <Tooltip
-            value={ tokenInputValue }
+            value={ isTokenTooltipEnabled ? tokenInputValue : '' }
             placement="top"
             arrow
           >
             <div className={ st.input }>
               <NumberInput
+                getInputRef={ tokenInputRef }
                 className={ st['text-field'] }
                 decimalScale={ isNFT ? 0 : 2 }
                 value={ tokenInputValue }
@@ -94,7 +116,7 @@ export const Calculator = ({
             <button
               className={ classnames(st.btn, 'c-font-16-22') }
               type="button"
-              onClick={ () => console.log('max logic') }
+              onClick={ onMaxClick }
             >MAX</button>
           </Box>
         </Box>
@@ -114,5 +136,5 @@ export const Calculator = ({
         >{ tokenError }</Box>
       ) }
     </div>
-  )
+  );
 };
