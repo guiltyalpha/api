@@ -794,7 +794,7 @@ export const StickyMenu = ({
             </div>
           ) : (
             <Box mt={ 'auto' }>
-              { isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW && (
+              { (isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) && (
                 <Button
                   className="c-full-width"
                   style="primary" // change type of button to error when error will be true
