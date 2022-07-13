@@ -258,6 +258,8 @@ export const Project = () => {
                   projectCurrencyAbi={ projectData.projectCurrencyAbi }
                   allowance={ projectData.allowance }
                   key={ sale.id }
+                  image={ !isProject }
+                  sticky={ isProject }
                 />
               )) }
             </div>
