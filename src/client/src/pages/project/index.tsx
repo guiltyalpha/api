@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
-import { isDesktop } from 'react-device-detect';
+import { isDesktop, isMobile } from 'react-device-detect';
 import classnames from 'classnames';
 import { Box } from '@mui/material';
 import * as ethers from 'ethers';
@@ -150,45 +150,91 @@ export const Project = () => {
     <>
       { isError && <Navigate to="/404" /> }
 
-      { isProject && !isError && (
-        <Box
-          className={ classnames(st.container, 'c-wrap') }
-          mt={ 5 }
-        >
-          <section className={ st['info-wrapper'] }>
-            <Header
-              projectData={ projectData }
-              status={ status }
-            />
+      { isDesktop && (
+        <>
+          { isProject && !isError && (
+            <Box
+              className={ classnames(st.container, 'c-wrap') }
+              mt={ 5 }
+            >
+              <section className={ st['info-wrapper'] }>
+                <Header
+                  projectData={ projectData }
+                  status={ status }
+                />
 
-            <Box mt={ { xs: 2, sm: 5 } }>
-              <Footer
-                projectData={ projectData }
-                markdownData={ markdownData }
-              />
+                <Box mt={ { xs: 2, sm: 5 } }>
+                  <Footer
+                    projectData={ projectData }
+                    markdownData={ markdownData }
+                  />
+                </Box>
+              </section>
+
+              { sales && (
+                <section className={ st.sticky }>
+                  <div className={ st['sticky-content']}>
+                    <StickyMenu
+                      projectLinkTitle={ id }
+                      project={ projectData.project }
+                      contract={ projectData.contract }
+                      sale={ sales[0] }
+                      projectCurrencyAbi={ projectData.projectCurrencyAbi }
+                      allowance={ projectData.allowance }
+                      image={ false }
+                      sticky
+                    />
+                  </div>
+                </section>
+              ) }
             </Box>
-          </section>
+          ) }
 
-          { sales && isDesktop && (
-            <section className={ st.sticky }>
-              <div className={ st['sticky-content']}>
-                <StickyMenu
-                  projectLinkTitle={ id }
-                  project={ projectData.project }
-                  contract={ projectData.contract }
-                  sale={ sales[0] }
-                  projectCurrencyAbi={ projectData.projectCurrencyAbi }
-                  allowance={ projectData.allowance }
-                  image={ false }
-                  sticky
+          { isProjects && !isError && (
+            <Box
+              className={ classnames(st.container) }
+              sx={ { flexDirection: 'column' } }
+              mt={ 5 }
+            >
+              <div className="c-wrap-2">
+                <Header
+                  projectData={ projectData }
+                  status={ status }
                 />
               </div>
-            </section>
+
+              { sales.length > 0 && projectData.project?.showStickyMenu && (
+                <div className={ classnames( st.items, 'c-wrap-3') }>
+                  { sales.map((sale) => (
+                    <StickyMenu
+                      projectLinkTitle={ id }
+                      project={ projectData.project }
+                      contract={ projectData.contract }
+                      sale={ sale }
+                      projectCurrencyAbi={ projectData.projectCurrencyAbi }
+                      allowance={ projectData.allowance }
+                      key={ sale.id }
+                      isProjects
+                    />
+                  )) }
+                </div>
+              ) }
+
+              <Box
+                className="c-wrap-2"
+                mt={ { xs: 2, sm: 5 } }
+              >
+                <Footer
+                  projectData={ projectData }
+                  markdownData={ markdownData }
+                />
+              </Box>
+            </Box>
           ) }
-        </Box>
+        </>
       ) }
 
-      { isProjects && !isError && (
+      { isMobile && (
         <Box
           className={ classnames(st.container) }
           sx={ { flexDirection: 'column' } }
@@ -201,7 +247,7 @@ export const Project = () => {
             />
           </div>
 
-          { sales.length > 0 && isDesktop && projectData.project?.showStickyMenu && (
+          { sales.length > 0 && projectData.project?.showStickyMenu && (
             <div className={ classnames( st.items, 'c-wrap-3') }>
               { sales.map((sale) => (
                 <StickyMenu

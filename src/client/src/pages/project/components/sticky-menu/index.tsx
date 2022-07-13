@@ -3,6 +3,7 @@ import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
 import { NumberFormatValues, SourceInfo } from 'react-number-format';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { isDesktop, isMobile } from 'react-device-detect';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
 import * as ethers from 'ethers';
@@ -713,7 +714,7 @@ export const StickyMenu = ({
           <Box
             className={ st['progress-bar'] }
             mt={ 0.5 }
-            mb={ 2 }
+            mb={ { xs: isDesktop && 2 } }
           >
             <div className={ st.progress } style={ { width: progress } } />
           </Box>
@@ -750,35 +751,63 @@ export const StickyMenu = ({
             </div>
           ) : (
             <Box mt={ 'auto' }>
-              <Button
-                className="c-full-width"
-                style="primary" // change type of button to error when error will be true
-                loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
-                disabled={
-                  (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
-                  || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
-                  || (
-                    wallet.isConnected
-                    && tokenInfo.isTokenApproved
-                    && (
-                      ( !tokenInputValue || tokenInputValue === '0' )
-                      || ( !currencyInputValue || currencyInputValue === '0' )
-                    )
-                  ))
-                  && !checkWhitelistingPeriod()
-                }
-                onClick={ processConnectWallet }
-              >
-                { buttonName }
-              </Button>
+              { isDesktop && (
+                <Button
+                  className="c-full-width"
+                  style="primary" // change type of button to error when error will be true
+                  loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
+                  disabled={
+                    (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
+                    || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
+                    || (
+                      wallet.isConnected
+                      && tokenInfo.isTokenApproved
+                      && (
+                        ( !tokenInputValue || tokenInputValue === '0' )
+                        || ( !currencyInputValue || currencyInputValue === '0' )
+                      )
+                    ))
+                    && !checkWhitelistingPeriod()
+                  }
+                  onClick={ processConnectWallet }
+                >
+                  { buttonName }
+                </Button>
+              ) }
+
+              { isMobile && buttonName === 'Apply Now' && (
+                <Button
+                  className="c-full-width"
+                  style="primary" // change type of button to error when error will be true
+                  loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
+                  disabled={
+                    (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
+                    || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
+                    || (
+                      wallet.isConnected
+                      && tokenInfo.isTokenApproved
+                      && (
+                        ( !tokenInputValue || tokenInputValue === '0' )
+                        || ( !currencyInputValue || currencyInputValue === '0' )
+                      )
+                    ))
+                    && !checkWhitelistingPeriod()
+                  }
+                  onClick={ processConnectWallet }
+                >
+                  { buttonName }
+                </Button>
+              ) }
 
               {/* Todo check if we need it */}
-              <Box
-                className="c-font-14-20 c-text-center c-text-error"
-                ref={ error }
-              />
+              { isDesktop && (
+                <Box
+                  className="c-font-14-20 c-text-center c-text-error"
+                  ref={ error }
+                />
+              ) }
 
-              { wallet.isConnected && (Math.round(totalAllocation) >= sale.hardCap) &&
+              { isDesktop && wallet.isConnected && (Math.round(totalAllocation) >= sale.hardCap) &&
                 <Box
                   className="c-font-14-20 c-text-center c-text-error"
                   mt={ .5 }
