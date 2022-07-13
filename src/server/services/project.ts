@@ -368,8 +368,6 @@ const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus 
 
   if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
 
-  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
-
   if (project.subscribeEndAt > now && project.subscribeStartAt < now) return ProjectStatus['Whitelisting Open'];
 
   return null;

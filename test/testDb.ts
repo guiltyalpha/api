@@ -35,3 +35,10 @@ export async function dbTruncate(connection, entity: any) {
 
   await connection.query(`TRUNCATE TABLE ${getManager().getRepository(entity.name).metadata.tableName}`);
 }
+
+export async function dbSave(connection, entity, data) {
+  const isEntityExist = entities.includes(entity);
+  if (!isEntityExist) throw new Error();
+
+  return connection.getRepository(entity).save(data);
+}

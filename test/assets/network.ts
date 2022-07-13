@@ -14,3 +14,12 @@ export const updateNetwork = {
   blockExplorer: 'https://explorer.binance.org/smart-testnet',
   currencySymbol: 'BSC',
 };
+
+export const savedNetwork = {
+  networkName: 'RINKEBY',
+  chainId: 4,
+  icon: 'https://cnlp-public-dev.s3.amazonaws.com/1s9UufqM0k.png',
+  rpcUrl: 'https://rinkeby.infura.io/v3/',
+  blockExplorer: 'https://rinkeby.etherscan.io/',
+  currencySymbol: 'ETH',
+};
