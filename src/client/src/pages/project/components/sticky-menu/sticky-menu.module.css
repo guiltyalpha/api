@@ -83,7 +83,7 @@
   background-color: var(--progress-bar-background-color-fill);
 }
 
-.soldout-wrapper {
+.label-wrapper {
   position: relative;
   min-height: 155px;
   margin: auto -36px -15px;
@@ -94,13 +94,13 @@
   align-items: center;
 }
 
-.soldout {
+.label {
   height: 55px;
   width: 100%;
   transform: rotate(-14deg);
 }
 
-.soldout span {
+.label span {
   position: relative;
   width: 100%;
   height: 100%;
@@ -115,7 +115,7 @@
   z-index: 2;
 }
 
-.soldout::after {
+.label::after {
   position: absolute;
   top: 0;
   left: 0;
