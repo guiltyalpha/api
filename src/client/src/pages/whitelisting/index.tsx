@@ -175,41 +175,42 @@ export const Whitelisting = () => {
           mb={ 5 }
         >
           <Box
-            component="h2"
-            className="c-font-48-51 c-font-color"
+            component="h1"
+            className="c-font-32-38 c-sm-font-48-56 c-font-color"
           >
             { whitelistData.projectName } whitelist
           </Box>
 
           <Box
-            className="c-font-20-28 c-font-color"
+            className="c-font-16-22 c-sm-font-20-28 c-font-color"
             component="p"
-            mt={ 1.25 }
+            mt={ { xs: 1, sm: 1.25 } }
           >
             { whitelistData.projectInfo }
           </Box>
 
           <Box
-            mt={ 7.5 }
-            component="h4"
-            className="c-font-32-42 c-font-color"
+            mt={ { xs: 5, sm: 7.5 } }
+            component="h2"
+            className="c-font-20-24 c-sm-font-32-40 c-font-color"
           >
             Basic information
           </Box>
 
           <Box
             component="p"
-            className="c-font-16-22 c-font-color-2"
+            className="c-font-14-19 c-sm-font-16-22 c-font-color-2"
+            mt={ 1 }
           >
             { whitelistData.basicInfo }
           </Box>
 
           <form
+            autoComplete="off"
             onSubmit={ (e) => {
               e.preventDefault();
               formik.handleSubmit();
             } }
-            autoComplete="off"
           >
             <Grid
               container
@@ -218,7 +219,8 @@ export const Whitelisting = () => {
             >
               <Grid
                 item
-                xs={ 6 }
+                sm={ 6 }
+                xs={ 12 }
                 mt={ 3 }
               >
                 <Input
@@ -238,7 +240,8 @@ export const Whitelisting = () => {
 
               <Grid
                 item
-                xs={ 6 }
+                sm={ 6 }
+                xs={ 12 }
                 mt={ 3 }
               >
                 <Input
@@ -280,7 +283,8 @@ export const Whitelisting = () => {
             >
               <Grid
                 item
-                xs={ 6 }
+                sm={ 6 }
+                xs={ 12 }
                 mt={ 3 }
               >
                 <Input
@@ -300,7 +304,8 @@ export const Whitelisting = () => {
 
               <Grid
                 item
-                xs={ 6 }
+                sm={ 6 }
+                xs={ 12 }
                 mt={ 3 }
               >
                 <Input
@@ -322,17 +327,17 @@ export const Whitelisting = () => {
             { socialTasks.length > 0 && (
               <>
                 <Box
-                  mt={ 7.5 }
-                  component="h4"
-                  className="c-font-32-42 c-font-color"
+                  mt={ { xs: 6.25, sm: 7.5 } }
+                  component="h2"
+                  className="c-font-20-24 c-sm-font-32-40 c-font-color"
                 >
                   Social media
                 </Box>
 
                 <Box
                   component="p"
-                  className="c-font-16-22 c-font-color-2"
-                  mt={ .5 }
+                  className="c-font-14-19 c-sm-font-16-22 c-font-color-2"
+                  mt={ 1 }
                 >
                   Please complete the social tasks below. They&#39;re provide increased chances of getting whitelisted.
                 </Box>

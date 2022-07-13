@@ -1,6 +1,6 @@
 .wrapper {
   position: relative;
-  width: 263px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   background-color: var(--sticky-menu-background-color);
@@ -125,4 +125,10 @@
   background-color: var(--sticky-menu-sold-out-background-color);
   border: 4px solid var(--sticky-menu-sold-out-border-color);
   transform: rotate(28deg);
+}
+
+@media (min-width: 768px) {
+  .wrapper {
+    width: 263px;
+  }
 }

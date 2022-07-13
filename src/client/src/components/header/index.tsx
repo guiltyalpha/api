@@ -37,15 +37,17 @@ export const Header = () => {
         />
       </Link>
 
+      { !location.pathname.includes('whitelisting') && (
+        <Box className={ st.menu } sx={ { ml: 'auto' } }>
+          <Icon
+            name={ app.isMenuOpen ? 'menu-close' : 'menu-open' }
+            height="24"
+            width="24"
+            onClick={ () => dispatch(updateIsMenuOpen(!app.isMenuOpen)) }
+          />
+        </Box>
+      ) }
 
-      <Box className={ st.menu } sx={ { ml: 'auto' } }>
-        <Icon
-          name={ app.isMenuOpen ? 'menu-close' : 'menu-open' }
-          height="24"
-          width="24"
-          onClick={ () => dispatch(updateIsMenuOpen(!app.isMenuOpen)) }
-        />
-      </Box>
 
       { !isMobile && (
         <Box className={ st.wallet } sx={ { ml: 'auto' } }>
