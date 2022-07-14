@@ -46,7 +46,7 @@ export const Sidebar = () => {
             overflow-behavior="{ x: 'h', y: 's' }"
           >
             <ul className={ st.nav }>
-              { MENU.map(link => {
+              { MENU.sort((a, b) => Number(b.status) - Number(a.status)).map(link => {
                 return (link.path || link.sublist) && (
                   <li key={ link.id }>
                     { link.sublist && link.sublist.length && (
