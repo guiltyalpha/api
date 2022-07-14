@@ -81,4 +81,34 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
     subTitle: 'Investment partner',
     url: 'https://medium.com/@cpad.launch/cpad-announces-partnership-with-unicorn-ventures-629119740703',
   },
+  {
+    logo: {
+      id: 'partner-unicorn',
+      height: 70,
+      width: 183,
+    },
+    title: 'Chainlink',
+    subTitle: 'Technical partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-integrates-chainlink-vrf-for-provably-random-nft-giveaways-65dedbeb2146',
+  },
+  {
+    logo: {
+      id: 'partner-unicorn',
+      height: 70,
+      width: 183,
+    },
+    title: 'Blockchain Center',
+    subTitle: 'Launch partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-is-partnering-with-blockchain-center-to-launch-new-projects-82423e497aa8',
+  },
+  {
+    logo: {
+      id: 'partner-unicorn',
+      height: 70,
+      width: 183,
+    },
+    title: 'Detrash',
+    subTitle: 'Investment and SDG partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-enters-into-a-strategic-partnership-with-detrash-ee7adac4b516',
+  },
 ];
