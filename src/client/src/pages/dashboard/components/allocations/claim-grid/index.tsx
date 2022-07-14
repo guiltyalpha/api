@@ -197,16 +197,18 @@ export const ClaimGrid = ({
                     <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.isNFT ? 'NFT' : allocation.tokenSymbol }</p>
                   </Box>
 
-                  <Box
-                    className="c-flex-between"
-                    mt={ .25 }
-                  >
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">Next claim:</p>
+                  { new Date() < new Date(allocation.nextClaimDate) &&
+                    <Box
+                      className="c-flex-between"
+                      mt={ .25 }
+                    >
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">Next claim:</p>
 
-                    <div className={ st.decor }></div>
+                      <div className={ st.decor }></div>
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
-                  </Box>
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
+                    </Box>
+                  }
 
                   <Box
                     className="c-flex-between"
