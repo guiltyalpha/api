@@ -75,7 +75,7 @@ export const expectedMainProject = (projectType: AssetProjectType, projectId: nu
   };
 };
 
-const getProjectStatus = (projectType: AssetProjectType) => {
+export const getProjectStatus = (projectType: AssetProjectType) => {
   switch (projectType) {
     case AssetProjectType.active:
       return 'Sale';
