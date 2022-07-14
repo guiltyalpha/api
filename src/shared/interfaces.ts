@@ -18,11 +18,11 @@ export interface GetProjects {
 }
 
 export enum ProjectStatus {
-  'Whitelisting Open' = 'Whitelisting Open',
-  'Whitelisting Closed' = 'Whitelisting Closed',
-  'Sale' = 'Sale',
-  'Ended' = 'Ended',
-  'Live' = 'Live',
+  OpenWhitelisting = 'Whitelisting Open',
+  ClosedWhitelisting = 'Whitelisting Closed',
+  Sale = 'Sale',
+  Ended = 'Ended',
+  Live = 'Live',
 }
 
 export enum SocialMedia {

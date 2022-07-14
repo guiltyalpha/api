@@ -1,9 +1,12 @@
 const NOW = new Date();
 
 export const assetProjectDates = {
-  projectStart: new Date(NOW.getTime() - 31 * 24 * 60 * 60 * 1000),
+  projectStart: new Date(NOW.getTime() - 10 * 24 * 60 * 60 * 1000),
   projectEndClosed: new Date(NOW.getTime() - 1 * 24 * 60 * 60 * 1000),
-  projectEndOpened: new Date(NOW.getTime() + 1 * 24 * 60 * 60 * 1000),
+  projectEndOpened: new Date(NOW.getTime() + 10 * 24 * 60 * 60 * 1000),
+
+  projectWhitelistStart: new Date(NOW.getTime() + 5 * 24 * 60 * 60 * 1000),
+  projectWhitelistEnd: new Date(NOW.getTime() + 10 * 24 * 60 * 60 * 1000),
 
   subscribeStart: new Date(NOW.getTime() - 10 * 24 * 60 * 60 * 1000),
   subscribeEndOpened: new Date(NOW.getTime() + 1 * 24 * 60 * 60 * 1000),
@@ -25,7 +28,6 @@ export const createProject = (projectType: AssetProjectType) => {
         ...baseInfo,
         ...creatingInfo(projectType),
         ...projectDates(projectType),
-        ...whitelistSubscribePeriod(projectType),
       };
 
     case AssetProjectType.whitelistOpen:
@@ -35,7 +37,6 @@ export const createProject = (projectType: AssetProjectType) => {
         ...creatingInfo(projectType),
         ...projectDates(projectType),
         ...whitelistInfo,
-        ...whitelistSubscribePeriod(projectType),
       };
   }
 };
@@ -48,14 +49,13 @@ export const expectedProject = (projectType: AssetProjectType, projectId: number
     bucket: 'cnlp-public-dev',
     projectCurrencyIcon: `https://cnlp-public-dev.s3.amazonaws.com/random.png`,
     projectName: `testProjectName-${projectType}`,
-    status: projectType === AssetProjectType.closed ? 'Ended' : 'Sale',
+    status: getProjectStatus(projectType),
     sales: [],
     isNFT: false,
     chainId: 4,
     withWhitelist: [AssetProjectType.whitelistOpen, AssetProjectType.whitelistClosed].includes(projectType),
     ...baseInfo,
     ...projectDates(projectType),
-    ...whitelistSubscribePeriod(projectType),
   };
 };
 
@@ -70,20 +70,52 @@ export const expectedMainProject = (projectType: AssetProjectType, projectId: nu
     previewImage: 'https://cnlp-public-dev.s3.amazonaws.com/random.png',
     network: 'RINKEBY',
     isNFT: false,
-    status: projectType === AssetProjectType.closed ? 'Ended' : 'Sale',
+    status: getProjectStatus(projectType),
     ...projectDates(projectType),
-    ...whitelistSubscribePeriod(projectType),
   };
 };
 
+const getProjectStatus = (projectType: AssetProjectType) => {
+  switch (projectType) {
+    case AssetProjectType.active:
+      return 'Sale';
+    case AssetProjectType.closed:
+      return 'Ended';
+    case AssetProjectType.whitelistOpen:
+      return 'Whitelisting Open';
+    case AssetProjectType.whitelistClosed:
+      return 'Whitelisting Closed';
+
+    default:
+      return null;
+  }
+};
+
 const projectDates = (projectType: AssetProjectType) => {
-  return {
-    projectStartAt: assetProjectDates.projectStart.toISOString(),
-    projectEndAt:
-      projectType === AssetProjectType.closed
-        ? assetProjectDates.projectEndClosed.toISOString()
-        : assetProjectDates.projectEndOpened.toISOString(),
-  };
+  switch (projectType) {
+    case AssetProjectType.active:
+    case AssetProjectType.closed:
+      return {
+        projectStartAt: assetProjectDates.projectStart.toISOString(),
+        projectEndAt:
+          projectType === AssetProjectType.closed
+            ? assetProjectDates.projectEndClosed.toISOString()
+            : assetProjectDates.projectEndOpened.toISOString(),
+        subscribeStartAt: null,
+        subscribeEndAt: null,
+      };
+    case AssetProjectType.whitelistOpen:
+    case AssetProjectType.whitelistClosed:
+      return {
+        projectStartAt: assetProjectDates.projectWhitelistStart.toISOString(),
+        projectEndAt: assetProjectDates.projectWhitelistStart.toISOString(),
+        subscribeStartAt: assetProjectDates.subscribeStart.toISOString(),
+        subscribeEndAt:
+          projectType === AssetProjectType.whitelistClosed
+            ? assetProjectDates.projectEndClosed.toISOString()
+            : assetProjectDates.projectEndOpened.toISOString(),
+      };
+  }
 };
 
 const baseInfo = {
@@ -116,25 +148,6 @@ const creatingInfo = (projectType: AssetProjectType) => {
     linkTitle: `${projectType}-${process.hrtime()}`,
     previewImage: 'random.png',
   };
-};
-
-const whitelistSubscribePeriod = (projectType: AssetProjectType) => {
-  switch (projectType) {
-    case AssetProjectType.active:
-    case AssetProjectType.closed:
-      return {
-        subscribeStartAt: null,
-        subscribeEndAt: null,
-      };
-    default:
-      return {
-        subscribeStartAt: assetProjectDates.subscribeStart.toISOString(),
-        subscribeEndAt:
-          projectType === AssetProjectType.whitelistClosed
-            ? assetProjectDates.projectEndClosed.toISOString()
-            : assetProjectDates.projectEndOpened.toISOString(),
-      };
-  }
 };
 
 const whitelistInfo = {
