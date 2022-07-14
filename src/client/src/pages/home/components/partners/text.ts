@@ -83,9 +83,9 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   },
   {
     logo: {
-      id: 'partner-unicorn',
-      height: 70,
-      width: 183,
+      id: 'partner-chainlink',
+      height: 49,
+      width: 158,
     },
     title: 'Chainlink',
     subTitle: 'Technical partner',
@@ -93,9 +93,9 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   },
   {
     logo: {
-      id: 'partner-unicorn',
-      height: 70,
-      width: 183,
+      id: 'partner-blockchain',
+      height: 94,
+      width: 66,
     },
     title: 'Blockchain Center',
     subTitle: 'Launch partner',
@@ -103,12 +103,22 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
   },
   {
     logo: {
-      id: 'partner-unicorn',
-      height: 70,
-      width: 183,
+      id: 'partner-detrash',
+      height: 80,
+      width: 81,
     },
     title: 'Detrash',
     subTitle: 'Investment and SDG partner',
     url: 'https://medium.com/@alpha.guilty/alpha-guilty-enters-into-a-strategic-partnership-with-detrash-ee7adac4b516',
+  },
+  {
+    logo: {
+      id: 'partner-gotbit',
+      height: 34,
+      width: 171,
+    },
+    title: 'GotBit',
+    subTitle: 'Launch Partner',
+    url: 'https://gotbit.io/',
   },
 ];
