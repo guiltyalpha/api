@@ -3,7 +3,7 @@ import request from 'supertest';
 import { admin } from '../../../src/admin/app';
 import { Project } from '../../../src/db/entity/Project';
 import { loginCredentials } from '../../assets/login';
-import { createProjectForSale } from '../../assets/project';
+import { AssetProjectType, createProject } from '../../assets/project';
 import { createSale, updateSale } from '../../assets/sale';
 
 import { dbClear, dbConnection } from '../../testDb';
@@ -34,7 +34,7 @@ describe('test admin sale endpoints', () => {
     const projectResponse = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectForSale());
+      .send(createProject(AssetProjectType.active));
 
     expect(projectResponse.statusCode).toBe(200);
     expect(typeof projectResponse.body.id).toBe('number');

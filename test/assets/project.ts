@@ -1,4 +1,16 @@
-enum AssetProjectType {
+const NOW = new Date();
+
+export const assetProjectDates = {
+  projectStart: new Date(NOW.getTime() - 31 * 24 * 60 * 60 * 1000),
+  projectEndClosed: new Date(NOW.getTime() - 1 * 24 * 60 * 60 * 1000),
+  projectEndOpened: new Date(NOW.getTime() + 1 * 24 * 60 * 60 * 1000),
+
+  subscribeStart: new Date(NOW.getTime() - 10 * 24 * 60 * 60 * 1000),
+  subscribeEndOpened: new Date(NOW.getTime() + 1 * 24 * 60 * 60 * 1000),
+  subscribeEndClosed: new Date(NOW.getTime() - 1 * 24 * 60 * 60 * 1000),
+};
+
+export enum AssetProjectType {
   closed = 'closed',
   active = 'active',
   whitelistOpen = 'whitelistOpen',
@@ -9,169 +21,80 @@ export const createProject = (projectType: AssetProjectType) => {
   switch (projectType) {
     case AssetProjectType.active:
     case AssetProjectType.closed:
-      return { ...baseInfo(projectType), ...projectDates(projectType) };
+      return {
+        ...baseInfo,
+        ...creatingInfo(projectType),
+        ...projectDates(projectType),
+        ...whitelistSubscribePeriod(projectType),
+      };
+
     case AssetProjectType.whitelistOpen:
     case AssetProjectType.whitelistClosed:
-      return { ...baseInfo(projectType), ...projectDates(projectType) };
+      return {
+        ...baseInfo,
+        ...creatingInfo(projectType),
+        ...projectDates(projectType),
+        ...whitelistInfo,
+        ...whitelistSubscribePeriod(projectType),
+      };
   }
 };
 
-const projectDates = (projectType: AssetProjectType) => {
-  const today = new Date();
-
-  const projectStartDate = new Date(today.getTime() - 31 * 24 * 60 * 60 * 1000);
-  const projectEndDate = new Date(
-    projectType === AssetProjectType.closed
-      ? today.getTime() - 1 * 24 * 60 * 60 * 1000 // minus one day from today
-      : today.getTime() + 31 * 24 * 60 * 60 * 1000, // add one 31 day from today
-  );
-
+export const expectedProject = (projectType: AssetProjectType, projectId: number) => {
   return {
-    projectStartAt: projectStartDate.toISOString(),
-    projectEndAt: projectEndDate.toISOString(),
-  };
-};
-
-const baseInfo = (projectType: AssetProjectType) => {
-  return {
+    id: projectId,
+    backgroundImage: `https://cnlp-public-dev.s3.amazonaws.com/random.png`,
+    tokenAvatar: `https://cnlp-public-dev.s3.amazonaws.com/000`,
+    bucket: 'cnlp-public-dev',
+    projectCurrencyIcon: `https://cnlp-public-dev.s3.amazonaws.com/random.png`,
     projectName: `testProjectName-${projectType}`,
-    projectType: 'IDO',
-    projectAddress: '0x533fE4A041512Eb79932aAeD1ECC2Dc36451302D',
-    projectDescription: 'test project description',
-    projectCurrency: 'SHOT',
-    projectCurrencyAddress: '0x8B4558c020785287608D74DD819c4945dBdDF1Cb',
-    projectCurrencyIcon: 'random.png',
-    shortDescription: 'All in one financial service for businesses',
-    network: 'RINKEBY',
-    tokenSymbol: 'AMPR',
-    tokenAddress: '0x35c5568861BcE3C638fA69ba544f749C3112C106',
-    backgroundImage: 'random.png',
-    avatar: '000',
-    showStickyMenu: false,
-    participateButton: null,
-    linkTitle: `${projectType}-${process.hrtime()}`,
-    previewImage: 'random.png',
-    media: {
-      twitter: 'https://twitter.com/test',
-      facebook: 'https://www.facebook.com/test',
-      linkedin: 'https://www.linkedin.com/company/test/',
-      telegram: 'https://t.me/test',
-      projectSite: 'https://projectSite.com',
-    },
+    status: projectType === AssetProjectType.closed ? 'Ended' : 'Sale',
+    sales: [],
+    isNFT: false,
+    chainId: 4,
+    withWhitelist: [AssetProjectType.whitelistOpen, AssetProjectType.whitelistClosed].includes(projectType),
+    ...baseInfo,
+    ...projectDates(projectType),
+    ...whitelistSubscribePeriod(projectType),
   };
 };
 
-export const createProjectWithWhitelist = () => {
+export const expectedMainProject = (projectType: AssetProjectType, projectId: number, linkTitle: string) => {
   return {
-    projectName: 'testProjectNameWithWhitelist',
-    projectType: 'IDO',
-    projectAddress: '0x533fE4A041512Eb79932aAeD1ECC2Dc36451302D',
-    projectDescription: 'test project description',
-    projectCurrency: 'SHOT',
-    projectCurrencyAddress: '0x8B4558c020785287608D74DD819c4945dBdDF1Cb',
-    projectCurrencyIcon: 'random.png',
-    projectStartAt: '2022-03-30',
-    projectEndAt: '2022-07-30',
-    shortDescription: 'All in one financial service for businesses',
-
-    network: 'RINKEBY',
-
-    tokenSymbol: 'AMPR',
-    tokenAddress: '0x35c5568861BcE3C638fA69ba544f749C3112C106',
-
-    backgroundImage: 'random.png',
-    avatar: '000',
-    showStickyMenu: false,
-    participateButton: null,
-    linkTitle: `test-${process.hrtime()}`,
-    previewImage: 'random.png',
-
-    media: {
-      twitter: 'https://twitter.com/test',
-      facebook: 'https://www.facebook.com/test',
-      linkedin: 'https://www.linkedin.com/company/test/',
-      telegram: 'https://t.me/test',
-      projectSite: 'https://projectSite.com',
-    },
-
-    subscribeStartAt: '2022-06-01',
-    subscribeEndAt: '2022-07-01',
-    whitelistProjectInfo: 'Some info about project on whitelist page',
-    whitelistBasicInfo: 'Some info about whitelist',
-    socialTasks: [
-      {
-        socialMedia: 'telegram',
-        taskTitle: 'Join',
-        taskDescription: 'Lorem ipsum',
-        actionTitle: 'Join',
-        actionLink: 'https://link',
-      },
-      {
-        socialMedia: 'facebook',
-        taskTitle: 'Share post',
-        taskDescription: 'Lorem ipsum',
-        actionTitle: 'Share',
-        actionLink: 'https://link',
-      },
-    ],
-  };
-};
-export const createProjectForSale = () => {
-  return {
-    projectName: 'testProjectNameWithWhitelist',
-    projectType: 'IDO',
-    projectAddress: '0x533fE4A041512Eb79932aAeD1ECC2Dc36451302D',
-    projectDescription: 'test project description',
-    projectCurrency: 'SHOT',
-    projectCurrencyAddress: '0x8B4558c020785287608D74DD819c4945dBdDF1Cb',
-    projectCurrencyIcon: 'random.png',
-    projectStartAt: '2022-03-30',
-    projectEndAt: '2022-07-30',
-    shortDescription: 'All in one financial service for businesses',
-
-    network: 'RINKEBY',
-
-    tokenSymbol: 'AMPR',
-    tokenAddress: '0x35c5568861BcE3C638fA69ba544f749C3112C106',
-
-    backgroundImage: 'random.png',
-    avatar: '000',
-    showStickyMenu: false,
-    linkTitle: `test-${process.hrtime()}`,
-    previewImage: 'random.png',
-
-    media: {
-      twitter: 'https://twitter.com/test',
-      facebook: 'https://www.facebook.com/test',
-      linkedin: 'https://www.linkedin.com/company/test/',
-      telegram: 'https://t.me/test',
-      projectSite: 'https://projectSite.com',
-    },
-  };
-};
-
-export const savedProject = [
-  {
-    id: 0,
+    id: projectId,
+    linkTitle,
     hardcap: 0,
     projectCurrency: 'SHOT',
-    projectEndAt: '2022-07-30T00:00:00.000Z',
-    projectStartAt: '2022-03-30T00:00:00.000Z',
-    projectName: 'testProjectNameWithWhitelist',
-    subscribeEndAt: null,
-    subscribeStartAt: null,
+    projectName: `testProjectName-${projectType}`,
     shortDescription: 'All in one financial service for businesses',
     previewImage: 'https://cnlp-public-dev.s3.amazonaws.com/random.png',
-    linkTitle: 'test-715097,726025666',
-    status: 'Sale',
     network: 'RINKEBY',
     isNFT: false,
-  },
-];
+    status: projectType === AssetProjectType.closed ? 'Ended' : 'Sale',
+    ...projectDates(projectType),
+    ...whitelistSubscribePeriod(projectType),
+  };
+};
 
-export const projectByLink = {
-  backgroundImage: 'https://cnlp-public-dev.s3.amazonaws.com/random.png',
-  id: 0,
+const projectDates = (projectType: AssetProjectType) => {
+  return {
+    projectStartAt: assetProjectDates.projectStart.toISOString(),
+    projectEndAt:
+      projectType === AssetProjectType.closed
+        ? assetProjectDates.projectEndClosed.toISOString()
+        : assetProjectDates.projectEndOpened.toISOString(),
+  };
+};
+
+const baseInfo = {
+  projectAddress: '0x533fE4A041512Eb79932aAeD1ECC2Dc36451302D',
+  projectDescription: 'test project description',
+  projectCurrency: 'SHOT',
+  projectCurrencyAddress: '0x8B4558c020785287608D74DD819c4945dBdDF1Cb',
+  shortDescription: 'All in one financial service for businesses',
+  tokenSymbol: 'AMPR',
+  showStickyMenu: false,
+  participateButton: null,
   media: {
     twitter: 'https://twitter.com/test',
     facebook: 'https://www.facebook.com/test',
@@ -179,27 +102,60 @@ export const projectByLink = {
     telegram: 'https://t.me/test',
     projectSite: 'https://projectSite.com',
   },
-  projectDescription: 'test project description',
-  projectName: 'testProjectNameWithWhitelist',
-  shortDescription: 'All in one financial service for businesses',
-  subscribeEndAt: null,
-  subscribeStartAt: null,
-  projectStartAt: '2022-03-30T00:00:00.000Z',
-  projectEndAt: '2022-07-30T00:00:00.000Z',
-  participateButton: null,
-  bucket: 'cnlp-public-dev',
-  isNFT: false,
-  projectCurrency: 'SHOT',
-  projectCurrencyAddress: '0x8B4558c020785287608D74DD819c4945dBdDF1Cb',
-  tokenAvatar: 'https://cnlp-public-dev.s3.amazonaws.com/000',
-  tokenSymbol: 'AMPR',
-  projectAddress: '0x533fE4A041512Eb79932aAeD1ECC2Dc36451302D',
-  showStickyMenu: false,
-  chainId: 4,
-  projectCurrencyIcon: 'https://cnlp-public-dev.s3.amazonaws.com/random.png',
-  status: 'Sale',
-  sales: [],
-  withWhitelist: false,
+};
+
+const creatingInfo = (projectType: AssetProjectType) => {
+  return {
+    projectName: `testProjectName-${projectType}`,
+    projectType: 'IDO',
+    projectCurrencyIcon: 'random.png',
+    network: 'RINKEBY',
+    tokenAddress: '0x35c5568861BcE3C638fA69ba544f749C3112C106',
+    backgroundImage: 'random.png',
+    avatar: '000',
+    linkTitle: `${projectType}-${process.hrtime()}`,
+    previewImage: 'random.png',
+  };
+};
+
+const whitelistSubscribePeriod = (projectType: AssetProjectType) => {
+  switch (projectType) {
+    case AssetProjectType.active:
+    case AssetProjectType.closed:
+      return {
+        subscribeStartAt: null,
+        subscribeEndAt: null,
+      };
+    default:
+      return {
+        subscribeStartAt: assetProjectDates.subscribeStart.toISOString(),
+        subscribeEndAt:
+          projectType === AssetProjectType.whitelistClosed
+            ? assetProjectDates.projectEndClosed.toISOString()
+            : assetProjectDates.projectEndOpened.toISOString(),
+      };
+  }
+};
+
+const whitelistInfo = {
+  whitelistProjectInfo: 'Some info about project on whitelist page',
+  whitelistBasicInfo: 'Some info about whitelist',
+  socialTasks: [
+    {
+      socialMedia: 'telegram',
+      taskTitle: 'Join',
+      taskDescription: 'Lorem ipsum',
+      actionTitle: 'Join',
+      actionLink: 'https://link',
+    },
+    {
+      socialMedia: 'facebook',
+      taskTitle: 'Share post',
+      taskDescription: 'Lorem ipsum',
+      actionTitle: 'Share',
+      actionLink: 'https://link',
+    },
+  ],
 };
 
 export const updateProjectFields = {

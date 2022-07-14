@@ -3,7 +3,7 @@ import request from 'supertest';
 import { admin } from '../../../src/admin/app';
 import { Project } from '../../../src/db/entity/Project';
 import { loginCredentials } from '../../assets/login';
-import { createProjectWithWhitelist, updateProjectFields } from '../../assets/project';
+import { AssetProjectType, createProject, updateProjectFields } from '../../assets/project';
 
 import { dbClear, dbConnection } from '../../testDb';
 
@@ -34,7 +34,7 @@ describe('test admin project endpoints', () => {
     const res = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectWithWhitelist());
+      .send(createProject(AssetProjectType.whitelistOpen));
 
     expect(res.statusCode).toBe(200);
     expect(typeof res.body.id).toBe('number');

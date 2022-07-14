@@ -5,7 +5,7 @@ import { admin } from '../../../src/admin/app';
 import { Project } from '../../../src/db/entity/Project';
 import { createHeroSection, updateHeroSection } from '../../assets/heroSection';
 import { loginCredentials } from '../../assets/login';
-import { createProjectWithWhitelist } from '../../assets/project';
+import { AssetProjectType, createProject } from '../../assets/project';
 
 import { dbClear, dbConnection } from '../../testDb';
 
@@ -35,7 +35,7 @@ describe('test admin heroSection endpoints', () => {
     const firstProjectResponse = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectWithWhitelist());
+      .send(createProject(AssetProjectType.whitelistOpen));
 
     expect(firstProjectResponse.statusCode).toBe(200);
     expect(typeof firstProjectResponse.body.id).toBe('number');
@@ -46,7 +46,7 @@ describe('test admin heroSection endpoints', () => {
     const secondProjectResponse = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectWithWhitelist());
+      .send(createProject(AssetProjectType.whitelistOpen));
 
     expect(secondProjectResponse.statusCode).toBe(200);
     expect(typeof secondProjectResponse.body.id).toBe('number');

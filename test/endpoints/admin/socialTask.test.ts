@@ -5,7 +5,8 @@ import { admin } from '../../../src/admin/app';
 import { Project } from '../../../src/db/entity/Project';
 import { loginCredentials } from '../../assets/login';
 import {
-  createProjectWithWhitelist,
+  AssetProjectType,
+  createProject,
   createSocialTaskForWhitelistedProject,
   updateSocialTaskForWhitelistedProject,
 } from '../../assets/project';
@@ -38,7 +39,7 @@ describe('test admin socialTask endpoints', () => {
     const projectResponse = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createProjectWithWhitelist());
+      .send(createProject(AssetProjectType.whitelistOpen));
 
     expect(projectResponse.statusCode).toBe(200);
     expect(typeof projectResponse.body.id).toBe('number');
