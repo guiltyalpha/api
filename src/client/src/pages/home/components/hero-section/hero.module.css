@@ -181,13 +181,8 @@
     margin-top: 18px;
   }
 
-  .text {
-    /* flex: initial; */
-  }
-
   .button button {
     width: auto;
-    /* flex: initial; */
   }
 }
 
