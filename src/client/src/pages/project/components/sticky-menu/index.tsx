@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import { TransactionRequest } from '@ethersproject/abstract-provider/src.ts';
 import { NumberFormatValues, SourceInfo } from 'react-number-format';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 import { isDesktop, isMobile } from 'react-device-detect';
 import { Box } from '@mui/material';
 import classnames from 'classnames';
@@ -44,7 +43,6 @@ export const StickyMenu = ({
   projectLinkTitle,
 }: MenuParams) => {
   const componentMounted = useRef(true);
-  const navigate = useNavigate();
 
   const wallet = useSelector((state: RootState) => state.wallet);
   let tokenInfo = useSelector((state: RootState) => state.allowance);
@@ -219,7 +217,7 @@ export const StickyMenu = ({
     }
 
     if (wallet.isConnected && project.withWhitelist && checkWhitelistingPeriod() && !isWhitelistingCandidate) {
-      navigate(`/whitelisting/${projectLinkTitle}`);
+      window.open(`/whitelisting/${projectLinkTitle}`, '_blank', 'noopener,noreferrer');
       return;
     }
 
@@ -805,6 +803,7 @@ export const StickyMenu = ({
                     || (
                       wallet.isConnected
                       && tokenInfo.isTokenApproved
+                      && checkSalePeriod()
                       && (
                         ( !tokenInputValue || tokenInputValue === '0' )
                         || ( !currencyInputValue || currencyInputValue === '0' )
