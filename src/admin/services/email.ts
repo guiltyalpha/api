@@ -12,11 +12,18 @@ export const getEmails = async () => {
 };
 
 export const saveEmails = async (emails: string[]) => {
-  await Promise.all(
-    emails.map((x) => {
-      getRepository(EmailSubscription).save({ email: x });
+  await getRepository(EmailSubscription).save(
+    emails.map((email) => {
+      return {
+        email,
+      };
     }),
   );
+  // await Promise.all(
+  //   emails.map((x) => {
+  //     getRepository(EmailSubscription).save({ email: x });
+  //   }),
+  // );
 
   return true;
 };

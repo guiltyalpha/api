@@ -6,25 +6,20 @@ import { emailList } from './../../assets/email';
 import { loginCredentials } from '../../assets/login';
 import { dbConnection, dbTruncate } from '../../testDb';
 import { EmailSubscription } from '../../../src/db/entity/EmailSubscription';
+import { generateToken } from '../../../src/admin/services/generateToken';
+import { Connection } from 'typeorm';
 
 describe('test admin email endpoints', () => {
-  let connection, bearer;
+  let connection: Connection;
+  let bearer;
   beforeAll(async () => {
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
     connection = await dbConnection();
   });
 
   afterAll(async () => {
-    await dbTruncate(connection, EmailSubscription);
+    // await dbTruncate(connection, EmailSubscription);
     await connection.close();
-  });
-
-  test('get bearer for decimals endpoints', async () => {
-    const res = await request(admin).post('/login').send(loginCredentials.correct);
-
-    expect(res.statusCode).toBe(200);
-    expect(typeof res.body.token).toBe('string');
-
-    bearer = res.body.token;
   });
 
   test('save emails', async () => {
@@ -33,9 +28,28 @@ describe('test admin email endpoints', () => {
       .set('Authorization', 'bearer ' + bearer)
       .send(emailList);
     expect(res.statusCode).toBe(200);
+
+    const emailRepository = connection.getRepository(EmailSubscription);
+
+    const emailRecords = await (await emailRepository.find({})).filter((anEmail) => emailList.includes(anEmail.email));
+    const emails = emailRecords.map((anEmail) => anEmail.email);
+
+    expect(emails).toEqual(expect.arrayContaining(emailList));
+
+    await emailRepository.remove(emailRecords);
   });
 
   test('get emails and check', async () => {
+    const emailRepository = connection.getRepository(EmailSubscription);
+
+    const emailRecords = await emailRepository.save(
+      emailList.map((anEmail) => {
+        return {
+          email: anEmail,
+        };
+      }),
+    );
+
     const res = await request(admin)
       .get('/admin/email')
       .set('Authorization', 'bearer ' + bearer)
@@ -43,5 +57,7 @@ describe('test admin email endpoints', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual(expect.arrayContaining(emailList));
+
+    await emailRepository.remove(emailRecords);
   });
 });
