@@ -11,6 +11,8 @@ export const assetProjectDates = {
   subscribeStart: new Date(NOW.getTime() - 10 * 24 * 60 * 60 * 1000),
   subscribeEndOpened: new Date(NOW.getTime() + 1 * 24 * 60 * 60 * 1000),
   subscribeEndClosed: new Date(NOW.getTime() - 1 * 24 * 60 * 60 * 1000),
+
+  socialTask: new Date(),
 };
 
 export enum AssetProjectType {
@@ -188,4 +190,25 @@ export const createSocialTaskForWhitelistedProject = {
 export const updateSocialTaskForWhitelistedProject = {
   taskTitle: 'updated title',
   taskDescription: 'updated description',
+};
+
+export const savedWhitelistInfo = (projectId: number, socialTaskId: number, createdAt: string) => {
+  return {
+    projectId,
+    projectName: 'testProjectName-whitelistOpen',
+    projectInfo: 'Some info about project on whitelist page',
+    basicInfo: 'Some info about whitelist',
+    socialTasks: [
+      {
+        id: socialTaskId,
+        socialMedia: 'reddit',
+        taskTitle: 'some title',
+        taskDescription: 'some description',
+        actionTitle: 'subscribe',
+        actionLink: 'randomlink',
+        createdAt,
+        projectId,
+      },
+    ],
+  };
 };

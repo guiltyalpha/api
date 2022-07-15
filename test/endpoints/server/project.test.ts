@@ -1,24 +1,28 @@
 import 'jest';
 import request from 'supertest';
-import { Network, Project } from '../../../src/db/entity';
+import { HeroSection, Network, Project, SocialTask } from '../../../src/db/entity';
 
 import { server } from '../../../src/server/app';
+import { createHeroSection, savedHeroSection } from '../../assets/heroSection';
 import { createNetwork } from '../../assets/network';
 import {
   AssetProjectType,
   createProject,
+  createSocialTaskForWhitelistedProject,
   expectedMainProject,
   expectedProject,
   getProjectStatus,
+  savedWhitelistInfo,
 } from '../../assets/project';
 
 import { dbClear, dbConnection, dbSave } from '../../testDb';
 
 describe('test server project endpoints', () => {
   const removingProjectIds: number[] = [];
-  let connection, networkId;
+  let connection, networkId, heroProjectId, socialTaskId;
 
   let activeProject, closedProject, openWhitelistProject, closedWhitelistProject;
+  let socialTask;
 
   beforeAll(async () => {
     connection = await dbConnection();
@@ -65,9 +69,29 @@ describe('test server project endpoints', () => {
       id: savedClosedWhitelistProject.id,
       linkTitle: savedClosedWhitelistProject.linkTitle,
     };
+
+    const savedHeroProject = (await dbSave(
+      connection,
+      HeroSection,
+      createHeroSection(activeProject.id, true),
+    )) as HeroSection;
+    heroProjectId = savedHeroProject.id;
+
+    const savedSociaTaskForWhitelistProject = (await dbSave(connection, SocialTask, {
+      ...createSocialTaskForWhitelistedProject,
+      projectId: openWhitelistProject.id,
+    })) as SocialTask;
+    socialTaskId = savedSociaTaskForWhitelistProject.id;
+
+    socialTask = {
+      id: socialTaskId,
+      createdAt: savedSociaTaskForWhitelistProject.createdAt,
+    };
   });
 
   afterAll(async () => {
+    await dbClear(connection, SocialTask, 'id', [socialTaskId]);
+    await dbClear(connection, HeroSection, 'id', [heroProjectId]);
     await dbClear(connection, Project, 'id', removingProjectIds);
     await dbClear(connection, Network, 'id', [networkId]);
     await connection.close();
@@ -153,6 +177,30 @@ describe('test server project endpoints', () => {
         id: closedProject.id,
         status: getProjectStatus(AssetProjectType.closed),
       }),
+    );
+  });
+
+  test('get main section(hero projects)', async () => {
+    const res = await request(server).get(`/api/main`);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining(
+          savedHeroSection(activeProject.id, 1, activeProject.linkTitle, 'testProjectName-active'),
+        ),
+      ]),
+    );
+  });
+
+  test('get whitelist data for project', async () => {
+    const res = await request(server).get(`/api/project/${openWhitelistProject.linkTitle}/whitelist`);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.objectContaining(
+        savedWhitelistInfo(openWhitelistProject.id, socialTaskId, socialTask.createdAt.toISOString()),
+      ),
     );
   });
 });
