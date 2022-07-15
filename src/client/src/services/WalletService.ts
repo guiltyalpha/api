@@ -53,8 +53,8 @@ export class WalletService {
       balance: WalletService.toNumber(value),
       isTokenApproved,
       decimals,
-    }
-  };
+    };
+  }
 
   public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<boolean> {
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
@@ -71,10 +71,10 @@ export class WalletService {
     try {
       await contract.approve(projectAddress, value);
       return Promise.resolve(true);
-    } catch(err) {
+    } catch (err) {
       return Promise.resolve(false);
     }
-  };
+  }
 
   public static getShortAddress(address: string): string {
     return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
@@ -83,6 +83,7 @@ export class WalletService {
   public static async checkNetwork(chainId: number, providerChainId: number): Promise<NetworkChangeStatus> {
     if (chainId && chainId !== providerChainId) {
       const id = chainId.toString(16);
+
       try {
         await WalletService.switchNetwork(id);
 
@@ -90,7 +91,7 @@ export class WalletService {
       } catch (error: any) {
         const { code } = error;
 
-        if(code === 4902) {
+        if (code === 4902) {
           await WalletService.addNewNetwork(id, chainId);
           return Promise.resolve('initial');
         }
@@ -115,14 +116,14 @@ export class WalletService {
     try {
       const networks = store.getState().wallet.networks;
 
-      if(!networks.length) {
+      if (!networks.length) {
         return Promise.reject('Network list is empty');
       }
 
       const networkData = networks.find(el => el.chainId === chainId);
 
-      if(!networkData) {
-        return Promise.reject("Network does not found");
+      if (!networkData) {
+        return Promise.reject('Network does not found');
       }
 
       return await WalletService.ethereum.request({
@@ -131,7 +132,7 @@ export class WalletService {
           {
             chainId: `0x${id}`,
             chainName: networkData.networkName,
-            rpcUrls: [networkData.rpcUrl]
+            rpcUrls: [networkData.rpcUrl],
           },
         ],
       });
