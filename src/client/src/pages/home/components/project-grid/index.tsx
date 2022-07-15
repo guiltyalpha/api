@@ -51,6 +51,7 @@ export const ProjectGrid = ({
 
         { nav && (
           <Box
+            className={ st['see-more'] }
             mr={ { xs: 1, sm: 2, xl: 5.87 } }
           >{ nav  }</Box>
         ) }
@@ -131,6 +132,14 @@ export const ProjectGrid = ({
           </div>
         </Splide>
       ) }
+
+      <Box
+        className={ st.footer }
+        component="footer"
+        mt={ 1.5 }
+      >
+        { nav && <Box>{ nav }</Box> }
+      </Box>
     </Box>
   );
 }

@@ -40,11 +40,13 @@ export const Item = ({
             className="c-font-16-22 c-md-font-20-24 c-font-color"
             component="p"
             mt={ { xs: 1, md: 1.75 } }
+            mb={ { xs: 'auto' }}
           >
             { data.description }
           </Box>
 
           <Box
+            className={ st.button }
             mt={ { xs: 2, sm: 3, md: 4.75 } }
           >
             <Button

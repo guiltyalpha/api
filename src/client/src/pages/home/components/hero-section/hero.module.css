@@ -40,6 +40,7 @@
 
 .content {
   width: 100%;
+  flex: 1;
   position: relative;
   padding: 16px;
   display: flex;
@@ -70,7 +71,16 @@
 
 .text {
   width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   order: 1;
+}
+
+.button button {
+  width: 100%;
+  flex: 1;
+  margin-top: auto;
 }
 
 .list {
@@ -170,6 +180,15 @@
   .pagination {
     margin-top: 18px;
   }
+
+  .text {
+    /* flex: initial; */
+  }
+
+  .button button {
+    width: auto;
+    /* flex: initial; */
+  }
 }
 
 @media (min-width: 1280px) {
@@ -208,7 +227,12 @@
   }
 
   .text {
+    flex: initial;
     padding: 42px 25px;
+  }
+
+  .button button {
+    flex: initial;
   }
 }
 

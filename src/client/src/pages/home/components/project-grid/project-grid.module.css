@@ -17,6 +17,15 @@
   margin-left: -12px;
 }
 
+.see-more {
+  display: none;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+}
+
 .nav {
   position: absolute;
   top: 50%;
@@ -54,6 +63,14 @@
 @media (min-width: 768px) {
   .wrapper {
     padding-left: 24px;
+  }
+
+  .see-more {
+    display: block;
+  }
+
+  .footer {
+    display: none;
   }
 }
 
