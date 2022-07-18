@@ -1,4 +1,4 @@
-import { getManager } from 'typeorm';
+import { Connection, getManager } from 'typeorm';
 
 import { entities } from '../src/db/entity';
 import { initDBConnection } from '../src/db/initDBConnection';
@@ -41,4 +41,24 @@ export function dbSave(connection, entity, data) {
   if (!isEntityExist) throw new Error();
 
   return connection.getRepository(entity).save(data);
+}
+
+export class TestDb {
+  constructor(private connection: Connection) {}
+
+  async save<T>(Entity, data): Promise<T> {
+    return this.connection.getRepository(Entity).save(data as T);
+  }
+
+  async findOneById<T>(Entity, id): Promise<T> {
+    const record = await this.connection.getRepository(Entity).findOne({
+      id,
+    });
+
+    return record as T;
+  }
+
+  deleteById(Entity, id) {
+    return this.connection.getRepository(Entity).delete(id);
+  }
 }

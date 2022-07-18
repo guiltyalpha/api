@@ -43,6 +43,28 @@ export const createProject = (projectType: AssetProjectType) => {
   }
 };
 
+export const saveProject = (projectType: AssetProjectType, id: number, linkTitle: string) => {
+  switch (projectType) {
+    case AssetProjectType.active:
+    case AssetProjectType.closed:
+      return {
+        ...baseInfo,
+        ...savingInfo(projectType, id, linkTitle),
+        ...projectDates(projectType),
+      };
+
+    case AssetProjectType.whitelistOpen:
+    case AssetProjectType.whitelistClosed:
+      return {
+        ...baseInfo,
+        ...savingInfo(projectType, id, linkTitle),
+        ...projectDates(projectType),
+        whitelistProjectInfo: 'Some info about project on whitelist page',
+        whitelistBasicInfo: 'Some info about whitelist',
+      };
+  }
+};
+
 export const expectedProject = (projectType: AssetProjectType, projectId: number) => {
   return {
     id: projectId,
@@ -149,6 +171,27 @@ const creatingInfo = (projectType: AssetProjectType) => {
     avatar: '000',
     linkTitle: `${projectType}-${process.hrtime()}`,
     previewImage: 'random.png',
+  };
+};
+
+const savingInfo = (projectType: AssetProjectType, id: number, linkTitle: string) => {
+  return {
+    id,
+    linkTitle,
+    projectName: `testProjectName-${projectType}`,
+    projectType: 'IDO',
+    projectCurrencyIcon: 'random.png',
+    network: 'RINKEBY',
+    tokenAddress: '0x35c5568861BcE3C638fA69ba544f749C3112C106',
+    backgroundImage: 'random.png',
+    avatar: '000',
+    previewImage: 'random.png',
+    projectCurrencyDecimals: 0,
+    tokenDecimals: 0,
+    sales: [],
+    socialTasks: [],
+    whitelistBasicInfo: null,
+    whitelistProjectInfo: null,
   };
 };
 
