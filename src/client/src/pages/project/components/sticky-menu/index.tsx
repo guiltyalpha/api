@@ -24,7 +24,7 @@ import {
   eventEmitter,
 } from '@services';
 
-import { MenuParams, SaleData, WalletData, WalletTokenData } from '@models';
+import { ButtonType, MenuParams, SaleData, WalletData, WalletTokenData } from '@models';
 
 import { Button, Image } from '@components';
 
@@ -86,11 +86,16 @@ export const StickyMenu = ({
   const SUBMIT_BUTTON_NAMES = {
     CONNECT_WALLET: 'Connect Wallet',
     BUY_NOW: 'Buy Now',
-    SALE_ENDED: 'Sale Ended',
     APPLY_NOW: 'Apply Now',
     SUCCESS: 'Success',
     REJECTED: 'Rejected',
     FAILED: 'Failed',
+  };
+
+  const buttonStyle: {[key: string]: ButtonType} = {
+    [SUBMIT_BUTTON_NAMES.SUCCESS]: 'checked',
+    [SUBMIT_BUTTON_NAMES.REJECTED]: 'error',
+    [SUBMIT_BUTTON_NAMES.FAILED]: 'error',
   };
 
   const MAX_SOLD_OUT_PROGRESS_VALUE = 99.995;
@@ -191,6 +196,10 @@ export const StickyMenu = ({
   }
 
   async function processConnectWallet() {
+    const walletDispatchData = await dispatch(fetchWalletData());
+
+    if (!WalletService.ethereum) return;
+
     const state = await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
 
     if (state === 'rejected') return;
@@ -198,7 +207,6 @@ export const StickyMenu = ({
     if (!wallet.isConnected) {
       checkWhitelistCandidate();
 
-      const walletDispatchData = await dispatch(fetchWalletData());
       const tokenAllowanceDispatchData = await dispatch(checkTokenAllowance({
         projectCurrencyAbi,
         projectAddress: project.projectAddress,
@@ -626,9 +634,10 @@ export const StickyMenu = ({
 
     if (value < 0.00001) return;
 
-    const formattedValue = HelperService.addNumberSeparator(value);
+    const calculatedValue = isNFT ? value * sale.pricePerToken : value;
+    const formattedValue = HelperService.addNumberSeparator(calculatedValue);
 
-    onCurrencyChange()({ floatValue: value, formattedValue, value: formattedValue });
+    onCurrencyChange()({ floatValue: calculatedValue, formattedValue, value: formattedValue });
   };
 
   return (
@@ -795,7 +804,7 @@ export const StickyMenu = ({
               { (isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) && (
                 <Button
                   className="c-full-width"
-                  style="primary" // change type of button to error when error will be true
+                  style={ buttonStyle[buttonName] || 'primary' }
                   loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
                   disabled={
                     (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
