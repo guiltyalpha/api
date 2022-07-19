@@ -62,6 +62,7 @@ export const StickyMenu = ({
     [SUBMIT_BUTTON_NAMES.FAILED]: 'error',
   };
 
+  const REVERTED_TRANSACTION_CODE = 0;
   const MAX_SOLD_OUT_PROGRESS_VALUE = 99.995;
   const EXCEEDING_ALLOCATION_ERROR_REASON = 'You\'re exceeding total remaining allocation';
 
@@ -160,7 +161,7 @@ export const StickyMenu = ({
     eventEmitter.subscribe(EVENTS.CONNECT_WALLET, processConnectApproveBuyActions);
     eventEmitter.subscribe(EVENTS.DISCONNECT_WALLET, resetTokenData);
     eventEmitter.subscribe(EVENTS.CHECK_APPROVE_STATUS, checkButtonState);
-    eventEmitter.subscribe(EVENTS.APPROVE_TOKEN, checkApproveTokenState);
+    eventEmitter.subscribe(EVENTS.APPROVE_TOKEN, checkSaleUnavailability);
 
     return () => {
       eventEmitter.unsubscribe(EVENTS.CONNECT_WALLET);
@@ -244,15 +245,28 @@ export const StickyMenu = ({
     }
 
     if (wallet.isConnected && !tokenInfo.isTokenApproved) {
-      const { payload: approved } = await dispatch(approveToken({
+      if (componentMounted.current) {
+        setLoading(true);
+      }
+
+      const data = await dispatch(approveToken({
         projectCurrencyAbi,
         projectAddress: project.projectAddress,
         projectChainId: project.chainId,
         projectCurrencyAddress: project.projectCurrencyAddress,
         amount: allowance,
       }));
+      const transactionHash = data.payload as string;
+      const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+      const state = await provider.waitForTransaction(transactionHash);
 
-      eventEmitter.dispatch(EVENTS.APPROVE_TOKEN, approved);
+      if (state.status !== REVERTED_TRANSACTION_CODE) {
+        eventEmitter.dispatch(EVENTS.APPROVE_TOKEN);
+      }
+
+      if (componentMounted.current) {
+        setLoading(false);
+      }
     }
 
     if (wallet.isConnected && tokenInfo.isTokenApproved) {
@@ -398,11 +412,9 @@ export const StickyMenu = ({
       }
 
       const transaction = await signer.sendTransaction(tx);
-
       const state = await provider.waitForTransaction(transaction.hash);
-      const revertedTransactionCode = 0;
 
-      if (state.status === revertedTransactionCode) {
+      if (state.status === REVERTED_TRANSACTION_CODE) {
         const completedTransaction = await provider.getTransaction(transaction.hash);
         const code = await provider.call(completedTransaction, completedTransaction.blockNumber);
         const reason = hex_to_ascii(code.substring(138));
@@ -484,12 +496,6 @@ export const StickyMenu = ({
       }
 
       await refreshAccountAvailableAllocation();
-    }
-  }
-
-  async function checkApproveTokenState(isApproved: boolean) {
-    if (isApproved) {
-      checkSaleUnavailability();
     }
   }
 
