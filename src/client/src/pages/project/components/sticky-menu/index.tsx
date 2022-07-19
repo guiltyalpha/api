@@ -98,6 +98,10 @@ export const StickyMenu = ({
   const tokenCurrency = project.tokenSymbol;
   const currency = project.projectCurrency;
   const goal = `${hardcap} ${isNFT ? 'NFT' : currency}`;
+  const subscribeStarDateTimestamp = +new Date(project.subscribeStartAt);
+  const subscribeEndDateTimestamp = +new Date(project.subscribeEndAt);
+  const projectStartDateTimestamp = +new Date(project.projectStartAt);
+  const projectEndDateTimestamp = +new Date(project.projectEndAt);
 
   let balanceFontSizeClass = 'c-font-16-22';
 
@@ -340,15 +344,19 @@ export const StickyMenu = ({
   }
 
   function checkWhitelistingPeriod(): boolean {
+    const now = Date.now();
+
     return project.subscribeStartAt && project.subscribeEndAt
-      && new Date() >= new Date(project.subscribeStartAt)
-      && new Date() <= new Date(project.subscribeEndAt);
+      && now >= subscribeStarDateTimestamp
+      && now <= subscribeEndDateTimestamp;
   }
 
   function checkSalePeriod(): boolean {
+    const now = Date.now();
+
     return project.projectStartAt && project.projectEndAt
-      && new Date() >= new Date(project.projectStartAt)
-      && new Date() <= new Date(project.projectEndAt);
+      && now >= projectStartDateTimestamp
+      && now <= projectEndDateTimestamp;
   }
 
   function hex_to_ascii(str: string): string {
@@ -409,6 +417,8 @@ export const StickyMenu = ({
         });
 
         if (componentMounted.current) {
+          setTokenInputValue('');
+          setCurrencyInputValue('');
           setLoading(false);
           setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
         }
@@ -642,10 +652,10 @@ export const StickyMenu = ({
 
     if (value < 0.00001) return;
 
-    const calculatedValue = isNFT ? value * sale.pricePerToken : value;
-    const formattedValue = HelperService.addNumberSeparator(calculatedValue);
+    const formattedValue = HelperService.addNumberSeparator(value);
+    const changeFn = isNFT ? onTokenChange() : onCurrencyChange();
 
-    onCurrencyChange()({ floatValue: calculatedValue, formattedValue, value: formattedValue });
+    changeFn({ floatValue: value, formattedValue, value: formattedValue });
   };
 
   return (
@@ -777,8 +787,7 @@ export const StickyMenu = ({
               tokenInfo.isTokenApproved && checkSalePeriod()
               || !checkSalePeriod()
             )
-            && new Date() < new Date(project.projectEndAt)
-            && !( wallet.status === 'pending' || tokenInfo.status === 'pending' || loading )
+            && Date.now() < projectEndDateTimestamp
             && (
               <Calculator
                 isNFT={ isNFT }
@@ -814,8 +823,8 @@ export const StickyMenu = ({
                   className="c-full-width"
                   style={ buttonStyle[buttonName] || 'primary' }
                   loading={ wallet.status === 'pending' || tokenInfo.status === 'pending' || loading }
-                  disabled={
-                    (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
+                  disabled={ loading
+                    || (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
                     || wallet.isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved
                     || (
                       wallet.isConnected
