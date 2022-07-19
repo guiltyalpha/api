@@ -781,6 +781,7 @@ export const StickyMenu = ({
           }
 
           { wallet.isConnected
+            && saleDate
             && progress !== 100
             && !checkWhitelistingState()
             && (
@@ -804,13 +805,13 @@ export const StickyMenu = ({
               />
             )
           }
-          { new Date() > new Date(project.projectEndAt)  ? (
+          { new Date() > new Date(project.projectEndAt) && saleDate ? (
             <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
               <p className={ st.label }>
                 <span className="c-font-color c-fw-500">SALE ENDED!</span>
               </p>
             </div>
-          ) : progress === 100 && !exceedingAllocation ? (
+          ) : progress === 100 && !exceedingAllocation && saleDate ? (
             <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
               <p className={ st.label }>
                 <span className="c-font-color c-fw-500">SOLD OUT!</span>
