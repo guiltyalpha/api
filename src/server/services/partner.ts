@@ -1,0 +1,23 @@
+import { getRepository } from 'typeorm';
+
+import { GetPartners } from '../../shared/interfaces';
+import { Partner } from '../../db/entity/Partner';
+
+export const getPartners = async (): Promise<GetPartners[]> => {
+  const partners = await getRepository(Partner).find({
+    order: { priorityNumber: 'ASC' },
+  });
+
+  return partners
+    .filter((aPartner) => aPartner.status)
+    .map((aPartner) => {
+      return {
+        id: aPartner.id,
+        title: aPartner.title,
+        description: aPartner.description,
+        image: aPartner.image,
+        link: aPartner.link,
+        priorityNumber: aPartner.priorityNumber,
+      };
+    });
+};
