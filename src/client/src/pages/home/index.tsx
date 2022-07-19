@@ -92,7 +92,7 @@ export const Home = () => {
           title="Upcoming projects"
           nav={
             <Button
-              type="link"
+              style="link"
               href="/launcher"
               target="_self"
             >See all</Button>

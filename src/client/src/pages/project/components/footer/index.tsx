@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 
 import { IProjectData, IMarkdown } from '../../models';
 
-import { Button, Link, SocialMedia } from '@components';
+import { Button, SocialMedia } from '@components';
 
 import { Markdown } from '../markdown';
 
@@ -21,6 +21,10 @@ export const Footer = ({
       { markdownData && (
         <Markdown bucket={ markdownData.bucket }>{ markdownData.md }</Markdown>
       ) }
+
+      <Box mt={ 3 }>
+        <h2 className="c-font-32-38">{ projectData.project?.projectName }</h2>
+      </Box>
 
       <Box mt={ 0.75 }>
         <SocialMedia
@@ -40,10 +44,10 @@ export const Footer = ({
         />
       </Box>
 
-      <Box mt={ 3 }>
+      <Box mt={ 3 } mb={ 5 }>
         { projectData.project?.participateButton &&
           <Button
-            type="primary"
+            style="primary"
             href={ projectData.project.participateButton }
             target="_blank"
           >

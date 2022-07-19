@@ -31,7 +31,7 @@ export const ProjectCard = ({
         isNFT={ isNFT }
       >
         <Box
-          mt={ 4.75 }
+          mt={ 2 }
         >
           <div className="c-flex-between">
             <p className="c-font-14-19 c-fw-400 c-font-color-2">Sale Date:</p>

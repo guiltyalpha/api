@@ -1,6 +1,9 @@
 import React from 'react';
 import classnames from 'classnames';
 import { NavLink } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+
+import { updateIsMenuOpen } from '@store/reducers';
 
 import { Icon } from '@components';
 import { PATHS, IMenuItem } from '../../models';
@@ -20,6 +23,8 @@ export const Sublinks = ({
   status,
   handleOpenMenu,
 }: Props) => {
+  const dispatch = useDispatch();
+
   return (
     <>
       { status ? (
@@ -56,6 +61,11 @@ export const Sublinks = ({
                       to={ sublink.path }
                       target="_self"
                       className={ sublink => classnames({ [st.active]: sublink.isActive }, 'c-font-14-17') }
+                      onClick={ () => {
+                        if( sublink.closeMenu ) {
+                          dispatch(updateIsMenuOpen(false))
+                        }
+                      } }
                     >
                       <span>{ sublink.title }</span>
                     </NavLink>
@@ -67,6 +77,11 @@ export const Sublinks = ({
                       href={ sublink.path }
                       target="_blank"
                       rel="noreferrer"
+                      onClick={ () => {
+                        if( sublink.closeMenu ) {
+                          dispatch(updateIsMenuOpen(false))
+                        }
+                      } }
                     >
                       <span>{ sublink.title }</span>
                     </a>

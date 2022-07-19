@@ -107,6 +107,7 @@ const models: TsoaRoute.Models = {
             "gasLimit": {"dataType":"double","required":true},
             "gasPrice": {"dataType":"double","required":true},
             "hideAllocation": {"dataType":"boolean","required":true},
+            "hideProgress": {"dataType":"boolean","required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "updatedAt": {"dataType":"datetime","required":true},
             "deletedAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
@@ -421,6 +422,7 @@ const models: TsoaRoute.Models = {
             "gasLimit": {"dataType":"double","required":true},
             "gasPrice": {"dataType":"double","required":true},
             "hideAllocation": {"dataType":"boolean","required":true},
+            "hideProgress": {"dataType":"boolean","required":true},
             "generatedTokenDecimals": {"dataType":"double","required":true},
             "generatedStableDecimals": {"dataType":"double","required":true},
             "exchangeRate": {"dataType":"double","required":true},
@@ -445,6 +447,7 @@ const models: TsoaRoute.Models = {
             "gasLimit": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "gasPrice": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "hideAllocation": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
+            "hideProgress": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
             "generatedTokenDecimals": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "generatedStableDecimals": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "exchangeRate": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
@@ -454,11 +457,20 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ShortLinkDto": {
+    "createShortLinkDto": {
         "dataType": "refObject",
         "properties": {
             "shortLink": {"dataType":"string","required":true},
             "source": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "updateShortLinkDto": {
+        "dataType": "refObject",
+        "properties": {
+            "shortLink": {"dataType":"string"},
+            "source": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -1133,6 +1145,31 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/short-link',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(ShortLinkController)),
+            ...(fetchMiddlewares<RequestHandler>(ShortLinkController.prototype.getAllShortLinks)),
+
+            function ShortLinkController_getAllShortLinks(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new ShortLinkController();
+
+
+              const promise = controller.getAllShortLinks.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.post('/admin/short-link',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(ShortLinkController)),
@@ -1140,7 +1177,7 @@ export function RegisterRoutes(app: express.Router) {
 
             function ShortLinkController_addShortLink(request: any, response: any, next: any) {
             const args = {
-                    shortLinkDto: {"in":"body","name":"shortLinkDto","required":true,"ref":"ShortLinkDto"},
+                    shortLinkDto: {"in":"body","name":"shortLinkDto","required":true,"ref":"createShortLinkDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -1159,14 +1196,41 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.delete('/admin/short-link',
+        app.put('/admin/short-link/:id',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(ShortLinkController)),
+            ...(fetchMiddlewares<RequestHandler>(ShortLinkController.prototype.updateShortLink)),
+
+            function ShortLinkController_updateShortLink(request: any, response: any, next: any) {
+            const args = {
+                    id: {"in":"path","name":"id","required":true,"dataType":"double"},
+                    shortLinkDto: {"in":"body","name":"shortLinkDto","required":true,"ref":"updateShortLinkDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new ShortLinkController();
+
+
+              const promise = controller.updateShortLink.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.delete('/admin/short-link/:id',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(ShortLinkController)),
             ...(fetchMiddlewares<RequestHandler>(ShortLinkController.prototype.deleteShortLink)),
 
             function ShortLinkController_deleteShortLink(request: any, response: any, next: any) {
             const args = {
-                    shortLinkDto: {"in":"body","name":"shortLinkDto","required":true,"ref":"ShortLinkDto"},
+                    id: {"in":"path","name":"id","required":true,"dataType":"double"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

@@ -1,7 +1,9 @@
 import React from 'react';
 import classnames from 'classnames';
 import { NavLink } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 
+import { updateIsMenuOpen } from '@store/reducers';
 import { Icon } from '@components';
 
 import { IMenuItem } from '../../models';
@@ -15,6 +17,8 @@ export const SLink = ({
   link,
   status
 }: Props) => {
+  const dispatch = useDispatch();
+
   return (
     <>
       { status ? (
@@ -23,6 +27,11 @@ export const SLink = ({
             <NavLink
               to={ link.path }
               className={ linkData => classnames({ 'active': linkData.isActive }, 'c-button-main c-font-14-24') }
+              onClick={ () => {
+                if( link.closeMenu ) {
+                  dispatch(updateIsMenuOpen(false))
+                }
+              } }
             >
               { link.icon && (
                 <Icon
@@ -39,6 +48,11 @@ export const SLink = ({
               href={ link.path }
               target="_blank"
               rel="noreferrer"
+              onClick={ () => {
+                if( link.closeMenu ) {
+                  dispatch(updateIsMenuOpen(false))
+                }
+              } }
             >
               { link.icon && (
                 <Icon

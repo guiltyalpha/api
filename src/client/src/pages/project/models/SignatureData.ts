@@ -13,6 +13,7 @@ export interface IProjectData {
   projectCurrencyAbi: any
   contract: ethers.ethers.Contract
   allowance: number
+  isNFT: boolean
 }
 
 export interface IMarkdown {

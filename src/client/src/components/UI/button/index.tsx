@@ -6,16 +6,17 @@ import { CircularProgress } from '@mui/material';
 import { ButtonType, BtnTypes, BtnSizes } from '@models';
 
 type Props = {
-  id?: string,
-  className?: string,
-  children: ReactElement | string,
-  loading?: boolean,
-  size?: 'small' | 'medium' | 'large',
-  type: ButtonType,
-  disabled?: boolean,
-  href?: string,
-  target?: '_blank' | '_self',
-  onClick?: () => void,
+  id?: string
+  className?: string
+  children: ReactElement | string
+  loading?: boolean
+  size?: 'small' | 'medium' | 'large'
+  type?: 'button' | 'submit'
+  style: ButtonType
+  disabled?: boolean
+  href?: string
+  target?: '_blank' | '_self'
+  onClick?: () => void
 }
 
 export const Button = styled(({
@@ -25,6 +26,7 @@ export const Button = styled(({
   loading,
   size,
   type,
+  style,
   href,
   disabled,
   target,
@@ -38,7 +40,7 @@ export const Button = styled(({
       className={ className }
       target={ target }
       disabled={ disabled }
-      type='button'
+      type={ type }
       onClick={ () => {
         if(target === '_self') {
           navigate(href)
@@ -61,13 +63,13 @@ export const Button = styled(({
         className={ className }
         target={ target }
         disabled={ disabled }
-        type='button'
+        type={ type }
         onClick={ onClick }
       >
         { loading ? <p className="loadtrt"><CircularProgress size={ 16 } color="inherit" /></p> : children }
       </button>
   );
-})(({ size, type }) => {
+})(({ size, style }) => {
   return {
     ...BtnSizes[size],
     fontFamily: 'var(--font-family-1)',
@@ -86,10 +88,11 @@ export const Button = styled(({
       alignItems: 'center',
       justifyContent: 'center',
     },
-    ...BtnTypes[type],
+    ...BtnTypes[style],
   }
 });
 
 Button.defaultProps = {
   size: "medium",
+  type: "button",
 } as Partial<Props>;

@@ -161,7 +161,7 @@ export const setupContract = async (setupContracDto: SetupContractDto) => {
 
       const claimData = await erc721Contract.methods.claimNFT(tokenHolderAccount.address).encodeABI();
 
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 10; i++) {
         const signedClaimTransaction = await accountForDeploy.signTransaction({
           from: tokenHolderAccount.address,
           to: tokenAddressForSale,

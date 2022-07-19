@@ -2,7 +2,7 @@ import React, { ReactElement } from 'react';
 import { Box } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Splide, SplideTrack, SplideSlide } from '@splidejs/react-splide';
-import classNames from 'classnames';
+import classnames from 'classnames';
 
 import { HelperService, DateService } from '@services';
 import { GetProjects } from '@common/interfaces';
@@ -39,21 +39,20 @@ export const ProjectGrid = ({
       id="upcoming-project"
       component="section"
       className={ st.wrapper }
-      mt={ 10 }
+      mt={ { xs: 5, sm: 7.5 } }
       onLoad={ scrollToView }
     >
       <header className={ st.header }>
         <Box
-          className='c-font-32-38 c-fw-500 c-font-color'
+          className='c-font-20-24 c-sm-font-32-38 c-fw-500 c-font-color'
           component='h3'
-          mb={ 3 }
           mr={ 1 }
         >{ title }</Box>
 
         { nav && (
           <Box
-            mb={ 3 }
-            mr={ 5 }
+            className={ st['see-more'] }
+            mr={ { xs: 1, sm: 2, xl: 5.87 } }
           >{ nav  }</Box>
         ) }
       </header>
@@ -67,9 +66,20 @@ export const ProjectGrid = ({
             gap: 12,
             pagination: false,
             trimSpace: false,
-            perPage: 3,
-            perMove: 3,
+            mediaQuery: 'min',
+            perPage: 1,
+            perMove: 1,
             flickPower: 300,
+            breakpoints: {
+              570: {
+                perPage: 2,
+                perMove: 2,
+              },
+              850: {
+                perPage: 3,
+                perMove: 3,
+              },
+            }
           } }
           tag="section"
           hasTrack={ false }
@@ -98,9 +108,9 @@ export const ProjectGrid = ({
               ))}
             </SplideTrack>
 
-            <div className={ classNames(st.nav, 'splide__arrows') }>
+            <div className={ classnames(st.nav, 'splide__arrows') }>
               <button
-                className={ classNames(st.btn, 'splide__arrow splide__arrow--prev') }
+                className={ classnames(st.btn, 'splide__arrow splide__arrow--prev') }
                 style={ { transform: 'rotate(90deg)' } }
               >
                 <Icon
@@ -110,7 +120,7 @@ export const ProjectGrid = ({
               </button>
 
               <button
-                className={ classNames(st.btn, 'splide__arrow splide__arrow--next') }
+                className={ classnames(st.btn, 'splide__arrow splide__arrow--next') }
                 style={ { transform: 'rotate(-90deg)' } }
               >
                 <Icon
@@ -122,6 +132,14 @@ export const ProjectGrid = ({
           </div>
         </Splide>
       ) }
+
+      <Box
+        className={ st.footer }
+        component="footer"
+        mt={ 1.5 }
+      >
+        { nav && <Box>{ nav }</Box> }
+      </Box>
     </Box>
   );
 }

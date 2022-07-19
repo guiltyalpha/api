@@ -205,6 +205,9 @@
 					"hideAllocation": {
 						"type": "boolean"
 					},
+					"hideProgress": {
+						"type": "boolean"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -268,6 +271,7 @@
 					"gasLimit",
 					"gasPrice",
 					"hideAllocation",
+					"hideProgress",
 					"createdAt",
 					"updatedAt",
 					"deletedAt",
@@ -1287,6 +1291,9 @@
 					"hideAllocation": {
 						"type": "boolean"
 					},
+					"hideProgress": {
+						"type": "boolean"
+					},
 					"generatedTokenDecimals": {
 						"type": "number",
 						"format": "double"
@@ -1319,6 +1326,7 @@
 					"gasLimit",
 					"gasPrice",
 					"hideAllocation",
+					"hideProgress",
 					"generatedTokenDecimals",
 					"generatedStableDecimals",
 					"exchangeRate",
@@ -1390,6 +1398,10 @@
 						"type": "boolean",
 						"nullable": true
 					},
+					"hideProgress": {
+						"type": "boolean",
+						"nullable": true
+					},
 					"generatedTokenDecimals": {
 						"type": "number",
 						"format": "double",
@@ -1418,7 +1430,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ShortLinkDto": {
+			"createShortLinkDto": {
 				"properties": {
 					"shortLink": {
 						"type": "string"
@@ -1431,6 +1443,18 @@
 					"shortLink",
 					"source"
 				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"updateShortLinkDto": {
+				"properties": {
+					"shortLink": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					}
+				},
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -2523,6 +2547,51 @@
 			}
 		},
 		"/admin/short-link": {
+			"get": {
+				"operationId": "GetAllShortLinks",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"properties": {
+											"source": {
+												"type": "string"
+											},
+											"shortLink": {
+												"type": "string"
+											},
+											"id": {
+												"type": "number",
+												"format": "double"
+											}
+										},
+										"required": [
+											"source",
+											"shortLink",
+											"id"
+										],
+										"type": "object"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "get all short links",
+				"tags": [
+					"short-link"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
 			"post": {
 				"operationId": "AddShortLink",
 				"responses": {
@@ -2532,12 +2601,13 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"success": {
-											"type": "boolean"
+										"id": {
+											"type": "number",
+											"format": "double"
 										}
 									},
 									"required": [
-										"success"
+										"id"
 									],
 									"type": "object"
 								}
@@ -2560,7 +2630,62 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/ShortLinkDto"
+								"$ref": "#/components/schemas/createShortLinkDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/short-link/{id}": {
+			"put": {
+				"operationId": "UpdateShortLink",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "update short link",
+				"tags": [
+					"short-link"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/updateShortLinkDto"
 							}
 						}
 					}
@@ -2597,17 +2722,17 @@
 						"jwt": []
 					}
 				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/ShortLinkDto"
-							}
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					}
-				}
+				]
 			}
 		},
 		"/admin/project/{projectId}/socialtask": {
@@ -2658,12 +2783,13 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"success": {
-											"type": "boolean"
+										"id": {
+											"type": "number",
+											"format": "double"
 										}
 									},
 									"required": [
-										"success"
+										"id"
 									],
 									"type": "object"
 								}

@@ -37,12 +37,12 @@ export const FAQsSection = () => {
     <Box
       className="c-wrap"
       component="section"
-      mt={ 10 }
+      mt={ { xs: 5, sm: 7.5 } }
     >
       <Box
         component="h3"
-        className="c-font-32-38 c-fw-500 c-font-color"
-        mb={ 3 }
+        className='c-font-20-24 c-sm-font-32-38 c-fw-500 c-font-color'
+        mb={ 2 }
       >Frequently asked questions</Box>
 
       <Accordions items={ faqs } />

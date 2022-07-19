@@ -121,4 +121,14 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
     subTitle: 'Launch Partner',
     url: 'https://gotbit.io/',
   },
+  {
+    logo: {
+      id: 'partner-supraoracles',
+      height: 58,
+      width: 153,
+    },
+    title: 'SupraOracles',
+    subTitle: 'Technical partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-partners-with-supraoracles-to-integrate-their-bridges-17719d361e91',
+  },
 ];

@@ -44,7 +44,7 @@ export const ClaimButton = ({
 
   return allocation.availableClaim > 0 ? (
     <Button
-      type={ type }
+      style={ type }
       className={ className }
       loading={ allocation.saleId === saleInProgress }
       disabled={ isDisabled }
@@ -56,7 +56,7 @@ export const ClaimButton = ({
     <Box
       className="c-text-center c-full-width c-font-16-22 c-font-color-2 c-fw-500"
       component="p"
-      mt={ 3.75 }
+      mt={ 1.75 }
     >
       No Available Tokens
     </Box>

@@ -1,22 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FormikProps, useFormik } from 'formik';
 import ReCAPTCHA from 'react-google-recaptcha';
 import { useSelector } from 'react-redux';
 import classnames from 'classnames';
-import { Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import * as yup from 'yup';
 
 import { RootState } from '@store/store';
-import { WhitelistForProject } from '@common/interfaces';
 
-import { Button, Loader, Input } from '@components';
+import { Button, Loader, Input, InfoCard } from '@components';
 import { LoggerService } from '@services';
 
 import { WhitelistingService } from './services';
 import { TaskData, WhitelistData } from './models';
 
-import { InfoCard } from './components/info-card';
 import { Task } from './components/social-task';
 
 import st from './whitelisting.module.css';
@@ -27,37 +25,39 @@ interface FormFields {
   wallet: string;
   twitter: string;
   telegram: string;
-  reCaptchaToken: string;
 }
 
 export const Whitelisting = () => {
   const navigate = useNavigate();
+  const componentMounted = useRef(true);
+  const recaptchaRef = useRef<ReCAPTCHA>();
   const { projectLinkTitle } = useParams();
 
   const wallet = useSelector((state: RootState) => state.wallet);
 
   const [whitelistData, setWhitelistData] = useState<WhitelistData>();
-  const [socialTasks, setSocialTasks] = useState<Array<TaskData>>();
+  const [socialTasks, setSocialTasks] = useState<TaskData[]>([]);
+  const [completedIds, setCompletedIds] = useState<number[]>([]);
+
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [tasksDone, setTasksDone] = useState<boolean>(false);
 
-  const fetchData = () => {
-    WhitelistingService.getSteps(projectLinkTitle)
-      .then((data: WhitelistForProject) => {
-        const list = WhitelistingService.restoreCompletedTask([...data.socialTasks]);
+  const fetchData = async () => {
+    try {
+      const data = await WhitelistingService.getSteps(projectLinkTitle);
+      const list = WhitelistingService.restoreCompletedTask([...data.socialTasks], projectLinkTitle);
+      const completedIds = WhitelistingService.rememberCompletedTask([...list], projectLinkTitle);
 
+      if (componentMounted.current) {
         setSocialTasks(list);
+        setCompletedIds(completedIds);
+
         delete data.socialTasks;
         setWhitelistData(data);
-      })
-      .catch((err: any) => {
-        LoggerService.error('Data fetching error', err);
-      });
-  };
-
-  const rememberCompletedTask = (list: Array<TaskData>): Array<number> => {
-    return WhitelistingService.rememberCompletedTask([...list]);
+      }
+    } catch (err: any) {
+      LoggerService.error('Data fetching error', err);
+    }
   };
 
   const updateSocialTasks = (id: number) => {
@@ -69,253 +69,305 @@ export const Whitelisting = () => {
 
   const onTaskCompleted = (id: number) => {
     const list = updateSocialTasks(id);
-
-    const completedIds = rememberCompletedTask(list);
-
-    setTasksDone(socialTasks.length === completedIds.length);
+    const completedIds = WhitelistingService.rememberCompletedTask([...list], projectLinkTitle);
+    setCompletedIds(completedIds);
   };
 
-  const validationSchema = yup.object().shape({
+  const tasksDone = useMemo(() => {
+    return socialTasks.length === completedIds.length;
+  }, [socialTasks, completedIds]);
+
+  const initialValues: FormFields = {
+    fullName: '',
+    email: '',
+    wallet: wallet.address,
+    twitter: '',
+    telegram: '',
+  };
+
+  const validationSchema = yup.object({
     fullName: yup.string().required('Required'),
     email: yup.string().email('The email address you\'ve entered is invalid').required('Required').matches(/^\S{1,64}@\S{1,255}$/, 'The email address you\'ve entered is invalid'),
-    twitter: yup.string().required('Required'),
-    telegram: yup.string().required('Required'),
-    reCaptchaToken: yup.string().required('Required').nullable(),
-    wallet: yup.string().required('Required'),
+    twitter: yup.string().required('Required').matches(/^@\S{1,255}$/, 'The twitter username you\'ve entered is invalid'),
+    telegram: yup.string().required('Required').matches(/^@\S{1,255}$/, 'The telegram username you\'ve entered is invalid'),
+    wallet: yup.string().required('Required').matches(/0x[a-fA-F0-9]{40}/g, 'The wallet account you\'ve entered is invalid'),
   });
 
-  const formik: FormikProps<FormFields> = useFormik({
-    initialValues: {
-      fullName: '',
-      email: '',
-      wallet: wallet.address,
-      twitter: '',
-      telegram: '',
-      reCaptchaToken: '',
-    },
-    validateOnBlur: true,
-    validationSchema: validationSchema,
-    onSubmit: async (values) => {
-      const data = { ...values, projectId: whitelistData.projectId };
-
+  const sendForm = async (values: FormFields ) => {
+    if (componentMounted.current) {
       setSubmitting(true);
+    }
+
+    try {
+      const data = { ...values, projectId: whitelistData.projectId };
+      const reCaptchaToken = await recaptchaRef.current.executeAsync();
+      recaptchaRef.current.reset();
+
       const candidateStatus = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, data.wallet);
 
       if (candidateStatus.isWalletWhitelisted) {
         formik.setFieldError('wallet', 'This wallet already applied to Project. You can only apply once');
-        setSubmitting(false);
+
+        if (componentMounted.current) {
+          setSubmitting(false);
+        }
         return;
       }
 
-      WhitelistingService.saveWhitelistCandidate(data)
-        .then(() => {
-          setSubmitted(true);
-          setSubmitting(false);
-        })
-        .catch((e) => {
-          LoggerService.error('Data fetching error', e);
-          setSubmitting(false);
-        });
-    },
+      const { success } = await WhitelistingService.saveWhitelistCandidate({ ...data, reCaptchaToken });
+
+      if(!success) {
+        console.log('235!');
+        return;
+      }
+
+      if (success && componentMounted.current) {
+        setSubmitted(true);
+        setSubmitting(false);
+      }
+    } catch (err: any) {
+      LoggerService.error('Data fetching error', err);
+      if (componentMounted.current) {
+        setSubmitting(false);
+      }
+    }
+  };
+
+  const formik: FormikProps<FormFields> = useFormik({
+    initialValues,
+    validateOnBlur: true,
+    validationSchema: validationSchema,
+    onSubmit: sendForm,
   });
 
   const goToDashboard = () => {
     navigate('/dashboard');
   };
 
-  const onRecaptchaChange = (value: any) => {
-    formik.setFieldValue('reCaptchaToken', value);
-  };
-
   useEffect(() => {
     fetchData();
+
+    return () => {
+      componentMounted.current = false;
+    }
   }, []);
 
   return (
     <>
-      {submitted &&
+      { !whitelistData && <Loader /> }
+
+      { submitted && (
         <InfoCard
+          icon="check-mark"
           title="Application submitted!"
-          subTitle1="You can track the status of your application"
+          subTitle="You can track the status of your application"
           subTitle2="on Dashboard and on our social media."
           actionName="Go to Dashboard"
-          onAction={goToDashboard}
+          onClick={ goToDashboard }
         />
-      }
-      { !whitelistData && <Loader /> }
+      ) }
+
       { whitelistData && !submitted &&
-        <div className={ classnames(st.wrap, 'c-wrap') }>
+        <Box
+          className={ classnames(st.wrap, 'c-wrap') }
+          component="section"
+          mt={ 5 }
+          mb={ 5 }
+        >
           <Box
-            mt={7.5}
-            component="h2"
-            className="c-font-48-51 c-sm-font-36-42"
+            component="h1"
+            className="c-font-32-38 c-sm-font-48-56 c-font-color"
           >
-            {whitelistData.projectName} whitelist
+            { whitelistData.projectName } whitelist
           </Box>
+
           <Box
+            className="c-font-16-22 c-sm-font-20-28 c-font-color"
             component="p"
-            className="c-font-20-28"
+            mt={ { xs: 1, sm: 1.25 } }
           >
-            {whitelistData.projectInfo}
+            { whitelistData.projectInfo }
           </Box>
+
           <Box
-            mt={7.5}
-            component="h4"
-            className="c-font-32-42"
+            mt={ { xs: 5, sm: 7.5 } }
+            component="h2"
+            className="c-font-20-24 c-sm-font-32-40 c-font-color"
           >
             Basic information
           </Box>
+
           <Box
             component="p"
-            className="c-font-16-22 c-text-gray"
+            className="c-font-14-19 c-sm-font-16-22 c-font-color-2"
+            mt={ 1 }
           >
-            {whitelistData.basicInfo}
+            { whitelistData.basicInfo }
           </Box>
 
-          <form onSubmit={formik.handleSubmit}>
-            <Box className="c-flex-between">
-              <label className={ st['label-wrap'] }>
-                <Box
-                  mt={3.25}
-                  mb={0.75}
-                  className={ classnames( st.label, 'c-font-14-20' ) }
-                >
-                  FULL NAME
-                </Box>
+          <form
+            autoComplete="off"
+            onSubmit={ (e) => {
+              e.preventDefault();
+              formik.handleSubmit();
+            } }
+          >
+            <Grid
+              container
+              columnSpacing={ { xs: 1, md: 1.5 } }
+              alignItems="stretch"
+            >
+              <Grid
+                item
+                sm={ 6 }
+                xs={ 12 }
+                mt={ 3 }
+              >
                 <Input
                   className="c-full-width"
                   placeholder="Your name"
-                  id="fullName"
+                  label="FULL NAME"
                   name="fullName"
-                  value={formik.values.fullName}
-                  onChange={formik.handleChange}
-                  error={formik.touched.fullName && Boolean(formik.errors.fullName)}
-                  helperText={formik.touched.fullName && formik.errors.fullName}
+                  value={ formik.values.fullName }
+                  error={ (formik.touched.fullName && Boolean(formik.errors.fullName)) }
+                  errortext={ formik.errors.fullName }
+                  onChange={ (e) => {
+                    formik.setTouched({ ...formik.touched, "fullName": true });
+                    formik.handleChange(e);
+                  } }
                 />
-              </label>
-              <label className={ st['label-wrap'] }>
-                <Box
-                  mt={3.25}
-                  mb={0.75}
-                  className={ classnames( st.label, 'c-font-14-20' ) }
-                >
-                  EMAIL ADDRESS
-                </Box>
+              </Grid>
+
+              <Grid
+                item
+                sm={ 6 }
+                xs={ 12 }
+                mt={ 3 }
+              >
                 <Input
                   className="c-full-width"
                   placeholder="Email address"
-                  id="email"
+                  label="EMAIL ADDRESS"
                   name="email"
-                  value={formik.values.email}
-                  onChange={formik.handleChange}
-                  error={formik.touched.email && Boolean(formik.errors.email)}
-                  helperText={formik.touched.email && formik.errors.email}
+                  value={ formik.values.email }
+                  error={ (formik.touched.email && Boolean(formik.errors.email)) }
+                  errortext={ formik.errors.email }
+                  onChange={ (e) => {
+                    formik.setTouched({ ...formik.touched, "email": true });
+                    formik.handleChange(e);
+                  } }
                 />
-              </label>
-            </Box>
-            <label className="c-full-width">
-              <Box
-                mt={3.25}
-                mb={0.75}
-                className={ classnames( st.label, 'c-font-14-20' ) }
-              >
-                WALLET ACCOUNT
-              </Box>
+              </Grid>
+            </Grid>
+
+            <Box mt={ 3 }>
               <Input
                 className="c-full-width"
                 placeholder="Wallet address"
-                id="wallet"
+                label="WALLET ACCOUNT"
                 name="wallet"
-                value={formik.values.wallet}
-                onChange={formik.handleChange}
-                error={formik.touched.wallet && Boolean(formik.errors.wallet)}
-                helperText={formik.touched.wallet && formik.errors.wallet}
+                value={ formik.values.wallet }
+                error={ (formik.touched.wallet && Boolean(formik.errors.wallet)) }
+                errortext={ formik.errors.wallet }
+                onChange={ (e) => {
+                  formik.setTouched({ ...formik.touched, "wallet": true });
+                  formik.handleChange(e);
+                } }
               />
-            </label>
-            <Box className="c-flex-between">
-              <label className={ st['label-wrap'] }>
-                <Box
-                  mt={3.25}
-                  mb={0.75}
-                  className={ classnames( st.label, 'c-font-14-20' ) }
-                >
-                  TWITTER USERNAME
-                </Box>
+            </Box>
+
+            <Grid
+              container
+              columnSpacing={ { xs: 1, md: 1.5 } }
+              alignItems="stretch"
+            >
+              <Grid
+                item
+                sm={ 6 }
+                xs={ 12 }
+                mt={ 3 }
+              >
                 <Input
                   className="c-full-width"
                   placeholder="@account"
-                  id="twitter"
+                  label="TWITTER USERNAME"
                   name="twitter"
-                  value={formik.values.twitter}
-                  onChange={formik.handleChange}
-                  error={formik.touched.twitter && Boolean(formik.errors.twitter)}
-                  helperText={formik.touched.twitter && formik.errors.twitter}
+                  value={ formik.values.twitter }
+                  error={ (formik.touched.twitter && Boolean(formik.errors.twitter)) }
+                  errortext={ formik.errors.twitter }
+                  onChange={ (e) => {
+                    formik.setTouched({ ...formik.touched, "twitter": true });
+                    formik.handleChange(e);
+                  } }
                 />
-              </label>
-              <label className={ st['label-wrap'] }>
-                <Box
-                  mt={3.25}
-                  mb={0.75}
-                  className={ classnames( st.label, 'c-font-14-20' ) }
-                >
-                  TELEGRAM USERNAME
-                </Box>
+              </Grid>
+
+              <Grid
+                item
+                sm={ 6 }
+                xs={ 12 }
+                mt={ 3 }
+              >
                 <Input
                   className="c-full-width"
                   placeholder="@account"
-                  id="telegram"
+                  label="TELEGRAM USERNAME"
                   name="telegram"
-                  value={formik.values.telegram}
-                  onChange={formik.handleChange}
-                  error={formik.touched.telegram && Boolean(formik.errors.telegram)}
-                  helperText={formik.touched.telegram && formik.errors.telegram}
+                  value={ formik.values.telegram }
+                  error={ (formik.touched.telegram && Boolean(formik.errors.telegram)) }
+                  errortext={ formik.errors.telegram }
+                  onChange={ (e) => {
+                    formik.setTouched({ ...formik.touched, "telegram": true });
+                    formik.handleChange(e);
+                  } }
                 />
-              </label>
-            </Box>
+              </Grid>
+            </Grid>
 
-            <Box
-              mt={7.5}
-              component="h4"
-              className="c-font-32-42"
-            >
-              Social media
-            </Box>
-            <Box
-              component="p"
-              className="c-font-16-22 c-text-gray"
-            >
-              Please complete the social tasks below. They&#39;re provide increased chances of getting whitelisted.
-            </Box>
+            { socialTasks.length > 0 && (
+              <>
+                <Box
+                  mt={ { xs: 6.25, sm: 7.5 } }
+                  component="h2"
+                  className="c-font-20-24 c-sm-font-32-40 c-font-color"
+                >
+                  Social media
+                </Box>
 
-            <Box mt={3}>
-              {socialTasks.map((task) =>
-                <Task key={task.id} task={task} onCompleted={onTaskCompleted} />,
-              )}
-            </Box>
+                <Box
+                  component="p"
+                  className="c-font-14-19 c-sm-font-16-22 c-font-color-2"
+                  mt={ 1 }
+                >
+                  Please complete the social tasks below. They&#39;re provide increased chances of getting whitelisted.
+                </Box>
 
-            <Box mt={3.5} className="c-flex-center">
-              <div>
-                { process.env.REACT_APP_RECAPTCHA_CHECKBOX_PUBLIC && (
-                  <ReCAPTCHA
-                    sitekey={ process.env.REACT_APP_RECAPTCHA_CHECKBOX_PUBLIC }
-                    onChange={ onRecaptchaChange }
-                  />
-                ) }
+                <Box mt={ 3 }>
+                  { socialTasks.map((task) =>
+                    <Task
+                      key={ task.id }
+                      task={ task }
+                      onCompleted={ onTaskCompleted }
+                    />
+                  ) }
+                </Box>
+              </>
+            ) }
 
-                { formik.touched.reCaptchaToken && Boolean(formik.errors.reCaptchaToken) &&
-                  <Box className="c-text-error">
-                    {formik.errors.reCaptchaToken}
-                  </Box>
-                }
-              </div>
-            </Box>
+            { process.env.REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC && (
+              <ReCAPTCHA
+                ref={ recaptchaRef }
+                size="invisible"
+                sitekey={ process.env.REACT_APP_RECAPTCHA_INVISIBLE_PUBLIC }
+              />
+            ) }
 
-            <Box mt={3.5} className="c-flex-center">
+            <Box mt={ 3.5 } className="c-flex-center">
               <Button
                 className={ st.button }
                 loading={ submitting }
-                type='primary'
-                size="small"
+                style='primary'
+                type="submit"
                 disabled={ !formik.isValid || !tasksDone }
               >
                 Submit Application
@@ -323,13 +375,22 @@ export const Whitelisting = () => {
             </Box>
           </form>
 
-          <Box mt={2} className="c-text-center">
+          <Box mt={ 2 } className="c-font-14-19 c-text-center c-font-color">
             <div>By submitting this form, you agree to the</div>
-            <Link to="/terms-and-condition" className={ st.link }>Terms of Service</Link>
+
+            <Link
+              className="c-font-color"
+              to="/terms-and-condition"
+            >Terms of Service</Link>
+
             &nbsp;and&nbsp;
-            <Link to="/privacy-policy" className={ st.link }>Privacy Policy</Link>
+
+            <Link
+              className="c-font-color"
+              to="/privacy-policy"
+            >Privacy Policy</Link>
           </Box>
-        </div>
+        </Box>
       }
     </>
   );

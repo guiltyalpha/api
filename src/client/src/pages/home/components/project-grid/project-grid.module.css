@@ -1,5 +1,5 @@
 .wrapper {
-  padding-left: 55px;
+  padding-left: 16px;
 }
 
 .header {
@@ -15,6 +15,15 @@
 .list {
   position: relative;
   margin-left: -12px;
+}
+
+.see-more {
+  display: none;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
 }
 
 .nav {
@@ -51,8 +60,23 @@
   margin-left: auto;
 }
 
-@media (min-width: 1450px) {
+@media (min-width: 768px) {
+  .wrapper {
+    padding-left: 24px;
+  }
+
+  .see-more {
+    display: block;
+  }
+
+  .footer {
+    display: none;
+  }
+}
+
+@media (min-width: 1440px) {
   .wrapper {
     margin-left: calc((100% - 1180px) / 2);
+    padding-left: 55px;
   }
 }

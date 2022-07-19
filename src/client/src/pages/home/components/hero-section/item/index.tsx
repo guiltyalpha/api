@@ -26,29 +26,31 @@ export const Item = ({
     >
       <div className={ st.content }>
         <div className={ st.text }>
-          <p className={ classNames(st.type, 'c-font-14-19 c-fw-500 c-letter-spacing-2 c-uppercase') }>Featured Project</p>
+          <p className={ classNames(st.type, 'c-font-12-16 c-md-font-14-19 c-fw-500 c-letter-spacing-2 c-uppercase') }>Featured Project</p>
 
           <Box
-            className="c-font-48-56 c-fw-500 c-font-color"
+            className="c-font-32-38 c-md-font-48-56 c-fw-500 c-font-color"
             component="p"
-            mt={ 1.75 }
+            mt={ { xs: 1, md: 1.75 } }
           >
             { data.projectName }
           </Box>
 
           <Box
-            className="c-font-20-24 c-font-color"
+            className="c-font-16-22 c-md-font-20-24 c-font-color"
             component="p"
-            mt={ 1.75 }
+            mt={ { xs: 1, md: 1.75 } }
+            mb={ { xs: 'auto' }}
           >
             { data.description }
           </Box>
 
           <Box
-            mt={ 4.75 }
+            className={ st.button }
+            mt={ { xs: 2, sm: 3, md: 4.75 } }
           >
             <Button
-              type="primary"
+              style="primary"
             >Go to the Project</Button>
           </Box>
         </div>

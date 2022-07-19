@@ -23,8 +23,8 @@ export class SocialTaskController extends Controller {
     @Path() projectId: number,
     @Body() createSocialTaskDto: CreateSocialTaskDto,
   ) {
-    await createSocialTask(projectId, createSocialTaskDto);
-    return { success: true };
+    const socialTaskId = await createSocialTask(projectId, createSocialTaskDto);
+    return { id: socialTaskId };
   }
 
   /**
