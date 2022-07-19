@@ -1,8 +1,9 @@
-export class ShortLinkDto {
+export class createShortLinkDto {
   shortLink!: string;
   source!: string;
 }
 
-export class ShortLinkDeleteDto {
-  shortLink!: string;
+export class updateShortLinkDto {
+  shortLink?: string;
+  source?: string;
 }
