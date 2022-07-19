@@ -65,6 +65,11 @@ export const StickyMenu = ({
   const MAX_SOLD_OUT_PROGRESS_VALUE = 99.995;
   const EXCEEDING_ALLOCATION_ERROR_REASON = 'You\'re exceeding total remaining allocation';
 
+  const subscribeStarDateTimestamp = +new Date(project.subscribeStartAt);
+  const subscribeEndDateTimestamp = +new Date(project.subscribeEndAt);
+  const projectStartDateTimestamp = +new Date(project.projectStartAt);
+  const projectEndDateTimestamp = +new Date(project.projectEndAt);
+
   const componentMounted = useRef(true);
 
   const wallet = useSelector((state: RootState) => state.wallet);
@@ -98,10 +103,6 @@ export const StickyMenu = ({
   const tokenCurrency = project.tokenSymbol;
   const currency = project.projectCurrency;
   const goal = `${hardcap} ${isNFT ? 'NFT' : currency}`;
-  const subscribeStarDateTimestamp = +new Date(project.subscribeStartAt);
-  const subscribeEndDateTimestamp = +new Date(project.subscribeEndAt);
-  const projectStartDateTimestamp = +new Date(project.projectStartAt);
-  const projectEndDateTimestamp = +new Date(project.projectEndAt);
 
   let balanceFontSizeClass = 'c-font-16-22';
 
