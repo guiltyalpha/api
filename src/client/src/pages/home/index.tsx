@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 
 import { store } from '@store/store';
 import { GetProjects, HeroSectionData } from '@common/interfaces';
-import { LoggerService } from '@services';
+import { LoggerService, HelperService } from '@services';
 
 import { Loader, Button } from '@components';
 
@@ -13,6 +13,7 @@ import { HeroSections } from './components/hero-section';
 import { ProjectGrid } from './components/project-grid';
 import { FAQsSection } from './components/faqs-section';
 import { Partners } from './components/partners';
+import { PartnerInfo } from '@pages/home/models';
 
 export const Home = () => {
   const componentMounted = useRef(true);
@@ -21,45 +22,22 @@ export const Home = () => {
   const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
   const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
   const [heroSection, setHeroSection] = useState<HeroSectionData[]>([]);
+  const [partners, setPartners] = useState<PartnerInfo[]>([]);
 
   const getProjects = async () => {
     const networks = store.getState().wallet.networks;
 
     try {
-      const [allProjects, heroSection]: [GetProjects[], HeroSectionData[]] = await Promise.all([HomeService.getProjects(), HomeService.getHeroSection()])
-      const lProjects: GetProjects[] = [];
-      const uProjects: GetProjects[] = [];
-
-      allProjects.forEach((p) => {
-        const network = networks.find(n => n.networkName === p.network);
-
-        p.network = {
-          icon: network?.icon,
-          networkName: p.network,
-        }
-
-        if(p.status === 'Sale' || p.status === 'Live') {
-          lProjects.push(p as any);
-        }
-
-        if(p.status != 'Ended' && p.status != 'Sale') {
-          uProjects.push(p as any);
-        }
-      });
-
-      lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
-      uProjects.sort((a, b) => {
-        if(a.projectStartAt && b.projectStartAt) {
-          return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
-        }
-
-        return 1;
-      });
+      const [allProjects, heroSection, partnersData]: [GetProjects[], HeroSectionData[], PartnerInfo[]] =
+        await Promise.all([HomeService.getProjects(), HomeService.getHeroSection(), HomeService.getPartners()]);
+      const groupedProjects = HelperService.groupProjects(allProjects, networks);
+      const sortedProjects = HelperService.sortProjects(groupedProjects);
 
       if (componentMounted.current) {
-        setLiveProjects(lProjects);
-        setUpcomingProjects(uProjects);
+        setLiveProjects(sortedProjects.liveProjects);
+        setUpcomingProjects(sortedProjects.upcomingProjects);
         setHeroSection(heroSection);
+        setPartners(partnersData);
       }
     } catch (err: any) {
       LoggerService.error('Error during getting projects on home page', err);
@@ -100,7 +78,7 @@ export const Home = () => {
         />
       ) }
 
-      <Partners />
+      <Partners partners={ partners } />
 
       <FAQsSection />
 
