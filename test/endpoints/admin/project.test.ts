@@ -26,8 +26,7 @@ describe('test admin project endpoints', () => {
   });
 
   test('create project with whitelist', async () => {
-    const ProjectRepository = connection.getRepository(Project);
-    const SocialTaskRepository = connection.getRepository(SocialTask);
+    const db = new TestDb(connection);
 
     const res = await request(admin)
       .post('/admin/project')
@@ -37,15 +36,15 @@ describe('test admin project endpoints', () => {
     expect(res.statusCode).toBe(200);
 
     removeProjectIds.push(res.body.id);
-    const project = await ProjectRepository.findOneOrFail(res.body.id);
+    const project = await db.findOneById<Project>(Project, res.body.id);
     expect(project.id).toBe(res.body.id);
-    const socialTask = await SocialTaskRepository.find({
+    const socialTask = await db.findByCondition<SocialTask>(SocialTask, {
       where: {
         projectId: project.id,
       },
     });
     expect(socialTask.length).toBeGreaterThanOrEqual(1);
-    await ProjectRepository.delete(projectId);
+    await db.deleteById(Project, project.id);
   });
 
   test('update project with whitelist by projectId', async () => {

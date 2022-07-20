@@ -1,4 +1,4 @@
-import { Connection, getManager } from 'typeorm';
+import { Connection, FindManyOptions, getManager } from 'typeorm';
 
 import { entities } from '../src/db/entity';
 import { initDBConnection } from '../src/db/initDBConnection';
@@ -56,6 +56,12 @@ export class TestDb {
     });
 
     return record as T;
+  }
+
+  async findByCondition<T>(Entity, condition: FindManyOptions<T>): Promise<T[]> {
+    const records = await this.connection.getRepository(Entity).find(condition);
+
+    return records as T[];
   }
 
   deleteById(Entity, id) {
