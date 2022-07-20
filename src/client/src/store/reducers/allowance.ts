@@ -53,7 +53,7 @@ export const allowanceSlice = createSlice({
       })
       .addCase(approveToken.fulfilled, (state, action) => {
         state.status = 'fulfilled';
-        state.isTokenApproved = action.payload;
+        state.isTokenApproved = !!action.payload;
         state.decimals = null;
       })
       .addCase(approveToken.rejected, (state) => {

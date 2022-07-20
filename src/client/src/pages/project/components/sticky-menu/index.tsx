@@ -9,8 +9,8 @@ import * as ethers from 'ethers';
 import { DateTime } from 'luxon';
 
 import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reducers/allowance';
-import { fetchWalletData } from '@store/reducers/wallet';
-import { AppDispatch, RootState } from '@store/store';
+import { fetchWalletData, updateWhitelistingCandidateState } from '@store/reducers/wallet';
+import { AppDispatch, RootState, store } from '@store/store';
 
 import { ProjectService } from '@pages/project/services';
 import { WhitelistingService } from '@pages/whitelisting/services';
@@ -52,6 +52,7 @@ export const StickyMenu = ({
     BUY_NOW: 'Buy Now',
     APPLY_NOW: 'Apply Now',
     SUCCESS: 'Success',
+    NOT_WHITELISTED: 'Wallet is not whitelisted',
     REJECTED: 'Rejected',
     FAILED: 'Failed',
   };
@@ -82,7 +83,6 @@ export const StickyMenu = ({
   const [isStickyMenuInvalid, setIsStickyMenuInvalid] = useState<boolean>(false);
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
   const [exceedingAllocation, setExceedingAllocation] = useState<boolean>(false);
-  const [isWhitelistingCandidate, setIsWhitelistingCandidate] = useState<boolean>(null);
   const [submitButtonName, setSubmitButtonName] = useState<string>(
     checkWhitelistingState()
       ? SUBMIT_BUTTON_NAMES.APPLY_NOW
@@ -196,8 +196,7 @@ export const StickyMenu = ({
           return WhitelistingService.checkWhitelistCandidate(project.id, address);
         })
         .then(({ isWalletWhitelisted }: { isWalletWhitelisted: boolean }) => {
-          setIsWhitelistingCandidate(isWalletWhitelisted);
-          checkButtonState({ walletData: wallet, tokenData: tokenInfo });
+          dispatch(updateWhitelistingCandidateState(isWalletWhitelisted));
         })
         .catch((e: any) => {
           LoggerService.error('Error during candidate check', e);
@@ -339,23 +338,26 @@ export const StickyMenu = ({
   function checkSaleUnavailability(): boolean {
     if (!project || !project.projectStartAt || !project.projectEndAt) return true;
 
-    const now = new Date();
+    const now = Date.now();
+    const isWhitelisted = store.getState().wallet.isWhitelisted;
     let isUnavailable = false;
+    let buttonName = SUBMIT_BUTTON_NAMES.BUY_NOW;
 
-    if (now >= new Date(project.subscribeEndAt) && now < new Date(project.projectStartAt)) {
+    if (project.withWhitelist && checkSalePeriod() && !isWhitelisted) {
+      isUnavailable = true;
+      buttonName = SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
+    }
+
+    if (now >= subscribeEndDateTimestamp && now < projectStartDateTimestamp) {
       isUnavailable = true;
     }
 
     if (componentMounted.current) {
-      setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
+      setSubmitButtonName(buttonName);
       setIsSaleUnavailable(isUnavailable);
     }
 
     return isUnavailable;
-  }
-
-  function checkWhitelistingState(): boolean {
-    return project.withWhitelist && checkWhitelistingPeriod() && !isWhitelistingCandidate;
   }
 
   function checkWhitelistingPeriod(): boolean {
@@ -372,6 +374,14 @@ export const StickyMenu = ({
     return project.projectStartAt && project.projectEndAt
       && now >= projectStartDateTimestamp
       && now <= projectEndDateTimestamp;
+  }
+
+  function checkWhitelistingState(): boolean {
+    return project.withWhitelist && checkWhitelistingPeriod() && !store.getState().wallet.isWhitelisted;
+  }
+
+  function checkWhitelistedCandidate(): boolean {
+    return project.withWhitelist && checkSalePeriod() && store.getState().wallet.isWhitelisted;
   }
 
   function hex_to_ascii(str: string): string {
@@ -491,8 +501,6 @@ export const StickyMenu = ({
     if (walletData.address) {
       if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved && checkApproveDates()) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
-      } else {
-        setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
       }
 
       await refreshAccountAvailableAllocation();
@@ -792,7 +800,8 @@ export const StickyMenu = ({
             && progress !== 100
             && !checkWhitelistingState()
             && (
-              tokenInfo.isTokenApproved && checkSalePeriod()
+              tokenInfo.isTokenApproved && checkSalePeriod() && !project.withWhitelist
+              || tokenInfo.isTokenApproved && checkWhitelistedCandidate()
               || !checkSalePeriod()
             )
             && Date.now() < projectEndDateTimestamp
