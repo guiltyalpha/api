@@ -459,7 +459,7 @@ export const AGABI20 = [
     ],
     name: 'participate',
     outputs: [],
-    stateMutability: 'payable',
+    stateMutability: 'nonpayable',
     type: 'function',
   },
   {
