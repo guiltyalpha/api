@@ -369,32 +369,6 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   console.log('sign deploy sale transaction');
 
-
-  const transactionData = await callProjectContract(
-    {
-      contract: sale.project.projectAddress,
-      method: ContractMethod.getVestingPeriods,
-      params: {
-        $1saleId: sale.id.toString(),
-        $2tokenAddress: sale.project.tokenAddress as string,
-        $3tokenHolder: sale.tokenHolder,
-        $4tokenDecimals: sale.generatedTokenDecimals,
-        $5stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
-        $6stablecoinDecimals: sale.generatedStableDecimals,
-        $7exchangeRate: sale.exchangeRate,
-        $8totalSupply: BigInt(sale.totalSupply * Math.pow(10, sale.generatedTokenDecimals)),
-        $9startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
-        $10endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $11claimPeriods: sale.vesting.map((x) => {
-          return [x.percentage, x.claimDate / 1000];
-        }),
-      },
-    },
-    'abi',
-    chain.node,
-    sale.project.projectType === 'INO',
-  );
-  // getVestingPeriods
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: sale.project.projectAddress,
