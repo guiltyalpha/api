@@ -2,6 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { GetPartners } from '../../shared/interfaces';
 import { Partner } from '../../db/entity/Partner';
+import { generateS3Path } from './generateS3Path';
 
 export const getPartners = async (): Promise<GetPartners[]> => {
   const partners = await getRepository(Partner).find({
@@ -15,7 +16,7 @@ export const getPartners = async (): Promise<GetPartners[]> => {
         id: aPartner.id,
         title: aPartner.title,
         description: aPartner.description,
-        image: aPartner.image,
+        image: generateS3Path(aPartner.image),
         link: aPartner.link,
         priorityNumber: aPartner.priorityNumber,
       };
