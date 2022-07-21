@@ -16,7 +16,7 @@ import { SocialTask } from '../../db/entity/SocialTask';
 import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
 import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { CreateProjectDto } from '../types/dto/project/ProjectDto';
-import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
+import { CreateSaleDto, UpdateSaleDto, VestingItem } from '../types/dto/SaleDto';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { WrongParameterError } from '../errors';
 
@@ -173,11 +173,11 @@ export const updateSale = async (id: Sale['id'], data: UpdateSaleDto) => {
   await saleRepositiry.save(updatedSale);
 };
 
-const validateVestingAmount = (vesting: number[]) => {
+const validateVestingAmount = (vesting: VestingItem[]) => {
   let commonVesting = 0;
 
-  vesting.forEach((value, index) => {
-    if (index % 2 === 0) commonVesting += value;
+  vesting.forEach((value) => {
+    commonVesting += value.percentage;
   });
 
   if (commonVesting > 100) throw new WrongParameterError('Amount of vesting value more than 100%');
@@ -355,9 +355,8 @@ export const deploySale = async (saleId: Sale['id']) => {
         $8totalSupply: BigInt(sale.totalSupply * Math.pow(10, sale.generatedTokenDecimals)),
         $9startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $10endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $11claimPeriods: sale.vesting.map((x, i) => {
-          if (i % 2 === 0) return x;
-          return x / 1000;
+        $11claimPeriods: sale.vesting.map((x) => {
+          return [x.percentage, x.claimDate / 1000];
         }),
       },
     },
@@ -370,6 +369,32 @@ export const deploySale = async (saleId: Sale['id']) => {
 
   console.log('sign deploy sale transaction');
 
+
+  const transactionData = await callProjectContract(
+    {
+      contract: sale.project.projectAddress,
+      method: ContractMethod.getVestingPeriods,
+      params: {
+        $1saleId: sale.id.toString(),
+        $2tokenAddress: sale.project.tokenAddress as string,
+        $3tokenHolder: sale.tokenHolder,
+        $4tokenDecimals: sale.generatedTokenDecimals,
+        $5stablecoin: sale.project.projectCurrencyAddress || '0x0000000000000000000000000000000000000000',
+        $6stablecoinDecimals: sale.generatedStableDecimals,
+        $7exchangeRate: sale.exchangeRate,
+        $8totalSupply: BigInt(sale.totalSupply * Math.pow(10, sale.generatedTokenDecimals)),
+        $9startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
+        $10endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
+        $11claimPeriods: sale.vesting.map((x) => {
+          return [x.percentage, x.claimDate / 1000];
+        }),
+      },
+    },
+    'abi',
+    chain.node,
+    sale.project.projectType === 'INO',
+  );
+  // getVestingPeriods
   const signedTransaction = await account.signTransaction({
     from: account.address,
     to: sale.project.projectAddress,
