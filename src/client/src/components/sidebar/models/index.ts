@@ -82,15 +82,6 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PathsIds.DASHBOARD,
-    path: '/dashboard',
-    icon: 'menu-dashboard',
-    type: 'self',
-    status: isMobile ? false : true,
-    title: 'Dashboard',
-    closeMenu: true,
-  },
-  {
     id: PathsIds.KNOWLEDGE,
     icon: 'menu-knowledge',
     title: 'Knowledge base',
@@ -121,6 +112,15 @@ export const MENU: IMenuItem[] = [
         closeMenu: true,
       },
     ],
+  },
+  {
+    id: PathsIds.DASHBOARD,
+    path: '/dashboard',
+    icon: 'menu-dashboard',
+    type: 'self',
+    status: !isMobile,
+    title: 'Dashboard',
+    closeMenu: true,
   },
   {
     id: PathsIds.MARKETPLACE,
