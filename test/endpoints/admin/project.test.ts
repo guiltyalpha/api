@@ -8,7 +8,7 @@ import { Project, SocialTask } from '../../../src/db/entity';
 import { loginCredentials } from '../../assets/login';
 import { AssetProjectType, createProject, saveProject, updateProjectFields } from '../../assets/project';
 
-import { dbClear, dbConnection, dbSave } from '../../testDb';
+import { dbClear, dbConnection } from '../../testDb';
 
 describe('test admin project endpoints', () => {
   const removeProjectIds: number[] = [];
