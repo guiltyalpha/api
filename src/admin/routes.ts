@@ -92,6 +92,15 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "VestingItem": {
+        "dataType": "refObject",
+        "properties": {
+            "percentage": {"dataType":"double","required":true},
+            "claimDate": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Sale": {
         "dataType": "refObject",
         "properties": {
@@ -100,7 +109,7 @@ const models: TsoaRoute.Models = {
             "totalSupply": {"dataType":"double","required":true},
             "headImage": {"dataType":"string","required":true},
             "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "vesting": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "vesting": {"dataType":"array","array":{"dataType":"refObject","ref":"VestingItem"},"required":true},
             "minAllocation": {"dataType":"double","required":true},
             "maxAllocation": {"dataType":"double","required":true},
             "pricePerToken": {"dataType":"double","required":true},
@@ -414,7 +423,7 @@ const models: TsoaRoute.Models = {
             "totalSupply": {"dataType":"double","required":true},
             "headImage": {"dataType":"string","required":true},
             "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "vesting": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "vesting": {"dataType":"array","array":{"dataType":"refObject","ref":"VestingItem"},"required":true},
             "minAllocation": {"dataType":"double","required":true},
             "maxAllocation": {"dataType":"double","required":true},
             "pricePerToken": {"dataType":"double","required":true},
@@ -439,7 +448,7 @@ const models: TsoaRoute.Models = {
             "totalSupply": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "headImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "vesting": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"double"}},{"dataType":"enum","enums":[null]}]},
+            "vesting": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"VestingItem"}},{"dataType":"enum","enums":[null]}]},
             "minAllocation": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "maxAllocation": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "pricePerToken": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
