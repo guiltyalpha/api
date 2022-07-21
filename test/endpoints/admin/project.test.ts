@@ -88,8 +88,8 @@ describe('test admin project endpoints', () => {
 
     expect(res.statusCode).toBe(200);
 
-    const updatedProject = await db.findOneById<Project>(Project, savedProject.id);
+    const project = await db.findOneById<Project>(Project, savedProject.id);
 
-    expect(updatedProject.deletedAt).not.toBe(null);
+    expect(project.deletedAt).not.toBe(null);
   });
 });

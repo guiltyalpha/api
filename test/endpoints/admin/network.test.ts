@@ -2,17 +2,21 @@ import 'jest';
 import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
+import { generateToken } from '../../../src/admin/services/generateToken';
 import { Network } from '../../../src/db/entity/Network';
 import { loginCredentials } from '../../assets/login';
 import { createNetwork, updateNetwork } from '../../assets/network';
 
-import { dbClear, dbConnection } from '../../testDb';
+import { dbClear, dbConnection, TestDb } from '../../testDb';
 
 describe('test admin sale endpoints', () => {
-  let connection, bearer, networkId;
+  let connection, bearer;
   const deleteNetworkIds: number[] = [];
+  let db: TestDb;
   beforeAll(async () => {
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
     connection = await dbConnection();
+    db = new TestDb(connection);
   });
 
   afterAll(async () => {
@@ -20,50 +24,64 @@ describe('test admin sale endpoints', () => {
     await connection.close();
   });
 
-  test('get bearer for network endpoints', async () => {
-    const res = await request(admin).post('/login').send(loginCredentials.correct);
-
-    expect(res.statusCode).toBe(200);
-    expect(typeof res.body.token).toBe('string');
-
-    bearer = res.body.token;
-  });
-
   test('create network', async () => {
-    const projectResponse = await request(admin)
+    const res = await request(admin)
       .post('/admin/network')
       .set('Authorization', 'bearer ' + bearer)
       .send(createNetwork);
 
-    expect(projectResponse.statusCode).toBe(200);
+    expect(res.statusCode).toBe(200);
 
-    networkId = projectResponse.body.id;
-    deleteNetworkIds.push(networkId);
+    const network = await db.findOneById<Network>(Network, res.body.id);
+    expect(network.id).toBe(res.body.id);
+
+    deleteNetworkIds.push(network.id);
+    await db.deleteById(Network, network.id);
   });
 
   test('update network by saleId', async () => {
+    const savedNetwork = await db.save<Network>(Network, createNetwork);
+    deleteNetworkIds.push(savedNetwork.id);
+
     const res = await request(admin)
-      .put(`/admin/network/${networkId}`)
+      .put(`/admin/network/${savedNetwork.id}`)
       .set('Authorization', 'bearer ' + bearer)
       .send(updateNetwork);
-
     expect(res.statusCode).toBe(200);
+
+    const updatedNetwork = await db.findOneById<Network>(Network, savedNetwork.id);
+    expect(updatedNetwork).toEqual(expect.objectContaining(updateNetwork));
+    await db.deleteById(Network, savedNetwork.id);
   });
 
   test('get network and check updates', async () => {
+    const savedNetwork = await db.save<Network>(Network, createNetwork);
+    deleteNetworkIds.push(savedNetwork.id);
+
     const res = await request(admin)
       .get(`/admin/network`)
       .set('Authorization', 'bearer ' + bearer);
-
     expect(res.statusCode).toBe(200);
-    expect(res.body[0]).toEqual(expect.objectContaining(updateNetwork));
+
+    const respondedNetwork = res.body.find((aNetwork) => aNetwork.id === savedNetwork.id);
+    expect(respondedNetwork).toEqual(
+      expect.objectContaining({ ...savedNetwork, createdAt: savedNetwork.createdAt.toISOString() }),
+    );
+    await db.deleteById(Network, savedNetwork.id);
   });
 
   test('delete network', async () => {
+    const savedNetwork = await db.save<Network>(Network, createNetwork);
+    deleteNetworkIds.push(savedNetwork.id);
+
     const removeSale = await request(admin)
-      .delete(`/admin/network/${networkId}`)
+      .delete(`/admin/network/${savedNetwork.id}`)
       .set('Authorization', 'bearer ' + bearer);
 
     expect(removeSale.statusCode).toBe(200);
+
+    const network = await db.findOneById<Network>(Network, savedNetwork.id);
+
+    expect(network).toBe(undefined);
   });
 });
