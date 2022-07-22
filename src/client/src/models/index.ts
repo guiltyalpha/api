@@ -10,3 +10,4 @@ export * from './Table';
 export * from './Application';
 export * from './AccordionType';
 export * from './AppType';
+export * from './ProjectsType';
