@@ -2,16 +2,11 @@ import React from 'react';
 import classnames from 'classnames';
 import { Box, Grid } from '@mui/material';
 
-import { Icon } from '@components';
-
 import { PartnerInfo } from '../../models';
-import { PARTNERS_INFO } from './text';
 
 import st from './partners.module.css';
-import { PartnersData } from '@common/interfaces';
 
-export const Partners = (props: { partners: PartnersData[] }) => {
-  console.log(props.partners);
+export const Partners = (props: { partners: PartnerInfo[] }) => {
   return (
     <Box
       className="c-wrap"
@@ -43,8 +38,8 @@ export const Partners = (props: { partners: PartnersData[] }) => {
               target="_blank"
               href={ link }
             >
-              <div className={ classnames(st['partner-logo']) }>
-                <img className="c-vertical-middle" src={ image } alt="partner image"/>
+              <div className={ classnames(st['partner-logo-wrap']) } >
+                <div className={ classnames(st['partner-logo']) } style={{ backgroundImage: `url(${image})` }} />
               </div>
 
               <Box
