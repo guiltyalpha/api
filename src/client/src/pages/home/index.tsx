@@ -53,7 +53,7 @@ export const Home = () => {
 
     return () => {
       componentMounted.current = false;
-    }
+    };
   }, []);
 
   return !isLoaded ? (
@@ -78,7 +78,7 @@ export const Home = () => {
         />
       ) }
 
-      <Partners partners={ partners } />
+      { partners?.length && <Partners partners={partners} /> }
 
       <FAQsSection />
 
