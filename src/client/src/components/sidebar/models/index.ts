@@ -11,7 +11,7 @@ export interface IMenuItem {
   closeMenu?: boolean
 }
 
-enum PathsIds {
+export enum PATH_IDS {
   HOME = 1,
   COMMUNITY = 2,
   LAUNCHPAD = 3,
@@ -24,7 +24,7 @@ enum PathsIds {
 
 export const MENU: IMenuItem[] = [
   {
-    id: PathsIds.HOME,
+    id: PATH_IDS.HOME,
     path: '/',
     icon: 'menu-home',
     title: 'Home',
@@ -33,7 +33,7 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PathsIds.COMMUNITY,
+    id: PATH_IDS.COMMUNITY,
     icon: 'menu-community',
     title: 'Community',
     status: true,
@@ -69,11 +69,11 @@ export const MENU: IMenuItem[] = [
         type: 'redirect',
         status: true,
         closeMenu: true,
-      }
+      },
     ],
   },
   {
-    id: PathsIds.LAUNCHPAD,
+    id: PATH_IDS.LAUNCHPAD,
     path: '/launcher',
     icon: 'menu-launchpad',
     title: 'Launcher',
@@ -82,7 +82,16 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PathsIds.KNOWLEDGE,
+    id: PATH_IDS.DASHBOARD,
+    path: '/dashboard',
+    icon: 'menu-dashboard',
+    type: 'self',
+    status: false,
+    title: 'Dashboard',
+    closeMenu: true,
+  },
+  {
+    id: PATH_IDS.KNOWLEDGE,
     icon: 'menu-knowledge',
     title: 'Knowledge base',
     status: true,
@@ -106,16 +115,7 @@ export const MENU: IMenuItem[] = [
     ],
   },
   {
-    id: PathsIds.DASHBOARD,
-    path: '/dashboard',
-    icon: 'menu-dashboard',
-    type: 'self',
-    status: !isMobile,
-    title: 'Dashboard',
-    closeMenu: true,
-  },
-  {
-    id: PathsIds.MARKETPLACE,
+    id: PATH_IDS.MARKETPLACE,
     path: '/marketplace',
     icon: 'menu-marketplace',
     title: 'NFT marketplace',
@@ -124,7 +124,7 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PathsIds.CALENDAR,
+    id: PATH_IDS.CALENDAR,
     path: '/calendar',
     icon: 'menu-calendar',
     title: 'Smart reminder',
@@ -133,7 +133,7 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PathsIds.MORE,
+    id: PATH_IDS.MORE,
     icon: 'menu-more',
     title: 'More',
     status: true,
@@ -159,16 +159,16 @@ export const MENU: IMenuItem[] = [
 ];
 
 export const PATHS = {
-  '/twitter': PathsIds.COMMUNITY,
-  '/telegram': PathsIds.COMMUNITY,
-  '/discord': PathsIds.COMMUNITY,
-  '/medium': PathsIds.COMMUNITY,
-  '/nft-launchpad': PathsIds.LAUNCHPAD,
-  '/token-launchpad': PathsIds.LAUNCHPAD,
-  '/analytics': PathsIds.KNOWLEDGE,
-  '/rankings': PathsIds.KNOWLEDGE,
-  '/products': PathsIds.KNOWLEDGE,
-  '/videos': PathsIds.KNOWLEDGE,
-  '/terms-and-condition': PathsIds.MORE,
-  '/privacy-policy': PathsIds.MORE,
-}
+  '/twitter': PATH_IDS.COMMUNITY,
+  '/telegram': PATH_IDS.COMMUNITY,
+  '/discord': PATH_IDS.COMMUNITY,
+  '/medium': PATH_IDS.COMMUNITY,
+  '/nft-launchpad': PATH_IDS.LAUNCHPAD,
+  '/token-launchpad': PATH_IDS.LAUNCHPAD,
+  '/analytics': PATH_IDS.KNOWLEDGE,
+  '/rankings': PATH_IDS.KNOWLEDGE,
+  '/products': PATH_IDS.KNOWLEDGE,
+  '/videos': PATH_IDS.KNOWLEDGE,
+  '/terms-and-condition': PATH_IDS.MORE,
+  '/privacy-policy': PATH_IDS.MORE,
+};
