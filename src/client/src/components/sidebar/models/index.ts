@@ -86,7 +86,7 @@ export const MENU: IMenuItem[] = [
     path: '/dashboard',
     icon: 'menu-dashboard',
     type: 'self',
-    status: false,
+    status: !isMobile,
     title: 'Dashboard',
     closeMenu: true,
   },
