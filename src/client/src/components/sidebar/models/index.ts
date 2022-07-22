@@ -88,14 +88,6 @@ export const MENU: IMenuItem[] = [
     status: true,
     sublist: [
       {
-        id: 1,
-        path: 'https://collectible.to/',
-        title: 'Analytics',
-        type: 'redirect',
-        status: true,
-        closeMenu: true,
-      },
-      {
         id: 2,
         path: 'https://medium.com/@alpha.guilty',
         title: 'Blog',
