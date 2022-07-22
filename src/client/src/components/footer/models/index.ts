@@ -34,13 +34,6 @@ export const PRODUCTS_LINKS: IMenuLink[] = [
 
 export const KNOWLEDGE_BASE_LINKS: IMenuLink[] = [
   {
-    id: 2,
-    path: 'https://collectible.to/',
-    title: 'Analytics',
-    disabled: false,
-    type: 'redirect',
-  },
-  {
     id: 3,
     path: 'https://medium.com/@alpha.guilty',
     title: 'Blog',
