@@ -13,11 +13,13 @@ import { dbClear, dbConnection } from '../../testDb';
 describe('test admin project endpoints', () => {
   const removeProjectIds: number[] = [];
   let connection: Connection;
+  let db: TestDb;
   let bearer;
 
   beforeAll(async () => {
     bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
     connection = await dbConnection();
+    db = new TestDb(connection);
   });
 
   afterAll(async () => {
@@ -26,8 +28,6 @@ describe('test admin project endpoints', () => {
   });
 
   test('create project with whitelist', async () => {
-    const db = new TestDb(connection);
-
     const res = await request(admin)
       .post('/admin/project')
       .set('Authorization', 'bearer ' + bearer)
@@ -48,7 +48,6 @@ describe('test admin project endpoints', () => {
   });
 
   test('update project with whitelist by projectId', async () => {
-    const db = new TestDb(connection);
     const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
     removeProjectIds.push(savedProject.id);
     const res = await request(admin)
@@ -63,7 +62,6 @@ describe('test admin project endpoints', () => {
   });
 
   test('get project with whitelist by projectId', async () => {
-    const db = new TestDb(connection);
     const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
     removeProjectIds.push(savedProject.id);
     const res = await request(admin)
@@ -78,7 +76,6 @@ describe('test admin project endpoints', () => {
   });
 
   test('delete project with whitelist', async () => {
-    const db = new TestDb(connection);
     const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
     removeProjectIds.push(savedProject.id);
 
@@ -89,7 +86,6 @@ describe('test admin project endpoints', () => {
     expect(res.statusCode).toBe(200);
 
     const project = await db.findOneById<Project>(Project, savedProject.id);
-
     expect(project.deletedAt).not.toBe(null);
   });
 });
