@@ -17,29 +17,22 @@ export const PRODUCTS_LINKS: IMenuLink[] = [
     type: 'self',
   },
   {
-    id: 3,
-    path: '/marketplace',
-    title: 'NFT marketplace',
-    disabled: true,
-    type: 'self',
-  },
-  {
     id: 4,
     path: '/dashboard',
     title: 'Dashboard',
     disabled: isMobile,
     type: 'self',
   },
-];
-
-export const KNOWLEDGE_BASE_LINKS: IMenuLink[] = [
   {
-    id: 1,
-    path: '/calendar',
-    title: 'Smart reminder',
+    id: 3,
+    path: '/marketplace',
+    title: 'NFT marketplace',
     disabled: true,
     type: 'self',
   },
+];
+
+export const KNOWLEDGE_BASE_LINKS: IMenuLink[] = [
   {
     id: 2,
     path: 'https://collectible.to/',
@@ -49,22 +42,22 @@ export const KNOWLEDGE_BASE_LINKS: IMenuLink[] = [
   },
   {
     id: 3,
-    path: '/rankings',
-    title: 'Rankings',
-    disabled: true,
-    type: 'self',
-  },
-  {
-    id: 4,
-    path: '/podcasts',
-    title: 'Podcasts',
-    disabled: true,
-    type: 'self',
+    path: 'https://medium.com/@alpha.guilty',
+    title: 'Blog',
+    disabled: false,
+    type: 'redirect',
   },
   {
     id: 5,
-    path: '/videos',
+    path: 'https://www.youtube.com/channel/UCUH8_ITd8vaa86XtXqpoY1A',
     title: 'Videos',
+    disabled: false,
+    type: 'redirect',
+  },
+  {
+    id: 1,
+    path: '/calendar',
+    title: 'Smart reminder',
     disabled: true,
     type: 'self',
   },

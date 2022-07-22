@@ -6,7 +6,7 @@ export interface IMenuItem {
   title: string
   icon?: string
   sublist?: IMenuItem[]
-  type: 'self' | 'redirect'
+  type?: 'self' | 'redirect'
   status: boolean
   closeMenu?: boolean
 }
@@ -36,7 +36,6 @@ export const MENU: IMenuItem[] = [
     id: PathsIds.COMMUNITY,
     icon: 'menu-community',
     title: 'Community',
-    type: 'redirect',
     status: true,
     sublist: [
       {
@@ -83,6 +82,47 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
+    id: PathsIds.KNOWLEDGE,
+    icon: 'menu-knowledge',
+    title: 'Knowledge base',
+    status: true,
+    sublist: [
+      {
+        id: 1,
+        path: 'https://collectible.to/',
+        title: 'Analytics',
+        type: 'redirect',
+        status: true,
+        closeMenu: true,
+      },
+      {
+        id: 2,
+        path: 'https://medium.com/@alpha.guilty',
+        title: 'Blog',
+        type: 'redirect',
+        status: true,
+        closeMenu: true,
+      },
+      {
+        id: 3,
+        path: 'https://www.youtube.com/channel/UCUH8_ITd8vaa86XtXqpoY1A',
+        title: 'Videos',
+        type: 'redirect',
+        status: true,
+        closeMenu: true,
+      },
+    ],
+  },
+  {
+    id: PathsIds.DASHBOARD,
+    path: '/dashboard',
+    icon: 'menu-dashboard',
+    type: 'self',
+    status: !isMobile,
+    title: 'Dashboard',
+    closeMenu: true,
+  },
+  {
     id: PathsIds.MARKETPLACE,
     path: '/marketplace',
     icon: 'menu-marketplace',
@@ -90,56 +130,6 @@ export const MENU: IMenuItem[] = [
     type: 'self',
     status: false,
     closeMenu: true,
-  },
-  {
-    id: PathsIds.DASHBOARD,
-    path: '/dashboard',
-    icon: 'menu-dashboard',
-    type: 'self',
-    status: isMobile ? false : true,
-    title: 'Dashboard',
-    closeMenu: true,
-  },
-  {
-    id: PathsIds.KNOWLEDGE,
-    icon: 'menu-knowledge',
-    title: 'Knowledge base',
-    type: 'self',
-    status: false,
-    sublist: [
-      {
-        id: 1,
-        path: '/analytics',
-        title: 'Analytics',
-        type: 'self',
-        status: false,
-        closeMenu: true,
-      },
-      {
-        id: 2,
-        path: '/rankings',
-        title: 'Rankings',
-        type: 'self',
-        status: false,
-        closeMenu: true,
-      },
-      {
-        id: 3,
-        path: '/podcasts',
-        title: 'Podcasts',
-        type: 'self',
-        status: false,
-        closeMenu: true,
-      },
-      {
-        id: 4,
-        path: '/videos',
-        title: 'Videos',
-        type: 'self',
-        status: false,
-        closeMenu: true,
-      },
-    ],
   },
   {
     id: PathsIds.CALENDAR,
@@ -154,7 +144,6 @@ export const MENU: IMenuItem[] = [
     id: PathsIds.MORE,
     icon: 'menu-more',
     title: 'More',
-    type: 'self',
     status: true,
     sublist: [
       {

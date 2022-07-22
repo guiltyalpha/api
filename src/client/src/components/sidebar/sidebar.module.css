@@ -1,13 +1,13 @@
 .wrapper {
   position: absolute;
   top: var(--header-height);
-  left: var(--sidebar-width-n);
+  left: calc(-100% - 6px);
   bottom: 0;
   width: 100%;
-  max-width: var(--sidebar-max-width);
   display: flex;
   flex-direction: column;
   background-color: var(--sidebar-background-color);
+  box-shadow: 0 5px 6px var(--sidebar-box-shadow-color);
   font-family: var(--font-family-1);
   overflow: hidden;
   z-index: 2;
@@ -91,12 +91,6 @@
 
 .footer-title {
   color: var(--sidebar-footer-text);
-}
-
-@media (min-width: 768px) {
-  .wrapper {
-    box-shadow: 0 5px 6px var(--sidebar-box-shadow-color);
-  }
 }
 
 @media (min-width: 1280px) {

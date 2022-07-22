@@ -26,28 +26,41 @@ export const Header = ({
 
   return (
     <header className="c-font-color">
-      <Box sx={ { display: 'flex', alignItems: 'center' } }>
+      <Box sx={ { display: 'flex', alignItems: 'center', flexWrap: 'wrap' } }>
         { status &&
           <Box
             mr={ 1.5 }
+            mb={ 1 }
           >
             <Status status={ status } />
           </Box>
         }
 
+        { projectData.isNFT != undefined &&
+          <Box
+            mr={ 1.5 }
+            mb={ 1 }
+          >
+            <Status value={ projectData.isNFT ? 'NFT SALE' : 'TOKEN SALE' } />
+          </Box>
+        }
+
         { network && (
-          <Box className={ st.network }>
+          <Box
+            className={ st.network }
+            mb={ 1 }
+          >
             <img src={ network.icon } alt={ network.networkName }/>
           </Box>
         ) }
       </Box>
 
-      <Box mt={ 1.75 }>
-        <h1 className="c-font-48-56">{ projectData.project?.projectName }</h1>
+      <Box mt={ { sm: .75 } }>
+        <h1 className="c-font-32-38 c-sm-font-48-56">{ projectData.project?.projectName }</h1>
       </Box>
 
-      <Box mt={ 2 }>
-        <p className="c-font-20-24">{ projectData.project?.shortDescription }</p>
+      <Box mt={ { xs: 1, sm: 1.75 } }>
+        <p className="c-font-16-22 c-sm-font-20-24">{ projectData.project?.shortDescription }</p>
       </Box>
 
       <Box mt={ 1.87 }>

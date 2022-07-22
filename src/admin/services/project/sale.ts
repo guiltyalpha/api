@@ -2,17 +2,18 @@ import { getRepository } from 'typeorm';
 import Web3 from 'web3';
 
 import { DeployHistory, Sale } from '../../../db/entity';
+import { VestingItem } from '../../../db/entity/Sale';
 import { getChain } from '../../../shared/chainId';
 import { callProjectContract, ContractMethod } from '../../../shared/contract';
 import { getConfig } from '../../config';
 import { WrongParameterError } from '../../errors';
 import { CreateSaleDto, UpdateSaleDto } from '../../types/dto/SaleDto';
 
-const validateVestingAmount = (vesting: number[]) => {
+const validateVestingAmount = (vesting: VestingItem[]) => {
   let commonVesting = 0;
 
-  vesting.forEach((value, index) => {
-    if (index % 2 === 0) commonVesting += value;
+  vesting.forEach((value) => {
+    commonVesting += value.percentage;
   });
 
   if (commonVesting > 100) throw new WrongParameterError('Amount of vesting value more than 100%');
@@ -108,9 +109,8 @@ export const deploySale = async (saleId: Sale['id']) => {
         $8totalSupply: BigInt(sale.totalSupply * Math.pow(10, sale.generatedTokenDecimals)),
         $9startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $10endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $11claimPeriods: sale.vesting.map((x, i) => {
-          if (i % 2 === 0) return x;
-          return x / 1000;
+        $11claimPeriods: sale.vesting.map((x) => {
+          return [x.percentage, x.claimDate / 1000];
         }),
       },
     },

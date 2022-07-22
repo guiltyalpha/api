@@ -1,7 +1,43 @@
 .container {
   border-bottom: 1px solid var(--whitelist-border-color);
+  display: flex;
+  flex-direction: column;
+}
+
+.container:first-child {
+  border-top: 1px solid var(--whitelist-border-color);
+}
+
+.header,
+.footer {
+  width: 100%;
+  display: flex;
 }
 
 .button {
-  width: 120px;
+  width: 50%;
 }
+
+.button1 {
+  width: 100%;
+}
+
+
+@media (min-width: 768px) {
+  .container {
+    border-bottom: 1px solid var(--whitelist-border-color);
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header,
+  .footer {
+    width: auto;
+  }
+
+  .button {
+    width: 120px;
+  }
+}
+

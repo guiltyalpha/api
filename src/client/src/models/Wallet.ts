@@ -6,6 +6,7 @@ export interface WalletState {
   isConnected: boolean
   isMetamaskInstalled: boolean
   isMetamaskInstalledClicked: boolean
+  isWhitelisted: boolean
   networks: Network[]
   address: string
   shortAddress: string
@@ -54,6 +55,7 @@ export interface ProjectSale {
   maxAllocation: number;
   pricePerToken: number;
   hideAllocation: boolean;
+  hideProgress: boolean;
   precision: number;
   fulfilledAllocation: number;
 }

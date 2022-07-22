@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Splide, SplideTrack, SplideSlide } from '@splidejs/react-splide';
 import classnames from 'classnames';
+import { isDesktop } from 'react-device-detect';
 
 import { HelperService, DateService } from '@services';
 import { GetProjects } from '@common/interfaces';
@@ -51,7 +52,8 @@ export const ProjectGrid = ({
 
         { nav && (
           <Box
-            mr={ 5 }
+            className={ st['see-more'] }
+            mr={ { xs: 1, sm: 2, xl: 5.87 } }
           >{ nav  }</Box>
         ) }
       </header>
@@ -66,6 +68,7 @@ export const ProjectGrid = ({
             pagination: false,
             trimSpace: false,
             mediaQuery: 'min',
+            arrows: isDesktop,
             perPage: 1,
             perMove: 1,
             flickPower: 300,
@@ -131,6 +134,14 @@ export const ProjectGrid = ({
           </div>
         </Splide>
       ) }
+
+      <Box
+        className={ st.footer }
+        component="footer"
+        mt={ 1.5 }
+      >
+        { nav && <Box>{ nav }</Box> }
+      </Box>
     </Box>
   );
 }

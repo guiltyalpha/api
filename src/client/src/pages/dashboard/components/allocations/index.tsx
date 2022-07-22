@@ -79,6 +79,7 @@ export const Allocations = ({
 
           { dataLoaded && !fetchError && (allocatiosData as any)[chainFilterStatuses[activeChainFilterStatus].type].length > 0 && (
             <ClaimGrid
+              type={ chainFilterStatuses[activeChainFilterStatus].type }
               list={ (allocatiosData as any)[chainFilterStatuses[activeChainFilterStatus].type] }
               chainId={ chainId }
               projectAbi={ projectAbi }
@@ -90,8 +91,8 @@ export const Allocations = ({
           { dataLoaded && !fetchError && (allocatiosData as any)[chainFilterStatuses[activeChainFilterStatus].type].length === 0 && (
             <Box mt={ 2 }>
               <Placeholder
-                title={ `You don't have any ${ chainFilterStatuses[activeChainFilterStatus].name.toLocaleLowerCase()}` }
-                subtitle={ `${ (listOfNetworks.find(el => el.value === chainId))?.name } projects yet` }
+                title={ `You don't have any ${chainFilterStatuses[activeChainFilterStatus].name.toLocaleLowerCase()}` }
+                subtitle={ `${(listOfNetworks.find(el => el.value === chainId))?.name} projects yet` }
               />
             </Box>
           ) }

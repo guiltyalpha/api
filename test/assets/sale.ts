@@ -5,7 +5,10 @@ export const createSale = (projectId) => {
     totalSupply: 2350000,
     headImage: '',
     hardCap: 47000,
-    vesting: [100, 0],
+    vesting: [
+      { percentage: 50, claimDate: 1655794554000 },
+      { percentage: 50, claimDate: 1755794554000 },
+    ],
     minAllocation: 0.02,
     maxAllocation: 47000,
     pricePerToken: 0.05,
@@ -26,7 +29,10 @@ export const updateSale = {
   totalSupply: 2000000,
   headImage: 'updateheadimage.png',
   hardCap: 50000,
-  vesting: [100, 0],
+  vesting: [
+    { percentage: 30, claimDate: 1655794554000 },
+    { percentage: 70, claimDate: 1755794554000 },
+  ],
   minAllocation: 0.5,
   maxAllocation: 50000,
   pricePerToken: 0.5,

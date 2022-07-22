@@ -3,7 +3,7 @@ export const createShortLink = {
   source: 'some-source',
 };
 
-export const deleteShortLink = {
-  shortLink: 'testShortLink',
-  source: 'some-source',
+export const updateShortLink = {
+  shortLink: 'updatedTestShortLink',
+  source: 'updated-some-source',
 };

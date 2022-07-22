@@ -8,23 +8,25 @@ import { Network } from '@models';
 import { DateService, HelperService, WalletService, LoggerService } from '@services';
 import { Card, Link } from '@components';
 
-import { DashboardService } from '../../../services';
+import { DashboardService } from '@pages/dashboard/services';
 
-import { Allocation, ButtonRenamingData } from '../../../models';
+import { Allocation, ButtonRenamingData, IStatusAllocation } from '@pages/dashboard/models';
 
 import { ClaimButton } from './claim-button';
 
 import st from './claim-grid.module.css';
 
 type Props = {
-  list: Allocation[]
-  chainId: number
-  projectAbi: any
-  network: Network
-  onSuccess: () => void
+  type: IStatusAllocation['type'];
+  list: Allocation[];
+  chainId: number;
+  projectAbi: any;
+  network: Network;
+  onSuccess: () => void;
 }
 
 export const ClaimGrid = ({
+  type,
   list,
   chainId,
   projectAbi,
@@ -32,6 +34,7 @@ export const ClaimGrid = ({
   onSuccess,
 }: Props) => {
   const defaultButtonName = 'Claim';
+  const isActiveTab = type === 'active';
 
   const wallet = useSelector((state: RootState) => state.wallet);
 
@@ -140,19 +143,22 @@ export const ClaimGrid = ({
                 imgUrl={ allocation.previewImage }
                 imgAlt="project image"
                 title={ allocation.projectName }
-                info={ isSameNetwork ? (
-                  <Box
-                    mt={ 2 }
-                  >
-                    <ClaimButton
-                      allocation={ allocation }
-                      type="primary"
-                      className="c-full-width"
-                      buttonRenamingData={ ButtonRenamingData }
-                      saleInProgress={ saleInProgress }
-                      onClick={ onClaimed }
-                    />
-                  </Box>
+                info={
+                  isSameNetwork ? (
+                    isActiveTab && (
+                      <Box
+                        mt={ 2 }
+                      >
+                        <ClaimButton
+                          allocation={ allocation }
+                          type="primary"
+                          className="c-full-width"
+                          buttonRenamingData={ ButtonRenamingData }
+                          saleInProgress={ saleInProgress }
+                          onClick={ onClaimed }
+                        />
+                      </Box>
+                    )
                 ) : (
                   loading ? (
                     <div className="c-flex-center c-full-width">
@@ -178,13 +184,15 @@ export const ClaimGrid = ({
                 <Box
                   mt={ 2 }
                 >
-                  <div className="c-flex-between">
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">Available now:</p>
+                  {isActiveTab &&
+                    <div className="c-flex-between">
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">Available now:</p>
 
-                    <div className={ st.decor }></div>
+                      <div className={ st.decor } />
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.isNFT ? 'NFT' : allocation.tokenSymbol }</p>
-                  </div>
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.availableClaim, 2)) } { allocation.isNFT ? 'NFT' : allocation.tokenSymbol }</p>
+                    </div>
+                  }
 
                   <Box
                     className="c-flex-between"
@@ -192,21 +200,36 @@ export const ClaimGrid = ({
                   >
                     <p className="c-font-14-19 c-fw-400 c-font-color-2">Claimed:</p>
 
-                    <div className={ st.decor }></div>
+                    <div className={ st.decor } />
 
                     <p className="c-font-14-19 c-fw-400 c-font-color-2">{ HelperService.addNumberSeparator(HelperService.roundDown(allocation.claimedAllocation, 2)) } / { HelperService.addNumberSeparator(HelperService.roundDown(allocation.boughtAllocation, 2)) } { allocation.isNFT ? 'NFT' : allocation.tokenSymbol }</p>
                   </Box>
 
-                  <Box
-                    className="c-flex-between"
-                    mt={ .25 }
-                  >
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">Next claim:</p>
+                  {isActiveTab && new Date() < new Date(allocation.nextClaimDate) &&
+                    <Box
+                      className="c-flex-between"
+                      mt={ .25 }
+                    >
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">Next claim:</p>
 
-                    <div className={ st.decor }></div>
+                      <div className={ st.decor } />
 
-                    <p className="c-font-14-19 c-fw-400 c-font-color-2">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
-                  </Box>
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
+                    </Box>
+                  }
+
+                  {!isActiveTab &&
+                    <Box
+                      className="c-flex-between"
+                      mt={ .25 }
+                    >
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">Last claim:</p>
+
+                      <div className={ st.decor } />
+
+                      <p className="c-font-14-19 c-fw-400 c-font-color-2">{ DateService.formatDateAndTime(allocation.nextClaimDate) } UTC</p>
+                    </Box>
+                  }
 
                   <Box
                     className="c-flex-between"
@@ -214,7 +237,7 @@ export const ClaimGrid = ({
                   >
                     <div className="c-font-14-19 c-fw-400 c-font-color-2">Price:</div>
 
-                    <div className={ st.decor }></div>
+                    <div className={ st.decor } />
 
                     <p className="c-font-14-19 c-fw-400 c-font-color-2">1 { allocation.isNFT ? 'NFT' : allocation.tokenSymbol } = { allocation.pricePerToken } { allocation.projectCurrency }</p>
                   </Box>

@@ -81,4 +81,54 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
     subTitle: 'Investment partner',
     url: 'https://medium.com/@cpad.launch/cpad-announces-partnership-with-unicorn-ventures-629119740703',
   },
+  {
+    logo: {
+      id: 'partner-chainlink',
+      height: 49,
+      width: 158,
+    },
+    title: 'Chainlink',
+    subTitle: 'Technical partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-integrates-chainlink-vrf-for-provably-random-nft-giveaways-65dedbeb2146',
+  },
+  {
+    logo: {
+      id: 'partner-blockchain',
+      height: 94,
+      width: 66,
+    },
+    title: 'Blockchain Center',
+    subTitle: 'Launch partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-is-partnering-with-blockchain-center-to-launch-new-projects-82423e497aa8',
+  },
+  {
+    logo: {
+      id: 'partner-detrash',
+      height: 80,
+      width: 81,
+    },
+    title: 'Detrash',
+    subTitle: 'Investment and SDG partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-enters-into-a-strategic-partnership-with-detrash-ee7adac4b516',
+  },
+  {
+    logo: {
+      id: 'partner-gotbit',
+      height: 34,
+      width: 171,
+    },
+    title: 'GotBit',
+    subTitle: 'Launch Partner',
+    url: 'https://gotbit.io/',
+  },
+  {
+    logo: {
+      id: 'partner-supraoracles',
+      height: 58,
+      width: 153,
+    },
+    title: 'SupraOracles',
+    subTitle: 'Technical partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-partners-with-supraoracles-to-integrate-their-bridges-17719d361e91',
+  },
 ];

@@ -1,18 +1,32 @@
 import { getRepository } from 'typeorm';
 import { ShortLink } from '../../db/entity/ShortLink';
-import { ShortLinkDeleteDto, ShortLinkDto } from '../types/dto/ShortDto';
+import { createShortLinkDto, updateShortLinkDto } from '../types/dto/ShortDto';
 
-export const addShortLink = async (data: ShortLinkDto) => {
+export const addShortLink = async (data: createShortLinkDto) => {
   const link = new ShortLink();
 
   link.shortLink = data.shortLink;
   link.source = data.source;
 
-  await getRepository(ShortLink).save(link);
+  const savedLink = await getRepository(ShortLink).save(link);
+  return savedLink.id;
 };
 
-export const deleteShortLink = async (data: ShortLinkDeleteDto) => {
-  const link = await getRepository(ShortLink).findOneOrFail({ where: { shortLink: data.shortLink } });
+export const updateShortLinkById = async (id: number, data: updateShortLinkDto) => {
+  const link = await getRepository(ShortLink).findOneOrFail(id);
+  const updatedLink = { ...link, ...data };
+  await getRepository(ShortLink).save(updatedLink);
+};
+
+export const deleteShortLink = async (id: number) => {
+  const link = await getRepository(ShortLink).findOneOrFail(id);
 
   await getRepository(ShortLink).delete(link.id);
+};
+
+export const getAllShortLink = async () => {
+  const links = await getRepository(ShortLink).find({});
+  return links.map((aLink) => {
+    return { id: aLink.id, shortLink: aLink.shortLink, source: aLink.source };
+  });
 };

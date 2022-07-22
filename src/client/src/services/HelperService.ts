@@ -6,7 +6,7 @@ export class HelperService {
     return useMediaQuery.bind(this, useTheme().breakpoints.down('sm'));
   };
 
-  public static addNumberSeparator(data: number | string | null, maximumFractionDigits: number = 6): string | null {
+  public static addNumberSeparator(data: number | string | null, maximumFractionDigits = 6): string | null {
     if (data == null) return null;
 
     const n = typeof data === 'string' ? parseFloat(data) : data;
@@ -14,7 +14,7 @@ export class HelperService {
     return n.toLocaleString('en-US', { maximumFractionDigits });
   }
 
-  public static roundDown(data: number | string | null, maximumFractionDigits: number = 2): number | null {
+  public static roundDown(data: number | string | null, maximumFractionDigits = 2): number | null {
     if (data == null) return null;
 
     const n = typeof data === 'string' ? parseFloat(data) : data;
