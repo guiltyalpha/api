@@ -19,7 +19,7 @@ export const checkTokenAllowance = createAsyncThunk(
 
 export const approveToken = createAsyncThunk(
   'allowance/approveToken',
-  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount }: WalletTokenParams): Promise<boolean> => {
+  async ({ projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount }: WalletTokenParams): Promise<string> => {
     return await WalletService.approveToken(projectCurrencyAbi, projectCurrencyAddress, projectAddress, projectChainId, amount);
   },
 );
@@ -53,7 +53,7 @@ export const allowanceSlice = createSlice({
       })
       .addCase(approveToken.fulfilled, (state, action) => {
         state.status = 'fulfilled';
-        state.isTokenApproved = action.payload;
+        state.isTokenApproved = !!action.payload;
         state.decimals = null;
       })
       .addCase(approveToken.rejected, (state) => {
