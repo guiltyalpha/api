@@ -1,5 +1,5 @@
 import { api } from '@services';
-import { GetProjects, HeroSectionData, PartnersData } from '@common/interfaces';
+import { GetProjects, HeroSectionData } from '@common/interfaces';
 
 export class HomeService {
   public static getProjects(): Promise<Array<GetProjects>> {
@@ -8,9 +8,5 @@ export class HomeService {
 
   public static getHeroSection(): Promise<HeroSectionData[]> {
     return api.get('main');
-  }
-
-  public static getPartners(): Promise<PartnersData[]> {
-    return api.get('partners');
   }
 }
