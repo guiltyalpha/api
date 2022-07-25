@@ -222,15 +222,21 @@ export const updateProjectFields = {
   showStickyMenu: true,
 };
 
-export const createSocialTaskForWhitelistedProject = {
-  socialMedia: 'reddit',
-  taskTitle: 'some title',
-  taskDescription: 'some description',
-  actionTitle: 'subscribe',
-  actionLink: 'randomlink',
+export const createSocialTask = (projectId?: number) => {
+  const data = {
+    socialMedia: 'reddit',
+    taskTitle: 'some title',
+    taskDescription: 'some description',
+    actionTitle: 'subscribe',
+    actionLink: 'randomlink',
+  };
+
+  if (projectId) return { ...data, projectId };
+
+  return data;
 };
 
-export const updateSocialTaskForWhitelistedProject = {
+export const updateSocialTask = {
   taskTitle: 'updated title',
   taskDescription: 'updated description',
 };

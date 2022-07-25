@@ -18,7 +18,7 @@ describe('test admin email endpoints', () => {
   });
 
   afterAll(async () => {
-    // await dbTruncate(connection, EmailSubscription);
+    await dbTruncate(connection, EmailSubscription);
     await connection.close();
   });
 

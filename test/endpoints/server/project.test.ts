@@ -8,7 +8,7 @@ import { createNetwork } from '../../assets/network';
 import {
   AssetProjectType,
   createProject,
-  createSocialTaskForWhitelistedProject,
+  createSocialTask,
   expectedMainProject,
   expectedProject,
   getProjectStatus,
@@ -78,7 +78,7 @@ describe('test server project endpoints', () => {
     heroProjectId = savedHeroProject.id;
 
     const savedSociaTaskForWhitelistProject = (await dbSave(connection, SocialTask, {
-      ...createSocialTaskForWhitelistedProject,
+      ...createSocialTask,
       projectId: openWhitelistProject.id,
     })) as SocialTask;
     socialTaskId = savedSociaTaskForWhitelistProject.id;
