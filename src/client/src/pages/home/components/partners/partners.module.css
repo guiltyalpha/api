@@ -31,10 +31,10 @@
 }
 
 .partner-logo {
-  height: 121px;
-  width: 100%;
-  background-position: top left;
-  background-size: 100%;
+  height: 120px;
+  width: 216px;
+  background-position: top center;
+  background-size: 216px;
 }
 
 .partner:hover {
@@ -43,7 +43,7 @@
 }
 
 .partner:hover .partner-logo {
-  background-position: bottom left;
+  background-position: bottom center;
 }
 
 .partner :not(.caps-coin) svg {
