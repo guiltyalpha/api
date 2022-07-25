@@ -46,7 +46,7 @@ export const Link = ({
       { to ? (
         <Lnk
           onClick={ () => {
-            navigate(to, { replace: true })
+            navigate(to)
 
             if(onClick) {
               onClick()
