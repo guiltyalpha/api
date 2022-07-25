@@ -340,6 +340,7 @@ export const deploySale = async (saleId: Sale['id']) => {
   const config = getConfig();
 
   const web3 = new Web3(chain.node);
+
   const transactionData = await callProjectContract(
     {
       contract: sale.project.projectAddress,
