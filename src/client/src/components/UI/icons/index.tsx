@@ -320,7 +320,7 @@ export const Icons = () => {
           </symbol>
 
           <symbol id="partner-kommunitas" viewBox="0 0 67 77">
-            <g clip-path="url(#clip0_2440_34651)">
+            <g clipPath="url(#clip0_2440_34651)">
               <path d="M57.7878 71.0798H48.5774V43.2819L57.7878 37.9824V71.0798Z" fill="#2891F9"/>
               <path d="M66.9999 31.774H57.7876V0.143311L66.9999 5.39505V31.774Z" fill="#2BBDF7"/>
               <path d="M67.0001 71.0799L57.8071 76.2457L2.51587 45.3006L7.0516 37.3638L67.0001 71.0799Z" fill="#2B6DEF"/>
@@ -334,8 +334,8 @@ export const Icons = () => {
             </g>
             <defs>
               <linearGradient id="paint0_linear_2440_34651" x1="22.3334" y1="31.923" x2="58.9432" y2="53.197" gradientUnits="userSpaceOnUse">
-                <stop offset="0.13" stop-color="#2B6DEF"/>
-                <stop offset="0.91" stop-color="#2BBDF7"/>
+                <stop offset="0.13" stopColor="#2B6DEF"/>
+                <stop offset="0.91" stopColor="#2BBDF7"/>
               </linearGradient>
               <clipPath id="clip0_2440_34651">
                 <rect width="67" height="77" fill="white"/>
