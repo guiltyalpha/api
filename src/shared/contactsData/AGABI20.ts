@@ -53,6 +53,31 @@ export const AGABI20 = [
     anonymous: false,
     inputs: [
       {
+        indexed: false,
+        internalType: 'address',
+        name: 'walletAddress',
+        type: 'address',
+      },
+      {
+        indexed: false,
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        indexed: false,
+        internalType: 'uint256',
+        name: 'tokenId',
+        type: 'uint256',
+      },
+    ],
+    name: 'ERC721Withdrawal',
+    type: 'event',
+  },
+  {
+    anonymous: false,
+    inputs: [
+      {
         indexed: true,
         internalType: 'address',
         name: 'previousOwner',
@@ -222,6 +247,11 @@ export const AGABI20 = [
           },
           {
             internalType: 'address',
+            name: 'stablecoin',
+            type: 'address',
+          },
+          {
+            internalType: 'address',
             name: 'tokenHolder',
             type: 'address',
           },
@@ -229,11 +259,6 @@ export const AGABI20 = [
             internalType: 'uint256',
             name: 'tokenDecimals',
             type: 'uint256',
-          },
-          {
-            internalType: 'address',
-            name: 'stablecoin',
-            type: 'address',
           },
           {
             internalType: 'uint256',
@@ -276,7 +301,7 @@ export const AGABI20 = [
             type: 'uint256',
           },
         ],
-        internalType: 'struct AlphaGuiltyTokenSale.TokenSale',
+        internalType: 'struct AlphaGuiltyBase.TokenSale',
         name: '',
         type: 'tuple',
       },
@@ -312,7 +337,7 @@ export const AGABI20 = [
             type: 'uint256',
           },
         ],
-        internalType: 'struct AlphaGuiltyTokenSale.User',
+        internalType: 'struct AlphaGuiltyBase.User',
         name: '',
         type: 'tuple',
       },
@@ -350,9 +375,21 @@ export const AGABI20 = [
     name: 'getVestingPeriods',
     outputs: [
       {
-        internalType: 'uint256[]',
+        components: [
+          {
+            internalType: 'uint256',
+            name: 'percentage',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'claimDate',
+            type: 'uint256',
+          },
+        ],
+        internalType: 'struct AlphaGuiltyBase.VestingItem[]',
         name: '',
-        type: 'uint256[]',
+        type: 'tuple[]',
       },
     ],
     stateMutability: 'view',
@@ -411,9 +448,21 @@ export const AGABI20 = [
         type: 'uint256',
       },
       {
-        internalType: 'uint256[]',
-        name: 'periods',
-        type: 'uint256[]',
+        components: [
+          {
+            internalType: 'uint256',
+            name: 'percentage',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'claimDate',
+            type: 'uint256',
+          },
+        ],
+        internalType: 'struct AlphaGuiltyBase.VestingItem[]',
+        name: 'vestingItems',
+        type: 'tuple[]',
       },
     ],
     name: 'newTokenSale',
@@ -459,7 +508,7 @@ export const AGABI20 = [
     ],
     name: 'participate',
     outputs: [],
-    stateMutability: 'payable',
+    stateMutability: 'nonpayable',
     type: 'function',
   },
   {
@@ -485,6 +534,29 @@ export const AGABI20 = [
   {
     inputs: [],
     name: 'renounceOwnership',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'walletAddress',
+        type: 'address',
+      },
+      {
+        internalType: 'bool',
+        name: 'approved',
+        type: 'bool',
+      },
+    ],
+    name: 'setApprovalForAll',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',
@@ -521,6 +593,29 @@ export const AGABI20 = [
       },
     ],
     name: 'transferERC20',
+    outputs: [],
+    stateMutability: 'nonpayable',
+    type: 'function',
+  },
+  {
+    inputs: [
+      {
+        internalType: 'address',
+        name: 'token',
+        type: 'address',
+      },
+      {
+        internalType: 'address',
+        name: 'walletAddress',
+        type: 'address',
+      },
+      {
+        internalType: 'uint256',
+        name: 'tokenId',
+        type: 'uint256',
+      },
+    ],
+    name: 'transferERC721',
     outputs: [],
     stateMutability: 'nonpayable',
     type: 'function',

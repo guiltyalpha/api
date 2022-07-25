@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { Splide, SplideTrack, SplideSlide } from '@splidejs/react-splide';
 import classnames from 'classnames';
+import { isDesktop } from 'react-device-detect';
 
 import { HelperService, DateService } from '@services';
 import { GetProjects } from '@common/interfaces';
@@ -67,6 +68,7 @@ export const ProjectGrid = ({
             pagination: false,
             trimSpace: false,
             mediaQuery: 'min',
+            arrows: isDesktop,
             perPage: 1,
             perMove: 1,
             flickPower: 300,
