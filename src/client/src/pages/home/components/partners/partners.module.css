@@ -21,8 +21,7 @@
   color: var(--partner-text-color-2);
 }
 
-.partner-logo-wrap {
-  padding: 20px 0;
+.partner-logo {
   height: 160px;
   display: flex;
   justify-content: center;
@@ -30,20 +29,13 @@
   border-bottom: 1px solid var(--partner-border-2-color);
 }
 
-.partner-logo {
-  height: 120px;
-  width: 216px;
-  background-position: top center;
-  background-size: 216px;
+.partner-logo svg {
+  flex: 1;
 }
 
 .partner:hover {
   transform: scale(1.01);
   background-color: var(--partner-hover-background-color);
-}
-
-.partner:hover .partner-logo {
-  background-position: bottom center;
 }
 
 .partner :not(.caps-coin) svg {

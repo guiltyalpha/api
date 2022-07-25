@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Box } from '@mui/material';
 
 import { store } from '@store/store';
-import { HelperService, LoggerService } from '@services';
+import { LoggerService } from '@services';
 import { GetProjects } from '@common/interfaces';
 import { Loader } from '@components';
 
@@ -22,13 +22,55 @@ export const Launcher = () => {
 
     try {
       const allProjects = await HomeService.getProjects();
-      const groupedProjects = HelperService.groupProjects(allProjects, networks);
-      const sortedProjects = HelperService.sortProjects(groupedProjects);
+
+      const lProjects: GetProjects[] = [];
+      const pProjects: GetProjects[] = [];
+      const uProjects: GetProjects[] = [];
+
+      allProjects.forEach((p) => {
+        const network = networks.find(n => n.networkName === p.network);
+
+        p.network = {
+          icon: network?.icon,
+          networkName: p.network,
+        }
+
+        if(p.status === 'Sale' || p.status === 'Live') {
+          lProjects.push(p as any);
+        }
+
+        if(p.status != 'Ended' && p.status != 'Sale') {
+          uProjects.push(p as any);
+        }
+
+        if(p.status === 'Ended') {
+          pProjects.push(p as any);
+        }
+      });
+
+      lProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+      uProjects.sort((a, b) => {
+        if(a.projectStartAt && b.projectStartAt) {
+          return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
+        }
+
+        return 1;
+      });
+      pProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+
+      if(lProjects.length && componentMounted.current) {
+        setLiveProjects(lProjects)
+      }
+
+      if(uProjects.length && componentMounted.current) {
+        setUpcomingProjects(uProjects)
+      }
+
+      if(pProjects.length && componentMounted.current) {
+        setPreviousProjects(pProjects)
+      }
 
       if (componentMounted.current) {
-        setLiveProjects(sortedProjects.liveProjects);
-        setUpcomingProjects(sortedProjects.upcomingProjects);
-        setPreviousProjects(sortedProjects.previousProjects);
         setIsLoaded(true);
       }
     } catch (err: any) {
