@@ -131,4 +131,14 @@ export const PARTNERS_INFO: Array<PartnerInfo> = [
     subTitle: 'Technical partner',
     url: 'https://medium.com/@alpha.guilty/alpha-guilty-partners-with-supraoracles-to-integrate-their-bridges-17719d361e91',
   },
+  {
+    logo: {
+      id: 'partner-kommunitas',
+      height: 77,
+      width: 67,
+    },
+    title: 'Kommunitas',
+    subTitle: 'Launch partner',
+    url: 'https://medium.com/@alpha.guilty/alpha-guilty-partners-with-kommunitas-to-increase-deal-flow-561517827690',
+  },
 ];
