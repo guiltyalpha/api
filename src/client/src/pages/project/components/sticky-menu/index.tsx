@@ -418,14 +418,14 @@ export const StickyMenu = ({
         });
 
         if (componentMounted.current) {
-          setTokenInputValue('');
-          setCurrencyInputValue('');
           setLoading(false);
           setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
         }
 
         setTimeout(() => {
           if (componentMounted.current) {
+            setTokenInputValue('');
+            setCurrencyInputValue('');
             setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
           }
         }, 2000);
