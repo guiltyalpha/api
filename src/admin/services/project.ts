@@ -356,9 +356,7 @@ export const deploySale = async (saleId: Sale['id']) => {
         $8totalSupply: BigInt(sale.totalSupply * Math.pow(10, sale.generatedTokenDecimals)),
         $9startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $10endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $11claimPeriods: sale.vesting.map((x) => {
-          return [x.percentage, x.claimDate / 1000];
-        }),
+        $11claimPeriods: [],
       },
     },
     'abi',
