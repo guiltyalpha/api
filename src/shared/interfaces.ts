@@ -153,12 +153,3 @@ export enum CandidatProjectStatus {
   'Not Funded' = 'Not Funded',
   'Participated' = 'Participated',
 }
-
-export interface GetPartners {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-  link: string;
-  priorityNumber: number;
-}

@@ -16,7 +16,7 @@ import { SocialTask } from '../../db/entity/SocialTask';
 import { CreateSocialTaskDto, UpdateSocialTaskDto } from './../types/dto/project/SocialTaskDto';
 import { UpdateProjectDto } from './../types/dto/project/ProjectDto';
 import { CreateProjectDto } from '../types/dto/project/ProjectDto';
-import { CreateSaleDto, UpdateSaleDto, VestingItem } from '../types/dto/SaleDto';
+import { CreateSaleDto, UpdateSaleDto } from '../types/dto/SaleDto';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../types/dto/HeroSectionDto';
 import { WrongParameterError } from '../errors';
 
@@ -173,11 +173,11 @@ export const updateSale = async (id: Sale['id'], data: UpdateSaleDto) => {
   await saleRepositiry.save(updatedSale);
 };
 
-const validateVestingAmount = (vesting: VestingItem[]) => {
+const validateVestingAmount = (vesting: number[]) => {
   let commonVesting = 0;
 
-  vesting.forEach((value) => {
-    commonVesting += value.percentage;
+  vesting.forEach((value, index) => {
+    if (index % 2 === 0) commonVesting += value;
   });
 
   if (commonVesting > 100) throw new WrongParameterError('Amount of vesting value more than 100%');
@@ -340,7 +340,6 @@ export const deploySale = async (saleId: Sale['id']) => {
   const config = getConfig();
 
   const web3 = new Web3(chain.node);
-
   const transactionData = await callProjectContract(
     {
       contract: sale.project.projectAddress,
@@ -356,8 +355,9 @@ export const deploySale = async (saleId: Sale['id']) => {
         $8totalSupply: BigInt(sale.totalSupply * Math.pow(10, sale.generatedTokenDecimals)),
         $9startDate: Math.round((sale.project.projectStartAt?.getTime() as number) / 1000),
         $10endDate: Math.round((sale.project.projectEndAt?.getTime() as number) / 1000),
-        $11claimPeriods: sale.vesting.map((x) => {
-          return [x.percentage, x.claimDate / 1000];
+        $11claimPeriods: sale.vesting.map((x, i) => {
+          if (i % 2 === 0) return x;
+          return x / 1000;
         }),
       },
     },

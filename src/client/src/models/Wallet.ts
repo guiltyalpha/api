@@ -6,7 +6,6 @@ export interface WalletState {
   isConnected: boolean
   isMetamaskInstalled: boolean
   isMetamaskInstalledClicked: boolean
-  isWhitelisted: boolean
   networks: Network[]
   address: string
   shortAddress: string

@@ -11,7 +11,7 @@ export interface IMenuItem {
   closeMenu?: boolean
 }
 
-export enum PATH_IDS {
+enum PathsIds {
   HOME = 1,
   COMMUNITY = 2,
   LAUNCHPAD = 3,
@@ -24,7 +24,7 @@ export enum PATH_IDS {
 
 export const MENU: IMenuItem[] = [
   {
-    id: PATH_IDS.HOME,
+    id: PathsIds.HOME,
     path: '/',
     icon: 'menu-home',
     title: 'Home',
@@ -33,7 +33,7 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PATH_IDS.COMMUNITY,
+    id: PathsIds.COMMUNITY,
     icon: 'menu-community',
     title: 'Community',
     status: true,
@@ -69,11 +69,11 @@ export const MENU: IMenuItem[] = [
         type: 'redirect',
         status: true,
         closeMenu: true,
-      },
+      }
     ],
   },
   {
-    id: PATH_IDS.LAUNCHPAD,
+    id: PathsIds.LAUNCHPAD,
     path: '/launcher',
     icon: 'menu-launchpad',
     title: 'Launcher',
@@ -82,16 +82,16 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PATH_IDS.DASHBOARD,
+    id: PathsIds.DASHBOARD,
     path: '/dashboard',
     icon: 'menu-dashboard',
     type: 'self',
-    status: !isMobile,
+    status: isMobile ? false : true,
     title: 'Dashboard',
     closeMenu: true,
   },
   {
-    id: PATH_IDS.KNOWLEDGE,
+    id: PathsIds.KNOWLEDGE,
     icon: 'menu-knowledge',
     title: 'Knowledge base',
     status: true,
@@ -115,7 +115,7 @@ export const MENU: IMenuItem[] = [
     ],
   },
   {
-    id: PATH_IDS.MARKETPLACE,
+    id: PathsIds.MARKETPLACE,
     path: '/marketplace',
     icon: 'menu-marketplace',
     title: 'NFT marketplace',
@@ -124,7 +124,7 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PATH_IDS.CALENDAR,
+    id: PathsIds.CALENDAR,
     path: '/calendar',
     icon: 'menu-calendar',
     title: 'Smart reminder',
@@ -133,7 +133,7 @@ export const MENU: IMenuItem[] = [
     closeMenu: true,
   },
   {
-    id: PATH_IDS.MORE,
+    id: PathsIds.MORE,
     icon: 'menu-more',
     title: 'More',
     status: true,
@@ -159,16 +159,16 @@ export const MENU: IMenuItem[] = [
 ];
 
 export const PATHS = {
-  '/twitter': PATH_IDS.COMMUNITY,
-  '/telegram': PATH_IDS.COMMUNITY,
-  '/discord': PATH_IDS.COMMUNITY,
-  '/medium': PATH_IDS.COMMUNITY,
-  '/nft-launchpad': PATH_IDS.LAUNCHPAD,
-  '/token-launchpad': PATH_IDS.LAUNCHPAD,
-  '/analytics': PATH_IDS.KNOWLEDGE,
-  '/rankings': PATH_IDS.KNOWLEDGE,
-  '/products': PATH_IDS.KNOWLEDGE,
-  '/videos': PATH_IDS.KNOWLEDGE,
-  '/terms-and-condition': PATH_IDS.MORE,
-  '/privacy-policy': PATH_IDS.MORE,
-};
+  '/twitter': PathsIds.COMMUNITY,
+  '/telegram': PathsIds.COMMUNITY,
+  '/discord': PathsIds.COMMUNITY,
+  '/medium': PathsIds.COMMUNITY,
+  '/nft-launchpad': PathsIds.LAUNCHPAD,
+  '/token-launchpad': PathsIds.LAUNCHPAD,
+  '/analytics': PathsIds.KNOWLEDGE,
+  '/rankings': PathsIds.KNOWLEDGE,
+  '/products': PathsIds.KNOWLEDGE,
+  '/videos': PathsIds.KNOWLEDGE,
+  '/terms-and-condition': PathsIds.MORE,
+  '/privacy-policy': PathsIds.MORE,
+}

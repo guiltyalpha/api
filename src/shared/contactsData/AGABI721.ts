@@ -247,18 +247,13 @@ export const AGABI721 = [
           },
           {
             internalType: 'address',
-            name: 'stablecoin',
-            type: 'address',
-          },
-          {
-            internalType: 'address',
             name: 'tokenHolder',
             type: 'address',
           },
           {
-            internalType: 'uint256',
-            name: 'tokenDecimals',
-            type: 'uint256',
+            internalType: 'address',
+            name: 'stablecoin',
+            type: 'address',
           },
           {
             internalType: 'uint256',
@@ -301,7 +296,7 @@ export const AGABI721 = [
             type: 'uint256',
           },
         ],
-        internalType: 'struct AlphaGuiltyBase.TokenSale',
+        internalType: 'struct AlphaGuiltyNFTSale.TokenSale',
         name: '',
         type: 'tuple',
       },
@@ -337,7 +332,7 @@ export const AGABI721 = [
             type: 'uint256',
           },
         ],
-        internalType: 'struct AlphaGuiltyBase.User',
+        internalType: 'struct AlphaGuiltyNFTSale.User',
         name: '',
         type: 'tuple',
       },
@@ -375,21 +370,9 @@ export const AGABI721 = [
     name: 'getVestingPeriods',
     outputs: [
       {
-        components: [
-          {
-            internalType: 'uint256',
-            name: 'percentage',
-            type: 'uint256',
-          },
-          {
-            internalType: 'uint256',
-            name: 'claimDate',
-            type: 'uint256',
-          },
-        ],
-        internalType: 'struct AlphaGuiltyBase.VestingItem[]',
+        internalType: 'uint256[]',
         name: '',
-        type: 'tuple[]',
+        type: 'uint256[]',
       },
     ],
     stateMutability: 'view',
@@ -448,21 +431,9 @@ export const AGABI721 = [
         type: 'uint256',
       },
       {
-        components: [
-          {
-            internalType: 'uint256',
-            name: 'percentage',
-            type: 'uint256',
-          },
-          {
-            internalType: 'uint256',
-            name: 'claimDate',
-            type: 'uint256',
-          },
-        ],
-        internalType: 'struct AlphaGuiltyBase.VestingItem[]',
-        name: 'vestingItems',
-        type: 'tuple[]',
+        internalType: 'uint256[]',
+        name: 'periods',
+        type: 'uint256[]',
       },
     ],
     name: 'newTokenSale',
@@ -508,7 +479,7 @@ export const AGABI721 = [
     ],
     name: 'participate',
     outputs: [],
-    stateMutability: 'nonpayable',
+    stateMutability: 'payable',
     type: 'function',
   },
   {

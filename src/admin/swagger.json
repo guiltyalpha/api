@@ -154,24 +154,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"VestingItem": {
-				"properties": {
-					"percentage": {
-						"type": "number",
-						"format": "double"
-					},
-					"claimDate": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"percentage",
-					"claimDate"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"Sale": {
 				"properties": {
 					"id": {
@@ -195,7 +177,8 @@
 					},
 					"vesting": {
 						"items": {
-							"$ref": "#/components/schemas/VestingItem"
+							"type": "number",
+							"format": "double"
 						},
 						"type": "array"
 					},
@@ -908,118 +891,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Partner": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"image": {
-						"type": "string"
-					},
-					"link": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean"
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"description",
-					"image",
-					"link",
-					"status",
-					"priorityNumber",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreatePartnerDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"image": {
-						"type": "string"
-					},
-					"link": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"title",
-					"description",
-					"image",
-					"link",
-					"priorityNumber"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdatePartnerDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"image": {
-						"type": "string",
-						"nullable": true
-					},
-					"link": {
-						"type": "string",
-						"nullable": true
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
 			"ProjectType": {
 				"enum": [
 					"IDO",
@@ -1388,7 +1259,8 @@
 					},
 					"vesting": {
 						"items": {
-							"$ref": "#/components/schemas/VestingItem"
+							"type": "number",
+							"format": "double"
 						},
 						"type": "array"
 					},
@@ -1486,7 +1358,8 @@
 					},
 					"vesting": {
 						"items": {
-							"$ref": "#/components/schemas/VestingItem"
+							"type": "number",
+							"format": "double"
 						},
 						"type": "array",
 						"nullable": true
@@ -2266,178 +2139,6 @@
 					{
 						"in": "path",
 						"name": "networkId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/partner": {
-			"get": {
-				"operationId": "GetPartners",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/Partner"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get all partners",
-				"tags": [
-					"partner"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreatePartner",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new partner",
-				"tags": [
-					"partner"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreatePartnerDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/partner/{partnerId}": {
-			"put": {
-				"operationId": "UpdatePartner",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update partner by partnerId",
-				"tags": [
-					"partner"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "partnerId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdatePartnerDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeletePartner",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete partner by partnerId",
-				"tags": [
-					"partner"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "partnerId",
 						"required": true,
 						"schema": {
 							"format": "double",

@@ -111,7 +111,7 @@ const getDashboardSales = async (
       tokenSymbol: participation.sale.project.tokenSymbol,
       boughtAllocation: participation.boughtAllocation,
       claimedAllocation: participation.claimedAllocation,
-      nextClaimDate: new Date(participation.sale.vesting[participation.sale.vesting.length - 1].claimDate), // ?
+      nextClaimDate: new Date(participation.sale.vesting[participation.sale.vesting.length - 1]),
       pricePerToken: participation.sale.pricePerToken,
       projectAddress: participation.sale.project.projectAddress,
       projectCurrency: participation.sale.project.projectCurrency as string,
@@ -132,11 +132,11 @@ const getDashboardSales = async (
     } else {
       let claimablePercentage = 0;
 
-      for (let i = 0; i < participation.sale.vesting.length; i += 1) {
-        if (new Date() >= new Date(participation.sale.vesting[i].claimDate)) {
-          claimablePercentage += participation.sale.vesting[i].percentage;
+      for (let i = 1; i < participation.sale.vesting.length; i += 2) {
+        if (new Date() >= new Date(participation.sale.vesting[i])) {
+          claimablePercentage += participation.sale.vesting[i - 1];
         } else {
-          sale.nextClaimDate = new Date(participation.sale.vesting[i].claimDate);
+          sale.nextClaimDate = new Date(participation.sale.vesting[i]);
           break;
         }
       }
@@ -333,9 +333,9 @@ export const updateClaimedAllocation = async (UpdateClaimedAllocationDto: Update
   if (participation.sale.vesting.length <= 0) return;
   let claimablePercentage = 0;
 
-  for (let i = 0; i < participation.sale.vesting.length; i += 1) {
-    if (new Date() >= new Date(participation.sale.vesting[i].claimDate)) {
-      claimablePercentage += participation.sale.vesting[i].percentage;
+  for (let i = 1; i < participation.sale.vesting.length; i += 2) {
+    if (new Date() >= new Date(participation.sale.vesting[i])) {
+      claimablePercentage += participation.sale.vesting[i - 1];
     }
   }
 
