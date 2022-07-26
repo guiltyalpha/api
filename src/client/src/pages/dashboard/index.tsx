@@ -151,11 +151,10 @@ export const Dashboard = () => {
       const providerChainId = await getProviderNetworkChainId();
 
       // TODO Check if it can be different values
-      const data = await WalletService.checkNetwork(chainId, providerChainId); // Check can this be different values
+      const data = await WalletService.checkNetwork(chainId, providerChainId);
 
       if (data === 'rejected' && componentMounted.current) {
         setDataLoaded(true);
-        networkSelect.current(providerChainId);
       }
 
       if (data === 'initial' && componentMounted.current) {
@@ -183,13 +182,6 @@ export const Dashboard = () => {
       if (isWalletConnected) {
         fetchData();
       }
-
-      // if (isWalletConnected && !isNetworkExist?.chainId) {
-      //   const networks = store.getState().wallet.networks;
-      //   // console.log('Change network flow');
-      //
-      //   handleNetworkChange(networks[0].chainId);
-      // }
     } catch (err: any) {
       LoggerService.error('Error during connecting wallet', err);
     } finally {
@@ -219,13 +211,6 @@ export const Dashboard = () => {
       if (isWalletConnected) {
         fetchData();
       }
-
-      // if (isWalletConnected && !isNetworkExist?.chainId) {
-      //   const networks = store.getState().wallet.networks;
-      //   // console.log('Provider on change: Change network flow');
-      //
-      //   handleNetworkChange(networks[0].chainId);
-      // }
     });
 
     return () => {
