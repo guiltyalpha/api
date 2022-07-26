@@ -1,5 +1,7 @@
 import useTheme from '@mui/material/styles/useTheme';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import { GetProjects } from '@common/interfaces';
+import { Network, GroupedProjects } from '@models';
 
 export class HelperService {
   public static isSmallBP: () => any = () => {
@@ -22,4 +24,57 @@ export class HelperService {
 
     return Math.floor(n * index) / index;
   }
-};
+
+  public static sortProjects(projects: GroupedProjects): GroupedProjects {
+    const { liveProjects, previousProjects, upcomingProjects } = projects;
+
+    liveProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+    upcomingProjects.sort((a, b) => {
+      if (a.projectStartAt && b.projectStartAt) {
+        return new Date(a.projectStartAt).getTime() - new Date(b.projectStartAt).getTime()
+      }
+
+      return 1;
+    });
+    previousProjects.sort((a, b) => new Date(b.projectStartAt).getTime() - new Date(a.projectStartAt).getTime());
+
+    return {
+      liveProjects,
+      previousProjects,
+      upcomingProjects,
+    };
+  }
+
+  public static groupProjects(allProjects: GetProjects[], networks: Network[]): GroupedProjects {
+    const liveProjects: GetProjects[] = [];
+    const previousProjects: GetProjects[] = [];
+    const upcomingProjects: GetProjects[] = [];
+
+    allProjects.forEach((p) => {
+      const network = networks.find(n => n.networkName === p.network);
+
+      p.network = {
+        icon: network?.icon,
+        networkName: p.network,
+      };
+
+      if (p.status === 'Sale' || p.status === 'Live') {
+        liveProjects.push(p as any);
+      }
+
+      if (p.status !== 'Ended' && p.status !== 'Sale') {
+        upcomingProjects.push(p as any);
+      }
+
+      if (p.status === 'Ended') {
+        previousProjects.push(p as any);
+      }
+    });
+
+    return {
+      liveProjects,
+      previousProjects,
+      upcomingProjects,
+    };
+  }
+}

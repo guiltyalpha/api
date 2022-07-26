@@ -1,3 +1,4 @@
+import { ValidationError } from 'class-validator';
 import { NextFunction, Request, Response } from 'express';
 import { ValidateError } from 'tsoa';
 
@@ -19,9 +20,10 @@ export function errorHandler(err, _req: Request, res: Response, next: NextFuncti
       break;
 
     case err instanceof ValidateError:
-      log.error(`Validation Failed: ${JSON.stringify(err.fields)}`);
+    case err instanceof ValidationError:
+      log.error(`Validation Failed: ${err.fields ? JSON.stringify(err.fields) : err.toString()}`);
       statusCode = 400;
-      response = responseHandler('Validation Failed', err.fields);
+      response = responseHandler('Validation Failed', err.fields || err.toString());
       break;
 
     case err instanceof WrongParameterError:

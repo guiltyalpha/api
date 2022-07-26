@@ -25,7 +25,7 @@ export class ImageController extends Controller {
     const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
 
     if (validationErrors.length) {
-      throw validationErrors;
+      throw validationErrors[0];
     }
 
     const imageUrl = await saveImage(saveImageDto);
