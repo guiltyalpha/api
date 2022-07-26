@@ -6,6 +6,7 @@ const initialState: WalletState = {
   isConnected: false,
   isMetamaskInstalled: true,
   isMetamaskInstalledClicked: false,
+  isWhitelisted: false,
   networks: [] as Network[],
   address: '',
   shortAddress: '',
@@ -48,6 +49,10 @@ const updateNetworksList = (state: WalletState, action: PayloadAction<Network[]>
   state.networks = action.payload;
 };
 
+const updateWCandidateState = (state: WalletState, action: PayloadAction<boolean>) => {
+  state.isWhitelisted = action.payload;
+};
+
 export const walletSlice = createSlice({
   name: 'wallet',
   initialState,
@@ -56,6 +61,7 @@ export const walletSlice = createSlice({
     updateNetworks: updateNetworksList,
     updateMTMStatus: updateMetamaskStatus,
     updateMTMInstallClickedStatus: updateMetamaskInstallClickedStatus,
+    updateWhitelistingCandidateState: updateWCandidateState,
   },
   extraReducers(builder) {
     builder
@@ -82,7 +88,8 @@ export const {
   resetAddress,
   updateNetworks,
   updateMTMStatus,
-  updateMTMInstallClickedStatus
+  updateMTMInstallClickedStatus,
+  updateWhitelistingCandidateState,
 } = walletSlice.actions;
 
 export default walletSlice.reducer;
