@@ -19,6 +19,8 @@ import { ImageController } from './controllers/admin/image';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { NetworkController } from './controllers/admin/network';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { PartnerController } from './controllers/admin/partners';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { ProjectController } from './controllers/admin/project';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { SaleController } from './controllers/admin/sale';
@@ -92,6 +94,15 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "VestingItem": {
+        "dataType": "refObject",
+        "properties": {
+            "percentage": {"dataType":"double","required":true},
+            "claimDate": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Sale": {
         "dataType": "refObject",
         "properties": {
@@ -100,7 +111,7 @@ const models: TsoaRoute.Models = {
             "totalSupply": {"dataType":"double","required":true},
             "headImage": {"dataType":"string","required":true},
             "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "vesting": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "vesting": {"dataType":"array","array":{"dataType":"refObject","ref":"VestingItem"},"required":true},
             "minAllocation": {"dataType":"double","required":true},
             "maxAllocation": {"dataType":"double","required":true},
             "pricePerToken": {"dataType":"double","required":true},
@@ -307,6 +318,48 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Partner": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "title": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "image": {"dataType":"string","required":true},
+            "link": {"dataType":"string","required":true},
+            "status": {"dataType":"boolean","required":true},
+            "priorityNumber": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "updatedAt": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreatePartnerDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "image": {"dataType":"string","required":true},
+            "link": {"dataType":"string","required":true},
+            "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
+            "priorityNumber": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdatePartnerDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "image": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "link": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
+            "priorityNumber": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ProjectType": {
         "dataType": "refEnum",
         "enums": ["IDO","INO"],
@@ -414,7 +467,7 @@ const models: TsoaRoute.Models = {
             "totalSupply": {"dataType":"double","required":true},
             "headImage": {"dataType":"string","required":true},
             "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "vesting": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "vesting": {"dataType":"array","array":{"dataType":"refObject","ref":"VestingItem"},"required":true},
             "minAllocation": {"dataType":"double","required":true},
             "maxAllocation": {"dataType":"double","required":true},
             "pricePerToken": {"dataType":"double","required":true},
@@ -439,7 +492,7 @@ const models: TsoaRoute.Models = {
             "totalSupply": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "headImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "hardCap": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "vesting": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"double"}},{"dataType":"enum","enums":[null]}]},
+            "vesting": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"VestingItem"}},{"dataType":"enum","enums":[null]}]},
             "minAllocation": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "maxAllocation": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "pricePerToken": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
@@ -903,6 +956,110 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.deleteNetworkById.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/partner',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController)),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController.prototype.getPartners)),
+
+            function PartnerController_getPartners(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new PartnerController();
+
+
+              const promise = controller.getPartners.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/partner',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController)),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController.prototype.createPartner)),
+
+            function PartnerController_createPartner(request: any, response: any, next: any) {
+            const args = {
+                    createPartnerDto: {"in":"body","name":"createPartnerDto","required":true,"ref":"CreatePartnerDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new PartnerController();
+
+
+              const promise = controller.createPartner.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.put('/admin/partner/:partnerId',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController)),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController.prototype.updatePartner)),
+
+            function PartnerController_updatePartner(request: any, response: any, next: any) {
+            const args = {
+                    partnerId: {"in":"path","name":"partnerId","required":true,"dataType":"double"},
+                    updatePartnerDto: {"in":"body","name":"updatePartnerDto","required":true,"ref":"UpdatePartnerDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new PartnerController();
+
+
+              const promise = controller.updatePartner.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.delete('/admin/partner/:partnerId',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController)),
+            ...(fetchMiddlewares<RequestHandler>(PartnerController.prototype.deletePartner)),
+
+            function PartnerController_deletePartner(request: any, response: any, next: any) {
+            const args = {
+                    partnerId: {"in":"path","name":"partnerId","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new PartnerController();
+
+
+              const promise = controller.deletePartner.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

@@ -2,14 +2,11 @@ import React from 'react';
 import classnames from 'classnames';
 import { Box, Grid } from '@mui/material';
 
-import { Icon } from '@components';
-
 import { PartnerInfo } from '../../models';
-import { PARTNERS_INFO } from './text';
 
 import st from './partners.module.css';
 
-export const Partners = () => {
+export const Partners = (props: { partners: PartnerInfo[] }) => {
   return (
     <Box
       className="c-wrap"
@@ -25,7 +22,7 @@ export const Partners = () => {
         columnSpacing={ { xs: 1.5 } }
         alignItems="stretch"
       >
-        { PARTNERS_INFO.map(({ logo, title, subTitle, url }: PartnerInfo) => (
+        { props.partners.map(({ id, image, title, description, link }: PartnerInfo) => (
           <Grid
             className={ st.item }
             item
@@ -33,20 +30,16 @@ export const Partners = () => {
             sm={ 6 }
             xs={ 12 }
             mt={ 1.5 }
-            key={ logo.id }
+            key={ id }
           >
             <a
               className={ classnames(st.partner, 'c-text-no-decoration') }
               rel="noreferrer"
               target="_blank"
-              href={ url }
+              href={ link }
             >
-              <div className={ classnames(st['partner-logo'], st[logo.id]) }>
-                <Icon
-                  name={ logo.id }
-                  height={ logo.height }
-                  width={ logo.width }
-                />
+              <div className={ classnames(st['partner-logo-wrap']) } >
+                <div className={ classnames(st['partner-logo']) } style={{ backgroundImage: `url(${image})` }} />
               </div>
 
               <Box
@@ -54,7 +47,7 @@ export const Partners = () => {
                 mt={ 2.5 }
               >{ title }</Box>
 
-              <div className={ classnames(st.subtitle, 'c-font-14-19 c-text-center') }>{ subTitle }</div>
+              <div className={ classnames(st.subtitle, 'c-font-14-19 c-text-center') }>{ description }</div>
             </a>
           </Grid>
         )) }

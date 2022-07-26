@@ -202,7 +202,7 @@
   }
 
   .c-wrap-3 {
-    padding: 0 24px;
+    padding: 0 20px;
   }
 }
 
@@ -222,14 +222,6 @@
 
 @media (min-width: 1440px) {
   .c-wrap {
-    padding: 0 55px;
-  }
-
-  .c-wrap-2 {
-    padding: 0 55px;
-  }
-
-  .c-wrap-3 {
     padding: 0 55px;
   }
 }
