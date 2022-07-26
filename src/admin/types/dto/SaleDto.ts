@@ -1,14 +1,9 @@
-export interface VestingItem {
-  percentage: number;
-  claimDate: number;
-}
-
 export class CreateSaleDto {
   tokenHolder!: string;
   totalSupply!: number;
   headImage!: string;
   hardCap?: number | null;
-  vesting!: VestingItem[];
+  vesting!: number[];
   minAllocation!: number;
   maxAllocation!: number;
   pricePerToken!: number;
@@ -29,7 +24,7 @@ export class UpdateSaleDto {
   totalSupply?: number | null;
   headImage?: string | null;
   hardCap?: number | null;
-  vesting?: VestingItem[] | null;
+  vesting?: number[] | null;
   minAllocation?: number | null;
   maxAllocation?: number | null;
   pricePerToken?: number | null;

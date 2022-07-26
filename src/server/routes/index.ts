@@ -14,7 +14,6 @@ import { network } from './network';
 import { whitelist } from './whitelist';
 import { getRepository } from 'typeorm';
 import { ShortLink } from '../../db/entity/ShortLink';
-import { partners } from './partner';
 
 const log = logger(__filename);
 
@@ -65,7 +64,6 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 
 api.use(project);
-api.use(partners);
 api.use(email);
 api.use(abiFunctions);
 api.use(dashboard);

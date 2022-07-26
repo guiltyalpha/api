@@ -26,18 +26,6 @@ export const ClaimButton = ({
   const [buttonName, setButtonName] = useState<string>();
   const [isDisabled, setIsDisabled] = useState<boolean>(false);
 
-  const SUBMIT_BUTTON_NAMES = {
-    SUCCESS: 'Success',
-    REJECTED: 'Rejected',
-    FAILED: 'Failed',
-  };
-
-  const buttonStyle: {[key: string]: ButtonType} = {
-    [SUBMIT_BUTTON_NAMES.SUCCESS]: 'checked',
-    [SUBMIT_BUTTON_NAMES.REJECTED]: 'error',
-    [SUBMIT_BUTTON_NAMES.FAILED]: 'error',
-  };
-
   useEffect(() => {
     if (allocation.availableClaim === 0) {
       setButtonName('Waiting for Distribution');
@@ -56,7 +44,7 @@ export const ClaimButton = ({
 
   return allocation.availableClaim > 0 ? (
     <Button
-      style={ buttonStyle[buttonName] || 'primary' }
+      style={ type }
       className={ className }
       loading={ allocation.saleId === saleInProgress }
       disabled={ isDisabled }

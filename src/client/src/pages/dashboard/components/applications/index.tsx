@@ -92,7 +92,7 @@ export const Applications = ({
       render: ({ linkTitle }) => (
         <Link
           underline="hover"
-          to={ `/project/${linkTitle}` }
+          to={ linkTitle }
         >
             Details
         </Link>

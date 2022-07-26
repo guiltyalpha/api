@@ -2,11 +2,14 @@ import React from 'react';
 import classnames from 'classnames';
 import { Box, Grid } from '@mui/material';
 
+import { Icon } from '@components';
+
 import { PartnerInfo } from '../../models';
+import { PARTNERS_INFO } from './text';
 
 import st from './partners.module.css';
 
-export const Partners = (props: { partners: PartnerInfo[] }) => {
+export const Partners = () => {
   return (
     <Box
       className="c-wrap"
@@ -22,7 +25,7 @@ export const Partners = (props: { partners: PartnerInfo[] }) => {
         columnSpacing={ { xs: 1.5 } }
         alignItems="stretch"
       >
-        { props.partners.map(({ id, image, title, description, link }: PartnerInfo) => (
+        { PARTNERS_INFO.map(({ logo, title, subTitle, url }: PartnerInfo) => (
           <Grid
             className={ st.item }
             item
@@ -30,16 +33,20 @@ export const Partners = (props: { partners: PartnerInfo[] }) => {
             sm={ 6 }
             xs={ 12 }
             mt={ 1.5 }
-            key={ id }
+            key={ logo.id }
           >
             <a
               className={ classnames(st.partner, 'c-text-no-decoration') }
               rel="noreferrer"
               target="_blank"
-              href={ link }
+              href={ url }
             >
-              <div className={ classnames(st['partner-logo-wrap']) } >
-                <div className={ classnames(st['partner-logo']) } style={{ backgroundImage: `url(${image})` }} />
+              <div className={ classnames(st['partner-logo'], st[logo.id]) }>
+                <Icon
+                  name={ logo.id }
+                  height={ logo.height }
+                  width={ logo.width }
+                />
               </div>
 
               <Box
@@ -47,7 +54,7 @@ export const Partners = (props: { partners: PartnerInfo[] }) => {
                 mt={ 2.5 }
               >{ title }</Box>
 
-              <div className={ classnames(st.subtitle, 'c-font-14-19 c-text-center') }>{ description }</div>
+              <div className={ classnames(st.subtitle, 'c-font-14-19 c-text-center') }>{ subTitle }</div>
             </a>
           </Grid>
         )) }

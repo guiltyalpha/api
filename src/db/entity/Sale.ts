@@ -11,11 +11,6 @@ import {
 import { DeployHistory } from './DeployHistory';
 import { Project } from './Project';
 
-export interface VestingItem {
-  percentage: number;
-  claimDate: number;
-}
-
 @Entity()
 export class Sale {
   @PrimaryGeneratedColumn()
@@ -45,14 +40,9 @@ export class Sale {
 
   @Column('jsonb', {
     unique: false,
-    default: [
-      {
-        percentage: 100,
-        claimDate: 0,
-      },
-    ],
+    default: [100, 0],
   })
-  vesting!: VestingItem[];
+  vesting!: number[];
 
   @Column('numeric', {
     unique: false,
