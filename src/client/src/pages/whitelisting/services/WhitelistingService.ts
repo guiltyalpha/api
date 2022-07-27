@@ -16,7 +16,7 @@ export class WhitelistingService {
   }
 
   public static updateSocialTasks(id: number, list: TaskData[]): TaskData[] {
-    return list.map((item: TaskData) => item.id === id ? { ...item, isCompleted: true } : item);
+    return list.map((item: TaskData) => item.id === id ? { ...item, isCompleted: !item.isCompleted } : item);
   }
 
   public static rememberCompletedTask(list: TaskData[], name: string): Array<number> {

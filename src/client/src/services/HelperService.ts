@@ -4,6 +4,8 @@ import { GetProjects } from '@common/interfaces';
 import { Network, GroupedProjects } from '@models';
 
 export class HelperService {
+  public static WALLET_CONNECTION_KEY = 'isConnected';
+
   public static isSmallBP: () => any = () => {
     return useMediaQuery.bind(this, useTheme().breakpoints.down('sm'));
   };
