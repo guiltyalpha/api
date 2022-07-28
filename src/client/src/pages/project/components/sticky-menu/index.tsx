@@ -209,6 +209,9 @@ export const StickyMenu = ({
 
     if (checkWhitelistingState()) {
       window.open(`/whitelisting/${projectLinkTitle}`, '_blank', 'noopener,noreferrer');
+      wallet.isConnected
+        ? localStorage.setItem(HelperService.WALLET_CONNECTION_KEY, 'true')
+        : localStorage.removeItem(HelperService.WALLET_CONNECTION_KEY);
       return;
     }
 
@@ -501,6 +504,8 @@ export const StickyMenu = ({
     if (walletData.address) {
       if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved && checkApproveDates()) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
+      } else if (checkWhitelistingState()) {
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLY_NOW);
       }
 
       await refreshAccountAvailableAllocation();
