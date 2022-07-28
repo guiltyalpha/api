@@ -57,9 +57,9 @@ export const Project = () => {
     chainId: number,
   ): ethers.ethers.Contract => {
     if (WalletService.ethereum) {
-      const node = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
+      const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
 
-      return new ethers.Contract(contractAddress, abi, node);
+      return new ethers.Contract(contractAddress, abi, networkProvider);
     }
 
     return null;

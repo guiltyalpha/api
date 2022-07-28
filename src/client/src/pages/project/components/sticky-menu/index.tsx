@@ -138,12 +138,12 @@ export const StickyMenu = ({
         });
     }
 
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
     const daysDifferenceEnd = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
     const daysDifferenceStart = Math.ceil(DateTime.fromISO((project as any).projectStartAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
 
-    provider.on('network', (newNetwork) => {
+    networkProvider.on('network', (newNetwork) => {
       if ( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {
         return;
       }
@@ -172,7 +172,7 @@ export const StickyMenu = ({
       clearIntervalTimer(timer);
 
       componentMounted.current = false;
-      provider.off('network');
+      networkProvider.off('network');
     };
   }, []);
 
@@ -403,10 +403,10 @@ export const StickyMenu = ({
 
     try {
       const signatureData = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
-      const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-      const feeData = await provider.getFeeData();
-      const nonce = await provider.getTransactionCount(wallet.address, 'latest');
-      const signer = provider.getSigner(wallet.address);
+      const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
+      const feeData = await networkProvider.getFeeData();
+      const nonce = await networkProvider.getTransactionCount(wallet.address, 'latest');
+      const signer = networkProvider.getSigner(wallet.address);
 
       const tx: TransactionRequest = {
         data: signatureData.transactionData,
@@ -422,11 +422,11 @@ export const StickyMenu = ({
       }
 
       const transaction = await signer.sendTransaction(tx);
-      const state = await provider.waitForTransaction(transaction.hash);
+      const state = await networkProvider.waitForTransaction(transaction.hash);
 
       if (state.status === REVERTED_TRANSACTION_CODE) {
-        const completedTransaction = await provider.getTransaction(transaction.hash);
-        const code = await provider.call(completedTransaction, completedTransaction.blockNumber);
+        const completedTransaction = await networkProvider.getTransaction(transaction.hash);
+        const code = await networkProvider.call(completedTransaction, completedTransaction.blockNumber);
         const reason = hex_to_ascii(code.substring(138));
 
         requestFailed(reason);
