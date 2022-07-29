@@ -59,8 +59,8 @@ export const Dashboard = () => {
   const [dataLoaded, setDataLoaded] = useState<boolean>(true);
 
   const getProviderNetworkChainId = async () => {
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const providerNetwork = await provider.getNetwork();
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum); // Get current network in Metamask
+    const providerNetwork = await networkProvider.getNetwork();
 
     return providerNetwork.chainId;
   };
@@ -96,9 +96,11 @@ export const Dashboard = () => {
 
       const { networkName } = network;
 
-      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+      const [address] = await WalletService.getNetworkData();
       const allocations = await DashboardService.getAllocations(address, networkName);
-      const projectAbi = await ProjectService.getAbi('erc721'); // TODO check why always 'erc20'
+      const projectAbi = await ProjectService.getAbi('erc721');
+      // const projectNFTAbi = await ProjectService.getAbi('erc721');
+      // const projectTokenAbi = await ProjectService.getAbi('erc20');
 
       if (componentMounted.current) {
         setAllocationsData(allocations);
@@ -193,9 +195,9 @@ export const Dashboard = () => {
       return null;
     }
 
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
-    provider.on('network', async (newNetwork) => {
+    networkProvider.on('network', async (newNetwork) => {
       const { chainId } = newNetwork;
 
       setChainId(chainId);
@@ -205,7 +207,7 @@ export const Dashboard = () => {
 
     return () => {
       componentMounted.current = false;
-      provider.off('network');
+      networkProvider.off('network');
     };
   }, []);
 

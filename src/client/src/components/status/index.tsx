@@ -1,7 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import classnames from 'classnames';
-
-import { ProjectStatusService } from '@pages/home/services';
 
 import st from './status.module.css';
 
@@ -16,11 +14,17 @@ export const Status = ({
   classNames,
   value,
 }: Props) => {
-  const transformedStatus = status && ProjectStatusService.transformStatus(status);
+  const statusClass = useMemo(() => {
+    if(status) {
+      return status.toLowerCase().replace(' ', '-');
+    }
+
+    return '';
+  }, [status]);
 
   return value ? (
     <span className={ classnames( classNames, st.sale, 'c-status c-font-12-16 c-letter-spacing-2 c-font-color') }>{ value }</span>
   ) : (
-    <span className={ classnames( classNames, st[transformedStatus], 'c-status c-font-12-16 c-letter-spacing-2 c-font-color') }>{ status }</span>
+    <span className={ classnames( classNames, st[statusClass], 'c-status c-font-12-16 c-letter-spacing-2 c-font-color') }>{ status }</span>
   );
 };
