@@ -10,8 +10,6 @@ import { GetProjects } from '@common/interfaces';
 
 import { Icon, ProjectCard  } from '@components';
 
-import { ProjectStatusService } from '../../services';
-
 import st from './project-grid.module.css';
 
 type Props = {
@@ -96,12 +94,7 @@ export const ProjectGrid = ({
                     img={ data.previewImage }
                     network={ data.network as any }
                     raise={ data.hardcap ? `${HelperService.addNumberSeparator(data.hardcap)} ${ data.projectCurrency }` : ''}
-                    status={ ProjectStatusService.getProjectStatus({
-                      subscribeStartAt: data.subscribeStartAt,
-                      subscribeEndAt: data.subscribeEndAt,
-                      projectStartAt: data.projectStartAt,
-                      projectEndAt: data.projectEndAt,
-                    }) }
+                    status={ data.status.toLocaleUpperCase() }
                     saleDate={ DateService.formatDateWithYear(data.projectStartAt) }
                     projectName={ data.projectName }
                     isNFT={ data.isNFT }

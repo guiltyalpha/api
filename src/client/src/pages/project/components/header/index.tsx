@@ -10,12 +10,10 @@ import st from '../../projects.module.css';
 
 type Props = {
   projectData: IProjectData
-  status: string
 };
 
 export const Header = ({
   projectData,
-  status,
 }: Props) => {
   const network = useMemo(() => {
     const networks = store.getState().wallet.networks;
@@ -27,21 +25,21 @@ export const Header = ({
   return (
     <header className="c-font-color">
       <Box sx={ { display: 'flex', alignItems: 'center', flexWrap: 'wrap' } }>
-        { status &&
+        { projectData.project?.status &&
           <Box
             mr={ 1.5 }
             mb={ 1 }
           >
-            <Status status={ status } />
+            <Status status={ projectData.project.status } />
           </Box>
         }
 
-        { projectData.isNFT != undefined &&
+        { projectData.project?.isNFT != undefined &&
           <Box
             mr={ 1.5 }
             mb={ 1 }
           >
-            <Status value={ projectData.isNFT ? 'NFT SALE' : 'TOKEN SALE' } />
+            <Status value={ projectData.project.isNFT ? 'NFT SALE' : 'TOKEN SALE' } />
           </Box>
         }
 
