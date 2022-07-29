@@ -9,7 +9,7 @@ import { DateTime } from 'luxon';
 
 import { approveToken, checkTokenAllowance, resetTokenInfo } from '@store/reducers/allowance';
 import { fetchWalletData, updateWhitelistingCandidateState } from '@store/reducers/wallet';
-import { AppDispatch, RootState, store } from '@store/store';
+import { AppDispatch, RootState } from '@store/store';
 
 import { ProjectService } from '@pages/project/services';
 import { WhitelistingService } from '@pages/whitelisting/services';
