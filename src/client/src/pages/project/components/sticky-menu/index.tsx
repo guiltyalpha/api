@@ -44,12 +44,6 @@ const SUBMIT_BUTTON_NAMES = {
   FAILED: 'Failed',
 };
 
-const buttonStyle: {[key: string]: ButtonType} = {
-  [SUBMIT_BUTTON_NAMES.SUCCESS]: 'checked',
-  [SUBMIT_BUTTON_NAMES.REJECTED]: 'error',
-  [SUBMIT_BUTTON_NAMES.FAILED]: 'error',
-};
-
 const REVERTED_TRANSACTION_CODE = 0;
 
 const EXCEEDING_ALLOCATION_ERROR_REASON = 'You\'re exceeding total remaining allocation';
@@ -118,9 +112,24 @@ export const StickyMenu = ({
   const [isSaleUnavailable, setIsSaleUnavailable] = useState<boolean>(false);
   const [exceedingAllocation, setExceedingAllocation] = useState<boolean>(false);
   const [submitButtonName, setSubmitButtonName] = useState<string>(whitelistingState ? SUBMIT_BUTTON_NAMES.APPLY_NOW : SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
-  const minMaxAllocation = `${ HelperService.addNumberSeparator(sale.minAllocation) } / ${ HelperService.addNumberSeparator(sale.maxAllocation) }`;
 
-  const tokenCurrency = project.tokenSymbol;
+  const buttonStyle = useMemo(() => {
+    const buttonStyle: {[key: string]: ButtonType} = {
+      [SUBMIT_BUTTON_NAMES.SUCCESS]: 'checked',
+      [SUBMIT_BUTTON_NAMES.REJECTED]: 'error',
+      [SUBMIT_BUTTON_NAMES.FAILED]: 'error',
+    };
+
+    return buttonStyle[submitButtonName] || 'primary';
+  }, [submitButtonName]);
+
+  const loadingStatus = useMemo(() => {
+    return wallet.status === 'pending' || allowanceInfo.status === 'pending' || loading;
+  }, [wallet.status, allowanceInfo.status, loading]);
+
+  const minMaxAllocation = useMemo(() => {
+    return `${ HelperService.addNumberSeparator(sale.minAllocation) } / ${ HelperService.addNumberSeparator(sale.maxAllocation) }`;
+  }, [sale.minAllocation, sale.maxAllocation]);
 
   const saleDate = useMemo(() => {
     if (!project.projectStartAt || !project.projectEndAt) return null;
@@ -140,8 +149,7 @@ export const StickyMenu = ({
   }, [project.projectStartAt, project.projectEndAt]);
 
   const isDisabled = useMemo(() => {
-    return (
-      loading
+    return loading
       || (( isSaleUnavailable || isStickyMenuInvalid || !availableAllocation ) && wallet.status === 'fulfilled'
       || wallet.isConnected && allowanceInfo.status === 'idle' && !allowanceInfo.isTokenApproved
       || (
@@ -153,8 +161,7 @@ export const StickyMenu = ({
           || ( !currencyInputValue || currencyInputValue === '0' )
         )
       ))
-      || wallet.isConnected && !whitelistingState && !salePeriod
-    );
+      || wallet.isConnected && !whitelistingState && !salePeriod;
   }, [loading, isSaleUnavailable, isStickyMenuInvalid, availableAllocation, wallet, allowanceInfo, salePeriod, tokenInputValue, currencyInputValue, whitelistingState]);
 
   const checkWhitelistCandidate = async () => {
@@ -198,21 +205,19 @@ export const StickyMenu = ({
     const isWhitelisted = wallet.isWhitelisted;
 
     let isUnavailable = false;
-    let buttonName = SUBMIT_BUTTON_NAMES.BUY_NOW;
+    let buttonStyle = SUBMIT_BUTTON_NAMES.BUY_NOW;
 
     if (project.withWhitelist && salePeriod && !isWhitelisted) {
       isUnavailable = true;
-      buttonName = SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
+      buttonStyle = SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
     }
 
     if (now >= subscribeEndDateTimestamp && now < projectStartDateTimestamp) {
       isUnavailable = true;
     }
 
-    if (componentMounted.current) {
-      setSubmitButtonName(buttonName);
-      setIsSaleUnavailable(isUnavailable);
-    }
+    setSubmitButtonName(buttonStyle);
+    setIsSaleUnavailable(isUnavailable);
 
     return isUnavailable;
   };
@@ -284,7 +289,7 @@ export const StickyMenu = ({
     if (timer) {
       clearInterval(timer);
     }
-  }
+  };
 
   const resetTokenData = () => {
     if (componentMounted.current) {
@@ -323,7 +328,6 @@ export const StickyMenu = ({
       if (componentMounted.current) {
         setLoading(true);
       }
-
       const data = await dispatch(approveToken({
         projectCurrencyAbi,
         projectAddress: project.projectAddress,
@@ -331,12 +335,15 @@ export const StickyMenu = ({
         projectCurrencyAddress: project.projectCurrencyAddress,
         amount: allowance,
       }));
-      const transactionHash = data.payload as string;
-      const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-      const state = await provider.waitForTransaction(transactionHash);
 
-      if (state.status !== REVERTED_TRANSACTION_CODE) {
-        eventEmitter.dispatch(EVENTS.APPROVE_TOKEN);
+      if(data.payload) {
+        const transactionHash = data.payload as string;
+        const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+        const state = await provider.waitForTransaction(transactionHash);
+
+        if (state.status !== REVERTED_TRANSACTION_CODE) {
+          eventEmitter.dispatch(EVENTS.APPROVE_TOKEN);
+        }
       }
 
       if (componentMounted.current) {
@@ -349,8 +356,12 @@ export const StickyMenu = ({
     }
   };
 
-  const processButtonClick = async() => {
-    if (!WalletService.ethereum) return;
+  const processButtonClick = async () => {
+    if (!WalletService.ethereum) {
+      await dispatch(fetchWalletData());
+
+      return;
+    }
 
     if (whitelistingState) {
       window.open(`/whitelisting/${projectLinkTitle}`, '_blank', 'noopener,noreferrer');
@@ -533,7 +544,6 @@ export const StickyMenu = ({
           className={ st.info }
           mt={ 2 }
         >
-
           <Box
             className={ st['info-item'] }
             mb={ .5 }
@@ -568,7 +578,7 @@ export const StickyMenu = ({
             <div className={ st['info-decor'] } />
 
             <p className="c-font-14-19 c-font-color c-nowrap c-text-right">
-              { !!sale.pricePerToken && `1 ${ project.isNFT? 'NFT' : tokenCurrency } = ${ HelperService.addNumberSeparator(sale.pricePerToken) } ${ project.projectCurrency }` }
+              { !!sale.pricePerToken && `1 ${ project.isNFT? 'NFT' : project.tokenSymbol } = ${ HelperService.addNumberSeparator(sale.pricePerToken) } ${ project.projectCurrency }` }
               { !sale.pricePerToken && 'TBA' }
             </p>
           </Box>
@@ -611,7 +621,7 @@ export const StickyMenu = ({
             <Box className={st['info-item']} mt={1.5}>
               <p className="c-font-14-20">
                 <span className="c-font-color-3">
-                  {progress === 100
+                  { progress === 100
                     ? HelperService.addNumberSeparator(sale.hardCap)
                     : HelperService.addNumberSeparator(Math.floor(totalAllocation * 1000) / 1000)}
                 </span>
@@ -623,7 +633,7 @@ export const StickyMenu = ({
                 >/ { HelperService.addNumberSeparator(sale.hardCap) } { project.isNFT ? 'NFT' : project.projectCurrency }</Box>
               </p>
 
-              <p className="c-font-14-20 c-font-color-3">{progress.toFixed(2)}%</p>
+              <p className="c-font-14-20 c-font-color-3">{ progress.toFixed(2) }%</p>
             </Box>
           }
 
@@ -633,7 +643,7 @@ export const StickyMenu = ({
               mt={ 0.5 }
               mb={ 2 }
             >
-              <div className={st.progress} style={{ width: `${progress.toFixed(2)}%` }}/>
+              <div className={ st.progress } style={ { width: `${ progress.toFixed(2) }%` } }/>
             </Box>
           }
 
@@ -653,7 +663,6 @@ export const StickyMenu = ({
                 sale={ sale }
                 totalAllocation={ totalAllocation }
                 availableAllocation={ availableAllocation }
-                tokenCurrency={ tokenCurrency }
                 tokenInputValue={ tokenInputValue }
                 currencyError={ currencyError }
                 tokenError={ tokenError }
@@ -685,8 +694,8 @@ export const StickyMenu = ({
               { (isDesktop || isMobile && submitButtonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) && (
                 <Button
                   className="c-full-width"
-                  style={ buttonStyle[submitButtonName] || 'primary' }
-                  loading={ wallet.status === 'pending' || allowanceInfo.status === 'pending' || loading }
+                  style={ buttonStyle }
+                  loading={ loadingStatus }
                   disabled={ isDisabled }
                   onClick={ processButtonClick }
                 >

@@ -22,7 +22,6 @@ type Props = {
   sale: ProjectSale
   totalAllocation: number
   availableAllocation: number
-  tokenCurrency: string
   tokenInputValue: string
   currencyError: string
   tokenError: string
@@ -40,7 +39,6 @@ export const Calculator = ({
   sale,
   totalAllocation,
   availableAllocation,
-  tokenCurrency,
   tokenInputValue,
   currencyError,
   tokenError,
@@ -263,7 +261,7 @@ export const Calculator = ({
                 onValueChange={ onTokenChange() }
               />
 
-              <p className={ classnames(st['text-field-text'], 'c-font-16-22') }>{ project.isNFT ? 'NFT' : tokenCurrency }</p>
+              <p className={ classnames(st['text-field-text'], 'c-font-16-22') }>{ project.isNFT ? 'NFT' : project.tokenSymbol }</p>
             </div>
           </Tooltip>
 
