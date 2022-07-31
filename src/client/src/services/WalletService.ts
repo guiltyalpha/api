@@ -27,9 +27,8 @@ export class WalletService {
   public static async getNetworkData(): Promise<[any]> {
     return WalletService.ethereum.request({ method: 'eth_requestAccounts' });
   }
-
   public static async checkAllowance(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<WalletTokenData> {
-    const [address] = await WalletService.getNetworkData();
+    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
     let networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const providerNetwork = await networkProvider.getNetwork();
 
@@ -64,23 +63,19 @@ export class WalletService {
   }
 
   public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<string> {
-    try {
-      const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
-      const providerNetwork = await networkProvider.getNetwork();
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
+    const providerNetwork = await networkProvider.getNetwork();
 
-      await WalletService.checkNetwork(projectChainId, providerNetwork.chainId);
-      const signer = networkProvider.getSigner();
-      const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
-      const decimals = await contract.decimals();
+    await WalletService.checkNetwork(projectChainId, providerNetwork.chainId);
+    const signer = networkProvider.getSigner();
+    const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
+    const decimals = await contract.decimals();
 
-      const bigNum = ethers.utils.parseUnits(amount.toString(), decimals);
-      const value = ethers.utils.hexlify(bigNum);
-      const transaction = await contract.approve(projectAddress, value);
+    const bigNum = ethers.utils.parseUnits(amount.toString(), decimals);
+    const value = ethers.utils.hexlify(bigNum);
+    const transaction = await contract.approve(projectAddress, value);
 
-      return transaction.hash;
-    } catch (error) {
-      return null;
-    }
+    return transaction.hash;
   }
 
   public static getShortAddress(address: string): string {

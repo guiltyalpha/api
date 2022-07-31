@@ -39,7 +39,7 @@ export const Header = ({
             mr={ 1.5 }
             mb={ 1 }
           >
-            <Status value={ projectData.project.isNFT ? 'NFT SALE' : 'TOKEN SALE' } />
+            <Status value={ projectData.project?.isNFT ? 'NFT SALE' : 'TOKEN SALE' } />
           </Box>
         }
 

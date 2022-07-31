@@ -59,7 +59,7 @@ export const Dashboard = () => {
   const [dataLoaded, setDataLoaded] = useState<boolean>(true);
 
   const getProviderNetworkChainId = async () => {
-    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum); // Get current network in Metamask
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const providerNetwork = await networkProvider.getNetwork();
 
     return providerNetwork.chainId;

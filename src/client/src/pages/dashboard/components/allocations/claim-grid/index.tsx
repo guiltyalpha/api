@@ -153,7 +153,6 @@ export const ClaimGrid = ({
                       >
                         <ClaimButton
                           allocation={ allocation }
-                          type="primary"
                           className="c-full-width"
                           buttonRenamingData={ ButtonRenamingData }
                           saleInProgress={ saleInProgress }

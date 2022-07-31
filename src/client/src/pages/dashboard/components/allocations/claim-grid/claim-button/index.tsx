@@ -8,7 +8,6 @@ import { Allocation, ButtonRenamingData } from '../../../../models';
 
 type Props = {
   allocation: Allocation
-  type: ButtonType
   className?: string
   buttonRenamingData: ButtonRenamingData
   saleInProgress: string
@@ -17,7 +16,6 @@ type Props = {
 
 export const ClaimButton = ({
   allocation,
-  type,
   className,
   buttonRenamingData,
   saleInProgress,

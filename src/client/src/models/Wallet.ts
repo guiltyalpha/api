@@ -40,6 +40,12 @@ export interface WalletTokenParams {
   amount: number
 }
 
+export interface SaleData {
+  isTheSameDate: boolean
+  startSale: string
+  endSale: string
+}
+
 export interface ProjectSale {
   id: number;
   totalSupply: number;
