@@ -59,8 +59,8 @@ export const Dashboard = () => {
   const [dataLoaded, setDataLoaded] = useState<boolean>(true);
 
   const getProviderNetworkChainId = async () => {
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const providerNetwork = await provider.getNetwork();
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
+    const providerNetwork = await networkProvider.getNetwork();
 
     return providerNetwork.chainId;
   };
@@ -71,8 +71,14 @@ export const Dashboard = () => {
     return networks.find((network) => network.chainId === chainId);
   };
 
-  const fetchData = async () => {
+  const fetchData = async (chainId?: number) => {
     if (!WalletService.ethereum) {
+      return;
+    }
+
+    const isWalletConnected = store.getState().wallet.isConnected;
+
+    if(!isWalletConnected) {
       return;
     }
 
@@ -81,7 +87,7 @@ export const Dashboard = () => {
 
     try {
       const networks = store.getState().wallet.networks;
-      let network = await getLocalNetwork(await getProviderNetworkChainId());
+      let network = await getLocalNetwork(chainId || await getProviderNetworkChainId());
 
       if (!network) {
         network = networks[0];
@@ -90,9 +96,11 @@ export const Dashboard = () => {
 
       const { networkName } = network;
 
-      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-      const allocations = await DashboardService.getAllocations(address, networkName); // unstable part
-      const projectAbi = await ProjectService.getAbi('erc721'); // TODO check why always 'erc20'
+      const [address] = await WalletService.getNetworkData();
+      const allocations = await DashboardService.getAllocations(address, networkName);
+      const projectAbi = await ProjectService.getAbi('erc721');
+      // const projectNFTAbi = await ProjectService.getAbi('erc721');
+      // const projectTokenAbi = await ProjectService.getAbi('erc20');
 
       if (componentMounted.current) {
         setAllocationsData(allocations);
@@ -107,7 +115,6 @@ export const Dashboard = () => {
         setChainId(null);
         setprojectAbi(null);
         setNetwork(null);
-
         setFetchError(true);
       }
 
@@ -149,17 +156,10 @@ export const Dashboard = () => {
 
     try {
       const providerChainId = await getProviderNetworkChainId();
+      const data = await WalletService.checkNetwork(chainId, providerChainId);
 
-      // TODO Check if it can be different values
-      const data = await WalletService.checkNetwork(chainId, providerChainId); // Check can this be different values
-
-      if (data === 'rejected' && componentMounted.current) {
-        setDataLoaded(true);
-        networkSelect.current(providerChainId);
-      }
-
-      if (data === 'initial' && componentMounted.current) {
-        setDataLoaded(true);
+      if ((data === 'rejected' || data === 'initial') && componentMounted.current) {
+        fetchData(chainId);
       }
     } catch (err) {
       LoggerService.error('Error during drop list selected', err);
@@ -178,18 +178,7 @@ export const Dashboard = () => {
         return;
       }
 
-      const isWalletConnected = store.getState().wallet.isConnected;
-
-      if (isWalletConnected) {
-        fetchData();
-      }
-
-      // if (isWalletConnected && !isNetworkExist?.chainId) {
-      //   const networks = store.getState().wallet.networks;
-      //   // console.log('Change network flow');
-      //
-      //   handleNetworkChange(networks[0].chainId);
-      // }
+      fetchData();
     } catch (err: any) {
       LoggerService.error('Error during connecting wallet', err);
     } finally {
@@ -206,31 +195,19 @@ export const Dashboard = () => {
       return null;
     }
 
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
-    provider.on('network', async (newNetwork) => {
+    networkProvider.on('network', async (newNetwork) => {
       const { chainId } = newNetwork;
 
       setChainId(chainId);
-      setSelectedNetworkId(chainId);
 
-      const isWalletConnected = store.getState().wallet.isConnected;
-
-      if (isWalletConnected) {
-        fetchData();
-      }
-
-      // if (isWalletConnected && !isNetworkExist?.chainId) {
-      //   const networks = store.getState().wallet.networks;
-      //   // console.log('Provider on change: Change network flow');
-      //
-      //   handleNetworkChange(networks[0].chainId);
-      // }
+      fetchData();
     });
 
     return () => {
       componentMounted.current = false;
-      provider.off('network');
+      networkProvider.off('network');
     };
   }, []);
 

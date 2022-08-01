@@ -64,11 +64,7 @@ export const Task = ({
             className={ st.button1 }
             style={ isCompleted ? 'checked' : 'secondary' }
             size="small"
-            onClick={() => {
-              if(!isCompleted) {
-                handleCompleted(id);
-              }
-            } }
+            onClick={() => { handleCompleted(id); } }
           >
             { isCompleted ? (
               <Icon

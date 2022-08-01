@@ -1,10 +1,8 @@
 export interface PartnerInfo {
-  logo: {
-    id: string;
-    width: number;
-    height: number;
-  };
+  id: number;
   title: string;
-  subTitle: string;
-  url: string;
+  description: string;
+  image: string;
+  link: string;
+  priorityNumber: number;
 }
