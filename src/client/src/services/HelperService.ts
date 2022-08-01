@@ -90,4 +90,14 @@ export class HelperService {
       upcomingProjects,
     };
   }
+
+  public static parseMd(text: string): string {
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      LoggerService.error('Error during parsing JSON', e);
+    }
+
+    return text;
+  };
 }

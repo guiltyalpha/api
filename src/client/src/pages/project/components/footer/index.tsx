@@ -3,10 +3,9 @@ import { Box } from '@mui/material';
 
 import { IProjectData } from '../../models';
 
-import { Button, SocialMedia } from '@components';
-import { HelperService } from '@services';
+import { Button, SocialMedia, Markdown } from '@components';
 
-import { Markdown } from '../markdown';
+import { HelperService } from '@services';
 
 type Props = {
   projectData: IProjectData

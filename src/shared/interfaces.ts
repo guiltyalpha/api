@@ -162,3 +162,11 @@ export interface GetPartners {
   link: string;
   priorityNumber: number;
 }
+
+export interface GetEvent {
+  title: string;
+  shortDescription: string;
+  description: string;
+  link: string;
+  bucket: string;
+}
