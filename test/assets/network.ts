@@ -23,3 +23,9 @@ export const savedNetwork = {
   blockExplorer: 'https://rinkeby.etherscan.io/',
   currencySymbol: 'ETH',
 };
+
+export const failedCreateNetwork = {
+  networkName: 'test',
+  chainId: 4,
+  icon: '1s9UufqM0k.png',
+};

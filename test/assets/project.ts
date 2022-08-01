@@ -43,6 +43,8 @@ export const createProject = (projectType: AssetProjectType) => {
   }
 };
 
+export const failedCreateProject = () => baseInfo;
+
 export const saveProject = (projectType: AssetProjectType, id: number, linkTitle: string) => {
   switch (projectType) {
     case AssetProjectType.active:

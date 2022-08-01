@@ -5,7 +5,7 @@ import { admin } from '../../../src/admin/app';
 import { generateToken } from '../../../src/admin/services/generateToken';
 import { Network } from '../../../src/db/entity/Network';
 import { loginCredentials } from '../../assets/login';
-import { createNetwork, updateNetwork } from '../../assets/network';
+import { createNetwork, failedCreateNetwork, updateNetwork } from '../../assets/network';
 
 import { dbClear, dbConnection, TestDb } from '../../testDb';
 
@@ -83,5 +83,31 @@ describe('test admin sale endpoints', () => {
     const network = await db.findOneById<Network>(Network, savedNetwork.id);
 
     expect(network).toBe(undefined);
+  });
+
+  test('create network with failed validating', async () => {
+    const res = await request(admin)
+      .post('/admin/network')
+      .set('Authorization', 'bearer ' + bearer)
+      .send(failedCreateNetwork);
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('update network by failed networkId', async () => {
+    const res = await request(admin)
+      .put(`/admin/network/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateNetwork);
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('delete network by failed networkId', async () => {
+    const res = await request(admin)
+      .delete(`/admin/network/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(res.statusCode).toBe(400);
   });
 });

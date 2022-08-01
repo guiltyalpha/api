@@ -5,7 +5,7 @@ import { generateToken } from '../../../src/admin/services/generateToken';
 import { Sale, Project } from '../../../src/db/entity';
 import { loginCredentials } from '../../assets/login';
 import { AssetProjectType, createProject } from '../../assets/project';
-import { createSale, updateSale } from '../../assets/sale';
+import { createSale, failedCreateSale, updateSale } from '../../assets/sale';
 
 import { dbClear, dbConnection, TestDb } from '../../testDb';
 
@@ -29,7 +29,7 @@ describe('test admin sale endpoints', () => {
     await connection.close();
   });
 
-  test('create project and sale', async () => {
+  test('create sale', async () => {
     const saleResponse = await request(admin)
       .post('/admin/sale')
       .set('Authorization', 'bearer ' + bearer)
@@ -89,5 +89,14 @@ describe('test admin sale endpoints', () => {
     const sale = await db.findOneById<Sale>(Sale, savedSale.id);
 
     expect(sale).toBe(undefined);
+  });
+
+  test('create sale with failed validating', async () => {
+    const saleResponse = await request(admin)
+      .post('/admin/sale')
+      .set('Authorization', 'bearer ' + bearer)
+      .send(failedCreateSale(0));
+
+    expect(saleResponse.statusCode).toBe(400);
   });
 });

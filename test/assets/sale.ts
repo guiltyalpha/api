@@ -37,3 +37,18 @@ export const updateSale = {
   maxAllocation: 50000,
   pricePerToken: 0.5,
 };
+
+export const failedCreateSale = (projectId) => {
+  return {
+    projectId,
+    tokenHolder: '0x798e8d9ea6582d7a6607286F30808256c0f8ad5c',
+    totalSupply: 2350000,
+    headImage: '',
+    hardCap: 47000,
+    vesting: [
+      { percentage: 500, claimDate: 1655794554000 },
+      { percentage: 50, claimDate: 1755794554000 },
+    ],
+    minAllocation: 0.02,
+  };
+};

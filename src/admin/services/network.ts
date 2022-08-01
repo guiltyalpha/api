@@ -1,6 +1,7 @@
 import e from 'express';
 import { getRepository } from 'typeorm';
 import { Network } from '../../db/entity/Network';
+import { WrongParameterError } from '../errors';
 import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/CreateNetworkDto';
 
 export const getNetworks = async () => {
@@ -26,12 +27,17 @@ export const updateNetwork = async (id: Network['id'], updateNetworkDto: UpdateN
   const network = await networkRepository.findOne({
     id,
   });
-  if (network) {
-    const updatedNetwork = { ...network, ...updateNetworkDto } as Network;
-    await networkRepository.save(updatedNetwork);
-  }
+
+  if (!network) throw new WrongParameterError(`network doesn't exist`);
+
+  const updatedNetwork = { ...network, ...updateNetworkDto } as Network;
+  await networkRepository.save(updatedNetwork);
 };
 
-export const deleteNetwork = (id: Network['id']) => {
+export const deleteNetwork = async (id: Network['id']) => {
+  const network = await getRepository(Network).findOne(id);
+
+  if (!network) throw new WrongParameterError(`network doesn't exist`);
+
   return getRepository(Network).delete({ id });
 };

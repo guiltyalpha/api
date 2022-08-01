@@ -6,7 +6,13 @@ import { admin } from '../../../src/admin/app';
 import { generateToken } from '../../../src/admin/services/generateToken';
 import { Project, SocialTask } from '../../../src/db/entity';
 import { loginCredentials } from '../../assets/login';
-import { AssetProjectType, createProject, saveProject, updateProjectFields } from '../../assets/project';
+import {
+  AssetProjectType,
+  createProject,
+  failedCreateProject,
+  saveProject,
+  updateProjectFields,
+} from '../../assets/project';
 
 import { dbClear, dbConnection } from '../../testDb';
 
@@ -87,5 +93,32 @@ describe('test admin project endpoints', () => {
 
     const project = await db.findOneById<Project>(Project, savedProject.id);
     expect(project.deletedAt).not.toBe(null);
+  });
+
+  test('create project with failed validating', async () => {
+    const res = await request(admin)
+      .post('/admin/project')
+      .set('Authorization', 'bearer ' + bearer)
+      .send(failedCreateProject());
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('update network by failed projectId', async () => {
+    const res = await request(admin)
+      .put(`/admin/project/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('delete network by failed projectId', async () => {
+    const res = await request(admin)
+      .delete(`/admin/project/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(res.statusCode).toBe(400);
   });
 });
