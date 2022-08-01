@@ -56,7 +56,7 @@ export class WalletService {
     };
   }
 
-  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<string> {
+  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<string | null> {
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
     const providerNetwork = await provider.getNetwork();
 
@@ -67,9 +67,18 @@ export class WalletService {
 
     const bigNum = ethers.utils.parseUnits(amount.toString(), decimals);
     const value = ethers.utils.hexlify(bigNum);
-    const transaction = await contract.approve(projectAddress, value);
 
-    return transaction.hash;
+    let transaction;
+
+    try {
+      transaction = await contract.approve(projectAddress, value);
+    } catch (e) {
+      LoggerService.error('Error during approving tokens', e);
+    }
+
+    console.log(transaction);
+
+    return transaction;
   }
 
   public static getShortAddress(address: string): string {
