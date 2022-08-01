@@ -28,6 +28,16 @@ export class HelperService {
     return Math.floor(n * index) / index;
   }
 
+  public static parseMd(text: string) {
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      LoggerService.error('Error during parsing JSON', e);
+    }
+
+    return text;
+  }
+
   public static sortProjects(projects: GroupedProjects): GroupedProjects {
     const { liveProjects, previousProjects, upcomingProjects } = projects;
 

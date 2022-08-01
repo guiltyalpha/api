@@ -1,4 +1,5 @@
 import { GetProject } from "@common/interfaces";
+import { WalletData, WalletTokenData } from "@models";
 import * as ethers from 'ethers';
 
 export interface SignatureData {
@@ -13,10 +14,14 @@ export interface IProjectData {
   projectCurrencyAbi: any
   contract: ethers.ethers.Contract
   allowance: number
-  isNFT: boolean
 }
 
 export interface IMarkdown {
   md: string
   bucket: string
+}
+
+export interface ICheckButtonState {
+  walletData: WalletData
+  tokenData: WalletTokenData
 }

@@ -73,7 +73,7 @@ interface SetupProjectData {
   $8totalSupply: bigint;
   $9startDate: number; //timestamp seconds
   $10endDate: number; //timestamp seconds
-  $11claimPeriods: number[]; // [precent, timestamp, precent, timestamp]
+  $11claimPeriods: number[][]; // [precent, timestamp, precent, timestamp]
 }
 
 interface SetSignerData {

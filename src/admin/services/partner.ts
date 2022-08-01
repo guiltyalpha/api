@@ -12,6 +12,7 @@ const dataToPartner = (partnerDto: CreatePartnerDto) => {
   partner.image = partnerDto.image;
   partner.link = partnerDto.link;
   partner.status = partnerDto.status || true;
+  partner.priorityNumber = partnerDto.priorityNumber;
 
   return partner;
 };

@@ -246,6 +246,24 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"VestingItem": {
+				"properties": {
+					"percentage": {
+						"type": "number",
+						"format": "double"
+					},
+					"claimDate": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"percentage",
+					"claimDate"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"Sale": {
 				"properties": {
 					"id": {
@@ -269,8 +287,7 @@
 					},
 					"vesting": {
 						"items": {
-							"type": "number",
-							"format": "double"
+							"$ref": "#/components/schemas/VestingItem"
 						},
 						"type": "array"
 					},
@@ -1463,8 +1480,7 @@
 					},
 					"vesting": {
 						"items": {
-							"type": "number",
-							"format": "double"
+							"$ref": "#/components/schemas/VestingItem"
 						},
 						"type": "array"
 					},
@@ -1562,8 +1578,7 @@
 					},
 					"vesting": {
 						"items": {
-							"type": "number",
-							"format": "double"
+							"$ref": "#/components/schemas/VestingItem"
 						},
 						"type": "array",
 						"nullable": true
