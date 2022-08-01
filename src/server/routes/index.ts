@@ -15,7 +15,6 @@ import { whitelist } from './whitelist';
 import { getRepository } from 'typeorm';
 import { ShortLink } from '../../db/entity/ShortLink';
 import { partners } from './partner';
-import { event } from './event';
 
 const log = logger(__filename);
 
@@ -72,5 +71,4 @@ api.use(abiFunctions);
 api.use(dashboard);
 api.use(network);
 api.use(whitelist);
-api.use(event);
 api.use(errorRequestHandler);
