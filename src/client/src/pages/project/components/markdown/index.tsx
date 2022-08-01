@@ -4,8 +4,6 @@ import remarkDirective from 'remark-directive';
 import remarkDirectiveRehype from 'remark-directive-rehype';
 import remarkUnwrapImages from 'remark-unwrap-images';
 
-import { Image, Button } from '../UI';
-
 import st from './markdown.module.css';
 
 type Props = {
@@ -18,9 +16,9 @@ export const Markdown = ({
   bucket,
 }: Props) => {
   const customImageBlock = ({ src, alt }: any): ReactElement => {
-    const fullUrl = `https://${ bucket }.s3.amazonaws.com/${ src }`;
+    const fullUrl = `https://${bucket}.s3.amazonaws.com/${src}`;
 
-    return <Image src={ fullUrl } alt={ alt }/>;
+    return <img src={ fullUrl } alt={ alt } />;
   };
 
   const customSection = ({ className, children }: any) => {
@@ -39,34 +37,6 @@ export const Markdown = ({
     return <p className={ st[className] }>{ children }</p>;
   };
 
-  const customA = ({ children }: any) => {
-    const { type, href, title } = JSON.parse(children[0]);
-
-    if(!(type && href && title)) {
-      return '';
-    }
-
-    if(type === 'link') {
-      return <a
-        className={ st.link }
-        rel="noreferrer"
-        target="_blank"
-        href={ href }
-      >
-        { title }
-      </a>
-    }
-
-    if(type === 'button') {
-      return <Button
-        className="c-button"
-        style="primary"
-        href={ href }
-        target='_blank'
-      >{ title }</Button>
-    }
-  };
-
   return (
     <ReactMarkdown
       className={ st.markdown }
@@ -75,8 +45,7 @@ export const Markdown = ({
         img: customImageBlock,
         div: customDiv,
         section: customSection,
-        p: customP,
-        a: customA as any,
+        p: customP
       } }
       unwrapDisallowed
     >

@@ -83,7 +83,6 @@
   max-width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  min-height: 80px;
 }
 
 .profile-content {
@@ -111,9 +110,8 @@
   }
 
   .profile-image {
-    width: calc(50% - 24px);
+    width: 50%;
     flex-shrink: 0;
-    margin-right: 24px;
   }
 
   .profile-content {

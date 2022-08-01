@@ -32,7 +32,7 @@ export const Button = styled(({
   target,
   onClick
 }: Props) => {
-  const navigate = useNavigate();
+  let navigate = useNavigate();
 
   return href ? (
     <button

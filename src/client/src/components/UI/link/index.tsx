@@ -26,7 +26,7 @@ export const Link = ({
   children,
   onClick,
 }: Props) => {
-  const navigate = useNavigate();
+  let navigate = useNavigate();
 
   const theme = createTheme({
     components: {
