@@ -502,12 +502,12 @@ export const StickyMenu = ({
   }
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
-    if (walletData.address) {
-      if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved && checkApproveDates()) {
+    if (walletData.address && !checkSaleUnavailability()) {
+      if (tokenData && !tokenData.isTokenApproved && checkApproveDates()) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
-      } else if (!checkSaleUnavailability() && checkWhitelistingState()) {
+      } else if (checkWhitelistingState()) {
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLY_NOW);
-      } else if (!checkSaleUnavailability() && project.withWhitelist && checkWhitelistingPeriodEnd() && store.getState().wallet.isWhitelisted) {
+      } else if (project.withWhitelist && checkWhitelistingPeriodEnd() && store.getState().wallet.isWhitelisted) {
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLIED);
       }
 
