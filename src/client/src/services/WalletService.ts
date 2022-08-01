@@ -27,6 +27,7 @@ export class WalletService {
   public static async getNetworkData(): Promise<[any]> {
     return WalletService.ethereum.request({ method: 'eth_requestAccounts' });
   }
+
   public static async checkAllowance(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<WalletTokenData> {
     const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
     let networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
@@ -73,9 +74,18 @@ export class WalletService {
 
     const bigNum = ethers.utils.parseUnits(amount.toString(), decimals);
     const value = ethers.utils.hexlify(bigNum);
-    const transaction = await contract.approve(projectAddress, value);
 
-    return transaction.hash;
+    let transaction;
+
+    try {
+      transaction = await contract.approve(projectAddress, value);
+    } catch (e) {
+      LoggerService.error('Error during approving tokens', e);
+    }
+
+    console.log(transaction);
+
+    return transaction;
   }
 
   public static getShortAddress(address: string): string {
