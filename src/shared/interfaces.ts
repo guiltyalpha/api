@@ -168,4 +168,5 @@ export interface GetEvent {
   shortDescription: string;
   description: string;
   link: string;
+  bucket: string;
 }
