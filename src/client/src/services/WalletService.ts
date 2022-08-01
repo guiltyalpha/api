@@ -83,8 +83,6 @@ export class WalletService {
       LoggerService.error('Error during approving tokens', e);
     }
 
-    console.log(transaction);
-
     return transaction;
   }
 
