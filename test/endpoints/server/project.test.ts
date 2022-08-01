@@ -19,7 +19,7 @@ import { dbClear, dbConnection, dbSave } from '../../testDb';
 
 describe('test server project endpoints', () => {
   const removingProjectIds: number[] = [];
-  let connection, networkId, heroProjectId, socialTaskId;
+  let connection, networkId, heroProjectId;
 
   let activeProject, closedProject, openWhitelistProject, closedWhitelistProject;
   let socialTask;
@@ -77,20 +77,20 @@ describe('test server project endpoints', () => {
     )) as HeroSection;
     heroProjectId = savedHeroProject.id;
 
-    const savedSociaTaskForWhitelistProject = (await dbSave(connection, SocialTask, {
-      ...createSocialTask,
-      projectId: openWhitelistProject.id,
-    })) as SocialTask;
-    socialTaskId = savedSociaTaskForWhitelistProject.id;
+    const savedSociaTaskForWhitelistProject = (await dbSave(
+      connection,
+      SocialTask,
+      createSocialTask(openWhitelistProject.id),
+    )) as SocialTask;
 
     socialTask = {
-      id: socialTaskId,
+      id: savedSociaTaskForWhitelistProject.id,
       createdAt: savedSociaTaskForWhitelistProject.createdAt,
     };
-  });
+  }, 100_000);
 
   afterAll(async () => {
-    await dbClear(connection, SocialTask, 'id', [socialTaskId]);
+    await dbClear(connection, SocialTask, 'id', [socialTask.id]);
     await dbClear(connection, HeroSection, 'id', [heroProjectId]);
     await dbClear(connection, Project, 'id', removingProjectIds);
     await dbClear(connection, Network, 'id', [networkId]);
@@ -99,7 +99,6 @@ describe('test server project endpoints', () => {
 
   test('get projects and check', async () => {
     const res = await request(server).get(`/api/project`);
-
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual(
       expect.arrayContaining([
@@ -121,7 +120,7 @@ describe('test server project endpoints', () => {
         ),
       ]),
     );
-  });
+  }, 100_000);
 
   test('get project by link and check', async () => {
     const res = await request(server).get(`/api/project/${activeProject.linkTitle}`);
@@ -199,7 +198,7 @@ describe('test server project endpoints', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual(
       expect.objectContaining(
-        savedWhitelistInfo(openWhitelistProject.id, socialTaskId, socialTask.createdAt.toISOString()),
+        savedWhitelistInfo(openWhitelistProject.id, socialTask.id, socialTask.createdAt.toISOString()),
       ),
     );
   });
