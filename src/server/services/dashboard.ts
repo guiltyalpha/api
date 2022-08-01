@@ -111,7 +111,7 @@ const getDashboardSales = async (
       tokenSymbol: participation.sale.project.tokenSymbol,
       boughtAllocation: participation.boughtAllocation,
       claimedAllocation: participation.claimedAllocation,
-      nextClaimDate: new Date(participation.sale.vesting[participation.sale.vesting.length - 1]),
+      nextClaimDate: new Date(participation.sale.vesting[participation.sale.vesting.length - 1].claimDate), // ?
       pricePerToken: participation.sale.pricePerToken,
       projectAddress: participation.sale.project.projectAddress,
       projectCurrency: participation.sale.project.projectCurrency as string,
@@ -132,11 +132,11 @@ const getDashboardSales = async (
     } else {
       let claimablePercentage = 0;
 
-      for (let i = 1; i < participation.sale.vesting.length; i += 2) {
-        if (new Date() >= new Date(participation.sale.vesting[i])) {
-          claimablePercentage += participation.sale.vesting[i - 1];
+      for (let i = 0; i < participation.sale.vesting.length; i += 1) {
+        if (new Date() >= new Date(participation.sale.vesting[i].claimDate)) {
+          claimablePercentage += participation.sale.vesting[i].percentage;
         } else {
-          sale.nextClaimDate = new Date(participation.sale.vesting[i]);
+          sale.nextClaimDate = new Date(participation.sale.vesting[i].claimDate);
           break;
         }
       }
@@ -196,7 +196,7 @@ const getDashboardSales = async (
     }
   }
   return {
-    finished: finished.sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime()),
+    finished: finished.sort((a, b) => b.nextClaimDate.getTime() - a.nextClaimDate.getTime()),
     active: active
       .sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime())
       .sort((a, b) => b.availableClaim - a.availableClaim),
@@ -333,9 +333,9 @@ export const updateClaimedAllocation = async (UpdateClaimedAllocationDto: Update
   if (participation.sale.vesting.length <= 0) return;
   let claimablePercentage = 0;
 
-  for (let i = 1; i < participation.sale.vesting.length; i += 2) {
-    if (new Date() >= new Date(participation.sale.vesting[i])) {
-      claimablePercentage += participation.sale.vesting[i - 1];
+  for (let i = 0; i < participation.sale.vesting.length; i += 1) {
+    if (new Date() >= new Date(participation.sale.vesting[i].claimDate)) {
+      claimablePercentage += participation.sale.vesting[i].percentage;
     }
   }
 

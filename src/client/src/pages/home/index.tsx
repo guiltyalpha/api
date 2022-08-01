@@ -30,6 +30,7 @@ export const Home = () => {
     try {
       const [allProjects, heroSection, partnersData]: [GetProjects[], HeroSectionData[], PartnerInfo[]] =
         await Promise.all([HomeService.getProjects(), HomeService.getHeroSection(), HomeService.getPartners()]);
+
       const groupedProjects = HelperService.groupProjects(allProjects, networks);
       const sortedProjects = HelperService.sortProjects(groupedProjects);
 

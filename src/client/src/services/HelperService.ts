@@ -5,6 +5,8 @@ import { Network, GroupedProjects } from '@models';
 import { LoggerService } from '@services';
 
 export class HelperService {
+  public static WALLET_CONNECTION_KEY = 'isConnected';
+
   public static isSmallBP: () => any = () => {
     return useMediaQuery.bind(this, useTheme().breakpoints.down('sm'));
   };
@@ -24,6 +26,16 @@ export class HelperService {
     const index = Math.pow(10, maximumFractionDigits);
 
     return Math.floor(n * index) / index;
+  }
+
+  public static parseMd(text: string) {
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      LoggerService.error('Error during parsing JSON', e);
+    }
+
+    return text;
   }
 
   public static sortProjects(projects: GroupedProjects): GroupedProjects {
