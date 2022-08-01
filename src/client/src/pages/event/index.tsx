@@ -35,7 +35,8 @@ export const Event = () => {
         setEventData(eventData);
       }
     } catch (error: any) {
-      LoggerService.error('Error during parsing JSON', error);
+      LoggerService.error('Error during request event data', error);
+      navigate("/404");
     } finally {
       setIsLoaded(true);
     }
