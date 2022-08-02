@@ -90,7 +90,7 @@ export const Whitelisting = () => {
 
   const validationSchema = yup.object({
     fullName: yup.string().trim().required('This field is required'),
-    email: yup.string().email('The email address you\'ve entered is invalid').required('Required').matches(/^\S{1,64}@\S{1,255}$/, 'The email address you\'ve entered is invalid'),
+    email: yup.string().required('Required').matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, 'The email address you\'ve entered is invalid'),
     twitter: yup.string().required('This field is required').matches(/^@\S{1,255}$/, 'The twitter username you\'ve entered is invalid'),
     telegram: yup.string().required('This field is required').matches(/^@\S{1,255}$/, 'The telegram username you\'ve entered is invalid'),
     wallet: yup.string().required('This field is required').matches(/0x[a-fA-F0-9]{40}/g, 'The wallet account you\'ve entered is invalid'),
