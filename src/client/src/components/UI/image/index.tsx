@@ -9,12 +9,14 @@ type Props = {
   src: string
   alt: string
   size?: string
+  isBackground?: boolean
 };
 
 export const Image = ({
   src,
   alt,
   size,
+  isBackground,
 }: Props) => {
   const [loaded, setLoaded] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
@@ -30,7 +32,10 @@ export const Image = ({
   }, [src]);
 
   return (
-    <div className={ st.wrapper }>
+    <div
+      className={ st.wrapper }
+      style={ { backgroundColor: isBackground ? 'var(--image-background-color)' : null } }
+    >
       <img
         className={ classnames( { [st.opacity]: !loaded || error }, 'lazyload') }
         data-src={ imgSrc }
@@ -60,5 +65,6 @@ export const Image = ({
 Image.defaultProps = {
   src: '',
   alt: 'image',
-  size: '55'
+  size: '55',
+  isBackground: true,
 } as Partial<Props>;

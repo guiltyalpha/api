@@ -19,7 +19,7 @@ export const Markdown = ({
   const customImageBlock = ({ src, alt }: any): ReactElement => {
     const fullUrl = `https://${ bucket }.s3.amazonaws.com/${ src }`;
 
-    return <Image src={ fullUrl } alt={ alt }/>;
+    return <Image src={ fullUrl } isBackground={ false } alt={ alt }/>;
   };
 
   const customSection = ({ className, children }: any) => {
