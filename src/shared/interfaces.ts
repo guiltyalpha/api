@@ -164,8 +164,8 @@ export interface GetPartners {
 }
 
 export interface GetEvent {
-  title: string;
-  shortDescription: string;
+  title: string | null;
+  shortDescription: string | null;
   description: string;
   link: string;
   bucket: string;
