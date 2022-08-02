@@ -7,13 +7,15 @@ export class Event {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
-  title!: string;
+  title!: string | null;
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
-  shortDescription!: string;
+  shortDescription!: string | null;
 
   @Column('varchar', {
     unique: false,
