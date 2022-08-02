@@ -40,7 +40,6 @@ export const Whitelisting = () => {
   const [whitelistData, setWhitelistData] = useState<WhitelistData>();
   const [socialTasks, setSocialTasks] = useState<TaskData[]>([]);
   const [completedIds, setCompletedIds] = useState<number[]>([]);
-  const [walletAddress, setWalletAddress] = useState<string>('');
 
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
