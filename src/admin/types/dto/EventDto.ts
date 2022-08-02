@@ -1,6 +1,6 @@
 export class CreateEventDto {
-  title!: string;
-  shortDescription!: string;
+  title!: string | null;
+  shortDescription!: string | null;
   description!: string;
   link!: string;
   status?: boolean | null;
