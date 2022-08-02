@@ -40,6 +40,7 @@ export const Whitelisting = () => {
   const [whitelistData, setWhitelistData] = useState<WhitelistData>();
   const [socialTasks, setSocialTasks] = useState<TaskData[]>([]);
   const [completedIds, setCompletedIds] = useState<number[]>([]);
+  const [walletAddress, setWalletAddress] = useState<string>('');
 
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -99,7 +100,6 @@ export const Whitelisting = () => {
   const formik: FormikProps<FormFields> = useFormik({
     initialValues,
     validateOnBlur: true,
-    enableReinitialize: true,
     validationSchema: validationSchema,
     onSubmit: sendForm,
   });
@@ -159,6 +159,12 @@ export const Whitelisting = () => {
       componentMounted.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (wallet.address) {
+      formik.setFieldValue('wallet', wallet.address);
+    }
+  }, [wallet.address]);
 
   return (
     <>
