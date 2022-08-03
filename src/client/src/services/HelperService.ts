@@ -2,6 +2,7 @@ import useTheme from '@mui/material/styles/useTheme';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { GetProjects } from '@common/interfaces';
 import { Network, GroupedProjects } from '@models';
+import { LoggerService } from '@services';
 
 export class HelperService {
   public static WALLET_CONNECTION_KEY = 'isConnected';
@@ -79,4 +80,14 @@ export class HelperService {
       upcomingProjects,
     };
   }
+
+  public static parseMd(text: string): string {
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      LoggerService.error('Error during parsing JSON', e);
+    }
+
+    return text;
+  };
 }

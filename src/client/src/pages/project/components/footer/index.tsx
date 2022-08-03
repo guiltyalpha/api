@@ -1,25 +1,23 @@
 import React from 'react';
 import { Box } from '@mui/material';
 
-import { IProjectData, IMarkdown } from '../../models';
+import { IProjectData } from '../../models';
 
-import { Button, SocialMedia } from '@components';
+import { Button, SocialMedia, Markdown } from '@components';
 
-import { Markdown } from '../markdown';
+import { HelperService } from '@services';
 
 type Props = {
   projectData: IProjectData
-  markdownData: IMarkdown
 };
 
 export const Footer = ({
   projectData,
-  markdownData,
 }: Props) => {
   return (
     <footer className="c-font-color">
-      { markdownData && (
-        <Markdown bucket={ markdownData.bucket }>{ markdownData.md }</Markdown>
+      { projectData.project.projectDescription && (
+        <Markdown bucket={ projectData.project.bucket }>{ HelperService.parseMd(projectData.project.projectDescription) }</Markdown>
       ) }
 
       <Box mt={ 3 }>
