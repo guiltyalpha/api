@@ -238,6 +238,12 @@ export const createSocialTask = (projectId?: number) => {
   return data;
 };
 
+export const failedCreateSocialTask = {
+  taskDescription: 1111,
+  actionTitle: 222,
+  actionLink: 3333,
+};
+
 export const updateSocialTask = {
   taskTitle: 'updated title',
   taskDescription: 'updated description',

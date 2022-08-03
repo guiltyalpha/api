@@ -6,7 +6,13 @@ import { generateToken } from '../../../src/admin/services/generateToken';
 import { SocialTask } from '../../../src/db/entity';
 import { Project } from '../../../src/db/entity/Project';
 import { loginCredentials } from '../../assets/login';
-import { AssetProjectType, createProject, createSocialTask, updateSocialTask } from '../../assets/project';
+import {
+  AssetProjectType,
+  createProject,
+  createSocialTask,
+  failedCreateSocialTask,
+  updateSocialTask,
+} from '../../assets/project';
 
 import { dbClear, dbConnection, TestDb } from '../../testDb';
 
@@ -96,5 +102,32 @@ describe('test admin socialTask endpoints', () => {
 
     const deletedSocialTask = await db.findOneById<SocialTask>(SocialTask, savedSocialTask.id);
     expect(deletedSocialTask).toBe(undefined);
+  });
+
+  test('create socialTask with failed validating', async () => {
+    const socialTaskResponse = await request(admin)
+      .post(`/admin/project/${project.id}/socialtask`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(failedCreateSocialTask);
+
+    expect(socialTaskResponse.statusCode).toBe(400);
+  });
+
+  test('update socialTask with wrong id', async () => {
+    const socialTaskResponse = await request(admin)
+      .put(`/admin/project/${project.id}/socialtask/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(socialTaskResponse.statusCode).toBe(400);
+  });
+
+  test('delete socialTask with wrong id', async () => {
+    const socialTaskResponse = await request(admin)
+      .delete(`/admin/project/${project.id}/socialtask/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(socialTaskResponse.statusCode).toBe(400);
   });
 });

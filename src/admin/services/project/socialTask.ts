@@ -1,6 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { Project, SocialTask } from '../../../db/entity';
+import { WrongParameterError } from '../../errors';
 
 import { CreateSocialTaskDto, UpdateSocialTaskDto } from '../../types/dto/project/SocialTaskDto';
 
@@ -44,10 +45,21 @@ export const updateSocialTask = async (
     id: socialTaskId,
     projectId,
   });
+
+  if (!socialTask) throw new WrongParameterError(`socialTask doesn't exist`);
+
   const updatedSocialTask = { ...socialTask, ...data } as SocialTask;
   await socialTaskRepository.save(updatedSocialTask);
 };
 
-export const deleteSocialTask = (projectId: Project['id'], id: SocialTask['id']) => {
-  return getRepository(SocialTask).delete({ projectId, id });
+export const deleteSocialTask = async (projectId: Project['id'], id: SocialTask['id']) => {
+  const socialTaskRepository = getRepository(SocialTask);
+  const socialTask = await socialTaskRepository.findOne({
+    id,
+    projectId,
+  });
+
+  if (!socialTask) throw new WrongParameterError(`socialTask doesn't exist`);
+
+  await socialTaskRepository.delete({ projectId, id });
 };
