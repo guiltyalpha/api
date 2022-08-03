@@ -57,13 +57,21 @@ export const updateSale = async (id: Sale['id'], data: UpdateSaleDto) => {
   const saleRepositiry = getRepository(Sale);
   const sale = await saleRepositiry.findOne({ where: { id } });
 
+  if (!sale) throw new WrongParameterError(`sale doesn't exist`);
+
   const updatedSale = { ...sale, ...data } as Sale;
 
   await saleRepositiry.save(updatedSale);
 };
 
 export const deleteSale = async (id: Sale['id']) => {
-  await getRepository(Sale).delete(id);
+  const saleRepositiry = getRepository(Sale);
+
+  const sale = await saleRepositiry.findOne({ where: { id } });
+
+  if (!sale) throw new WrongParameterError(`sale doesn't exist`);
+
+  await saleRepositiry.delete(id);
 };
 
 export const deploySale = async (saleId: Sale['id']) => {

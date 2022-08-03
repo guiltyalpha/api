@@ -3,6 +3,10 @@ export const createShortLink = {
   source: 'some-source',
 };
 
+export const failedCreateShortLink = {
+  shortLink: 456,
+};
+
 export const updateShortLink = {
   shortLink: 'updatedTestShortLink',
   source: 'updated-some-source',

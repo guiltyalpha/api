@@ -5,7 +5,7 @@ import { admin } from '../../../src/admin/app';
 import { generateToken } from '../../../src/admin/services/generateToken';
 import { ShortLink } from '../../../src/db/entity/ShortLink';
 import { loginCredentials } from '../../assets/login';
-import { createShortLink, updateShortLink } from '../../assets/shortLink';
+import { createShortLink, failedCreateShortLink, updateShortLink } from '../../assets/shortLink';
 
 import { dbClear, dbConnection, TestDb } from '../../testDb';
 
@@ -85,5 +85,32 @@ describe('test admin sale endpoints', () => {
 
     const shortLink = await db.findOneById<ShortLink>(ShortLink, savedShortLink.id);
     expect(shortLink).toBe(undefined);
+  });
+
+  test('create short-link with failed validating', async () => {
+    const res = await request(admin)
+      .post('/admin/short-link')
+      .set('Authorization', 'bearer ' + bearer)
+      .send(failedCreateShortLink);
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('update short-link with wrong id', async () => {
+    const res = await request(admin)
+      .put('/admin/short-link/0')
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test('delete short-link with wrong id', async () => {
+    const res = await request(admin)
+      .delete('/admin/short-link/0')
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(res.statusCode).toBe(400);
   });
 });

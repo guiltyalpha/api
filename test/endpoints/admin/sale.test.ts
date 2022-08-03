@@ -77,7 +77,7 @@ describe('test admin sale endpoints', () => {
     );
   });
 
-  test('delete sale and project', async () => {
+  test('delete sale', async () => {
     const savedSale = await db.save<Sale>(Sale, createSale(savedProject.id));
 
     const removeSale = await request(admin)
@@ -98,5 +98,22 @@ describe('test admin sale endpoints', () => {
       .send(failedCreateSale(0));
 
     expect(saleResponse.statusCode).toBe(400);
+  });
+
+  test('update sale with wrong saleId', async () => {
+    const removeSale = await request(admin)
+      .put(`/admin/sale/0}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(removeSale.statusCode).toBe(400);
+  });
+
+  test('delete sale with wrong saleId', async () => {
+    const removeSale = await request(admin)
+      .delete(`/admin/sale/0}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(removeSale.statusCode).toBe(400);
   });
 });
