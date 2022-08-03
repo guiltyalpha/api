@@ -10,12 +10,7 @@ import { getChain } from '../../shared/chainId';
 import { callProjectContract, ContractMethod } from '../../shared/contract';
 import { UpdateClaimedAllocationDto } from '../types/dto/UpdateClaimedAllocationDto';
 
-import {
-  DashboardSale,
-  DashboardProject,
-  CandidatProjectStatus,
-  DashboardProjectStatuses,
-} from '../../shared/interfaces';
+import { DashboardSale, DashboardProject, ProjectStatus, DashboardProjectStatuses } from '../../shared/interfaces';
 import { generateS3Path } from './generateS3Path';
 
 import { logger } from '../../shared/logger';
@@ -69,27 +64,25 @@ const getProjectStatus = async (
   investorId: Participation['investorId'],
   project: Project,
   participations: Participation[],
-): Promise<CandidatProjectStatus | null> => {
+): Promise<ProjectStatus | null> => {
   const now = new Date();
 
   if (!project.projectEndAt || !project.projectStartAt) return null;
 
   if (project.whitelistBasicInfo && project.subscribeStartAt && project.subscribeEndAt) {
-    if (project.subscribeEndAt > now && project.subscribeStartAt < now) return CandidatProjectStatus.Applied;
+    if (project.subscribeEndAt > now && project.subscribeStartAt < now) return ProjectStatus.Applied;
 
     if (project.subscribeEndAt < now && project.projectEndAt > now) {
       const candidate = await getRepository(Candidate).findOne({
         where: { investorId, projectId: project.id },
       });
-      return candidate && candidate.isWhitelisted
-        ? CandidatProjectStatus.Whitelisted
-        : CandidatProjectStatus['Not Whitelisted'];
+      return candidate && candidate.isWhitelisted ? ProjectStatus.Whitelisted : ProjectStatus.NotWhitelisted;
     }
   }
 
   if (project.projectEndAt < now) {
     participations = participations.filter((x) => x.sale.projectId === project.id);
-    return participations.length > 0 ? CandidatProjectStatus.Participated : CandidatProjectStatus['Not Funded'];
+    return participations.length > 0 ? ProjectStatus.Participated : ProjectStatus.NotFunded;
   }
 
   return null;
