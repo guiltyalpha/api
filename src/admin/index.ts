@@ -7,7 +7,6 @@ import { getConfig } from './config';
 import { logger } from './../shared/logger';
 import { validateABI } from '../shared/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
-// import { router } from './routes/index';
 import { RegisterRoutes } from './routes';
 import * as swaggerJson from './swagger.json';
 import { parseFormData } from './services/formDataParser';
