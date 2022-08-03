@@ -146,12 +146,12 @@ export interface DashboardProjectStatuses {
   status: string | null;
 }
 
-export enum CandidatProjectStatus {
-  'Applied' = 'Applied',
-  'Whitelisted' = 'Whitelisted',
-  'Not Whitelisted' = 'Not Whitelisted',
-  'Not Funded' = 'Not Funded',
-  'Participated' = 'Participated',
+export enum ProjectStatus {
+  Applied = 'Applied',
+  Whitelisted = 'Whitelisted',
+  NotWhitelisted = 'Not Whitelisted',
+  NotFunded = 'Not Funded',
+  Participated = 'Participated',
 }
 
 export interface GetPartners {
@@ -161,4 +161,12 @@ export interface GetPartners {
   image: string;
   link: string;
   priorityNumber: number;
+}
+
+export interface GetEvent {
+  title: string | null;
+  shortDescription: string | null;
+  description: string;
+  link: string;
+  bucket: string;
 }

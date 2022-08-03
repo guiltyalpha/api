@@ -52,12 +52,14 @@ export const StickyMenu = ({
     BUY_NOW: 'Buy Now',
     APPLY_NOW: 'Apply Now',
     SUCCESS: 'Success',
+    APPLIED: 'Applied',
     NOT_WHITELISTED: 'Wallet is not whitelisted',
     REJECTED: 'Rejected',
     FAILED: 'Failed',
   };
 
   const buttonStyle: {[key: string]: ButtonType} = {
+    [SUBMIT_BUTTON_NAMES.APPLIED]: 'checked-disabled',
     [SUBMIT_BUTTON_NAMES.SUCCESS]: 'checked',
     [SUBMIT_BUTTON_NAMES.REJECTED]: 'error',
     [SUBMIT_BUTTON_NAMES.FAILED]: 'error',
@@ -67,7 +69,6 @@ export const StickyMenu = ({
   const MAX_SOLD_OUT_PROGRESS_VALUE = 99.995;
   const EXCEEDING_ALLOCATION_ERROR_REASON = 'You\'re exceeding total remaining allocation';
 
-  const subscribeStarDateTimestamp = +new Date(project.subscribeStartAt);
   const subscribeEndDateTimestamp = +new Date(project.subscribeEndAt);
   const projectStartDateTimestamp = +new Date(project.projectStartAt);
   const projectEndDateTimestamp = +new Date(project.projectEndAt);
@@ -185,7 +186,9 @@ export const StickyMenu = ({
   function resetTokenData() {
     if (componentMounted.current) {
       dispatch(resetTokenInfo);
-      setSubmitButtonName(SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
+      setSubmitButtonName(checkWhitelistingState()
+        ? SUBMIT_BUTTON_NAMES.APPLY_NOW
+        : SUBMIT_BUTTON_NAMES.CONNECT_WALLET);
     }
   }
 
@@ -205,8 +208,6 @@ export const StickyMenu = ({
   }
 
   async function processButtonClick() {
-    if (!WalletService.ethereum) return;
-
     if (checkWhitelistingState()) {
       window.open(`/whitelisting/${projectLinkTitle}`, '_blank', 'noopener,noreferrer');
       wallet.isConnected
@@ -219,9 +220,10 @@ export const StickyMenu = ({
   }
 
   async function processConnectApproveBuyActions() {
+    const walletDispatchData = await dispatch(fetchWalletData());
+
     if (!WalletService.ethereum) return;
 
-    const walletDispatchData = await dispatch(fetchWalletData());
     const state = await WalletService.checkNetwork(project.chainId, wallet.network.chainId);
 
     if (state === 'rejected') return;
@@ -259,11 +261,14 @@ export const StickyMenu = ({
         amount: allowance,
       }));
       const transactionHash = data.payload as string;
-      const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-      const state = await provider.waitForTransaction(transactionHash);
 
-      if (state.status !== REVERTED_TRANSACTION_CODE) {
-        eventEmitter.dispatch(EVENTS.APPROVE_TOKEN);
+      if (transactionHash) {
+        const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
+        const state = await provider.waitForTransaction(transactionHash);
+
+        if (state.status !== REVERTED_TRANSACTION_CODE) {
+          eventEmitter.dispatch(EVENTS.APPROVE_TOKEN);
+        }
       }
 
       if (componentMounted.current) {
@@ -363,11 +368,10 @@ export const StickyMenu = ({
     return isUnavailable;
   }
 
-  function checkWhitelistingPeriod(): boolean {
+  function checkWhitelistingPeriodEnd(): boolean {
     const now = Date.now();
 
-    return project.subscribeStartAt && project.subscribeEndAt
-      && now >= subscribeStarDateTimestamp
+    return project.subscribeEndAt
       && now <= subscribeEndDateTimestamp;
   }
 
@@ -380,7 +384,7 @@ export const StickyMenu = ({
   }
 
   function checkWhitelistingState(): boolean {
-    return project.withWhitelist && checkWhitelistingPeriod() && !store.getState().wallet.isWhitelisted;
+    return project.withWhitelist && checkWhitelistingPeriodEnd() && !store.getState().wallet.isWhitelisted;
   }
 
   function checkWhitelistedCandidate(): boolean {
@@ -501,11 +505,13 @@ export const StickyMenu = ({
   }
 
   async function checkButtonState({ walletData, tokenData }: {walletData: WalletData, tokenData: WalletTokenData}) {
-    if (walletData.address) {
-      if (!checkSaleUnavailability() && tokenData && !tokenData.isTokenApproved && checkApproveDates()) {
+    if (walletData.address && !checkSaleUnavailability()) {
+      if (tokenData && !tokenData.isTokenApproved && checkApproveDates()) {
         setSubmitButtonName(`Approve ${project.projectCurrency}`);
       } else if (checkWhitelistingState()) {
         setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLY_NOW);
+      } else if (project.withWhitelist && checkWhitelistingPeriodEnd() && store.getState().wallet.isWhitelisted) {
+        setSubmitButtonName(SUBMIT_BUTTON_NAMES.APPLIED);
       }
 
       await refreshAccountAvailableAllocation();

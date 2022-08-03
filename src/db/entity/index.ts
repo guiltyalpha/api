@@ -11,6 +11,7 @@ import { SocialTask } from './SocialTask';
 import { ShortLink } from './ShortLink';
 import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
+import { Event } from './Event';
 
 export const entities = [
   AuthToken,
@@ -26,6 +27,7 @@ export const entities = [
   Candidate,
   ShortLink,
   Partner,
+  Event,
 ];
 
 export {
