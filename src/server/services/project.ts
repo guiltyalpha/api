@@ -358,19 +358,24 @@ export const heroSection = async () => {
 const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus | null => {
   const now = new Date();
 
-  if (!project.projectEndAt || !project.projectStartAt) return null;
+  if (
+    project.subscribeEndAt &&
+    project.subscribeStartAt &&
+    project.subscribeEndAt > now &&
+    project.subscribeStartAt < now
+  ) {
+    return ProjectStatus.OpenWhitelisting;
+  }
 
-  if (project.projectEndAt < now) return ProjectStatus.Ended;
+  if (project.subscribeEndAt && project.subscribeEndAt < now) {
+    return ProjectStatus.ClosedWhitelisting;
+  }
 
-  if (project.projectStartAt < now && project.projectEndAt > now) return ProjectStatus.Sale;
+  if (project.projectStartAt && project.projectEndAt && project.projectStartAt < now && project.projectEndAt > now) {
+    return ProjectStatus.Sale;
+  }
 
-  if (!project.subscribeEndAt || !project.subscribeStartAt) return null;
-
-  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
-
-  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
-
-  if (project.subscribeEndAt > now && project.subscribeStartAt < now) return ProjectStatus['Whitelisting Open'];
+  if (project.projectEndAt && project.projectEndAt < now) return ProjectStatus.Ended;
 
   return null;
 };
