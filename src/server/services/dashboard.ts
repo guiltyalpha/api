@@ -20,7 +20,6 @@ import { generateS3Path } from './generateS3Path';
 
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
-import { stringMap } from 'aws-sdk/clients/backup';
 
 const log = logger(__filename);
 
@@ -30,22 +29,17 @@ const getDashboardProjects = async (
 ): Promise<DashboardProject[]> => {
   const list: DashboardProject[] = [];
 
-  const candidates = await getRepository(Candidate).find({
-    where: { investorId: investorId },
-    relations: ['project'],
-    order: { createdAt: 'ASC' },
-  });
-  for (const candidate of candidates) {
-    const project: DashboardProject = {
-      projectId: candidate.project.id,
-      projectName: candidate.project.projectName,
-      projectNetwork: candidate.project.network,
-      projectStartAt: candidate.project.projectStartAt,
-      projectEndAt: candidate.project.projectEndAt,
-      status: getCandidatProjectStatus(candidate, participations),
-      linkTitle: candidate.project.linkTitle,
-    };
-    list.push(project);
+  for (const participant of participations) {
+    const status = await getProjectStatus(investorId, participant.sale.project, participations);
+    list.push({
+      projectId: participant.sale.projectId,
+      projectName: participant.sale.project.projectName,
+      projectNetwork: participant.sale.project.network,
+      projectStartAt: participant.sale.project.projectStartAt,
+      projectEndAt: participant.sale.project.projectEndAt,
+      linkTitle: participant.sale.project.linkTitle,
+      status,
+    } as DashboardProject);
   }
 
   return list;
@@ -71,24 +65,30 @@ const getParticipationInfo = async (participation: Participation, wallet: string
   return participantInfo;
 };
 
-const getCandidatProjectStatus = (
-  candidate: Candidate,
+const getProjectStatus = async (
+  investorId: Participation['investorId'],
+  project: Project,
   participations: Participation[],
-): CandidatProjectStatus | null => {
+): Promise<CandidatProjectStatus | null> => {
   const now = new Date();
 
-  if (!candidate.project.projectEndAt || !candidate.project.projectStartAt) return null;
+  if (!project.projectEndAt || !project.projectStartAt) return null;
 
-  if (!candidate.project.subscribeEndAt || !candidate.project.subscribeStartAt) return null;
+  if (project.whitelistBasicInfo && project.subscribeStartAt && project.subscribeEndAt) {
+    if (project.subscribeEndAt > now && project.subscribeStartAt < now) return CandidatProjectStatus.Applied;
 
-  if (candidate.project.subscribeEndAt > now && candidate.project.subscribeStartAt < now)
-    return CandidatProjectStatus.Applied;
+    if (project.subscribeEndAt < now && project.projectEndAt > now) {
+      const candidate = await getRepository(Candidate).findOne({
+        where: { investorId, projectId: project.id },
+      });
+      return candidate && candidate.isWhitelisted
+        ? CandidatProjectStatus.Whitelisted
+        : CandidatProjectStatus['Not Whitelisted'];
+    }
+  }
 
-  if (candidate.project.subscribeEndAt < now && candidate.project.projectEndAt > now)
-    return candidate.isWhitelisted ? CandidatProjectStatus.Whitelisted : CandidatProjectStatus['Not Whitelisted'];
-
-  if (candidate.project.projectEndAt < now) {
-    participations = participations.filter((x) => x.sale.projectId === candidate.projectId);
+  if (project.projectEndAt < now) {
+    participations = participations.filter((x) => x.sale.projectId === project.id);
     return participations.length > 0 ? CandidatProjectStatus.Participated : CandidatProjectStatus['Not Funded'];
   }
 
@@ -103,7 +103,7 @@ const getDashboardSales = async (
   const active: DashboardSale[] = [];
 
   for (const participation of participations) {
-    if (participation.sale.vesting.length === 0) continue;
+    if (participation.sale.vesting.filter((vestingRecord) => vestingRecord.claimDate === 0).length !== 0) continue;
 
     const sale: DashboardSale = {
       previewImage: generateS3Path(participation.sale.headImage || participation.sale.project.previewImage),
@@ -252,7 +252,7 @@ export const getDashboard = async (
     },
     'getDashboard',
   );
-  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
+  const investor = await getRepository(Investor).findOne({ where: { wallet } });
 
   if (!investor) return { active: [], finished: [], list: [] };
 
@@ -263,7 +263,7 @@ export const getDashboard = async (
   const list: DashboardProject[] = await getDashboardProjects(participations, investor.id);
 
   return {
-    list: list,
+    list,
     finished: sales.finished,
     active: sales.active,
   };
@@ -284,25 +284,21 @@ export const getDashboardProjectsStatuses = async (
     'getDashboardProjectsStatuses',
   );
 
-  const investor = await getRepository(Investor).findOne({ where: { wallet: wallet } });
+  const investor = await getRepository(Investor).findOne({ where: { wallet } });
 
   if (!investor) return { statusesList: [] };
 
   const participations = await getParticipations(investor.id, network);
 
-  const candidates = await getRepository(Candidate).find({
-    where: { investorId: investor.id },
-    relations: ['project'],
-    order: { createdAt: 'ASC' },
-  });
-
   const statusesList: DashboardProjectStatuses[] = [];
 
-  for (const candidate of candidates) {
+  for (const participant of participations) {
+    const status = await getProjectStatus(investor.id, participant.sale.project, participations);
     const project: DashboardProjectStatuses = {
-      projectId: candidate.project.id,
-      status: getCandidatProjectStatus(candidate, participations),
+      projectId: participant.sale.project.id,
+      status,
     };
+
     statusesList.push(project);
   }
 
