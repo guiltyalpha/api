@@ -67,12 +67,12 @@ const getProjectStatus = async (
 ): Promise<ProjectStatus | null> => {
   const now = new Date();
 
-  if (!project.projectEndAt || !project.projectStartAt) return null;
+  if (!project.projectStartAt) return null;
 
   if (project.whitelistBasicInfo && project.subscribeStartAt && project.subscribeEndAt) {
     if (project.subscribeEndAt > now && project.subscribeStartAt < now) return ProjectStatus.Applied;
 
-    if (project.subscribeEndAt < now && project.projectEndAt > now) {
+    if (project.subscribeEndAt < now) {
       const candidate = await getRepository(Candidate).findOne({
         where: { investorId, projectId: project.id },
       });
@@ -80,7 +80,7 @@ const getProjectStatus = async (
     }
   }
 
-  if (project.projectEndAt < now) {
+  if (project.projectEndAt && project.projectEndAt < now) {
     participations = participations.filter((x) => x.sale.projectId === project.id);
     return participations.length > 0 ? ProjectStatus.Participated : ProjectStatus.NotFunded;
   }
