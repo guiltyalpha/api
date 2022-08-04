@@ -18,11 +18,11 @@ export interface GetProjects {
 }
 
 export enum ProjectStatus {
-  'Whitelisting Open' = 'Whitelisting Open',
-  'Whitelisting Closed' = 'Whitelisting Closed',
-  'Sale' = 'Sale',
-  'Ended' = 'Ended',
-  'Live' = 'Live',
+  OpenWhitelisting = 'Whitelisting Open',
+  ClosedWhitelisting = 'Whitelisting Closed',
+  Sale = 'Sale',
+  Ended = 'Ended',
+  Live = 'Live',
 }
 
 export enum SocialMedia {
@@ -146,12 +146,12 @@ export interface DashboardProjectStatuses {
   status: string | null;
 }
 
-export enum CandidatProjectStatus {
-  'Applied' = 'Applied',
-  'Whitelisted' = 'Whitelisted',
-  'Not Whitelisted' = 'Not Whitelisted',
-  'Not Funded' = 'Not Funded',
-  'Participated' = 'Participated',
+export enum ProjectStatus {
+  Applied = 'Applied',
+  Whitelisted = 'Whitelisted',
+  NotWhitelisted = 'Not Whitelisted',
+  NotFunded = 'Not Funded',
+  Participated = 'Participated',
 }
 
 export interface GetPartners {
@@ -161,4 +161,12 @@ export interface GetPartners {
   image: string;
   link: string;
   priorityNumber: number;
+}
+
+export interface GetEvent {
+  title: string | null;
+  shortDescription: string | null;
+  description: string;
+  link: string;
+  bucket: string;
 }

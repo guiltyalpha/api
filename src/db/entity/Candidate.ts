@@ -37,13 +37,13 @@ export class Candidate {
   @Column('boolean', { default: true })
   isWhitelisted!: boolean;
 
-  @ManyToOne(() => Investor, { nullable: false, cascade: true })
+  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   investor!: Investor;
   @Column({ nullable: false })
   investorId!: number;
 
-  @ManyToOne(() => Project, { nullable: false, cascade: true })
+  @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   project!: Project;
   @Column({ nullable: false })

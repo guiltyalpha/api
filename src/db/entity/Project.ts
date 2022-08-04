@@ -1,9 +1,18 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 import { Candidate } from './Candidate';
 import { SocialTask } from './SocialTask';
 import { Sale } from './Sale';
 import { Network } from './Network';
+import { HeroSection } from './HeroSection';
 
 export interface Media {
   discord?: string | null;
@@ -176,4 +185,7 @@ export class Project {
 
   @OneToMany(() => Candidate, (c) => c.project)
   candidate?: Candidate[];
+
+  @OneToOne(() => HeroSection, (hs) => hs.project, { onDelete: 'CASCADE' })
+  heroSection!: HeroSection;
 }

@@ -1,0 +1,70 @@
+import { Connection, FindManyOptions, getManager } from 'typeorm';
+
+import { entities } from '../src/db/entity';
+import { initDBConnection } from '../src/db/initDBConnection';
+import { getConfig } from '../src/shared/config';
+
+const config = getConfig();
+
+export async function dbConnection() {
+  const connection = await initDBConnection({
+    database: 'test',
+    host: config.DB_HOST,
+    password: config.DB_PASSWORD,
+    username: config.DB_USER,
+    port: config.DB_PORT,
+  });
+
+  await connection.runMigrations();
+
+  return connection;
+}
+
+export async function dbClear(connection, entity: any, key = 'id', ids: number[] | string[]) {
+  const isEntityExist = entities.includes(entity);
+  if (!isEntityExist) throw new Error();
+
+  await connection.query(
+    `DELETE FROM ${getManager().getRepository(entity.name).metadata.tableName} WHERE "${key}" IN (${ids})`,
+  );
+}
+
+export async function dbTruncate(connection, entity: any) {
+  const isEntityExist = entities.includes(entity);
+  if (!isEntityExist) throw new Error();
+
+  await connection.query(`TRUNCATE TABLE ${getManager().getRepository(entity.name).metadata.tableName}`);
+}
+
+export function dbSave(connection, entity, data) {
+  const isEntityExist = entities.includes(entity);
+  if (!isEntityExist) throw new Error();
+
+  return connection.getRepository(entity).save(data);
+}
+
+export class TestDb {
+  constructor(private connection: Connection) {}
+
+  async save<T>(Entity, data): Promise<T> {
+    return this.connection.getRepository(Entity).save(data as T);
+  }
+
+  async findOneById<T>(Entity, id): Promise<T> {
+    const record = await this.connection.getRepository(Entity).findOne({
+      id,
+    });
+
+    return record as T;
+  }
+
+  async findByCondition<T>(Entity, condition: FindManyOptions<T>): Promise<T[]> {
+    const records = await this.connection.getRepository(Entity).find(condition);
+
+    return records as T[];
+  }
+
+  deleteById(Entity, id) {
+    return this.connection.getRepository(Entity).delete(id);
+  }
+}

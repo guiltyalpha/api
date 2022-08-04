@@ -21,7 +21,9 @@
     "admin:dev:start": "npm run admin:docs && ts-node src/admin/index.ts",
     "admin:start": "NO_MIGRATIONS=1 node dist/admin/index.js",
     "admin:docs": "npx tsoa spec-and-routes -c src/admin/tsoa-admin.json",
-    "test": "DB_NAME=test DB_HOST=localhost DB_PASSWORD=test DB_USER=test DB_PORT=8432 jest --detectOpenHandles"
+    "test": "jest --runInBand --detectOpenHandles",
+    "test:endpoints": "jest test/endpoints --runInBand --detectOpenHandles",
+    "test:unit": "jest test/unit --runInBand --detectOpenHandles"
   },
   "repository": {
     "type": "git",

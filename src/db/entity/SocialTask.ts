@@ -33,7 +33,7 @@ export class SocialTask {
   @CreateDateColumn()
   createdAt!: Date;
 
-  @ManyToOne(() => Project, { nullable: false, cascade: true })
+  @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   project!: Project;
   @Column({ nullable: false })

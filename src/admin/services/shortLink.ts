@@ -1,5 +1,6 @@
 import { getRepository } from 'typeorm';
 import { ShortLink } from '../../db/entity/ShortLink';
+import { WrongParameterError } from '../errors';
 import { createShortLinkDto, updateShortLinkDto } from '../types/dto/ShortDto';
 
 export const addShortLink = async (data: createShortLinkDto) => {
@@ -13,13 +14,18 @@ export const addShortLink = async (data: createShortLinkDto) => {
 };
 
 export const updateShortLinkById = async (id: number, data: updateShortLinkDto) => {
-  const link = await getRepository(ShortLink).findOneOrFail(id);
+  const link = await getRepository(ShortLink).findOne(id);
+
+  if (!link) throw new WrongParameterError(`short-link doesn't exist`);
+
   const updatedLink = { ...link, ...data };
   await getRepository(ShortLink).save(updatedLink);
 };
 
 export const deleteShortLink = async (id: number) => {
-  const link = await getRepository(ShortLink).findOneOrFail(id);
+  const link = await getRepository(ShortLink).findOne(id);
+
+  if (!link) throw new WrongParameterError(`short-link doesn't exist`);
 
   await getRepository(ShortLink).delete(link.id);
 };

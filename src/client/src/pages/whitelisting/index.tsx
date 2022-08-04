@@ -1,16 +1,16 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FormikProps, useFormik } from 'formik';
 import ReCAPTCHA from 'react-google-recaptcha';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import classnames from 'classnames';
 import { Box, Grid } from '@mui/material';
 import * as yup from 'yup';
 
-import { RootState } from '@store/store';
+import { AppDispatch, RootState } from '@store/store';
 
 import { Button, Loader, Input, InfoCard } from '@components';
-import { LoggerService } from '@services';
+import { HelperService, LoggerService } from '@services';
 
 import { WhitelistingService } from './services';
 import { TaskData, WhitelistData } from './models';
@@ -18,6 +18,7 @@ import { TaskData, WhitelistData } from './models';
 import { Task } from './components/social-task';
 
 import st from './whitelisting.module.css';
+import { fetchWalletData } from '@store/reducers';
 
 interface FormFields {
   fullName: string;
@@ -28,6 +29,7 @@ interface FormFields {
 }
 
 export const Whitelisting = () => {
+  const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const componentMounted = useRef(true);
   const recaptchaRef = useRef<ReCAPTCHA>();
@@ -70,6 +72,7 @@ export const Whitelisting = () => {
   const onTaskCompleted = (id: number) => {
     const list = updateSocialTasks(id);
     const completedIds = WhitelistingService.rememberCompletedTask([...list], projectLinkTitle);
+
     setCompletedIds(completedIds);
   };
 
@@ -86,14 +89,21 @@ export const Whitelisting = () => {
   };
 
   const validationSchema = yup.object({
-    fullName: yup.string().required('Required'),
-    email: yup.string().email('The email address you\'ve entered is invalid').required('Required').matches(/^\S{1,64}@\S{1,255}$/, 'The email address you\'ve entered is invalid'),
-    twitter: yup.string().required('Required').matches(/^@\S{1,255}$/, 'The twitter username you\'ve entered is invalid'),
-    telegram: yup.string().required('Required').matches(/^@\S{1,255}$/, 'The telegram username you\'ve entered is invalid'),
-    wallet: yup.string().required('Required').matches(/0x[a-fA-F0-9]{40}/g, 'The wallet account you\'ve entered is invalid'),
+    fullName: yup.string().trim().required('This field is required'),
+    email: yup.string().required('Required').matches(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/, 'The email address you\'ve entered is invalid'),
+    twitter: yup.string().required('This field is required').matches(/^@\S{1,255}$/, 'The twitter username you\'ve entered is invalid'),
+    telegram: yup.string().required('This field is required').matches(/^@\S{1,255}$/, 'The telegram username you\'ve entered is invalid'),
+    wallet: yup.string().required('This field is required').matches(/0x[a-fA-F0-9]{40}/g, 'The wallet account you\'ve entered is invalid'),
   });
 
-  const sendForm = async (values: FormFields ) => {
+  const formik: FormikProps<FormFields> = useFormik({
+    initialValues,
+    validateOnBlur: true,
+    validationSchema: validationSchema,
+    onSubmit: sendForm,
+  });
+
+  async function sendForm(values: FormFields) {
     if (componentMounted.current) {
       setSubmitting(true);
     }
@@ -101,6 +111,7 @@ export const Whitelisting = () => {
     try {
       const data = { ...values, projectId: whitelistData.projectId };
       const reCaptchaToken = await recaptchaRef.current.executeAsync();
+
       recaptchaRef.current.reset();
 
       const candidateStatus = await WhitelistingService.checkWhitelistCandidate(whitelistData.projectId, data.wallet);
@@ -116,8 +127,7 @@ export const Whitelisting = () => {
 
       const { success } = await WhitelistingService.saveWhitelistCandidate({ ...data, reCaptchaToken });
 
-      if(!success) {
-        console.log('235!');
+      if (!success) {
         return;
       }
 
@@ -131,26 +141,29 @@ export const Whitelisting = () => {
         setSubmitting(false);
       }
     }
-  };
-
-  const formik: FormikProps<FormFields> = useFormik({
-    initialValues,
-    validateOnBlur: true,
-    validationSchema: validationSchema,
-    onSubmit: sendForm,
-  });
+  }
 
   const goToDashboard = () => {
     navigate('/dashboard');
   };
 
   useEffect(() => {
+    if (localStorage.getItem(HelperService.WALLET_CONNECTION_KEY)) {
+      dispatch(fetchWalletData());
+    }
+
     fetchData();
 
     return () => {
       componentMounted.current = false;
-    }
+    };
   }, []);
+
+  useEffect(() => {
+    if (wallet.address) {
+      formik.setFieldValue('wallet', wallet.address);
+    }
+  }, [wallet.address]);
 
   return (
     <>
@@ -232,7 +245,7 @@ export const Whitelisting = () => {
                   error={ (formik.touched.fullName && Boolean(formik.errors.fullName)) }
                   errortext={ formik.errors.fullName }
                   onChange={ (e) => {
-                    formik.setTouched({ ...formik.touched, "fullName": true });
+                    formik.setTouched({ ...formik.touched, 'fullName': true });
                     formik.handleChange(e);
                   } }
                 />
@@ -253,7 +266,7 @@ export const Whitelisting = () => {
                   error={ (formik.touched.email && Boolean(formik.errors.email)) }
                   errortext={ formik.errors.email }
                   onChange={ (e) => {
-                    formik.setTouched({ ...formik.touched, "email": true });
+                    formik.setTouched({ ...formik.touched, 'email': true });
                     formik.handleChange(e);
                   } }
                 />
@@ -270,7 +283,7 @@ export const Whitelisting = () => {
                 error={ (formik.touched.wallet && Boolean(formik.errors.wallet)) }
                 errortext={ formik.errors.wallet }
                 onChange={ (e) => {
-                  formik.setTouched({ ...formik.touched, "wallet": true });
+                  formik.setTouched({ ...formik.touched, 'wallet': true });
                   formik.handleChange(e);
                 } }
               />
@@ -296,7 +309,7 @@ export const Whitelisting = () => {
                   error={ (formik.touched.twitter && Boolean(formik.errors.twitter)) }
                   errortext={ formik.errors.twitter }
                   onChange={ (e) => {
-                    formik.setTouched({ ...formik.touched, "twitter": true });
+                    formik.setTouched({ ...formik.touched, 'twitter': true });
                     formik.handleChange(e);
                   } }
                 />
@@ -317,7 +330,7 @@ export const Whitelisting = () => {
                   error={ (formik.touched.telegram && Boolean(formik.errors.telegram)) }
                   errortext={ formik.errors.telegram }
                   onChange={ (e) => {
-                    formik.setTouched({ ...formik.touched, "telegram": true });
+                    formik.setTouched({ ...formik.touched, 'telegram': true });
                     formik.handleChange(e);
                   } }
                 />
@@ -348,7 +361,7 @@ export const Whitelisting = () => {
                       key={ task.id }
                       task={ task }
                       onCompleted={ onTaskCompleted }
-                    />
+                    />,
                   ) }
                 </Box>
               </>
@@ -378,17 +391,21 @@ export const Whitelisting = () => {
           <Box mt={ 2 } className="c-font-14-19 c-text-center c-font-color">
             <div>By submitting this form, you agree to the</div>
 
-            <Link
+            <a
               className="c-font-color"
-              to="/terms-and-condition"
-            >Terms of Service</Link>
+              rel="noreferrer"
+              target="_blank"
+              href="/terms-and-condition"
+            >Terms of Service</a>
 
             &nbsp;and&nbsp;
 
-            <Link
+            <a
               className="c-font-color"
-              to="/privacy-policy"
-            >Privacy Policy</Link>
+              rel="noreferrer"
+              target="_blank"
+              href="/privacy-policy"
+            >Privacy Policy</a>
           </Box>
         </Box>
       }

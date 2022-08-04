@@ -100,6 +100,98 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Event": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"link": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"shortDescription",
+					"description",
+					"link",
+					"status",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateEventDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"link": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"shortDescription",
+					"description",
+					"link"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateEventDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"link": {
+						"type": "string",
+						"nullable": true
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"Media": {
 				"properties": {
 					"discord": {
@@ -154,6 +246,24 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"VestingItem": {
+				"properties": {
+					"percentage": {
+						"type": "number",
+						"format": "double"
+					},
+					"claimDate": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"percentage",
+					"claimDate"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"Sale": {
 				"properties": {
 					"id": {
@@ -177,8 +287,7 @@
 					},
 					"vesting": {
 						"items": {
-							"type": "number",
-							"format": "double"
+							"$ref": "#/components/schemas/VestingItem"
 						},
 						"type": "array"
 					},
@@ -564,33 +673,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Investor": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"wallet": {
-						"type": "string"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"wallet",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"Candidate": {
 				"properties": {
 					"id": {
@@ -643,6 +725,96 @@
 					"project",
 					"projectId",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Investor": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"wallet": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"candidate": {
+						"items": {
+							"$ref": "#/components/schemas/Candidate"
+						},
+						"type": "array"
+					},
+					"participation": {
+						"items": {
+							"$ref": "#/components/schemas/Participation"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"wallet",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Participation": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"boughtAllocation": {
+						"type": "number",
+						"format": "double"
+					},
+					"claimedAllocation": {
+						"type": "number",
+						"format": "double"
+					},
+					"sale": {
+						"$ref": "#/components/schemas/Sale"
+					},
+					"saleId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"boughtAllocation",
+					"claimedAllocation",
+					"sale",
+					"saleId",
+					"investor",
+					"investorId",
+					"createdAt",
+					"updatedAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1371,8 +1543,7 @@
 					},
 					"vesting": {
 						"items": {
-							"type": "number",
-							"format": "double"
+							"$ref": "#/components/schemas/VestingItem"
 						},
 						"type": "array"
 					},
@@ -1470,8 +1641,7 @@
 					},
 					"vesting": {
 						"items": {
-							"type": "number",
-							"format": "double"
+							"$ref": "#/components/schemas/VestingItem"
 						},
 						"type": "array",
 						"nullable": true
@@ -1884,6 +2054,178 @@
 				}
 			}
 		},
+		"/admin/event": {
+			"get": {
+				"operationId": "GetEvents",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Event"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get all events",
+				"tags": [
+					"event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new event",
+				"tags": [
+					"event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateEventDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/event/{eventId}": {
+			"put": {
+				"operationId": "UpdateEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update event by eventId",
+				"tags": [
+					"event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "eventId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateEventDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete event by eventId",
+				"tags": [
+					"event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "eventId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
 		"/admin/main": {
 			"get": {
 				"operationId": "GetHeroSections",
@@ -2127,12 +2469,13 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"success": {
-											"type": "boolean"
+										"id": {
+											"type": "number",
+											"format": "double"
 										}
 									},
 									"required": [
-										"success"
+										"id"
 									],
 									"type": "object"
 								}
