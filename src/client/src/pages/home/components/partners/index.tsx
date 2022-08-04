@@ -1,12 +1,11 @@
 import React from 'react';
 import classnames from 'classnames';
 import { Box, Grid } from '@mui/material';
-
-import { PartnerInfo } from '../../models';
+import { GetPartners } from '@common/interfaces';
 
 import st from './partners.module.css';
 
-export const Partners = (props: { partners: PartnerInfo[] }) => {
+export const Partners = (props: { partners: GetPartners[] }) => {
   return (
     <Box
       className="c-wrap"
@@ -22,7 +21,7 @@ export const Partners = (props: { partners: PartnerInfo[] }) => {
         columnSpacing={ { xs: 1.5 } }
         alignItems="stretch"
       >
-        { props.partners.map(({ id, image, title, description, link }: PartnerInfo) => (
+        { props.partners.map(({ id, image, title, description, link }: GetPartners) => (
           <Grid
             className={ st.item }
             item

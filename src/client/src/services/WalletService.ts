@@ -83,7 +83,7 @@ export class WalletService {
       LoggerService.error('Error during approving tokens', e);
     }
 
-    return transaction;
+    return transaction.hash;
   }
 
   public static getShortAddress(address: string): string {

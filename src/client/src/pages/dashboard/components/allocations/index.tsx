@@ -1,7 +1,9 @@
 import React from 'react';
 import { Box } from '@mui/material';
+import { useSelector } from 'react-redux';
 
-import { DropListItem, Network, WalletState } from '@models';
+import { DropListItem, Network } from '@models';
+import { RootState } from '@store/store';
 import { Select, Button } from '@components';
 
 import { AllocationsData, IStatusAllocation } from '../../models';
@@ -11,7 +13,6 @@ import { ClaimGrid } from './claim-grid';
 import st from './allocations.module.css';
 
 type Props = {
-  wallet: WalletState
   chainFilterStatuses: IStatusAllocation[]
   activeChainFilterStatus: number
   selectedChainId: number
@@ -29,7 +30,6 @@ type Props = {
 }
 
 export const Allocations = ({
-  wallet,
   chainFilterStatuses,
   activeChainFilterStatus,
   selectedChainId,
@@ -45,6 +45,8 @@ export const Allocations = ({
   handleNetworkChange,
   setActiveChainFilterStatus,
 }: Props) => {
+  const wallet = useSelector((state: RootState) => state.wallet);
+
   return (
     <>
       { wallet.isConnected && (
