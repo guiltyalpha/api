@@ -99,7 +99,7 @@ export const Sidebar = () => {
               component="a"
               className="c-font-16-22 c-text-link"
               sx={ { fontWeight: 500 } }
-              href="https://forms.gle/71jfBWkr2rj7qrU28"
+              href="https://forms.gle/mAeXttC9Qbfjef5Y7"
               target="_blank"
               rel="noreferrer"
             >
