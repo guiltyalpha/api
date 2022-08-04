@@ -500,12 +500,15 @@ export const StickyMenu = ({
     setTotalAllocation(sale.fulfilledAllocation);
     setProgress(getProgressStatus(sale.fulfilledAllocation));
 
-    refreshAccountAvailableAllocation();
-
     const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
     const daysDifferenceEnd = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
     const daysDifferenceStart = Math.ceil(DateTime.fromISO((project as any).projectStartAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
+
+    // TODO check
+    if (!(daysDifferenceStart <= 0 && daysDifferenceEnd <= 0)) {
+      refreshAccountAvailableAllocation();
+    }
 
     provider.on('network', (newNetwork) => {
       if ( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {

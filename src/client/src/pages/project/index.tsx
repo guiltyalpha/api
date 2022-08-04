@@ -140,13 +140,13 @@ export const Project = () => {
         decimals: null
       })
 
-
       if(transactionHash) {
         const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
         const state = await provider.waitForTransaction(transactionHash);
 
         if (state.status !== REVERTED_TRANSACTION_CODE) {
           // What was the point here?
+          // состояние когда токен не заапрувлен
         }
       }
     } catch (error) {
@@ -168,6 +168,12 @@ export const Project = () => {
       if(WalletService.ethereum) {
         const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, projectData.chainId);
         contract = new ethers.Contract(projectData.projectAddress, abiData, networkProvider);
+
+        // totalBought
+        // сделать несколько запросов для получения информации по каждому сейлу
+        // const totalBought = Promice.all(await contract.getTokenSaleParticipantInfo(sale.id.toString(), address));
+
+        // allowance = allowance - totalBought;
 
         setTokenInfo({
           ...tokenInfo,
