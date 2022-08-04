@@ -192,5 +192,5 @@ describe('test admin heroSection endpoints', () => {
       .send();
 
     expect(heroSectionResponse.statusCode).toBe(400);
-  }, 100_000);
+  });
 });

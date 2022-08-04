@@ -73,7 +73,7 @@ describe('test server project endpoints', () => {
     const savedHeroProject = (await dbSave(
       connection,
       HeroSection,
-      createHeroSection(activeProject.id, true),
+      createHeroSection({ projectId: activeProject.id, status: true }),
     )) as HeroSection;
     heroProjectId = savedHeroProject.id;
 
