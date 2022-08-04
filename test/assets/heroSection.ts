@@ -1,16 +1,29 @@
-export const createHeroSection = (projectId: number, status?: boolean) => {
+interface CreateHeroSectionAsset {
+  projectId: number;
+  status?: boolean;
+  priorityNumber?: number;
+}
+
+export const createHeroSection = (heroSectionAsset: CreateHeroSectionAsset) => {
+  const base = { image: 'demo.jpeg', description: 'hero project', priorityNumber: 1 };
   const response = {
-    image: 'demo.jpeg',
-    description: 'hero project',
-    projectId,
-    priorityNumber: 1,
+    ...base,
+    ...heroSectionAsset,
   };
 
-  if (status) response['status'] = status;
   return response;
 };
 
-export const updateHeroSection = (priorityNumber: number) => {
+export const failedCreateHeroSection = () => {
+  const base = { image: 123, description: 123124, priorityNumber: '1@' };
+  const response = {
+    ...base,
+  };
+
+  return response;
+};
+
+export const updateHeroSection = (priorityNumber = 1) => {
   return {
     image: 'Updated.jpeg',
     description: 'Updated project',

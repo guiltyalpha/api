@@ -124,6 +124,12 @@ export const updateHeroSection = async (heroSectionId: number, heroDto: UpdateHe
 export const deleteHeroSection = async (heroSectionId: number) => {
   const heroSectionRepository = getRepository(HeroSection);
 
+  const heroSection = await heroSectionRepository.findOne(heroSectionId);
+
+  if (!heroSection) {
+    throw new WrongParameterError('HeroSection with this heroSectionId does not exist');
+  }
+
   await heroSectionRepository.delete({ id: heroSectionId });
 
   const heroSections = await heroSectionRepository.find({ order: { priorityNumber: 'ASC' } });

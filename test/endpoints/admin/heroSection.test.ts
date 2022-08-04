@@ -1,20 +1,27 @@
 import 'jest';
 import request from 'supertest';
+import { Connection } from 'typeorm';
 
 import { admin } from '../../../src/admin/app';
+import { generateToken } from '../../../src/admin/services/generateToken';
+import { HeroSection } from '../../../src/db/entity';
 import { Project } from '../../../src/db/entity/Project';
-import { createHeroSection, updateHeroSection } from '../../assets/heroSection';
+import { createHeroSection, failedCreateHeroSection, updateHeroSection } from '../../assets/heroSection';
 import { loginCredentials } from '../../assets/login';
 import { AssetProjectType, createProject } from '../../assets/project';
 
-import { dbClear, dbConnection } from '../../testDb';
+import { dbClear, dbConnection, TestDb } from '../../testDb';
 
 describe('test admin heroSection endpoints', () => {
+  let bearer;
+  let connection: Connection;
+  let db: TestDb;
   const removeProjectIds: number[] = [];
-  let connection, bearer, firstProjectId, secondProjectId, firstHeroSectionId, secondHeroSectionId;
 
   beforeAll(async () => {
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
     connection = await dbConnection();
+    db = new TestDb(connection);
   });
 
   afterAll(async () => {
@@ -22,88 +29,168 @@ describe('test admin heroSection endpoints', () => {
     await connection.close();
   });
 
-  test("get bearer for project's endpoint", async () => {
-    const res = await request(admin).post('/login').send(loginCredentials.correct);
+  test('create hero sections', async () => {
+    const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
+    removeProjectIds.push(savedProject.id);
 
-    expect(res.statusCode).toBe(200);
-    expect(typeof res.body.token).toBe('string');
+    const heroSectionResponse = await request(admin)
+      .post(`/admin/main`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(createHeroSection({ projectId: savedProject.id }));
 
-    bearer = res.body.token;
+    expect(heroSectionResponse.statusCode).toBe(200);
+    expect(typeof heroSectionResponse.body.id).toBe('number');
+
+    const savedHeroSection = await db.findOneById<HeroSection>(HeroSection, heroSectionResponse.body.id);
+
+    expect(savedHeroSection).toEqual(expect.objectContaining(createHeroSection({ projectId: savedProject.id })));
+
+    await db.deleteById(Project, savedProject.id); // cascade delete
   });
 
-  test('create two projects with whitelist and two hero sections', async () => {
-    const firstProjectResponse = await request(admin)
-      .post('/admin/project')
-      .set('Authorization', 'bearer ' + bearer)
-      .send(createProject(AssetProjectType.whitelistOpen));
+  test('create two hero sections and check priority', async () => {
+    const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
+    const secondSavedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
 
-    expect(firstProjectResponse.statusCode).toBe(200);
-    expect(typeof firstProjectResponse.body.id).toBe('number');
-
-    firstProjectId = firstProjectResponse.body.id;
-    removeProjectIds.push(firstProjectId);
-
-    const secondProjectResponse = await request(admin)
-      .post('/admin/project')
-      .set('Authorization', 'bearer ' + bearer)
-      .send(createProject(AssetProjectType.whitelistOpen));
-
-    expect(secondProjectResponse.statusCode).toBe(200);
-    expect(typeof secondProjectResponse.body.id).toBe('number');
-
-    secondProjectId = secondProjectResponse.body.id;
-    removeProjectIds.push(secondProjectId);
+    removeProjectIds.push(savedProject.id, secondSavedProject.id);
 
     const firstHeroSectionResponse = await request(admin)
       .post(`/admin/main`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(createHeroSection(firstProjectId));
+      .send(createHeroSection({ projectId: savedProject.id }));
 
     expect(firstHeroSectionResponse.statusCode).toBe(200);
     expect(typeof firstHeroSectionResponse.body.id).toBe('number');
 
-    firstHeroSectionId = firstHeroSectionResponse.body.id;
-
     const secondHeroSectionResponse = await request(admin)
       .post(`/admin/main`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(createHeroSection(secondProjectId));
+      .send(createHeroSection({ projectId: secondSavedProject.id }));
 
     expect(secondHeroSectionResponse.statusCode).toBe(200);
     expect(typeof secondHeroSectionResponse.body.id).toBe('number');
 
-    secondHeroSectionId = secondHeroSectionResponse.body.id;
-  });
+    const heroSectionWithPriority2 = await db.findOneById<HeroSection>(HeroSection, firstHeroSectionResponse.body.id);
+    const heroSectionWithPriority1 = await db.findOneById<HeroSection>(HeroSection, secondHeroSectionResponse.body.id);
 
-  test('update firstHeroSection and secondHeroSection', async () => {
-    const updatedFirstHeroSectionResponse = await request(admin)
-      .put(`/admin/main/${firstHeroSectionId}`)
+    expect(heroSectionWithPriority2.priorityNumber).toBeGreaterThan(heroSectionWithPriority1.priorityNumber);
+
+    await db.deleteById(Project, savedProject.id); // cascade delete
+    await db.deleteById(Project, secondSavedProject.id); // cascade delete
+  }, 100_000);
+
+  test('update heroProject and priorityNumber', async () => {
+    const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
+    const secondSavedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
+
+    removeProjectIds.push(savedProject.id, secondSavedProject.id);
+
+    const heroSectionWithPriority1 = await db.save<HeroSection>(
+      HeroSection,
+      createHeroSection({ projectId: savedProject.id, priorityNumber: 1 }),
+    );
+    const heroSectionWithPriority2 = await db.save<HeroSection>(
+      HeroSection,
+      createHeroSection({ projectId: secondSavedProject.id, priorityNumber: 2 }),
+    );
+
+    const updatedHeroSectionReponse = await request(admin)
+      .put(`/admin/main/${heroSectionWithPriority2.id}`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(updateHeroSection(1));
+      .send({ priorityNumber: 1 });
 
-    expect(updatedFirstHeroSectionResponse.statusCode).toBe(200);
+    expect(updatedHeroSectionReponse.statusCode).toBe(200);
+
+    const updatedHeroSectionWithNewPriority1 = await db.findOneById<HeroSection>(
+      HeroSection,
+      heroSectionWithPriority2.id,
+    );
+    const updatedHeroSectionWithNewPriority2 = await db.findOneById<HeroSection>(
+      HeroSection,
+      heroSectionWithPriority1.id,
+    );
+
+    expect(updatedHeroSectionWithNewPriority1).toEqual(
+      expect.objectContaining({
+        priorityNumber: 1,
+      }),
+    );
+    expect(updatedHeroSectionWithNewPriority2).toEqual(
+      expect.objectContaining({
+        priorityNumber: 2,
+      }),
+    );
+
+    await db.deleteById(Project, savedProject.id); // cascade delete
+    await db.deleteById(Project, secondSavedProject.id); // cascade delete
   });
 
-  test('get project with socialtasks by projectId', async () => {
-    const res = await request(admin)
-      .get(`/admin/main/`)
-      .set('Authorization', 'bearer ' + bearer);
+  test('update heroProject', async () => {
+    const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
 
-    expect(res.statusCode).toBe(200);
-    expect(res.body[0]).toEqual(expect.objectContaining(updateHeroSection(1)));
+    removeProjectIds.push(savedProject.id);
+
+    const heroSection = await db.save<HeroSection>(
+      HeroSection,
+      createHeroSection({ projectId: savedProject.id, priorityNumber: 1 }),
+    );
+
+    const updatedHeroSectionReponse = await request(admin)
+      .put(`/admin/main/${heroSection.id}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateHeroSection());
+
+    expect(updatedHeroSectionReponse.statusCode).toBe(200);
+
+    const updatedHeroSection = await db.findOneById<HeroSection>(HeroSection, heroSection.id);
+
+    expect(updatedHeroSection).toEqual(expect.objectContaining(updateHeroSection()));
+
+    await db.deleteById(Project, savedProject.id); // cascade delete
   });
 
-  test('delete project with whitelist', async () => {
-    const firstDeleteResponse = await request(admin)
-      .delete(`/admin/main/${firstHeroSectionId}`)
+  test('delete heroProject', async () => {
+    const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
+    removeProjectIds.push(savedProject.id);
+
+    const heroSection = await db.save<HeroSection>(
+      HeroSection,
+      createHeroSection({ projectId: savedProject.id, priorityNumber: 1 }),
+    );
+
+    const deletedResponse = await request(admin)
+      .delete(`/admin/main/${heroSection.id}`)
       .set('Authorization', 'bearer ' + bearer);
 
-    expect(firstDeleteResponse.statusCode).toBe(200);
+    expect(deletedResponse.statusCode).toBe(200);
 
-    const secondDeleteResponse = await request(admin)
-      .delete(`/admin/main/${secondHeroSectionId}`)
-      .set('Authorization', 'bearer ' + bearer);
-
-    expect(secondDeleteResponse.statusCode).toBe(200);
+    await db.deleteById(Project, savedProject.id); // cascade delete
   });
+
+  test('create hero sections with failing validating', async () => {
+    const heroSectionResponse = await request(admin)
+      .post(`/admin/main`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(failedCreateHeroSection());
+
+    expect(heroSectionResponse.statusCode).toBe(400);
+  });
+
+  test('update hero sections with wrong heroSectionId', async () => {
+    const heroSectionResponse = await request(admin)
+      .put(`/admin/main/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(heroSectionResponse.statusCode).toBe(400);
+  });
+
+  test('delete hero sections with wrong heroSectionId', async () => {
+    const heroSectionResponse = await request(admin)
+      .delete(`/admin/main/0`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send();
+
+    expect(heroSectionResponse.statusCode).toBe(400);
+  }, 100_000);
 });
