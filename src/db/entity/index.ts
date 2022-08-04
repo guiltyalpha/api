@@ -29,3 +29,18 @@ export const entities = [
   Partner,
   Event,
 ];
+
+export {
+  AuthToken,
+  Project,
+  EmailSubscription,
+  HeroSection,
+  DeployHistory,
+  Sale,
+  Investor,
+  Participation,
+  Network,
+  SocialTask,
+  Candidate,
+  ShortLink,
+};

@@ -133,7 +133,7 @@ export class Sale {
   })
   fulfilledAllocation!: number;
 
-  @ManyToOne(() => Project, { nullable: false, cascade: true })
+  @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   project!: Project;
   @Column({ nullable: false })

@@ -1,6 +1,6 @@
 import { Controller, Path, Body, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
-import { createSale, deleteSale, deploySale, updateSale } from '../../services/project';
+import { createSale, deleteSale, deploySale, updateSale } from '../../services/project/sale';
 import { CreateSaleDto, UpdateSaleDto } from '../../types/dto/SaleDto';
 
 @Route('admin/sale')

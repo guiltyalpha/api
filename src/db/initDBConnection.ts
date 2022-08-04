@@ -72,8 +72,5 @@ export const initDBConnection = async (dbConfig: DBConfig) => {
   const connectionOptions = await getConnectionOptions(dbConfig);
 
   const connection = await createConnection(connectionOptions);
-
-  console.log(`Db connection established`);
-
   return connection;
 };

@@ -1,14 +1,9 @@
-import express, { Application } from 'express';
-import cors from 'cors';
-
 import { getConfig } from './config';
-import { router } from './routes';
 import { logger } from './../shared/logger';
 import { initDBConnection } from '../db/initDBConnection';
+import { server } from './app';
 
 const log = logger(__filename);
-
-export const server: Application = express();
 
 const init = async () => {
   const config = getConfig();
@@ -23,9 +18,6 @@ const init = async () => {
   const httpServer = server.listen(config.APP_PORT); //for websocket connection
 
   log.info(`APP Server is running on port: ${config.APP_PORT}`);
-
-  server.use(cors());
-  server.use(router);
 
   const gracefulShutdown = async () => {
     try {
