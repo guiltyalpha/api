@@ -1,5 +1,3 @@
-import { Expose, Type } from 'class-transformer';
-import { IsBoolean, IsDateString, IsInstance, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Project } from '../../../../db/entity/Project';
 import { MediaDto } from './MediaDto';
 import { CreateSocialTaskDto } from './SocialTaskDto';

@@ -37,7 +37,7 @@ export const ApplySection = () => {
         <Button
           className="c-button"
           style="secondary"
-          href='https://forms.gle/71jfBWkr2rj7qrU28'
+          href='https://forms.gle/mAeXttC9Qbfjef5Y7'
           target='_blank'
         >Get in Touch</Button>
       </div>
