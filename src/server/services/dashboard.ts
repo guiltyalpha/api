@@ -25,6 +25,10 @@ const getDashboardProjects = async (
   const list: DashboardProject[] = [];
 
   for (const participant of participations) {
+    const isProjectWrote = list.find((item) => item.projectId === participant.sale.projectId);
+
+    if (isProjectWrote) continue;
+
     const status = await getProjectStatus(investorId, participant.sale.project, participations);
     list.push({
       projectId: participant.sale.projectId,
