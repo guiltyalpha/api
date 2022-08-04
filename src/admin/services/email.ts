@@ -19,11 +19,6 @@ export const saveEmails = async (emails: string[]) => {
       };
     }),
   );
-  // await Promise.all(
-  //   emails.map((x) => {
-  //     getRepository(EmailSubscription).save({ email: x });
-  //   }),
-  // );
 
   return true;
 };
