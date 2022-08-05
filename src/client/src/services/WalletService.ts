@@ -28,31 +28,62 @@ export class WalletService {
     return WalletService.ethereum.request({ method: 'eth_requestAccounts' });
   }
 
-  public static async checkAllowance(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<WalletTokenData> {
-    const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
+  public static async changeNetwork(toChainId: number): Promise<string> {
     let networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const providerNetwork = await networkProvider.getNetwork();
+    const { chainId } = await networkProvider.getNetwork();
 
-    const networkChangeStatus = await WalletService.checkNetwork(projectChainId, providerNetwork.chainId);
+    const networkChangeStatus = await WalletService.checkNetwork(toChainId, chainId);
 
-    if (networkChangeStatus === 'changed') {
-      networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
+    return networkChangeStatus;
+  }
+
+  public static getContract(projectCurrencyAddress: string, projectCurrencyAbi: any, signer: ethers.ethers.providers.JsonRpcSigner | ethers.ethers.providers.Web3Provider): ethers.ethers.Contract {
+    return new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
+  }
+
+  public static getNetworkProvider(chainId?: number): ethers.ethers.providers.Web3Provider {
+    if(chainId) {
+      return new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
     }
 
-    const signer = networkProvider.getSigner();
+    return new ethers.providers.Web3Provider(WalletService.ethereum);
+  }
+
+  public static getSigner(chainId: number, address: string): ethers.ethers.providers.JsonRpcSigner {
+    const networkProvider = WalletService.getNetworkProvider(chainId);
+
+    return networkProvider.getSigner(address);
+  }
+
+  public static async allowanceContract(projectCurrencyAbi: any, projectCurrencyAddress: string,  projectChainId: number, ): Promise<ethers.ethers.Contract>  {
+    const [address] = await WalletService.getNetworkData();
+    const signer = WalletService.getSigner(projectChainId, address);
+
+    return WalletService.getContract(projectCurrencyAddress, projectCurrencyAbi, signer);
+  }
+
+  public static async checkAllowance(allowanceContract: ethers.ethers.Contract, projectAddress: string, amount: number): Promise<WalletTokenData> {
+    const [address] = await WalletService.getNetworkData();
+
     // token address
-    const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
-    const balance = await contract.balanceOf(address);
-    const decimals = await contract.decimals();
+    const balance = await allowanceContract.balanceOf(address);
+    // console.log("balance:", balance);
+
+    const decimals = await allowanceContract.decimals();
+    // console.log("decimals:", decimals);
+
     const value = ethers.utils.formatUnits(balance, decimals);
+    // console.log("value:", value);
 
     // client address, smart contract
-    const allowance = await contract.allowance(address, projectAddress);
-    const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
-    const allowanceNumber = WalletService.toNumber(allowanceValue);
+    const allowance = await allowanceContract.allowance(address, projectAddress);
+    // console.log("allowance:", allowance);
 
-    // console.log('allowanceNumber: ', allowanceNumber);
-    // console.log('amount: ', amount);
+    const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
+    // console.log("allowanceValue:", allowanceValue);
+
+    const allowanceNumber = WalletService.toNumber(allowanceValue);
+    // console.log("allowanceNumber:", allowanceNumber);
 
     const isTokenApproved = !!(allowanceNumber && allowanceNumber >= amount);
 

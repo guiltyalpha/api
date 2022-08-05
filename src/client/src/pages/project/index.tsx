@@ -5,7 +5,8 @@ import classnames from 'classnames';
 import { Box } from '@mui/material';
 import * as ethers from 'ethers';
 
-import { GetProject, ProjectStatus } from '@common/interfaces';
+import { store } from '@store/store';
+import { GetProject } from '@common/interfaces';
 import { LoggerService, WalletService, DateService, } from '@services';
 
 import { Loader } from '@components';
@@ -19,7 +20,7 @@ import { Header } from './components/header';
 import { Footer } from './components/footer';
 
 import st from './projects.module.css';
-import { IProjectData } from './models';
+import { IProjectData, ProjectStatus } from './models';
 
 const REVERTED_TRANSACTION_CODE = 0;
 
@@ -32,13 +33,15 @@ export const Project = () => {
   const [approveLoading, setApproveLoading] = useState<boolean>(false);
   const [projectData, setProjectData] = useState<IProjectData>(null);
   const [isWhitelisted, setIsWhitelisted] = useState<boolean>(false);
+
+  const [isError, setIsError] = useState<boolean>(false);
+
   const [tokenInfo, setTokenInfo] = useState<WalletTokenData>({
     status: 'idle',
     balance: 0,
     isTokenApproved: false,
     decimals: null,
   });
-  const [isError, setIsError] = useState<boolean>(false);
 
   const subscribeEndDateTimestamp = useMemo(() => {
     if(!projectData) return null;
@@ -163,11 +166,15 @@ export const Project = () => {
       const projectCurrencyAbiData = await ProjectService.getProjectCurrencyAbi();
       const allowance = getAllowance(projectData);
 
-      let contract = null;
-
       if(WalletService.ethereum) {
-        const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, projectData.chainId);
-        contract = new ethers.Contract(projectData.projectAddress, abiData, networkProvider);
+        const networkProvider = WalletService.getNetworkProvider(projectData.chainId);
+        // console.log("project networkProvider:", networkProvider);
+
+        const contract = WalletService.getContract(projectData.projectAddress, abiData, networkProvider);
+        // console.log("contract:", contract);
+
+        const allowanceContract = await WalletService.allowanceContract(projectCurrencyAbiData, projectData.projectCurrencyAddress, projectData.chainId);
+        // console.log("allowanceContract:", allowanceContract);
 
         // totalBought
         // сделать несколько запросов для получения информации по каждому сейлу
@@ -175,12 +182,31 @@ export const Project = () => {
 
         // allowance = allowance - totalBought;
 
-        setTokenInfo({
-          ...tokenInfo,
-          status: 'pending',
-        })
+        if (componentMounted.current) {
+          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance, allowanceContract });
+        }
 
-        const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(projectCurrencyAbiData, projectData.projectCurrencyAddress, projectData.projectAddress, projectData.chainId, allowance);
+        const { network } = store.getState().wallet;
+
+        if(projectData.chainId === network.chainId) {
+          if (componentMounted.current) {
+            setTokenInfo({
+              ...tokenInfo,
+              status: 'pending',
+            })
+          }
+
+          const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(allowanceContract, projectData.projectAddress, allowance);
+
+          if (componentMounted.current) {
+            setTokenInfo({
+              status: 'fulfilled',
+              balance,
+              isTokenApproved,
+              decimals,
+            });
+          }
+        }
 
         if (projectData.withWhitelist) {
           const [address] = await WalletService.getNetworkData();
@@ -190,13 +216,11 @@ export const Project = () => {
         }
 
         if (componentMounted.current) {
-          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
-          setTokenInfo({ balance, decimals, isTokenApproved, status: 'fulfilled' });
           setIsLoaded(true);
         }
       } else {
         if (componentMounted.current) {
-          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance });
+          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract: null, allowance, allowanceContract: null });
           setIsLoaded(true);
         }
       }
@@ -249,8 +273,9 @@ export const Project = () => {
                       projectLinkTitle={ id }
                       project={ projectData.project }
                       contract={ projectData.contract }
+                      allowanceContract={ projectData.allowanceContract }
+                      allowance={ projectData.allowance }
                       sale={ projectData.project.sales[0] }
-                      projectCurrencyAbi={ projectData.projectCurrencyAbi }
                       image={ false }
                       sticky
                       isWhitelisted={ isWhitelisted }
@@ -261,6 +286,7 @@ export const Project = () => {
                       tokenInfo={ tokenInfo }
                       approveLoading={ approveLoading }
                       approveToken={ approveToken }
+                      setTokenInfo={ setTokenInfo }
                     />
                   </div>
                 </section>
@@ -285,10 +311,10 @@ export const Project = () => {
                       projectLinkTitle={ id }
                       project={ projectData.project }
                       contract={ projectData.contract }
+                      allowanceContract={ projectData.allowanceContract }
+                      allowance={ projectData.allowance }
                       sale={ sale }
-                      projectCurrencyAbi={ projectData.projectCurrencyAbi }
                       key={ sale.id }
-                      isProjects
                       isWhitelisted={ isWhitelisted }
                       saleDate={ saleDate }
                       whitelistedCandidate={ whitelistedCandidate }
@@ -297,6 +323,7 @@ export const Project = () => {
                       tokenInfo={ tokenInfo }
                       approveLoading={ approveLoading }
                       approveToken={ approveToken }
+                      setTokenInfo={ setTokenInfo }
                     />
                   )) }
                 </div>
@@ -330,8 +357,9 @@ export const Project = () => {
                   projectLinkTitle={ id }
                   project={ projectData.project }
                   contract={ projectData.contract }
+                  allowanceContract={ projectData.allowanceContract }
+                  allowance={ projectData.allowance }
                   sale={ sale }
-                  projectCurrencyAbi={ projectData.projectCurrencyAbi }
                   key={ sale.id }
                   image={ !isProject }
                   sticky={ isProject }
@@ -343,6 +371,7 @@ export const Project = () => {
                   tokenInfo={ tokenInfo }
                   approveLoading={ approveLoading }
                   approveToken={ approveToken }
+                  setTokenInfo={ setTokenInfo }
                 />
               )) }
             </div>

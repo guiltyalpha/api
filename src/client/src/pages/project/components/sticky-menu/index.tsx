@@ -55,10 +55,10 @@ type Props = {
   project: GetProject
   sale: ProjectSale
   contract: ethers.Contract
-  projectCurrencyAbi: any
+  allowanceContract: ethers.Contract
+  allowance: number
   image?: boolean
   sticky?: boolean
-  isProjects: boolean
   projectLinkTitle: string
   isWhitelisted: boolean
   saleDate: SaleData
@@ -68,23 +68,27 @@ type Props = {
   tokenInfo: WalletTokenData
   approveLoading: boolean
   approveToken: () => void
+  setTokenInfo: React.Dispatch<React.SetStateAction<WalletTokenData>>
 }
 
 export const StickyMenu = ({
   project,
   sale,
+  contract,
+  allowanceContract,
+  allowance,
   image,
   sticky,
-  saleDate,
-  contract,
-  isWhitelisted,
   projectLinkTitle,
-  whitelistingState,
+  isWhitelisted,
+  saleDate,
   whitelistedCandidate,
+  whitelistingState,
   ifWhitelistingPeriodEnd,
   tokenInfo,
   approveLoading,
   approveToken,
+  setTokenInfo,
 }: Props) => {
   const componentMounted = useRef(true);
 
@@ -173,14 +177,14 @@ export const StickyMenu = ({
     const { status } = store.getState().wallet;
     // console.log('isButtonLoading', status);
 
-    return status === 'pending' || approveLoading || loading;
-  }, [wallet, loading, approveLoading])
+    return status === 'pending' || tokenInfo.status === 'pending' || approveLoading || loading;
+  }, [wallet, tokenInfo, loading, approveLoading])
 
   const isButtonDisabled = useMemo(() => {
     const { isConnected, status } = store.getState().wallet;
     // console.log('status', status);
 
-    if(loading || approveLoading) return true;
+    if(loading || approveLoading || tokenInfo.status === 'pending') return true;
 
     // console.log('ifDifferentNetwork', ifDifferentNetwork);
     if(ifDifferentNetwork) return false;
@@ -284,19 +288,29 @@ export const StickyMenu = ({
     if (buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET) {
       await dispatch(fetchWalletData());
 
+      const { network } = store.getState().wallet;
+
+      if(project.chainId === network.chainId) {
+        await checkAllowance();
+      }
+
       return;
     }
 
     const { network } = store.getState().wallet;
 
     if(buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) {
-      await WalletService.checkNetwork(project.chainId, network.chainId);
+      const status = await WalletService.checkNetwork(project.chainId, network.chainId);
+
+      if(status === 'changed') {
+        await checkAllowance();
+      }
 
       return;
     }
 
     if (whitelistingState) {
-      console.log("whitelistingState", whitelistingState);
+      // console.log("whitelistingState", whitelistingState);
 
       window.open(`/whitelisting/${ projectLinkTitle }`, '_blank', 'noopener,noreferrer');
 
@@ -340,7 +354,6 @@ export const StickyMenu = ({
       const fulfilledAllocation = WalletService.toNumber(fulfilledAllocationNumber);
       const fulfilled = project.isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
 
-      // TODO Check here
       if (componentMounted.current) {
         setTotalAllocation(fulfilled);
         setProgress(getProgressStatus(fulfilled));
@@ -348,7 +361,7 @@ export const StickyMenu = ({
 
       if (typeof cb === 'function') cb(fulfilled);
     } catch (error) {
-      LoggerService.error('Failed smart contract dara request', error)
+      LoggerService.error('Failed refreshTotalAllocation', error)
     }
   };
 
@@ -367,7 +380,7 @@ export const StickyMenu = ({
         setAvailableAllocation(+sale.maxAllocation - bought);
       }
     } catch (error) {
-      LoggerService.error('Failed smart contract data request', error);
+      LoggerService.error('Failed refreshAccountAvailableAllocation', error);
 
       setTimeout(() => {
         refreshAccountAvailableAllocation();
@@ -375,7 +388,8 @@ export const StickyMenu = ({
     }
   };
 
-  const continuePurchasing = async () => { // Todo check this logic
+  // Todo check this logic
+  const continuePurchasing = async () => {
     if (componentMounted.current) {
       setLoading(true);
     }
@@ -425,7 +439,6 @@ export const StickyMenu = ({
           setLoading(false);
 
           setIsSucssess(true);
-          // setSubmitButtonName(SUBMIT_BUTTON_NAMES.SUCCESS);
         }
 
         setTimeout(() => {
@@ -451,14 +464,10 @@ export const StickyMenu = ({
 
     if (error?.code === userRejectedCode) {
       if (componentMounted.current) {
-        // setSubmitButtonName(SUBMIT_BUTTON_NAMES.REJECTED);
-
         setIsRejected(true);
       }
     } else {
       if (componentMounted.current) {
-        // setSubmitButtonName(SUBMIT_BUTTON_NAMES.FAILED);
-
         setIsFailed(true);
       }
     }
@@ -469,13 +478,28 @@ export const StickyMenu = ({
 
     setTimeout(() => {
       if (componentMounted.current) {
-        // setSubmitButtonName(SUBMIT_BUTTON_NAMES.BUY_NOW);
         setIsRejected(false);
         setIsFailed(false);
 
         setExceedingAllocation(false);
       }
     }, 2000);
+  }
+
+  const checkAllowance = async () => {
+    setTokenInfo({
+      ...tokenInfo,
+      status: 'pending',
+    })
+
+    const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(allowanceContract, project.projectAddress, allowance);
+
+    setTokenInfo({
+      status: 'fulfilled',
+      balance,
+      isTokenApproved,
+      decimals,
+    });
   }
 
   const onTransactionSend = async () => {
@@ -505,17 +529,14 @@ export const StickyMenu = ({
     const daysDifferenceEnd = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
     const daysDifferenceStart = Math.ceil(DateTime.fromISO((project as any).projectStartAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
 
-    // TODO check
-    if (!(daysDifferenceStart <= 0 && daysDifferenceEnd <= 0)) {
-      refreshAccountAvailableAllocation();
-    }
-
     provider.on('network', (newNetwork) => {
       if ( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {
         return;
       }
 
-      if (newNetwork && newNetwork.chainId === project.chainId) {
+      if (contract && newNetwork && newNetwork.chainId === project.chainId) {
+        refreshAccountAvailableAllocation();
+
         refreshTotalAllocation(contract, sale.id, sale.precision);
 
         timer = setInterval(() => {
@@ -532,18 +553,10 @@ export const StickyMenu = ({
       componentMounted.current = false;
       provider.off('network');
     };
-  }, []);
+  }, [wallet.network]);
 
   return (
     <div className={ classnames({ [st.sticky]: sticky }, st.wrapper) }>
-      {/* { console.log('project:', project) }
-      { console.log('sale:', sale) }
-      { console.log('availableAllocation:', availableAllocation) }
-      { console.log('totalAllocation:', totalAllocation) }
-      { console.log('tokenInputValue:', tokenInputValue) }
-      { console.log('currencyInputValue:', currencyInputValue) }
-      { console.log('tokenInfo:', tokenInfo) } */}
-
       { image && (
         <div className={ st.avatar }>
           <Image
