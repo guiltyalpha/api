@@ -1,6 +1,5 @@
 import { GetProject } from "@common/interfaces";
 import { WalletData, WalletTokenData } from "@models";
-import * as ethers from 'ethers';
 
 export interface SignatureData {
   gasLimit: number
@@ -12,8 +11,6 @@ export interface SignatureData {
 export interface IProjectData {
   project: GetProject
   projectCurrencyAbi: any
-  contract: ethers.ethers.Contract
-  allowanceContract: ethers.ethers.Contract
   allowance: number
 }
 

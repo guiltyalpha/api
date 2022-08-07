@@ -41,7 +41,7 @@ export class WalletService {
     return new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
   }
 
-  public static getNetworkProvider(chainId?: number): ethers.ethers.providers.Web3Provider {
+  public static getNetworkProvider(chainId?: number | string): ethers.ethers.providers.Web3Provider {
     if(chainId) {
       return new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
     }
@@ -62,44 +62,41 @@ export class WalletService {
     return WalletService.getContract(projectCurrencyAddress, projectCurrencyAbi, signer);
   }
 
-  public static async checkAllowance(allowanceContract: ethers.ethers.Contract, projectAddress: string, amount: number): Promise<WalletTokenData> {
-    const [address] = await WalletService.getNetworkData();
+  public static async checkAllowance(allowanceContract: ethers.ethers.Contract, projectAddress: string, amount: number, projectChainId: number): Promise<WalletTokenData> {
+    // let networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
+    // const { chainId } = await networkProvider.getNetwork();
 
-    // token address
-    const balance = await allowanceContract.balanceOf(address);
-    // console.log("balance:", balance);
+    // console.log(chainId === projectChainId);
 
-    const decimals = await allowanceContract.decimals();
-    // console.log("decimals:", decimals);
+    // if(chainId === projectChainId) {
+      const [address] = await WalletService.getNetworkData();
 
-    const value = ethers.utils.formatUnits(balance, decimals);
-    // console.log("value:", value);
+      // token address
+      const balance = await allowanceContract.balanceOf(address);
+      const decimals = await allowanceContract.decimals();
+      const value = ethers.utils.formatUnits(balance, decimals);
 
-    // client address, smart contract
-    const allowance = await allowanceContract.allowance(address, projectAddress);
-    // console.log("allowance:", allowance);
+      // client address, smart contract
+      const allowance = await allowanceContract.allowance(address, projectAddress);
+      const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
+      const allowanceNumber = WalletService.toNumber(allowanceValue);
 
-    const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
-    // console.log("allowanceValue:", allowanceValue);
+      const isTokenApproved = !!(allowanceNumber && allowanceNumber >= amount);
 
-    const allowanceNumber = WalletService.toNumber(allowanceValue);
-    // console.log("allowanceNumber:", allowanceNumber);
-
-    const isTokenApproved = !!(allowanceNumber && allowanceNumber >= amount);
-
-    return {
-      balance: WalletService.toNumber(value),
-      isTokenApproved,
-      decimals,
-    };
+      return {
+        balance: WalletService.toNumber(value),
+        isTokenApproved,
+        decimals,
+      };
+    // } else {
+    //   LoggerService.error('Error during check allowance', 'Different networks, you need to change the network first');
+    // }
   }
 
-  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, projectChainId: number, amount: number): Promise<string> {
-    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    const providerNetwork = await networkProvider.getNetwork();
-
-    await WalletService.checkNetwork(projectChainId, providerNetwork.chainId);
+  public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, amount: number): Promise<string> {
+    const networkProvider = WalletService.getNetworkProvider();
     const signer = networkProvider.getSigner();
+
     const contract = new ethers.Contract(projectCurrencyAddress, projectCurrencyAbi, signer);
     const decimals = await contract.decimals();
 
@@ -112,6 +109,7 @@ export class WalletService {
       transaction = await contract.approve(projectAddress, value);
     } catch (e) {
       LoggerService.error('Error during approving tokens', e);
+      return null;
     }
 
     return transaction.hash;

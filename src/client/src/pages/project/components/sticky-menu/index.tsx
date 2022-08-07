@@ -32,6 +32,7 @@ const SUBMIT_BUTTON_NAMES = {
   SWITCH_NETWORK: 'Switch Network',
   CONNECT_WALLET: 'Connect Wallet',
   BUY_NOW: 'Buy Now',
+  APPROVE: 'Approve',
   APPLY_NOW: 'Apply Now',
   SUCCESS: 'Success',
   APPLIED: 'Applied',
@@ -52,43 +53,63 @@ const MAX_SOLD_OUT_PROGRESS_VALUE = 99.995;
 const EXCEEDING_ALLOCATION_ERROR_REASON = 'You\'re exceeding total remaining allocation';
 
 type Props = {
+  isSubscriptionPeriod: boolean
+  isUserApplied: boolean
+  subscribeEndAtTimestamp: number | null
+  subscribeStartAtTimestamp: number | null
+
+  projectStartAtTimestamp: number | null
+  projectEndAtTimestamp: number | null
+
+  isSalePeriod: boolean
+
+
+
   project: GetProject
   sale: ProjectSale
-  contract: ethers.Contract
+  projectContract: ethers.Contract
   allowanceContract: ethers.Contract
   allowance: number
   image?: boolean
   sticky?: boolean
   projectLinkTitle: string
-  isWhitelisted: boolean
   saleDate: SaleData
-  whitelistedCandidate: boolean
-  whitelistingState: boolean
-  ifWhitelistingPeriodEnd: boolean
   tokenInfo: WalletTokenData
   approveLoading: boolean
+  switchNetworkLoading: boolean
+  setSwitchNetworkLoading: React.Dispatch<React.SetStateAction<boolean>>
   approveToken: () => void
-  setTokenInfo: React.Dispatch<React.SetStateAction<WalletTokenData>>
+  checkAllowance: (allowanceContract: ethers.ethers.Contract, projectAddress: string, allowance: number, projectChainId: number) => void
 }
 
 export const StickyMenu = ({
+  isSubscriptionPeriod,
+  isUserApplied,
+  subscribeEndAtTimestamp,
+  subscribeStartAtTimestamp,
+
+  projectStartAtTimestamp,
+  projectEndAtTimestamp,
+
+  isSalePeriod,
+
+
+
   project,
   sale,
-  contract,
+  projectContract,
   allowanceContract,
   allowance,
   image,
   sticky,
   projectLinkTitle,
-  isWhitelisted,
   saleDate,
-  whitelistedCandidate,
-  whitelistingState,
-  ifWhitelistingPeriodEnd,
   tokenInfo,
   approveLoading,
+  switchNetworkLoading,
+  setSwitchNetworkLoading,
   approveToken,
-  setTokenInfo,
+  checkAllowance,
 }: Props) => {
   const componentMounted = useRef(true);
 
@@ -108,31 +129,9 @@ export const StickyMenu = ({
   const [currencyInputValue, setCurrencyInputValue] = useState<string>('');
   const [tokenInputValue, setTokenInputValue] = useState<string>('');
 
-  const subscribeEndDateTimestamp = useMemo(() => (+new Date(project.subscribeEndAt)), [project.subscribeEndAt]);
-  const projectStartDateTimestamp = useMemo(() => (+new Date(project.projectStartAt)), [project.projectStartAt]);
-  const projectEndDateTimestamp = useMemo(() => (+new Date(project.projectEndAt)), [project.projectEndAt]);
-
-  const hardcap = useMemo(() => {
-    const hardcap = `${ HelperService.addNumberSeparator(sale.hardCap) }`;
-    // console.log('hardcap:', hardcap);
-
-    return hardcap;
-  }, [sale.hardCap]);
-
-  const goal = useMemo(() => {
-    const goal = `${ hardcap } ${ project.isNFT ? 'NFT' : project.projectCurrency }`;
-    // console.log('goal:', goal);
-
-    return goal;
-  }, [hardcap, project.isNFT]);
-
-  const balanceFontSizeClass = useMemo(() => {
-    return goal.length < 13 ? 'c-font-32-42' : 'c-font-16-22';
-  }, [goal]);
-
-  const approveDates = useMemo(() => {
-    return new Date() > new Date(project.projectStartAt) && new Date() < new Date(project.projectEndAt);
-  }, [project.projectStartAt, project.projectEndAt]);
+  const hardcap = useMemo(() => (`${ HelperService.addNumberSeparator(sale.hardCap) }`), [sale]);
+  const goal = useMemo(() => (`${ hardcap } ${ project.isNFT ? 'NFT' : project.projectCurrency }`), [hardcap, project]);
+  const balanceFontSizeClass = useMemo(() => (goal.length < 13 ? 'c-font-32-42' : 'c-font-16-22'), [goal]);
 
   const ifDifferentNetwork = useMemo(() => {
     const { network } = store.getState().wallet;
@@ -140,93 +139,13 @@ export const StickyMenu = ({
     return project.chainId !== network.chainId;
   }, [wallet, project]);
 
-  const isSaleUnavailable = useMemo(() => {
-    if (!project || !project.projectStartAt || !project.projectEndAt) return true;
-
-    const now = Date.now();
-    let isUnavailable = false;
-
-    if (project.withWhitelist && saleDate.isSalePeriod && !isWhitelisted) {
-      isUnavailable = true;
-    }
-
-    if (now >= subscribeEndDateTimestamp && now < projectStartDateTimestamp) {
-      isUnavailable = true;
-    }
-
-    return isUnavailable;
-  }, [project, saleDate, isWhitelisted,  subscribeEndDateTimestamp, projectStartDateTimestamp]);
-
-  const isShowCalculator = useMemo(() => {
-    if(!tokenInfo.isTokenApproved && approveDates) return false;
-
-    return wallet.isConnected
-    && saleDate
-    && progress !== 100
-    && !whitelistingState
-    && (
-      tokenInfo.isTokenApproved && saleDate.isSalePeriod && !project.withWhitelist
-      || tokenInfo.isTokenApproved && whitelistedCandidate
-      || !saleDate.isSalePeriod
-    )
-    && Date.now() < projectEndDateTimestamp
-    && !ifDifferentNetwork;
-  }, [wallet, saleDate, tokenInfo, project, progress, approveDates, whitelistingState, projectEndDateTimestamp, ifDifferentNetwork]);
-
-  const isButtonLoading = useMemo(() => {
-    const { status } = store.getState().wallet;
-    // console.log('isButtonLoading', status);
-
-    return status === 'pending' || tokenInfo.status === 'pending' || approveLoading || loading;
-  }, [wallet, tokenInfo, loading, approveLoading])
-
-  const isButtonDisabled = useMemo(() => {
-    const { isConnected, status } = store.getState().wallet;
-    // console.log('status', status);
-
-    if(loading || approveLoading || tokenInfo.status === 'pending') return true;
-
-    // console.log('ifDifferentNetwork', ifDifferentNetwork);
-    if(ifDifferentNetwork) return false;
-
-    if(!tokenInfo.isTokenApproved && approveDates) return false;
-
-    // console.log('isSaleUnavailable', isSaleUnavailable);
-    if(isSaleUnavailable && status === 'fulfilled') return true;
-
-    // console.log('isStickyMenuInvalid', isStickyMenuInvalid);
-    if(isStickyMenuInvalid && status === 'fulfilled') return true;
-
-    // console.log('availableAllocation', !availableAllocation);
-    if(!availableAllocation && status === 'fulfilled') return true;
-
-    // console.log('tokenInfo.status', tokenInfo.status);
-    // console.log('tokenInfo.isTokenApproved', tokenInfo.isTokenApproved);
-    if(isConnected && tokenInfo.status === 'idle' && !tokenInfo.isTokenApproved) return true;
-
-    // console.log('tokenInfo.isTokenApproved', tokenInfo.isTokenApproved);
-    // console.log('saleDate.isSalePeriod', saleDate.isSalePeriod);
-    // console.log('tokenInputValue', !tokenInputValue);
-    // console.log('tokenInputValue === 0', tokenInputValue === '0');
-    if(isConnected && tokenInfo.isTokenApproved && saleDate.isSalePeriod && ((!tokenInputValue || tokenInputValue === '0')) || (!currencyInputValue || currencyInputValue === '0')) return true;
-
-    // console.log('whitelistingState', !whitelistingState);
-    // console.log('saleDate.isSalePeriod', saleDate.isSalePeriod);
-    if(isConnected && !whitelistingState && !saleDate.isSalePeriod) return false;
-    return false;
+  const showAllocation = useMemo(() => {
+    return !!availableAllocation && tokenInfo.isTokenApproved && totalAllocation !== sale.hardCap;
   }, [
-    wallet,
-    loading,
-    approveLoading,
-    isSaleUnavailable,
-    isStickyMenuInvalid,
     availableAllocation,
-    approveDates,
     tokenInfo,
-    saleDate,
-    tokenInputValue,
-    currencyInputValue,
-    whitelistingState
+    totalAllocation,
+    sale,
   ]);
 
   const buttonName = useMemo(() => {
@@ -238,10 +157,6 @@ export const StickyMenu = ({
 
     if(ifDifferentNetwork) {
       return SUBMIT_BUTTON_NAMES.SWITCH_NETWORK;
-    }
-
-    if (project.withWhitelist && saleDate.isSalePeriod && !isWhitelisted) {
-      return SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
     }
 
     if(isSucssess) {
@@ -256,32 +171,149 @@ export const StickyMenu = ({
       return SUBMIT_BUTTON_NAMES.FAILED;
     }
 
-    if(!tokenInfo.isTokenApproved && approveDates) {
-      return `Approve ${ project.projectCurrency }`;
+    if(!tokenInfo.isTokenApproved && tokenInfo.status === 'fulfilled' && isSalePeriod) {
+      return `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`;
     }
 
-    if(whitelistingState) {
-      return SUBMIT_BUTTON_NAMES.APPLY_NOW;
-    }
+    if(project.withWhitelist && !isSalePeriod && subscribeStartAtTimestamp && subscribeEndAtTimestamp) {
+      if(isSubscriptionPeriod && isUserApplied) {
+        return SUBMIT_BUTTON_NAMES.APPLIED;
+      }
 
-    if(project.withWhitelist && ifWhitelistingPeriodEnd && isWhitelisted) {
-      return SUBMIT_BUTTON_NAMES.APPLIED;
+      if(isSubscriptionPeriod && !isUserApplied) {
+        return SUBMIT_BUTTON_NAMES.APPLY_NOW;
+      }
+
+      if(!isSubscriptionPeriod && !isSalePeriod && !isUserApplied) {
+        return SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
+      }
     }
 
     return SUBMIT_BUTTON_NAMES.BUY_NOW;
   }, [
     wallet,
-    project,
-    saleDate,
-    tokenInfo,
-    isWhitelisted,
-    whitelistingState,
-    ifWhitelistingPeriodEnd,
-    approveDates,
+    isSubscriptionPeriod,
     ifDifferentNetwork,
+    isUserApplied,
+    isSalePeriod,
     isSucssess,
     isRejected,
-    isFailed
+    isFailed,
+
+    project,
+    tokenInfo,
+  ]);
+
+  const isButtonLoading = useMemo(() => {
+    const { status } = store.getState().wallet;
+
+    console.log("is button loading - wallet status:", status);
+    // console.log("is button loading - loading:", loading);
+    // console.log("is button loading - approveLoading:", approveLoading);
+    // console.log("is button loading - status === 'pending':", status === 'pending');
+    // console.log("is button loading - tokenInfo.status === 'pending':", tokenInfo.status === 'pending');
+    // console.log(buttonName);
+
+    // availableAllocation
+    // totalAllocation
+
+    if(status === 'pending') return true;
+    if(tokenInfo.status === 'pending') return true;
+    if(approveLoading) return true;
+    if(loading) return true;
+    if(switchNetworkLoading) return true;
+
+    return false
+  }, [
+    wallet,
+    loading,
+    tokenInfo,
+    approveLoading,
+    switchNetworkLoading,
+  ]);
+
+  const isButtonDisabled = useMemo(() => {
+    const { status } = store.getState().wallet;
+    const now = DateTime.now().toUnixInteger();
+
+    if(loading) return true;
+    if(approveLoading) return true;
+    if(status === 'pending') return true;
+    if(tokenInfo.status === 'pending') return true;
+    if(switchNetworkLoading) return true;
+
+    if(buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) return false;
+    if(buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`) return false;
+
+    if(buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) {
+      if(subscribeStartAtTimestamp > now) return true;
+      if(isSubscriptionPeriod && !isUserApplied) return false;
+    }
+
+    if(buttonName === SUBMIT_BUTTON_NAMES.APPLIED) return false;
+
+    if(buttonName === SUBMIT_BUTTON_NAMES.NOT_WHITELISTED) return true;
+
+    // if(!availableAllocation && status === 'fulfilled') return true;
+
+    if(buttonName === SUBMIT_BUTTON_NAMES.BUY_NOW) {
+      if(isStickyMenuInvalid) return true;
+
+      if(!tokenInputValue || tokenInputValue === '0') return true;
+
+      if(!currencyInputValue || currencyInputValue === '0') return true;
+
+      if(!isSalePeriod && !isUserApplied) return true;
+    }
+
+    return false;
+  }, [
+    wallet,
+    loading,
+    tokenInfo,
+    buttonName,
+    isSalePeriod,
+    isUserApplied,
+    approveLoading,
+    tokenInputValue,
+    currencyInputValue,
+    isStickyMenuInvalid,
+    isSubscriptionPeriod,
+    switchNetworkLoading,
+
+    // availableAllocation,
+  ]);
+
+  const showCalculator = useMemo(() => {
+    if(buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.NOT_WHITELISTED) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.APPLIED) return false;
+    if(buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`) return false;
+    if(progress === 100) return false;
+
+    if(buttonName === SUBMIT_BUTTON_NAMES.BUY_NOW && !isSalePeriod && !isUserApplied) return false
+
+    // if(isSubscriptionPeriod && !isUserApplied) return false;
+    // if(isSubscriptionPeriod && isUserApplied) return false;
+    // if(!tokenInfo.isTokenApproved && approveDates) return false;
+    // if(!availableAllocation) return false;
+    // if(!tokenInfo.isTokenApproved) return false
+    // if(ifDifferentNetwork) return false;
+    return true;
+  }, [
+    buttonName,
+    progress,
+    isSalePeriod,
+    isUserApplied,
+
+    // availableAllocation,
+    // tokenInfo,
+    // project,
+    // projectEndDateTimestamp,
+    // ifDifferentNetwork
   ]);
 
   const handleButtonClick = async () => {
@@ -291,7 +323,7 @@ export const StickyMenu = ({
       const { network } = store.getState().wallet;
 
       if(project.chainId === network.chainId) {
-        await checkAllowance();
+        await checkAllowance(allowanceContract, project.projectAddress, allowance, project.chainId);
       }
 
       return;
@@ -300,18 +332,22 @@ export const StickyMenu = ({
     const { network } = store.getState().wallet;
 
     if(buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) {
+      setSwitchNetworkLoading(true);
       const status = await WalletService.checkNetwork(project.chainId, network.chainId);
 
       if(status === 'changed') {
-        await checkAllowance();
+        await checkAllowance(allowanceContract, project.projectAddress, allowance, project.chainId);
+        setSwitchNetworkLoading(false);
+      }
+
+      if(status === 'rejected') {
+        setSwitchNetworkLoading(false);
       }
 
       return;
     }
 
-    if (whitelistingState) {
-      // console.log("whitelistingState", whitelistingState);
-
+    if(buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) {
       window.open(`/whitelisting/${ projectLinkTitle }`, '_blank', 'noopener,noreferrer');
 
       const { isConnected } = store.getState().wallet;
@@ -322,15 +358,13 @@ export const StickyMenu = ({
       return;
     }
 
-    // console.log(project.chainId, network.chainId);
-
-    if (!tokenInfo.isTokenApproved) {
+    if (buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }` && !tokenInfo.isTokenApproved) {
       approveToken();
 
       return;
     }
 
-    if (tokenInfo.isTokenApproved) {
+    if (buttonName === SUBMIT_BUTTON_NAMES.BUY_NOW && tokenInfo.isTokenApproved) {
       await onTransactionSend();
 
       return;
@@ -354,12 +388,14 @@ export const StickyMenu = ({
       const fulfilledAllocation = WalletService.toNumber(fulfilledAllocationNumber);
       const fulfilled = project.isNFT ? fulfilledAllocation : fulfilledAllocation * sale.pricePerToken;
 
-      if (componentMounted.current) {
-        setTotalAllocation(fulfilled);
-        setProgress(getProgressStatus(fulfilled));
-      }
+      // console.log("fulfilled", fulfilled);
 
-      if (typeof cb === 'function') cb(fulfilled);
+      setTotalAllocation(fulfilled);
+      setProgress(getProgressStatus(fulfilled));
+
+      if (typeof cb === 'function') {
+        cb(fulfilled);
+      }
     } catch (error) {
       LoggerService.error('Failed refreshTotalAllocation', error)
     }
@@ -370,7 +406,7 @@ export const StickyMenu = ({
 
     try {
       const [address] = await WalletService.getNetworkData();
-      const data = await contract.getTokenSaleParticipantInfo(sale.id.toString(), address);
+      const data = await projectContract.getTokenSaleParticipantInfo(sale.id.toString(), address);
 
       const boughtAllocationNumber = ethers.utils.formatUnits(data.boughtAllocation, sale.precision);
       const boughtAllocation = WalletService.toNumber(boughtAllocationNumber);
@@ -389,19 +425,25 @@ export const StickyMenu = ({
   };
 
   // Todo check this logic
-  const continuePurchasing = async () => {
-    if (componentMounted.current) {
-      setLoading(true);
-    }
+  const onTransactionSend = async () => {
+    if(tokenInfo.isTokenApproved && isSalePeriod && ((!tokenInputValue || tokenInputValue === '0')) || (!currencyInputValue || currencyInputValue === '0')) return;
 
+    setLoading(true);
     const value = tokenInputValue.replace(',', '');
 
     try {
       const signatureData = await ProjectService.postGetSignature(sale.id, { wallet: wallet.address, amount: parseFloat(value) || 0 });
-      const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
-      const feeData = await provider.getFeeData();
-      const nonce = await provider.getTransactionCount(wallet.address, 'latest');
-      const signer = provider.getSigner(wallet.address);
+      // console.log("signatureData:", signatureData);
+
+      const networkProvider = WalletService.getNetworkProvider();
+
+      const feeData = await networkProvider.getFeeData();
+      // console.log("feeData:", feeData);
+
+      const nonce = await networkProvider.getTransactionCount(wallet.address, 'latest');
+      // console.log("nonce:", nonce);
+
+      const signer = networkProvider.getSigner(wallet.address);
 
       const tx: TransactionRequest = {
         data: signatureData.transactionData,
@@ -417,18 +459,21 @@ export const StickyMenu = ({
       }
 
       const transaction = await signer.sendTransaction(tx);
-      const state = await provider.waitForTransaction(transaction.hash);
+      // console.log("transaction:", transaction);
+
+      const state = await networkProvider.waitForTransaction(transaction.hash);
+      // console.log("state:", state);
 
       if (state.status === REVERTED_TRANSACTION_CODE) {
-        const completedTransaction = await provider.getTransaction(transaction.hash);
-        const code = await provider.call(completedTransaction, completedTransaction.blockNumber);
+        const completedTransaction = await networkProvider.getTransaction(transaction.hash);
+        const code = await networkProvider.call(completedTransaction, completedTransaction.blockNumber);
         const reason = HelperService.hex_to_ascii(code.substring(138));
 
         requestFailed(reason);
       } else {
         await refreshAccountAvailableAllocation();
 
-        refreshTotalAllocation(contract, sale.id, sale.precision, (fulfilledAllocation) => {
+        refreshTotalAllocation(projectContract, sale.id, sale.precision, (fulfilledAllocation) => {
           ProjectService.saveFulfilledAllocation(sale.id, fulfilledAllocation, signatureData.transactionToken)
             .catch((e) => {
               LoggerService.error('Error during saving data', e);
@@ -456,20 +501,13 @@ export const StickyMenu = ({
   };
 
   const requestFailed = (error?: any) => {
-    if (componentMounted.current) {
-      setLoading(false);
-    }
-
     const userRejectedCode = 4001;
+    setLoading(false);
 
     if (error?.code === userRejectedCode) {
-      if (componentMounted.current) {
-        setIsRejected(true);
-      }
+      setIsRejected(true);
     } else {
-      if (componentMounted.current) {
-        setIsFailed(true);
-      }
+      setIsFailed(true);
     }
 
     if (typeof error === 'string' && error.includes(EXCEEDING_ALLOCATION_ERROR_REASON)) {
@@ -477,83 +515,51 @@ export const StickyMenu = ({
     }
 
     setTimeout(() => {
-      if (componentMounted.current) {
-        setIsRejected(false);
-        setIsFailed(false);
+      setIsRejected(false);
+      setIsFailed(false);
 
-        setExceedingAllocation(false);
-      }
+      setExceedingAllocation(false);
     }, 2000);
-  }
-
-  const checkAllowance = async () => {
-    setTokenInfo({
-      ...tokenInfo,
-      status: 'pending',
-    })
-
-    const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(allowanceContract, project.projectAddress, allowance);
-
-    setTokenInfo({
-      status: 'fulfilled',
-      balance,
-      isTokenApproved,
-      decimals,
-    });
-  }
-
-  const onTransactionSend = async () => {
-    try {
-      const { network } = store.getState().wallet;
-
-      if(project.chainId !== network.chainId) {
-        await WalletService.checkNetwork(project.chainId, network.chainId);
-      }
-
-      await continuePurchasing();
-    } catch (error) {
-      LoggerService.error('Failed during onTransactionSend', error);
-    }
   }
 
   useEffect(() => {
     if (!WalletService.ethereum) return null;
 
-    let timer: ReturnType<typeof setInterval>;
+    let intervalId: ReturnType<typeof setInterval>;
+    // console.log("whitelistingPeriodEnd", isWhitelisted);
+    // console.log("availableAllocation", availableAllocation);
 
     setTotalAllocation(sale.fulfilledAllocation);
     setProgress(getProgressStatus(sale.fulfilledAllocation));
 
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
-
     const daysDifferenceEnd = Math.ceil(DateTime.fromISO((project as any).projectEndAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
     const daysDifferenceStart = Math.ceil(DateTime.fromISO((project as any).projectStartAt).toUTC().diff(DateTime.now().toUTC(), 'days').days);
 
-    provider.on('network', (newNetwork) => {
+    const networkProvider = WalletService.getNetworkProvider('any');
+    networkProvider.on('network', (newNetwork) => {
       if ( daysDifferenceStart <= 0 && daysDifferenceEnd <= 0) {
         return;
       }
 
-      if (contract && newNetwork && newNetwork.chainId === project.chainId) {
+      if (projectContract && newNetwork && newNetwork.chainId === project.chainId) {
         refreshAccountAvailableAllocation();
+        refreshTotalAllocation(projectContract, sale.id, sale.precision);
 
-        refreshTotalAllocation(contract, sale.id, sale.precision);
-
-        timer = setInterval(() => {
-          refreshTotalAllocation(contract, sale.id, sale.precision);
-        }, 6000);
+        intervalId = HelperService.setIntervalTimer(6000, () => refreshTotalAllocation(projectContract, sale.id, sale.precision));
       } else {
-        HelperService.clearIntervalTimer(timer);
+        HelperService.clearIntervalTimer(intervalId);
       }
     });
 
     return () => {
-      HelperService.clearIntervalTimer(timer);
+      if(intervalId) {
+        HelperService.clearIntervalTimer(intervalId);
+      }
 
       componentMounted.current = false;
-      provider.off('network');
+      networkProvider.off('network');
     };
-  }, [wallet.network]);
+  }, []);
 
   return (
     <div className={ classnames({ [st.sticky]: sticky }, st.wrapper) }>
@@ -582,21 +588,25 @@ export const StickyMenu = ({
 
             <div className={ st['info-decor'] } />
 
-            { !!saleDate && !!saleDate.startSale && saleDate.isTheSameDate &&
-              <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ saleDate.startSale } - { saleDate.endSale } UTC</p>
-            }
+            { saleDate
+              && saleDate.startSale
+              && saleDate.endSale
+              ? (
+                <>
+                  { saleDate.isTheSameDate ? (
+                    <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ saleDate.startSale } - { saleDate.endSale }</p>
+                  ) : (
+                    <div className="c-font-14-19 c-font-color c-nowrap c-text-right">
+                      <p>{ saleDate.startSale }</p>
 
-            { !!saleDate && !!saleDate.startSale && !saleDate.isTheSameDate &&
-              <div className="c-font-14-19 c-font-color c-nowrap c-text-right">
-                <p>{ saleDate.startSale } UTC</p>
-
-                <p>{ saleDate.endSale } UTC</p>
-              </div>
-            }
-
-            { !saleDate &&
+                      <p>{ saleDate.endSale }</p>
+                    </div>
+                  ) }
+                </>
+              )
+            : (
               <div className="c-font-14-19 c-font-color c-nowrap c-text-right">TBA</div>
-            }
+            ) }
           </Box>
 
           <Box
@@ -626,12 +636,7 @@ export const StickyMenu = ({
                 <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ `${ HelperService.addNumberSeparator(sale.minAllocation) } / ${ HelperService.addNumberSeparator(sale.maxAllocation) }` } { project.isNFT ? 'NFT' : project.projectCurrency }</p>
               </Box>
 
-              { !!availableAllocation
-                && wallet.isConnected
-                && tokenInfo.isTokenApproved
-                && !isSaleUnavailable
-                && totalAllocation !== sale.hardCap
-                && (
+              { showAllocation && (
                   <Box
                     className={ st['info-item'] }
                     mb={ .5 }
@@ -663,7 +668,7 @@ export const StickyMenu = ({
                 >/ { hardcap } { project.isNFT ? 'NFT' : project.projectCurrency}</Box>
               </p>
 
-              <p className="c-font-14-20 c-font-color-3">{progress.toFixed(2)}%</p>
+              <p className="c-font-14-20 c-font-color-3">{ progress.toFixed(2) }%</p>
             </Box>
           }
 
@@ -673,11 +678,11 @@ export const StickyMenu = ({
               mt={ 0.5 }
               mb={ 2 }
             >
-              <div className={st.progress} style={{ width: `${progress.toFixed(2)}%` }}/>
+              <div className={ st.progress } style={ { width: `${ progress.toFixed(2) }%` } }/>
             </Box>
           }
 
-          { isShowCalculator && (
+          { showCalculator && (
             <Calculator
               project={ project }
               sale={ sale }
