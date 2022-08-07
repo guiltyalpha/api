@@ -57,14 +57,7 @@ type Props = {
   isUserApplied: boolean
   subscribeEndAtTimestamp: number | null
   subscribeStartAtTimestamp: number | null
-
-  projectStartAtTimestamp: number | null
-  projectEndAtTimestamp: number | null
-
   isSalePeriod: boolean
-
-
-
   project: GetProject
   sale: ProjectSale
   projectContract: ethers.Contract
@@ -87,14 +80,7 @@ export const StickyMenu = ({
   isUserApplied,
   subscribeEndAtTimestamp,
   subscribeStartAtTimestamp,
-
-  projectStartAtTimestamp,
-  projectEndAtTimestamp,
-
   isSalePeriod,
-
-
-
   project,
   sale,
   projectContract,
@@ -207,7 +193,7 @@ export const StickyMenu = ({
   const isButtonLoading = useMemo(() => {
     const { status } = store.getState().wallet;
 
-    console.log("is button loading - wallet status:", status);
+    // console.log("is button loading - wallet status:", status);
     // console.log("is button loading - loading:", loading);
     // console.log("is button loading - approveLoading:", approveLoading);
     // console.log("is button loading - status === 'pending':", status === 'pending');
@@ -697,19 +683,23 @@ export const StickyMenu = ({
             />
           ) }
 
-          { new Date() > new Date(project.projectEndAt) && saleDate ? (
+          { saleDate && saleDate.isSaleEnd && (
             <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
               <p className={ st.label }>
                 <span className="c-font-color c-fw-500">SALE ENDED!</span>
               </p>
             </div>
-          ) : progress === 100 && !exceedingAllocation && saleDate ? (
+          ) }
+
+          { progress === 100 && !exceedingAllocation && (
             <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
               <p className={ st.label }>
                 <span className="c-font-color c-fw-500">SOLD OUT!</span>
               </p>
             </div>
-          ) : (
+          ) }
+
+          { progress < 100 && !exceedingAllocation && !saleDate.isSaleEnd && (
             <Box mt={ 'auto' }>
               { (isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) && (
                 <Button

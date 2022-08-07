@@ -110,6 +110,8 @@ export const Project = () => {
     if(!projectData.project.projectStartAt) return null;
     if(!projectData.project.projectEndAt) return null;
 
+    const now = DateTime.now().toUnixInteger();
+
     const projectStartAt = `${ projectData.project.projectStartAt }`;
     const projectEndAt = `${ projectData.project.projectEndAt }`;
 
@@ -125,6 +127,7 @@ export const Project = () => {
       isTheSameDate: daysDiff === 0,
       startSale: daysDiff === 0 ? startAtDate : `${ startAtDate } UTC`,
       endSale: `${ endAtDate } UTC`,
+      isSaleEnd: now > projectEndAtTimestamp,
     };
   }, [projectData]);
 
@@ -293,8 +296,6 @@ export const Project = () => {
     <>
       { isError && <Navigate to="/404" /> }
 
-      { console.log("isUserApplied:", isUserApplied) }
-
       { isDesktop && (
         <>
           { isProject && !isError && (
@@ -318,13 +319,7 @@ export const Project = () => {
                       isUserApplied={ isUserApplied }
                       subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
                       subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
-
-                      projectStartAtTimestamp={ projectStartAtTimestamp }
-                      projectEndAtTimestamp={ projectEndAtTimestamp }
-
                       isSalePeriod={ isSalePeriod }
-
-
                       projectLinkTitle={ id }
                       project={ projectData.project }
                       projectContract={ projectContract }
@@ -366,14 +361,7 @@ export const Project = () => {
                       isUserApplied={ isUserApplied }
                       subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
                       subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
-
-                      projectStartAtTimestamp={ projectStartAtTimestamp }
-                      projectEndAtTimestamp={ projectEndAtTimestamp }
-
                       isSalePeriod={ isSalePeriod }
-
-
-
                       projectLinkTitle={ id }
                       project={ projectData.project }
                       projectContract={ projectContract }
@@ -424,14 +412,7 @@ export const Project = () => {
                   isUserApplied={ isUserApplied }
                   subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
                   subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
-
-                  projectStartAtTimestamp={ projectStartAtTimestamp }
-                  projectEndAtTimestamp={ projectEndAtTimestamp }
-
                   isSalePeriod={ isSalePeriod }
-
-
-
                   projectLinkTitle={ id }
                   project={ projectData.project }
                   projectContract={ projectContract }
