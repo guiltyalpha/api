@@ -66,7 +66,7 @@ export const Dashboard = () => {
   };
 
   const getLocalNetwork = async (chainId: number) => {
-    const networks = store.getState().wallet.networks;
+    const { networks } = store.getState().wallet;
 
     return networks.find((network) => network.chainId === chainId);
   };
@@ -76,9 +76,9 @@ export const Dashboard = () => {
       return;
     }
 
-    const isWalletConnected = store.getState().wallet.isConnected;
+    const { isConnected, networks } = store.getState().wallet;
 
-    if(!isWalletConnected) {
+    if(!isConnected) {
       return;
     }
 
@@ -86,7 +86,6 @@ export const Dashboard = () => {
     setFetchError(false);
 
     try {
-      const networks = store.getState().wallet.networks;
       let network = await getLocalNetwork(chainId || await getProviderNetworkChainId());
 
       if (!network) {
@@ -237,7 +236,6 @@ export const Dashboard = () => {
             mt={ 10 }
           >
             <Allocations
-              wallet={ wallet }
               chainFilterStatuses={ chainFilterStatuses }
               activeChainFilterStatus={ activeChainFilterStatus }
               selectedChainId={ selectedChainId }

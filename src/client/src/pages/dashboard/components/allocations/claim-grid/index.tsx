@@ -26,6 +26,8 @@ type Props = {
 }
 
 const defaultButtonName = 'Claim';
+const revertedTransactionCode = 0;
+const userRejectedCode = 4001;
 
 export const ClaimGrid = ({
   type,
@@ -60,7 +62,9 @@ export const ClaimGrid = ({
 
   const resetButtonName = (saleId: string) => {
     setTimeout(() => {
-      setButtonRenamingData({ name: defaultButtonName, saleId });
+      if(componentMounted.current) {
+        setButtonRenamingData({ name: defaultButtonName, saleId });
+      }
     }, 5000);
   };
 
@@ -71,19 +75,24 @@ export const ClaimGrid = ({
       const signer = networkProvider.getSigner(address);
       const contract = new ethers.Contract(allocation.projectAddress, projectAbi, signer);
 
-      setSaleInProgress(allocation.saleId);
+      if(componentMounted.current) {
+        setSaleInProgress(allocation.saleId);
+      }
 
-      const revertedTransactionCode = 0;
       const claimData = await contract.claim(allocation.saleId.toString());
       const claimState = await networkProvider.waitForTransaction(claimData.hash);
 
       if (claimState.status === revertedTransactionCode) {
         requestFailed(allocation.saleId);
+
         return;
       }
 
-      setSaleInProgress(null);
-      setButtonRenamingData({ name: 'Success', saleId: allocation.saleId });
+      if(componentMounted.current) {
+        setSaleInProgress(null);
+        setButtonRenamingData({ name: 'Success', saleId: allocation.saleId });
+      }
+
       resetButtonName(allocation.saleId);
 
       await DashboardService.updateClaimedAllocation({ saleId: +allocation.saleId, wallet: address });
@@ -95,9 +104,10 @@ export const ClaimGrid = ({
     }
   };
 
-  function requestFailed(saleId: string, error?: any) {
-    setSaleInProgress(null);
-    const userRejectedCode = 4001;
+  const requestFailed = (saleId: string, error?: any) => {
+    if(componentMounted.current) {
+      setSaleInProgress(null);
+    }
 
     if (error?.code === userRejectedCode) {
       setButtonRenamingData({ name: 'Rejected', saleId });

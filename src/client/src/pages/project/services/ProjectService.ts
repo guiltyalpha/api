@@ -15,7 +15,7 @@ export class ProjectService {
     return api.get('project-currency-abi');
   }
 
-  public static postGetSignature(id: number, data: {wallet: string, amount: number}): Promise<SignatureData> {
+  public static postGetSignature(id: number, data: { wallet: string, amount: number }): Promise<SignatureData> {
     return api.post(`/sale/${id}/transaction`, data);
   }
 
