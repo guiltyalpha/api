@@ -4,10 +4,11 @@ import { isDesktop, isMobile } from 'react-device-detect';
 import classnames from 'classnames';
 import { Box } from '@mui/material';
 import * as ethers from 'ethers';
+import { DateTime } from 'luxon';
 
 import { store } from '@store/store';
 import { GetProject } from '@common/interfaces';
-import { LoggerService, WalletService, DateService, } from '@services';
+import { LoggerService, WalletService } from '@services';
 
 import { Loader } from '@components';
 import { WhitelistingService } from '@pages/whitelisting/services';
@@ -20,9 +21,7 @@ import { Header } from './components/header';
 import { Footer } from './components/footer';
 
 import st from './projects.module.css';
-import { IProjectData, ProjectStatus } from './models';
-
-const REVERTED_TRANSACTION_CODE = 0;
+import { IProjectData } from './models';
 
 export const Project = () => {
   const componentMounted = useRef(true);
@@ -31,9 +30,11 @@ export const Project = () => {
 
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [approveLoading, setApproveLoading] = useState<boolean>(false);
+  const [switchNetworkLoading, setSwitchNetworkLoading] = useState<boolean>(false);
   const [projectData, setProjectData] = useState<IProjectData>(null);
-  const [isWhitelisted, setIsWhitelisted] = useState<boolean>(false);
-
+  const [projectContract, setProjectContract] = useState<ethers.ethers.Contract | null>(null);
+  const [allowanceContract, setAllowanceContract] = useState<ethers.ethers.Contract | null>(null);
+  const [isUserApplied, setIsUserApplied] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
 
   const [tokenInfo, setTokenInfo] = useState<WalletTokenData>({
@@ -43,10 +44,91 @@ export const Project = () => {
     decimals: null,
   });
 
-  const subscribeEndDateTimestamp = useMemo(() => {
+  const subscribeStartAtTimestamp = useMemo(() => {
     if(!projectData) return null;
+    if(!projectData.project.subscribeStartAt) return null;
 
-    return +new Date(projectData.project.subscribeEndAt);
+    const subscribeStartAt = `${ projectData.project.subscribeStartAt }`;
+    return DateTime.fromISO(subscribeStartAt).toUnixInteger();
+  }, [projectData]);
+
+  const subscribeEndAtTimestamp = useMemo(() => {
+    if(!projectData) return null;
+    if(!projectData.project.subscribeEndAt) return null;
+
+    const subscribeEndAt = `${ projectData.project.subscribeEndAt }`;
+    return DateTime.fromISO(subscribeEndAt).toUnixInteger();
+  }, [projectData]);
+
+  const projectStartAtTimestamp = useMemo(() => {
+    if(!projectData) return null;
+    if(!projectData.project.projectStartAt) return null;
+
+    const projectStartAt = `${ projectData.project.projectStartAt }`;
+    return DateTime.fromISO(projectStartAt).toUnixInteger();
+  }, [projectData]);
+
+  const projectEndAtTimestamp = useMemo(() => {
+    if(!projectData) return null;
+    if(!projectData.project.projectEndAt) return null;
+
+    const projectEndAt = `${ projectData.project.projectEndAt }`;
+    return DateTime.fromISO(projectEndAt).toUnixInteger();
+  }, [projectData]);
+
+  const isSubscriptionPeriod = useMemo(() => {
+    if(!projectData) return null;
+    if(!subscribeStartAtTimestamp) return null;
+    if(!subscribeEndAtTimestamp) return null;
+    const now = DateTime.now().toUnixInteger();
+
+    // console.log("now:", now);
+    // console.log("subscribeStartAtTimestamp:", subscribeStartAtTimestamp);
+    // console.log("subscribeEndAtTimestamp:", subscribeEndAtTimestamp);
+    // console.log(`result: ${ subscribeStartAtTimestamp } <= ${ now } && ${ now } < ${ subscribeEndAtTimestamp }`, subscribeStartAtTimestamp <= now && now < subscribeEndAtTimestamp);
+
+    return subscribeStartAtTimestamp <= now && now < subscribeEndAtTimestamp;
+  }, [projectData, subscribeStartAtTimestamp, subscribeEndAtTimestamp]);
+
+  const isSalePeriod = useMemo(() => {
+    if(!projectData) return null;
+    if(!projectStartAtTimestamp) return null;
+    if(!projectEndAtTimestamp) return null;
+
+    const now = DateTime.now().toUnixInteger();
+
+    // console.log("now:", now);
+    // console.log("projectStartAtTimestamp:", projectStartAtTimestamp);
+    // console.log("projectEndAtTimestamp:", projectEndAtTimestamp);
+    // console.log(`result: ${ projectStartAtTimestamp } <= ${ now } && ${ now } < ${ projectEndAtTimestamp }`, projectStartAtTimestamp <= now && now < projectEndAtTimestamp);
+
+    return projectStartAtTimestamp <= now && now < projectEndAtTimestamp;
+  }, [projectData, projectStartAtTimestamp, projectEndAtTimestamp]);
+
+  const saleDate = useMemo(() => {
+    if(!projectData) return null;
+    if(!projectData.project.projectStartAt) return null;
+    if(!projectData.project.projectEndAt) return null;
+
+    const now = DateTime.now().toUnixInteger();
+
+    const projectStartAt = `${ projectData.project.projectStartAt }`;
+    const projectEndAt = `${ projectData.project.projectEndAt }`;
+
+    const daysDiff = Math.ceil(DateTime.fromISO(projectStartAt).toUTC().diff(DateTime.fromISO(projectEndAt).toUTC(), 'days').days);
+    const startAtDate = DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, T');
+    const endAtDate = daysDiff === 0 ? DateTime.fromISO(projectEndAt).toUTC().toFormat('T') : DateTime.fromISO(projectEndAt).toUTC().toFormat('MMM dd, T');
+
+    // console.log("daysDiff:", daysDiff);
+    // console.log("startAtDate:", startAtDate);
+    // console.log("endAtDate:", endAtDate);
+
+    return{
+      isTheSameDate: daysDiff === 0,
+      startSale: daysDiff === 0 ? startAtDate : `${ startAtDate } UTC`,
+      endSale: `${ endAtDate } UTC`,
+      isSaleEnd: now > projectEndAtTimestamp,
+    };
   }, [projectData]);
 
   const isProject = useMemo(() => {
@@ -71,53 +153,6 @@ export const Project = () => {
     isDesktop,
   ]);
 
-  const saleDate = useMemo(() => {
-    if(!projectData || !projectData.project.projectStartAt || !projectData.project.projectEndAt) return null;
-
-    const projectStartAtDate = new Date(projectData.project.projectStartAt);
-    const projectEndAtDate = new Date(projectData.project.projectEndAt);
-
-    const isTheSameDate = projectStartAtDate.getUTCDate() === projectEndAtDate.getUTCDate()
-      && projectStartAtDate.getUTCMonth() === projectEndAtDate.getUTCMonth()
-      && projectStartAtDate.getUTCFullYear() === projectEndAtDate.getUTCFullYear();
-
-    const saleDate = {
-      isTheSameDate,
-      startSale: DateService.formatDateAndTime(projectStartAtDate),
-      endSale: isTheSameDate ? DateService.formatTime(projectEndAtDate) : DateService.formatDateAndTime(projectEndAtDate),
-      isSalePeriod: projectData.project.status === ProjectStatus.Sale
-    };
-    // console.log('saleDate:', saleDate);
-
-    return saleDate;
-  }, [projectData]);
-
-  const whitelistedCandidate = useMemo(() => {
-    if(!projectData || !saleDate) return false;
-
-    const whitelistedCandidate = projectData.project.withWhitelist && saleDate.isSalePeriod && isWhitelisted;
-    // console.log('whitelistedCandidate:', whitelistedCandidate);
-
-    return whitelistedCandidate;
-  }, [projectData, saleDate, isWhitelisted]);
-
-  const ifWhitelistingPeriodEnd = useMemo(() => {
-    if(!projectData || !subscribeEndDateTimestamp) return null;
-
-    const ifWhitelistingPeriodEnd = projectData.project.subscribeEndAt && Date.now() <= subscribeEndDateTimestamp;
-    // console.log('ifWhitelistingPeriodEnd:', ifWhitelistingPeriodEnd);
-
-    return ifWhitelistingPeriodEnd;
-  }, [projectData, subscribeEndDateTimestamp]);
-
-  const whitelistingState = useMemo(() => {
-    if(!projectData) return null;
-    const whitelistingState = projectData.project.withWhitelist && ifWhitelistingPeriodEnd && !isWhitelisted;
-    // console.log('whitelistingState:', whitelistingState);
-
-    return whitelistingState;
-  }, [projectData, ifWhitelistingPeriodEnd, isWhitelisted]);
-
   const getAllowance = (project: GetProject) => {
     return project.sales.reduce((previous, current) => {
       const multiplier = project.isNFT ? current.pricePerToken : 1;
@@ -126,33 +161,50 @@ export const Project = () => {
     }, 0);
   };
 
+  const checkAllowance = async (allowanceContract: ethers.ethers.Contract, projectAddress: string, allowance: number, projectChainId: number) => {
+    setTokenInfo({
+      ...tokenInfo,
+      status: 'pending',
+    })
+
+    const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(allowanceContract, projectAddress, allowance, projectChainId);
+
+    setTokenInfo({
+      status: 'fulfilled',
+      balance,
+      isTokenApproved,
+      decimals,
+    });
+  }
+
   const approveToken = async () => {
     try {
       setApproveLoading(true);
-      setTokenInfo({
-        ...tokenInfo,
-        status: 'pending',
-      })
 
-      const transactionHash = await WalletService.approveToken(projectData.projectCurrencyAbi, projectData.project.projectCurrencyAddress, projectData.project.projectAddress, projectData.project.chainId, projectData.allowance);
-
-      setTokenInfo({
-        ...tokenInfo,
-        status: 'fulfilled',
-        isTokenApproved: !!transactionHash,
-        decimals: null
-      })
+      const transactionHash = await WalletService.approveToken(projectData.projectCurrencyAbi, projectData.project.projectCurrencyAddress, projectData.project.projectAddress, projectData.allowance);
 
       if(transactionHash) {
         const provider = new ethers.providers.Web3Provider(WalletService.ethereum);
         const state = await provider.waitForTransaction(transactionHash);
 
-        if (state.status !== REVERTED_TRANSACTION_CODE) {
-          // What was the point here?
-          // состояние когда токен не заапрувлен
+        if (state.status === 1) {
+          setTokenInfo({
+            ...tokenInfo,
+            isTokenApproved: !!transactionHash,
+          })
+        } else {
+          setTokenInfo({
+            ...tokenInfo,
+            isTokenApproved: false,
+          })
         }
       }
     } catch (error) {
+      setTokenInfo({
+        ...tokenInfo,
+        isTokenApproved: false,
+      })
+
       LoggerService.error('Failed during approveToken', error);
     } finally {
       setApproveLoading(false);
@@ -162,11 +214,20 @@ export const Project = () => {
   const getRequestedData = async (id: string) => {
     try {
       const projectData = await ProjectService.getProject(id);
+      // console.log("projectData:", projectData);
+
       const abiData = await ProjectService.getAbi(projectData.isNFT ? 'erc721' : 'erc20');
+      // console.log("abiData:", abiData);
+
       const projectCurrencyAbiData = await ProjectService.getProjectCurrencyAbi();
+      // console.log("projectCurrencyAbiData:", projectCurrencyAbiData);
+
       const allowance = getAllowance(projectData);
+      // console.log("allowance:", allowance);
 
       if(WalletService.ethereum) {
+        const { network } = store.getState().wallet;
+
         const networkProvider = WalletService.getNetworkProvider(projectData.chainId);
         // console.log("project networkProvider:", networkProvider);
 
@@ -183,36 +244,20 @@ export const Project = () => {
         // allowance = allowance - totalBought;
 
         if (componentMounted.current) {
-          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract, allowance, allowanceContract });
+          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, allowance });
+          setProjectContract(contract);
+          setAllowanceContract(allowanceContract);
         }
 
-        const { network } = store.getState().wallet;
-
         if(projectData.chainId === network.chainId) {
-          if (componentMounted.current) {
-            setTokenInfo({
-              ...tokenInfo,
-              status: 'pending',
-            })
-          }
-
-          const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(allowanceContract, projectData.projectAddress, allowance);
-
-          if (componentMounted.current) {
-            setTokenInfo({
-              status: 'fulfilled',
-              balance,
-              isTokenApproved,
-              decimals,
-            });
-          }
+          checkAllowance(allowanceContract, projectData.projectAddress, allowance, projectData.chainId)
         }
 
         if (projectData.withWhitelist) {
           const [address] = await WalletService.getNetworkData();
           const { isWalletWhitelisted } = await WhitelistingService.checkWhitelistCandidate(projectData.id, address);
 
-          setIsWhitelisted(isWalletWhitelisted);
+          setIsUserApplied(isWalletWhitelisted);
         }
 
         if (componentMounted.current) {
@@ -220,7 +265,7 @@ export const Project = () => {
         }
       } else {
         if (componentMounted.current) {
-          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, contract: null, allowance, allowanceContract: null });
+          setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, allowance });
           setIsLoaded(true);
         }
       }
@@ -270,23 +315,26 @@ export const Project = () => {
                 <section className={ st.sticky }>
                   <div className={ st['sticky-content']}>
                     <StickyMenu
+                      isSubscriptionPeriod={ isSubscriptionPeriod }
+                      isUserApplied={ isUserApplied }
+                      subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
+                      subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
+                      isSalePeriod={ isSalePeriod }
                       projectLinkTitle={ id }
                       project={ projectData.project }
-                      contract={ projectData.contract }
-                      allowanceContract={ projectData.allowanceContract }
+                      projectContract={ projectContract }
+                      allowanceContract={ allowanceContract }
                       allowance={ projectData.allowance }
                       sale={ projectData.project.sales[0] }
                       image={ false }
-                      sticky
-                      isWhitelisted={ isWhitelisted }
+                      sticky={ true }
                       saleDate={ saleDate }
-                      whitelistedCandidate={ whitelistedCandidate }
-                      whitelistingState={ whitelistingState }
-                      ifWhitelistingPeriodEnd={ ifWhitelistingPeriodEnd }
                       tokenInfo={ tokenInfo }
                       approveLoading={ approveLoading }
+                      switchNetworkLoading={ switchNetworkLoading }
+                      setSwitchNetworkLoading={ setSwitchNetworkLoading }
                       approveToken={ approveToken }
-                      setTokenInfo={ setTokenInfo }
+                      checkAllowance={ checkAllowance }
                     />
                   </div>
                 </section>
@@ -308,22 +356,27 @@ export const Project = () => {
                 <div className={ classnames( st.items, 'c-wrap-3') }>
                   { projectData.project.sales.map((sale) => (
                     <StickyMenu
+                      key={ sale.id }
+                      isSubscriptionPeriod={ isSubscriptionPeriod }
+                      isUserApplied={ isUserApplied }
+                      subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
+                      subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
+                      isSalePeriod={ isSalePeriod }
                       projectLinkTitle={ id }
                       project={ projectData.project }
-                      contract={ projectData.contract }
-                      allowanceContract={ projectData.allowanceContract }
+                      projectContract={ projectContract }
+                      allowanceContract={ allowanceContract }
                       allowance={ projectData.allowance }
                       sale={ sale }
-                      key={ sale.id }
-                      isWhitelisted={ isWhitelisted }
+                      image={ true }
+                      sticky={ false }
                       saleDate={ saleDate }
-                      whitelistedCandidate={ whitelistedCandidate }
-                      whitelistingState={ whitelistingState }
-                      ifWhitelistingPeriodEnd={ ifWhitelistingPeriodEnd }
                       tokenInfo={ tokenInfo }
                       approveLoading={ approveLoading }
+                      switchNetworkLoading={ switchNetworkLoading }
+                      setSwitchNetworkLoading={ setSwitchNetworkLoading }
                       approveToken={ approveToken }
-                      setTokenInfo={ setTokenInfo }
+                      checkAllowance={ checkAllowance }
                     />
                   )) }
                 </div>
@@ -354,24 +407,27 @@ export const Project = () => {
             <div className={ classnames( st.items, 'c-wrap-3') }>
               { projectData.project.sales.map((sale) => (
                 <StickyMenu
+                  key={ sale.id }
+                  isSubscriptionPeriod={ isSubscriptionPeriod }
+                  isUserApplied={ isUserApplied }
+                  subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
+                  subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
+                  isSalePeriod={ isSalePeriod }
                   projectLinkTitle={ id }
                   project={ projectData.project }
-                  contract={ projectData.contract }
-                  allowanceContract={ projectData.allowanceContract }
+                  projectContract={ projectContract }
+                  allowanceContract={ allowanceContract }
                   allowance={ projectData.allowance }
                   sale={ sale }
-                  key={ sale.id }
                   image={ !isProject }
                   sticky={ isProject }
-                  isWhitelisted={ isWhitelisted }
                   saleDate={ saleDate }
-                  whitelistedCandidate={ whitelistedCandidate }
-                  whitelistingState={ whitelistingState }
-                  ifWhitelistingPeriodEnd={ ifWhitelistingPeriodEnd }
                   tokenInfo={ tokenInfo }
                   approveLoading={ approveLoading }
+                  switchNetworkLoading={ switchNetworkLoading }
+                  setSwitchNetworkLoading={ setSwitchNetworkLoading }
                   approveToken={ approveToken }
-                  setTokenInfo={ setTokenInfo }
+                  checkAllowance={ checkAllowance }
                 />
               )) }
             </div>
