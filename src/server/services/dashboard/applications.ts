@@ -1,7 +1,7 @@
 import { DashboardProject } from '../../../shared/interfaces';
 import { getCandidatesByInvestorId } from '../candidate';
 import { Investor, Participation, Project } from './../../../db/entity';
-import { getProjectStatus, isSaleWithoutVesting } from './helpers';
+import { getProjectStatus, isSaleWithoutVesting, isWhitelistingPeriodNow } from './helpers';
 import { getParticipations } from './participation';
 
 export const getDashboardApplicationsProjects = async (investor: Investor) => {
@@ -21,7 +21,6 @@ export const getDashboardApplicationsProjects = async (investor: Investor) => {
 
   for (const candidate of candidates) {
     if (isProjectWroteInList(list, candidate.projectId)) continue;
-    if (candidate.project.sales.filter((sale) => !isSaleWithoutVesting(sale.vesting)).length) continue;
 
     const applicationProject = await generateApplicationProject(investor.id, candidate.project, participations);
     list.push(applicationProject);
