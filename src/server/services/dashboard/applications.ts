@@ -1,7 +1,7 @@
 import { DashboardProject } from '../../../shared/interfaces';
 import { getCandidatesByInvestorId } from '../candidate';
 import { Investor, Participation, Project } from './../../../db/entity';
-import { getProjectStatus, isSaleWithoutVesting, isWhitelistingPeriodNow } from './helpers';
+import { getProjectStatus, isSaleWithoutVesting } from './helpers';
 import { getParticipations } from './participation';
 
 export const getDashboardApplicationsProjects = async (investor: Investor) => {
