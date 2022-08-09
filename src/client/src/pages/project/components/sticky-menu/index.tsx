@@ -53,11 +53,16 @@ const MAX_SOLD_OUT_PROGRESS_VALUE = 99.995;
 const EXCEEDING_ALLOCATION_ERROR_REASON = 'You\'re exceeding total remaining allocation';
 
 type Props = {
-  isSubscriptionPeriod: boolean
   isUserApplied: boolean
-  subscribeEndAtTimestamp: number | null
-  subscribeStartAtTimestamp: number | null
-  isSalePeriod: boolean
+  isPreWhitelist: boolean
+  isWhitelist: boolean
+  isPostWhitelist: boolean
+  isSale: boolean
+  isSaleEnded: boolean
+  isSubscribeAbsent: boolean
+  saleData: SaleData
+
+
   project: GetProject
   sale: ProjectSale
   projectContract: ethers.Contract
@@ -66,7 +71,6 @@ type Props = {
   image?: boolean
   sticky?: boolean
   projectLinkTitle: string
-  saleDate: SaleData
   tokenInfo: WalletTokenData
   approveLoading: boolean
   switchNetworkLoading: boolean
@@ -76,11 +80,16 @@ type Props = {
 }
 
 export const StickyMenu = ({
-  isSubscriptionPeriod,
   isUserApplied,
-  subscribeEndAtTimestamp,
-  subscribeStartAtTimestamp,
-  isSalePeriod,
+  isPreWhitelist,
+  isWhitelist,
+  isPostWhitelist,
+  isSale,
+  isSaleEnded,
+  isSubscribeAbsent,
+  saleData,
+
+
   project,
   sale,
   projectContract,
@@ -89,7 +98,6 @@ export const StickyMenu = ({
   image,
   sticky,
   projectLinkTitle,
-  saleDate,
   tokenInfo,
   approveLoading,
   switchNetworkLoading,
@@ -137,14 +145,6 @@ export const StickyMenu = ({
   const buttonName = useMemo(() => {
     const { isConnected } = store.getState().wallet;
 
-    if (!WalletService.ethereum || !isConnected) {
-      return SUBMIT_BUTTON_NAMES.CONNECT_WALLET
-    }
-
-    if(ifDifferentNetwork) {
-      return SUBMIT_BUTTON_NAMES.SWITCH_NETWORK;
-    }
-
     if(isSucssess) {
       return SUBMIT_BUTTON_NAMES.SUCCESS;
     }
@@ -157,51 +157,105 @@ export const StickyMenu = ({
       return SUBMIT_BUTTON_NAMES.FAILED;
     }
 
-    if(!tokenInfo.isTokenApproved && tokenInfo.status === 'fulfilled' && isSalePeriod) {
-      return `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`;
+    if(isPreWhitelist) {
+      return SUBMIT_BUTTON_NAMES.APPLY_NOW;
     }
 
-    if(project.withWhitelist && !isSalePeriod && subscribeStartAtTimestamp && subscribeEndAtTimestamp) {
-      if(isSubscriptionPeriod && isUserApplied) {
+    if(isWhitelist && isUserApplied) {
+      if(isConnected) {
         return SUBMIT_BUTTON_NAMES.APPLIED;
-      }
-
-      if(isSubscriptionPeriod && !isUserApplied) {
+      } else {
         return SUBMIT_BUTTON_NAMES.APPLY_NOW;
       }
+    }
 
-      if(!isSubscriptionPeriod && !isSalePeriod && !isUserApplied) {
-        return SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
+    if(isWhitelist && !isUserApplied) {
+      return SUBMIT_BUTTON_NAMES.APPLY_NOW;
+    }
+
+    if(isPostWhitelist && isUserApplied) {
+      if(isConnected) {
+        if(ifDifferentNetwork) {
+          return SUBMIT_BUTTON_NAMES.SWITCH_NETWORK;
+        } else {
+          return SUBMIT_BUTTON_NAMES.BUY_NOW;
+        }
+      } else {
+        return SUBMIT_BUTTON_NAMES.CONNECT_WALLET;
       }
     }
 
-    return SUBMIT_BUTTON_NAMES.BUY_NOW;
+    if(isPostWhitelist) {
+      if(isConnected) {
+        if(ifDifferentNetwork) {
+          return SUBMIT_BUTTON_NAMES.SWITCH_NETWORK;
+        } else {
+          return SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
+        }
+      } else {
+        return SUBMIT_BUTTON_NAMES.CONNECT_WALLET;
+      }
+    }
+
+    if(isSale) {
+      if(!tokenInfo.isTokenApproved && tokenInfo.status === 'fulfilled') {
+        return `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`;
+      }
+
+      if(isSubscribeAbsent || isUserApplied) {
+        if(isConnected) {
+          if(ifDifferentNetwork) {
+            return SUBMIT_BUTTON_NAMES.SWITCH_NETWORK;
+          } else {
+            return SUBMIT_BUTTON_NAMES.BUY_NOW;
+          }
+        } else {
+          return SUBMIT_BUTTON_NAMES.CONNECT_WALLET;
+        }
+      }
+
+      if(!isUserApplied) {
+        if(isConnected) {
+          if(ifDifferentNetwork) {
+            return SUBMIT_BUTTON_NAMES.SWITCH_NETWORK;
+          } else {
+            return SUBMIT_BUTTON_NAMES.NOT_WHITELISTED;
+          }
+        } else {
+          return SUBMIT_BUTTON_NAMES.CONNECT_WALLET;
+        }
+      } else {
+        if(isConnected) {
+          if(ifDifferentNetwork) {
+            return SUBMIT_BUTTON_NAMES.SWITCH_NETWORK;
+          } else {
+            return SUBMIT_BUTTON_NAMES.BUY_NOW;;
+          }
+        } else {
+          return SUBMIT_BUTTON_NAMES.CONNECT_WALLET;
+        }
+      }
+    }
+
+    return "...";
   }, [
     wallet,
-    isSubscriptionPeriod,
     ifDifferentNetwork,
-    isUserApplied,
-    isSalePeriod,
     isSucssess,
     isRejected,
     isFailed,
-
-    project,
     tokenInfo,
+
+    isUserApplied,
+    isPreWhitelist,
+    isWhitelist,
+    isPostWhitelist,
+    isSale,
+    isSubscribeAbsent,
   ]);
 
   const isButtonLoading = useMemo(() => {
     const { status } = store.getState().wallet;
-
-    // console.log("is button loading - wallet status:", status);
-    // console.log("is button loading - loading:", loading);
-    // console.log("is button loading - approveLoading:", approveLoading);
-    // console.log("is button loading - status === 'pending':", status === 'pending');
-    // console.log("is button loading - tokenInfo.status === 'pending':", tokenInfo.status === 'pending');
-    // console.log(buttonName);
-
-    // availableAllocation
-    // totalAllocation
 
     if(status === 'pending') return true;
     if(tokenInfo.status === 'pending') return true;
@@ -219,90 +273,131 @@ export const StickyMenu = ({
   ]);
 
   const isButtonDisabled = useMemo(() => {
-    const { status } = store.getState().wallet;
-    const now = DateTime.now().toUnixInteger();
+    if(isButtonLoading) return true;
 
-    if(loading) return true;
-    if(approveLoading) return true;
-    if(status === 'pending') return true;
-    if(tokenInfo.status === 'pending') return true;
-    if(switchNetworkLoading) return true;
-
-    if(buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET) return false;
-    if(buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) return false;
-    if(buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.FAILED
+      || buttonName === SUBMIT_BUTTON_NAMES.SUCCESS
+      || buttonName === SUBMIT_BUTTON_NAMES.REJECTED
+      || buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`
+      || buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET
+      || buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) {
+      return false;
+    }
 
     if(buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) {
-      if(subscribeStartAtTimestamp > now) return true;
-      if(isSubscriptionPeriod && !isUserApplied) return false;
+      if(isPreWhitelist) {
+        return true;
+      }
+
+      if(isWhitelist) {
+        return false;
+      }
     }
 
-    if(buttonName === SUBMIT_BUTTON_NAMES.APPLIED) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.APPLIED) {
+      if(isWhitelist && isUserApplied) {
+        return true;
+      }
+    }
 
-    if(buttonName === SUBMIT_BUTTON_NAMES.NOT_WHITELISTED) return true;
+    if(buttonName === SUBMIT_BUTTON_NAMES.NOT_WHITELISTED) {
+      if(isPostWhitelist) {
+        return true;
+      }
 
-    // if(!availableAllocation && status === 'fulfilled') return true;
+      if(isSale) {
+        return true;
+      }
+    }
 
     if(buttonName === SUBMIT_BUTTON_NAMES.BUY_NOW) {
-      if(isStickyMenuInvalid) return true;
+      if(isPostWhitelist) {
+        return true;
+      }
 
-      if(!tokenInputValue || tokenInputValue === '0') return true;
+      if(isSale) {
+        if(isSubscribeAbsent || isUserApplied) {
+          if(isStickyMenuInvalid) return true;
 
-      if(!currencyInputValue || currencyInputValue === '0') return true;
+          if(!tokenInputValue || tokenInputValue === '0') return true;
 
-      if(!isSalePeriod && !isUserApplied) return true;
+          if(!currencyInputValue || currencyInputValue === '0') return true;
+
+          return false;
+        }
+      }
     }
 
-    return false;
+    return true;
   }, [
-    wallet,
-    loading,
-    tokenInfo,
+    isButtonLoading,
     buttonName,
-    isSalePeriod,
     isUserApplied,
-    approveLoading,
+    isPreWhitelist,
+    isWhitelist,
+    isPostWhitelist,
+    isSale,
+    isSubscribeAbsent,
+
     tokenInputValue,
     currencyInputValue,
     isStickyMenuInvalid,
-    isSubscriptionPeriod,
-    switchNetworkLoading,
-
-    // availableAllocation,
+    availableAllocation,
   ]);
 
   const showCalculator = useMemo(() => {
-    if(buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET) return false;
-    if(buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) return false;
-    if(buttonName === SUBMIT_BUTTON_NAMES.NOT_WHITELISTED) return false;
-    if(buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) return false;
-    if(buttonName === SUBMIT_BUTTON_NAMES.APPLIED) return false;
-    if(buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`) return false;
+    if(buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET
+      || buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK
+      || buttonName === SUBMIT_BUTTON_NAMES.NOT_WHITELISTED
+      || buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW
+      || buttonName === SUBMIT_BUTTON_NAMES.APPLIED
+      || buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`
+    ) {
+      return false;
+    }
+
     if(progress === 100) return false;
 
-    if(buttonName === SUBMIT_BUTTON_NAMES.BUY_NOW && !isSalePeriod && !isUserApplied) return false
+    if(isPreWhitelist) {
+      return false;
+    }
 
-    // if(isSubscriptionPeriod && !isUserApplied) return false;
-    // if(isSubscriptionPeriod && isUserApplied) return false;
-    // if(!tokenInfo.isTokenApproved && approveDates) return false;
-    // if(!availableAllocation) return false;
-    // if(!tokenInfo.isTokenApproved) return false
-    // if(ifDifferentNetwork) return false;
+    if(isWhitelist) {
+      return false;
+    }
+
+    if(isPostWhitelist) {
+      return false;
+    }
+
+    if(isSale) {
+      if(isUserApplied || isSubscribeAbsent) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+
+    if(isSaleEnded) {
+      return false;
+    }
+
     return true;
   }, [
     buttonName,
     progress,
-    isSalePeriod,
     isUserApplied,
-
-    // availableAllocation,
-    // tokenInfo,
-    // project,
-    // projectEndDateTimestamp,
-    // ifDifferentNetwork
+    isPreWhitelist,
+    isWhitelist,
+    isPostWhitelist,
+    isSale,
+    isSaleEnded,
+    project,
   ]);
 
   const handleButtonClick = async () => {
+    const { network } = store.getState().wallet;
+
     if (buttonName === SUBMIT_BUTTON_NAMES.CONNECT_WALLET) {
       await dispatch(fetchWalletData());
 
@@ -314,8 +409,6 @@ export const StickyMenu = ({
 
       return;
     }
-
-    const { network } = store.getState().wallet;
 
     if(buttonName === SUBMIT_BUTTON_NAMES.SWITCH_NETWORK) {
       setSwitchNetworkLoading(true);
@@ -410,9 +503,8 @@ export const StickyMenu = ({
     }
   };
 
-  // Todo check this logic
   const onTransactionSend = async () => {
-    if(tokenInfo.isTokenApproved && isSalePeriod && ((!tokenInputValue || tokenInputValue === '0')) || (!currencyInputValue || currencyInputValue === '0')) return;
+    if(isSale && ((!tokenInputValue || tokenInputValue === '0')) || (!currencyInputValue || currencyInputValue === '0')) return;
 
     setLoading(true);
     const value = tokenInputValue.replace(',', '');
@@ -574,18 +666,18 @@ export const StickyMenu = ({
 
             <div className={ st['info-decor'] } />
 
-            { saleDate
-              && saleDate.startSale
-              && saleDate.endSale
+            { saleData
+              && saleData.startSale
+              && saleData.endSale
               ? (
                 <>
-                  { saleDate.isTheSameDate ? (
-                    <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ saleDate.startSale } - { saleDate.endSale }</p>
+                  { saleData.isTheSameDate ? (
+                    <p className="c-font-14-19 c-font-color c-nowrap c-text-right">{ saleData.startSale } - { saleData.endSale }</p>
                   ) : (
                     <div className="c-font-14-19 c-font-color c-nowrap c-text-right">
-                      <p>{ saleDate.startSale }</p>
+                      <p>{ saleData.startSale }</p>
 
-                      <p>{ saleDate.endSale }</p>
+                      <p>{ saleData.endSale }</p>
                     </div>
                   ) }
                 </>
@@ -683,7 +775,7 @@ export const StickyMenu = ({
             />
           ) }
 
-          { saleDate && saleDate.isSaleEnd && (
+          { isSaleEnded && (
             <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
               <p className={ st.label }>
                 <span className="c-font-color c-fw-500">SALE ENDED!</span>
@@ -691,7 +783,10 @@ export const StickyMenu = ({
             </div>
           ) }
 
-          { progress === 100 && !exceedingAllocation && (
+          { progress === 100
+            && !exceedingAllocation
+            && !isSaleEnded
+            && (
             <div className={ classnames(st['label-wrapper'], 'c-user-select-none') }>
               <p className={ st.label }>
                 <span className="c-font-color c-fw-500">SOLD OUT!</span>
@@ -699,7 +794,12 @@ export const StickyMenu = ({
             </div>
           ) }
 
-          { progress < 100 && !exceedingAllocation && !saleDate.isSaleEnd && (
+          {/* Check this logic */}
+          {
+            progress < 100
+            && !exceedingAllocation
+            && !isSaleEnded
+            && (
             <Box mt={ 'auto' }>
               { (isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) && (
                 <Button

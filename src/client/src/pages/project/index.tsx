@@ -76,41 +76,143 @@ export const Project = () => {
     return DateTime.fromISO(projectEndAt).toUnixInteger();
   }, [projectData]);
 
-  const isSubscriptionPeriod = useMemo(() => {
-    if(!projectData) return null;
-    if(!subscribeStartAtTimestamp) return null;
-    if(!subscribeEndAtTimestamp) return null;
+  const nowTimestamp = useMemo(() => {
     const now = DateTime.now().toUnixInteger();
 
-    // console.log("now:", now);
-    // console.log("subscribeStartAtTimestamp:", subscribeStartAtTimestamp);
-    // console.log("subscribeEndAtTimestamp:", subscribeEndAtTimestamp);
-    // console.log(`result: ${ subscribeStartAtTimestamp } <= ${ now } && ${ now } < ${ subscribeEndAtTimestamp }`, subscribeStartAtTimestamp <= now && now < subscribeEndAtTimestamp);
+    return now;
+  }, []);
 
-    return subscribeStartAtTimestamp <= now && now < subscribeEndAtTimestamp;
-  }, [projectData, subscribeStartAtTimestamp, subscribeEndAtTimestamp]);
+  const isPreWhitelist = useMemo(() => {
+    return (subscribeStartAtTimestamp !== null
+    && subscribeEndAtTimestamp !== null
+    && nowTimestamp < subscribeStartAtTimestamp
+    && nowTimestamp < subscribeEndAtTimestamp
+    && projectStartAtTimestamp === null
+    && projectEndAtTimestamp === null)
+    || (
+      subscribeStartAtTimestamp !== null
+      && subscribeEndAtTimestamp !== null
+      && nowTimestamp < subscribeStartAtTimestamp
+      && nowTimestamp < subscribeEndAtTimestamp
+      && projectStartAtTimestamp !== null
+      && projectEndAtTimestamp !== null
+      && nowTimestamp < projectStartAtTimestamp
+      && nowTimestamp < projectEndAtTimestamp
+    )
+  }, [
+    nowTimestamp,
+    subscribeEndAtTimestamp,
+    subscribeStartAtTimestamp,
+    projectStartAtTimestamp,
+    projectEndAtTimestamp,
+  ]);
 
-  const isSalePeriod = useMemo(() => {
-    if(!projectData) return null;
-    if(!projectStartAtTimestamp) return null;
-    if(!projectEndAtTimestamp) return null;
+  const isWhitelist = useMemo(() => {
+    return (subscribeStartAtTimestamp !== null
+    && subscribeEndAtTimestamp !== null
+    && nowTimestamp > subscribeStartAtTimestamp
+    && nowTimestamp < subscribeEndAtTimestamp
+    && projectStartAtTimestamp === null
+    && projectEndAtTimestamp === null)
+    || (subscribeStartAtTimestamp !== null
+    && subscribeEndAtTimestamp !== null
+    && nowTimestamp > subscribeStartAtTimestamp
+    && nowTimestamp < subscribeEndAtTimestamp
+    && projectStartAtTimestamp !== null
+    && projectEndAtTimestamp !== null
+    && nowTimestamp < projectStartAtTimestamp
+    && nowTimestamp < projectEndAtTimestamp
+    );
+  }, [
+    nowTimestamp,
+    subscribeEndAtTimestamp,
+    subscribeStartAtTimestamp,
+    projectStartAtTimestamp,
+    projectEndAtTimestamp,
+  ]);
 
-    const now = DateTime.now().toUnixInteger();
+  const isPostWhitelist = useMemo(() => {
+    return (subscribeStartAtTimestamp !== null
+    && subscribeEndAtTimestamp !== null
+    && nowTimestamp > subscribeStartAtTimestamp
+    && nowTimestamp > subscribeEndAtTimestamp
+    && projectStartAtTimestamp === null
+    && projectEndAtTimestamp === null)
+      || (subscribeStartAtTimestamp !== null
+    && subscribeEndAtTimestamp !== null
+    && nowTimestamp > subscribeStartAtTimestamp
+    && nowTimestamp > subscribeEndAtTimestamp
+    && projectStartAtTimestamp !== null
+    && projectEndAtTimestamp !== null
+    && nowTimestamp < projectStartAtTimestamp
+    && nowTimestamp < projectEndAtTimestamp);
+  }, [
+    nowTimestamp,
+    subscribeEndAtTimestamp,
+    subscribeStartAtTimestamp,
+    projectStartAtTimestamp,
+    projectEndAtTimestamp,
+  ]);
 
-    // console.log("now:", now);
-    // console.log("projectStartAtTimestamp:", projectStartAtTimestamp);
-    // console.log("projectEndAtTimestamp:", projectEndAtTimestamp);
-    // console.log(`result: ${ projectStartAtTimestamp } <= ${ now } && ${ now } < ${ projectEndAtTimestamp }`, projectStartAtTimestamp <= now && now < projectEndAtTimestamp);
+  const isSale = useMemo(() => {
+    return (subscribeStartAtTimestamp !== null
+    && subscribeEndAtTimestamp !== null
+    && nowTimestamp > subscribeStartAtTimestamp
+    && nowTimestamp > subscribeEndAtTimestamp
+    && projectStartAtTimestamp !== null
+    && projectEndAtTimestamp !== null
+    && nowTimestamp > projectStartAtTimestamp
+    && nowTimestamp < projectEndAtTimestamp)
+    || (subscribeStartAtTimestamp === null
+      && subscribeEndAtTimestamp === null
+      && projectStartAtTimestamp !== null
+      && projectEndAtTimestamp !== null
+      && nowTimestamp > projectStartAtTimestamp
+      && nowTimestamp < projectEndAtTimestamp);
+  }, [
+    nowTimestamp,
+    subscribeEndAtTimestamp,
+    subscribeStartAtTimestamp,
+    projectStartAtTimestamp,
+    projectEndAtTimestamp,
+  ]);
 
-    return projectStartAtTimestamp <= now && now < projectEndAtTimestamp;
-  }, [projectData, projectStartAtTimestamp, projectEndAtTimestamp]);
+  const isSaleEnded = useMemo(() => {
+    return (subscribeStartAtTimestamp !== null
+    && subscribeEndAtTimestamp !== null
+    && nowTimestamp > subscribeStartAtTimestamp
+    && nowTimestamp > subscribeEndAtTimestamp
+    && projectStartAtTimestamp !== null
+    && projectEndAtTimestamp !== null
+    && nowTimestamp > projectStartAtTimestamp
+    && nowTimestamp > projectEndAtTimestamp)
+    || (subscribeStartAtTimestamp === null
+      && subscribeEndAtTimestamp === null
+      && projectStartAtTimestamp !== null
+      && projectEndAtTimestamp !== null
+      && nowTimestamp > projectStartAtTimestamp
+      && nowTimestamp > projectEndAtTimestamp);
+  }, [
+    nowTimestamp,
+    subscribeEndAtTimestamp,
+    subscribeStartAtTimestamp,
+    projectStartAtTimestamp,
+    projectEndAtTimestamp,
+  ]);
 
-  const saleDate = useMemo(() => {
-    if(!projectData) return null;
-    if(!projectData.project.projectStartAt) return null;
-    if(!projectData.project.projectEndAt) return null;
+  const isSubscribeAbsent = useMemo(() => {
+    return subscribeStartAtTimestamp === null || subscribeEndAtTimestamp === null;
+  }, [
+    subscribeEndAtTimestamp,
+    subscribeStartAtTimestamp,
+  ]);
 
-    const now = DateTime.now().toUnixInteger();
+  const saleData = useMemo(() => {
+    if(!projectData || !projectData.project.projectStartAt || !projectData.project.projectEndAt) return {
+      isTheSameDate: null,
+      startSale: null,
+      endSale: null,
+    };
 
     const projectStartAt = `${ projectData.project.projectStartAt }`;
     const projectEndAt = `${ projectData.project.projectEndAt }`;
@@ -123,11 +225,10 @@ export const Project = () => {
     // console.log("startAtDate:", startAtDate);
     // console.log("endAtDate:", endAtDate);
 
-    return{
+    return {
       isTheSameDate: daysDiff === 0,
       startSale: daysDiff === 0 ? startAtDate : `${ startAtDate } UTC`,
       endSale: `${ endAtDate } UTC`,
-      isSaleEnd: now > projectEndAtTimestamp,
     };
   }, [projectData]);
 
@@ -315,11 +416,14 @@ export const Project = () => {
                 <section className={ st.sticky }>
                   <div className={ st['sticky-content']}>
                     <StickyMenu
-                      isSubscriptionPeriod={ isSubscriptionPeriod }
                       isUserApplied={ isUserApplied }
-                      subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
-                      subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
-                      isSalePeriod={ isSalePeriod }
+                      isPreWhitelist={ isPreWhitelist }
+                      isWhitelist={ isWhitelist }
+                      isPostWhitelist={ isPostWhitelist }
+                      isSale={ isSale }
+                      isSaleEnded={ isSaleEnded }
+                      isSubscribeAbsent={ isSubscribeAbsent }
+                      saleData={ saleData }
                       projectLinkTitle={ id }
                       project={ projectData.project }
                       projectContract={ projectContract }
@@ -328,7 +432,6 @@ export const Project = () => {
                       sale={ projectData.project.sales[0] }
                       image={ false }
                       sticky={ true }
-                      saleDate={ saleDate }
                       tokenInfo={ tokenInfo }
                       approveLoading={ approveLoading }
                       switchNetworkLoading={ switchNetworkLoading }
@@ -357,11 +460,14 @@ export const Project = () => {
                   { projectData.project.sales.map((sale) => (
                     <StickyMenu
                       key={ sale.id }
-                      isSubscriptionPeriod={ isSubscriptionPeriod }
                       isUserApplied={ isUserApplied }
-                      subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
-                      subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
-                      isSalePeriod={ isSalePeriod }
+                      isPreWhitelist={ isPreWhitelist }
+                      isWhitelist={ isWhitelist }
+                      isPostWhitelist={ isPostWhitelist }
+                      isSale={ isSale }
+                      isSaleEnded={ isSaleEnded }
+                      isSubscribeAbsent={ isSubscribeAbsent }
+                      saleData={ saleData }
                       projectLinkTitle={ id }
                       project={ projectData.project }
                       projectContract={ projectContract }
@@ -370,7 +476,6 @@ export const Project = () => {
                       sale={ sale }
                       image={ true }
                       sticky={ false }
-                      saleDate={ saleDate }
                       tokenInfo={ tokenInfo }
                       approveLoading={ approveLoading }
                       switchNetworkLoading={ switchNetworkLoading }
@@ -408,11 +513,14 @@ export const Project = () => {
               { projectData.project.sales.map((sale) => (
                 <StickyMenu
                   key={ sale.id }
-                  isSubscriptionPeriod={ isSubscriptionPeriod }
                   isUserApplied={ isUserApplied }
-                  subscribeEndAtTimestamp={ subscribeEndAtTimestamp }
-                  subscribeStartAtTimestamp={ subscribeStartAtTimestamp }
-                  isSalePeriod={ isSalePeriod }
+                  isPreWhitelist={ isPreWhitelist }
+                  isWhitelist={ isWhitelist }
+                  isPostWhitelist={ isPostWhitelist }
+                  isSale={ isSale }
+                  isSaleEnded={ isSaleEnded }
+                  isSubscribeAbsent={ isSubscribeAbsent }
+                  saleData={ saleData }
                   projectLinkTitle={ id }
                   project={ projectData.project }
                   projectContract={ projectContract }
@@ -421,7 +529,6 @@ export const Project = () => {
                   sale={ sale }
                   image={ !isProject }
                   sticky={ isProject }
-                  saleDate={ saleDate }
                   tokenInfo={ tokenInfo }
                   approveLoading={ approveLoading }
                   switchNetworkLoading={ switchNetworkLoading }
