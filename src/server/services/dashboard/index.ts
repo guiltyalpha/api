@@ -17,9 +17,17 @@ export const getDashboardAllocations = async (
 ): Promise<DashboardAllocations> => {
   const investor = await getInvestor(wallet);
 
-  if (!investor) return { active: [], finished: [] };
+  if (!investor) return { active: [], finished: [], list: [] };
 
-  return getDashboardAllocatedSales(investor, network, wallet);
+  // return getDashboardAllocatedSales(investor, network, wallet);
+  const allocations = await getDashboardAllocatedSales(investor, network, wallet);
+  const applications = await getDashboardApplicationsProjects(investor);
+
+  return {
+    active: allocations.active,
+    finished: allocations.finished,
+    list: applications.list,
+  };
 };
 
 export const getDashboardApplications = async (wallet: string) => {

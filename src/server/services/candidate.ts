@@ -19,9 +19,11 @@ export const createCandidate = async (addCandidateToWhitelistDto: AddCandidateTo
   await getRepository(Candidate).save(candidate);
 };
 
-export const getCandidatesByInvestorId = (investorId: Investor['id']) =>
-  getRepository(Candidate).find({
-    where: { investorId },
-    relations: ['project'],
-    order: { createdAt: 'ASC' },
-  });
+export const getCandidatesByInvestorId = (investorId: Investor['id']) => {
+  return getRepository(Candidate)
+    .createQueryBuilder('candidate')
+    .leftJoinAndSelect('candidate.project', 'project')
+    .leftJoinAndSelect('project.sales', 'sales')
+    .where(`candidate.investorId = ${investorId}`)
+    .getMany();
+};

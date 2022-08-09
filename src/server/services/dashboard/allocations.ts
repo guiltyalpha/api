@@ -2,10 +2,10 @@ import currencyjs from 'currency.js';
 import { getRepository } from 'typeorm';
 
 import { Investor, Participation, Project } from '../../../db/entity';
-import { VestingItem } from '../../../db/entity/Sale';
 import { getPrecision } from '../../../shared/getPrecision';
 import { DashboardSale } from '../../../shared/interfaces';
 import { generateS3Path } from '../generateS3Path';
+import { isSaleWithoutVesting } from './helpers';
 import { getParticipationInfo, getParticipationsInNetwork } from './participation';
 
 export const getDashboardAllocatedSales = async (investor: Investor, network: Project['network'], wallet: string) => {
@@ -91,10 +91,6 @@ export const getDashboardAllocatedSales = async (investor: Investor, network: Pr
       .sort((a, b) => a.nextClaimDate.getTime() - b.nextClaimDate.getTime())
       .sort((a, b) => b.availableClaim - a.availableClaim),
   };
-};
-
-const isSaleWithoutVesting = (vesting: VestingItem[]) => {
-  return vesting.filter((vestingRecord) => vestingRecord.claimDate === 0).length !== 0;
 };
 
 const isBoughtEaqulClaimedAllocation = (participation: Participation) => {

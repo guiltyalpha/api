@@ -28,7 +28,8 @@ dashboard.get('/dashboard', async (req, res, next) => {
   }
 });
 
-dashboard.get('/dashboard/applications', async (req, res, next) => {
+// dashboard.get('/dashboard/applications', async (req, res, next) => {
+dashboard.get('/dashboard/projects', async (req, res, next) => {
   try {
     const wallet = req.query.wallet as string;
 
