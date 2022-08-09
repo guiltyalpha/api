@@ -1,9 +1,8 @@
 import { DashboardProject } from '../../../shared/interfaces';
 import { getCandidatesByInvestorId } from '../candidate';
 import { Investor, Participation, Project } from './../../../db/entity';
-import { isSaleWithoutVesting } from './helpers';
+import { getProjectStatus, isSaleWithoutVesting } from './helpers';
 import { getParticipations } from './participation';
-import { getProjectStatus } from './projectStatus';
 
 export const getDashboardApplicationsProjects = async (investor: Investor) => {
   const list: DashboardProject[] = [];
