@@ -134,7 +134,7 @@ export const StickyMenu = ({
   }, [wallet, project]);
 
   const showAllocation = useMemo(() => {
-    return !!availableAllocation && tokenInfo.isTokenApproved && totalAllocation !== sale.hardCap;
+    return availableAllocation >= 0 && tokenInfo.isTokenApproved && totalAllocation !== sale.hardCap;
   }, [
     availableAllocation,
     tokenInfo,
