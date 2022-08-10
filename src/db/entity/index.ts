@@ -43,4 +43,5 @@ export {
   SocialTask,
   Candidate,
   ShortLink,
+  Partner,
 };
