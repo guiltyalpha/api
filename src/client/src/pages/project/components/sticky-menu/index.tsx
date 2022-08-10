@@ -62,7 +62,6 @@ type Props = {
   isSubscribeAbsent: boolean
   saleData: SaleData
 
-
   project: GetProject
   sale: ProjectSale
   projectContract: ethers.Contract
@@ -76,7 +75,7 @@ type Props = {
   switchNetworkLoading: boolean
   setSwitchNetworkLoading: React.Dispatch<React.SetStateAction<boolean>>
   approveToken: () => void
-  checkAllowance: (allowanceContract: ethers.ethers.Contract, projectAddress: string, allowance: number, projectChainId: number) => void
+  checkAllowance: (allowanceContract: ethers.ethers.Contract, projectAddress: string, allowance: number) => void
 }
 
 export const StickyMenu = ({
@@ -404,7 +403,7 @@ export const StickyMenu = ({
       const { network } = store.getState().wallet;
 
       if(project.chainId === network.chainId) {
-        await checkAllowance(allowanceContract, project.projectAddress, allowance, project.chainId);
+        await checkAllowance(allowanceContract, project.projectAddress, allowance);
       }
 
       return;
@@ -415,7 +414,7 @@ export const StickyMenu = ({
       const status = await WalletService.checkNetwork(project.chainId, network.chainId);
 
       if(status === 'changed') {
-        await checkAllowance(allowanceContract, project.projectAddress, allowance, project.chainId);
+        await checkAllowance(allowanceContract, project.projectAddress, allowance);
         setSwitchNetworkLoading(false);
       }
 
@@ -794,7 +793,6 @@ export const StickyMenu = ({
             </div>
           ) }
 
-          {/* Check this logic */}
           {
             progress < 100
             && !exceedingAllocation

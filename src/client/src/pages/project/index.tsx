@@ -220,7 +220,6 @@ export const Project = () => {
     const daysDiff = Math.ceil(DateTime.fromISO(projectStartAt).toUTC().diff(DateTime.fromISO(projectEndAt).toUTC(), 'days').days);
     const startAtDate = DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, T');
     const endAtDate = daysDiff === 0 ? DateTime.fromISO(projectEndAt).toUTC().toFormat('T') : DateTime.fromISO(projectEndAt).toUTC().toFormat('MMM dd, T');
-
     // console.log("daysDiff:", daysDiff);
     // console.log("startAtDate:", startAtDate);
     // console.log("endAtDate:", endAtDate);
@@ -255,20 +254,26 @@ export const Project = () => {
   ]);
 
   const getAllowance = (project: GetProject) => {
-    return project.sales.reduce((previous, current) => {
+    const summFullfiled = project.sales.reduce((previous, current) => {
+      return previous + (current.fulfilledAllocation);
+    }, 0);
+
+    const summMaxAll = project.sales.reduce((previous, current) => {
       const multiplier = project.isNFT ? current.pricePerToken : 1;
 
       return previous + (current.maxAllocation * multiplier);
     }, 0);
+
+    return summMaxAll - summFullfiled;
   };
 
-  const checkAllowance = async (allowanceContract: ethers.ethers.Contract, projectAddress: string, allowance: number, projectChainId: number) => {
+  const checkAllowance = async (allowanceContract: ethers.ethers.Contract, projectAddress: string, allowance: number) => {
     setTokenInfo({
       ...tokenInfo,
       status: 'pending',
     })
 
-    const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(allowanceContract, projectAddress, allowance, projectChainId);
+    const { balance, decimals, isTokenApproved } = await WalletService.checkAllowance(allowanceContract, projectAddress, allowance);
 
     setTokenInfo({
       status: 'fulfilled',
@@ -338,12 +343,6 @@ export const Project = () => {
         const allowanceContract = await WalletService.allowanceContract(projectCurrencyAbiData, projectData.projectCurrencyAddress, projectData.chainId);
         // console.log("allowanceContract:", allowanceContract);
 
-        // totalBought
-        // сделать несколько запросов для получения информации по каждому сейлу
-        // const totalBought = Promice.all(await contract.getTokenSaleParticipantInfo(sale.id.toString(), address));
-
-        // allowance = allowance - totalBought;
-
         if (componentMounted.current) {
           setProjectData({ project: projectData, projectCurrencyAbi: projectCurrencyAbiData, allowance });
           setProjectContract(contract);
@@ -351,7 +350,7 @@ export const Project = () => {
         }
 
         if(projectData.chainId === network.chainId) {
-          checkAllowance(allowanceContract, projectData.projectAddress, allowance, projectData.chainId)
+          checkAllowance(allowanceContract, projectData.projectAddress, allowance)
         }
 
         if (projectData.withWhitelist) {
