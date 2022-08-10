@@ -81,8 +81,8 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
-            "title": {"dataType":"string","required":true},
-            "shortDescription": {"dataType":"string","required":true},
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "shortDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "description": {"dataType":"string","required":true},
             "link": {"dataType":"string","required":true},
             "status": {"dataType":"boolean","required":true},
@@ -94,8 +94,8 @@ const models: TsoaRoute.Models = {
     "CreateEventDto": {
         "dataType": "refObject",
         "properties": {
-            "title": {"dataType":"string","required":true},
-            "shortDescription": {"dataType":"string","required":true},
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "shortDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "description": {"dataType":"string","required":true},
             "link": {"dataType":"string","required":true},
             "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
@@ -224,6 +224,7 @@ const models: TsoaRoute.Models = {
             "sales": {"dataType":"array","array":{"dataType":"refObject","ref":"Sale"},"required":true},
             "socialTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"SocialTask"}},
             "candidate": {"dataType":"array","array":{"dataType":"refObject","ref":"Candidate"}},
+            "heroSection": {"ref":"HeroSection","required":true},
         },
         "additionalProperties": false,
     },

@@ -107,10 +107,12 @@
 						"format": "double"
 					},
 					"title": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"shortDescription": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
 						"type": "string"
@@ -141,10 +143,12 @@
 			"CreateEventDto": {
 				"properties": {
 					"title": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"shortDescription": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
 						"type": "string"
@@ -576,6 +580,9 @@
 							"$ref": "#/components/schemas/Candidate"
 						},
 						"type": "array"
+					},
+					"heroSection": {
+						"$ref": "#/components/schemas/HeroSection"
 					}
 				},
 				"required": [
@@ -608,7 +615,8 @@
 					"showStickyMenu",
 					"whitelistProjectInfo",
 					"whitelistBasicInfo",
-					"sales"
+					"sales",
+					"heroSection"
 				],
 				"type": "object",
 				"additionalProperties": false
