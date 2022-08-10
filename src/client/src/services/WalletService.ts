@@ -62,35 +62,32 @@ export class WalletService {
     return WalletService.getContract(projectCurrencyAddress, projectCurrencyAbi, signer);
   }
 
-  public static async checkAllowance(allowanceContract: ethers.ethers.Contract, projectAddress: string, amount: number, projectChainId: number): Promise<WalletTokenData> {
-    // let networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum);
-    // const { chainId } = await networkProvider.getNetwork();
+  public static async checkAllowance(allowanceContract: ethers.ethers.Contract, projectAddress: string, amount: number): Promise<WalletTokenData> {
+    const [address] = await WalletService.getNetworkData();
 
-    // console.log(chainId === projectChainId);
+    // token address
+    const balance = await allowanceContract.balanceOf(address);
+    const decimals = await allowanceContract.decimals();
+    const value = ethers.utils.formatUnits(balance, decimals);
 
-    // if(chainId === projectChainId) {
-      const [address] = await WalletService.getNetworkData();
+    // client address, smart contract
+    // console.log("projectAddress:", projectAddress);
+    const allowance = await allowanceContract.allowance(address, projectAddress);
 
-      // token address
-      const balance = await allowanceContract.balanceOf(address);
-      const decimals = await allowanceContract.decimals();
-      const value = ethers.utils.formatUnits(balance, decimals);
+    const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
+    const allowanceNumber = WalletService.toNumber(allowanceValue);
 
-      // client address, smart contract
-      const allowance = await allowanceContract.allowance(address, projectAddress);
-      const allowanceValue = ethers.utils.formatUnits(allowance, decimals);
-      const allowanceNumber = WalletService.toNumber(allowanceValue);
+    const isTokenApproved = !!(allowanceNumber && allowanceNumber >= amount);
 
-      const isTokenApproved = !!(allowanceNumber && allowanceNumber >= amount);
+    // console.log("amount:", amount);
+    // console.log("allowanceNumber:", allowanceNumber);
+    // console.log("isTokenApproved:", isTokenApproved);
 
-      return {
-        balance: WalletService.toNumber(value),
-        isTokenApproved,
-        decimals,
-      };
-    // } else {
-    //   LoggerService.error('Error during check allowance', 'Different networks, you need to change the network first');
-    // }
+    return {
+      balance: WalletService.toNumber(value),
+      isTokenApproved,
+      decimals,
+    };
   }
 
   public static async approveToken(projectCurrencyAbi: any, projectCurrencyAddress: string, projectAddress: string, amount: number): Promise<string> {
