@@ -1,12 +1,13 @@
+import { Investor } from './../../db/entity/Investor';
 import { getRepository } from 'typeorm';
 
 import { Candidate } from '../../db/entity/Candidate';
 import { AddCandidateToWhitelistDto } from '../types/dto/WhitelistDto';
-import { getInvestor } from './investor';
+import { getInvestorOrCreate } from './investor';
 
 export const createCandidate = async (addCandidateToWhitelistDto: AddCandidateToWhitelistDto) => {
   const candidate = new Candidate();
-  const investor = await getInvestor(addCandidateToWhitelistDto.wallet);
+  const investor = await getInvestorOrCreate(addCandidateToWhitelistDto.wallet);
 
   candidate.projectId = addCandidateToWhitelistDto.projectId;
   candidate.fullName = addCandidateToWhitelistDto.fullName;
@@ -16,4 +17,13 @@ export const createCandidate = async (addCandidateToWhitelistDto: AddCandidateTo
   candidate.investorId = investor.id;
 
   await getRepository(Candidate).save(candidate);
+};
+
+export const getCandidatesByInvestorId = (investorId: Investor['id']) => {
+  return getRepository(Candidate)
+    .createQueryBuilder('candidate')
+    .leftJoinAndSelect('candidate.project', 'project')
+    .leftJoinAndSelect('project.sales', 'sales')
+    .where(`candidate.investorId = ${investorId}`)
+    .getMany();
 };

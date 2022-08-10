@@ -42,7 +42,6 @@ export interface SaleData {
   isTheSameDate: boolean
   startSale: string
   endSale: string
-  isSaleEnd: boolean
 }
 
 export interface ProjectSale {
