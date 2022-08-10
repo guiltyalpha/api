@@ -5,6 +5,7 @@ import { Project } from '../../../db/entity/Project';
 import { WrongParameterError } from '../../errors';
 import { CreateProjectDto, UpdateProjectDto } from '../../types/dto/project/ProjectDto';
 import { createSocialTasks } from './socialTask';
+import { isWhitelistingFields, isWhitelistingFieldsExisted, isWhitelistingFieldsNull } from '../../../shared/project';
 
 const dataToProject = (data: CreateProjectDto) => {
   const project = new Project();
@@ -34,34 +35,6 @@ const dataToProject = (data: CreateProjectDto) => {
   project.whitelistBasicInfo = data.whitelistBasicInfo || null;
 
   return project;
-};
-
-const isWhitelistingFields = (data: CreateProjectDto | UpdateProjectDto | Project) => {
-  let result = false;
-
-  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
-    if (data[key]) result = true;
-  });
-
-  return result;
-};
-
-const isWhitelistingFieldsExisted = (data: CreateProjectDto | UpdateProjectDto | Project) => {
-  let result = true;
-  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
-    if (!data[key]) result = false;
-  });
-
-  return result;
-};
-
-const isWhitelistingFieldsNull = (data: CreateProjectDto | UpdateProjectDto | Project) => {
-  let result = true;
-  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
-    if (data[key] !== null) result = false;
-  });
-
-  return result;
 };
 
 export const getProject = async (id: Project['id']) => {

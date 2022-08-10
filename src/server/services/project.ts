@@ -32,6 +32,7 @@ import { getPrecision } from '../../shared/getPrecision';
 import { generateS3Path } from './generateS3Path';
 import { checkIsCandidateInWhitelist } from './whitelist';
 import { checkIsTransactionTokenCorrect, generateTransactionToken, saveTransactionToken } from './authToken';
+import { isWhitelistingFieldsExisted } from '../../shared/project';
 
 const log = logger(__filename);
 
@@ -178,7 +179,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         fulfilledAllocation: aSale.fulfilledAllocation,
       };
     }),
-    withWhitelist: !!project.whitelistBasicInfo,
+    withWhitelist: isWhitelistingFieldsExisted(project),
   };
 
   return resp;
