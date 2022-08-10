@@ -91,9 +91,9 @@ export const App = () => {
                     <Route path="/project/:id" element={ <Project /> } />
                     { isDesktop && <Route path="/dashboard" element={ <Dashboard /> } /> }
                     <Route path="/whitelisting/:projectLinkTitle" element={ <Whitelisting /> } />
-                    <Route path="/terms-and-condition" exact element={ <TermsAndCondition /> } />
-                    <Route path="/privacy-policy" exact element={ <PrivacyPolicy /> } />
-                    <Route path="/launcher" exact element={ <Launcher /> } />
+                    <Route path="/terms-and-condition" element={ <TermsAndCondition /> } />
+                    <Route path="/privacy-policy" element={ <PrivacyPolicy /> } />
+                    <Route path="/launcher" element={ <Launcher /> } />
                     <Route path="/event/:eventLinkTitle" element={ <Event /> } />
                     <Route path="/404" element={ <NotFound />} />
                     <Route path="/:param" element={ <Shortener /> } />

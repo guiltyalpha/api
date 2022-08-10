@@ -313,7 +313,7 @@ const isProjectHasWhitelist = (project: Project) => {
   return !!project.whitelistBasicInfo;
 };
 
-const isNftProject = (aProject: Project) => {
+export const isNftProject = (aProject: Project) => {
   return aProject.projectType === 'INO';
 };
 

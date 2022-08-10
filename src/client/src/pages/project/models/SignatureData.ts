@@ -1,6 +1,5 @@
 import { GetProject } from "@common/interfaces";
 import { WalletData, WalletTokenData } from "@models";
-import * as ethers from 'ethers';
 
 export interface SignatureData {
   gasLimit: number
@@ -12,7 +11,6 @@ export interface SignatureData {
 export interface IProjectData {
   project: GetProject
   projectCurrencyAbi: any
-  contract: ethers.ethers.Contract
   allowance: number
 }
 
@@ -24,4 +22,17 @@ export interface IMarkdown {
 export interface ICheckButtonState {
   walletData: WalletData
   tokenData: WalletTokenData
+}
+
+export enum ProjectStatus {
+  OpenWhitelisting = 'Whitelisting Open',
+  ClosedWhitelisting = 'Whitelisting Closed',
+  Sale = 'Sale',
+  Ended = 'Ended',
+  Live = 'Live',
+  Applied = 'Applied',
+  Whitelisted = 'Whitelisted',
+  NotWhitelisted = 'Not Whitelisted',
+  NotFunded = 'Not Funded',
+  Participated = 'Participated',
 }
