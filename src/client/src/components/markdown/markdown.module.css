@@ -104,6 +104,45 @@
   color: var(--project-partners-subtitle);
 }
 
+.markdown .points-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 25px;
+}
+
+.markdown .points {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.markdown .points-image {
+  margin-bottom: 24px;
+}
+
+.markdown .points-image img {
+  max-width: 60px;
+  max-height: 60px;
+  display: block;
+  object-fit: contain;
+}
+
+.markdown .points-title {
+  margin-bottom: 8px;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+.markdown .points-text {
+  font-size: 14px;
+  line-height: 20px;
+}
+
 @media (min-width: 500px) {
   .profile {
     display: flex;
@@ -119,6 +158,12 @@
   .profile-content {
     margin-top: 0;
     margin-left: auto;
+  }
+}
+
+@media (min-width: 630px) {
+  .markdown .points {
+    width: calc(50% - 13px);
   }
 }
 
@@ -141,5 +186,9 @@
   .markdown p {
     font-size: 16px;
     line-height: 22px;
+  }
+
+  .markdown .points {
+    width: calc(33% - 15px);
   }
 }
