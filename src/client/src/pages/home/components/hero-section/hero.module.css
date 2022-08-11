@@ -222,7 +222,7 @@
 
   .text {
     flex: initial;
-    padding: 42px 25px;
+    padding: 0 25px 0 10px;
   }
 
   .button button {

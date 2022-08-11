@@ -9,7 +9,7 @@
 @media (min-width: 450px) {
   .wrapper {
     position: relative;
-    min-height: 320px;
+    min-height: 375px;
     margin-bottom: 0;
     padding: 32px 0;
     display: flex;
