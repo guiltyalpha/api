@@ -61,9 +61,21 @@ export const validateABI = () => {
           type: 'uint256',
         },
         {
-          internalType: 'uint256[]',
-          name: 'periods',
-          type: 'uint256[]',
+          components: [
+            {
+              internalType: 'uint256',
+              name: 'percentage',
+              type: 'uint256',
+            },
+            {
+              internalType: 'uint256',
+              name: 'claimDate',
+              type: 'uint256',
+            },
+          ],
+          internalType: 'struct AlphaGuiltyBase.VestingItem[]',
+          name: 'vestingItems',
+          type: 'tuple[]',
         },
       ],
     },

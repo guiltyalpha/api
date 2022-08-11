@@ -142,7 +142,7 @@ const Body = styled(BodyRoot)(
   ({ theme, mobile }) => ({
     color: 'var(--table-body-text-color)',
     fontFamily: 'var(--font-family-1)',
-    fontSize: '20px',
+    fontSize: '16px',
     lineHeight: '28px',
     fontWeight: 400,
 

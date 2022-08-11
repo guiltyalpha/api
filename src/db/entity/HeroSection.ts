@@ -37,7 +37,7 @@ export class HeroSection {
   @UpdateDateColumn()
   updatedAt!: Date;
 
-  @OneToOne(() => Project, { nullable: false, cascade: true })
+  @OneToOne(() => Project, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
   project?: Project;
   @Column({ nullable: false })

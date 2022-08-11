@@ -1,12 +1,8 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
-import {
-  createProject,
-  deleteProject,
-  getProject,
-  getWhitelistCandidates,
-  updateProject,
-} from '../../services/project';
+import { createProject, deleteProject, getProject, updateProject } from '../../services/project/project';
+import { getWhitelistCandidates } from '../../services/project/whitelist';
+
 import { CreateProjectDto, UpdateProjectDto } from '../../types/dto/project/ProjectDto';
 
 @Route('admin/project')

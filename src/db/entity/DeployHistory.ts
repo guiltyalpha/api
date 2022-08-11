@@ -18,7 +18,7 @@ export class DeployHistory {
   @CreateDateColumn()
   createdAt!: Date;
 
-  @ManyToOne(() => Sale, { nullable: false, cascade: true })
+  @ManyToOne(() => Sale, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   sale?: Sale;
   @Column({ nullable: false })

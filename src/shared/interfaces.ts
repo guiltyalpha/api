@@ -13,16 +13,21 @@ export interface GetProjects {
   projectCurrency: string | null;
   linkTitle: string | null;
   status: ProjectStatus | null;
-  network: string | {};
+  network: string | any;
   isNFT: boolean;
 }
 
 export enum ProjectStatus {
-  'Whitelisting Open' = 'Whitelisting Open',
-  'Whitelisting Closed' = 'Whitelisting Closed',
-  'Sale' = 'Sale',
-  'Ended' = 'Ended',
-  'Live' = 'Live',
+  OpenWhitelisting = 'Whitelisting Open',
+  ClosedWhitelisting = 'Whitelisting Closed',
+  Sale = 'Sale',
+  Ended = 'Ended',
+  Live = 'Live',
+  Applied = 'Applied',
+  Whitelisted = 'Whitelisted',
+  NotWhitelisted = 'Not Whitelisted',
+  NotFunded = 'Not Funded',
+  Participated = 'Participated',
 }
 
 export enum SocialMedia {
@@ -144,14 +149,6 @@ export interface DashboardProject {
 export interface DashboardProjectStatuses {
   projectId: number;
   status: string | null;
-}
-
-export enum CandidatProjectStatus {
-  'Applied' = 'Applied',
-  'Whitelisted' = 'Whitelisted',
-  'Not Whitelisted' = 'Not Whitelisted',
-  'Not Funded' = 'Not Funded',
-  'Participated' = 'Participated',
 }
 
 export interface GetPartners {

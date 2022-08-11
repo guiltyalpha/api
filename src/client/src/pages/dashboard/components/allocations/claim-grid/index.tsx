@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { ethers } from 'ethers';
 import { useSelector } from 'react-redux';
 import { Box, CircularProgress, Grid } from '@mui/material';
@@ -25,6 +25,10 @@ type Props = {
   onSuccess: () => void;
 }
 
+const defaultButtonName = 'Claim';
+const revertedTransactionCode = 0;
+const userRejectedCode = 4001;
+
 export const ClaimGrid = ({
   type,
   list,
@@ -33,9 +37,7 @@ export const ClaimGrid = ({
   network,
   onSuccess,
 }: Props) => {
-  const defaultButtonName = 'Claim';
-  const isActiveTab = type === 'active';
-
+  const componentMounted = useRef(true);
   const wallet = useSelector((state: RootState) => state.wallet);
 
   const [isSameNetwork, setIsSameNetwork] = useState<boolean>();
@@ -43,46 +45,54 @@ export const ClaimGrid = ({
   const [saleInProgress, setSaleInProgress] = useState<string>();
   const [ButtonRenamingData, setButtonRenamingData] = useState<ButtonRenamingData>({ name: defaultButtonName, saleId: null });
 
-  const onSwitchNetworkClick = () => {
+  const isActiveTab = useMemo(() => (type === 'active'), [type]);
+
+  const onSwitchNetworkClick = async () => {
     setLoading(true);
 
-    WalletService.checkNetwork(chainId, wallet.network.chainId)
-      .then((state: string) => {
-        setIsSameNetwork(state !== 'rejected');
-        setLoading(false);
-      })
-      .catch((err: any) => {
-        LoggerService.error('Error during switching network', err);
-        setLoading(false);
-      });
+    try {
+      const state = await WalletService.checkNetwork(chainId, wallet.network.chainId)
+      setIsSameNetwork(state !== 'rejected');
+      setLoading(false);
+    } catch (error) {
+      LoggerService.error('Error during switching network', error);
+      setLoading(false);
+    }
   };
 
   const resetButtonName = (saleId: string) => {
     setTimeout(() => {
-      setButtonRenamingData({ name: defaultButtonName, saleId });
+      if(componentMounted.current) {
+        setButtonRenamingData({ name: defaultButtonName, saleId });
+      }
     }, 5000);
   };
 
   const onClaimed = async (allocation: Allocation) => {
     try {
-      const [address] = await WalletService.ethereum.request({ method: 'eth_requestAccounts' });
-      const provider = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
-      const signer = provider.getSigner(address);
+      const [address] = await WalletService.getNetworkData();
+      const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, chainId);
+      const signer = networkProvider.getSigner(address);
       const contract = new ethers.Contract(allocation.projectAddress, projectAbi, signer);
 
-      setSaleInProgress(allocation.saleId);
+      if(componentMounted.current) {
+        setSaleInProgress(allocation.saleId);
+      }
 
-      const revertedTransactionCode = 0;
       const claimData = await contract.claim(allocation.saleId.toString());
-      const claimState = await provider.waitForTransaction(claimData.hash);
+      const claimState = await networkProvider.waitForTransaction(claimData.hash);
 
       if (claimState.status === revertedTransactionCode) {
         requestFailed(allocation.saleId);
+
         return;
       }
 
-      setSaleInProgress(null);
-      setButtonRenamingData({ name: 'Success', saleId: allocation.saleId });
+      if(componentMounted.current) {
+        setSaleInProgress(null);
+        setButtonRenamingData({ name: 'Success', saleId: allocation.saleId });
+      }
+
       resetButtonName(allocation.saleId);
 
       await DashboardService.updateClaimedAllocation({ saleId: +allocation.saleId, wallet: address });
@@ -94,9 +104,10 @@ export const ClaimGrid = ({
     }
   };
 
-  function requestFailed(saleId: string, error?: any) {
-    setSaleInProgress(null);
-    const userRejectedCode = 4001;
+  const requestFailed = (saleId: string, error?: any) => {
+    if(componentMounted.current) {
+      setSaleInProgress(null);
+    }
 
     if (error?.code === userRejectedCode) {
       setButtonRenamingData({ name: 'Rejected', saleId });
@@ -110,14 +121,15 @@ export const ClaimGrid = ({
   useEffect(() => {
     if (!WalletService.ethereum) return null;
 
-    const provider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
+    const networkProvider = new ethers.providers.Web3Provider(WalletService.ethereum, 'any');
 
-    provider.on('network', (newNetwork) => {
+    networkProvider.on('network', (newNetwork) => {
       setIsSameNetwork(newNetwork && newNetwork.chainId === chainId);
     });
 
-    return function cleanup() {
-      provider.off('network');
+    return () => {
+      componentMounted.current = false;
+      networkProvider.off('network');
     };
   }, []);
 
@@ -151,7 +163,6 @@ export const ClaimGrid = ({
                       >
                         <ClaimButton
                           allocation={ allocation }
-                          type="primary"
                           className="c-full-width"
                           buttonRenamingData={ ButtonRenamingData }
                           saleInProgress={ saleInProgress }

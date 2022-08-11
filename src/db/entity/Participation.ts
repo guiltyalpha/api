@@ -27,13 +27,13 @@ export class Participation {
   })
   claimedAllocation!: number;
 
-  @ManyToOne(() => Sale, { nullable: false, cascade: true })
+  @ManyToOne(() => Sale, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   sale!: Sale;
   @Column({ nullable: false })
   saleId!: number;
 
-  @ManyToOne(() => Investor, { nullable: false, cascade: true })
+  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   investor!: Investor;
   @Column({ nullable: false })

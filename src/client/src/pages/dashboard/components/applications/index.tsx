@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 import classNames from 'classnames';
 import { DateTime } from 'luxon';
 
-import { ITableColumn, IApplication, DropListItem, EApplicationStatuses } from '@models';
+import { ITableColumn, IApplication, DropListItem } from '@models';
 import { Table, Link } from '@components';
 
 import { IProject } from '../../models';
@@ -28,7 +28,7 @@ export const Applications = ({
         <Link
           style={ { color: 'var(--table-body-text-color)', opacity: status !== 'Whitelisted' ? .5 : 1 } }
           underline="hover"
-          to={ linkTitle }
+          to={ `/project/${linkTitle}` }
         >
             { projectName }
         </Link>
@@ -61,12 +61,17 @@ export const Applications = ({
       header: 'Sale date',
       render: ({ projectStartAt, projectEndAt, status }: IApplication) => {
         let date;
-        const daysDifference = Math.ceil(DateTime.fromISO(projectStartAt).toUTC().diff(DateTime.fromISO(projectEndAt).toUTC(), 'days').days)
 
-        if(daysDifference === 0) {
-          date = `${DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, HH:mm')} - ${DateTime.fromISO(projectEndAt).toUTC().toFormat('HH:mm')} UTC`;
+        if(projectStartAt && projectEndAt) {
+          const daysDifference = Math.ceil(DateTime.fromISO(projectStartAt).toUTC().diff(DateTime.fromISO(projectEndAt).toUTC(), 'days').days)
+
+          if(daysDifference === 0) {
+            date = `${DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, HH:mm')} - ${DateTime.fromISO(projectEndAt).toUTC().toFormat('HH:mm')} UTC`;
+          } else {
+            date = `${DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, HH:mm')} - ${DateTime.fromISO(projectEndAt).toUTC().toFormat('MMM dd, HH:mm')} UTC`;;
+          }
         } else {
-          date = `${DateTime.fromISO(projectStartAt).toUTC().toFormat('MMM dd, HH:mm')} - ${DateTime.fromISO(projectEndAt).toUTC().toFormat('MMM dd, HH:mm')} UTC`;;
+          date = 'TBA';
         }
 
         return (
@@ -80,9 +85,11 @@ export const Applications = ({
     {
       header: 'Status',
       render: ({ status }: IApplication) => {
+        const projStatus = status || 'Applied';
+        const classStatus = projStatus.toLowerCase().replace(' ', '-');
 
         return (
-          <p className={ classNames(st[EApplicationStatuses[status]], 'c-font-13-28 c-fw-500') } style={ { opacity: status !== 'Whitelisted' ? .5 : 1 } }>{ status.toUpperCase() }</p>
+          <p className={ classNames(st[classStatus], 'c-font-13-28 c-letter-spacing-2 c-fw-500') } style={ { opacity: status !== 'Whitelisted' ? .5 : 1 } }>{ projStatus.toUpperCase() }</p>
         )
       },
       width: '23%',
@@ -92,7 +99,7 @@ export const Applications = ({
       render: ({ linkTitle }) => (
         <Link
           underline="hover"
-          to={ linkTitle }
+          to={ `/project/${linkTitle}` }
         >
             Details
         </Link>

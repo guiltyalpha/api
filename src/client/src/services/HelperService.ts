@@ -28,6 +28,14 @@ export class HelperService {
     return Math.floor(n * index) / index;
   }
 
+  public static parseMd(text: string) {
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      return text;
+    }
+  }
+
   public static sortProjects(projects: GroupedProjects): GroupedProjects {
     const { liveProjects, previousProjects, upcomingProjects } = projects;
 
@@ -81,13 +89,25 @@ export class HelperService {
     };
   }
 
-  public static parseMd(text: string): string {
-    try {
-      return JSON.parse(text);
-    } catch (e) {
-      LoggerService.error('Error during parsing JSON', e);
-    }
+  public static setIntervalTimer(time: number, cb: any) {
+    const intervalId = setInterval(() => cb(), time || 0);
 
+    return intervalId;
+  }
+
+  public static clearIntervalTimer(intervalId: ReturnType<typeof setInterval>) {
+    if (intervalId) {
+      clearInterval(intervalId);
+    }
+  }
+
+  public static hex_to_ascii(str: string): string {
+    const hex  = str.toString();
+    let text = '';
+
+    for (let n = 0; n < hex.length; n += 2) {
+      text += String.fromCharCode(parseInt(hex.substr(n, 2), 16));
+    }
     return text;
   };
 }

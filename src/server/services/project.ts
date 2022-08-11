@@ -94,9 +94,9 @@ export const getNftGasLimmit = async (sale: Sale, node: string, amount: number):
   const web3 = new Web3(node);
   const erc721Contract = new web3.eth.Contract(ERC721ABI as AbiItem[], tokenAddress);
   const tokenBalance = await erc721Contract.methods.balanceOf(tokenHolderAddress).call();
-  let generalGasLimit = 180000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
+  let generalGasLimit = 1800000 + (amount - 1) * 40000 + parseInt(tokenBalance) * 5500;
 
-  if (sale.vesting.length == 0) {
+  if (sale.vesting.length == 1 && sale.vesting[0].claimDate == 0) {
     const claimungGas = 100000 + (amount - 1) * 60000 + parseInt(tokenBalance) * 5500;
     generalGasLimit = generalGasLimit + claimungGas;
   }
@@ -313,7 +313,7 @@ const isProjectHasWhitelist = (project: Project) => {
   return !!project.whitelistBasicInfo;
 };
 
-const isNftProject = (aProject: Project) => {
+export const isNftProject = (aProject: Project) => {
   return aProject.projectType === 'INO';
 };
 
@@ -358,19 +358,24 @@ export const heroSection = async () => {
 const getProjectStatusForHomeAndProjectPage = (project: Project): ProjectStatus | null => {
   const now = new Date();
 
-  if (!project.projectEndAt || !project.projectStartAt) return null;
+  if (
+    project.subscribeEndAt &&
+    project.subscribeStartAt &&
+    project.subscribeEndAt > now &&
+    project.subscribeStartAt < now
+  ) {
+    return ProjectStatus.OpenWhitelisting;
+  }
 
-  if (project.projectEndAt < now) return ProjectStatus.Ended;
+  if (project.subscribeEndAt && project.subscribeEndAt < now) {
+    return ProjectStatus.ClosedWhitelisting;
+  }
 
-  if (project.projectStartAt < now && project.projectEndAt > now) return ProjectStatus.Sale;
+  if (project.projectStartAt && project.projectEndAt && project.projectStartAt < now && project.projectEndAt > now) {
+    return ProjectStatus.Sale;
+  }
 
-  if (!project.subscribeEndAt || !project.subscribeStartAt) return null;
-
-  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
-
-  if (project.subscribeEndAt < now && project.projectStartAt > now) return ProjectStatus['Whitelisting Closed'];
-
-  if (project.subscribeEndAt > now && project.subscribeStartAt < now) return ProjectStatus['Whitelisting Open'];
+  if (project.projectEndAt && project.projectEndAt < now) return ProjectStatus.Ended;
 
   return null;
 };

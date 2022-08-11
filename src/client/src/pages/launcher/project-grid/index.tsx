@@ -5,8 +5,6 @@ import { GetProjects } from "@common/interfaces"
 import { HelperService, DateService  } from '@services';
 import { ProjectCard } from '@components';
 
-import { ProjectStatusService } from '@pages/home/services';
-
 type Props = {
   projects: GetProjects[]
   title: string
@@ -45,12 +43,7 @@ export const ProjectGrid = ({
               img={ item.previewImage }
               network={ item.network as any }
               raise={ item.hardcap ? `${HelperService.addNumberSeparator(item.hardcap)} ${ item.projectCurrency }` : ''}
-              status={ ProjectStatusService.getProjectStatus({
-                subscribeStartAt: item.subscribeStartAt,
-                subscribeEndAt: item.subscribeEndAt,
-                projectStartAt: item.projectStartAt,
-                projectEndAt: item.projectEndAt,
-              }) }
+              status={ item.status }
               saleDate={ DateService.formatDateWithYear(item.projectStartAt) }
               projectName={ item.projectName }
               isNFT={ item.isNFT }

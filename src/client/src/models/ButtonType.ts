@@ -1,4 +1,4 @@
-export type ButtonType = 'primary' | 'secondary' | 'outlined' | 'ghost' | 'link' | 'w-primary' | 'checked' | 'error';
+export type ButtonType = 'primary' | 'secondary' | 'outlined' | 'ghost' | 'link' | 'w-primary' | 'checked' | 'checked-disabled' | 'error';
 
 export const BtnSizes: any = {
   small: {
@@ -223,5 +223,13 @@ export const BtnTypes: any = {
       color: 'var(--button-link-disabled-text-color)',
       cursor: 'not-allowed',
     },
+  },
+};
+
+BtnTypes['checked-disabled'] = {
+  ...BtnTypes.checked,
+  '&:disabled': {
+    background: 'var(--button-checked-background-color)',
+    cursor: 'not-allowed',
   },
 };

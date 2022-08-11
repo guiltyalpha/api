@@ -16,9 +16,9 @@ create migration - npm run typeorm -- migration:generate -n 'init'
 
 How to run tests:
 
-1. sudo docker-compose -f docker-compose.test.yml up --build
-2. npm run typeormTest -- migration:run
-3. npm run test
+create test database with same connection options
+npm run test // run all tests
+npm run test admin/project // run specific test test/endpoints/admin/project.test.ts
 
 Migrations:
 

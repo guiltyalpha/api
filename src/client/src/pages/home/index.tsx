@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 
 import { store } from '@store/store';
-import { GetProjects, HeroSectionData } from '@common/interfaces';
+import { GetProjects, HeroSectionData, GetPartners } from '@common/interfaces';
 import { LoggerService, HelperService } from '@services';
 
 import { Loader, Button } from '@components';
@@ -13,7 +13,6 @@ import { HeroSections } from './components/hero-section';
 import { ProjectGrid } from './components/project-grid';
 import { FAQsSection } from './components/faqs-section';
 import { Partners } from './components/partners';
-import { PartnerInfo } from '@pages/home/models';
 
 export const Home = () => {
   const componentMounted = useRef(true);
@@ -22,14 +21,15 @@ export const Home = () => {
   const [upcomingProjects, setUpcomingProjects] = useState<GetProjects[] | null>(null);
   const [liveProjects, setLiveProjects] = useState<GetProjects[] | null>(null);
   const [heroSection, setHeroSection] = useState<HeroSectionData[]>([]);
-  const [partners, setPartners] = useState<PartnerInfo[]>([]);
+  const [partners, setPartners] = useState<GetPartners[]>([]);
 
   const getProjects = async () => {
     const networks = store.getState().wallet.networks;
 
     try {
-      const [allProjects, heroSection, partnersData]: [GetProjects[], HeroSectionData[], PartnerInfo[]] =
+      const [allProjects, heroSection, partnersData]: [GetProjects[], HeroSectionData[], GetPartners[]] =
         await Promise.all([HomeService.getProjects(), HomeService.getHeroSection(), HomeService.getPartners()]);
+
       const groupedProjects = HelperService.groupProjects(allProjects, networks);
       const sortedProjects = HelperService.sortProjects(groupedProjects);
 

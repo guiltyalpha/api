@@ -11,6 +11,11 @@ import {
 import { DeployHistory } from './DeployHistory';
 import { Project } from './Project';
 
+export interface VestingItem {
+  percentage: number;
+  claimDate: number;
+}
+
 @Entity()
 export class Sale {
   @PrimaryGeneratedColumn()
@@ -40,9 +45,14 @@ export class Sale {
 
   @Column('jsonb', {
     unique: false,
-    default: [100, 0],
+    default: [
+      {
+        percentage: 100,
+        claimDate: 0,
+      },
+    ],
   })
-  vesting!: number[];
+  vesting!: VestingItem[];
 
   @Column('numeric', {
     unique: false,
@@ -123,7 +133,7 @@ export class Sale {
   })
   fulfilledAllocation!: number;
 
-  @ManyToOne(() => Project, { nullable: false, cascade: true })
+  @ManyToOne(() => Project, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   project!: Project;
   @Column({ nullable: false })

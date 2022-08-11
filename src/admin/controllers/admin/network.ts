@@ -21,8 +21,8 @@ export class NetworkController extends Controller {
    */
   @Post()
   public async createNetwork(@Body() createNetworkDto: CreateNetworkDto) {
-    await createNetwork(createNetworkDto);
-    return { success: true };
+    const networkId = await createNetwork(createNetworkDto);
+    return { id: networkId };
   }
 
   /**

@@ -1,5 +1,10 @@
 import { Body, Controller, Delete, Get, Path, Post, Put, Route, Security, Tags } from 'tsoa';
-import { createHeroSection, deleteHeroSection, getHeroSections, updateHeroSection } from '../../services/project';
+import {
+  createHeroSection,
+  deleteHeroSection,
+  getHeroSections,
+  updateHeroSection,
+} from '../../services/project/heroSection';
 import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../../types/dto/HeroSectionDto';
 
 @Route('admin/main')

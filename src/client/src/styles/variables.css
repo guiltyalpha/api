@@ -28,6 +28,7 @@
   --color-b18: #4d5151;
   --color-b19: #6d6f6f;
   --color-b20: #000;
+  --color-b21: #3f4646;
 
   /* orange */
   --color-o3: #fc5b3f;
@@ -113,7 +114,7 @@
   --button-primary-hover-background-color: var(--color-gr4);
   --button-primary-pressed-background-color: var(--color-gr5);
   --button-primary-focus-background-color: var(--color-gr4);
-  --button-primary-disabled-background-color: var(--color-b2);
+  --button-primary-disabled-background-color: var(--color-b21);
 
   /* button secondary */
   --button-secondary-text-color: var(--color-g8);
@@ -121,7 +122,7 @@
   --button-secondary-hover-background-color: var(--color-wr-02);
   --button-secondary-pressed-background-color: var(--color-wr-03);
   --button-secondary-focus-background-color: var(--color-wr-02);
-  --button-secondary-disabled-background-color: var(--color-b2);
+  --button-secondary-disabled-background-color: var(--color-b21);
 
   /* button ghost */
   --button-ghost-text-color: var(--color-g8);
@@ -130,7 +131,7 @@
   --button-ghost-pressed-background-color: var(--color-wr-03);
   --button-ghost-focus-background-color: var(--color-b12);
   --button-ghost-focus-border-color: var(--color-b14);
-  --button-ghost-disabled-background-color: var(--color-b2);
+  --button-ghost-disabled-background-color: var(--color-b21);
 
   /* button outlined */
   --button-outlined-text-color: var(--color-g8);
@@ -139,7 +140,7 @@
   --button-outlined-hover-background-color: var(--color-b1);
   --button-outlined-pressed-background-color: var(--color-b1);
   --button-outlined-focus-background-color: var(--color-b1);
-  --button-outlined-disabled-background-color: var(--color-b2);
+  --button-outlined-disabled-background-color: var(--color-b21);
 
   /* button w-primary */
   --button-wprimary-text-color: var(--color-b0);
@@ -148,7 +149,7 @@
   --button-wprimary-border-color: var(--color-gr2);
   --button-wprimary-pressed-background-color: var(--color-g13);
   --button-wprimary-focus-background-color: var(--color-g13);
-  --button-wprimary-disabled-background-color: var(--color-b2);
+  --button-wprimary-disabled-background-color: var(--color-b21);
 
   /* button checked */
   --button-checked-text-color: var(--color-gr2);
@@ -157,7 +158,7 @@
   --button-checked-border-color: var(--color-gr2);
   --button-checked-pressed-background-color: var(--color-gr7);
   --button-checked-focus-background-color: var(--color-gr7);
-  --button-checked-disabled-background-color: var(--color-b2);
+  --button-checked-disabled-background-color: var(--color-b21);
   --button-checked-disabled-text-color: var(--color-b0);
 
   /* button error */
@@ -167,7 +168,7 @@
   --button-error-border-color: var(--color-o3);
   --button-error-pressed-background-color: var(--color-o4-0);
   --button-error-focus-background-color: var(--color-o4-0);
-  --button-error-disabled-background-color: var(--color-b2);
+  --button-error-disabled-background-color: var(--color-b21);
   --button-error-disabled-text-color: var(--color-b0);
 
   /* button link */
