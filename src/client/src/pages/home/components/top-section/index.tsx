@@ -1,6 +1,4 @@
 import React from 'react';
-// import classnames from 'classnames';
-
 import AlfaGuiltyImg from '../../../../../img/AlfaGuilty.png';
 
 import st from './top-section.module.css';
