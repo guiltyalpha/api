@@ -22,11 +22,11 @@ export const Event = () => {
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [eventData, setEventData] = useState<GetEvent>(null);
 
-  const getEventData = async () => {
+  const getEventData = async (eventLinkTitle: string) => {
     setIsLoaded(false);
 
     try {
-      const eventData = await EventService.getEvent();
+      const eventData = await EventService.getEvent(eventLinkTitle);
       if(eventData.link !== eventLinkTitle) {
         navigate("/404");
       }
@@ -42,9 +42,8 @@ export const Event = () => {
     }
   };
 
-
   useEffect(() => {
-    eventLinkTitle ? getEventData() : navigate("/404");
+    eventLinkTitle ? getEventData(eventLinkTitle) : navigate("/404");
 
     return () => {
       componentMounted.current = false;

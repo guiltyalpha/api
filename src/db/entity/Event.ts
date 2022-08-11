@@ -23,12 +23,12 @@ export class Event {
   description!: string;
 
   @Column('varchar', {
-    unique: false,
+    unique: true,
   })
   link!: string;
 
   @Column('boolean', { default: false })
-  status!: boolean;
+  isBanner!: boolean;
 
   @CreateDateColumn()
   createdAt!: Date;
