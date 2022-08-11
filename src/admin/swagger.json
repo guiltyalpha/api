@@ -107,19 +107,18 @@
 						"format": "double"
 					},
 					"title": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"shortDescription": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
 						"type": "string"
 					},
 					"link": {
 						"type": "string"
-					},
-					"status": {
-						"type": "boolean"
 					},
 					"createdAt": {
 						"type": "string",
@@ -132,7 +131,6 @@
 					"shortDescription",
 					"description",
 					"link",
-					"status",
 					"createdAt"
 				],
 				"type": "object",
@@ -141,20 +139,18 @@
 			"CreateEventDto": {
 				"properties": {
 					"title": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"shortDescription": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
 						"type": "string"
 					},
 					"link": {
 						"type": "string"
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
 					}
 				},
 				"required": [
@@ -182,10 +178,6 @@
 					},
 					"link": {
 						"type": "string",
-						"nullable": true
-					},
-					"status": {
-						"type": "boolean",
 						"nullable": true
 					}
 				},
@@ -576,6 +568,9 @@
 							"$ref": "#/components/schemas/Candidate"
 						},
 						"type": "array"
+					},
+					"heroSection": {
+						"$ref": "#/components/schemas/HeroSection"
 					}
 				},
 				"required": [
@@ -608,7 +603,8 @@
 					"showStickyMenu",
 					"whitelistProjectInfo",
 					"whitelistBasicInfo",
-					"sales"
+					"sales",
+					"heroSection"
 				],
 				"type": "object",
 				"additionalProperties": false

@@ -11,26 +11,26 @@ const dataToEvent = (eventDto: CreateEventDto) => {
   event.shortDescription = eventDto.shortDescription;
   event.description = eventDto.description;
   event.link = eventDto.link;
-  event.status = eventDto.status || false;
+  event.isBanner = eventDto.isBanner || false;
 
   return event;
 };
 
-const setOtherEventUnavaliable = async (id: Event['id']) => {
+const setOtherEventWithoutBanner = async (id: Event['id']) => {
   const eventRepository = getRepository(Event);
 
   await eventRepository.update(
     {
       id: Not(id),
     },
-    { status: false },
+    { isBanner: false },
   );
 };
 
 export const createEvent = async (eventDto: CreateEventDto) => {
   const savedEvent = await getRepository(Event).save(dataToEvent(eventDto));
 
-  if (eventDto.status) await setOtherEventUnavaliable(savedEvent.id);
+  if (eventDto.isBanner) await setOtherEventWithoutBanner(savedEvent.id);
 
   return savedEvent.id;
 };
@@ -46,7 +46,7 @@ export const updateEvent = async (id: number, eventDto: UpdateEventDto) => {
 
   await eventRepository.save(updatedEvent);
 
-  if (eventDto.status) await setOtherEventUnavaliable(id);
+  if (eventDto.isBanner) await setOtherEventWithoutBanner(id);
 };
 
 export const deleteEvent = async (id: Event['id']) => {
@@ -54,7 +54,7 @@ export const deleteEvent = async (id: Event['id']) => {
   const event = await eventRepository.findOne(id);
 
   if (!event) throw new WrongParameterError(`event doesn't exist`);
-  if (event.status) throw new WrongParameterError(`active event can't be deleted`);
+  if (event.isBanner) throw new WrongParameterError(`event with banner can't be deleted`);
 
   await eventRepository.delete(id);
 };
