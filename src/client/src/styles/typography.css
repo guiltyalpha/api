@@ -42,6 +42,14 @@
   color: var(--color-o3);
 }
 
+.c-font-color-5 {
+  color: var(--color-g8);
+}
+
+.c-font-color-6 {
+  color: var(--color-g14);
+}
+
 .c-fw-400 {
   font-weight: 400;
 }
@@ -288,6 +296,11 @@
   .c-lg-font-48-56 {
     font-size: 48px;
     line-height: 56px;
+  }
+
+  .c-lg-font-60-60 {
+    font-size: 60px;
+    line-height: 60px;
   }
 }
 
