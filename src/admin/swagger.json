@@ -120,6 +120,9 @@
 					"link": {
 						"type": "string"
 					},
+					"isBanner": {
+						"type": "boolean"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -131,6 +134,7 @@
 					"shortDescription",
 					"description",
 					"link",
+					"isBanner",
 					"createdAt"
 				],
 				"type": "object",
@@ -151,6 +155,10 @@
 					},
 					"link": {
 						"type": "string"
+					},
+					"isBanner": {
+						"type": "boolean",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -178,6 +186,10 @@
 					},
 					"link": {
 						"type": "string",
+						"nullable": true
+					},
+					"isBanner": {
+						"type": "boolean",
 						"nullable": true
 					}
 				},
@@ -910,6 +922,90 @@
 					"projectId": {
 						"type": "number",
 						"format": "double",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyEvent": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"shortDescription",
+					"description",
+					"status",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateLoyaltyEventDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"shortDescription",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateLoyaltyEventDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"status": {
+						"type": "boolean",
 						"nullable": true
 					}
 				},
@@ -2425,6 +2521,178 @@
 					}
 				],
 				"parameters": []
+			}
+		},
+		"/admin/loyalty-event": {
+			"get": {
+				"operationId": "GetLoyaltyEvents",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyEvent"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get all loyalty events",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateLoyaltyEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new loyalty event",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateLoyaltyEventDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/loyalty-event/{loyaltyEventId}": {
+			"put": {
+				"operationId": "UpdateLoyaltyEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update loyalty event by loyaltyEventId",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "loyaltyEventId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateLoyaltyEventDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteLoyaltyEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete loyalty event by loyaltyEventId",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "loyaltyEventId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
 			}
 		},
 		"/admin/network": {

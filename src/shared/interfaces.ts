@@ -165,5 +165,12 @@ export interface GetEvent {
   shortDescription: string | null;
   description: string;
   link: string;
+  isBanner: boolean;
+  bucket: string;
+}
+export interface GetLoyaltyEvent {
+  title: string | null;
+  shortDescription: string | null;
+  description: string;
   bucket: string;
 }
