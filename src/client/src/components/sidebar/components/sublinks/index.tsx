@@ -14,7 +14,7 @@ type Props = {
   openedMenu: number,
   link: IMenuItem,
   handleOpenMenu: (id: number) => void,
-  status: boolean,
+  status: 'active' | 'new' | 'soon',
 }
 
 export const Sublinks = ({
@@ -27,7 +27,7 @@ export const Sublinks = ({
 
   return (
     <>
-      { status ? (
+      { (status === 'active' || status === 'new') && (
         <>
           <button
             className={ classnames({ 'active':  openedMenu === link.id || link.id === (PATHS as any)[location.pathname] }, 'c-button-main c-font-14-24') }
@@ -91,7 +91,9 @@ export const Sublinks = ({
             </ul>
           ) }
         </>
-      ) : (
+      ) }
+
+      {  status === 'soon' && (
         <p className="c-button-main c-button-disabled c-font-14-24">
           { link.icon && (
             <Icon

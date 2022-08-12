@@ -6,5 +6,6 @@ export { Shortener } from './shortener';
 export { NotFound } from './not-found';
 export { Launcher } from './launcher';
 export { Project } from './project';
+export { Loyalty } from './loyalty';
 export { Event } from './event';
 export { Home } from './home';
