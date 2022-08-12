@@ -5,7 +5,6 @@ import { Project } from '../../../db/entity/Project';
 import { WrongParameterError } from '../../errors';
 import { CreateProjectDto, UpdateProjectDto } from '../../types/dto/project/ProjectDto';
 import { createSocialTasks } from './socialTask';
-import { isWhitelistingFields, isWhitelistingFieldsExisted, isWhitelistingFieldsNull } from '../../../shared/project';
 
 const dataToProject = (data: CreateProjectDto) => {
   const project = new Project();
@@ -84,4 +83,32 @@ export const deleteProject = async (id: Project['id']) => {
 
   project.deletedAt = new Date();
   return getRepository(Project).save(project);
+};
+
+const isWhitelistingFields = (data: CreateProjectDto | UpdateProjectDto | Project) => {
+  let result = false;
+
+  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
+    if (data[key]) result = true;
+  });
+
+  return result;
+};
+
+const isWhitelistingFieldsExisted = (data: CreateProjectDto | UpdateProjectDto | Project) => {
+  let result = true;
+  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
+    if (!data[key]) result = false;
+  });
+
+  return result;
+};
+
+const isWhitelistingFieldsNull = (data: CreateProjectDto | UpdateProjectDto | Project) => {
+  let result = true;
+  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
+    if (data[key] !== null) result = false;
+  });
+
+  return result;
 };

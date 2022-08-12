@@ -32,7 +32,6 @@ import { getPrecision } from '../../shared/getPrecision';
 import { generateS3Path } from './generateS3Path';
 import { checkIsCandidateInWhitelist } from './whitelist';
 import { checkIsTransactionTokenCorrect, generateTransactionToken, saveTransactionToken } from './authToken';
-import { isWhitelistingFieldsExisted } from '../../shared/project';
 
 const log = logger(__filename);
 
@@ -183,6 +182,15 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
   };
 
   return resp;
+};
+
+const isWhitelistingFieldsExisted = (data: Project) => {
+  let result = true;
+  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
+    if (!data[key]) result = false;
+  });
+
+  return result;
 };
 
 export const saveFulfilledAllocationForSale = async (
