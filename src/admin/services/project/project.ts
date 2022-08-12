@@ -1,9 +1,11 @@
+import { WhitelistingError } from './../../errors/whitelistingError';
 import { getRepository } from 'typeorm';
 
 import { Project } from '../../../db/entity/Project';
 import { WrongParameterError } from '../../errors';
 import { CreateProjectDto, UpdateProjectDto } from '../../types/dto/project/ProjectDto';
 import { createSocialTasks } from './socialTask';
+import { isWhitelistingFields, isWhitelistingFieldsExisted, isWhitelistingFieldsNull } from '../../../shared/project';
 
 const dataToProject = (data: CreateProjectDto) => {
   const project = new Project();
@@ -17,8 +19,6 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectType = data.projectType;
   project.projectDescription = data.projectDescription;
   project.projectName = data.projectName;
-  project.subscribeEndAt = data.subscribeEndAt || null;
-  project.subscribeStartAt = data.subscribeStartAt || null;
   project.tokenAddress = data.tokenAddress || null;
   project.tokenSymbol = data.tokenSymbol;
   project.shortDescription = data.shortDescription;
@@ -29,6 +29,8 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectCurrencyIcon = data.projectCurrencyIcon;
   project.network = data.network;
   project.linkTitle = data.linkTitle;
+  project.subscribeEndAt = data.subscribeEndAt || null;
+  project.subscribeStartAt = data.subscribeStartAt || null;
   project.whitelistProjectInfo = data.whitelistProjectInfo || null;
   project.whitelistBasicInfo = data.whitelistBasicInfo || null;
 
@@ -40,6 +42,9 @@ export const getProject = async (id: Project['id']) => {
 };
 
 export const createProject = async (data: CreateProjectDto) => {
+  if (isWhitelistingFields(data) && !isWhitelistingFieldsExisted(data)) {
+    throw new WhitelistingError(`required whitelisting fields don't exist in request`);
+  }
   const project = dataToProject(data);
   const savedProject = await getRepository(Project).save(project);
 
@@ -50,7 +55,7 @@ export const createProject = async (data: CreateProjectDto) => {
   return savedProject.id;
 };
 
-export const updateProject = async (id: Project['id'], data: UpdateProjectDto) => {
+export const updateProject = async (id: Project['id'], dataDto: UpdateProjectDto) => {
   const projectRepository = getRepository(Project);
   const project = await projectRepository.findOne({
     id,
@@ -58,7 +63,14 @@ export const updateProject = async (id: Project['id'], data: UpdateProjectDto) =
 
   if (!project) throw new WrongParameterError(`project doesn't exist`);
 
-  const updatedProject = { ...project, ...data } as Project;
+  if (
+    (isWhitelistingFields(dataDto) && !isWhitelistingFieldsExisted(dataDto)) ||
+    (isWhitelistingFieldsExisted(project) && !isWhitelistingFieldsNull(dataDto))
+  ) {
+    throw new WhitelistingError(`required whitelisting fields don't exist in request`);
+  }
+
+  const updatedProject = { ...project, ...dataDto } as Project;
   await projectRepository.save(updatedProject);
 };
 
