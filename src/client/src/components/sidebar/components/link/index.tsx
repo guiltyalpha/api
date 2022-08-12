@@ -10,7 +10,7 @@ import { IMenuItem } from '../../models';
 
 type Props = {
   link: IMenuItem
-  status: boolean
+  status: 'active' | 'new' | 'soon'
 }
 
 export const SLink = ({
@@ -21,7 +21,7 @@ export const SLink = ({
 
   return (
     <>
-      { status ? (
+      { (status === 'active' || status === 'new') && (
         <>
           { link.type === 'self' ? (
             <NavLink
@@ -41,6 +41,8 @@ export const SLink = ({
               ) }
 
               <span>{ link.title }</span>
+
+              { status === 'new' && <span className="c-button-disabled-new c-font-12-15">NEW</span> }
             </NavLink>
           ) : (
             <a
@@ -65,7 +67,9 @@ export const SLink = ({
             </a>
           )}
         </>
-      ) : (
+      ) }
+
+      { status === 'soon' && (
         <p className="c-button-main c-button-disabled c-font-14-24">
           { link.icon && (
             <Icon
@@ -78,7 +82,7 @@ export const SLink = ({
 
           <span className="c-button-disabled-soon c-font-12-15">SOON</span>
         </p>
-      )}
+      ) }
     </>
   );
 };

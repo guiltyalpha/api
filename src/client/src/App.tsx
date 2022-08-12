@@ -16,6 +16,7 @@ import {
   NotFound,
   Launcher,
   Project,
+  Loyalty,
   Event,
   Home,
 } from '@pages';
@@ -94,6 +95,7 @@ export const App = () => {
                     <Route path="/terms-and-condition" element={ <TermsAndCondition /> } />
                     <Route path="/privacy-policy" element={ <PrivacyPolicy /> } />
                     <Route path="/launcher" element={ <Launcher /> } />
+                    <Route path="/loyalty" element={ <Loyalty /> } />
                     <Route path="/event/:eventLinkTitle" element={ <Event /> } />
                     <Route path="/404" element={ <NotFound />} />
                     <Route path="/:param" element={ <Shortener /> } />
