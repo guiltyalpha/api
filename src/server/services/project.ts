@@ -178,10 +178,19 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
         fulfilledAllocation: aSale.fulfilledAllocation,
       };
     }),
-    withWhitelist: !!project.whitelistBasicInfo,
+    withWhitelist: isWhitelistingFieldsExisted(project),
   };
 
   return resp;
+};
+
+const isWhitelistingFieldsExisted = (data: Project) => {
+  let result = true;
+  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
+    if (!data[key]) result = false;
+  });
+
+  return result;
 };
 
 export const saveFulfilledAllocationForSale = async (
