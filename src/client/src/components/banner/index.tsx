@@ -14,9 +14,9 @@ export const Banner = () => {
   return (
     <section className={ st.wrapper }>
       <div className={ classNames(st.content, 'c-user-select-none') }>
-        <div className={ st.image }>
+        {/* <div className={ st.image }>
           <img src="" alt="" />
-        </div>
+        </div> */}
 
         <p className={ classNames('c-font-16-22 c-fw-500') }>Online meetup of KOLs among launchpads – Wednesday, September 7th.</p>
 
