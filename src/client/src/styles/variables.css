@@ -83,6 +83,7 @@
   --app-background-color: var(--color-b4);
 
   /* text */
+  --text-color-1: var(--color-b0);
   --text-color-2: var(--color-g8);
 
   /* text link */
