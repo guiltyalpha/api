@@ -3,7 +3,7 @@ export class CreateEventDto {
   shortDescription!: string | null;
   description!: string;
   link!: string;
-  status?: boolean | null;
+  isBanner?: boolean | null;
 }
 
 export class UpdateEventDto {
@@ -11,5 +11,5 @@ export class UpdateEventDto {
   shortDescription?: string | null;
   description?: string | null;
   link?: string | null;
-  status?: boolean | null;
+  isBanner?: boolean | null;
 }

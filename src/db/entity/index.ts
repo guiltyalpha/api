@@ -12,6 +12,7 @@ import { ShortLink } from './ShortLink';
 import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
 import { Event } from './Event';
+import { LoyaltyEvent } from './LoyaltyEvent';
 
 export const entities = [
   AuthToken,
@@ -28,6 +29,7 @@ export const entities = [
   ShortLink,
   Partner,
   Event,
+  LoyaltyEvent,
 ];
 
 export {
@@ -43,4 +45,5 @@ export {
   SocialTask,
   Candidate,
   ShortLink,
+  LoyaltyEvent,
 };
