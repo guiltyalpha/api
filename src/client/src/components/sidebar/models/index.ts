@@ -7,19 +7,20 @@ export interface IMenuItem {
   icon?: string
   sublist?: IMenuItem[]
   type?: 'self' | 'redirect'
-  status: boolean
+  status: 'active' | 'new' | 'soon'
   closeMenu?: boolean
 }
 
 export enum PATH_IDS {
   HOME = 1,
-  COMMUNITY = 2,
-  LAUNCHPAD = 3,
-  MARKETPLACE = 4,
-  DASHBOARD = 5,
-  KNOWLEDGE = 6,
-  CALENDAR = 7,
-  MORE = 8,
+  LOYALTY = 2,
+  COMMUNITY = 3,
+  LAUNCHPAD = 4,
+  MARKETPLACE = 5,
+  DASHBOARD = 6,
+  KNOWLEDGE = 7,
+  CALENDAR = 8,
+  MORE = 9,
 }
 
 export const MENU: IMenuItem[] = [
@@ -29,21 +30,30 @@ export const MENU: IMenuItem[] = [
     icon: 'menu-home',
     title: 'Home',
     type: 'self',
-    status: true,
+    status: 'active',
+    closeMenu: true,
+  },
+  {
+    id: PATH_IDS.LOYALTY,
+    path: '/loyalty',
+    icon: 'menu-loyalty',
+    title: 'Alpha Loyalty',
+    type: 'self',
+    status: 'new',
     closeMenu: true,
   },
   {
     id: PATH_IDS.COMMUNITY,
     icon: 'menu-community',
     title: 'Community',
-    status: true,
+    status: 'active',
     sublist: [
       {
         id: 1,
         path: 'https://twitter.com/AGuiltyOfficial',
         title: 'Twitter',
         type: 'redirect',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
       {
@@ -51,7 +61,7 @@ export const MENU: IMenuItem[] = [
         path: 'https://t.me/AlphaGuiltyAnn',
         title: 'Telegram',
         type: 'redirect',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
       {
@@ -59,7 +69,7 @@ export const MENU: IMenuItem[] = [
         path: 'https://discord.com/invite/S6YgxUfH5S',
         title: 'Discord',
         type: 'redirect',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
       {
@@ -67,7 +77,7 @@ export const MENU: IMenuItem[] = [
         path: 'https://medium.com/@alpha.guilty',
         title: 'Medium',
         type: 'redirect',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
     ],
@@ -77,7 +87,7 @@ export const MENU: IMenuItem[] = [
     path: '/launcher',
     icon: 'menu-launchpad',
     title: 'Launcher',
-    status: true,
+    status: 'active',
     type: 'self',
     closeMenu: true,
   },
@@ -86,7 +96,7 @@ export const MENU: IMenuItem[] = [
     path: '/dashboard',
     icon: 'menu-dashboard',
     type: 'self',
-    status: !isMobile,
+    status: !isMobile ? 'active' : 'soon',
     title: 'Dashboard',
     closeMenu: true,
   },
@@ -94,14 +104,14 @@ export const MENU: IMenuItem[] = [
     id: PATH_IDS.KNOWLEDGE,
     icon: 'menu-knowledge',
     title: 'Knowledge base',
-    status: true,
+    status: 'active',
     sublist: [
       {
         id: 2,
         path: 'https://medium.com/@alpha.guilty',
         title: 'Blog',
         type: 'redirect',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
       {
@@ -109,7 +119,7 @@ export const MENU: IMenuItem[] = [
         path: 'https://www.youtube.com/channel/UCUH8_ITd8vaa86XtXqpoY1A',
         title: 'Videos',
         type: 'redirect',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
     ],
@@ -120,7 +130,7 @@ export const MENU: IMenuItem[] = [
     icon: 'menu-marketplace',
     title: 'NFT marketplace',
     type: 'self',
-    status: false,
+    status: 'soon',
     closeMenu: true,
   },
   {
@@ -129,21 +139,21 @@ export const MENU: IMenuItem[] = [
     icon: 'menu-calendar',
     title: 'Smart reminder',
     type: 'self',
-    status: false,
+    status: 'soon',
     closeMenu: true,
   },
   {
     id: PATH_IDS.MORE,
     icon: 'menu-more',
     title: 'More',
-    status: true,
+    status: 'active',
     sublist: [
       {
         id: 1,
         path: '/terms-and-condition',
         title: 'Terms and Conditions',
         type: 'self',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
       {
@@ -151,7 +161,7 @@ export const MENU: IMenuItem[] = [
         path: '/privacy-policy',
         title: 'Privacy Policy',
         type: 'self',
-        status: true,
+        status: 'active',
         closeMenu: true,
       },
     ],
