@@ -25,6 +25,7 @@ import {
   Icons,
   Sidebar,
   Scroll,
+  Banner,
   Header,
   Loader,
   Footer,
@@ -76,6 +77,8 @@ export const App = () => {
         <Loader />
       ) : (
         <div className={ st.wrapper }>
+          { !app.isBunnerClosed && <Banner/> }
+
           <Header />
 
           <div className={ st['content-wrapper'] }>
