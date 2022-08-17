@@ -76,7 +76,7 @@ export const App = () => {
         <Loader />
       ) : (
         <div className={ st.wrapper }>
-          { !app.isBunnerClosed && <Banner/> }
+          {/* { !app.isBunnerClosed && <Banner/> } */}
 
           <Header />
 
@@ -97,7 +97,7 @@ export const App = () => {
                     <Route path="/terms-and-condition" element={ <TermsAndCondition /> } />
                     <Route path="/privacy-policy" element={ <PrivacyPolicy /> } />
                     <Route path="/launcher" element={ <Launcher /> } />
-                    <Route path="/event/:eventLinkTitle" element={ <Event /> } />
+                    {/* <Route path="/event/:eventLinkTitle" element={ <Event /> } /> */}
                     <Route path="/404" element={ <NotFound />} />
                     <Route path="/:param" element={ <Shortener /> } />
                     <Route path="*" element={ <NotFound /> } />
