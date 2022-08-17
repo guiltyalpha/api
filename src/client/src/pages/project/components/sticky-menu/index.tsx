@@ -351,6 +351,7 @@ export const StickyMenu = ({
       || buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW
       || buttonName === SUBMIT_BUTTON_NAMES.APPLIED
       || buttonName === `${ SUBMIT_BUTTON_NAMES.APPROVE } ${ project.projectCurrency }`
+      || buttonName === '...'
     ) {
       return false;
     }
@@ -496,9 +497,9 @@ export const StickyMenu = ({
     } catch (error) {
       LoggerService.error('Failed refreshAccountAvailableAllocation', error);
 
-      setTimeout(() => {
-        refreshAccountAvailableAllocation();
-      }, 5000);
+      // setTimeout(() => {
+      //   refreshAccountAvailableAllocation();
+      // }, 5000);
     }
   };
 
@@ -618,7 +619,7 @@ export const StickyMenu = ({
         return;
       }
 
-      if (projectContract && newNetwork && newNetwork.chainId === project.chainId) {
+      if (projectContract && newNetwork && newNetwork.chainId === project.chainId && isSale && buttonName !== '...') {
         refreshAccountAvailableAllocation();
         refreshTotalAllocation(projectContract, sale.id, sale.precision);
 
@@ -799,7 +800,7 @@ export const StickyMenu = ({
             && !isSaleEnded
             && (
             <Box mt={ 'auto' }>
-              { (isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) && (
+              { (isDesktop || isMobile && buttonName === SUBMIT_BUTTON_NAMES.APPLY_NOW) && buttonName !== '...' && (
                 <Button
                   className="c-full-width"
                   style={ buttonStyle[buttonName] || 'primary' }

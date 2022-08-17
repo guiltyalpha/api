@@ -7,10 +7,11 @@ import { updateIsMenuOpen } from '@store/reducers';
 import { Icon } from '@components';
 
 import { IMenuItem } from '../../models';
+import { Box } from '@mui/system';
 
 type Props = {
   link: IMenuItem
-  status: boolean
+  status: 'active' | 'new' | 'soon'
 }
 
 export const SLink = ({
@@ -21,7 +22,7 @@ export const SLink = ({
 
   return (
     <>
-      { status ? (
+      { (status === 'active' || status === 'new') && (
         <>
           { link.type === 'self' ? (
             <NavLink
@@ -41,6 +42,8 @@ export const SLink = ({
               ) }
 
               <span>{ link.title }</span>
+
+              { status === 'new' && <Box component="span" className="c-button-disabled-new c-font-12-15" mr={ .01 }>NEW</Box> }
             </NavLink>
           ) : (
             <a
@@ -65,7 +68,9 @@ export const SLink = ({
             </a>
           )}
         </>
-      ) : (
+      ) }
+
+      { status === 'soon' && (
         <p className="c-button-main c-button-disabled c-font-14-24">
           { link.icon && (
             <Icon
@@ -76,9 +81,9 @@ export const SLink = ({
 
           { link.title }
 
-          <span className="c-button-disabled-soon c-font-12-15">SOON</span>
+          <Box component="span" className="c-button-disabled-soon c-font-12-15" mr={ .01 }>SOON</Box>
         </p>
-      )}
+      ) }
     </>
   );
 };

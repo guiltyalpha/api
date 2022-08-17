@@ -1,0 +1,1 @@
+export { LoyaltyService } from './LoyaltyService';

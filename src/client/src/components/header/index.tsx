@@ -8,7 +8,7 @@ import { Box } from '@mui/material';
 import { RootState } from '@store/store';
 import { updateIsMenuOpen } from '@store/reducers';
 
-import { Icon } from '@components';
+import { Button, Icon } from '@components';
 
 import { Wallet } from './components/wallet';
 
@@ -50,9 +50,35 @@ export const Header = () => {
 
 
       { !isMobile && (
-        <Box className={ st.wallet } sx={ { ml: 'auto' } }>
-          <Wallet />
-        </Box>
+        <>
+          <Box className={ st.wallet } sx={ { ml: 'auto' } }>
+            <Button
+              style="checked"
+              size="small"
+              target="_self"
+              href="/loyalty"
+            >
+              <Box sx={ { display: 'flex', alignItems: 'center' } }>
+                <Icon
+                  name="menu-loyalty"
+                  width="18"
+                  height="18"
+                />
+
+                <Box
+                  component="span"
+                  sx={ { ml: 1 } }
+                >
+                  Alpha Loyalty
+                </Box>
+              </Box>
+            </Button>
+          </Box>
+
+          <Box className={ st.wallet } sx={ { ml: 1.5 } }>
+            <Wallet />
+          </Box>
+        </>
       ) }
     </header>
   );
