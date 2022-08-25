@@ -13,5 +13,5 @@ COPY src/shared src/shared
 
 RUN npm run build
 
-CMD npm run analytics:start
+CMD npm run analytics:dev
 
