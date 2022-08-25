@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: ./dockerfile
-    command: sh -c "npm run dev:typeorm migration:run & npm run start:dev & npm run client:start"
+    command: sh -c "npm run dev:typeorm migration:run & npm run server:dev & npm run client:start"
     env_file:
       - .env
     ports:
