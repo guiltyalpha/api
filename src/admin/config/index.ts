@@ -16,26 +16,6 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  ADMIN_SECRET!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ADMIN_SALT!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ADMIN_PASSWORD!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ADMIN_LOGIN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   PRIVATE_KEY_FOR_DEPLOY!: string;
 
   @Expose()

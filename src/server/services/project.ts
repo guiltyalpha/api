@@ -9,7 +9,7 @@ import { Sale } from '../../db/entity/Sale';
 import { HeroSection } from '../../db/entity/HeroSection';
 
 import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
-import { callProjectContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, ContractMethod } from '../../shared/services/contract';
 
 import {
   GetProject,
@@ -25,7 +25,7 @@ import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
 
-import { getChain } from '../../shared/chainId';
+import { getChain } from '../../shared/services/chainId';
 import { logger } from '../../shared/logger';
 import { getPrecision } from '../../shared/getPrecision';
 

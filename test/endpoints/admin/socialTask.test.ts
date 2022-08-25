@@ -2,7 +2,7 @@ import 'jest';
 import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/admin/services/generateToken';
+import { generateToken } from '../../../src/shared/services/generateToken';
 import { SocialTask } from '../../../src/db/entity';
 import { Project } from '../../../src/db/entity/Project';
 import { loginCredentials } from '../../assets/login';
@@ -13,6 +13,7 @@ import {
   failedCreateSocialTask,
   updateSocialTask,
 } from '../../assets/project';
+import { constants } from '../../../src/admin/config/constants';
 
 import { dbClear, dbConnection, TestDb } from '../../testDb';
 
@@ -24,7 +25,7 @@ describe('test admin socialTask endpoints', () => {
   let project: Project;
 
   beforeAll(async () => {
-    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
     db = new TestDb(connection);
 
