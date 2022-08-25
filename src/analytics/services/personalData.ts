@@ -12,9 +12,10 @@ export const generateReport = async (pesonalDataIds: PesonalDataIdsDto): Promise
       uploadToS3(csvData);
       return true;
     }
-
+    console.log('No Personal Data');
     return false;
   } catch (err) {
+    console.log(err);
     return false;
   }
 };
