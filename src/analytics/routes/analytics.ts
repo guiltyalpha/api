@@ -87,6 +87,7 @@ analytics.post('/generate_report', async (req, res, next) => {
     const result = await generateReport(pesonalDataIdsDto);
     res.send(result);
   } catch (err) {
+    console.log(err)
     next(err);
   }
 });

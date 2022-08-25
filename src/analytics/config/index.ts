@@ -13,6 +13,26 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   S3_ANALYTICS_BUCKET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_SALT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_PASSWORD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_LOGIN!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}
