@@ -8,7 +8,7 @@ import { generateS3Path } from '../src/server/services/generateS3Path';
 import { subscribeEmail } from '../src/server/services/emailSubscription';
 import { EmailSubscription } from '../src/db/entity/EmailSubscription';
 import { entities } from '../src/db/entity';
-import { generateToken } from '../src/admin/services/generateToken';
+import { generateToken } from '../src/shared/services/generateToken';
 
 import { server } from '../src/server';
 import { admin } from '../src/admin';
@@ -77,14 +77,14 @@ describe('test server functions', () => {
 
 describe('test admin api', () => {
   test('successful token generate', async () => {
-    expect(typeof generateToken(process.env.ADMIN_LOGIN as string, process.env.ADMIN_REAL_PASSWORD as string)).toBe(
-      'string',
-    );
+    expect(
+      typeof generateToken(process.env.ADMIN_LOGIN as string, process.env.ADMIN_REAL_PASSWORD as string, 'ADMIN'),
+    ).toBe('string');
   });
 
   test('error token generate', async () => {
     function generateTokenError() {
-      generateToken('hacker', 'qwe123');
+      generateToken('hacker', 'qwe123', 'ADMIN');
     }
 
     expect(generateTokenError).toThrowError(new Error('Bad login or password'));

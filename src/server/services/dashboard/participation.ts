@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 
 import { Investor, Participation, Project } from '../../../db/entity';
-import { getChain } from '../../../shared/chainId';
-import { callProjectContract, ContractMethod } from '../../../shared/contract';
+import { getChain } from '../../../shared/services/chainId';
+import { callProjectContract, ContractMethod } from '../../../shared/services/contract';
 import { isNftProject } from '../project';
 
 export const getParticipationsInNetwork = (investorId: Investor['id'], network: Project['network']) => {
