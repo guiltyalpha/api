@@ -40,26 +40,6 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  ANALYTICS_SECRET!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ANALYTICS_SALT!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ANALYTICS_PASSWORD!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ANALYTICS_LOGIN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   ADMIN_SECRET!: string;
 
   @Expose()
