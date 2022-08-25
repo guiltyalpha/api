@@ -33,6 +33,7 @@ analytics.post('/event', async (req, res, next) => {
     await setEvent(analyticsEventDto);
     res.send(true);
   } catch (err) {
+    console.log(err);
     next(err);
   }
 });

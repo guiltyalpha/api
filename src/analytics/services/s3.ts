@@ -17,5 +17,5 @@ export const uploadToS3 = async (csvData) => {
 
   const res = await s3.upload(params).promise();
 
-  return res.Key;
+  return res;
 };
