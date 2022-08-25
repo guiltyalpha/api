@@ -9,7 +9,8 @@ export const generateReport = async (pesonalDataIds: PesonalDataIdsDto): Promise
     const personalData = await getRepository(PersonalData).find({ where: { cookie_ag: In(pesonalDataIds.ids) } });
     if (personalData.length > 0) {
       const csvData = csvjson.toCSV(personalData, { headers: 'key' });
-      uploadToS3(csvData);
+      const result = await uploadToS3(csvData);
+      console.log(result);
       return true;
     }
     console.log('No Personal Data');
