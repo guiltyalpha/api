@@ -33,7 +33,6 @@ analytics.post('/event', async (req, res, next) => {
     await setEvent(analyticsEventDto);
     res.send(true);
   } catch (err) {
-    console.log(err);
     next(err);
   }
 });
@@ -88,7 +87,7 @@ analytics.post('/generate_report', async (req, res, next) => {
     const result = await generateReport(pesonalDataIdsDto);
     res.send(result);
   } catch (err) {
-    console.log(err)
+    console.log(err);
     next(err);
   }
 });
