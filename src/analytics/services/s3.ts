@@ -6,7 +6,7 @@ export const uploadToS3 = async (csvData) => {
   const { S3_ANALYTICS_BUCKET } = getConfig();
   console.log(csvData)
   const params = {
-    Bucket: 'сnlp-public-dev',
+    Bucket: 'cnlp-public-dev',
     // Bucket: S3_ANALYTICS_BUCKET,
     Key: `personal-data.csv`,
     Body: csvData,
