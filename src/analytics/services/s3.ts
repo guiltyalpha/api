@@ -4,12 +4,11 @@ import { getConfig } from '../config';
 
 export const uploadToS3 = async (csvData) => {
   const { S3_ANALYTICS_BUCKET } = getConfig();
-
-  console.log(S3_ANALYTICS_BUCKET);
+  console.log(csvData)
   const params = {
-    Bucket: S3_ANALYTICS_BUCKET,
+    Bucket: 'сnlp-public-dev',
+    // Bucket: S3_ANALYTICS_BUCKET,
     Key: `personal-data.csv`,
-    // ACL: 'public-read',
     Body: csvData,
     ContentType: 'text/csv',
   };
