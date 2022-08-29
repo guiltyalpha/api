@@ -51,8 +51,10 @@ export {
   SocialTask,
   Candidate,
   ShortLink,
+  Partner,
   LoyaltyEvent,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  Event,
 };

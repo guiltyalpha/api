@@ -5,27 +5,31 @@ import { server } from '../../../src/server/app';
 import { Network } from '../../../src/db/entity/Network';
 import { createNetwork, savedNetwork } from '../../assets/network';
 
-import { dbClear, dbConnection, dbSave } from '../../testDb';
+import { dbClear, dbConnection, dbSave, TestDb } from '../../testDb';
 
 describe('test server network endpoint', () => {
-  let connection, bearer, networkId;
+  let connection;
+  let db: TestDb;
+  const networkIds: number[] = [];
   beforeAll(async () => {
     connection = await dbConnection();
-    const savedNetwork = await dbSave(connection, Network, createNetwork);
-    networkId = savedNetwork.id as number;
+    db = new TestDb(connection);
   });
 
   afterAll(async () => {
-    await dbClear(connection, Network, 'id', [networkId]);
+    await dbClear(connection, Network, 'id', networkIds);
     await connection.close();
   });
 
   test('get network and check', async () => {
-    const res = await request(server)
-      .get(`/api/networks`)
-      .set('Authorization', 'bearer ' + bearer);
+    const savedNetworkRecord = await db.save<Network>(Network, createNetwork);
+    networkIds.push(savedNetworkRecord.id);
+
+    const res = await request(server).get(`/api/networks`);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body[0]).toEqual(expect.objectContaining(savedNetwork));
-  });
+    expect(res.body).toEqual(expect.arrayContaining([expect.objectContaining(savedNetwork)]));
+
+    await db.deleteById(Network, savedNetworkRecord.id);
+  }, 100_000);
 });
