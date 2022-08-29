@@ -49,6 +49,7 @@
   --color-g11: #a3a6a6;
   --color-g12: #484d49;
   --color-g13: #e3e3e3;
+  --color-g14: #666666;
 
   /* green */
   --color-gr1: #00B99B;
@@ -82,6 +83,7 @@
   --app-background-color: var(--color-b4);
 
   /* text */
+  --text-color-1: var(--color-b0);
   --text-color-2: var(--color-g8);
 
   /* text link */
@@ -107,6 +109,8 @@
   --button-main-disabled-color: var(--color-b16);
   --button-main-soon-text-color: var(--color-o4);
   --button-main-soon-background-color: var(--color-o3-0);
+  --button-main-new-text-color: var(--color-gr2);
+  --button-main-new-background-color: var(--color-gr2-o);
 
   /* button primary */
   --button-primary-text-color: var(--color-b0);

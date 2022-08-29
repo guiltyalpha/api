@@ -2,8 +2,9 @@ import 'jest';
 import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/admin/services/generateToken';
 import { Event } from '../../../src/db/entity';
+import { generateToken } from '../../../src/shared/services/generateToken';
+import { constants } from '../../../src/admin/config/constants';
 import { createEvent, failedCreateEvent, updateEvent } from '../../assets/event';
 import { loginCredentials } from '../../assets/login';
 
@@ -14,7 +15,7 @@ describe('test admin event endpoints', () => {
   const deleteEventIds: number[] = [];
   let db: TestDb;
   beforeAll(async () => {
-    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
     db = new TestDb(connection);
   });
@@ -28,21 +29,21 @@ describe('test admin event endpoints', () => {
     const res = await request(admin)
       .post('/admin/event')
       .set('Authorization', 'bearer ' + bearer)
-      .send(createEvent({ status: false }));
+      .send(createEvent({ isBanner: false }));
 
     expect(res.statusCode).toBe(200);
 
     const event = await db.findOneById<Event>(Event, res.body.id);
     expect(event.id).toBe(res.body.id);
 
-    expect(event).toEqual(expect.objectContaining(createEvent({ status: false })));
+    expect(event).toEqual(expect.objectContaining(createEvent({ isBanner: false, link: event.link })));
 
     deleteEventIds.push(event.id);
     await db.deleteById(Event, event.id);
   });
 
   test('update event by eventId', async () => {
-    const savedEvent = await db.save<Event>(Event, createEvent({ status: false }));
+    const savedEvent = await db.save<Event>(Event, createEvent({ isBanner: false }));
     deleteEventIds.push(savedEvent.id);
 
     const res = await request(admin)
@@ -56,29 +57,29 @@ describe('test admin event endpoints', () => {
     await db.deleteById(Event, savedEvent.id);
   });
 
-  test('update event status', async () => {
-    const savedEventWithStatusTrue = await db.save<Event>(Event, createEvent({ status: true }));
-    const savedEventWithStatusFalse = await db.save<Event>(Event, createEvent({ status: false }));
-    deleteEventIds.push(savedEventWithStatusTrue.id, savedEventWithStatusFalse.id);
+  test('update event is banner field', async () => {
+    const savedEventWithBanner = await db.save<Event>(Event, createEvent({ isBanner: true }));
+    const savedEventWithOutBanner = await db.save<Event>(Event, createEvent({ isBanner: false }));
+    deleteEventIds.push(savedEventWithBanner.id, savedEventWithOutBanner.id);
 
     const res = await request(admin)
-      .put(`/admin/event/${savedEventWithStatusFalse.id}`)
+      .put(`/admin/event/${savedEventWithOutBanner.id}`)
       .set('Authorization', 'bearer ' + bearer)
-      .send({ status: true });
+      .send({ isBanner: true });
     expect(res.statusCode).toBe(200);
 
-    const newStatusTrue = await db.findOneById<Event>(Event, savedEventWithStatusFalse.id);
-    const newStatusFalse = await db.findOneById<Event>(Event, savedEventWithStatusTrue.id);
+    const newWithBanner = await db.findOneById<Event>(Event, savedEventWithOutBanner.id);
+    const newWithOutBanner = await db.findOneById<Event>(Event, savedEventWithBanner.id);
 
-    expect(newStatusTrue.status).toBe(true);
-    expect(newStatusFalse.status).toBe(false);
+    expect(newWithBanner.isBanner).toBe(true);
+    expect(newWithOutBanner.isBanner).toBe(false);
 
-    await db.deleteById(Event, savedEventWithStatusTrue.id);
-    await db.deleteById(Event, savedEventWithStatusFalse.id);
+    await db.deleteById(Event, savedEventWithBanner.id);
+    await db.deleteById(Event, savedEventWithOutBanner.id);
   });
 
   test('get event and check updates', async () => {
-    const savedEvent = await db.save<Event>(Event, createEvent({ status: false }));
+    const savedEvent = await db.save<Event>(Event, createEvent({ isBanner: false }));
     deleteEventIds.push(savedEvent.id);
 
     const res = await request(admin)
@@ -94,7 +95,7 @@ describe('test admin event endpoints', () => {
   });
 
   test('delete event', async () => {
-    const savedEvent = await db.save<Event>(Event, createEvent({ status: false }));
+    const savedEvent = await db.save<Event>(Event, createEvent({ isBanner: false }));
     deleteEventIds.push(savedEvent.id);
 
     const removeEvent = await request(admin)
@@ -109,7 +110,7 @@ describe('test admin event endpoints', () => {
   });
 
   test('delete event when status true', async () => {
-    const savedEvent = await db.save<Event>(Event, createEvent({ status: true }));
+    const savedEvent = await db.save<Event>(Event, createEvent({ isBanner: true }));
     deleteEventIds.push(savedEvent.id);
 
     const removeEvent = await request(admin)

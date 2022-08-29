@@ -1,17 +1,17 @@
-export const createEvent = ({ status = false }) => {
+export const createEvent = ({ isBanner = false, link = `testLink-${process.hrtime()}` }) => {
   return {
     title: 'testEvent',
     shortDescription: 'testShortDescription',
     description: 'testDescription',
-    link: 'testLink',
-    status,
+    link,
+    isBanner,
   };
 };
 
 export const failedCreateEvent = {
   title: 'testEvent',
   link: null,
-  status: 123,
+  isBanner: 123,
 };
 
 export const updateEvent = {

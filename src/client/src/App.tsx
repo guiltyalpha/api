@@ -16,6 +16,7 @@ import {
   NotFound,
   Launcher,
   Project,
+  Loyalty,
   Event,
   Home,
 } from '@pages';
@@ -24,6 +25,7 @@ import {
   Icons,
   Sidebar,
   Scroll,
+  Banner,
   Header,
   Loader,
   Footer,
@@ -75,6 +77,8 @@ export const App = () => {
         <Loader />
       ) : (
         <div className={ st.wrapper }>
+          {/* { !app.isBunnerClosed && <Banner/> } */}
+
           <Header />
 
           <div className={ st['content-wrapper'] }>
@@ -94,7 +98,8 @@ export const App = () => {
                     <Route path="/terms-and-condition" element={ <TermsAndCondition /> } />
                     <Route path="/privacy-policy" element={ <PrivacyPolicy /> } />
                     <Route path="/launcher" element={ <Launcher /> } />
-                    <Route path="/event/:eventLinkTitle" element={ <Event /> } />
+                    <Route path="/loyalty" element={ <Loyalty /> } />
+                    {/* <Route path="/event/:eventLinkTitle" element={ <Event /> } /> */}
                     <Route path="/404" element={ <NotFound />} />
                     <Route path="/:param" element={ <Shortener /> } />
                     <Route path="*" element={ <NotFound /> } />

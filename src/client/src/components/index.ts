@@ -8,6 +8,7 @@ export { Sidebar } from './sidebar';
 export { Header } from './header';
 export { Footer } from './footer';
 export { Status } from './status';
+export { Banner } from './banner';
 export { Decor } from './decor';
 export { Card } from './card';
 export * from './UI';

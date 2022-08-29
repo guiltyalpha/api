@@ -1,3 +1,4 @@
+import { Json } from 'aws-sdk/clients/robomaker';
 import { Project } from '../db/entity/Project';
 
 export interface GetProjects {
@@ -15,6 +16,11 @@ export interface GetProjects {
   status: ProjectStatus | null;
   network: string | any;
   isNFT: boolean;
+}
+
+export enum EventTypes {
+  PageVisit = 'PageVisit',
+  // TODO: need to add all types
 }
 
 export enum ProjectStatus {
@@ -165,5 +171,12 @@ export interface GetEvent {
   shortDescription: string | null;
   description: string;
   link: string;
+  isBanner: boolean;
+  bucket: string;
+}
+export interface GetLoyaltyEvent {
+  title: string | null;
+  shortDescription: string | null;
+  description: string;
   bucket: string;
 }

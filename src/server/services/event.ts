@@ -6,16 +6,29 @@ import { getConfig } from '../config';
 
 const { S3_BUCKET } = getConfig();
 
-export const getEvent = async (): Promise<GetEvent> => {
+export const getEventByLink = async (eventLink: string): Promise<GetEvent> => {
   const event = await getRepository(Event).findOneOrFail({
-    status: true,
+    where: {
+      link: eventLink,
+    },
   });
 
+  return responseEvent(event);
+};
+
+export const getEvents = async (): Promise<GetEvent[]> => {
+  const events = await getRepository(Event).find();
+
+  return events.map((event) => responseEvent(event));
+};
+
+const responseEvent = (event: Event) => {
   return {
     title: event.title,
     shortDescription: event.shortDescription,
     description: event.description,
     link: event.link,
+    isBanner: event.isBanner,
     bucket: S3_BUCKET,
   };
 };

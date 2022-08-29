@@ -6,14 +6,15 @@ import { emailList } from './../../assets/email';
 import { loginCredentials } from '../../assets/login';
 import { dbConnection, dbTruncate } from '../../testDb';
 import { EmailSubscription } from '../../../src/db/entity/EmailSubscription';
-import { generateToken } from '../../../src/admin/services/generateToken';
+import { generateToken } from '../../../src/shared/services/generateToken';
+import { constants } from '../../../src/admin/config/constants';
 import { Connection } from 'typeorm';
 
 describe('test admin email endpoints', () => {
   let connection: Connection;
   let bearer;
   beforeAll(async () => {
-    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
   });
 

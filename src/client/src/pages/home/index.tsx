@@ -8,6 +8,7 @@ import { Loader, Button } from '@components';
 
 import { HomeService } from './services';
 
+import { TopSection } from './components/top-section';
 import { ApplySection } from './components/apply-section';
 import { HeroSections } from './components/hero-section';
 import { ProjectGrid } from './components/project-grid';
@@ -60,6 +61,8 @@ export const Home = () => {
     <Loader />
   ) : (
     <div>
+      <TopSection/>
+
       { heroSection && <HeroSections data={ heroSection }/> }
 
       { !!liveProjects?.length && <ProjectGrid projects={ liveProjects } title="Live"/> }
