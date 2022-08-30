@@ -1,7 +1,7 @@
 import { getConfig } from './config';
 import { logger } from './../shared/logger';
 import { initDBConnection } from '../db/initDBConnection';
-import { server } from './app';
+import { analytics } from './app';
 
 const log = logger(__filename);
 
@@ -15,7 +15,7 @@ const init = async () => {
     username: config.DB_USER,
   });
 
-  server.listen(config.ANALYTICS_APP_PORT); //for websocket connection
+  analytics.listen(config.ANALYTICS_APP_PORT); //for websocket connection
 
   log.info(`ANALYTICS APP Server is running on port: ${config.ANALYTICS_APP_PORT}`);
 

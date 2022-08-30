@@ -10,14 +10,19 @@ import { RequestAnalyticsEventDto } from '../types/dto/AnalyticsEventDto';
 const PERSONAL_DATA_UPDATING_TYPE = ['wallet_connect', 'email_subscripton'];
 
 export const setEvent = async (requestData: RequestAnalyticsEventDto): Promise<boolean> => {
-  const eventData = dataToAlanlyticsEvent(requestData);
-  eventData.browserData = await processBrowserData(requestData);
-  if (PERSONAL_DATA_UPDATING_TYPE.includes(requestData.type)) {
-    eventData.personalData = await processPersonalData(requestData);
-  }
-  await getRepository(AnalyticsEvent).save(eventData);
+  try {
+    const eventData = dataToAlanlyticsEvent(requestData);
+    eventData.browserData = await processBrowserData(requestData);
+    if (PERSONAL_DATA_UPDATING_TYPE.includes(requestData.type)) {
+      eventData.personalData = await processPersonalData(requestData);
+    }
+    await getRepository(AnalyticsEvent).save(eventData);
 
-  return true;
+    return true;
+  } catch (err) {
+    console.log(err);
+    return false;
+  }
 };
 
 const processBrowserData = async (requestData: RequestAnalyticsEventDto) => {
@@ -58,7 +63,7 @@ const dataToAlanlyticsEvent = (requestData: RequestAnalyticsEventDto) => {
   event.cookie_ag = requestData.cookieAG;
   event.cookie_ga = requestData.cookieGA;
   event.from_address = requestData.fromAddress;
-  event.current_page = requestData.currentPageName;
+  event.current_page = requestData.currentPageName || null;
 
   return event;
 };
