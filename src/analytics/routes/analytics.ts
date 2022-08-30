@@ -23,7 +23,7 @@ const ALLOWED_ORIGINS = ANALYTICS_ALLOWED_ORIGINS.split(',');
 analytics.post('/event', async (req, res, next) => {
   try {
     if (ANALYTICS_NODE_ENV !== 'LOCAL') {
-      const origin = req.get('host');
+      const origin = req.get('origin');
 
       if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
         log.info(`Incorrect origin - ${origin}`);
