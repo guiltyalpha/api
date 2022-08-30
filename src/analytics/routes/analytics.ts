@@ -1,8 +1,8 @@
 import express from 'express';
-import { ValidationError } from 'class-validator';
 import { verify } from 'jsonwebtoken';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
+import { logger } from '../../shared/logger';
 import { RequestAnalyticsEventDto } from '../types/dto/AnalyticsEventDto';
 import { PesonalDataIdsDto } from '../types/dto/GeneratePersonalDataDto';
 import { LoginDto } from '../types/dto/LoginDto';
@@ -16,6 +16,7 @@ import { generateToken } from './../../shared/services/generateToken';
 
 export const analytics = express.Router();
 
+const log = logger(__filename);
 const { ANALYTICS_ALLOWED_ORIGINS, ANALYTICS_NODE_ENV } = getConfig();
 const ALLOWED_ORIGINS = ANALYTICS_ALLOWED_ORIGINS.split(',');
 
@@ -25,6 +26,7 @@ analytics.post('/event', async (req, res, next) => {
       const origin = req.get('host');
 
       if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
+        log.info(`Incorrect origin - ${origin}`);
         return next(new OriginError());
       }
     }
