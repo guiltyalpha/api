@@ -5,6 +5,11 @@ import { Constants, constants, MainConfigDto } from '../../shared/config';
 
 class ConfigDto extends MainConfigDto {
   @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_NODE_ENV!: string;
+
+  @Expose()
   @IsInt()
   @IsNotEmpty()
   ANALYTICS_APP_PORT!: number;
@@ -14,6 +19,10 @@ class ConfigDto extends MainConfigDto {
   @IsNotEmpty()
   S3_ANALYTICS_BUCKET!: string;
 
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_ALLOWED_ORIGINS!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

@@ -4,18 +4,18 @@ import { getRepository, In } from 'typeorm';
 import { PersonalData } from './../../db/entity/PersonalData';
 import { PesonalDataIdsDto } from '../types/dto/GeneratePersonalDataDto';
 
-export const generateReport = async (pesonalDataIds: PesonalDataIdsDto): Promise<string> => {
+export const generateReport = async (pesonalDataIds: PesonalDataIdsDto): Promise<object> => {
   try {
     const personalData = await getRepository(PersonalData).find({ where: { cookie_ag: In(pesonalDataIds.ids) } });
     if (personalData.length > 0) {
       const csvData = csvjson.toCSV(personalData, { headers: 'key' });
       await uploadToS3(csvData);
-      return 'Uploaded';
+      return { status: 'Uploaded' };
     }
 
-    return 'No Personal Data';
+    return { status: 'No Personal Data' };
   } catch (err) {
     console.log(err);
-    return 'Upload Faild';
+    return { status: 'Upload Faild' };
   }
 };

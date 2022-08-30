@@ -34,7 +34,7 @@ export class AnalyticsEvent {
     unique: false,
     nullable: true,
   })
-  current_page!: string;
+  current_page!: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -12,18 +12,16 @@ export class RequestAnalyticsEventDto {
   cookieAG!: string;
 
   @Expose()
-  @IsString()
-  cookieGA!: string;
+  cookieGA?: string | null;
 
   @Expose()
   fromAddress?: string | null;
 
   @Expose()
-  @IsString()
-  currentPageName!: string;
+  currentPageName?: string | null;
 
   @Expose()
-  ipAddress?: string;
+  ipAddress?: string | null;
 
   @Expose()
   timezone?: string | null;
