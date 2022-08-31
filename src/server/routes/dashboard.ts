@@ -12,8 +12,7 @@ import {
 
 export const dashboard = express.Router();
 
-// dashboard.get('/dashboard/allocations', async (req, res, next) => {
-dashboard.get('/dashboard', async (req, res, next) => {
+dashboard.get('/dashboard/allocations', async (req, res, next) => {
   try {
     const wallet = req.query.wallet as string;
     const network = req.query.network as Project['network'];
@@ -28,8 +27,7 @@ dashboard.get('/dashboard', async (req, res, next) => {
   }
 });
 
-// dashboard.get('/dashboard/applications', async (req, res, next) => {
-dashboard.get('/dashboard/projects', async (req, res, next) => {
+dashboard.get('/dashboard/applications', async (req, res, next) => {
   try {
     const wallet = req.query.wallet as string;
 
