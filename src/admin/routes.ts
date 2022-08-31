@@ -377,7 +377,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
-            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
+            "name": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
             "chainId": {"dataType":"double","required":true},
             "icon": {"dataType":"string","required":true},
             "rpcUrl": {"dataType":"string","required":true},
@@ -395,7 +395,7 @@ const models: TsoaRoute.Models = {
     "CreateNetworkDto": {
         "dataType": "refObject",
         "properties": {
-            "networkName": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
+            "name": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}],"required":true},
             "chainId": {"dataType":"double","required":true},
             "icon": {"dataType":"string","required":true},
             "rpcUrl": {"dataType":"string","required":true},
@@ -412,7 +412,7 @@ const models: TsoaRoute.Models = {
     "UpdateNetworkDto": {
         "dataType": "refObject",
         "properties": {
-            "networkName": {"dataType":"union","subSchemas":[{"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}]},{"dataType":"enum","enums":[null]}]},
+            "name": {"dataType":"union","subSchemas":[{"dataType":"union","subSchemas":[{"dataType":"enum","enums":["BSC"]},{"dataType":"enum","enums":["ETH"]},{"dataType":"enum","enums":["RINKEBY"]},{"dataType":"enum","enums":["BSC_TEST"]},{"dataType":"enum","enums":["FUJI"]},{"dataType":"enum","enums":["AVALANCHE"]},{"dataType":"enum","enums":["POLYGON"]},{"dataType":"enum","enums":["MUMBAI"]},{"dataType":"enum","enums":["HARMONY"]},{"dataType":"enum","enums":["HARMONY_TEST"]}]},{"dataType":"enum","enums":[null]}]},
             "chainId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "icon": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "rpcUrl": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},

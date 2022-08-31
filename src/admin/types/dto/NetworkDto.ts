@@ -1,7 +1,7 @@
 import { Network } from '../../../db/entity/Network';
 
 export class CreateNetworkDto {
-  networkName!: Network['networkName'];
+  name!: Network['name'];
   chainId!: number;
   icon!: string;
   rpcUrl!: string;
@@ -14,7 +14,7 @@ export class CreateNetworkDto {
 }
 
 export class UpdateNetworkDto {
-  networkName?: Network['networkName'] | null;
+  name?: Network['name'] | null;
   chainId?: number | null;
   icon?: string | null;
   rpcUrl?: string | null;

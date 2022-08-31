@@ -12,7 +12,7 @@ export const createNetwork = async (createNetworkDto: CreateNetworkDto) => {
 
   network.chainId = createNetworkDto.chainId;
   network.icon = createNetworkDto.icon;
-  network.networkName = createNetworkDto.networkName;
+  network.name = createNetworkDto.name;
   network.rpcUrl = createNetworkDto.rpcUrl;
   network.blockExplorerName = createNetworkDto.blockExplorerName;
   network.blockExplorerUrl = createNetworkDto.blockExplorerUrl;

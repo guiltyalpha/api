@@ -1018,7 +1018,7 @@
 						"type": "number",
 						"format": "double"
 					},
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1069,7 +1069,7 @@
 				},
 				"required": [
 					"id",
-					"networkName",
+					"name",
 					"chainId",
 					"icon",
 					"rpcUrl",
@@ -1086,7 +1086,7 @@
 			},
 			"CreateNetworkDto": {
 				"properties": {
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1132,7 +1132,7 @@
 					}
 				},
 				"required": [
-					"networkName",
+					"name",
 					"chainId",
 					"icon",
 					"rpcUrl",
@@ -1148,7 +1148,7 @@
 			},
 			"UpdateNetworkDto": {
 				"properties": {
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",

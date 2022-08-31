@@ -8,7 +8,7 @@ export class Network {
   @Column('varchar', {
     unique: false,
   })
-  networkName!:
+  name!:
     | 'BSC'
     | 'ETH'
     | 'RINKEBY'

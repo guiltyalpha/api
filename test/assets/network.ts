@@ -1,5 +1,5 @@
 export const createNetwork = {
-  networkName: 'RINKEBY',
+  name: 'RINKEBY',
   chainId: 4,
   icon: '1s9UufqM0k.png',
   rpcUrl: 'https://rinkeby.infura.io/v3/',
@@ -12,7 +12,7 @@ export const createNetwork = {
 };
 
 export const updateNetwork = {
-  networkName: 'BSC_TEST',
+  name: 'BSC_TEST',
   chainId: 97,
   rpcUrl: 'https://data-seed-prebsc-1-s1.binance.org:8545',
   blockExplorerName: 'BTC-TESTNET',
@@ -24,16 +24,20 @@ export const updateNetwork = {
 };
 
 export const savedNetwork = {
-  networkName: 'RINKEBY',
+  name: 'RINKEBY',
   chainId: 4,
   icon: 'https://cnlp-public-dev.s3.amazonaws.com/1s9UufqM0k.png',
   rpcUrl: 'https://rinkeby.infura.io/v3/',
-  blockExplorer: 'https://rinkeby.etherscan.io/',
+  blockExplorerName: 'Rinkeby',
+  blockExplorerUrl: 'https://rinkeby.etherscan.io/',
+  currencyName: 'Ethereum',
   currencySymbol: 'ETH',
+  currencyDecimals: 18,
+  isTestNet: true,
 };
 
 export const failedCreateNetwork = {
-  networkName: 'test',
+  name: 'test',
   chainId: 4,
   icon: '1s9UufqM0k.png',
 };
