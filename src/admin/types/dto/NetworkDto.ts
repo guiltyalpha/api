@@ -5,8 +5,12 @@ export class CreateNetworkDto {
   chainId!: number;
   icon!: string;
   rpcUrl!: string;
-  blockExplorer!: string;
+  blockExplorerName!: string;
+  blockExplorerUrl!: string;
+  currencyName!: string;
   currencySymbol!: string;
+  currencyDecimals!: number;
+  isTestNet!: boolean;
 }
 
 export class UpdateNetworkDto {
@@ -14,6 +18,10 @@ export class UpdateNetworkDto {
   chainId?: number | null;
   icon?: string | null;
   rpcUrl?: string | null;
-  blockExplorer?: string | null;
-  currencySymbol?: string | null;
+  blockExplorerName!: string | null;
+  blockExplorerUrl!: string | null;
+  currencyName!: string | null;
+  currencySymbol!: string | null;
+  currencyDecimals!: number | null;
+  isTestNet!: boolean | null;
 }

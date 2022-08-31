@@ -38,13 +38,34 @@ export class Network {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
-  blockExplorer!: string;
+  blockExplorerName!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  blockExplorerUrl!: string;
+
+  @Column('numeric', {
+    unique: false,
+    nullable: true,
+  })
+  currencyDecimals!: number;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  currencyName!: string;
 
   @Column('varchar', {
     unique: false,
   })
   currencySymbol!: string;
+
+  @Column('boolean', { default: false })
+  isTestNet!: boolean;
 
   @CreateDateColumn()
   createdAt!: Date;

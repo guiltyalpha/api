@@ -1,8 +1,7 @@
-import e from 'express';
 import { getRepository } from 'typeorm';
 import { Network } from '../../db/entity/Network';
 import { WrongParameterError } from '../errors';
-import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/CreateNetworkDto';
+import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/NetworkDto';
 
 export const getNetworks = async () => {
   return getRepository(Network).find();
@@ -14,9 +13,13 @@ export const createNetwork = async (createNetworkDto: CreateNetworkDto) => {
   network.chainId = createNetworkDto.chainId;
   network.icon = createNetworkDto.icon;
   network.networkName = createNetworkDto.networkName;
-  network.blockExplorer = createNetworkDto.blockExplorer;
-  network.currencySymbol = createNetworkDto.currencySymbol;
   network.rpcUrl = createNetworkDto.rpcUrl;
+  network.blockExplorerName = createNetworkDto.blockExplorerName;
+  network.blockExplorerUrl = createNetworkDto.blockExplorerUrl;
+  network.currencyName = createNetworkDto.currencyName;
+  network.currencySymbol = createNetworkDto.currencySymbol;
+  network.currencyDecimals = createNetworkDto.currencyDecimals;
+  network.isTestNet = createNetworkDto.isTestNet;
 
   const savedNetwork = await getRepository(Network).save(network);
   return savedNetwork.id;
