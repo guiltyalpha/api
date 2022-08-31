@@ -11,23 +11,12 @@ import { updateClaimedAllocation } from './claimedAllocation';
 
 const log = logger(__filename);
 
-export const getDashboardAllocations = async (
-  network: Project['network'],
-  wallet: string,
-): Promise<DashboardAllocations> => {
+export const getDashboardAllocations = async (network: Project['network'], wallet: string) => {
   const investor = await getInvestor(wallet);
 
   if (!investor) return { active: [], finished: [], list: [] };
 
-  // return getDashboardAllocatedSales(investor, network, wallet);
-  const allocations = await getDashboardAllocatedSales(investor, network, wallet);
-  const applications = await getDashboardApplicationsProjects(investor);
-
-  return {
-    active: allocations.active,
-    finished: allocations.finished,
-    list: applications.list,
-  };
+  return getDashboardAllocatedSales(investor, network, wallet);
 };
 
 export const getDashboardApplications = async (wallet: string) => {
