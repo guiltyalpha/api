@@ -1018,7 +1018,7 @@
 						"type": "number",
 						"format": "double"
 					},
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1043,11 +1043,24 @@
 					"rpcUrl": {
 						"type": "string"
 					},
-					"blockExplorer": {
+					"blockExplorerName": {
+						"type": "string"
+					},
+					"blockExplorerUrl": {
+						"type": "string"
+					},
+					"currencyDecimals": {
+						"type": "number",
+						"format": "double"
+					},
+					"currencyName": {
 						"type": "string"
 					},
 					"currencySymbol": {
 						"type": "string"
+					},
+					"isTestNet": {
+						"type": "boolean"
 					},
 					"createdAt": {
 						"type": "string",
@@ -1056,12 +1069,16 @@
 				},
 				"required": [
 					"id",
-					"networkName",
+					"name",
 					"chainId",
 					"icon",
 					"rpcUrl",
-					"blockExplorer",
+					"blockExplorerName",
+					"blockExplorerUrl",
+					"currencyDecimals",
+					"currencyName",
 					"currencySymbol",
+					"isTestNet",
 					"createdAt"
 				],
 				"type": "object",
@@ -1069,7 +1086,7 @@
 			},
 			"CreateNetworkDto": {
 				"properties": {
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1094,27 +1111,44 @@
 					"rpcUrl": {
 						"type": "string"
 					},
-					"blockExplorer": {
+					"blockExplorerName": {
+						"type": "string"
+					},
+					"blockExplorerUrl": {
+						"type": "string"
+					},
+					"currencyName": {
 						"type": "string"
 					},
 					"currencySymbol": {
 						"type": "string"
+					},
+					"currencyDecimals": {
+						"type": "number",
+						"format": "double"
+					},
+					"isTestNet": {
+						"type": "boolean"
 					}
 				},
 				"required": [
-					"networkName",
+					"name",
 					"chainId",
 					"icon",
 					"rpcUrl",
-					"blockExplorer",
-					"currencySymbol"
+					"blockExplorerName",
+					"blockExplorerUrl",
+					"currencyName",
+					"currencySymbol",
+					"currencyDecimals",
+					"isTestNet"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
 			"UpdateNetworkDto": {
 				"properties": {
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1143,15 +1177,40 @@
 						"type": "string",
 						"nullable": true
 					},
-					"blockExplorer": {
+					"blockExplorerName": {
+						"type": "string",
+						"nullable": true
+					},
+					"blockExplorerUrl": {
+						"type": "string",
+						"nullable": true
+					},
+					"currencyName": {
 						"type": "string",
 						"nullable": true
 					},
 					"currencySymbol": {
 						"type": "string",
 						"nullable": true
+					},
+					"currencyDecimals": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"isTestNet": {
+						"type": "boolean",
+						"nullable": true
 					}
 				},
+				"required": [
+					"blockExplorerName",
+					"blockExplorerUrl",
+					"currencyName",
+					"currencySymbol",
+					"currencyDecimals",
+					"isTestNet"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
