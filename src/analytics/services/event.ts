@@ -7,7 +7,7 @@ import { PersonalData } from './../../db/entity/PersonalData';
 
 import { RequestAnalyticsEventDto } from '../types/dto/AnalyticsEventDto';
 
-const PERSONAL_DATA_UPDATING_TYPE = ['Wallet Connect', 'Email Subscripton', 'Push Notification Subs'];
+const PERSONAL_DATA_UPDATING_TYPE = ['Wallet Connect', 'Email Subscription', 'Push Notification Subs'];
 
 export const setEvent = async (requestData: RequestAnalyticsEventDto): Promise<boolean> => {
   try {
