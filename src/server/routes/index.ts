@@ -17,6 +17,7 @@ import { ShortLink } from '../../db/entity/ShortLink';
 import { partners } from './partner';
 import { event } from './event';
 import { loyaltyEvent } from './loyaltyEvent';
+import { socials } from './socials';
 
 const log = logger(__filename);
 
@@ -75,4 +76,5 @@ api.use(network);
 api.use(whitelist);
 api.use(event);
 api.use(loyaltyEvent);
+api.use(socials);
 api.use(errorRequestHandler);
