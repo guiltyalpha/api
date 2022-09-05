@@ -4,8 +4,8 @@ import { Investor } from '../db/entity/Investor';
 import { Participation } from '../db/entity/Participation';
 import { Project } from '../db/entity/Project';
 import { Sale } from '../db/entity/Sale';
-import { getChain } from '../shared/chainId';
-import { callProjectContract, ContractMethod } from '../shared/contract';
+import { getChain } from '../shared/services/chainId';
+import { callProjectContract, ContractMethod } from '../shared/services/contract';
 
 export const handleFinishedSale = async (saleId: number) => {
   // console.log('start handling sale ', saleId);

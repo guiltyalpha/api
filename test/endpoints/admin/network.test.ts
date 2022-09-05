@@ -2,10 +2,11 @@ import 'jest';
 import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/admin/services/generateToken';
+import { generateToken } from '../../../src/shared/services/generateToken';
 import { Network } from '../../../src/db/entity/Network';
 import { loginCredentials } from '../../assets/login';
 import { createNetwork, failedCreateNetwork, updateNetwork } from '../../assets/network';
+import { constants } from '../../../src/admin/config/constants';
 
 import { dbClear, dbConnection, TestDb } from '../../testDb';
 
@@ -14,7 +15,7 @@ describe('test admin sale endpoints', () => {
   const deleteNetworkIds: number[] = [];
   let db: TestDb;
   beforeAll(async () => {
-    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
     db = new TestDb(connection);
   });

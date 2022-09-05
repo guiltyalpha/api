@@ -1,4 +1,4 @@
-import { Network } from '../db/entity/Network';
+import { Network } from '../../db/entity/Network';
 import { getRepository } from 'typeorm';
 
 export const getChain = async (name: Network['name']) => {

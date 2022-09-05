@@ -3,12 +3,13 @@ import request from 'supertest';
 import { Connection } from 'typeorm';
 
 import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/admin/services/generateToken';
+import { generateToken } from '../../../src/shared/services/generateToken';
 import { HeroSection } from '../../../src/db/entity';
 import { Project } from '../../../src/db/entity/Project';
 import { createHeroSection, failedCreateHeroSection, updateHeroSection } from '../../assets/heroSection';
 import { loginCredentials } from '../../assets/login';
 import { AssetProjectType, createProject } from '../../assets/project';
+import { constants } from '../../../src/admin/config/constants';
 
 import { dbClear, dbConnection, TestDb } from '../../testDb';
 
@@ -19,7 +20,7 @@ describe('test admin heroSection endpoints', () => {
   const removeProjectIds: number[] = [];
 
   beforeAll(async () => {
-    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
     db = new TestDb(connection);
   });
