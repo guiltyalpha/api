@@ -59,7 +59,7 @@ export class Project {
     unique: false,
     default: 'ETH',
   })
-  network!: Network['networkName'];
+  network!: Network['name'];
 
   @Column('varchar', {
     unique: false,
