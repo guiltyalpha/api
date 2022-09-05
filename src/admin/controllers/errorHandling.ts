@@ -4,8 +4,9 @@ import { ValidateError } from 'tsoa';
 
 import { logger } from '../../shared/logger';
 import { getConfig } from '../config';
-import { WrongParameterError } from '../errors';
+
 import { AuthenticationError } from '../../shared/errors';
+import { WrongParameterError, WhitelistingError } from '../errors';
 
 const log = logger(__filename);
 const { ADMIN_NODE_ENV } = getConfig();
@@ -31,6 +32,12 @@ export function errorHandler(err, _req: Request, res: Response, next: NextFuncti
       log.error(`Wrong parameter: ${err.message}`);
       statusCode = 400;
       response = responseHandler('Bad request', err.message);
+      break;
+
+    case err instanceof WhitelistingError:
+      log.error(`Whitelisting Validation Failed: ${err.message}`);
+      statusCode = 400;
+      response = responseHandler('Bad request, Whitelisting Error', err.message);
       break;
 
     default:
