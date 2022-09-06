@@ -18,6 +18,8 @@ import { partners } from './partner';
 import { event } from './event';
 import { loyaltyEvent } from './loyaltyEvent';
 import { socials } from './socials';
+import { auth } from './auth';
+import { loyalty } from './loyalty';
 
 const log = logger(__filename);
 
@@ -67,8 +69,10 @@ router.get('/:redirect', async (req, res, next) => {
 
 router.use('/api', api);
 
+api.use(auth);
 api.use(project);
 api.use(partners);
+api.use(loyalty);
 api.use(email);
 api.use(abiFunctions);
 api.use(dashboard);

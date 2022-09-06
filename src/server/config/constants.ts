@@ -10,4 +10,7 @@ export const constants = {
     oauthTokenUrl: 'https://discord.com/api/oauth2/token',
     grandType: 'authorization_code',
   },
+  jwt: {
+    expiresIn: '60m',
+  },
 };
