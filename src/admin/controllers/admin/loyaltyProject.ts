@@ -1,15 +1,19 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
-import { createProject, deleteProject, getProject, updateProject } from '../../services/project/project';
-import { getWhitelistCandidates } from '../../services/project/whitelist';
+import {
+  createLoyaltyProject,
+  deleteLoyaltyProject,
+  getLoyaltyProject,
+  getLoyaltyProjects,
+  updateLoyaltyProject,
+} from '../../services/loyaltyProject';
 
-import { CreateProjectDto, UpdateProjectDto } from '../../types/dto/project/LoyaltyProjectDto';
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/LoyaltyProjectDto';
 
-@Route('admin/loyalty-projects')
-@Tags('project')
+@Route('admin/loyalty-project')
+@Tags('loyalty-project')
 @Security('jwt')
 export class LoyaltyProjectController extends Controller {
-
   @Get()
   public getLoyaltyProjects() {
     return getLoyaltyProjects();

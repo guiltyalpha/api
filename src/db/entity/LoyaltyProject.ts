@@ -25,12 +25,12 @@ export class LoyaltyProject {
   @Column('varchar', {
     unique: false,
   })
-  backgroundImage!: string;
+  backgroundImage?: string | null;
 
   @Column('varchar', {
     unique: false,
   })
-  avatar!: string;
+  avatar?: string | null;
 
   @Column('varchar', {
     unique: false,

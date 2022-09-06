@@ -4,7 +4,7 @@ import { LoyaltyProject } from '../../db/entity/LoyaltyProject';
 import { WrongParameterError } from '../errors';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../types/dto/LoyaltyProjectDto';
 
-const dataToProject = (data: CreateProjectDto) => {
+const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
   project.avatar = data.avatar;
   project.backgroundImage = data.backgroundImage;
@@ -14,83 +14,50 @@ const dataToProject = (data: CreateProjectDto) => {
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
   project.linkTitle = data.linkTitle;
+  project.startAt = data.projectStartAt;
+  project.endAt = data.projectEndAt;
 
   return project;
 };
 
-export const getProject = async (id: Project['id']) => {
-  return getRepository(Project).findOne({ where: { id }, relations: ['sales', 'socialTasks'] });
+export const getLoyaltyProjects = async () => {
+  return getRepository(LoyaltyProject).find();
 };
 
-export const createProject = async (data: CreateProjectDto) => {
-  if (isWhitelistingFields(data) && !isWhitelistingFieldsExisted(data)) {
-    throw new WhitelistingError(`required whitelisting fields don't exist in request`);
-  }
-  const project = dataToProject(data);
-  const savedProject = await getRepository(Project).save(project);
+export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
+  return getRepository(LoyaltyProject).findOne({ where: { id }, relations: ['loyaltyTasks'] });
+};
 
-  if (data?.socialTasks) {
-    await createSocialTasks(savedProject.id, data.socialTasks);
-  }
+export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
+  const loyaltyProject = dataToLoyaltyProject(data);
+  const savedProject = await getRepository(LoyaltyProject).save(loyaltyProject);
+
+  // if (data?.loyaltyTasks) {
+  //   await createLoyaltyTasks(savedProject.id, data.loyaltyTasks);
+  // }
 
   return savedProject.id;
 };
 
-export const updateProject = async (id: Project['id'], dataDto: UpdateProjectDto) => {
-  const projectRepository = getRepository(Project);
-  const project = await projectRepository.findOne({
+export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {
+  const loyaltyProjectRepository = getRepository(LoyaltyProject);
+  const loyaltyProject = await loyaltyProjectRepository.findOne({
     id,
   });
 
-  if (!project) throw new WrongParameterError(`project doesn't exist`);
+  if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  if (
-    (isWhitelistingFields(dataDto) && !isWhitelistingFieldsExisted(dataDto)) ||
-    (isWhitelistingFieldsExisted(project) && !isWhitelistingFieldsNull(dataDto))
-  ) {
-    throw new WhitelistingError(`required whitelisting fields don't exist in request`);
-  }
-
-  const updatedProject = { ...project, ...dataDto } as Project;
-  await projectRepository.save(updatedProject);
+  const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+  await loyaltyProjectRepository.save(updatedProject);
 };
 
-export const deleteProject = async (id: Project['id']) => {
-  const projectRepository = getRepository(Project);
-  const project = await projectRepository.findOne({
+export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {
+  const projectRepository = getRepository(LoyaltyProject);
+  const loyaltyProject = await projectRepository.findOne({
     where: { id },
   });
 
-  if (!project) throw new WrongParameterError(`project doesn't exist`);
+  if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  project.deletedAt = new Date();
-  return getRepository(Project).save(project);
-};
-
-const isWhitelistingFields = (data: CreateProjectDto | UpdateProjectDto | Project) => {
-  let result = false;
-
-  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
-    if (data[key]) result = true;
-  });
-
-  return result;
-};
-
-const isWhitelistingFieldsExisted = (data: CreateProjectDto | UpdateProjectDto | Project) => {
-  let result = true;
-  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
-    if (!data[key]) result = false;
-  });
-
-  return result;
-};
-
-const isWhitelistingFieldsNull = (data: CreateProjectDto | UpdateProjectDto | Project) => {
-  let result = true;
-  ['subscribeEndAt', 'subscribeStartAt', 'whitelistProjectInfo', 'whitelistBasicInfo'].forEach((key) => {
-    if (data[key] !== null) result = false;
-  });
-
-  return result;
+  return projectRepository.delete({ id });
 };
