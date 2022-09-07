@@ -16,8 +16,9 @@ export const setEvent = async (requestData: RequestAnalyticsEventDto): Promise<b
     if (PERSONAL_DATA_UPDATING_TYPE.includes(requestData.type)) {
       eventData.personalData = await processPersonalData(requestData);
     }
-    await getRepository(AnalyticsEvent).save(eventData);
+    const res = await getRepository(AnalyticsEvent).save(eventData);
 
+    console.log(res)
     return true;
   } catch (err) {
     console.log(err);
