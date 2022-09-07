@@ -18,17 +18,21 @@ export const getNetworks = async () => {
   const config = getConfig();
 
   if (config.REACT_APP_ENVIRONMENT === 'prod') {
-    networks = networks.filter((network) => ['BSC', 'ETH'].includes(network.networkName));
+    networks = networks.filter((network) => ['BSC', 'ETH'].includes(network.name));
   }
 
   const result = networks.map((network) => {
     return {
       chainId: network.chainId,
-      blockExplorer: network.blockExplorer,
-      currencySymbol: network.currencySymbol,
-      icon: generateS3Path(network.icon),
-      networkName: network.networkName,
+      name: network.name,
       rpcUrl: network.rpcUrl,
+      blockExplorerName: network.blockExplorerName,
+      blockExplorerUrl: network.blockExplorerUrl,
+      currencyName: network.currencyName,
+      currencySymbol: network.currencySymbol,
+      currencyDecimals: network.currencyDecimals,
+      icon: generateS3Path(network.icon),
+      isTestNet: network.isTestNet,
     };
   });
 
