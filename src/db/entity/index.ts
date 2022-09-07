@@ -13,6 +13,7 @@ import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
 import { Event } from './Event';
 import { LoyaltyEvent } from './LoyaltyEvent';
+import { LoyaltyProject } from './LoyaltyProject';
 import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
@@ -33,6 +34,7 @@ export const entities = [
   Partner,
   Event,
   LoyaltyEvent,
+  LoyaltyProject,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
@@ -52,6 +54,7 @@ export {
   Candidate,
   ShortLink,
   LoyaltyEvent,
+  LoyaltyProject,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
