@@ -25,11 +25,10 @@ analytics.post('/event', async (req, res, next) => {
     if (ANALYTICS_NODE_ENV !== 'LOCAL') {
       const origin = req.get('origin');
 
-      log.info(`req - ${req}`);
-      // if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
-      //   log.info(`Incorrect origin - ${origin}`);
-      //   return next(new OriginError());
-      // }
+      if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
+        log.info(`Incorrect origin - ${origin}`);
+        return next(new OriginError());
+      }
     }
     const analyticsEventDto = plainToClass(RequestAnalyticsEventDto, req.body, {
       enableImplicitConversion: true,
