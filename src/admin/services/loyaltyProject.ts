@@ -25,7 +25,8 @@ export const getLoyaltyProjects = async () => {
 };
 
 export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
-  return getRepository(LoyaltyProject).findOne({ where: { id }, relations: ['loyaltyTasks'] });
+  // return getRepository(LoyaltyProject).findOne({ where: { id }, relations: ['loyaltyTasks'] });
+  return getRepository(LoyaltyProject).findOne({ where: { id } });
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {

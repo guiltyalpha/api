@@ -3,8 +3,8 @@ import { MediaDto } from './MediaDto';
 export class CreateLoyaltyProjectDto {
   projectName!: string;
   projectDescription!: string;
-  projectStartAt!: Date | null;
-  projectEndAt!: Date | null;
+  projectStartAt!: Date;
+  projectEndAt!: Date;
   backgroundImage!: string | null;
   avatar!: string | null;
   media!: MediaDto;

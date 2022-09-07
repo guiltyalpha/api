@@ -18,6 +18,21 @@ export interface GetProjects {
   isNFT: boolean;
 }
 
+export interface LoyaltyProject {
+  previewImage: string;
+  projectName: string;
+  shortDescription: string;
+  startAt: Date | null;
+  endAt: Date | null;
+  linkTitle: string | null;
+}
+
+export interface GetLoyaltyProjects {
+  participated: LoyaltyProject[];
+  active: LoyaltyProject[];
+  past: LoyaltyProject[];
+}
+
 export enum EventTypes {
   PageVisit = 'PageVisit',
   // TODO: need to add all types

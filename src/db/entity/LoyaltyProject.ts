@@ -49,10 +49,10 @@ export class LoyaltyProject {
   projectDescription!: string;
 
   @Column('timestamp', { nullable: true })
-  startAt!: Date | null;
+  startAt!: Date;
 
   @Column('timestamp', { nullable: true })
-  endAt!: Date | null;
+  endAt!: Date;
 
   @CreateDateColumn()
   createdAt!: Date;
@@ -67,5 +67,5 @@ export class LoyaltyProject {
   // loyaltyTasks!: LoyaltyTask[];
 
   // @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.project)
-  // socialTasks?: SocialTask[];
+  // loyalty_project_progress?: SocialTask[];
 }
