@@ -2,9 +2,9 @@ import { getRepository } from 'typeorm';
 import Web3 from 'web3';
 
 import { getConfig } from '../config';
-import { getChain } from '../../shared/chainId';
+import { getChain } from '../../shared/services/chainId';
 
-import { callProjectContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, ContractMethod } from '../../shared/services/contract';
 
 import { Candidate } from './../../db/entity/Candidate';
 import { DeployHistory } from '../../db/entity/DeployHistory';

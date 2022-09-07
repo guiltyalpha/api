@@ -2,13 +2,13 @@ import { AbiItem } from 'web3-utils';
 import Web3 from 'web3';
 import * as correlator from 'correlation-id';
 
-import { AGABI721 } from './contactsData/AGABI721';
-import { AGABI20 } from './contactsData/AGABI20';
+import { AGABI721 } from '../contactsData/AGABI721';
+import { AGABI20 } from '../contactsData/AGABI20';
 
-import { projectCurrencyABI } from './projectCurrencyABI';
-import { Project } from '../db/entity/Project';
+import { projectCurrencyABI } from '../projectCurrencyABI';
+import { Project } from '../../db/entity/Project';
 
-import { logger } from '../shared/logger';
+import { logger } from '../../shared/logger';
 
 const log = logger(__filename);
 
