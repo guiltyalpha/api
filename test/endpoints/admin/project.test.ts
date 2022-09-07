@@ -3,7 +3,7 @@ import 'jest';
 import request from 'supertest';
 import { Connection } from 'typeorm';
 import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/admin/services/generateToken';
+import { generateToken } from '../../../src/shared/services/generateToken';
 import { Project, SocialTask } from '../../../src/db/entity';
 import { loginCredentials } from '../../assets/login';
 import {
@@ -13,6 +13,7 @@ import {
   saveProject,
   updateProjectFields,
 } from '../../assets/project';
+import { constants } from '../../../src/admin/config/constants';
 
 import { dbClear, dbConnection } from '../../testDb';
 
@@ -23,7 +24,7 @@ describe('test admin project endpoints', () => {
   let bearer;
 
   beforeAll(async () => {
-    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password);
+    bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
     db = new TestDb(connection);
   });

@@ -2,13 +2,13 @@ import Web3 from 'web3';
 import { AbiItem } from 'web3-utils';
 import { Account } from 'web3-core';
 
-import { getChain } from '../../shared/chainId';
+import { getChain } from '../../shared/services/chainId';
 import { getConfig } from '../config';
 import { SetupContractDto } from '../types/dto/SetupContractDto';
 
 import { ERC20ABI } from '../../shared/contactsData/ERC20ABI';
 import { ERC20BIN } from '../../shared/contactsData/ERC20BIN';
-import { callProjectContract, ContractMethod } from '../../shared/contract';
+import { callProjectContract, ContractMethod } from '../../shared/services/contract';
 import { AGBIN721 } from '../../shared/contactsData/AGBIN721';
 import { AGABI721 } from '../../shared/contactsData/AGABI721';
 import { AGBIN20 } from '../../shared/contactsData/AGBIN20';
