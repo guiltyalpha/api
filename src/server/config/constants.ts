@@ -11,6 +11,6 @@ export const constants = {
     grandType: 'authorization_code',
   },
   jwt: {
-    expiresIn: '60m',
+    expiresIn: '1440m',
   },
 };
