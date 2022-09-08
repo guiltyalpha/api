@@ -1012,13 +1012,245 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyProject": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"linkTitle": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"projectName": {
+						"type": "string"
+					},
+					"backgroundImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"avatar": {
+						"type": "string",
+						"nullable": true
+					},
+					"previewImage": {
+						"type": "string"
+					},
+					"media": {
+						"$ref": "#/components/schemas/Media"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"deletedAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"linkTitle",
+					"shortDescription",
+					"projectName",
+					"previewImage",
+					"projectDescription",
+					"startAt",
+					"endAt",
+					"createdAt",
+					"updatedAt",
+					"deletedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"MediaDto": {
+				"properties": {
+					"telegram": {
+						"type": "string",
+						"nullable": true
+					},
+					"discord": {
+						"type": "string",
+						"nullable": true
+					},
+					"instagram": {
+						"type": "string",
+						"nullable": true
+					},
+					"twitter": {
+						"type": "string",
+						"nullable": true
+					},
+					"whitepaper": {
+						"type": "string",
+						"nullable": true
+					},
+					"projectSite": {
+						"type": "string",
+						"nullable": true
+					},
+					"facebook": {
+						"type": "string",
+						"nullable": true
+					},
+					"reddit": {
+						"type": "string",
+						"nullable": true
+					},
+					"youtube": {
+						"type": "string",
+						"nullable": true
+					},
+					"medium": {
+						"type": "string",
+						"nullable": true
+					},
+					"github": {
+						"type": "string",
+						"nullable": true
+					},
+					"linkedin": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateLoyaltyProjectDto": {
+				"properties": {
+					"projectName": {
+						"type": "string"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"projectStartAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"projectEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"backgroundImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"avatar": {
+						"type": "string",
+						"nullable": true
+					},
+					"media": {
+						"$ref": "#/components/schemas/MediaDto"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"previewImage": {
+						"type": "string"
+					},
+					"linkTitle": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"projectName",
+					"projectDescription",
+					"projectStartAt",
+					"projectEndAt",
+					"backgroundImage",
+					"avatar",
+					"media",
+					"shortDescription",
+					"previewImage",
+					"linkTitle"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateLoyaltyProjectDto": {
+				"properties": {
+					"projectName": {
+						"type": "string",
+						"nullable": true
+					},
+					"projectDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"projectStartAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"projectEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"backgroundImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"avatar": {
+						"type": "string",
+						"nullable": true
+					},
+					"media": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/MediaDto"
+							}
+						],
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"previewImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"linkTitle": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"Network": {
 				"properties": {
 					"id": {
 						"type": "number",
 						"format": "double"
 					},
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1043,11 +1275,24 @@
 					"rpcUrl": {
 						"type": "string"
 					},
-					"blockExplorer": {
+					"blockExplorerName": {
+						"type": "string"
+					},
+					"blockExplorerUrl": {
+						"type": "string"
+					},
+					"currencyDecimals": {
+						"type": "number",
+						"format": "double"
+					},
+					"currencyName": {
 						"type": "string"
 					},
 					"currencySymbol": {
 						"type": "string"
+					},
+					"isTestNet": {
+						"type": "boolean"
 					},
 					"createdAt": {
 						"type": "string",
@@ -1056,12 +1301,16 @@
 				},
 				"required": [
 					"id",
-					"networkName",
+					"name",
 					"chainId",
 					"icon",
 					"rpcUrl",
-					"blockExplorer",
+					"blockExplorerName",
+					"blockExplorerUrl",
+					"currencyDecimals",
+					"currencyName",
 					"currencySymbol",
+					"isTestNet",
 					"createdAt"
 				],
 				"type": "object",
@@ -1069,7 +1318,7 @@
 			},
 			"CreateNetworkDto": {
 				"properties": {
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1094,27 +1343,44 @@
 					"rpcUrl": {
 						"type": "string"
 					},
-					"blockExplorer": {
+					"blockExplorerName": {
+						"type": "string"
+					},
+					"blockExplorerUrl": {
+						"type": "string"
+					},
+					"currencyName": {
 						"type": "string"
 					},
 					"currencySymbol": {
 						"type": "string"
+					},
+					"currencyDecimals": {
+						"type": "number",
+						"format": "double"
+					},
+					"isTestNet": {
+						"type": "boolean"
 					}
 				},
 				"required": [
-					"networkName",
+					"name",
 					"chainId",
 					"icon",
 					"rpcUrl",
-					"blockExplorer",
-					"currencySymbol"
+					"blockExplorerName",
+					"blockExplorerUrl",
+					"currencyName",
+					"currencySymbol",
+					"currencyDecimals",
+					"isTestNet"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
 			"UpdateNetworkDto": {
 				"properties": {
-					"networkName": {
+					"name": {
 						"type": "string",
 						"enum": [
 							"BSC",
@@ -1143,15 +1409,40 @@
 						"type": "string",
 						"nullable": true
 					},
-					"blockExplorer": {
+					"blockExplorerName": {
+						"type": "string",
+						"nullable": true
+					},
+					"blockExplorerUrl": {
+						"type": "string",
+						"nullable": true
+					},
+					"currencyName": {
 						"type": "string",
 						"nullable": true
 					},
 					"currencySymbol": {
 						"type": "string",
 						"nullable": true
+					},
+					"currencyDecimals": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"isTestNet": {
+						"type": "boolean",
+						"nullable": true
 					}
 				},
+				"required": [
+					"blockExplorerName",
+					"blockExplorerUrl",
+					"currencyName",
+					"currencySymbol",
+					"currencyDecimals",
+					"isTestNet"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -1273,60 +1564,6 @@
 					"INO"
 				],
 				"type": "string"
-			},
-			"MediaDto": {
-				"properties": {
-					"telegram": {
-						"type": "string",
-						"nullable": true
-					},
-					"discord": {
-						"type": "string",
-						"nullable": true
-					},
-					"instagram": {
-						"type": "string",
-						"nullable": true
-					},
-					"twitter": {
-						"type": "string",
-						"nullable": true
-					},
-					"whitepaper": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectSite": {
-						"type": "string",
-						"nullable": true
-					},
-					"facebook": {
-						"type": "string",
-						"nullable": true
-					},
-					"reddit": {
-						"type": "string",
-						"nullable": true
-					},
-					"youtube": {
-						"type": "string",
-						"nullable": true
-					},
-					"medium": {
-						"type": "string",
-						"nullable": true
-					},
-					"github": {
-						"type": "string",
-						"nullable": true
-					},
-					"linkedin": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
 			},
 			"CreateSocialTaskDto": {
 				"properties": {
@@ -2686,6 +2923,212 @@
 					{
 						"in": "path",
 						"name": "loyaltyEventId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project": {
+			"get": {
+				"operationId": "GetLoyaltyProjects",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProject"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateLoyaltyProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateLoyaltyProjectDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/loyalty-project/{projectId}": {
+			"get": {
+				"operationId": "GetProjectById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LoyaltyProject"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get project by projectId",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateLoyaltyroject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update project by projectId",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateLoyaltyProjectDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteLoyaltyProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete project by projectId",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
 						"required": true,
 						"schema": {
 							"format": "double",

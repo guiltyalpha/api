@@ -14,20 +14,7 @@ import { Sale } from './Sale';
 import { Network } from './Network';
 import { HeroSection } from './HeroSection';
 
-export interface Media {
-  discord?: string | null;
-  telegram?: string | null;
-  instagram?: string | null;
-  twitter?: string | null;
-  whitepaper?: string | null;
-  projectSite?: string | null;
-  facebook?: string | null;
-  reddit?: string | null;
-  youtube?: string | null;
-  medium?: string | null;
-  github?: string | null;
-  linkedin?: string | null;
-}
+import { Media } from './interfaces/media';
 
 export interface TierCondition {
   tier: number;
@@ -59,7 +46,7 @@ export class Project {
     unique: false,
     default: 'ETH',
   })
-  network!: Network['networkName'];
+  network!: Network['name'];
 
   @Column('varchar', {
     unique: false,
