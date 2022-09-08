@@ -12,9 +12,7 @@ export const generateReport = async (pesonalDataIds: PesonalDataIdsDto): Promise
       await uploadToS3(csvData);
       return { status: 'Uploaded' };
     }
-    const data = await getRepository(PersonalData).find({})
-    return data 
-   // return { status: 'No Personal Data' };
+    return { status: 'No Personal Data' };
   } catch (err) {
     console.log(err);
     return { status: 'Upload Faild' };
