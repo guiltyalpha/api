@@ -29,8 +29,7 @@ export interface LoyaltyProject {
 
 export interface GetLoyaltyProjects {
   participated: LoyaltyProject[];
-  active: LoyaltyProject[];
-  past: LoyaltyProject[];
+  all: LoyaltyProject[];
 }
 
 export enum EventTypes {

@@ -1,5 +1,6 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { Media } from './interfaces/media';
+import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 
 @Entity()
 export class LoyaltyProject {
@@ -54,18 +55,9 @@ export class LoyaltyProject {
   @Column('timestamp', { nullable: true })
   endAt!: Date;
 
-  @CreateDateColumn()
-  createdAt!: Date;
-
-  @UpdateDateColumn()
-  updatedAt!: Date;
-
-  @Column('timestamp', { nullable: true })
-  deletedAt!: Date | null;
-
   // @OneToMany(() => LoyaltyTask, (t) => lt.project)
   // loyaltyTasks!: LoyaltyTask[];
 
-  // @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.project)
-  // loyalty_project_progress?: SocialTask[];
+  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
+  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 }

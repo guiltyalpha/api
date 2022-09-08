@@ -19,7 +19,8 @@ loyaltyEvent.get('/loyalty-project/:link', async (req, res, next) => {
 
     if (!projectLinkTitle) throw new Error('no link');
 
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investor_id);
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, req.investor_id);
+
     res.send(loyaltyProject);
   } catch (err) {
     next(err);
