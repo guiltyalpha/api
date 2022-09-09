@@ -7,8 +7,8 @@ import { createInvestor, getInvestor, updateInvestorsNonce } from './investor';
 
 const { APP_SECRET } = getConfig();
 
-const getAddressFromSignature = (nonce: string, signature: string) => {
-  const msgHex = ethUtil.bufferToHex(Buffer.from(nonce));
+const getAddressFromSignature = (wallet: string, nonce: string, signature: string) => {
+  const msgHex = ethUtil.bufferToHex(Buffer.from(constants.jwt.nonceTemplate(wallet, nonce)));
 
   const msgBuffer = ethUtil.toBuffer(msgHex);
   const msgHash = ethUtil.hashPersonalMessage(msgBuffer);
@@ -35,13 +35,10 @@ export const validSignatureAndGenerateToken = async (wallet: string, signature: 
   const investor = await getInvestor(wallet);
   if (!investor) throw new Error(`Investor doesn't esist`);
 
-  const addresFromSignature = getAddressFromSignature(investor.nonce, signature);
+  const addresFromSignature = getAddressFromSignature(wallet.toLowerCase(), investor.nonce, signature);
 
   if (wallet.toLowerCase() !== addresFromSignature.toLowerCase()) throw new Error('Signature or wallet is not correct');
 
   await updateInvestorsNonce(investor);
-  const token = sign({ wallet }, APP_SECRET, { expiresIn: '1m' });
-  // const token = sign({ wallet }, APP_SECRET, { expiresIn: constants.jwt.expiresIn });
-
-  return token;
+  return sign({ wallet }, APP_SECRET, { expiresIn: constants.jwt.expiresIn });
 };
