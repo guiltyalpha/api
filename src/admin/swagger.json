@@ -2299,6 +2299,86 @@
 						"$ref": "#/components/schemas/CreateFullfiledLoyaltyTaskDto"
 					}
 				]
+			},
+			"UpdateVisitLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+					},
+					"link": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateFullfiledLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Fullfiled"
+					},
+					"desciption": {
+						"type": "string",
+						"nullable": true
+					},
+					"answers": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateLoyaltyTaskDto": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateFullfiledLoyaltyTaskDto"
+					}
+				]
 			}
 		},
 		"securitySchemes": {
@@ -4826,6 +4906,68 @@
 						}
 					}
 				]
+			},
+			"put": {
+				"operationId": "UpdateLoyaltTask",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update project by projectId",
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "path",
+						"name": "loyaltyTaskId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateLoyaltyTaskDto"
+							}
+						}
+					}
+				}
 			},
 			"delete": {
 				"operationId": "DeleteLoyaltyTask",

@@ -4,9 +4,10 @@ import {
   deleteLoyaltyTask,
   getLoyaltyTask,
   getLoyaltyTasks,
+  updateLoyaltTask,
 } from '../../../services/loyalty/loyaltyTask';
 
-import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
@@ -37,15 +38,19 @@ export class LoyaltyTaskController extends Controller {
     return { id: taskId };
   }
 
-  // /**
-  //  * Update project by projectId
-  //  */
-  // @Put('{projectId}')
-  // public async updateLoyaltyroject(@Path() projectId: number, @Body() updateProjectDto: UpdateLoyaltyProjectDto) {
-  //   await updateLoyaltyProject(projectId, updateProjectDto);
+  /**
+   * Update project by projectId
+   */
+  @Put('{loyaltyTaskId}')
+  public async updateLoyaltTask(
+    @Path() projectId: number,
+    @Path() loyaltyTaskId: number,
+    @Body() updateLoyaltyTaskDto: UpdateLoyaltyTaskDto,
+  ) {
+    await updateLoyaltTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto);
 
-  //   return { success: true };
-  // }
+    return { success: true };
+  }
 
   /**
    * Delete loyaltyTask by loyaltyTaskId
