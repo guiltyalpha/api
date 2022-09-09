@@ -1,9 +1,16 @@
-export type CreateLoyaltyTaskDto = CreateVisitLinkLoyaltyTaskDto | CreateFullfiledLoyaltyTaskDto;
+export type CreateLoyaltyTaskDto =
+  | CreateVisitLinkLoyaltyTaskDto
+  | CreateFullfiledLoyaltyTaskDto
+  | CreateReferralLinkLoyaltyTaskDto;
 
-export type UpdateLoyaltyTaskDto = UpdateVisitLinkLoyaltyTaskDto | UpdateFullfiledLoyaltyTaskDto;
+export type UpdateLoyaltyTaskDto =
+  | UpdateVisitLinkLoyaltyTaskDto
+  | UpdateFullfiledLoyaltyTaskDto
+  | UpdateReferralLinkLoyaltyTaskDto;
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
+  ReferralLink = 'referralLink',
   Fullfiled = 'fullfiled',
 }
 
@@ -37,8 +44,18 @@ class CreateFullfiledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   answers!: Array<string>;
 }
 
-export class UpdateFullfiledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+class UpdateFullfiledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Fullfiled;
   desciption?: string | null;
   answers?: Array<string> | null;
+}
+
+class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.ReferralLink;
+  redirectLink!: string;
+}
+
+class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.ReferralLink;
+  redirectLink?: string | null;
 }

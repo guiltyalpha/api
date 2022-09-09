@@ -29,7 +29,7 @@ export class LoyaltyTaskController extends Controller {
   }
 
   /**
-   * Create new project
+   * Create new loyaltyTask
    */
   @Post()
   public async createLoyaltyTask(@Path() projectId: number, @Body() createTaskDto: CreateLoyaltyTaskDto) {
@@ -39,7 +39,7 @@ export class LoyaltyTaskController extends Controller {
   }
 
   /**
-   * Update project by projectId
+   * Update loyaltyTask by loyaltyTaskId and projectId
    */
   @Put('{loyaltyTaskId}')
   public async updateLoyaltTask(

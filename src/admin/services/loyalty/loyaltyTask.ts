@@ -26,6 +26,10 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       return {
         link: data.link,
       };
+    case LoyaltyTaskType.ReferralLink:
+      return {
+        redirectLink: data.redirectLink,
+      };
     case LoyaltyTaskType.Fullfiled:
       return {
         desciption: data.desciption,

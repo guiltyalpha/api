@@ -1928,6 +1928,7 @@
 			"LoyaltyTaskType": {
 				"enum": [
 					"visitLink",
+					"referralLink",
 					"fullfiled"
 				],
 				"type": "string"
@@ -1963,6 +1964,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ReferralLinkLoyaltyTaskBody": {
+				"properties": {
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1970,6 +1983,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/FullfiledLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/ReferralLinkLoyaltyTaskBody"
 					}
 				]
 			},
@@ -2290,6 +2306,47 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.ReferralLink": {
+				"enum": [
+					"referralLink"
+				],
+				"type": "string"
+			},
+			"CreateReferralLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -2297,6 +2354,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateFullfiledLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateReferralLinkLoyaltyTaskDto"
 					}
 				]
 			},
@@ -2370,6 +2430,38 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateReferralLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
+					},
+					"redirectLink": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -2377,6 +2469,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateFullfiledLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
 					}
 				]
 			}
@@ -4607,6 +4702,7 @@
 													},
 													"answers": {},
 													"desciption": {},
+													"redirectLink": {},
 													"link": {}
 												},
 												"required": [
@@ -4656,6 +4752,59 @@
 														"type": "number",
 														"format": "double"
 													},
+													"answers": {},
+													"desciption": {},
+													"link": {},
+													"redirectLink": {}
+												},
+												"required": [
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"redirectLink"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"redirectLink": {},
 													"link": {},
 													"answers": {},
 													"desciption": {}
@@ -4726,7 +4875,7 @@
 						}
 					}
 				},
-				"description": "Create new project",
+				"description": "Create new loyaltyTask",
 				"tags": [
 					"loyalty-task"
 				],
@@ -4804,6 +4953,7 @@
 												},
 												"answers": {},
 												"desciption": {},
+												"redirectLink": {},
 												"link": {}
 											},
 											"required": [
@@ -4853,6 +5003,59 @@
 													"type": "number",
 													"format": "double"
 												},
+												"answers": {},
+												"desciption": {},
+												"link": {},
+												"redirectLink": {}
+											},
+											"required": [
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"redirectLink"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"redirectLink": {},
 												"link": {},
 												"answers": {},
 												"desciption": {}
@@ -4929,7 +5132,7 @@
 						}
 					}
 				},
-				"description": "Update project by projectId",
+				"description": "Update loyaltyTask by loyaltyTaskId and projectId",
 				"tags": [
 					"loyalty-task"
 				],
