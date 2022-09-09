@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyProject } from '../../db/entity/LoyaltyProject';
-import { WrongParameterError } from '../errors';
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../types/dto/LoyaltyProjectDto';
+import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
+import { WrongParameterError } from '../../errors';
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 
 const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();

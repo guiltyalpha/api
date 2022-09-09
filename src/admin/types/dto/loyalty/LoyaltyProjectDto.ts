@@ -1,4 +1,4 @@
-import { MediaDto } from './MediaDto';
+import { MediaDto } from '../MediaDto';
 
 export class CreateLoyaltyProjectDto {
   projectName!: string;
