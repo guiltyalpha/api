@@ -1,4 +1,12 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Generated,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
@@ -12,6 +20,10 @@ export class Investor {
     unique: true,
   })
   wallet!: string;
+
+  @Column()
+  @Generated('uuid')
+  nonce!: string;
 
   @CreateDateColumn()
   createdAt!: Date;
@@ -52,4 +64,3 @@ export class Investor {
   //   unique: false,
   // })
   // media?: Record<string, string>;
-}

@@ -24,13 +24,17 @@ export class LoyaltyProjectProgress {
   })
   earnedPoints!: number;
 
-  @ManyToOne(() => LoyaltyProject, (lp) => lp.loyaltyProjectProgresses)
-  @JoinColumn({ name: 'loyalty_project_id' })
+  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
   loyaltyProject!: LoyaltyProject;
+  @Column({ nullable: false })
+  loyaltyProjectId!: number;
 
-  @ManyToOne(() => Investor, (ivnvestor) => ivnvestor.loyaltyProjectProgresses)
-  @JoinColumn({ name: 'investor_id' })
+  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
   investor!: Investor;
+  @Column({ nullable: false })
+  investorId!: number;
 
   //   @ManyToMany(() => LoyaltyTask)
   //   @JoinTable()
