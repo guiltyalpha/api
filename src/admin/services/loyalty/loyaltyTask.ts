@@ -35,6 +35,22 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
         desciption: data.desciption,
         answers: data.answers,
       };
+    case LoyaltyTaskType.FollowTwitter:
+      return {
+        username: data.username,
+      };
+    case LoyaltyTaskType.MentionTwitter:
+      return {
+        username: data.username,
+      };
+    case LoyaltyTaskType.TweetTwitter:
+      return {
+        tweetText: data.tweetText,
+      };
+    case LoyaltyTaskType.ReTweetTwitter:
+      return {
+        tweetId: data.tweetId,
+      };
   }
 };
 
