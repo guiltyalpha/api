@@ -1,0 +1,1 @@
+export { isFullfiledLoyaltyTask } from './fullfiledLoyaltyTask';

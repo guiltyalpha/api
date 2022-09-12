@@ -32,7 +32,7 @@ export class LoyaltyTask {
   @Column('jsonb', {
     unique: false,
   })
-  body?: LoyaltyTaskBody;
+  body!: LoyaltyTaskBody;
 
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
