@@ -1,28 +1,15 @@
 version: '3'
 services:
-  cnlp-server:
-    container_name: server
-    build:
-      context: .
-      dockerfile: ./dockerfile
-    command: sh -c "npm run dev:typeorm migration:run & npm run start:dev"
-    env_file:
-      - .env
-    ports:
-      - '${APP_PORT}:${APP_PORT}'
-      - '${PORT}:${PORT}'
-    volumes:
-      - ./src/:/usr/src/app/src/:ro
-
   cnlp-admin:
     container_name: admin
     build:
       context: .
       dockerfile: ./admin.dockerfile
-    command: sh -c "npm run admin:dev"
+    command: sh -c "npm run dev:typeorm migration:run & npm run start:dev & npm run admin:dev"
     env_file:
       - .env
     ports:
+      - '${APP_PORT}:${APP_PORT}'
       - '${ADMIN_PORT}:${ADMIN_PORT}'
     volumes:
       - ./src/:/usr/src/app/src/:ro
