@@ -746,6 +746,9 @@
 					"wallet": {
 						"type": "string"
 					},
+					"nonce": {
+						"type": "string"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -765,13 +768,21 @@
 							"$ref": "#/components/schemas/Participation"
 						},
 						"type": "array"
+					},
+					"loyaltyProjectProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectProgress"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"id",
 					"wallet",
+					"nonce",
 					"createdAt",
-					"updatedAt"
+					"updatedAt",
+					"loyaltyProjectProgresses"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -823,6 +834,219 @@
 					"investorId",
 					"createdAt",
 					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType": {
+				"enum": [
+					"visitLink",
+					"fullfiled"
+				],
+				"type": "string"
+			},
+			"VisitLinkLoyaltyTaskBody": {
+				"properties": {
+					"link": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"link"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"FullfiledLoyaltyTaskBody": {
+				"properties": {
+					"desciption": {
+						"type": "string"
+					},
+					"answers": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"desciption",
+					"answers"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskBody": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/VisitLinkLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/FullfiledLoyaltyTaskBody"
+					}
+				]
+			},
+			"LoyaltyProject": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"linkTitle": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"projectName": {
+						"type": "string"
+					},
+					"backgroundImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"avatar": {
+						"type": "string",
+						"nullable": true
+					},
+					"previewImage": {
+						"type": "string"
+					},
+					"media": {
+						"$ref": "#/components/schemas/Media"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"loyaltyTasks": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyTask"
+						},
+						"type": "array"
+					},
+					"loyaltyProjectProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectProgress"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"linkTitle",
+					"shortDescription",
+					"projectName",
+					"previewImage",
+					"projectDescription",
+					"startAt",
+					"endAt",
+					"loyaltyProjectProgresses"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTasks": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyTask"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"loyaltyTasks"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTask": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType"
+					},
+					"body": {
+						"$ref": "#/components/schemas/LoyaltyTaskBody"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProjectProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectProgress"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"loyaltyProjectProgresses"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -922,322 +1146,6 @@
 					"projectId": {
 						"type": "number",
 						"format": "double",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyEvent": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"shortDescription",
-					"description",
-					"status",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateLoyaltyEventDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					}
-				},
-				"required": [
-					"title",
-					"shortDescription",
-					"description"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateLoyaltyEventDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProject": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"linkTitle": {
-						"type": "string"
-					},
-					"shortDescription": {
-						"type": "string"
-					},
-					"projectName": {
-						"type": "string"
-					},
-					"backgroundImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"previewImage": {
-						"type": "string"
-					},
-					"media": {
-						"$ref": "#/components/schemas/Media"
-					},
-					"projectDescription": {
-						"type": "string"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"deletedAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					}
-				},
-				"required": [
-					"id",
-					"linkTitle",
-					"shortDescription",
-					"projectName",
-					"previewImage",
-					"projectDescription",
-					"startAt",
-					"endAt",
-					"createdAt",
-					"updatedAt",
-					"deletedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"MediaDto": {
-				"properties": {
-					"telegram": {
-						"type": "string",
-						"nullable": true
-					},
-					"discord": {
-						"type": "string",
-						"nullable": true
-					},
-					"instagram": {
-						"type": "string",
-						"nullable": true
-					},
-					"twitter": {
-						"type": "string",
-						"nullable": true
-					},
-					"whitepaper": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectSite": {
-						"type": "string",
-						"nullable": true
-					},
-					"facebook": {
-						"type": "string",
-						"nullable": true
-					},
-					"reddit": {
-						"type": "string",
-						"nullable": true
-					},
-					"youtube": {
-						"type": "string",
-						"nullable": true
-					},
-					"medium": {
-						"type": "string",
-						"nullable": true
-					},
-					"github": {
-						"type": "string",
-						"nullable": true
-					},
-					"linkedin": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateLoyaltyProjectDto": {
-				"properties": {
-					"projectName": {
-						"type": "string"
-					},
-					"projectDescription": {
-						"type": "string"
-					},
-					"projectStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"backgroundImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"media": {
-						"$ref": "#/components/schemas/MediaDto"
-					},
-					"shortDescription": {
-						"type": "string"
-					},
-					"previewImage": {
-						"type": "string"
-					},
-					"linkTitle": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"projectName",
-					"projectDescription",
-					"projectStartAt",
-					"projectEndAt",
-					"backgroundImage",
-					"avatar",
-					"media",
-					"shortDescription",
-					"previewImage",
-					"linkTitle"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateLoyaltyProjectDto": {
-				"properties": {
-					"projectName": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectDescription": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"backgroundImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"media": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							}
-						],
-						"nullable": true
-					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
-					"previewImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"linkTitle": {
-						"type": "string",
 						"nullable": true
 					}
 				},
@@ -1564,6 +1472,60 @@
 					"INO"
 				],
 				"type": "string"
+			},
+			"MediaDto": {
+				"properties": {
+					"telegram": {
+						"type": "string",
+						"nullable": true
+					},
+					"discord": {
+						"type": "string",
+						"nullable": true
+					},
+					"instagram": {
+						"type": "string",
+						"nullable": true
+					},
+					"twitter": {
+						"type": "string",
+						"nullable": true
+					},
+					"whitepaper": {
+						"type": "string",
+						"nullable": true
+					},
+					"projectSite": {
+						"type": "string",
+						"nullable": true
+					},
+					"facebook": {
+						"type": "string",
+						"nullable": true
+					},
+					"reddit": {
+						"type": "string",
+						"nullable": true
+					},
+					"youtube": {
+						"type": "string",
+						"nullable": true
+					},
+					"medium": {
+						"type": "string",
+						"nullable": true
+					},
+					"github": {
+						"type": "string",
+						"nullable": true
+					},
+					"linkedin": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
 			},
 			"CreateSocialTaskDto": {
 				"properties": {
@@ -2092,6 +2054,299 @@
 						"nullable": true
 					},
 					"actionLink": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyEvent": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"shortDescription",
+					"description",
+					"status",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateLoyaltyEventDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"shortDescription",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateLoyaltyEventDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.VisitLink": {
+				"enum": [
+					"visitLink"
+				],
+				"type": "string"
+			},
+			"CreateVisitLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+					},
+					"link": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"link"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.Fullfiled": {
+				"enum": [
+					"fullfiled"
+				],
+				"type": "string"
+			},
+			"CreateFullfiledLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Fullfiled"
+					},
+					"desciption": {
+						"type": "string"
+					},
+					"answers": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"desciption",
+					"answers"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateLoyaltyTaskDto": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/CreateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateFullfiledLoyaltyTaskDto"
+					}
+				]
+			},
+			"CreateLoyaltyProjectDto": {
+				"properties": {
+					"projectName": {
+						"type": "string"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"projectStartAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"projectEndAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"backgroundImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"avatar": {
+						"type": "string",
+						"nullable": true
+					},
+					"media": {
+						"$ref": "#/components/schemas/MediaDto"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"previewImage": {
+						"type": "string"
+					},
+					"linkTitle": {
+						"type": "string"
+					},
+					"loyaltyTasks": {
+						"items": {
+							"$ref": "#/components/schemas/CreateLoyaltyTaskDto"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"projectName",
+					"projectDescription",
+					"projectStartAt",
+					"projectEndAt",
+					"backgroundImage",
+					"avatar",
+					"media",
+					"shortDescription",
+					"previewImage",
+					"linkTitle"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateLoyaltyProjectDto": {
+				"properties": {
+					"projectName": {
+						"type": "string",
+						"nullable": true
+					},
+					"projectDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"projectStartAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"projectEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"backgroundImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"avatar": {
+						"type": "string",
+						"nullable": true
+					},
+					"media": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/MediaDto"
+							}
+						],
+						"nullable": true
+					},
+					"shortDescription": {
+						"type": "string",
+						"nullable": true
+					},
+					"previewImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"linkTitle": {
 						"type": "string",
 						"nullable": true
 					}
@@ -2758,384 +3013,6 @@
 					}
 				],
 				"parameters": []
-			}
-		},
-		"/admin/loyalty-event": {
-			"get": {
-				"operationId": "GetLoyaltyEvents",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyEvent"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get all loyalty events",
-				"tags": [
-					"loyalty-event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreateLoyaltyEvent",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new loyalty event",
-				"tags": [
-					"loyalty-event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateLoyaltyEventDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/loyalty-event/{loyaltyEventId}": {
-			"put": {
-				"operationId": "UpdateLoyaltyEvent",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update loyalty event by loyaltyEventId",
-				"tags": [
-					"loyalty-event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "loyaltyEventId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateLoyaltyEventDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteLoyaltyEvent",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete loyalty event by loyaltyEventId",
-				"tags": [
-					"loyalty-event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "loyaltyEventId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/loyalty-project": {
-			"get": {
-				"operationId": "GetLoyaltyProjects",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProject"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreateLoyaltyProject",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new project",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateLoyaltyProjectDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/loyalty-project/{projectId}": {
-			"get": {
-				"operationId": "GetProjectById",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProject"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get project by projectId",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"put": {
-				"operationId": "UpdateLoyaltyroject",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update project by projectId",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateLoyaltyProjectDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteLoyaltyProject",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete project by projectId",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
 			}
 		},
 		"/admin/network": {
@@ -4270,6 +4147,812 @@
 					{
 						"in": "path",
 						"name": "socialTaskId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-event": {
+			"get": {
+				"operationId": "GetLoyaltyEvents",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyEvent"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get all loyalty events",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateLoyaltyEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new loyalty event",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateLoyaltyEventDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/loyalty-event/{loyaltyEventId}": {
+			"put": {
+				"operationId": "UpdateLoyaltyEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update loyalty event by loyaltyEventId",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "loyaltyEventId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateLoyaltyEventDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteLoyaltyEvent",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete loyalty event by loyaltyEventId",
+				"tags": [
+					"loyalty-event"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "loyaltyEventId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project": {
+			"get": {
+				"operationId": "GetLoyaltyProjects",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProject"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateLoyaltyProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateLoyaltyProjectDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/loyalty-project/{projectId}": {
+			"get": {
+				"operationId": "GetProjectById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LoyaltyProject"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get project by projectId",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdateLoyaltyroject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update project by projectId",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateLoyaltyProjectDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteLoyaltyProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete project by projectId",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project/{projectId}/loyalty-task": {
+			"get": {
+				"operationId": "GetLoyaltyTasks",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"anyOf": [
+											{
+												"properties": {
+													"loyaltyProjectProgresses": {
+														"items": {
+															"$ref": "#/components/schemas/LoyaltyProjectProgress"
+														},
+														"type": "array"
+													},
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"answers": {},
+													"desciption": {},
+													"link": {}
+												},
+												"required": [
+													"loyaltyProjectProgresses",
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"link"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"loyaltyProjectProgresses": {
+														"items": {
+															"$ref": "#/components/schemas/LoyaltyProjectProgress"
+														},
+														"type": "array"
+													},
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"link": {},
+													"answers": {},
+													"desciption": {}
+												},
+												"required": [
+													"loyaltyProjectProgresses",
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"answers",
+													"desciption"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get loyaltyTasks by projectId",
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateLoyaltyTask",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new project",
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateLoyaltyTaskDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/loyalty-project/{projectId}/loyalty-task/{loyaltyTaskId}": {
+			"get": {
+				"operationId": "GetProjectById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"anyOf": [
+										{
+											"properties": {
+												"loyaltyProjectProgresses": {
+													"items": {
+														"$ref": "#/components/schemas/LoyaltyProjectProgress"
+													},
+													"type": "array"
+												},
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"answers": {},
+												"desciption": {},
+												"link": {}
+											},
+											"required": [
+												"loyaltyProjectProgresses",
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"link"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"loyaltyProjectProgresses": {
+													"items": {
+														"$ref": "#/components/schemas/LoyaltyProjectProgress"
+													},
+													"type": "array"
+												},
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"link": {},
+												"answers": {},
+												"desciption": {}
+											},
+											"required": [
+												"loyaltyProjectProgresses",
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"answers",
+												"desciption"
+											],
+											"type": "object"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				"description": "Get loyaltyTask by projectId and loyaltyTaskId",
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "path",
+						"name": "loyaltyTaskId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"delete": {
+				"operationId": "DeleteLoyaltyTask",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete loyaltyTask by loyaltyTaskId",
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "path",
+						"name": "loyaltyTaskId",
 						"required": true,
 						"schema": {
 							"format": "double",

@@ -3,7 +3,8 @@ import { logger } from '../../shared/logger';
 import * as correlator from 'correlation-id';
 
 import { LoyaltyProject, Investor, LoyaltyProjectProgress } from '../../db/entity';
-import { GetLoyaltyProjects } from '../../shared/interfaces';
+import { GetLoyaltyProjects, GetLoyaltyProject } from '../../shared/interfaces';
+import { Body } from 'tsoa';
 const log = logger(__filename);
 
 export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<GetLoyaltyProjects> => {
@@ -37,27 +38,55 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
 export const getLoyaltyProject = async (
   linkTitle: LoyaltyProject['linkTitle'],
   wallet: Investor['wallet'] | undefined,
-): Promise<LoyaltyProject[]> => {
+): Promise<GetLoyaltyProject> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
+
   const investor = await getRepository(Investor).findOne({ where: { wallet } });
-  // const loyaltyProjects = await getRepository(LoyaltyProject).find({ where: { linkTitle}, relations: ['loyaltyTasks'] });
   const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
-    // select: [ 'cookie_ag', 'ip_address', 'lang', 'timezone', 'country', 'user_agent'],
     where: { linkTitle },
+    relations: ['loyaltyTasks'],
   });
 
-  const responce = {
-    loyaltyProject,
+  const response: GetLoyaltyProject = {
+    previewImage: loyaltyProject.previewImage,
+    projectName: loyaltyProject.projectName,
+    shortDescription: loyaltyProject.shortDescription,
+    startAt: new Date(loyaltyProject.startAt).getTime(),
+    endAt: new Date(loyaltyProject.endAt).getTime(),
+    linkTitle: loyaltyProject.linkTitle,
+    loyaltyTasks: [],
   };
-
+  let doneTasks: number[];
   if (investor) {
     const loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
       where: { investorId: investor.id, loyaltyProjectId: loyaltyProject.id },
+      relations: ['loyaltyTasks'],
     });
+
     if (loyaltyProjectProgress) {
+      doneTasks = loyaltyProjectProgress.loyaltyTasks.map((lt) => {
+        return lt.id;
+      });
     }
   }
 
-  return responce;
+  loyaltyProject.loyaltyTasks?.forEach((task) => {
+    const respTask = {
+      id: task.id,
+      title: task.title,
+      points: task.points,
+      startAt: new Date(task.startAt).getTime(),
+      endAt: new Date(task.endAt).getTime(),
+      type: task.type,
+      body: task.body,
+      status: 'active',
+    };
+    if (doneTasks && doneTasks.includes(task.id)) {
+      respTask.status = 'done';
+    }
+    response.loyaltyTasks?.push(respTask);
+  });
+
+  return response;
 };

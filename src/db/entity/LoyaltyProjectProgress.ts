@@ -1,17 +1,8 @@
-import {
-  Column,
-  JoinColumn,
-  CreateDateColumn,
-  Entity,
-  ManyToOne,
-  JoinTable,
-  ManyToMany,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, JoinColumn, Entity, ManyToOne, JoinTable, ManyToMany, PrimaryGeneratedColumn } from 'typeorm';
 // import { LoyaltyTask } from './LoyaltyTask';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
+import { LoyaltyTask } from './LoyaltyTask';
 
 @Entity()
 export class LoyaltyProjectProgress {
@@ -36,7 +27,7 @@ export class LoyaltyProjectProgress {
   @Column({ nullable: false })
   investorId!: number;
 
-  //   @ManyToMany(() => LoyaltyTask)
-  //   @JoinTable()
-  //   loyaltyTasks: LoyaltyTask[];
+  @ManyToMany(() => LoyaltyTask, (lt) => lt.loyaltyProjectProgresses, { nullable: false, onDelete: 'CASCADE' })
+  @JoinTable()
+  loyaltyTasks!: LoyaltyTask[];
 }

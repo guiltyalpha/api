@@ -1,4 +1,5 @@
-import { MediaDto } from './MediaDto';
+import { MediaDto } from '../MediaDto';
+import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 
 export class CreateLoyaltyProjectDto {
   projectName!: string;
@@ -11,6 +12,7 @@ export class CreateLoyaltyProjectDto {
   shortDescription!: string;
   previewImage!: string;
   linkTitle!: string;
+  loyaltyTasks?: CreateLoyaltyTaskDto[];
 }
 
 export class UpdateLoyaltyProjectDto {

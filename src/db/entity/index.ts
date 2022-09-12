@@ -18,6 +18,7 @@ import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
+import { LoyaltyTask } from './LoyaltyTask';
 
 export const entities = [
   AuthToken,
@@ -37,6 +38,7 @@ export const entities = [
   LoyaltyEvent,
   LoyaltyProject,
   LoyaltyProjectProgress,
+  LoyaltyTask,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
@@ -58,6 +60,7 @@ export {
   LoyaltyEvent,
   LoyaltyProject,
   LoyaltyProjectProgress,
+  LoyaltyTask,
   AnalyticsEvent,
   BrowserData,
   PersonalData,

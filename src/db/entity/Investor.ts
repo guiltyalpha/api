@@ -64,3 +64,4 @@ export class Investor {
   //   unique: false,
   // })
   // media?: Record<string, string>;
+}

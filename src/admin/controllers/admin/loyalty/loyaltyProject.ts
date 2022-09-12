@@ -6,9 +6,9 @@ import {
   getLoyaltyProject,
   getLoyaltyProjects,
   updateLoyaltyProject,
-} from '../../services/loyaltyProject';
+} from '../../../services/loyalty/loyaltyProject';
 
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/LoyaltyProjectDto';
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
