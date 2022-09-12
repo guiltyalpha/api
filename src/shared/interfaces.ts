@@ -25,6 +25,14 @@ export interface LoyaltyProject {
   startAt: Date | null;
   endAt: Date | null;
   linkTitle: string | null;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+  };
 }
 
 export interface LoyaltyTask {
