@@ -20,6 +20,7 @@ import { loyaltyEvent } from './loyaltyEvent';
 import { socials } from './socials';
 import { auth } from './auth';
 import { loyalty } from './loyalty';
+import { loyaltyProject } from './loyaltyProjects';
 
 const log = logger(__filename);
 
@@ -81,4 +82,5 @@ api.use(whitelist);
 api.use(event);
 api.use(loyaltyEvent);
 api.use(socials);
+api.use(loyaltyProject);
 api.use(errorRequestHandler);

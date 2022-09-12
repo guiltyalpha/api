@@ -42,10 +42,30 @@ export interface LoyaltyProject {
   linkTitle: string | null;
 }
 
+export interface LoyaltyTask {
+  id: number;
+  title: string;
+  points: number;
+  startAt: number;
+  endAt: number;
+  type: string;
+  body?: any;
+  status?: string;
+}
+
 export interface GetLoyaltyProjects {
   participated: LoyaltyProject[];
-  active: LoyaltyProject[];
-  past: LoyaltyProject[];
+  all: LoyaltyProject[];
+}
+
+export interface GetLoyaltyProject {
+  previewImage: string;
+  projectName: string;
+  shortDescription: string;
+  startAt: number | null;
+  endAt: number | null;
+  linkTitle: string | null;
+  loyaltyTasks: LoyaltyTask[] | undefined;
 }
 
 export enum EventTypes {

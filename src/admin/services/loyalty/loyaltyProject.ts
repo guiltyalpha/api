@@ -2,6 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { WrongParameterError } from '../../errors';
+import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 
 const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
@@ -25,17 +26,17 @@ export const getLoyaltyProjects = async () => {
 };
 
 export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
-  // return getRepository(LoyaltyProject).findOne({ where: { id }, relations: ['loyaltyTasks'] });
-  return getRepository(LoyaltyProject).findOne({ where: { id } });
+  return getRepository(LoyaltyProject).findOne({ where: { id }, relations: ['loyaltyTasks'] });
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const loyaltyProject = dataToLoyaltyProject(data);
   const savedProject = await getRepository(LoyaltyProject).save(loyaltyProject);
-
-  // if (data?.loyaltyTasks) {
-  //   await createLoyaltyTasks(savedProject.id, data.loyaltyTasks);
-  // }
+  if (data?.loyaltyTasks && data?.loyaltyTasks.length > 0) {
+    data.loyaltyTasks.forEach((taskData) => {
+      createLoyaltyTask(savedProject.id, taskData);
+    });
+  }
 
   return savedProject.id;
 };

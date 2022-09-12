@@ -1,25 +1,29 @@
 import express from 'express';
 import { getLoyaltyProjects, getLoyaltyProject } from '../services/loyaltyProject';
+import { updateLoyaltyProjectProgess } from '../services/LoyaltyProjectProgress';
 
-export const loyaltyEvent = express.Router();
+export const loyaltyProject = express.Router();
 
-loyaltyEvent.get('/loyalty-projects', async (req, res, next) => {
+loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
     // ad
-    const events = await getLoyaltyProjects(investor_id);
+    const events = await getLoyaltyProjects(req['wallet']);
     res.send(events);
   } catch (err) {
     next(err);
   }
 });
 
-loyaltyEvent.get('/loyalty-project/:link', async (req, res, next) => {
+loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
 
     if (!projectLinkTitle) throw new Error('no link');
 
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investor_id);
+    await updateLoyaltyProjectProgess('investor_wallet', 6, 2);
+req['wallet'] = 'investor_wallet'
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, req['wallet']);
+
     res.send(loyaltyProject);
   } catch (err) {
     next(err);
