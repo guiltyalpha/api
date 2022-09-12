@@ -843,10 +843,18 @@
 					"visitLink",
 					"referralLink",
 					"fullfiled",
+					"suggestion",
 					"followTwitter",
 					"mentionTwitter",
 					"tweetTwitter",
 					"reTweetTwitter"
+				],
+				"type": "string"
+			},
+			"LoyaltyTaskScheduleType": {
+				"enum": [
+					"daily",
+					"weekly"
 				],
 				"type": "string"
 			},
@@ -941,6 +949,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"SuggestionLoyaltyTaskBody": {
+				"properties": {
+					"desciption": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"desciption"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -963,6 +983,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ReTweetTwitterLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/SuggestionLoyaltyTaskBody"
 					}
 				]
 			},
@@ -1099,6 +1122,9 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType"
+					},
+					"schedule": {
+						"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 					},
 					"body": {
 						"$ref": "#/components/schemas/LoyaltyTaskBody"
@@ -2248,6 +2274,14 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -2288,6 +2322,14 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Fullfiled"
@@ -2337,6 +2379,14 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
 					},
@@ -2377,6 +2427,14 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
@@ -2419,6 +2477,14 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
 					},
@@ -2459,6 +2525,14 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
@@ -2501,6 +2575,14 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
@@ -2515,6 +2597,55 @@
 					"endAt",
 					"type",
 					"tweetId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.Suggestion": {
+				"enum": [
+					"suggestion"
+				],
+				"type": "string"
+			},
+			"CreateSuggestionLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
+					},
+					"desciption": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"desciption"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2541,6 +2672,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateSuggestionLoyaltyTaskDto"
 					}
 				]
 			},
@@ -2675,6 +2809,14 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -2704,6 +2846,14 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
+						"nullable": true
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
 						"nullable": true
 					},
 					"type": {
@@ -2745,6 +2895,14 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
 					},
@@ -2775,6 +2933,14 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
+						"nullable": true
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
 						"nullable": true
 					},
 					"type": {
@@ -2809,6 +2975,14 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
 					},
@@ -2839,6 +3013,14 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
+						"nullable": true
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
 						"nullable": true
 					},
 					"type": {
@@ -2873,12 +3055,59 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
 					"tweetId": {
 						"type": "string",
 						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateSuggestionLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"schedule": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+							}
+						],
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
+					},
+					"desciption": {
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -2906,6 +3135,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
 					}
 				]
 			}
@@ -5118,6 +5350,9 @@
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
 													},
+													"schedule": {
+														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
 													},
@@ -5180,6 +5415,9 @@
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
 													},
+													"schedule": {
+														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
 													},
@@ -5241,6 +5479,9 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"schedule": {
+														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5305,6 +5546,9 @@
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
 													},
+													"schedule": {
+														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
 													},
@@ -5366,6 +5610,9 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"schedule": {
+														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5429,6 +5676,9 @@
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
 													},
+													"schedule": {
+														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
 													},
@@ -5470,6 +5720,71 @@
 													"title",
 													"id",
 													"tweetId"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"loyaltyProjectProgresses": {
+														"items": {
+															"$ref": "#/components/schemas/LoyaltyProjectProgress"
+														},
+														"type": "array"
+													},
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"schedule": {
+														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"tweetId": {},
+													"tweetText": {},
+													"username": {},
+													"answers": {},
+													"redirectLink": {},
+													"link": {},
+													"desciption": {}
+												},
+												"required": [
+													"loyaltyProjectProgresses",
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"desciption"
 												],
 												"type": "object"
 											}
@@ -5585,6 +5900,9 @@
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
 												},
+												"schedule": {
+													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
 												},
@@ -5647,6 +5965,9 @@
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
 												},
+												"schedule": {
+													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
 												},
@@ -5708,6 +6029,9 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"schedule": {
+													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5772,6 +6096,9 @@
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
 												},
+												"schedule": {
+													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
 												},
@@ -5833,6 +6160,9 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"schedule": {
+													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5896,6 +6226,9 @@
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
 												},
+												"schedule": {
+													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
 												},
@@ -5937,6 +6270,71 @@
 												"title",
 												"id",
 												"tweetId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"loyaltyProjectProgresses": {
+													"items": {
+														"$ref": "#/components/schemas/LoyaltyProjectProgress"
+													},
+													"type": "array"
+												},
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"schedule": {
+													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"tweetId": {},
+												"tweetText": {},
+												"username": {},
+												"answers": {},
+												"redirectLink": {},
+												"link": {},
+												"desciption": {}
+											},
+											"required": [
+												"loyaltyProjectProgresses",
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"desciption"
 											],
 											"type": "object"
 										}
