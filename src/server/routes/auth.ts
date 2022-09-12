@@ -1,8 +1,6 @@
-import { plainToClass } from 'class-transformer';
-import { validate } from 'class-validator';
 import { Router } from 'express';
-import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
 
+import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
 import { getAuthNonce, validSignatureAndGenerateToken } from '../services/auth';
 import { ClientAuthDto } from '../types/dto/auth/client';
 

@@ -841,7 +841,12 @@
 			"LoyaltyTaskType": {
 				"enum": [
 					"visitLink",
-					"fullfiled"
+					"referralLink",
+					"fullfiled",
+					"followTwitter",
+					"mentionTwitter",
+					"tweetTwitter",
+					"reTweetTwitter"
 				],
 				"type": "string"
 			},
@@ -876,6 +881,66 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ReferralLinkLoyaltyTaskBody": {
+				"properties": {
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"FollowTwitterLoyaltyTaskBody": {
+				"properties": {
+					"username": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"username"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"MentionTwitterLoyaltyTaskBody": {
+				"properties": {
+					"username": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"username"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TweetTwitterLoyaltyTaskBody": {
+				"properties": {
+					"tweetText": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"tweetText"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReTweetTwitterLoyaltyTaskBody": {
+				"properties": {
+					"tweetId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"tweetId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -883,6 +948,21 @@
 					},
 					{
 						"$ref": "#/components/schemas/FullfiledLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/ReferralLinkLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/FollowTwitterLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/MentionTwitterLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/TweetTwitterLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/ReTweetTwitterLoyaltyTaskBody"
 					}
 				]
 			},
@@ -2234,6 +2314,211 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.ReferralLink": {
+				"enum": [
+					"referralLink"
+				],
+				"type": "string"
+			},
+			"CreateReferralLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.FollowTwitter": {
+				"enum": [
+					"followTwitter"
+				],
+				"type": "string"
+			},
+			"CreateFollowTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
+					},
+					"username": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"username"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.MentionTwitter": {
+				"enum": [
+					"mentionTwitter"
+				],
+				"type": "string"
+			},
+			"CreateMentionTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
+					},
+					"username": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"username"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.TweetTwitter": {
+				"enum": [
+					"tweetTwitter"
+				],
+				"type": "string"
+			},
+			"CreateTweetTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
+					},
+					"tweetText": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"tweetText"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.ReTweetTwitter": {
+				"enum": [
+					"reTweetTwitter"
+				],
+				"type": "string"
+			},
+			"CreateReTweetTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"startAt",
+					"endAt",
+					"type",
+					"tweetId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -2241,6 +2526,21 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateFullfiledLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateReferralLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateFollowTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateMentionTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
 					}
 				]
 			},
@@ -2353,6 +2653,261 @@
 				},
 				"type": "object",
 				"additionalProperties": false
+			},
+			"UpdateVisitLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+					},
+					"link": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateFullfiledLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Fullfiled"
+					},
+					"desciption": {
+						"type": "string",
+						"nullable": true
+					},
+					"answers": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateReferralLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
+					},
+					"redirectLink": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateFollowTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
+					},
+					"username": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateMentionTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
+					},
+					"username": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateTweetTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
+					},
+					"tweetText": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateReTweetTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateLoyaltyTaskDto": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateFullfiledLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
+					}
+				]
 			}
 		},
 		"securitySchemes": {
@@ -4585,8 +5140,12 @@
 														"type": "number",
 														"format": "double"
 													},
+													"tweetId": {},
+													"tweetText": {},
+													"username": {},
 													"answers": {},
 													"desciption": {},
+													"redirectLink": {},
 													"link": {}
 												},
 												"required": [
@@ -4643,6 +5202,72 @@
 														"type": "number",
 														"format": "double"
 													},
+													"tweetId": {},
+													"tweetText": {},
+													"username": {},
+													"answers": {},
+													"desciption": {},
+													"link": {},
+													"redirectLink": {}
+												},
+												"required": [
+													"loyaltyProjectProgresses",
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"redirectLink"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"loyaltyProjectProgresses": {
+														"items": {
+															"$ref": "#/components/schemas/LoyaltyProjectProgress"
+														},
+														"type": "array"
+													},
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"tweetId": {},
+													"tweetText": {},
+													"username": {},
+													"redirectLink": {},
 													"link": {},
 													"answers": {},
 													"desciption": {}
@@ -4659,6 +5284,192 @@
 													"id",
 													"answers",
 													"desciption"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"loyaltyProjectProgresses": {
+														"items": {
+															"$ref": "#/components/schemas/LoyaltyProjectProgress"
+														},
+														"type": "array"
+													},
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"tweetId": {},
+													"tweetText": {},
+													"answers": {},
+													"desciption": {},
+													"redirectLink": {},
+													"link": {},
+													"username": {}
+												},
+												"required": [
+													"loyaltyProjectProgresses",
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"username"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"loyaltyProjectProgresses": {
+														"items": {
+															"$ref": "#/components/schemas/LoyaltyProjectProgress"
+														},
+														"type": "array"
+													},
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"tweetId": {},
+													"username": {},
+													"answers": {},
+													"desciption": {},
+													"redirectLink": {},
+													"link": {},
+													"tweetText": {}
+												},
+												"required": [
+													"loyaltyProjectProgresses",
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"tweetText"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"loyaltyProjectProgresses": {
+														"items": {
+															"$ref": "#/components/schemas/LoyaltyProjectProgress"
+														},
+														"type": "array"
+													},
+													"loyaltyProjectId": {
+														"type": "number",
+														"format": "double"
+													},
+													"loyaltyProject": {
+														"$ref": "#/components/schemas/LoyaltyProject"
+													},
+													"body": {
+														"$ref": "#/components/schemas/LoyaltyTaskBody"
+													},
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"tweetText": {},
+													"username": {},
+													"answers": {},
+													"desciption": {},
+													"redirectLink": {},
+													"link": {},
+													"tweetId": {}
+												},
+												"required": [
+													"loyaltyProjectProgresses",
+													"loyaltyProjectId",
+													"loyaltyProject",
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"tweetId"
 												],
 												"type": "object"
 											}
@@ -4714,7 +5525,7 @@
 						}
 					}
 				},
-				"description": "Create new project",
+				"description": "Create new loyaltyTask",
 				"tags": [
 					"loyalty-task"
 				],
@@ -4796,8 +5607,12 @@
 													"type": "number",
 													"format": "double"
 												},
+												"tweetId": {},
+												"tweetText": {},
+												"username": {},
 												"answers": {},
 												"desciption": {},
+												"redirectLink": {},
 												"link": {}
 											},
 											"required": [
@@ -4854,6 +5669,72 @@
 													"type": "number",
 													"format": "double"
 												},
+												"tweetId": {},
+												"tweetText": {},
+												"username": {},
+												"answers": {},
+												"desciption": {},
+												"link": {},
+												"redirectLink": {}
+											},
+											"required": [
+												"loyaltyProjectProgresses",
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"redirectLink"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"loyaltyProjectProgresses": {
+													"items": {
+														"$ref": "#/components/schemas/LoyaltyProjectProgress"
+													},
+													"type": "array"
+												},
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"tweetId": {},
+												"tweetText": {},
+												"username": {},
+												"redirectLink": {},
 												"link": {},
 												"answers": {},
 												"desciption": {}
@@ -4870,6 +5751,192 @@
 												"id",
 												"answers",
 												"desciption"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"loyaltyProjectProgresses": {
+													"items": {
+														"$ref": "#/components/schemas/LoyaltyProjectProgress"
+													},
+													"type": "array"
+												},
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"tweetId": {},
+												"tweetText": {},
+												"answers": {},
+												"desciption": {},
+												"redirectLink": {},
+												"link": {},
+												"username": {}
+											},
+											"required": [
+												"loyaltyProjectProgresses",
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"username"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"loyaltyProjectProgresses": {
+													"items": {
+														"$ref": "#/components/schemas/LoyaltyProjectProgress"
+													},
+													"type": "array"
+												},
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"tweetId": {},
+												"username": {},
+												"answers": {},
+												"desciption": {},
+												"redirectLink": {},
+												"link": {},
+												"tweetText": {}
+											},
+											"required": [
+												"loyaltyProjectProgresses",
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"tweetText"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"loyaltyProjectProgresses": {
+													"items": {
+														"$ref": "#/components/schemas/LoyaltyProjectProgress"
+													},
+													"type": "array"
+												},
+												"loyaltyProjectId": {
+													"type": "number",
+													"format": "double"
+												},
+												"loyaltyProject": {
+													"$ref": "#/components/schemas/LoyaltyProject"
+												},
+												"body": {
+													"$ref": "#/components/schemas/LoyaltyTaskBody"
+												},
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"tweetText": {},
+												"username": {},
+												"answers": {},
+												"desciption": {},
+												"redirectLink": {},
+												"link": {},
+												"tweetId": {}
+											},
+											"required": [
+												"loyaltyProjectProgresses",
+												"loyaltyProjectId",
+												"loyaltyProject",
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"tweetId"
 											],
 											"type": "object"
 										}
@@ -4908,6 +5975,68 @@
 						}
 					}
 				]
+			},
+			"put": {
+				"operationId": "UpdateLoyaltTask",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update loyaltyTask by loyaltyTaskId and projectId",
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "path",
+						"name": "loyaltyTaskId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateLoyaltyTaskDto"
+							}
+						}
+					}
+				}
 			},
 			"delete": {
 				"operationId": "DeleteLoyaltyTask",
