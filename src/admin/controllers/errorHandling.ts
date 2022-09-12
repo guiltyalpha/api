@@ -4,6 +4,7 @@ import { ValidateError } from 'tsoa';
 
 import { logger } from '../../shared/logger';
 import { getConfig } from '../config';
+
 import { WrongParameterError, WhitelistingError } from '../errors';
 import { AuthenticationError } from '../../shared/errors';
 

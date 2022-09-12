@@ -1,7 +1,8 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
 import { LoyaltyTaskType } from '../../admin/types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody } from './interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
+import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 
 @Entity()
 export class LoyaltyTask {
@@ -37,4 +38,8 @@ export class LoyaltyTask {
   loyaltyProject!: LoyaltyProject;
   @Column({ nullable: false })
   loyaltyProjectId!: number;
+
+  @ManyToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyTasks, { nullable: false, onDelete: 'CASCADE' })
+  @JoinTable()
+  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 }
