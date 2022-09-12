@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { LoyaltyTaskScheduleType, LoyaltyTaskType } from '../../shared/interfaces';
+import { LoyaltyTaskType } from '../../shared/interfaces';
 import { LoyaltyTaskBody } from './interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
@@ -20,17 +20,14 @@ export class LoyaltyTask {
   })
   points!: number;
 
-  @Column('timestamp')
-  startAt!: Date;
+  @Column({ type: 'timestamp', nullable: true })
+  startAt?: Date;
 
-  @Column('timestamp')
-  endAt!: Date;
+  @Column({ type: 'timestamp', nullable: true })
+  endAt?: Date;
 
   @Column({ type: 'enum', enum: LoyaltyTaskType })
   type!: LoyaltyTaskType;
-
-  @Column({ type: 'enum', enum: LoyaltyTaskScheduleType, nullable: true })
-  schedule?: LoyaltyTaskScheduleType;
 
   @Column('jsonb', {
     unique: false,

@@ -1,4 +1,4 @@
-import { LoyaltyTaskScheduleType, LoyaltyTaskType } from '../../../../shared/interfaces';
+import { LoyaltyTaskType } from '../../../../shared/interfaces';
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
@@ -23,9 +23,8 @@ export type UpdateLoyaltyTaskDto =
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
   points!: number;
-  startAt!: Date;
-  endAt!: Date;
-  schedule?: LoyaltyTaskScheduleType | null;
+  startAt?: Date | null;
+  endAt?: Date | null;
 }
 
 abstract class UpdatingLoyaltyTaskDto {
@@ -33,7 +32,6 @@ abstract class UpdatingLoyaltyTaskDto {
   points?: number | null;
   startAt?: Date | null;
   endAt?: Date | null;
-  schedule?: LoyaltyTaskScheduleType | null;
 }
 
 // VisitLink ---------- START

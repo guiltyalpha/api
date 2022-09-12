@@ -851,13 +851,6 @@
 				],
 				"type": "string"
 			},
-			"LoyaltyTaskScheduleType": {
-				"enum": [
-					"daily",
-					"weekly"
-				],
-				"type": "string"
-			},
 			"VisitLinkLoyaltyTaskBody": {
 				"properties": {
 					"link": {
@@ -1123,9 +1116,6 @@
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType"
 					},
-					"schedule": {
-						"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-					},
 					"body": {
 						"$ref": "#/components/schemas/LoyaltyTaskBody"
 					},
@@ -1147,8 +1137,6 @@
 					"id",
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"loyaltyProject",
 					"loyaltyProjectId",
@@ -2268,18 +2256,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2292,8 +2274,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"link"
 				],
@@ -2317,18 +2297,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2347,8 +2321,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"desciption",
 					"answers"
@@ -2373,18 +2345,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2397,8 +2363,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"redirectLink"
 				],
@@ -2422,18 +2386,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2446,8 +2404,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"username"
 				],
@@ -2471,18 +2427,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2495,8 +2445,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"username"
 				],
@@ -2520,18 +2468,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2544,8 +2486,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"tweetText"
 				],
@@ -2569,18 +2509,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2593,8 +2527,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"tweetId"
 				],
@@ -2618,18 +2550,12 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
+						"format": "date-time",
 						"nullable": true
 					},
 					"type": {
@@ -2642,8 +2568,6 @@
 				"required": [
 					"title",
 					"points",
-					"startAt",
-					"endAt",
 					"type",
 					"desciption"
 				],
@@ -2809,14 +2733,6 @@
 						"format": "date-time",
 						"nullable": true
 					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
-						"nullable": true
-					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -2846,14 +2762,6 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
-						"nullable": true
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
 						"nullable": true
 					},
 					"type": {
@@ -2895,14 +2803,6 @@
 						"format": "date-time",
 						"nullable": true
 					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
-						"nullable": true
-					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
 					},
@@ -2933,14 +2833,6 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
-						"nullable": true
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
 						"nullable": true
 					},
 					"type": {
@@ -2975,14 +2867,6 @@
 						"format": "date-time",
 						"nullable": true
 					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
-						"nullable": true
-					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
 					},
@@ -3013,14 +2897,6 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
-						"nullable": true
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
 						"nullable": true
 					},
 					"type": {
@@ -3055,14 +2931,6 @@
 						"format": "date-time",
 						"nullable": true
 					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
-						"nullable": true
-					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
@@ -3093,14 +2961,6 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
-						"nullable": true
-					},
-					"schedule": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-							}
-						],
 						"nullable": true
 					},
 					"type": {
@@ -5350,9 +5210,6 @@
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
 													},
-													"schedule": {
-														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
 													},
@@ -5388,8 +5245,6 @@
 													"loyaltyProjectId",
 													"loyaltyProject",
 													"type",
-													"endAt",
-													"startAt",
 													"points",
 													"title",
 													"id",
@@ -5414,9 +5269,6 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
-													},
-													"schedule": {
-														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5453,8 +5305,6 @@
 													"loyaltyProjectId",
 													"loyaltyProject",
 													"type",
-													"endAt",
-													"startAt",
 													"points",
 													"title",
 													"id",
@@ -5479,9 +5329,6 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
-													},
-													"schedule": {
-														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5518,8 +5365,6 @@
 													"loyaltyProjectId",
 													"loyaltyProject",
 													"type",
-													"endAt",
-													"startAt",
 													"points",
 													"title",
 													"id",
@@ -5545,9 +5390,6 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
-													},
-													"schedule": {
-														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5584,8 +5426,6 @@
 													"loyaltyProjectId",
 													"loyaltyProject",
 													"type",
-													"endAt",
-													"startAt",
 													"points",
 													"title",
 													"id",
@@ -5610,9 +5450,6 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
-													},
-													"schedule": {
-														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5649,8 +5486,6 @@
 													"loyaltyProjectId",
 													"loyaltyProject",
 													"type",
-													"endAt",
-													"startAt",
 													"points",
 													"title",
 													"id",
@@ -5675,9 +5510,6 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
-													},
-													"schedule": {
-														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5714,8 +5546,6 @@
 													"loyaltyProjectId",
 													"loyaltyProject",
 													"type",
-													"endAt",
-													"startAt",
 													"points",
 													"title",
 													"id",
@@ -5740,9 +5570,6 @@
 													},
 													"body": {
 														"$ref": "#/components/schemas/LoyaltyTaskBody"
-													},
-													"schedule": {
-														"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 													},
 													"type": {
 														"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -5779,8 +5606,6 @@
 													"loyaltyProjectId",
 													"loyaltyProject",
 													"type",
-													"endAt",
-													"startAt",
 													"points",
 													"title",
 													"id",
@@ -5900,9 +5725,6 @@
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
 												},
-												"schedule": {
-													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
-												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
 												},
@@ -5938,8 +5760,6 @@
 												"loyaltyProjectId",
 												"loyaltyProject",
 												"type",
-												"endAt",
-												"startAt",
 												"points",
 												"title",
 												"id",
@@ -5964,9 +5784,6 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
-												},
-												"schedule": {
-													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -6003,8 +5820,6 @@
 												"loyaltyProjectId",
 												"loyaltyProject",
 												"type",
-												"endAt",
-												"startAt",
 												"points",
 												"title",
 												"id",
@@ -6029,9 +5844,6 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
-												},
-												"schedule": {
-													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -6068,8 +5880,6 @@
 												"loyaltyProjectId",
 												"loyaltyProject",
 												"type",
-												"endAt",
-												"startAt",
 												"points",
 												"title",
 												"id",
@@ -6095,9 +5905,6 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
-												},
-												"schedule": {
-													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -6134,8 +5941,6 @@
 												"loyaltyProjectId",
 												"loyaltyProject",
 												"type",
-												"endAt",
-												"startAt",
 												"points",
 												"title",
 												"id",
@@ -6160,9 +5965,6 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
-												},
-												"schedule": {
-													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -6199,8 +6001,6 @@
 												"loyaltyProjectId",
 												"loyaltyProject",
 												"type",
-												"endAt",
-												"startAt",
 												"points",
 												"title",
 												"id",
@@ -6225,9 +6025,6 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
-												},
-												"schedule": {
-													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -6264,8 +6061,6 @@
 												"loyaltyProjectId",
 												"loyaltyProject",
 												"type",
-												"endAt",
-												"startAt",
 												"points",
 												"title",
 												"id",
@@ -6290,9 +6085,6 @@
 												},
 												"body": {
 													"$ref": "#/components/schemas/LoyaltyTaskBody"
-												},
-												"schedule": {
-													"$ref": "#/components/schemas/LoyaltyTaskScheduleType"
 												},
 												"type": {
 													"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -6329,8 +6121,6 @@
 												"loyaltyProjectId",
 												"loyaltyProject",
 												"type",
-												"endAt",
-												"startAt",
 												"points",
 												"title",
 												"id",

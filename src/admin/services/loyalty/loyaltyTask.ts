@@ -9,8 +9,8 @@ import { getLoyaltyProject } from './loyaltyProject';
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.title = data.title;
   loyaltyTask.points = data.points;
-  loyaltyTask.startAt = data.startAt;
-  loyaltyTask.endAt = data.endAt;
+  loyaltyTask.startAt = data.startAt || null;
+  loyaltyTask.endAt = data.endAt || null;
   loyaltyTask.type = data.type;
   loyaltyTask.body = bodyMapping(data.type, data);
 

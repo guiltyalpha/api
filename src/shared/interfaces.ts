@@ -1,10 +1,5 @@
 import { Project } from '../db/entity/Project';
 
-export enum LoyaltyTaskScheduleType {
-  Daily = 'daily',
-  Weekly = 'weekly',
-}
-
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',
