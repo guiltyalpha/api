@@ -1,6 +1,5 @@
-import { LoyaltyTaskScheduleType } from './../../shared/interfaces';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { LoyaltyTaskType } from '../../shared/interfaces';
+import { LoyaltyTaskScheduleType, LoyaltyTaskType } from '../../shared/interfaces';
 import { LoyaltyTaskBody } from './interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 
