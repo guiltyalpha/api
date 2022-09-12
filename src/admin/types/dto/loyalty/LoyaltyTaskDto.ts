@@ -1,3 +1,5 @@
+import { LoyaltyTaskScheduleType, LoyaltyTaskType } from '../../../../shared/interfaces';
+
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
   | CreateFullfiledLoyaltyTaskDto
@@ -5,7 +7,8 @@ export type CreateLoyaltyTaskDto =
   | CreateFollowTwitterLoyaltyTaskDto
   | CreateMentionTwitterLoyaltyTaskDto
   | CreateTweetTwitterLoyaltyTaskDto
-  | CreateReTweetTwitterLoyaltyTaskDto;
+  | CreateReTweetTwitterLoyaltyTaskDto
+  | CreateSuggestionLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
@@ -14,23 +17,15 @@ export type UpdateLoyaltyTaskDto =
   | UpdateFollowTwitterLoyaltyTaskDto
   | UpdateMentionTwitterLoyaltyTaskDto
   | UpdateTweetTwitterLoyaltyTaskDto
-  | UpdateReTweetTwitterLoyaltyTaskDto;
-
-export enum LoyaltyTaskType {
-  VisitLink = 'visitLink',
-  ReferralLink = 'referralLink',
-  Fullfiled = 'fullfiled',
-  FollowTwitter = 'followTwitter',
-  MentionTwitter = 'mentionTwitter',
-  TweetTwitter = 'tweetTwitter',
-  ReTweetTwitter = 'reTweetTwitter',
-}
+  | UpdateReTweetTwitterLoyaltyTaskDto
+  | UpdateSuggestionLoyaltyTaskDto;
 
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
   points!: number;
   startAt!: Date;
   endAt!: Date;
+  schedule?: LoyaltyTaskScheduleType | null;
 }
 
 abstract class UpdatingLoyaltyTaskDto {
@@ -38,6 +33,7 @@ abstract class UpdatingLoyaltyTaskDto {
   points?: number | null;
   startAt?: Date | null;
   endAt?: Date | null;
+  schedule?: LoyaltyTaskScheduleType | null;
 }
 
 // VisitLink ---------- START
@@ -125,3 +121,15 @@ class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   tweetId?: string | null;
 }
 // ReTweetTwitter --------- END
+
+// Suggestion ------- START
+class CreateSuggestionLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Suggestion;
+  desciption!: string;
+}
+
+class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Suggestion;
+  desciption?: string;
+}
+// Suggestion --------- END
