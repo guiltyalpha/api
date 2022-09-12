@@ -1,5 +1,20 @@
-import { Json } from 'aws-sdk/clients/robomaker';
 import { Project } from '../db/entity/Project';
+
+export enum LoyaltyTaskScheduleType {
+  Daily = 'daily',
+  Weekly = 'weekly',
+}
+
+export enum LoyaltyTaskType {
+  VisitLink = 'visitLink',
+  ReferralLink = 'referralLink',
+  Fullfiled = 'fullfiled',
+  Suggestion = 'suggestion',
+  FollowTwitter = 'followTwitter',
+  MentionTwitter = 'mentionTwitter',
+  TweetTwitter = 'tweetTwitter',
+  ReTweetTwitter = 'reTweetTwitter',
+}
 
 export interface GetProjects {
   id: number;

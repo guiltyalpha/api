@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: ./dockerfile
-    command: sh -c "npm run dev:typeorm migration:run & npm run start:dev & npm run client:start"
+    command: sh -c "npm run dev:typeorm migration:run & npm run start:dev"
     env_file:
       - .env
     ports:
@@ -38,7 +38,7 @@ services:
     ports:
       - '${ANALYTICS_APP_PORT}:${ANALYTICS_APP_PORT}'
     volumes:
-      - ./src/:/usr/src/app/src/:ro    
+      - ./src/:/usr/src/app/src/:ro
 
   postgresql:
     container_name: postgres

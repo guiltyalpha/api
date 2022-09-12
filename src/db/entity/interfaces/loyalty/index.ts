@@ -27,6 +27,10 @@ interface ReTweetTwitterLoyaltyTaskBody {
   tweetId: string;
 }
 
+interface SuggestionLoyaltyTaskBody {
+  desciption: string;
+}
+
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
   | FullfiledLoyaltyTaskBody
@@ -34,4 +38,5 @@ export type LoyaltyTaskBody =
   | FollowTwitterLoyaltyTaskBody
   | MentionTwitterLoyaltyTaskBody
   | TweetTwitterLoyaltyTaskBody
-  | ReTweetTwitterLoyaltyTaskBody;
+  | ReTweetTwitterLoyaltyTaskBody
+  | SuggestionLoyaltyTaskBody;

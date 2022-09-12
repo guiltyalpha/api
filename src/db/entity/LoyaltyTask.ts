@@ -1,5 +1,6 @@
+import { LoyaltyTaskScheduleType } from './../../shared/interfaces';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { LoyaltyTaskType } from '../../admin/types/dto/loyalty/LoyaltyTaskDto';
+import { LoyaltyTaskType } from '../../shared/interfaces';
 import { LoyaltyTaskBody } from './interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 
@@ -26,6 +27,9 @@ export class LoyaltyTask {
 
   @Column({ type: 'enum', enum: LoyaltyTaskType })
   type!: LoyaltyTaskType;
+
+  @Column({ type: 'enum', enum: LoyaltyTaskScheduleType, nullable: true })
+  schedule?: LoyaltyTaskScheduleType;
 
   @Column('jsonb', {
     unique: false,
