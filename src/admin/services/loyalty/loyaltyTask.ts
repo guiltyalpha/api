@@ -1,0 +1,148 @@
+import { getRepository } from 'typeorm';
+
+import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
+import { WrongParameterError } from '../../errors';
+import { CreateLoyaltyTaskDto, LoyaltyTaskType, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
+import { getLoyaltyProject } from './loyaltyProject';
+
+const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
+  loyaltyTask.title = data.title;
+  loyaltyTask.points = data.points;
+  loyaltyTask.startAt = data.startAt;
+  loyaltyTask.endAt = data.endAt;
+  loyaltyTask.type = data.type;
+  loyaltyTask.body = bodyMapping(data.type, data);
+
+  return loyaltyTask;
+};
+
+const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
+  return loyaltyTaskMapping(new LoyaltyTask(), createTaskDto);
+};
+
+const bodyMapping = (type: LoyaltyTaskType, data) => {
+  switch (type) {
+    case LoyaltyTaskType.VisitLink:
+      return {
+        link: data.link,
+      };
+    case LoyaltyTaskType.ReferralLink:
+      return {
+        redirectLink: data.redirectLink,
+      };
+    case LoyaltyTaskType.Fullfiled:
+      return {
+        desciption: data.desciption,
+        answers: data.answers,
+      };
+    case LoyaltyTaskType.FollowTwitter:
+      return {
+        username: data.username,
+      };
+    case LoyaltyTaskType.MentionTwitter:
+      return {
+        username: data.username,
+      };
+    case LoyaltyTaskType.TweetTwitter:
+      return {
+        tweetText: data.tweetText,
+      };
+    case LoyaltyTaskType.ReTweetTwitter:
+      return {
+        tweetId: data.tweetId,
+      };
+  }
+};
+
+export const createLoyaltyTask = async (
+  loyaltyProjectId: LoyaltyProject['id'],
+  createTaskDto: CreateLoyaltyTaskDto,
+) => {
+  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
+  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+
+  const loyaltyTask = dataToLoyaltyTask(createTaskDto);
+  loyaltyTask.loyaltyProjectId = loyaltyProjectId;
+
+  const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
+
+  return savedLoyaltyProject.id;
+};
+
+export const getLoyaltyTasks = async (loyaltyProjectId: LoyaltyProject['id']) => {
+  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
+  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+
+  const loyaltyTasks = await getRepository(LoyaltyTask).find({
+    where: {
+      loyaltyProjectId,
+    },
+  });
+
+  return loyaltyTasks.map((aTask) => loyaltyTaskBodyMapping(aTask));
+};
+
+export const getLoyaltyTask = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
+  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
+
+  return loyaltyTaskBodyMapping(loyaltyTask);
+};
+
+const getLoyaltyTaskWithBody = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
+  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
+  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+
+  const loyaltyTask = await getRepository(LoyaltyTask).findOne({
+    where: {
+      loyaltyProjectId,
+      id: loyaltyTaskId,
+    },
+  });
+
+  if (!loyaltyTask) throw new WrongParameterError(`loyaltyTask doesn't exist`);
+
+  return loyaltyTask;
+};
+
+const loyaltyTaskBodyMapping = (aTask: LoyaltyTask) => {
+  const fields = bodyMapping(aTask.type, aTask.body);
+  delete aTask.body;
+  return {
+    ...aTask,
+    ...fields,
+  };
+};
+
+export const updateLoyaltTask = async (
+  loyaltyProjectId: LoyaltyProject['id'],
+  loyaltyTaskId: LoyaltyTask['id'],
+  updateTaskDto: UpdateLoyaltyTaskDto,
+) => {
+  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
+
+  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
+    throw new WrongParameterError(`body doesn't have required fields with this type`);
+
+  const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...updateTaskDto });
+
+  return getRepository(LoyaltyTask).save(updatedLoyaltyTask);
+};
+
+const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
+  if (!updateTaskDto.type) return false;
+
+  let isValidBody = true;
+  const newBody = bodyMapping(updateTaskDto.type, updateTaskDto);
+
+  Object.keys(newBody).forEach((aKey) => {
+    if (newBody[aKey] === undefined) isValidBody = false;
+  });
+
+  return isValidBody;
+};
+
+export const deleteLoyaltyTask = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
+  const loyaltyTask = await getLoyaltyTask(loyaltyProjectId, loyaltyTaskId);
+
+  return getRepository(LoyaltyTask).delete(loyaltyTask.id);
+};
