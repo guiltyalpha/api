@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import { logger } from '../../shared/logger';
 import * as correlator from 'correlation-id';
 
-import { LoyaltyProject, Investor, LoyaltyProjectProgress } from '../../db/entity';
+import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '../../db/entity';
 import { GetLoyaltyProjects, GetLoyaltyProject } from '../../shared/interfaces';
 import { Body } from 'tsoa';
 const log = logger(__filename);
@@ -10,30 +10,66 @@ const log = logger(__filename);
 export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<GetLoyaltyProjects> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
-  // const loyaltyProjects = await getRepository(LoyaltyProject).find({ relations: ['loyaltyProjectProgresses'] });
-  const loyaltyProjects = await getRepository(LoyaltyProject).find({
-    select: ['linkTitle', 'shortDescription', 'projectName', 'avatar', 'previewImage', 'startAt', 'endAt'],
-  });
 
-  const investor = await getRepository(Investor).findOne({ where: { wallet } });
+  const loyaltyProjects = await getRepository(LoyaltyProject)
+    .createQueryBuilder('loyaltyProject')
+    .leftJoinAndSelect('loyaltyProject.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
+    .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
+    .getMany();
 
+  const investor = await getRepository(Investor)
+    .createQueryBuilder('investor')
+    .where('investor.wallet = :wallet', { wallet })
+    .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
+    .leftJoinAndSelect('loyaltyProjectProgresses.loyaltyTasks', 'loyaltyTasks')
+    .getOne();
   const response: GetLoyaltyProjects = {
     participated: [],
     all: [],
   };
 
   loyaltyProjects.forEach((p) => {
-    if (investor) {
-      const participatedProject = investor.loyaltyProjectProgresses.find((lpp) => lpp.loyaltyProjectId === p.id);
-      if (participatedProject) {
-        response.participated.push(p);
-      }
+    const dashboardProject = {
+      previewImage: p.previewImage,
+      projectName: p.projectName,
+      shortDescription: p.shortDescription,
+      startAt: p.startAt,
+      endAt: p.endAt,
+      linkTitle: p.linkTitle,
+      tasks: {
+        total: p.loyaltyTasks?.length || 0,
+        done: 0,
+      },
+      points: {
+        total: calculateTotalPoins(p.loyaltyTasks),
+        earned: 0,
+      },
+    };
+
+    let participatedProject;
+    if (investor && investor.loyaltyProjectProgresses) {
+      participatedProject = investor.loyaltyProjectProgresses.find((lpp) => lpp.loyaltyProjectId === p.id);
+    }
+    if (participatedProject) {
+      dashboardProject.tasks.done = participatedProject?.loyaltyTasks ? participatedProject.loyaltyTasks.length : 0;
+      dashboardProject.points.earned = participatedProject?.earnedPoints ? participatedProject.earnedPoints : 0;
+      response.participated.push(dashboardProject);
     } else {
-      response.all.push(p);
+      response.all.push(dashboardProject);
     }
   });
   return response;
 };
+
+function calculateTotalPoins(tasks: LoyaltyTask[] | undefined) {
+  let sum = 0;
+  if (tasks) {
+    for (let index = 0; index < tasks.length; index++) {
+      sum += tasks[index].points;
+    }
+  }
+  return sum;
+}
 
 export const getLoyaltyProject = async (
   linkTitle: LoyaltyProject['linkTitle'],
