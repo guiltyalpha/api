@@ -52,6 +52,7 @@ export interface GetLoyaltyProjects {
 }
 
 export interface GetLoyaltyProject {
+  id: number;
   previewImage: string;
   projectName: string;
   shortDescription: string;

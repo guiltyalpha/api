@@ -30,6 +30,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
 
   loyaltyProjects.forEach((p) => {
     const dashboardProject = {
+      id: p.id,
       previewImage: p.previewImage,
       projectName: p.projectName,
       shortDescription: p.shortDescription,
@@ -85,6 +86,7 @@ export const getLoyaltyProject = async (
   });
 
   const response: GetLoyaltyProject = {
+    id: loyaltyProject.id,
     previewImage: loyaltyProject.previewImage,
     projectName: loyaltyProject.projectName,
     shortDescription: loyaltyProject.shortDescription,
