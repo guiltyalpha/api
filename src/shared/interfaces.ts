@@ -35,6 +35,10 @@ export interface LoyaltyProject {
   startAt: Date | null;
   endAt: Date | null;
   linkTitle: string | null;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage?: string | null;
+  avatar?: string | null;
   tasks: {
     total: number;
     done: number;
@@ -45,12 +49,27 @@ export interface LoyaltyProject {
   };
 }
 
+interface Media {
+  discord?: string | null;
+  telegram?: string | null;
+  instagram?: string | null;
+  twitter?: string | null;
+  whitepaper?: string | null;
+  projectSite?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
+  youtube?: string | null;
+  medium?: string | null;
+  github?: string | null;
+  linkedin?: string | null;
+}
+
 export interface LoyaltyTask {
   id: number;
   title: string;
   points: number;
-  startAt: number | null;
-  endAt: number | null;
+  startAt: Date | null;
+  endAt: Date | null;
   type: string;
   body?: any;
   status?: string;
@@ -66,8 +85,12 @@ export interface GetLoyaltyProject {
   previewImage: string;
   projectName: string;
   shortDescription: string;
-  startAt: number | null;
-  endAt: number | null;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage?: string | null;
+  avatar?: string | null;
+  startAt: Date | null;
+  endAt: Date | null;
   linkTitle: string | null;
   loyaltyTasks: LoyaltyTask[] | undefined;
   taskTypes: string[];
