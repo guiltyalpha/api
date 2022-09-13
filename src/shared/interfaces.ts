@@ -62,6 +62,7 @@ export interface GetLoyaltyProjects {
 }
 
 export interface GetLoyaltyProject {
+  id: number;
   previewImage: string;
   projectName: string;
   shortDescription: string;
@@ -69,6 +70,7 @@ export interface GetLoyaltyProject {
   endAt: number | null;
   linkTitle: string | null;
   loyaltyTasks: LoyaltyTask[] | undefined;
+  taskTypes: string[];
 }
 
 export enum EventTypes {

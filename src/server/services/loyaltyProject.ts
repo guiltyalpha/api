@@ -30,12 +30,14 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
 
   loyaltyProjects.forEach((p) => {
     const dashboardProject = {
+      id: p.id,
       previewImage: p.previewImage,
       projectName: p.projectName,
       shortDescription: p.shortDescription,
       startAt: p.startAt,
       endAt: p.endAt,
       linkTitle: p.linkTitle,
+      taskTypes: getTasksTypes(p.loyaltyTasks),
       tasks: {
         total: p.loyaltyTasks?.length || 0,
         done: 0,
@@ -61,16 +63,6 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
   return response;
 };
 
-function calculateTotalPoins(tasks: LoyaltyTask[] | undefined) {
-  let sum = 0;
-  if (tasks) {
-    for (let index = 0; index < tasks.length; index++) {
-      sum += tasks[index].points;
-    }
-  }
-  return sum;
-}
-
 export const getLoyaltyProject = async (
   linkTitle: LoyaltyProject['linkTitle'],
   wallet: Investor['wallet'] | undefined,
@@ -85,6 +77,7 @@ export const getLoyaltyProject = async (
   });
 
   const response: GetLoyaltyProject = {
+    id: loyaltyProject.id,
     previewImage: loyaltyProject.previewImage,
     projectName: loyaltyProject.projectName,
     shortDescription: loyaltyProject.shortDescription,
@@ -92,6 +85,7 @@ export const getLoyaltyProject = async (
     endAt: new Date(loyaltyProject.endAt).getTime(),
     linkTitle: loyaltyProject.linkTitle,
     loyaltyTasks: [],
+    taskTypes: getTasksTypes(loyaltyProject.loyaltyTasks),
   };
   let doneTasks: number[];
   if (investor) {
@@ -126,3 +120,21 @@ export const getLoyaltyProject = async (
 
   return response;
 };
+
+function calculateTotalPoins(tasks: LoyaltyTask[] | undefined) {
+  let sum = 0;
+  if (tasks) {
+    for (let index = 0; index < tasks.length; index++) {
+      sum += tasks[index].points;
+    }
+  }
+  return sum;
+}
+
+function getTasksTypes(tasks: LoyaltyTask[] | undefined) {
+  let types;
+  if (tasks) {
+    types = [...new Set(tasks.map((item) => item.type))];
+  }
+  return types || [];
+}
