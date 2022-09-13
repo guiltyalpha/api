@@ -93,6 +93,14 @@ export interface GetLoyaltyProject {
   endAt: Date | null;
   linkTitle: string | null;
   loyaltyTasks: LoyaltyTask[] | undefined;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+  };
   taskTypes: string[];
 }
 

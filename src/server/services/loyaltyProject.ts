@@ -93,6 +93,14 @@ export const getLoyaltyProject = async (
     media: loyaltyProject.media,
     loyaltyTasks: [],
     taskTypes: getTasksTypes(loyaltyProject.loyaltyTasks),
+    tasks: {
+      total: loyaltyProject.loyaltyTasks?.length || 0,
+      done: 0,
+    },
+    points: {
+      total: calculateTotalPoins(loyaltyProject.loyaltyTasks),
+      earned: 0,
+    },
   };
   let doneTasks: number[];
   if (investor) {
@@ -102,6 +110,8 @@ export const getLoyaltyProject = async (
     });
 
     if (loyaltyProjectProgress) {
+      response.tasks.done = loyaltyProjectProgress?.loyaltyTasks ? loyaltyProjectProgress.loyaltyTasks.length : 0;
+      response.points.earned = loyaltyProjectProgress?.earnedPoints ? loyaltyProjectProgress.earnedPoints : 0;
       doneTasks = loyaltyProjectProgress.loyaltyTasks.map((lt) => {
         return lt.id;
       });
