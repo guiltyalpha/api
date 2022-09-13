@@ -1,5 +1,6 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
-import { LoyaltyTaskType } from '../../admin/types/dto/loyalty/LoyaltyTaskDto';
+import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+
+import { LoyaltyTaskType } from '../../shared/interfaces';
 import { LoyaltyTaskBody } from './interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
@@ -19,11 +20,11 @@ export class LoyaltyTask {
   })
   points!: number;
 
-  @Column('timestamp')
-  startAt!: Date;
+  @Column({ type: 'timestamp', nullable: true })
+  startAt?: Date;
 
-  @Column('timestamp')
-  endAt!: Date;
+  @Column({ type: 'timestamp', nullable: true })
+  endAt?: Date;
 
   @Column({ type: 'enum', enum: LoyaltyTaskType })
   type!: LoyaltyTaskType;

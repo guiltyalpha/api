@@ -1,15 +1,16 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
+import { LoyaltyTaskType } from '../../../shared/interfaces';
 import { WrongParameterError } from '../../errors';
-import { CreateLoyaltyTaskDto, LoyaltyTaskType, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.title = data.title;
   loyaltyTask.points = data.points;
-  loyaltyTask.startAt = data.startAt;
-  loyaltyTask.endAt = data.endAt;
+  loyaltyTask.startAt = data.startAt || null;
+  loyaltyTask.endAt = data.endAt || null;
   loyaltyTask.type = data.type;
   loyaltyTask.body = bodyMapping(data.type, data);
 
@@ -50,6 +51,10 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
     case LoyaltyTaskType.ReTweetTwitter:
       return {
         tweetId: data.tweetId,
+      };
+    case LoyaltyTaskType.Suggestion:
+      return {
+        desciption: data.desciption,
       };
   }
 };
