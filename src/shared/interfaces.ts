@@ -41,8 +41,8 @@ export interface LoyaltyTask {
   id: number;
   title: string;
   points: number;
-  startAt: number;
-  endAt: number;
+  startAt: number | null;
+  endAt: number | null;
   type: string;
   body?: any;
   status?: string;
