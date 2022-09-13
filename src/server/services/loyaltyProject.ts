@@ -4,7 +4,6 @@ import * as correlator from 'correlation-id';
 
 import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '../../db/entity';
 import { GetLoyaltyProjects, GetLoyaltyProject } from '../../shared/interfaces';
-import { Body } from 'tsoa';
 const log = logger(__filename);
 
 export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<GetLoyaltyProjects> => {
