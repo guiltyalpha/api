@@ -1,6 +1,7 @@
 import { getRepository } from 'typeorm';
 import { logger } from '../../shared/logger';
 import * as correlator from 'correlation-id';
+import { generateS3Path } from './generateS3Path';
 
 import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '../../db/entity';
 import { GetLoyaltyProjects, GetLoyaltyProject } from '../../shared/interfaces';
@@ -30,12 +31,12 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
   loyaltyProjects.forEach((p) => {
     const dashboardProject = {
       id: p.id,
-      previewImage: p.previewImage,
+      previewImage: generateS3Path(p.previewImage),
       projectName: p.projectName,
       shortDescription: p.shortDescription,
       projectDescription: p.projectDescription,
-      backgroundImage: p.backgroundImage,
-      avatar: p.avatar,
+      backgroundImage: generateS3Path(p.backgroundImage),
+      avatar: generateS3Path(p.avatar),
       media: p.media,
       startAt: p.startAt,
       endAt: p.endAt,
@@ -81,15 +82,15 @@ export const getLoyaltyProject = async (
 
   const response: GetLoyaltyProject = {
     id: loyaltyProject.id,
-    previewImage: loyaltyProject.previewImage,
+    previewImage: generateS3Path(loyaltyProject.previewImage),
     projectName: loyaltyProject.projectName,
     shortDescription: loyaltyProject.shortDescription,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
     projectDescription: loyaltyProject.projectDescription,
-    backgroundImage: loyaltyProject.backgroundImage,
+    backgroundImage: generateS3Path(loyaltyProject.backgroundImage),
     linkTitle: loyaltyProject.linkTitle,
-    avatar: loyaltyProject.avatar,
+    avatar: generateS3Path(loyaltyProject.avatar),
     media: loyaltyProject.media,
     loyaltyTasks: [],
     taskTypes: getTasksTypes(loyaltyProject.loyaltyTasks),

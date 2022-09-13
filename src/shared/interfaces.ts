@@ -37,8 +37,8 @@ export interface LoyaltyProject {
   linkTitle: string | null;
   projectDescription?: string;
   media?: Media;
-  backgroundImage?: string | null;
-  avatar?: string | null;
+  backgroundImage: string | null;
+  avatar: string | null;
   tasks: {
     total: number;
     done: number;
@@ -87,8 +87,8 @@ export interface GetLoyaltyProject {
   shortDescription: string;
   projectDescription?: string;
   media?: Media;
-  backgroundImage?: string | null;
-  avatar?: string | null;
+  backgroundImage: string | null;
+  avatar: string | null;
   startAt: Date | null;
   endAt: Date | null;
   linkTitle: string | null;
