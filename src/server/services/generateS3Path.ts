@@ -1,6 +1,6 @@
 import { getConfig } from '../config';
 
-export const generateS3Path = (fileName: string) => {
+export const generateS3Path = (fileName) => {
   if (!fileName) return fileName;
 
   const { S3_BUCKET } = getConfig();

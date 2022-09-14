@@ -1,5 +1,15 @@
-import { Json } from 'aws-sdk/clients/robomaker';
 import { Project } from '../db/entity/Project';
+
+export enum LoyaltyTaskType {
+  VisitLink = 'visitLink',
+  ReferralLink = 'referralLink',
+  Fullfiled = 'fullfiled',
+  Suggestion = 'suggestion',
+  FollowTwitter = 'followTwitter',
+  MentionTwitter = 'mentionTwitter',
+  TweetTwitter = 'tweetTwitter',
+  ReTweetTwitter = 'reTweetTwitter',
+}
 
 export interface GetProjects {
   id: number;
@@ -16,6 +26,82 @@ export interface GetProjects {
   status: ProjectStatus | null;
   network: string | any;
   isNFT: boolean;
+}
+
+export interface LoyaltyProject {
+  previewImage: string;
+  projectName: string;
+  shortDescription: string;
+  startAt: Date | null;
+  endAt: Date | null;
+  linkTitle: string | null;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage: string | null;
+  avatar: string | null;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+  };
+}
+
+interface Media {
+  discord?: string | null;
+  telegram?: string | null;
+  instagram?: string | null;
+  twitter?: string | null;
+  whitepaper?: string | null;
+  projectSite?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
+  youtube?: string | null;
+  medium?: string | null;
+  github?: string | null;
+  linkedin?: string | null;
+}
+
+export interface LoyaltyTask {
+  id: number;
+  title: string;
+  points: number;
+  startAt?: Date | null;
+  endAt?: Date | null;
+  type: string;
+  body?: any;
+  status?: string;
+}
+
+export interface GetLoyaltyProjects {
+  participated: LoyaltyProject[];
+  all: LoyaltyProject[];
+}
+
+export interface GetLoyaltyProject {
+  id: number;
+  previewImage: string;
+  projectName: string;
+  shortDescription: string;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage: string | null;
+  avatar: string | null;
+  startAt: Date | null;
+  endAt: Date | null;
+  linkTitle: string | null;
+  loyaltyTasks: LoyaltyTask[] | undefined;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+  };
+  taskTypes: string[];
 }
 
 export enum EventTypes {
