@@ -1,9 +1,9 @@
 import { getRepository } from 'typeorm';
-import { logger } from '../../shared/logger';
+import { logger } from '../../../shared/logger';
 import * as correlator from 'correlation-id';
 
-import { LoyaltyProject, Investor, LoyaltyProjectProgress } from '../../db/entity';
-import { GetLoyaltyProjects, GetLoyaltyProject } from '../../shared/interfaces';
+import { LoyaltyProject, Investor, LoyaltyProjectProgress } from '../../../db/entity';
+import { GetLoyaltyProjects, GetLoyaltyProject } from '../../../shared/interfaces';
 import { Body } from 'tsoa';
 const log = logger(__filename);
 
