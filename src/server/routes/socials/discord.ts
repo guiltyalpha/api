@@ -2,7 +2,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 
-import { discordLoginService, discordOauthService } from '../../services/socials/auth';
+import { discordLoginService, discordOauthService } from '../../services/socials';
 import { DiscordOauthDto } from '../../types/dto/auth/discord';
 
 export const discord = express.Router();

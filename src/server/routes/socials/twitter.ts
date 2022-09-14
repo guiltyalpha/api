@@ -2,7 +2,8 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 
-import { twitterLoginService, twitterOauthService } from '../../services/socials/auth';
+import { authMiddleware } from '../../middlewares/authValidating';
+import { twitterLoginService, twitterOauthService } from '../../services/socials';
 import { TwitterOauthDto } from '../../types/dto/auth/twitter';
 
 export const twitter = express.Router();
@@ -17,7 +18,7 @@ twitter.get('/login', async (req, res, next) => {
   }
 });
 
-twitter.post('/token', async (req, res, next) => {
+twitter.post('/token', authMiddleware, async (req, res, next) => {
   try {
     const twitterOauthDto = plainToClass(TwitterOauthDto, req.body, {
       enableImplicitConversion: true,
@@ -32,7 +33,7 @@ twitter.post('/token', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const results = await twitterOauthService(twitterOauthDto);
+    const results = await twitterOauthService(twitterOauthDto, req['wallet']);
 
     res.send(results);
   } catch (err) {

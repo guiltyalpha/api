@@ -11,7 +11,7 @@ auth.get('/auth/:wallet/nonce', async (req, res, next) => {
     const { wallet } = req.params;
     if (!wallet) throw new Error('no wallet');
 
-    const nonce = await getAuthNonce(wallet);
+    const nonce = await getAuthNonce(wallet.toLowerCase());
     res.send({ nonce });
   } catch (error) {
     next(error);
@@ -23,7 +23,7 @@ auth.post('/auth/:wallet/signature', dtoValidationMiddleware(ClientAuthDto), asy
     const { wallet } = req.params;
     if (!wallet) throw new Error('no wallet');
 
-    const token = await validSignatureAndGenerateToken(wallet, req.body.signature);
+    const token = await validSignatureAndGenerateToken(wallet.toLowerCase(), req.body.signature);
     res.send({ token });
   } catch (error) {
     next(error);

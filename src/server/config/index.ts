@@ -17,12 +17,12 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWITTER_CONSUMER_API_KEY!: string;
+  TWITTER_CLIENT_ID!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWITTER_CONSUMER_API_SECRET_KEY!: string;
+  TWITTER_BASIC_AUTHORIZATION_TOKEN!: string;
 
   @Expose()
   @IsString()

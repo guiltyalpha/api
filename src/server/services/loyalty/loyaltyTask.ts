@@ -2,12 +2,12 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyTask } from '../../../db/entity';
 import { LoyaltyTaskType } from '../../../shared/interfaces';
-import { isFullfiledLoyaltyTask } from './loyaltyTaskTypes';
+import { isFollowTwitterLoyaltyTask, isFullfiledLoyaltyTask } from './loyaltyTaskTypes';
 
-export const completeLoyaltyTask = async (loyaltyTaskId: number, body: any) => {
+export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, body: any) => {
   const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
 
-  const result = await isTaskCompleted(loyaltyTask, body);
+  const result = await isTaskCompleted(wallet, loyaltyTask, body);
 
   return result;
 };
@@ -24,10 +24,13 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
   return loyaltyTask;
 };
 
-const isTaskCompleted = (loyaltyTask: LoyaltyTask, body: any) => {
+const isTaskCompleted = (wallet: string, loyaltyTask: LoyaltyTask, body: any) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fullfiled:
-      return isFullfiledLoyaltyTask(loyaltyTask, body);
+      return isFullfiledLoyaltyTask(wallet, loyaltyTask, body);
+
+    case LoyaltyTaskType.FollowTwitter:
+      return isFollowTwitterLoyaltyTask(wallet, loyaltyTask, body);
 
     default:
       throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);

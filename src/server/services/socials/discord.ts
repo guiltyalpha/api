@@ -1,9 +1,9 @@
 import { URLSearchParams } from 'url';
 import axios from 'axios';
 
-import { getConfig } from '../../../config';
-import { constants } from '../../../config/constants';
-import { DiscordOauthDto } from '../../../types/dto/auth/discord';
+import { getConfig } from '../../config';
+import { constants } from '../../config/constants';
+import { DiscordOauthDto } from '../../types/dto/auth/discord';
 
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
   getConfig();

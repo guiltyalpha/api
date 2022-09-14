@@ -111,9 +111,14 @@ const getLoyaltyTaskWithBody = async (loyaltyProjectId: LoyaltyProject['id'], lo
 
 const loyaltyTaskBodyMapping = (aTask: LoyaltyTask) => {
   const fields = bodyMapping(aTask.type, aTask.body);
-  delete aTask.body;
+
   return {
-    ...aTask,
+    id: aTask.id,
+    title: aTask.title,
+    points: aTask.points,
+    startAt: aTask.startAt,
+    endAt: aTask.endAt,
+    type: aTask.type,
     ...fields,
   };
 };
