@@ -1,11 +1,16 @@
 import { getRepository } from 'typeorm';
-import { logger } from '../../shared/logger';
 import * as correlator from 'correlation-id';
+
 import { generateS3Path } from './generateS3Path';
 
-import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '../../db/entity';
+import { logger } from '../../shared/logger';
 import { GetLoyaltyProjects, GetLoyaltyProject } from '../../shared/interfaces';
+import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '../../db/entity';
+import { getConfig } from '../config';
+
 const log = logger(__filename);
+
+const { S3_BUCKET } = getConfig();
 
 export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<GetLoyaltyProjects> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
@@ -31,12 +36,13 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
   loyaltyProjects.forEach((p) => {
     const dashboardProject = {
       id: p.id,
+      bucket: S3_BUCKET,
       previewImage: generateS3Path(p.previewImage),
       projectName: p.projectName,
       shortDescription: p.shortDescription,
       projectDescription: p.projectDescription,
-      backgroundImage: generateS3Path(p.backgroundImage),
-      avatar: generateS3Path(p.avatar),
+      backgroundImage: p.backgroundImage ? generateS3Path(p.backgroundImage) : null,
+      avatar: p.avatar ? generateS3Path(p.avatar) : null,
       media: p.media,
       startAt: p.startAt,
       endAt: p.endAt,
@@ -82,15 +88,16 @@ export const getLoyaltyProject = async (
 
   const response: GetLoyaltyProject = {
     id: loyaltyProject.id,
+    bucket: S3_BUCKET,
     previewImage: generateS3Path(loyaltyProject.previewImage),
     projectName: loyaltyProject.projectName,
     shortDescription: loyaltyProject.shortDescription,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
     projectDescription: loyaltyProject.projectDescription,
-    backgroundImage: generateS3Path(loyaltyProject.backgroundImage),
+    backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
     linkTitle: loyaltyProject.linkTitle,
-    avatar: generateS3Path(loyaltyProject.avatar),
+    avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
     media: loyaltyProject.media,
     loyaltyTasks: [],
     taskTypes: getTasksTypes(loyaltyProject.loyaltyTasks),
