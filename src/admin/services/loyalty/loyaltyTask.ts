@@ -86,12 +86,11 @@ export const updateLoyaltTask = async (
 ) => {
   const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
 
-  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
-    throw new WrongParameterError(`body doesn't have required fields with this type`);
-
   if (updateTaskDto.type === LoyaltyTaskType.MentionTwitter && !updateTaskDto.mentionUserId && updateTaskDto.username) {
     updateTaskDto.mentionUserId = await getTwitterIdByUsername(updateTaskDto.username);
   }
+  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
+    throw new WrongParameterError(`body doesn't have required fields with this type`);
 
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...updateTaskDto });
 

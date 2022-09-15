@@ -1,6 +1,7 @@
 import { Project } from '../db/entity/Project';
 
 export interface TwitterTokenObject {
+  twitterId: string;
   accessToken: string;
   refreshToken: string;
   expiredIn: number;

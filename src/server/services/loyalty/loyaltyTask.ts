@@ -7,6 +7,7 @@ import {
   isFullfiledLoyaltyTask,
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
+  isTweetTwitterLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, body: any) => {
@@ -35,13 +36,16 @@ const isTaskCompleted = (wallet: string, loyaltyTask: LoyaltyTask, body: any) =>
       return isFullfiledLoyaltyTask(wallet, loyaltyTask, body);
 
     case LoyaltyTaskType.FollowTwitter:
-      return isFollowTwitterLoyaltyTask(wallet, loyaltyTask, body);
+      return isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
 
     case LoyaltyTaskType.MentionTwitter:
-      return isMentionTwitterLoyaltyTask(wallet, loyaltyTask, body);
+      return isMentionTwitterLoyaltyTask(wallet, loyaltyTask);
 
     case LoyaltyTaskType.ReTweetTwitter:
-      return isReTweetTwitterLoyaltyTask(wallet, loyaltyTask, body);
+      return isReTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+
+    case LoyaltyTaskType.TweetTwitter:
+      return isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
 
     default:
       throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);

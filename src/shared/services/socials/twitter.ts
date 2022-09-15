@@ -33,16 +33,21 @@ export const twitterGetOauthTokenAndUserService = async (code: string, wallet: s
     Authorization: `Basic ${TWITTER_BASIC_AUTHORIZATION_TOKEN}`,
   };
 
-  const { data } = await axios.post(constants.twitter.getTokenUrl, params.toString(), { headers });
+  const { data } = await axios.post(constants.twitter.getTokenUrl, params.toString(), { headers }).catch((error) => {
+    throw new Error('Error twitter api get auth token');
+  });
 
-  await twitterSaveOrUpdateToken(generateTwiterObject(data), wallet);
   const user = await getUserInfo(data.access_token);
+  await twitterSaveOrUpdateToken(generateTwiterObject({ ...data, twitterId: user.id }), wallet);
   return user;
 };
 
-export const twitterRefreshTokenService = async (refreshToken: string, wallet: string): Promise<TwitterTokenObject> => {
+export const twitterRefreshTokenService = async (
+  twitterToken: TwitterToken,
+  wallet: string,
+): Promise<TwitterTokenObject> => {
   const params = new URLSearchParams({
-    refresh_token: refreshToken,
+    refresh_token: twitterToken.refreshToken,
     grant_type: 'refresh_token',
     client_id: TWITTER_CLIENT_ID,
   });
@@ -52,9 +57,11 @@ export const twitterRefreshTokenService = async (refreshToken: string, wallet: s
     Authorization: `Basic ${TWITTER_BASIC_AUTHORIZATION_TOKEN}`,
   };
 
-  const { data } = await axios.post(constants.twitter.getTokenUrl, params.toString(), { headers });
+  const { data } = await axios.post(constants.twitter.getTokenUrl, params.toString(), { headers }).catch((error) => {
+    throw new Error('Error twitter api refresh auth token');
+  });
 
-  const twitterObject = generateTwiterObject(data);
+  const twitterObject = generateTwiterObject({ ...data, twitterId: twitterToken.twitterId });
 
   await twitterSaveOrUpdateToken(twitterObject, wallet);
 
@@ -63,6 +70,7 @@ export const twitterRefreshTokenService = async (refreshToken: string, wallet: s
 
 const generateTwiterObject = (data): TwitterTokenObject => {
   return {
+    twitterId: data.twitterId,
     accessToken: data.access_token,
     refreshToken: data.refresh_token,
     expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
@@ -71,7 +79,6 @@ const generateTwiterObject = (data): TwitterTokenObject => {
 
 export const twitterGetFollowingService = async (
   wallet: string,
-  accountId: string,
 ): Promise<
   Array<{
     id: string;
@@ -79,12 +86,16 @@ export const twitterGetFollowingService = async (
     username: string;
   }>
 > => {
-  const bearerToken = await twitterGetBearerToken(wallet);
-  const { data } = await axios.get(constants.twitter.getApiUserUrl + accountId + '/following', {
-    headers: {
-      Authorization: bearerToken,
-    },
-  });
+  const { bearer, twitterId } = await twitterGetTokenObject(wallet);
+  const { data } = await axios
+    .get(constants.twitter.getApiUserUrl + twitterId + '/following', {
+      headers: {
+        Authorization: bearer,
+      },
+    })
+    .catch((error) => {
+      throw new Error('Error twitter api get following');
+    });
   return data.data;
 };
 
@@ -98,12 +109,16 @@ export const twitterGetMentionsService = async (
     author_id: string;
   }>
 > => {
-  const bearerToken = await twitterGetBearerToken(wallet);
-  const { data } = await axios.get(constants.twitter.getApiUserUrl + accountId + '/mentions?expansions=author_id', {
-    headers: {
-      Authorization: bearerToken,
-    },
-  });
+  const { bearer } = await twitterGetTokenObject(wallet);
+  const { data } = await axios
+    .get(constants.twitter.getApiUserUrl + accountId + '/mentions?expansions=author_id', {
+      headers: {
+        Authorization: bearer,
+      },
+    })
+    .catch((error) => {
+      throw new Error('Error twitter api get mentions');
+    });
   return data.data;
 };
 
@@ -117,34 +132,54 @@ export const twitterGetReTweetsService = async (
     name: string;
   }>
 > => {
-  const bearerToken = await twitterGetBearerToken(wallet);
+  const { bearer } = await twitterGetTokenObject(wallet);
 
-  const { data } = await axios.get(constants.twitter.getApiTweetUrl + tweetId + '/retweeted_by', {
-    headers: {
-      Authorization: bearerToken,
-    },
-  });
+  const { data } = await axios
+    .get(constants.twitter.getApiTweetUrl + tweetId + '/retweeted_by', {
+      headers: {
+        Authorization: bearer,
+      },
+    })
+    .catch((error) => {
+      throw new Error('Error twitter api get retweeted_by');
+    });
 
   return data.data;
 };
 
 export const getTwitterIdByUsername = async (username: string) => {
-  const { data } = await axios.get(constants.twitter.getApiUserUrl + '/by/username/' + username, {
-    headers: {
-      Authorization: `Bearer ${TWITTER_APP_BEARER_TOKEN}`,
-    },
-  });
+  const { data } = await axios
+    .get(constants.twitter.getApiUserUrl + 'by/username/' + username, {
+      headers: {
+        Authorization: `Bearer ${TWITTER_APP_BEARER_TOKEN}`,
+      },
+    })
+    .catch((error) => {
+      throw new Error('Error twitter api get username');
+    });
   return data.data.id;
 };
 
-const twitterGetBearerToken = async (wallet: string) => {
+export const twitterGetTwitterIdByWalletService = async (wallet: string) => {
+  const { twitterId } = await twitterGetTokenObject(wallet);
+  return twitterId;
+};
+
+const twitterGetTokenObject = async (wallet: string) => {
   const twitterToken = await twitterGetToken(wallet);
   if (!twitterToken) throw new Error(`'twitterToken doen't exist with this wallet`);
 
-  if (isTwitterTokenValid(twitterToken)) return `Bearer ${twitterToken.accessToken}`;
+  if (isTwitterTokenValid(twitterToken))
+    return {
+      bearer: `Bearer ${twitterToken.accessToken}`,
+      twitterId: twitterToken.twitterId,
+    };
 
-  const refreshedToken = await twitterRefreshTokenService(twitterToken.refreshToken, wallet);
-  return `Bearer ${refreshedToken.accessToken}`;
+  const refreshedToken = await twitterRefreshTokenService(twitterToken, wallet);
+  return {
+    bearer: `Bearer ${refreshedToken.accessToken}`,
+    twitterId: twitterToken.twitterId,
+  };
 };
 
 const isTwitterTokenValid = (twitterTokenObject: TwitterTokenObject) => {
@@ -161,6 +196,7 @@ const twitterSaveOrUpdateToken = async (tokenObject: TwitterTokenObject, wallet:
     twitterToken.investor = investor;
   }
 
+  twitterToken.twitterId = tokenObject.twitterId;
   twitterToken.accessToken = tokenObject.accessToken;
   twitterToken.refreshToken = tokenObject.refreshToken;
   twitterToken.expiredIn = tokenObject.expiredIn;
@@ -180,10 +216,14 @@ const twitterGetToken = async (wallet: string) => {
 };
 
 const getUserInfo = async (token: string) => {
-  const { data } = await axios.get(constants.twitter.getApiUserUrl + '/me', {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const { data } = await axios
+    .get(constants.twitter.getApiUserUrl + 'me', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .catch((error) => {
+      throw new Error('Error twitter api get userInfo');
+    });
   return data.data;
 };
