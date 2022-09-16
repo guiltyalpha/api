@@ -35,14 +35,52 @@ export interface LoyaltyProject {
   startAt: Date | null;
   endAt: Date | null;
   linkTitle: string | null;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage: string | null;
+  avatar: string | null;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+  };
+}
+
+interface Media {
+  discord?: string | null;
+  telegram?: string | null;
+  instagram?: string | null;
+  twitter?: string | null;
+  whitepaper?: string | null;
+  projectSite?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
+  youtube?: string | null;
+  medium?: string | null;
+  github?: string | null;
+  linkedin?: string | null;
 }
 
 export interface LoyaltyTask {
   id: number;
   title: string;
   points: number;
-  startAt: number | null;
-  endAt: number | null;
+  startAt?: Date | null;
+  endAt?: Date | null;
+  type: string;
+  body?: LoyaltyTaskBody;
+  status?: string;
+}
+
+export interface GetDasboardTaskBody {
+  id: number;
+  title: string;
+  points: number;
+  startAt?: Date | null;
+  endAt?: Date | null;
   type: string;
   body?: any;
   status?: string;
@@ -54,13 +92,27 @@ export interface GetLoyaltyProjects {
 }
 
 export interface GetLoyaltyProject {
+  id: number;
   previewImage: string;
   projectName: string;
   shortDescription: string;
-  startAt: number | null;
-  endAt: number | null;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage: string | null;
+  avatar: string | null;
+  startAt: Date | null;
+  endAt: Date | null;
   linkTitle: string | null;
   loyaltyTasks: LoyaltyTask[] | undefined;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+  };
+  taskTypes: string[];
 }
 
 export enum EventTypes {
@@ -225,3 +277,46 @@ export interface GetLoyaltyEvent {
   description: string;
   bucket: string;
 }
+
+export interface VisitLinkLoyaltyTaskBody {
+  link: string;
+}
+
+export interface ReferralLinkLoyaltyTaskBody {
+  redirectLink: string;
+}
+
+export interface FullfiledLoyaltyTaskBody {
+  desciption: string;
+  answers: Array<string>;
+}
+
+export interface FollowTwitterLoyaltyTaskBody {
+  username: string;
+}
+
+export interface MentionTwitterLoyaltyTaskBody {
+  username: string;
+}
+
+export interface TweetTwitterLoyaltyTaskBody {
+  tweetText: string;
+}
+
+export interface ReTweetTwitterLoyaltyTaskBody {
+  tweetId: string;
+}
+
+export interface SuggestionLoyaltyTaskBody {
+  desciption: string;
+}
+
+export type LoyaltyTaskBody =
+  | VisitLinkLoyaltyTaskBody
+  | FullfiledLoyaltyTaskBody
+  | ReferralLinkLoyaltyTaskBody
+  | FollowTwitterLoyaltyTaskBody
+  | MentionTwitterLoyaltyTaskBody
+  | TweetTwitterLoyaltyTaskBody
+  | ReTweetTwitterLoyaltyTaskBody
+  | SuggestionLoyaltyTaskBody;

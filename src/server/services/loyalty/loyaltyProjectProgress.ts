@@ -3,15 +3,14 @@ import * as correlator from 'correlation-id';
 import { getRepository } from 'typeorm';
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
-import e from 'express';
 
 const log = logger(__filename);
 
-export const updateLoyaltyProjectProgess = async (wallet: Investor['wallet'], loyaltyTask: LoyaltyTask) => {
+export const updateLoyaltyProjectProgess = async (investor: Investor, loyaltyTaskId: LoyaltyTask['id']) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgess' });
   $log.trace('updateLoyaltyProjectProgess');
 
-  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+  const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail({ where: { id: loyaltyTaskId } });
   let loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
     where: { investorId: investor.id, loyaltyProjectId: loyaltyTask.loyaltyProjectId },
     relations: ['loyaltyTasks'],

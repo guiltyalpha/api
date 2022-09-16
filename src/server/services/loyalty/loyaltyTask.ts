@@ -1,15 +1,22 @@
 import { getRepository } from 'typeorm';
+import { encryptRefLink } from '../../services/crypto';
 
-import { LoyaltyTask } from '../../../db/entity';
-import { LoyaltyTaskType } from '../../../shared/interfaces';
-import { isFollowTwitterLoyaltyTask, isFullfiledLoyaltyTask } from './loyaltyTaskTypes';
-import { updateLoyaltyProjectProgess } from './LoyaltyProjectProgress';
+import { LoyaltyTask, Investor, LoyaltyProject } from '../../../db/entity';
+import { LoyaltyTaskType, GetDasboardTaskBody } from '../../../shared/interfaces';
+import { isFollowTwitterLoyaltyTask, isFullfiledLoyaltyTask, isReferalLinkLoyaltyTask } from './loyaltyTaskTypes';
+import { getConfig } from '../../config';
+
+const config = getConfig();
 
 export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, body: any) => {
+  let result;
   const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
 
-  const result = await isTaskCompleted(wallet, loyaltyTask, body);
-
+  if (!loyaltyTask) return result;
+  const taskActive = await isTaskActive(loyaltyTask);
+  if (taskActive) {
+    result = await isTaskCompleted(wallet, loyaltyTask, body);
+  }
   return result;
 };
 
@@ -25,46 +32,62 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
   return loyaltyTask;
 };
 
-const isTaskCompleted = (wallet: string, loyaltyTask: LoyaltyTask, body: any) => {
-  let result;
+const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
+  const dateNow = new Date();
+
+  if (loyaltyTask.startAt && loyaltyTask.endAt) {
+    const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+      where: { id: loyaltyTask.loyaltyProjectId },
+    });
+    const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
+    if (isProjectActive) {
+      return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
+    }
+  }
+  return false;
+};
+
+const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: any) => {
+  let result = {
+    status: false,
+    body: {},
+  };
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fullfiled:
-      result = isFullfiledLoyaltyTask(wallet, loyaltyTask, body);
+      result.status = await isFullfiledLoyaltyTask(wallet, loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
-      result = true;
+      result.status = true;
       break;
     case LoyaltyTaskType.FollowTwitter:
-      result = isFollowTwitterLoyaltyTask(wallet, loyaltyTask, body);
+      result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask, body);
+      break;
+    case LoyaltyTaskType.ReferralLink:
+      result = await isReferalLinkLoyaltyTask(wallet, loyaltyTask);
       break;
     default:
       throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);
-  }
-
-  if (result) {
-    updateLoyaltyProjectProgess(wallet, loyaltyTask);
   }
   return result;
 };
 
-const loyaltyTasksList = (loyaltyTasks: LoyaltyTask,) => {
-  let result;
+export const getTasksBody = (loyaltyTask: GetDasboardTaskBody, investorId?: Investor['id']) => {
+  let body;
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fullfiled:
-      result = isFullfiledLoyaltyTask(wallet, loyaltyTask, body);
+      body = {
+        desciption: loyaltyTask.body.desciption,
+      };
       break;
-    case LoyaltyTaskType.VisitLink:
-      result = true;
-      break;
-    case LoyaltyTaskType.FollowTwitter:
-      result = isFollowTwitterLoyaltyTask(wallet, loyaltyTask, body);
+    case LoyaltyTaskType.ReferralLink:
+      body = {
+        redirectLink:
+          `${config.APP_HOST}reflink/` +
+          encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+      };
       break;
     default:
-      throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);
+      body = loyaltyTask.body;
   }
-
-  if (result) {
-    updateLoyaltyProjectProgess(wallet, loyaltyTask);
-  }
-  return result;
+  return body;
 };

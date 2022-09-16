@@ -2,7 +2,7 @@ import { bodyValidator } from './bodyValidator';
 
 import { LoyaltyTask } from '../../../../db/entity';
 import { FullfiledLoyaltyTaskDto } from '../../../types/dto/loyalty/FullfiledLoyaltyTaskDto';
-import { FullfiledLoyaltyTaskBody } from '../../../../db/entity/interfaces/loyalty';
+import { FullfiledLoyaltyTaskBody } from '../../../../shared/interfaces';
 
 export const isFullfiledLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, body: any) => {
   const { answer } = await bodyValidator(FullfiledLoyaltyTaskDto, body);

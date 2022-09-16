@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { FollowTwitterLoyaltyTaskBody } from '../../../../db/entity/interfaces/loyalty';
+import { FollowTwitterLoyaltyTaskBody } from '../../../../shared/interfaces';
 import { FollowTwitterLoyaltyTaskDto } from '../../../types/dto/loyalty/FollowTwitterLoyaltyTaskDto';
 import { twitterGetFollowingService } from '../../socials/twitter';
 import { bodyValidator } from './bodyValidator';
