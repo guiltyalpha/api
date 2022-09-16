@@ -1,5 +1,12 @@
 import { Project } from '../db/entity/Project';
 
+export interface TwitterTokenObject {
+  twitterId: string;
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+}
+
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',
@@ -39,6 +46,7 @@ export interface LoyaltyProject {
   media?: Media;
   backgroundImage: string | null;
   avatar: string | null;
+  bucket: string;
   tasks: {
     total: number;
     done: number;
@@ -93,6 +101,7 @@ export interface GetLoyaltyProjects {
 
 export interface GetLoyaltyProject {
   id: number;
+  bucket: string;
   previewImage: string;
   projectName: string;
   shortDescription: string;

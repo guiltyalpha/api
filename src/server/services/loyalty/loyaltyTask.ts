@@ -3,7 +3,15 @@ import { encryptRefLink } from '../../services/crypto';
 
 import { LoyaltyTask, Investor, LoyaltyProject } from '../../../db/entity';
 import { LoyaltyTaskType, GetDasboardTaskBody } from '../../../shared/interfaces';
-import { isFollowTwitterLoyaltyTask, isFullfiledLoyaltyTask, isReferalLinkLoyaltyTask } from './loyaltyTaskTypes';
+import {
+  isFollowTwitterLoyaltyTask,
+  isFullfiledLoyaltyTask,
+  isMentionTwitterLoyaltyTask,
+  isReTweetTwitterLoyaltyTask,
+  isTweetTwitterLoyaltyTask,
+  isReferalLinkLoyaltyTask,
+} from './loyaltyTaskTypes';
+
 import { getConfig } from '../../config';
 
 const config = getConfig();
@@ -59,11 +67,20 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
     case LoyaltyTaskType.VisitLink:
       result.status = true;
       break;
-    case LoyaltyTaskType.FollowTwitter:
-      result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask, body);
-      break;
     case LoyaltyTaskType.ReferralLink:
       result = await isReferalLinkLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.FollowTwitter:
+      result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.MentionTwitter:
+      result.status = await isMentionTwitterLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ReTweetTwitter:
+      result.status = await isReTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.TweetTwitter:
+      result.status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     default:
       throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);

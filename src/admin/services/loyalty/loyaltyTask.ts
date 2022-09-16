@@ -2,6 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
 import { LoyaltyTaskType } from '../../../shared/interfaces';
+import { getTwitterIdByUsername } from '../../../shared/services/socials/twitter';
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
@@ -42,7 +43,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       };
     case LoyaltyTaskType.MentionTwitter:
       return {
-        username: data.username,
+        mentionUserId: data.mentionUserId,
       };
     case LoyaltyTaskType.TweetTwitter:
       return {
@@ -66,12 +67,34 @@ export const createLoyaltyTask = async (
   const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
   if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
 
+  if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
+    createTaskDto.mentionUserId = await getTwitterIdByUsername(createTaskDto.username);
+  }
+
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
 
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
 
   return savedLoyaltyProject.id;
+};
+
+export const updateLoyaltTask = async (
+  loyaltyProjectId: LoyaltyProject['id'],
+  loyaltyTaskId: LoyaltyTask['id'],
+  updateTaskDto: UpdateLoyaltyTaskDto,
+) => {
+  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
+
+  if (updateTaskDto.type === LoyaltyTaskType.MentionTwitter && !updateTaskDto.mentionUserId && updateTaskDto.username) {
+    updateTaskDto.mentionUserId = await getTwitterIdByUsername(updateTaskDto.username);
+  }
+  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
+    throw new WrongParameterError(`body doesn't have required fields with this type`);
+
+  const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...updateTaskDto });
+
+  return getRepository(LoyaltyTask).save(updatedLoyaltyTask);
 };
 
 export const getLoyaltyTasks = async (loyaltyProjectId: LoyaltyProject['id']) => {
@@ -121,21 +144,6 @@ const loyaltyTaskBodyMapping = (aTask: LoyaltyTask) => {
     type: aTask.type,
     ...fields,
   };
-};
-
-export const updateLoyaltTask = async (
-  loyaltyProjectId: LoyaltyProject['id'],
-  loyaltyTaskId: LoyaltyTask['id'],
-  updateTaskDto: UpdateLoyaltyTaskDto,
-) => {
-  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
-
-  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
-    throw new WrongParameterError(`body doesn't have required fields with this type`);
-
-  const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...updateTaskDto });
-
-  return getRepository(LoyaltyTask).save(updatedLoyaltyTask);
 };
 
 const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {

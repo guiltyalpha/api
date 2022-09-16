@@ -17,7 +17,7 @@ import { ShortLink } from '../../db/entity/ShortLink';
 import { partners } from './partner';
 import { event } from './event';
 import { loyaltyEvent } from './loyaltyEvent';
-import { socials } from './socials';
+import { socials } from './socialAuth';
 import { auth } from './auth';
 import { loyalty } from './loyalty';
 import { reflinkLoyaltyTask } from './loyalty/reflinlkTask';

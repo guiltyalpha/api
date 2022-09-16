@@ -1,15 +1,11 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { FollowTwitterLoyaltyTaskBody } from '../../../../shared/interfaces';
-import { FollowTwitterLoyaltyTaskDto } from '../../../types/dto/loyalty/FollowTwitterLoyaltyTaskDto';
-import { twitterGetFollowingService } from '../../socials/twitter';
-import { bodyValidator } from './bodyValidator';
+import { FollowTwitterLoyaltyTaskBody } from '../../../../db/entity/interfaces/loyalty';
+import { twitterGetFollowingService } from '../../../../shared/services/socials/twitter';
 
-export const isFollowTwitterLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, body: any) => {
-  const { userTwitterId } = await bodyValidator(FollowTwitterLoyaltyTaskDto, body);
-
+export const isFollowTwitterLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as FollowTwitterLoyaltyTaskBody;
 
-  const usersFollowing = await twitterGetFollowingService(wallet, userTwitterId);
+  const usersFollowing = await twitterGetFollowingService(wallet);
   const isUserFollowed = !!usersFollowing.find((anAccount) => anAccount.username === loyaltyTaskBody.username);
 
   return isUserFollowed;

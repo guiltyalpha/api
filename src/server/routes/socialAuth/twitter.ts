@@ -3,14 +3,14 @@ import { validate } from 'class-validator';
 import express from 'express';
 
 import { authMiddleware } from '../../middlewares/authValidating';
-import { twitterLoginService, twitterOauthService } from '../../services/socials';
+import { twitterGetAuthTokenAndUserService, twitterGetLoginUrlService } from '../../services/socialAuth/twitter';
 import { TwitterOauthDto } from '../../types/dto/auth/twitter';
 
 export const twitter = express.Router();
 
 twitter.get('/login', async (req, res, next) => {
   try {
-    const loginObject = await twitterLoginService();
+    const loginObject = await twitterGetLoginUrlService();
 
     res.send(loginObject);
   } catch (err) {
@@ -33,7 +33,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const results = await twitterOauthService(twitterOauthDto, req['wallet']);
+    const results = await twitterGetAuthTokenAndUserService(twitterOauthDto, req['wallet']);
 
     res.send(results);
   } catch (err) {

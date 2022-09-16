@@ -8,6 +8,9 @@ export class TwitterToken {
   id!: number;
 
   @Column('varchar')
+  twitterId!: string;
+
+  @Column('varchar')
   accessToken!: string;
 
   @Column('varchar')

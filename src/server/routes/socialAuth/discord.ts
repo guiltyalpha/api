@@ -2,7 +2,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 
-import { discordLoginService, discordOauthService } from '../../services/socials';
+import { discordAccessTokenService, discordLoginService } from '../../services/socialAuth/discord';
 import { DiscordOauthDto } from '../../types/dto/auth/discord';
 
 export const discord = express.Router();
@@ -32,7 +32,7 @@ discord.post('/token', async (req, res, next) => {
       return next(validationErrors);
     }
 
-    const results = await discordOauthService(discordOauthDto);
+    const results = await discordAccessTokenService(discordOauthDto);
 
     res.send(results);
   } catch (err) {
