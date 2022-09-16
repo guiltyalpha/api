@@ -4,9 +4,8 @@ import axios, { AxiosError } from 'axios';
 
 import { getConfig } from '../../config';
 import { constants } from '../../constants';
-import { TwitterToken } from '../../../db/entity';
+import { Investor, TwitterToken } from '../../../db/entity';
 import { TwitterTokenObject } from '../../interfaces';
-import { getInvestor } from '../../../server/services/investor';
 import { logger } from '../../logger';
 
 const log = logger(__filename);
@@ -240,4 +239,8 @@ const getUserInfo = async (token: string) => {
       throw new Error('Error twitter api get userInfo');
     });
   return data.data;
+};
+
+const getInvestor = async (wallet: Investor['wallet']) => {
+  return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
 };
