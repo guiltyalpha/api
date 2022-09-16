@@ -76,8 +76,19 @@ export interface LoyaltyTask {
   id: number;
   title: string;
   points: number;
-  startAt: number | null;
-  endAt: number | null;
+  startAt?: Date | null;
+  endAt?: Date | null;
+  type: string;
+  body?: LoyaltyTaskBody;
+  status?: string;
+}
+
+export interface GetDasboardTaskBody {
+  id: number;
+  title: string;
+  points: number;
+  startAt?: Date | null;
+  endAt?: Date | null;
   type: string;
   body?: any;
   status?: string;
@@ -275,3 +286,46 @@ export interface GetLoyaltyEvent {
   description: string;
   bucket: string;
 }
+
+export interface VisitLinkLoyaltyTaskBody {
+  link: string;
+}
+
+export interface ReferralLinkLoyaltyTaskBody {
+  redirectLink: string;
+}
+
+export interface FullfiledLoyaltyTaskBody {
+  desciption: string;
+  answers: Array<string>;
+}
+
+export interface FollowTwitterLoyaltyTaskBody {
+  username: string;
+}
+
+export interface MentionTwitterLoyaltyTaskBody {
+  mentionUserId: string;
+}
+
+export interface TweetTwitterLoyaltyTaskBody {
+  tweetText: string;
+}
+
+export interface ReTweetTwitterLoyaltyTaskBody {
+  tweetId: string;
+}
+
+export interface SuggestionLoyaltyTaskBody {
+  desciption: string;
+}
+
+export type LoyaltyTaskBody =
+  | VisitLinkLoyaltyTaskBody
+  | FullfiledLoyaltyTaskBody
+  | ReferralLinkLoyaltyTaskBody
+  | FollowTwitterLoyaltyTaskBody
+  | MentionTwitterLoyaltyTaskBody
+  | TweetTwitterLoyaltyTaskBody
+  | ReTweetTwitterLoyaltyTaskBody
+  | SuggestionLoyaltyTaskBody;

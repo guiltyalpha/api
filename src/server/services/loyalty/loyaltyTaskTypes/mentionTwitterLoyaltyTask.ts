@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { MentionTwitterLoyaltyTaskBody } from '../../../../db/entity/interfaces/loyalty';
+import { MentionTwitterLoyaltyTaskBody } from '../../../../shared/interfaces';
 import {
   twitterGetMentionsService,
   twitterGetTwitterIdByWalletService,

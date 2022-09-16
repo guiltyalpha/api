@@ -13,6 +13,26 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   APP_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  APP_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FORNTEND_DOMAIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFLINK_IV!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFLINK_ENCRYPTION_KEY!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

@@ -1,5 +1,5 @@
 import express from 'express';
-import { getLoyaltyProjects, getLoyaltyProject } from '../services/loyaltyProject';
+import { getLoyaltyProjects, getLoyaltyProject } from '../services/loyalty/loyaltyProject';
 
 export const loyaltyProject = express.Router();
 
