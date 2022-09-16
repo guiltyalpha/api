@@ -305,7 +305,7 @@ export interface FollowTwitterLoyaltyTaskBody {
 }
 
 export interface MentionTwitterLoyaltyTaskBody {
-  username: string;
+  mentionUserId: string;
 }
 
 export interface TweetTwitterLoyaltyTaskBody {

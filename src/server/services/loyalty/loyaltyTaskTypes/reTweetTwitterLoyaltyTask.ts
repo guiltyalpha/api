@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { ReTweetTwitterLoyaltyTaskBody } from '../../../../db/entity/interfaces/loyalty';
+import { ReTweetTwitterLoyaltyTaskBody } from '../../../../shared/interfaces';
 import {
   twitterGetReTweetsService,
   twitterGetTwitterIdByWalletService,
