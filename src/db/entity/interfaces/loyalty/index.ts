@@ -1,33 +1,33 @@
-interface VisitLinkLoyaltyTaskBody {
+export interface VisitLinkLoyaltyTaskBody {
   link: string;
 }
 
-interface ReferralLinkLoyaltyTaskBody {
+export interface ReferralLinkLoyaltyTaskBody {
   redirectLink: string;
 }
 
-interface FullfiledLoyaltyTaskBody {
+export interface FullfiledLoyaltyTaskBody {
   desciption: string;
   answers: Array<string>;
 }
 
-interface FollowTwitterLoyaltyTaskBody {
+export interface FollowTwitterLoyaltyTaskBody {
   username: string;
 }
 
-interface MentionTwitterLoyaltyTaskBody {
-  username: string;
+export interface MentionTwitterLoyaltyTaskBody {
+  mentionUserId: string;
 }
 
-interface TweetTwitterLoyaltyTaskBody {
+export interface TweetTwitterLoyaltyTaskBody {
   tweetText: string;
 }
 
-interface ReTweetTwitterLoyaltyTaskBody {
+export interface ReTweetTwitterLoyaltyTaskBody {
   tweetId: string;
 }
 
-interface SuggestionLoyaltyTaskBody {
+export interface SuggestionLoyaltyTaskBody {
   desciption: string;
 }
 

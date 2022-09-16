@@ -19,6 +19,7 @@ import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
+import { TwitterToken } from './TwitterTokens';
 
 export const entities = [
   AuthToken,
@@ -42,6 +43,7 @@ export const entities = [
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterToken,
 ];
 
 export {
@@ -64,4 +66,5 @@ export {
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterToken,
 };
