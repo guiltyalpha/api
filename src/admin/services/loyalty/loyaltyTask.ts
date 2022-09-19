@@ -57,6 +57,11 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       return {
         desciption: data.desciption,
       };
+    case LoyaltyTaskType.JoinDiscord:
+      return {
+        serverId: data.serverId,
+        inviteLink: data.inviteLink,
+      };
   }
 };
 

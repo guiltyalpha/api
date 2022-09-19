@@ -1,15 +1,16 @@
-import { discordGetAccessTokenService, discordGetloginUrlService } from '../../../shared/services/socials/discord';
+import {
+  discordGetAccessTokenAndUserService,
+  discordGetloginUrlService,
+} from '../../../shared/services/socials/discord';
 import { DiscordOauthDto } from '../../types/dto/auth/discord';
 
-export const discordLoginService = async () => {
+export const discordLoginService = () => {
   return {
     authorizationUrl: discordGetloginUrlService(),
   };
 };
 
-export const discordAccessTokenService = async (discordOauthDto: DiscordOauthDto) => {
-  const accessToken = await discordGetAccessTokenService(discordOauthDto.code);
-  return {
-    accessToken,
-  };
+export const discordAccessTokenService = async (discordOauthDto: DiscordOauthDto, wallet: string) => {
+  const user = await discordGetAccessTokenAndUserService(discordOauthDto.code, wallet);
+  return user;
 };

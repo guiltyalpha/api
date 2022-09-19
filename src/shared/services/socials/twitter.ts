@@ -7,6 +7,7 @@ import { constants } from '../../constants';
 import { Investor, TwitterToken } from '../../../db/entity';
 import { TwitterTokenObject } from '../../interfaces';
 import { logger } from '../../logger';
+import { getInvestor } from '../investor';
 
 const log = logger(__filename);
 
@@ -239,8 +240,4 @@ const getUserInfo = async (token: string) => {
       throw new Error('Error twitter api get userInfo');
     });
   return data.data;
-};
-
-const getInvestor = async (wallet: Investor['wallet']) => {
-  return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
 };

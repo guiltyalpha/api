@@ -7,6 +7,13 @@ export interface TwitterTokenObject {
   expiredIn: number;
 }
 
+export interface DiscordTokenObject {
+  discordId: string;
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+}
+
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',
@@ -16,6 +23,7 @@ export enum LoyaltyTaskType {
   MentionTwitter = 'mentionTwitter',
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
+  JoinDiscord = 'joinDiscord',
 }
 
 export interface GetProjects {
@@ -319,6 +327,10 @@ export interface ReTweetTwitterLoyaltyTaskBody {
 export interface SuggestionLoyaltyTaskBody {
   desciption: string;
 }
+export interface JoinDiscordLoyaltyTaskBody {
+  serverId: string;
+  inviteLink: string;
+}
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
@@ -328,4 +340,5 @@ export type LoyaltyTaskBody =
   | MentionTwitterLoyaltyTaskBody
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
-  | SuggestionLoyaltyTaskBody;
+  | SuggestionLoyaltyTaskBody
+  | JoinDiscordLoyaltyTaskBody;

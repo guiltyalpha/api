@@ -10,6 +10,7 @@ import {
   isReTweetTwitterLoyaltyTask,
   isTweetTwitterLoyaltyTask,
   isReferalLinkLoyaltyTask,
+  isJoinDiscordLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -43,16 +44,17 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
 const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
   const dateNow = new Date();
 
-  if (loyaltyTask.startAt && loyaltyTask.endAt) {
-    const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
-      where: { id: loyaltyTask.loyaltyProjectId },
-    });
-    const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
-    if (isProjectActive) {
-      return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
-    }
-  }
-  return false;
+  const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+    where: { id: loyaltyTask.loyaltyProjectId },
+  });
+  const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
+
+  if (!isProjectActive) return false;
+
+  loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
+  loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;
+
+  return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };
 
 const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: any) => {
@@ -81,6 +83,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       break;
     case LoyaltyTaskType.TweetTwitter:
       result.status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.JoinDiscord:
+      result.status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
     default:
       throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);
