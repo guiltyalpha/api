@@ -89,14 +89,14 @@ class UpdateFollowTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // MentionTwitter ------- START
 class CreateMentionTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.MentionTwitter;
-  username!: string;
+  mentionUserName!: string;
   mentionUserId?: string | null;
 }
 
 class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.MentionTwitter;
   mentionUserId?: string | null;
-  username?: string | null;
+  mentionUserName?: string | null;
 }
 // MentionTwitter --------- END
 
