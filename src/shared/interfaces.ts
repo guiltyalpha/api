@@ -304,7 +304,7 @@ export interface ReferralLinkLoyaltyTaskBody {
 }
 
 export interface FullfiledLoyaltyTaskBody {
-  desciption: string;
+  description: string;
   answers: Array<string>;
 }
 
@@ -325,7 +325,7 @@ export interface ReTweetTwitterLoyaltyTaskBody {
 }
 
 export interface SuggestionLoyaltyTaskBody {
-  desciption: string;
+  description: string;
 }
 export interface JoinDiscordLoyaltyTaskBody {
   serverId: string;

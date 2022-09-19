@@ -322,7 +322,7 @@ const models: TsoaRoute.Models = {
     "FullfiledLoyaltyTaskBody": {
         "dataType": "refObject",
         "properties": {
-            "desciption": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },
         "additionalProperties": false,
@@ -371,7 +371,7 @@ const models: TsoaRoute.Models = {
     "SuggestionLoyaltyTaskBody": {
         "dataType": "refObject",
         "properties": {
-            "desciption": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
@@ -836,7 +836,7 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Fullfiled","required":true},
-            "desciption": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },
         "additionalProperties": false,
@@ -946,7 +946,7 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Suggestion","required":true},
-            "desciption": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
@@ -1031,7 +1031,7 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Fullfiled"},
-            "desciption": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "answers": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"string"}},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
@@ -1111,7 +1111,7 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Suggestion"},
-            "desciption": {"dataType":"string"},
+            "description": {"dataType":"string"},
         },
         "additionalProperties": false,
     },

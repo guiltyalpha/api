@@ -34,7 +34,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       };
     case LoyaltyTaskType.Fullfiled:
       return {
-        desciption: data.desciption,
+        description: data.description,
         answers: data.answers,
       };
     case LoyaltyTaskType.FollowTwitter:
@@ -55,7 +55,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       };
     case LoyaltyTaskType.Suggestion:
       return {
-        desciption: data.desciption,
+        description: data.description,
       };
     case LoyaltyTaskType.JoinDiscord:
       return {

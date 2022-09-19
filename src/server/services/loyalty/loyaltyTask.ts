@@ -98,7 +98,7 @@ export const getTasksBody = (loyaltyTask: GetDasboardTaskBody, investorId?: Inve
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fullfiled:
       body = {
-        desciption: loyaltyTask.body.desciption,
+        description: loyaltyTask.body.description,
       };
       break;
     case LoyaltyTaskType.ReferralLink:

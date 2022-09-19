@@ -51,13 +51,13 @@ class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // Fullfiled ---------- START
 class CreateFullfiledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Fullfiled;
-  desciption!: string;
+  description!: string;
   answers!: Array<string>;
 }
 
 class UpdateFullfiledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Fullfiled;
-  desciption?: string | null;
+  description?: string | null;
   answers?: Array<string> | null;
 }
 // Fullfiled ------------ END
@@ -127,12 +127,12 @@ class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // Suggestion ------- START
 class CreateSuggestionLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Suggestion;
-  desciption!: string;
+  description!: string;
 }
 
 class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Suggestion;
-  desciption?: string;
+  description?: string;
 }
 // Suggestion --------- END
 
