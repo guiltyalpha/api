@@ -318,6 +318,7 @@ export interface ReTweetTwitterLoyaltyTaskBody {
 
 export interface SuggestionLoyaltyTaskBody {
   desciption: string;
+  email: string;
 }
 
 export type LoyaltyTaskBody =
