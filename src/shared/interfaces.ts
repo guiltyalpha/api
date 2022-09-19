@@ -314,6 +314,7 @@ export interface FollowTwitterLoyaltyTaskBody {
 
 export interface MentionTwitterLoyaltyTaskBody {
   mentionUserId: string;
+  mentionUserName: string;
 }
 
 export interface TweetTwitterLoyaltyTaskBody {

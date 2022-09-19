@@ -915,10 +915,14 @@
 				"properties": {
 					"mentionUserId": {
 						"type": "string"
+					},
+					"mentionUserName": {
+						"type": "string"
 					}
 				},
 				"required": [
-					"mentionUserId"
+					"mentionUserId",
+					"mentionUserName"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2505,7 +2509,7 @@
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
 					},
-					"username": {
+					"mentionUserName": {
 						"type": "string"
 					},
 					"mentionUserId": {
@@ -2517,7 +2521,7 @@
 					"title",
 					"points",
 					"type",
-					"username"
+					"mentionUserName"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2993,7 +2997,7 @@
 						"type": "string",
 						"nullable": true
 					},
-					"username": {
+					"mentionUserName": {
 						"type": "string",
 						"nullable": true
 					}
@@ -5380,6 +5384,7 @@
 													"serverId": {},
 													"tweetId": {},
 													"tweetText": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
@@ -5426,6 +5431,7 @@
 													"serverId": {},
 													"tweetId": {},
 													"tweetText": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
@@ -5472,6 +5478,7 @@
 													"serverId": {},
 													"tweetId": {},
 													"tweetText": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"username": {},
 													"redirectLink": {},
@@ -5519,6 +5526,7 @@
 													"serverId": {},
 													"tweetId": {},
 													"tweetText": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"answers": {},
 													"description": {},
@@ -5570,6 +5578,7 @@
 													"description": {},
 													"redirectLink": {},
 													"link": {},
+													"mentionUserName": {},
 													"mentionUserId": {}
 												},
 												"required": [
@@ -5579,6 +5588,7 @@
 													"points",
 													"title",
 													"id",
+													"mentionUserName",
 													"mentionUserId"
 												],
 												"type": "object"
@@ -5610,6 +5620,7 @@
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
@@ -5656,6 +5667,7 @@
 													"inviteLink": {},
 													"serverId": {},
 													"tweetText": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
@@ -5703,6 +5715,7 @@
 													"serverId": {},
 													"tweetId": {},
 													"tweetText": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
@@ -5747,6 +5760,7 @@
 													},
 													"tweetId": {},
 													"tweetText": {},
+													"mentionUserName": {},
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
@@ -5890,6 +5904,7 @@
 												"serverId": {},
 												"tweetId": {},
 												"tweetText": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
@@ -5936,6 +5951,7 @@
 												"serverId": {},
 												"tweetId": {},
 												"tweetText": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
@@ -5982,6 +5998,7 @@
 												"serverId": {},
 												"tweetId": {},
 												"tweetText": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"username": {},
 												"redirectLink": {},
@@ -6029,6 +6046,7 @@
 												"serverId": {},
 												"tweetId": {},
 												"tweetText": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"answers": {},
 												"description": {},
@@ -6080,6 +6098,7 @@
 												"description": {},
 												"redirectLink": {},
 												"link": {},
+												"mentionUserName": {},
 												"mentionUserId": {}
 											},
 											"required": [
@@ -6089,6 +6108,7 @@
 												"points",
 												"title",
 												"id",
+												"mentionUserName",
 												"mentionUserId"
 											],
 											"type": "object"
@@ -6120,6 +6140,7 @@
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
@@ -6166,6 +6187,7 @@
 												"inviteLink": {},
 												"serverId": {},
 												"tweetText": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
@@ -6213,6 +6235,7 @@
 												"serverId": {},
 												"tweetId": {},
 												"tweetText": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
@@ -6257,6 +6280,7 @@
 												},
 												"tweetId": {},
 												"tweetText": {},
+												"mentionUserName": {},
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
