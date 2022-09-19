@@ -2,14 +2,14 @@ import { getRepository } from 'typeorm';
 import { encryptRefLink } from '../../services/crypto';
 
 import { LoyaltyTask, Investor, LoyaltyProject } from '../../../db/entity';
-import { LoyaltyTaskType, GetDasboardTaskBody } from '../../../shared/interfaces';
+import { LoyaltyTaskType, GetDashboardTaskBody } from '../../../shared/interfaces';
 import {
   isFollowTwitterLoyaltyTask,
-  isFullfiledLoyaltyTask,
+  isFulfilledLoyaltyTask,
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
   isTweetTwitterLoyaltyTask,
-  isReferalLinkLoyaltyTask,
+  isReferralLinkLoyaltyTask,
   isJoinDiscordLoyaltyTask,
 } from './loyaltyTaskTypes';
 
@@ -63,14 +63,14 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
     body: {},
   };
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fullfiled:
-      result.status = await isFullfiledLoyaltyTask(wallet, loyaltyTask, body);
+    case LoyaltyTaskType.Fulfilled:
+      result.status = await isFulfilledLoyaltyTask(wallet, loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
       result.status = true;
       break;
     case LoyaltyTaskType.ReferralLink:
-      result = await isReferalLinkLoyaltyTask(wallet, loyaltyTask);
+      result = await isReferralLinkLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.FollowTwitter:
       result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
@@ -93,10 +93,10 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
   return result;
 };
 
-export const getTasksBody = (loyaltyTask: GetDasboardTaskBody, investorId?: Investor['id']) => {
+export const getTasksBody = (loyaltyTask: GetDashboardTaskBody, investorId?: Investor['id']) => {
   let body;
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fullfiled:
+    case LoyaltyTaskType.Fulfilled:
       body = {
         description: loyaltyTask.body.description,
       };

@@ -32,7 +32,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       return {
         redirectLink: data.redirectLink,
       };
-    case LoyaltyTaskType.Fullfiled:
+    case LoyaltyTaskType.Fulfilled:
       return {
         description: data.description,
         answers: data.answers,
@@ -85,7 +85,7 @@ export const createLoyaltyTask = async (
   return savedLoyaltyProject.id;
 };
 
-export const updateLoyaltTask = async (
+export const updateLoyaltyTask = async (
   loyaltyProjectId: LoyaltyProject['id'],
   loyaltyTaskId: LoyaltyTask['id'],
   updateTaskDto: UpdateLoyaltyTaskDto,

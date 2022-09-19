@@ -17,7 +17,7 @@ export interface DiscordTokenObject {
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',
-  Fullfiled = 'fullfiled',
+  Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
@@ -91,7 +91,7 @@ export interface LoyaltyTask {
   status?: string;
 }
 
-export interface GetDasboardTaskBody {
+export interface GetDashboardTaskBody {
   id: number;
   title: string;
   points: number;
@@ -303,7 +303,7 @@ export interface ReferralLinkLoyaltyTaskBody {
   redirectLink: string;
 }
 
-export interface FullfiledLoyaltyTaskBody {
+export interface FulfilledLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
 }
@@ -335,7 +335,7 @@ export interface JoinDiscordLoyaltyTaskBody {
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
-  | FullfiledLoyaltyTaskBody
+  | FulfilledLoyaltyTaskBody
   | ReferralLinkLoyaltyTaskBody
   | FollowTwitterLoyaltyTaskBody
   | MentionTwitterLoyaltyTaskBody

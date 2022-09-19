@@ -2,7 +2,7 @@ import { LoyaltyTaskType } from '../../../../shared/interfaces';
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
-  | CreateFullfiledLoyaltyTaskDto
+  | CreateFulfilledLoyaltyTaskDto
   | CreateReferralLinkLoyaltyTaskDto
   | CreateFollowTwitterLoyaltyTaskDto
   | CreateMentionTwitterLoyaltyTaskDto
@@ -13,7 +13,7 @@ export type CreateLoyaltyTaskDto =
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
-  | UpdateFullfiledLoyaltyTaskDto
+  | UpdateFulfilledLoyaltyTaskDto
   | UpdateReferralLinkLoyaltyTaskDto
   | UpdateFollowTwitterLoyaltyTaskDto
   | UpdateMentionTwitterLoyaltyTaskDto
@@ -48,19 +48,19 @@ class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 }
 // VisitLink ------------ END
 
-// Fullfiled ---------- START
-class CreateFullfiledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
-  type!: LoyaltyTaskType.Fullfiled;
+// Fulfilled ---------- START
+class CreateFulfilledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Fulfilled;
   description!: string;
   answers!: Array<string>;
 }
 
-class UpdateFullfiledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.Fullfiled;
+class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Fulfilled;
   description?: string | null;
   answers?: Array<string> | null;
 }
-// Fullfiled ------------ END
+// Fulfilled ------------ END
 
 // ReferralLink ------- START
 class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {

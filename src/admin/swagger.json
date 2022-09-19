@@ -846,7 +846,7 @@
 				"enum": [
 					"visitLink",
 					"referralLink",
-					"fullfiled",
+					"fulfilled",
 					"suggestion",
 					"followTwitter",
 					"mentionTwitter",
@@ -868,7 +868,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"FullfiledLoyaltyTaskBody": {
+			"FulfilledLoyaltyTaskBody": {
 				"properties": {
 					"description": {
 						"type": "string"
@@ -985,7 +985,7 @@
 						"$ref": "#/components/schemas/VisitLinkLoyaltyTaskBody"
 					},
 					{
-						"$ref": "#/components/schemas/FullfiledLoyaltyTaskBody"
+						"$ref": "#/components/schemas/FulfilledLoyaltyTaskBody"
 					},
 					{
 						"$ref": "#/components/schemas/ReferralLinkLoyaltyTaskBody"
@@ -2351,13 +2351,13 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.Fullfiled": {
+			"LoyaltyTaskType.Fulfilled": {
 				"enum": [
-					"fullfiled"
+					"fulfilled"
 				],
 				"type": "string"
 			},
-			"CreateFullfiledLoyaltyTaskDto": {
+			"CreateFulfilledLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -2377,7 +2377,7 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Fullfiled"
+						"$ref": "#/components/schemas/LoyaltyTaskType.Fulfilled"
 					},
 					"description": {
 						"type": "string"
@@ -2700,7 +2700,7 @@
 						"$ref": "#/components/schemas/CreateVisitLinkLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateFullfiledLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateFulfilledLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateReferralLinkLoyaltyTaskDto"
@@ -2866,7 +2866,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateFullfiledLoyaltyTaskDto": {
+			"UpdateFulfilledLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -2888,7 +2888,7 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Fullfiled"
+						"$ref": "#/components/schemas/LoyaltyTaskType.Fulfilled"
 					},
 					"description": {
 						"type": "string",
@@ -3140,7 +3140,7 @@
 						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/UpdateFullfiledLoyaltyTaskDto"
+						"$ref": "#/components/schemas/UpdateFulfilledLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
@@ -6339,7 +6339,7 @@
 				]
 			},
 			"put": {
-				"operationId": "UpdateLoyaltTask",
+				"operationId": "UpdateLoyaltyTask",
 				"responses": {
 					"200": {
 						"description": "Ok",
