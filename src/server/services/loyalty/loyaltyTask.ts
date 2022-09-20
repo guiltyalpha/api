@@ -2,15 +2,17 @@ import { getRepository } from 'typeorm';
 import { encryptRefLink } from '../../services/crypto';
 
 import { LoyaltyTask, Investor, LoyaltyProject } from '../../../db/entity';
-import { LoyaltyTaskType, GetDasboardTaskBody } from '../../../shared/interfaces';
+import { LoyaltyTaskType, GetDashboardTaskBody } from '../../../shared/interfaces';
 import {
   isFollowTwitterLoyaltyTask,
-  isFullfiledLoyaltyTask,
+  isFulfilledLoyaltyTask,
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
   isTweetTwitterLoyaltyTask,
-  isReferalLinkLoyaltyTask,
   isSuggestionLoyaltyTask,
+  isReferralLinkLoyaltyTask,
+  isJoinDiscordLoyaltyTask,
+  isRoleDiscordLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -44,16 +46,17 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
 const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
   const dateNow = new Date();
 
-  if (loyaltyTask.startAt && loyaltyTask.endAt) {
-    const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
-      where: { id: loyaltyTask.loyaltyProjectId },
-    });
-    const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
-    if (isProjectActive) {
-      return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
-    }
-  }
-  return false;
+  const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+    where: { id: loyaltyTask.loyaltyProjectId },
+  });
+  const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
+
+  if (!isProjectActive) return false;
+
+  loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
+  loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;
+
+  return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };
 
 const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: any) => {
@@ -62,14 +65,14 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
     body: {},
   };
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fullfiled:
-      result.status = await isFullfiledLoyaltyTask(wallet, loyaltyTask, body);
+    case LoyaltyTaskType.Fulfilled:
+      result.status = await isFulfilledLoyaltyTask(wallet, loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
       result.status = true;
       break;
     case LoyaltyTaskType.ReferralLink:
-      result = await isReferalLinkLoyaltyTask(loyaltyTask);
+      result = await isReferralLinkLoyaltyTask(loyaltyTask);
       break;
     case LoyaltyTaskType.Suggestion:
       await isSuggestionLoyaltyTask(body);
@@ -87,18 +90,24 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
     case LoyaltyTaskType.TweetTwitter:
       result.status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
+    case LoyaltyTaskType.JoinDiscord:
+      result.status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.RoleDiscord:
+      result.status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
+      break;
     default:
       throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);
   }
   return result;
 };
 
-export const getTasksBody = (loyaltyTask: GetDasboardTaskBody, investorId?: Investor['id']) => {
+export const getTasksBody = (loyaltyTask: GetDashboardTaskBody, investorId?: Investor['id']) => {
   let body;
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fullfiled:
+    case LoyaltyTaskType.Fulfilled:
       body = {
-        desciption: loyaltyTask.body.desciption,
+        description: loyaltyTask.body.description,
       };
       break;
     case LoyaltyTaskType.ReferralLink:

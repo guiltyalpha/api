@@ -2,23 +2,27 @@ import { LoyaltyTaskType } from '../../../../shared/interfaces';
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
-  | CreateFullfiledLoyaltyTaskDto
+  | CreateFulfilledLoyaltyTaskDto
   | CreateReferralLinkLoyaltyTaskDto
   | CreateFollowTwitterLoyaltyTaskDto
   | CreateMentionTwitterLoyaltyTaskDto
   | CreateTweetTwitterLoyaltyTaskDto
   | CreateReTweetTwitterLoyaltyTaskDto
-  | CreateSuggestionLoyaltyTaskDto;
+  | CreateSuggestionLoyaltyTaskDto
+  | CreateJoinDiscordLoyaltyTaskDto
+  | CreateRoleDiscordLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
-  | UpdateFullfiledLoyaltyTaskDto
+  | UpdateFulfilledLoyaltyTaskDto
   | UpdateReferralLinkLoyaltyTaskDto
   | UpdateFollowTwitterLoyaltyTaskDto
   | UpdateMentionTwitterLoyaltyTaskDto
   | UpdateTweetTwitterLoyaltyTaskDto
   | UpdateReTweetTwitterLoyaltyTaskDto
-  | UpdateSuggestionLoyaltyTaskDto;
+  | UpdateSuggestionLoyaltyTaskDto
+  | UpdateJoinDiscordLoyaltyTaskDto
+  | UpdateRoleDiscordLoyaltyTaskDto;
 
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -46,19 +50,19 @@ class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 }
 // VisitLink ------------ END
 
-// Fullfiled ---------- START
-class CreateFullfiledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
-  type!: LoyaltyTaskType.Fullfiled;
-  desciption!: string;
+// Fulfilled ---------- START
+class CreateFulfilledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Fulfilled;
+  description!: string;
   answers!: Array<string>;
 }
 
-class UpdateFullfiledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.Fullfiled;
-  desciption?: string | null;
+class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Fulfilled;
+  description?: string | null;
   answers?: Array<string> | null;
 }
-// Fullfiled ------------ END
+// Fulfilled ------------ END
 
 // ReferralLink ------- START
 class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
@@ -87,14 +91,14 @@ class UpdateFollowTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // MentionTwitter ------- START
 class CreateMentionTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.MentionTwitter;
-  username!: string;
+  mentionUserName!: string;
   mentionUserId?: string | null;
 }
 
 class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.MentionTwitter;
   mentionUserId?: string | null;
-  username?: string | null;
+  mentionUserName?: string | null;
 }
 // MentionTwitter --------- END
 
@@ -125,11 +129,41 @@ class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // Suggestion ------- START
 class CreateSuggestionLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Suggestion;
-  desciption!: string;
+  description!: string;
 }
 
 class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Suggestion;
-  desciption?: string;
+  description?: string;
 }
 // Suggestion --------- END
+
+// JoinDiscord ------- START
+class CreateJoinDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.JoinDiscord;
+  serverId!: string;
+  inviteLink!: string;
+}
+
+class UpdateJoinDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.JoinDiscord;
+  serverId?: string;
+  inviteLink?: string;
+}
+// JoinDiscord --------- END
+
+// RoleDiscord ------- START
+class CreateRoleDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.RoleDiscord;
+  serverId!: string;
+  roleId!: string;
+  roleName!: string;
+}
+
+class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.RoleDiscord;
+  serverId?: string;
+  roleId?: string;
+  roleName?: string;
+}
+// RoleDiscord --------- END

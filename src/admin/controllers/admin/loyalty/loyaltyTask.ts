@@ -4,7 +4,7 @@ import {
   deleteLoyaltyTask,
   getLoyaltyTask,
   getLoyaltyTasks,
-  updateLoyaltTask,
+  updateLoyaltyTask,
 } from '../../../services/loyalty/loyaltyTask';
 
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
@@ -42,12 +42,12 @@ export class LoyaltyTaskController extends Controller {
    * Update loyaltyTask by loyaltyTaskId and projectId
    */
   @Put('{loyaltyTaskId}')
-  public async updateLoyaltTask(
+  public async updateLoyaltyTask(
     @Path() projectId: number,
     @Path() loyaltyTaskId: number,
     @Body() updateLoyaltyTaskDto: UpdateLoyaltyTaskDto,
   ) {
-    await updateLoyaltTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto);
+    await updateLoyaltyTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto);
 
     return { success: true };
   }

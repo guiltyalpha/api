@@ -7,15 +7,24 @@ export interface TwitterTokenObject {
   expiredIn: number;
 }
 
+export interface DiscordTokenObject {
+  discordId: string;
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+}
+
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',
-  Fullfiled = 'fullfiled',
+  Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
+  JoinDiscord = 'joinDiscord',
+  RoleDiscord = 'roleDiscord',
 }
 
 export interface GetProjects {
@@ -83,7 +92,7 @@ export interface LoyaltyTask {
   status?: string;
 }
 
-export interface GetDasboardTaskBody {
+export interface GetDashboardTaskBody {
   id: number;
   title: string;
   points: number;
@@ -295,8 +304,8 @@ export interface ReferralLinkLoyaltyTaskBody {
   redirectLink: string;
 }
 
-export interface FullfiledLoyaltyTaskBody {
-  desciption: string;
+export interface FulfilledLoyaltyTaskBody {
+  description: string;
   answers: Array<string>;
 }
 
@@ -306,6 +315,7 @@ export interface FollowTwitterLoyaltyTaskBody {
 
 export interface MentionTwitterLoyaltyTaskBody {
   mentionUserId: string;
+  mentionUserName: string;
 }
 
 export interface TweetTwitterLoyaltyTaskBody {
@@ -320,13 +330,24 @@ export interface SuggestionLoyaltyTaskBody {
   description: string;
   email: string;
 }
+export interface JoinDiscordLoyaltyTaskBody {
+  serverId: string;
+  inviteLink: string;
+}
+export interface RoleDiscordLoyaltyTaskBody {
+  serverId: string;
+  roleId: string;
+  roleName: string;
+}
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
-  | FullfiledLoyaltyTaskBody
+  | FulfilledLoyaltyTaskBody
   | ReferralLinkLoyaltyTaskBody
   | FollowTwitterLoyaltyTaskBody
   | MentionTwitterLoyaltyTaskBody
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
-  | SuggestionLoyaltyTaskBody;
+  | SuggestionLoyaltyTaskBody
+  | JoinDiscordLoyaltyTaskBody
+  | RoleDiscordLoyaltyTaskBody;

@@ -32,9 +32,9 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       return {
         redirectLink: data.redirectLink,
       };
-    case LoyaltyTaskType.Fullfiled:
+    case LoyaltyTaskType.Fulfilled:
       return {
-        desciption: data.desciption,
+        description: data.description,
         answers: data.answers,
       };
     case LoyaltyTaskType.FollowTwitter:
@@ -44,6 +44,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
     case LoyaltyTaskType.MentionTwitter:
       return {
         mentionUserId: data.mentionUserId,
+        mentionUserName: data.mentionUserName,
       };
     case LoyaltyTaskType.TweetTwitter:
       return {
@@ -55,7 +56,18 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       };
     case LoyaltyTaskType.Suggestion:
       return {
-        desciption: data.desciption,
+        description: data.description,
+      };
+    case LoyaltyTaskType.JoinDiscord:
+      return {
+        serverId: data.serverId,
+        inviteLink: data.inviteLink,
+      };
+    case LoyaltyTaskType.RoleDiscord:
+      return {
+        serverId: data.serverId,
+        roleId: data.roleId,
+        roleName: data.roleName,
       };
   }
 };
@@ -68,7 +80,7 @@ export const createLoyaltyTask = async (
   if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
 
   if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
-    createTaskDto.mentionUserId = await getTwitterIdByUsername(createTaskDto.username);
+    createTaskDto.mentionUserId = await getTwitterIdByUsername(createTaskDto.mentionUserName);
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
@@ -79,15 +91,19 @@ export const createLoyaltyTask = async (
   return savedLoyaltyProject.id;
 };
 
-export const updateLoyaltTask = async (
+export const updateLoyaltyTask = async (
   loyaltyProjectId: LoyaltyProject['id'],
   loyaltyTaskId: LoyaltyTask['id'],
   updateTaskDto: UpdateLoyaltyTaskDto,
 ) => {
   const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
 
-  if (updateTaskDto.type === LoyaltyTaskType.MentionTwitter && !updateTaskDto.mentionUserId && updateTaskDto.username) {
-    updateTaskDto.mentionUserId = await getTwitterIdByUsername(updateTaskDto.username);
+  if (
+    updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
+    !updateTaskDto.mentionUserId &&
+    updateTaskDto.mentionUserName
+  ) {
+    updateTaskDto.mentionUserId = await getTwitterIdByUsername(updateTaskDto.mentionUserName);
   }
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
     throw new WrongParameterError(`body doesn't have required fields with this type`);

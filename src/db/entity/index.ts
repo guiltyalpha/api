@@ -21,6 +21,7 @@ import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
 import { TwitterToken } from './TwitterTokens';
+import { DiscordToken } from './DiscordTokens';
 
 export const entities = [
   AuthToken,
@@ -46,6 +47,7 @@ export const entities = [
   BrowserData,
   PersonalData,
   TwitterToken,
+  DiscordToken,
 ];
 
 export {
@@ -70,4 +72,5 @@ export {
   BrowserData,
   PersonalData,
   TwitterToken,
+  DiscordToken,
 };
