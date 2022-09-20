@@ -64,6 +64,7 @@ export {
   SocialTask,
   Candidate,
   ShortLink,
+  Partner,
   LoyaltyEvent,
   LoyaltyProject,
   LoyaltyProjectProgress,
@@ -73,4 +74,5 @@ export {
   PersonalData,
   TwitterToken,
   DiscordToken,
+  Event,
 };
