@@ -9,7 +9,7 @@ export class Suggestion {
   @Column('varchar', {
     unique: false,
   })
-  desciption!: string;
+  description!: string;
 
   @Column('varchar', {
     unique: false,

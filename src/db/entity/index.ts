@@ -9,6 +9,7 @@ import { Participation } from './Participation';
 import { Network } from './Network';
 import { SocialTask } from './SocialTask';
 import { ShortLink } from './ShortLink';
+import { Suggestion } from './Suggestion';
 import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
 import { Event } from './Event';
@@ -32,6 +33,7 @@ export const entities = [
   Participation,
   Network,
   SocialTask,
+  Suggestion,
   Candidate,
   ShortLink,
   Partner,
@@ -53,6 +55,7 @@ export {
   HeroSection,
   DeployHistory,
   Sale,
+  Suggestion,
   Investor,
   Participation,
   Network,

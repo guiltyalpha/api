@@ -317,7 +317,7 @@ export interface ReTweetTwitterLoyaltyTaskBody {
 }
 
 export interface SuggestionLoyaltyTaskBody {
-  desciption: string;
+  description: string;
   email: string;
 }
 

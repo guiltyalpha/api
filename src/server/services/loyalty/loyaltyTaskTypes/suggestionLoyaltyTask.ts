@@ -1,2 +1,14 @@
-import { LoyaltyTask } from '../../../../db/entity';
+import { getRepository } from 'typeorm';
 import { SuggestionLoyaltyTaskBody } from '../../../../shared/interfaces';
+
+import { Suggestion } from '../../../../db/entity';
+
+export const isSuggestionLoyaltyTask = async (body: any) => {
+  const loyaltyBody = body as SuggestionLoyaltyTaskBody;
+  const suggestion = new Suggestion();
+
+  suggestion.description = loyaltyBody.description;
+  suggestion.email = loyaltyBody.email;
+
+  await getRepository(Suggestion).save(suggestion);
+};
