@@ -330,6 +330,7 @@ export interface SuggestionLoyaltyTaskBody {
   description: string;
   email: string;
 }
+
 export interface JoinDiscordLoyaltyTaskBody {
   serverId: string;
   inviteLink: string;
