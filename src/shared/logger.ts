@@ -1,25 +1,27 @@
 import { pino } from 'pino';
 
+const pinoLogger = pino({
+  level: process.env.ENV === 'local' ? 'debug' : 'trace',
+  transport: {
+    target: 'pino-pretty',
+    options: {
+      colorize: true, // --colorize
+      crlf: true, // --crlf
+      levelFirst: true, // --levelFirst
+      timestampKey: 'time', // --timestampKey
+      translateTime: 'yyyy-mm-dd HH:MM:ss', // --translateTime
+      ignore: 'pid,hostname', // --ignore
+    },
+  },
+});
+
 export const logger = (name = ''): pino.Logger => {
   let pathToFile = name;
   if (pathToFile) {
     pathToFile = name.replace(/.+\/src/, '').replace(/.(js|ts)$/, '');
   }
 
-  return pino({
-    level: process.env.ENV === 'local' ? 'debug' : 'trace',
-    transport: {
-      target: 'pino-pretty',
-      options: {
-        colorize: true, // --colorize
-        crlf: true, // --crlf
-        levelFirst: true, // --levelFirst
-        timestampKey: 'time', // --timestampKey
-        translateTime: 'yyyy-mm-dd HH:MM:ss', // --translateTime
-        ignore: 'pid,hostname', // --ignore
-      },
-    },
-  }).child({
+  return pinoLogger.child({
     path: pathToFile,
   });
 };
