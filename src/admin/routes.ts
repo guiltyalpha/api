@@ -308,7 +308,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskType": {
         "dataType": "refEnum",
-        "enums": ["visitLink","referralLink","fulfilled","suggestion","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","joinDiscord"],
+        "enums": ["visitLink","referralLink","fulfilled","suggestion","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","joinDiscord","roleDiscord"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "VisitLinkLoyaltyTaskBody": {
@@ -386,9 +386,19 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "RoleDiscordLoyaltyTaskBody": {
+        "dataType": "refObject",
+        "properties": {
+            "serverId": {"dataType":"string","required":true},
+            "roleId": {"dataType":"string","required":true},
+            "roleName": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"FulfilledLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"FulfilledLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyProject": {
@@ -971,9 +981,29 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.RoleDiscord": {
+        "dataType": "refEnum",
+        "enums": ["roleDiscord"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateRoleDiscordLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.RoleDiscord","required":true},
+            "serverId": {"dataType":"string","required":true},
+            "roleId": {"dataType":"string","required":true},
+            "roleName": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateLoyaltyTaskDto": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateLoyaltyProjectDto": {
@@ -1131,9 +1161,24 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateRoleDiscordLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.RoleDiscord"},
+            "serverId": {"dataType":"string"},
+            "roleId": {"dataType":"string"},
+            "roleName": {"dataType":"string"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "UpdateLoyaltyTaskDto": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"UpdateVisitLinkLoyaltyTaskDto"},{"ref":"UpdateFulfilledLoyaltyTaskDto"},{"ref":"UpdateReferralLinkLoyaltyTaskDto"},{"ref":"UpdateFollowTwitterLoyaltyTaskDto"},{"ref":"UpdateMentionTwitterLoyaltyTaskDto"},{"ref":"UpdateTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateSuggestionLoyaltyTaskDto"},{"ref":"UpdateJoinDiscordLoyaltyTaskDto"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"UpdateVisitLinkLoyaltyTaskDto"},{"ref":"UpdateFulfilledLoyaltyTaskDto"},{"ref":"UpdateReferralLinkLoyaltyTaskDto"},{"ref":"UpdateFollowTwitterLoyaltyTaskDto"},{"ref":"UpdateMentionTwitterLoyaltyTaskDto"},{"ref":"UpdateTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateSuggestionLoyaltyTaskDto"},{"ref":"UpdateJoinDiscordLoyaltyTaskDto"},{"ref":"UpdateRoleDiscordLoyaltyTaskDto"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 };

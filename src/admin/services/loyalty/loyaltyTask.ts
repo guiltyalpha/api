@@ -63,6 +63,12 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
         serverId: data.serverId,
         inviteLink: data.inviteLink,
       };
+    case LoyaltyTaskType.RoleDiscord:
+      return {
+        serverId: data.serverId,
+        roleId: data.roleId,
+        roleName: data.roleName,
+      };
   }
 };
 

@@ -24,6 +24,7 @@ export enum LoyaltyTaskType {
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
   JoinDiscord = 'joinDiscord',
+  RoleDiscord = 'roleDiscord',
 }
 
 export interface GetProjects {
@@ -332,6 +333,11 @@ export interface JoinDiscordLoyaltyTaskBody {
   serverId: string;
   inviteLink: string;
 }
+export interface RoleDiscordLoyaltyTaskBody {
+  serverId: string;
+  roleId: string;
+  roleName: string;
+}
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
@@ -342,4 +348,5 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
-  | JoinDiscordLoyaltyTaskBody;
+  | JoinDiscordLoyaltyTaskBody
+  | RoleDiscordLoyaltyTaskBody;
