@@ -23,9 +23,13 @@ export function errorHandler(err, _req: Request, res: Response, next: NextFuncti
 
     case err instanceof ValidateError:
     case err instanceof ValidationError:
-      log.error(`Validation Failed: ${err.fields ? JSON.stringify(err.fields) : err.toString()}`);
+      // eslint-disable-next-line no-case-declarations
+      const errMessage = err.fields
+        ? Object.keys(err.fields).reduce((previousValue, key) => previousValue + err.fields[key].message, '')
+        : err.toString();
+      log.error(`Validation Failed: ${errMessage}`);
       statusCode = 400;
-      response = responseHandler('Validation Failed', err.fields || err.toString());
+      response = responseHandler('Validation Failed', errMessage);
       break;
 
     case err instanceof WrongParameterError:

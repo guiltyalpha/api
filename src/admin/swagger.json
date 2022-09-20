@@ -956,10 +956,14 @@
 				"properties": {
 					"description": {
 						"type": "string"
+					},
+					"email": {
+						"type": "string"
 					}
 				},
 				"required": [
-					"description"
+					"description",
+					"email"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5500,6 +5504,7 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
+													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
@@ -5549,6 +5554,7 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
+													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
@@ -5598,6 +5604,7 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
+													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
@@ -5648,6 +5655,7 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
+													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
@@ -5697,6 +5705,7 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
+													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"username": {},
@@ -5747,6 +5756,7 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
+													"email": {},
 													"tweetId": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
@@ -5796,6 +5806,7 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
+													"email": {},
 													"tweetText": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
@@ -5853,6 +5864,7 @@
 													"answers": {},
 													"redirectLink": {},
 													"link": {},
+													"email": {},
 													"description": {}
 												},
 												"required": [
@@ -5862,6 +5874,7 @@
 													"points",
 													"title",
 													"id",
+													"email",
 													"description"
 												],
 												"type": "object"
@@ -5892,6 +5905,7 @@
 													},
 													"roleName": {},
 													"roleId": {},
+													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
@@ -5941,6 +5955,7 @@
 														"format": "double"
 													},
 													"inviteLink": {},
+													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
@@ -6089,6 +6104,7 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
+												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},
@@ -6138,6 +6154,7 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
+												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},
@@ -6187,6 +6204,7 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
+												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},
@@ -6237,6 +6255,7 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
+												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},
@@ -6286,6 +6305,7 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
+												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"username": {},
@@ -6336,6 +6356,7 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
+												"email": {},
 												"tweetId": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
@@ -6385,6 +6406,7 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
+												"email": {},
 												"tweetText": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
@@ -6442,6 +6464,7 @@
 												"answers": {},
 												"redirectLink": {},
 												"link": {},
+												"email": {},
 												"description": {}
 											},
 											"required": [
@@ -6451,6 +6474,7 @@
 												"points",
 												"title",
 												"id",
+												"email",
 												"description"
 											],
 											"type": "object"
@@ -6481,6 +6505,7 @@
 												},
 												"roleName": {},
 												"roleId": {},
+												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},
@@ -6530,6 +6555,7 @@
 													"format": "double"
 												},
 												"inviteLink": {},
+												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},

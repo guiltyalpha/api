@@ -1,26 +1,27 @@
-import pino, { LoggerOptions, PrettyOptions } from 'pino';
+import { pino } from 'pino';
 
-const config: LoggerOptions = {
-  level: 'trace',
-  enabled: true,
-};
-
-export const logger = (name = '', options = { base: null } as LoggerOptions): pino.Logger => {
-  let ns = name;
-  if (ns) {
-    ns = name.replace(/.+\/src/, '').replace(/.(js|ts)$/, '');
+export const logger = (name = ''): pino.Logger => {
+  let pathToFile = name;
+  if (pathToFile) {
+    pathToFile = name.replace(/.+\/src/, '').replace(/.(js|ts)$/, '');
   }
 
-  let prettyPrint: boolean | PrettyOptions = false;
-  if (process.env.ENV === 'local') {
-    prettyPrint = {
-      colorize: true,
-      levelFirst: true,
-      translateTime: true,
-    };
-  }
-
-  return pino({ ...options, ...config, name: ns, prettyPrint });
+  return pino({
+    level: process.env.ENV === 'local' ? 'debug' : 'trace',
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        colorize: true, // --colorize
+        crlf: true, // --crlf
+        levelFirst: true, // --levelFirst
+        timestampKey: 'time', // --timestampKey
+        translateTime: 'yyyy-mm-dd HH:MM:ss', // --translateTime
+        ignore: 'pid,hostname', // --ignore
+      },
+    },
+  }).child({
+    path: pathToFile,
+  });
 };
 
 export const errorToLoggerProps = (error: Error, obj?: Record<string, any>) =>
