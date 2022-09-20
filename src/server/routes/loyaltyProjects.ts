@@ -1,9 +1,10 @@
 import express from 'express';
+import { authMiddleware } from '../middlewares/authValidating';
 import { getLoyaltyProjects, getLoyaltyProject } from '../services/loyalty/loyaltyProject';
 
 export const loyaltyProject = express.Router();
 
-loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
+loyaltyProject.get('/loyalty-projects', authMiddleware, async (req, res, next) => {
   try {
     const events = await getLoyaltyProjects(req['wallet']);
     res.send(events);
@@ -12,7 +13,7 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   }
 });
 
-loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
+loyaltyProject.get('/loyalty-project/:link', authMiddleware, async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
 
