@@ -9,6 +9,7 @@ import {
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
   isTweetTwitterLoyaltyTask,
+  isSuggestionLoyaltyTask,
   isReferralLinkLoyaltyTask,
   isJoinDiscordLoyaltyTask,
   isRoleDiscordLoyaltyTask,
@@ -71,7 +72,11 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       result.status = true;
       break;
     case LoyaltyTaskType.ReferralLink:
-      result = await isReferralLinkLoyaltyTask(wallet, loyaltyTask);
+      result = await isReferralLinkLoyaltyTask(loyaltyTask);
+      break;
+    case LoyaltyTaskType.Suggestion:
+      await isSuggestionLoyaltyTask(body);
+      result.status = true;
       break;
     case LoyaltyTaskType.FollowTwitter:
       result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);

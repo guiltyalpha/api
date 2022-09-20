@@ -57,6 +57,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
     case LoyaltyTaskType.Suggestion:
       return {
         description: data.description,
+        email: data.email,
       };
     case LoyaltyTaskType.JoinDiscord:
       return {
