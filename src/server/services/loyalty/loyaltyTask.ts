@@ -11,6 +11,7 @@ import {
   isTweetTwitterLoyaltyTask,
   isReferralLinkLoyaltyTask,
   isJoinDiscordLoyaltyTask,
+  isRoleDiscordLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -86,6 +87,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       break;
     case LoyaltyTaskType.JoinDiscord:
       result.status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.RoleDiscord:
+      result.status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
     default:
       throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);

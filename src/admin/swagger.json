@@ -852,7 +852,8 @@
 					"mentionTwitter",
 					"tweetTwitter",
 					"reTweetTwitter",
-					"joinDiscord"
+					"joinDiscord",
+					"roleDiscord"
 				],
 				"type": "string"
 			},
@@ -979,6 +980,26 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"RoleDiscordLoyaltyTaskBody": {
+				"properties": {
+					"serverId": {
+						"type": "string"
+					},
+					"roleId": {
+						"type": "string"
+					},
+					"roleName": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"serverId",
+					"roleId",
+					"roleName"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1007,6 +1028,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/JoinDiscordLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/RoleDiscordLoyaltyTaskBody"
 					}
 				]
 			},
@@ -2694,6 +2718,55 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.RoleDiscord": {
+				"enum": [
+					"roleDiscord"
+				],
+				"type": "string"
+			},
+			"CreateRoleDiscordLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
+					},
+					"serverId": {
+						"type": "string"
+					},
+					"roleId": {
+						"type": "string"
+					},
+					"roleName": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"serverId",
+					"roleId",
+					"roleName"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -2722,6 +2795,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateJoinDiscordLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateRoleDiscordLoyaltyTaskDto"
 					}
 				]
 			},
@@ -3134,6 +3210,43 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateRoleDiscordLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
+					},
+					"serverId": {
+						"type": "string"
+					},
+					"roleId": {
+						"type": "string"
+					},
+					"roleName": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -3162,6 +3275,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateRoleDiscordLoyaltyTaskDto"
 					}
 				]
 			}
@@ -5380,6 +5496,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
@@ -5427,6 +5545,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
@@ -5474,6 +5594,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
@@ -5522,6 +5644,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
@@ -5569,6 +5693,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
@@ -5617,6 +5743,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
@@ -5664,6 +5792,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetText": {},
@@ -5711,6 +5841,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
 													"tweetId": {},
@@ -5758,6 +5890,8 @@
 														"type": "number",
 														"format": "double"
 													},
+													"roleName": {},
+													"roleId": {},
 													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
@@ -5778,6 +5912,57 @@
 													"title",
 													"id",
 													"inviteLink",
+													"serverId"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"inviteLink": {},
+													"tweetId": {},
+													"tweetText": {},
+													"mentionUserName": {},
+													"mentionUserId": {},
+													"username": {},
+													"answers": {},
+													"description": {},
+													"redirectLink": {},
+													"link": {},
+													"roleName": {},
+													"roleId": {},
+													"serverId": {}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"roleName",
+													"roleId",
 													"serverId"
 												],
 												"type": "object"
@@ -5900,6 +6085,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
@@ -5947,6 +6134,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
@@ -5994,6 +6183,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
@@ -6042,6 +6233,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
@@ -6089,6 +6282,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
@@ -6137,6 +6332,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
@@ -6184,6 +6381,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetText": {},
@@ -6231,6 +6430,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
 												"tweetId": {},
@@ -6278,6 +6479,8 @@
 													"type": "number",
 													"format": "double"
 												},
+												"roleName": {},
+												"roleId": {},
 												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},
@@ -6298,6 +6501,57 @@
 												"title",
 												"id",
 												"inviteLink",
+												"serverId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"inviteLink": {},
+												"tweetId": {},
+												"tweetText": {},
+												"mentionUserName": {},
+												"mentionUserId": {},
+												"username": {},
+												"answers": {},
+												"description": {},
+												"redirectLink": {},
+												"link": {},
+												"roleName": {},
+												"roleId": {},
+												"serverId": {}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"roleName",
+												"roleId",
 												"serverId"
 											],
 											"type": "object"

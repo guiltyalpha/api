@@ -36,6 +36,21 @@ export const discordGetGuildsService = async (
     });
   return data;
 };
+export const discordGetGuildMemberService = async (wallet: string, guildId: string): Promise<Array<string>> => {
+  const { bearer } = await discordGetTokenObject(wallet);
+
+  const { data } = await axios
+    .get(constants.discord.getApiUrl + `users/@me/guilds/${guildId}/member`, {
+      headers: {
+        Authorization: bearer,
+      },
+    })
+    .catch((error: AxiosError) => {
+      log.error(error.response?.data, 'Error discord api get guild member info');
+      throw new Error('Error discord api get guild member info');
+    });
+  return data.roles;
+};
 
 export const discordGetloginUrlService = () => {
   return DISCORD_LOGIN_URL;
