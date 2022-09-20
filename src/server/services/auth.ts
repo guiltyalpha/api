@@ -35,7 +35,7 @@ export const validSignatureAndGenerateToken = async (wallet: string, signature: 
   const investor = await getInvestor(wallet);
   if (!investor) throw new Error(`Investor doesn't esist`);
 
-  const addresFromSignature = getAddressFromSignature(wallet.toLowerCase(), investor.nonce, signature);
+  const addresFromSignature = getAddressFromSignature(wallet, investor.nonce, signature);
 
   if (wallet.toLowerCase() !== addresFromSignature.toLowerCase()) throw new Error('Signature or wallet is not correct');
 

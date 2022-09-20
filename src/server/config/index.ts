@@ -17,42 +17,22 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWITTER_CONSUMER_API_KEY!: string;
+  APP_HOST!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWITTER_CONSUMER_API_SECRET_KEY!: string;
+  FORNTEND_DOMAIN!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWITTER_CALLBACK_URL!: string;
+  REFLINK_IV!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  DISCORD_LOGIN_URL!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DISCORD_CLIENT_ID!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DISCORD_CLIENT_SECRET!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DISCORD_REDIRECT_URI!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  DISCORD_SCOPE!: string;
+  REFLINK_ENCRYPTION_KEY!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

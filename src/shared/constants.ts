@@ -1,0 +1,14 @@
+export const constants = {
+  twitter: {
+    authorizeUrl: 'https://twitter.com/i/oauth2/authorize',
+    getTokenUrl: 'https://api.twitter.com/2/oauth2/token',
+    getApiUserUrl: 'https://api.twitter.com/2/users/',
+    getApiTweetUrl: 'https://api.twitter.com/2/tweets/',
+    scope: 'offline.access%20tweet.read%20users.read%20follows.read',
+  },
+  discord: {
+    oauthTokenUrl: 'https://discord.com/api/oauth2/token',
+    grandType: 'authorization_code',
+    getApiUrl: 'https://discord.com/api/',
+  },
+};

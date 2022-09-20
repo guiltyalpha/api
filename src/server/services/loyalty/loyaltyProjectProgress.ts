@@ -1,31 +1,27 @@
 import * as correlator from 'correlation-id';
 
 import { getRepository } from 'typeorm';
-import { logger } from '../../shared/logger';
-import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../db/entity';
-import e from 'express';
+import { logger } from '../../../shared/logger';
+import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
 
 const log = logger(__filename);
 
-export const updateLoyaltyProjectProgess = async (
-  investor_wallet: Investor['wallet'],
-  loyaltyProject_id: LoyaltyProject['id'],
-  loyalty_tasks_id: LoyaltyTask['id'],
-) => {
+export const updateLoyaltyProjectProgess = async (investor: Investor, loyaltyTaskId: LoyaltyTask['id']) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgess' });
   $log.trace('updateLoyaltyProjectProgess');
 
-  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet: investor_wallet } });
-  const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail({ where: { id: loyalty_tasks_id } });
+  const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail({ where: { id: loyaltyTaskId } });
   let loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
-    where: { investorId: investor.id, loyaltyProjectId: loyaltyProject_id },
+    where: { investorId: investor.id, loyaltyProjectId: loyaltyTask.loyaltyProjectId },
     relations: ['loyaltyTasks'],
   });
 
   let alredyInDone;
   if (!loyaltyProjectProgress) {
     loyaltyProjectProgress = new LoyaltyProjectProgress();
-    const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({ where: { id: loyaltyProject_id } });
+    const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+      where: { id: loyaltyTask.loyaltyProjectId },
+    });
     loyaltyProjectProgress.earnedPoints = 0;
     loyaltyProjectProgress.loyaltyTasks = [];
     loyaltyProjectProgress.investor = investor;

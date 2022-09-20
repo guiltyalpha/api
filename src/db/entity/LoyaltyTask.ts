@@ -1,7 +1,6 @@
 import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { LoyaltyTaskType } from '../../shared/interfaces';
-import { LoyaltyTaskBody } from './interfaces/loyalty';
+import { LoyaltyTaskType, LoyaltyTaskBody } from '../../shared/interfaces';
 import { LoyaltyProject } from './LoyaltyProject';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 
@@ -32,7 +31,7 @@ export class LoyaltyTask {
   @Column('jsonb', {
     unique: false,
   })
-  body?: LoyaltyTaskBody;
+  body!: LoyaltyTaskBody;
 
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()

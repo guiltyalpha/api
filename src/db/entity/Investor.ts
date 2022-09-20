@@ -4,12 +4,14 @@ import {
   Entity,
   Generated,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
+import { TwitterToken } from './TwitterTokens';
 
 @Entity()
 export class Investor {
@@ -39,6 +41,9 @@ export class Investor {
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+
+  @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
+  twitterTokens!: TwitterToken;
 
   // @Column('varchar', {
   //   unique: false,
