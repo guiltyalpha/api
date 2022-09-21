@@ -1105,49 +1105,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyProjectProgress": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"earnedPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTasks": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyTask"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"earnedPoints",
-					"loyaltyProject",
-					"loyaltyProjectId",
-					"investor",
-					"investorId",
-					"loyaltyTasks"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"LoyaltyTask": {
 				"properties": {
 					"id": {
@@ -1181,12 +1138,6 @@
 					"loyaltyProjectId": {
 						"type": "number",
 						"format": "double"
-					},
-					"loyaltyProjectProgresses": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectProgress"
-						},
-						"type": "array"
 					}
 				},
 				"required": [
@@ -1196,11 +1147,78 @@
 					"type",
 					"body",
 					"loyaltyProject",
-					"loyaltyProjectId",
-					"loyaltyProjectProgresses"
+					"loyaltyProjectId"
 				],
 				"type": "object",
 				"additionalProperties": false
+			},
+			"LoyaltyProjectProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"completedLoyaltyTasks": {
+						"$ref": "#/components/schemas/CompletedLoyaltyTasks"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"completedLoyaltyTasks",
+					"updatedDate"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CompletedLoyaltyTask": {
+				"properties": {
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"completedAt",
+					"loyaltyTaskId"
+				],
+				"type": "object"
+			},
+			"CompletedLoyaltyTasks": {
+				"items": {
+					"$ref": "#/components/schemas/CompletedLoyaltyTask"
+				},
+				"type": "array"
 			},
 			"TwitterToken": {
 				"properties": {
@@ -2813,11 +2831,11 @@
 					"projectDescription": {
 						"type": "string"
 					},
-					"projectStartAt": {
+					"startAt": {
 						"type": "string",
 						"format": "date-time"
 					},
-					"projectEndAt": {
+					"endAt": {
 						"type": "string",
 						"format": "date-time"
 					},
@@ -2851,8 +2869,8 @@
 				"required": [
 					"projectName",
 					"projectDescription",
-					"projectStartAt",
-					"projectEndAt",
+					"startAt",
+					"endAt",
 					"backgroundImage",
 					"avatar",
 					"media",
@@ -2873,12 +2891,12 @@
 						"type": "string",
 						"nullable": true
 					},
-					"projectStartAt": {
+					"startAt": {
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
 					},
-					"projectEndAt": {
+					"endAt": {
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
@@ -5369,7 +5387,7 @@
 				]
 			},
 			"put": {
-				"operationId": "UpdateLoyaltyroject",
+				"operationId": "UpdateLoyaltyProject",
 				"responses": {
 					"200": {
 						"description": "Ok",

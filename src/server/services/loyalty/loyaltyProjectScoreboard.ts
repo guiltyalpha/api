@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { Investor, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
-import { LoyaltyProjectsScoreboard, LoyaltyProjectsScoreboardResponse } from '../../../shared/interfaces';
+import { LoyaltyProjectsScoreboardResponse } from '../../../shared/interfaces';
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,

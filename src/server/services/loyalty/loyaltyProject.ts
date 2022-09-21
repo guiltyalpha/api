@@ -118,7 +118,6 @@ export const getLoyaltyProject = async (
       investorId = investor.id;
       const loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
         where: { investorId: investor.id, loyaltyProjectId: loyaltyProject.id },
-        relations: ['loyaltyTasks'],
       });
 
       if (loyaltyProjectProgress) {
