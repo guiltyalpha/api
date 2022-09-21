@@ -4,8 +4,8 @@ import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 export class CreateLoyaltyProjectDto {
   projectName!: string;
   projectDescription!: string;
-  projectStartAt!: Date;
-  projectEndAt!: Date;
+  startAt!: Date;
+  endAt!: Date;
   backgroundImage!: string | null;
   avatar!: string | null;
   media!: MediaDto;
@@ -18,8 +18,8 @@ export class CreateLoyaltyProjectDto {
 export class UpdateLoyaltyProjectDto {
   projectName?: string | null;
   projectDescription?: string | null;
-  projectStartAt?: Date | null;
-  projectEndAt?: Date | null;
+  startAt?: Date | null;
+  endAt?: Date | null;
 
   backgroundImage?: string | null;
   avatar?: string | null;

@@ -40,7 +40,7 @@ export class LoyaltyProjectController extends Controller {
    * Update project by projectId
    */
   @Put('{projectId}')
-  public async updateLoyaltyroject(@Path() projectId: number, @Body() updateProjectDto: UpdateLoyaltyProjectDto) {
+  public async updateLoyaltyProject(@Path() projectId: number, @Body() updateProjectDto: UpdateLoyaltyProjectDto) {
     await updateLoyaltyProject(projectId, updateProjectDto);
 
     return { success: true };

@@ -17,7 +17,7 @@ tasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, async (req
 
     if (!investor) throw new Error('no such user');
     const success = await completeLoyaltyTask(req['wallet'], loyaltyTaskId, req.body);
-    if (success) {
+    if (success.status) {
       updateLoyaltyProjectProgess(investor, loyaltyTaskId);
     }
 
