@@ -139,6 +139,18 @@ export interface GetLoyaltyProject {
   taskTypes: string[];
 }
 
+export interface LoyaltyProjectsScoreboard {
+  wallet: string;
+  earnedPoints: number;
+  projectTasksCount: number;
+  completedProjectTasksCount: number;
+}
+
+export interface LoyaltyProjectsScoreboardResponse {
+  scoreboard: LoyaltyProjectsScoreboard[];
+  userInfo?: LoyaltyProjectsScoreboard;
+}
+
 export enum EventTypes {
   PageVisit = 'PageVisit',
   // TODO: need to add all types

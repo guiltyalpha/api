@@ -21,7 +21,7 @@ import { socials } from './socialAuth';
 import { auth } from './auth';
 import { loyalty } from './loyalty';
 import { reflinkLoyaltyTask } from './loyalty/reflinlkTask';
-import { loyaltyProject } from './loyaltyProjects';
+import { loyaltyProject } from './loyalty/loyaltyProjects';
 
 const log = logger(__filename);
 

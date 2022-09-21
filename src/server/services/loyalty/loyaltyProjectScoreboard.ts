@@ -1,0 +1,60 @@
+import { getRepository } from 'typeorm';
+
+import { Investor, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
+import { LoyaltyProjectsScoreboard, LoyaltyProjectsScoreboardResponse } from '../../../shared/interfaces';
+
+export const getLoyaltyProjectsScoreboard = async (
+  linkTitle: string,
+  wallet?: string,
+): Promise<LoyaltyProjectsScoreboardResponse> => {
+  const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+    where: { linkTitle },
+    relations: ['loyaltyTasks'],
+  });
+
+  const loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).find({
+    where: { loyaltyProjectId: loyaltyProject.id },
+    relations: ['investor'],
+    take: 10,
+    order: {
+      earnedPoints: 'DESC',
+      updatedDate: 'ASC',
+    },
+  });
+
+  const response: LoyaltyProjectsScoreboardResponse = {
+    scoreboard: [],
+  };
+
+  loyaltyProjectProgress.forEach((aProgressRecord) => {
+    response.scoreboard.push({
+      wallet: aProgressRecord.investor.wallet,
+      earnedPoints: aProgressRecord.earnedPoints,
+      projectTasksCount: getProjectTasksCount(loyaltyProject),
+      completedProjectTasksCount: getCompletedTasksCount(aProgressRecord),
+    });
+  });
+
+  if (wallet) {
+    const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+    const usersLoyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
+      where: { loyaltyProjectId: loyaltyProject.id, investor },
+    });
+    response.userInfo = {
+      wallet: investor.wallet,
+      earnedPoints: usersLoyaltyProjectProgress?.earnedPoints || 0,
+      projectTasksCount: getProjectTasksCount(loyaltyProject),
+      completedProjectTasksCount: usersLoyaltyProjectProgress ? getCompletedTasksCount(usersLoyaltyProjectProgress) : 0,
+    };
+  }
+
+  return response;
+};
+
+const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
+  return loyaltyProject.loyaltyTasks?.length || 0;
+};
+
+const getCompletedTasksCount = (aProgressRecord: LoyaltyProjectProgress) => {
+  return aProgressRecord.completedLoyaltyTasks.length;
+};
