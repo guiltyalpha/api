@@ -15,8 +15,8 @@ const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
   project.linkTitle = data.linkTitle;
-  project.startAt = data.projectStartAt;
-  project.endAt = data.projectEndAt;
+  project.startAt = data.startAt;
+  project.endAt = data.endAt;
 
   return project;
 };
