@@ -92,6 +92,12 @@ export interface LoyaltyTask {
   status?: string;
 }
 
+export type CompletedLoyaltyTask = {
+  loyaltyTaskId: LoyaltyTask['id'];
+  completedAt: Date;
+};
+export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
+
 export interface GetDashboardTaskBody {
   id: number;
   title: string;

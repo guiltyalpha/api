@@ -122,10 +122,12 @@ export const getLoyaltyProject = async (
       });
 
       if (loyaltyProjectProgress) {
-        response.tasks.done = loyaltyProjectProgress?.loyaltyTasks ? loyaltyProjectProgress.loyaltyTasks.length : 0;
+        response.tasks.done = loyaltyProjectProgress?.completedLoyaltyTasks
+          ? loyaltyProjectProgress.completedLoyaltyTasks.length
+          : 0;
         response.points.earned = loyaltyProjectProgress?.earnedPoints ? loyaltyProjectProgress.earnedPoints : 0;
-        doneTasks = loyaltyProjectProgress.loyaltyTasks.map((lt) => {
-          return lt.id;
+        doneTasks = loyaltyProjectProgress.completedLoyaltyTasks.map((clt) => {
+          return clt.loyaltyTaskId;
         });
       }
     }

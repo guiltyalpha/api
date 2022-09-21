@@ -1,43 +1,59 @@
 import * as correlator from 'correlation-id';
-
 import { getRepository } from 'typeorm';
+
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
+import { CompletedLoyaltyTask, CompletedLoyaltyTasks } from '../../../shared/interfaces';
 
 const log = logger(__filename);
 
-export const updateLoyaltyProjectProgess = async (investor: Investor, loyaltyTaskId: LoyaltyTask['id']) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgess' });
-  $log.trace('updateLoyaltyProjectProgess');
+export const updateLoyaltyProjectProgress = async (
+  investor: Investor,
+  loyaltyTaskId: LoyaltyTask['id'],
+): Promise<CompletedLoyaltyTask> => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgress' });
+  $log.trace('updateLoyaltyProjectProgress');
 
   const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail({ where: { id: loyaltyTaskId } });
+  const loyaltyProjectProgress = await getLoyaltyProjectProgress(investor.id, loyaltyTask.loyaltyProjectId);
+
+  const taskAlreadyInDone = isTaskAlreadyInDone(loyaltyProjectProgress.completedLoyaltyTasks, loyaltyTask.id);
+
+  if (taskAlreadyInDone) return taskAlreadyInDone;
+
+  const completedTask = {
+    loyaltyTaskId: loyaltyTask.id,
+    completedAt: new Date(),
+  };
+
+  loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
+  loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
+
+  await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
+
+  return completedTask;
+};
+
+const isTaskAlreadyInDone = (completedLoyaltyTasks: CompletedLoyaltyTasks, loyaltyTaskId: number) =>
+  completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
+
+const getLoyaltyProjectProgress = async (investorId: number, loyaltyProjectId: number) => {
   let loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
-    where: { investorId: investor.id, loyaltyProjectId: loyaltyTask.loyaltyProjectId },
-    relations: ['loyaltyTasks'],
+    where: { investorId, loyaltyProjectId },
   });
 
-  let alredyInDone;
-  if (!loyaltyProjectProgress) {
-    loyaltyProjectProgress = new LoyaltyProjectProgress();
-    const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
-      where: { id: loyaltyTask.loyaltyProjectId },
-    });
-    loyaltyProjectProgress.earnedPoints = 0;
-    loyaltyProjectProgress.loyaltyTasks = [];
-    loyaltyProjectProgress.investor = investor;
-    loyaltyProjectProgress.loyaltyProject = loyaltyProject;
-  } else {
-    alredyInDone = loyaltyProjectProgress.loyaltyTasks.find((lt) => {
-      if (lt.id === loyaltyTask?.id) return true;
-    });
-  }
+  if (loyaltyProjectProgress) return loyaltyProjectProgress;
 
-  if (!alredyInDone) {
-    loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
-    loyaltyProjectProgress.loyaltyTasks.push(loyaltyTask);
+  loyaltyProjectProgress = new LoyaltyProjectProgress();
 
-    await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
-  }
+  const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+    where: { id: loyaltyProjectId },
+  });
+
+  loyaltyProjectProgress.earnedPoints = 0;
+  loyaltyProjectProgress.completedLoyaltyTasks = [];
+  loyaltyProjectProgress.investorId = investorId;
+  loyaltyProjectProgress.loyaltyProject = loyaltyProject;
 
   return loyaltyProjectProgress;
 };
