@@ -27,7 +27,6 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
     .createQueryBuilder('investor')
     .where('investor.wallet = :wallet', { wallet })
     .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
-    .leftJoinAndSelect('loyaltyProjectProgresses.loyaltyTasks', 'loyaltyTasks')
     .getOne();
   const response: GetLoyaltyProjects = {
     participated: [],
