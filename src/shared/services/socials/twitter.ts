@@ -139,24 +139,37 @@ export const twitterGetReTweetsService = async (
 ): Promise<
   Array<{
     id: string;
-    userName: string;
-    name: string;
   }>
 > => {
   const { bearer } = await twitterGetTokenObject(wallet);
 
-  const { data } = await axios
-    .get(constants.twitter.getApiTweetUrl + tweetId + '/retweeted_by', {
+  const responseResult = await Promise.all([
+    axios.get(constants.twitter.getApiTweetUrl + tweetId + '/retweeted_by', {
       headers: {
         Authorization: bearer,
       },
-    })
-    .catch((error: AxiosError) => {
-      log.error(error.response?.data, 'Error twitter api get retweeted_by');
-      throw new Error('Error twitter api get retweeted_by');
+    }),
+    axios.get(constants.twitter.getApiTweetUrl + tweetId + '/quote_tweets?tweet.fields=author_id', {
+      headers: {
+        Authorization: bearer,
+      },
+    }),
+  ]).catch((error: AxiosError) => {
+    log.error(error.response?.data, 'Error twitter api get retweeted_by');
+    throw new Error('Error twitter api get retweeted_by');
+  });
+
+  const result: any = [];
+  if (responseResult[0].data.data)
+    responseResult[0].data.data.forEach((element) => {
+      result.push(element);
+    });
+  if (responseResult[1].data.data)
+    responseResult[1].data.data.forEach((element) => {
+      result.push({ id: element.author_id });
     });
 
-  return data.data || [];
+  return result;
 };
 
 export const getTwitterIdByUsername = async (username: string) => {
