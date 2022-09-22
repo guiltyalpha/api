@@ -26,8 +26,10 @@ export const getLoyaltyProjectsScoreboard = async (
     scoreboard: [],
   };
 
-  loyaltyProjectProgress.forEach((aProgressRecord) => {
+  loyaltyProjectProgress.forEach((aProgressRecord, index) => {
     response.scoreboard.push({
+      id: aProgressRecord.id,
+      place: index + 1,
       wallet: walletShortener(aProgressRecord.investor.wallet),
       earnedPoints: aProgressRecord.earnedPoints,
       projectTasksCount: getProjectTasksCount(loyaltyProject),

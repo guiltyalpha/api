@@ -146,7 +146,11 @@ export interface GetLoyaltyProject {
   taskTypes: string[];
 }
 
-export interface LoyaltyProjectsScoreboard {
+export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
+  id: number;
+  place: number;
+}
+export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;
   projectTasksCount: number;
@@ -155,7 +159,7 @@ export interface LoyaltyProjectsScoreboard {
 
 export interface LoyaltyProjectsScoreboardResponse {
   scoreboard: LoyaltyProjectsScoreboard[];
-  userInfo?: LoyaltyProjectsScoreboard;
+  userInfo?: LoyaltyProjectUsersScoreboard;
 }
 
 export enum EventTypes {
