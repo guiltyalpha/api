@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { getRepository } from 'typeorm';
 
 import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
-import { updateLoyaltyProjectProgess } from '../../services/loyalty/loyaltyProjectProgress';
+import { updateLoyaltyProjectProgress } from '../../services/loyalty/loyaltyProjectProgress';
 import { decryptRefLink } from '../../services/crypto';
 import { Investor } from '../../../db/entity';
 import { getConfig } from '../../config';
@@ -29,7 +29,7 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
 
     const success = await completeLoyaltyTask(investor.wallet, loyaltyTaskId, req.body);
     if (success.status) {
-      updateLoyaltyProjectProgess(investor, loyaltyTaskId);
+      updateLoyaltyProjectProgress(investor, loyaltyTaskId);
       redirectLinlk = success.body.redirectLink;
     }
 

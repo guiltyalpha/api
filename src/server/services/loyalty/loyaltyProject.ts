@@ -5,9 +5,9 @@ import { generateS3Path } from '../generateS3Path';
 
 import { LoyaltyProject, Investor, LoyaltyProjectProgress } from '../../../db/entity';
 
-import { getTasksBody } from './loyaltyTask';
+import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
 
-import { GetLoyaltyProjects, GetLoyaltyProject, LoyaltyTask } from '../../../shared/interfaces';
+import { GetLoyaltyProjects, GetLoyaltyProject, LoyaltyTask, LoyaltyTaskStatus } from '../../../shared/interfaces';
 import { getConfig } from '../../config';
 const log = logger(__filename);
 
@@ -27,8 +27,8 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
     .createQueryBuilder('investor')
     .where('investor.wallet = :wallet', { wallet })
     .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
-    .leftJoinAndSelect('loyaltyProjectProgresses.loyaltyTasks', 'loyaltyTasks')
     .getOne();
+
   const response: GetLoyaltyProjects = {
     participated: [],
     all: [],
@@ -54,7 +54,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
         done: 0,
       },
       points: {
-        total: calculateTotalPoins(p.loyaltyTasks),
+        total: calculateTotalPoints(p.loyaltyTasks),
         earned: 0,
       },
     };
@@ -88,6 +88,9 @@ export const getLoyaltyProject = async (
       relations: ['loyaltyTasks'],
     });
 
+    // hide tasks with startAt < NOW
+    const actualLoyaltyTasks = loyaltyProject.loyaltyTasks ? getActiveLoyaltyTask(loyaltyProject.loyaltyTasks) : [];
+
     const response: GetLoyaltyProject = {
       id: loyaltyProject.id,
       bucket: S3_BUCKET,
@@ -102,35 +105,35 @@ export const getLoyaltyProject = async (
       avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
       media: loyaltyProject.media,
       loyaltyTasks: [],
-      taskTypes: getTasksTypes(loyaltyProject.loyaltyTasks),
+      taskTypes: getTasksTypes(actualLoyaltyTasks),
       tasks: {
-        total: loyaltyProject.loyaltyTasks?.length || 0,
+        total: actualLoyaltyTasks.length,
         done: 0,
       },
       points: {
-        total: calculateTotalPoins(loyaltyProject.loyaltyTasks),
+        total: calculateTotalPoints(actualLoyaltyTasks),
         earned: 0,
       },
     };
-    let doneTasks: number[];
-    let investorId;
+    let doneTaskIds: number[];
+    let loyaltyProjectProgress: LoyaltyProjectProgress | undefined;
     if (investor) {
-      investorId = investor.id;
-      const loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
+      loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
         where: { investorId: investor.id, loyaltyProjectId: loyaltyProject.id },
-        relations: ['loyaltyTasks'],
       });
 
       if (loyaltyProjectProgress) {
-        response.tasks.done = loyaltyProjectProgress?.loyaltyTasks ? loyaltyProjectProgress.loyaltyTasks.length : 0;
+        response.tasks.done = loyaltyProjectProgress?.completedLoyaltyTasks
+          ? loyaltyProjectProgress.completedLoyaltyTasks.length
+          : 0;
         response.points.earned = loyaltyProjectProgress?.earnedPoints ? loyaltyProjectProgress.earnedPoints : 0;
-        doneTasks = loyaltyProjectProgress.loyaltyTasks.map((lt) => {
-          return lt.id;
+        doneTaskIds = loyaltyProjectProgress.completedLoyaltyTasks.map((clt) => {
+          return clt.loyaltyTaskId;
         });
       }
     }
 
-    loyaltyProject.loyaltyTasks?.forEach((task) => {
+    actualLoyaltyTasks.forEach((task) => {
       const respTask = {
         id: task.id,
         title: task.title,
@@ -138,8 +141,8 @@ export const getLoyaltyProject = async (
         startAt: task.startAt,
         endAt: task.endAt,
         type: task.type,
-        body: getTasksBody(task, investorId),
-        status: getStatus(task, doneTasks),
+        body: getTasksBody(task, investor?.id, loyaltyProjectProgress),
+        status: getStatus(task, doneTaskIds),
       };
       response.loyaltyTasks?.push(respTask);
     });
@@ -151,7 +154,7 @@ export const getLoyaltyProject = async (
   }
 };
 
-function calculateTotalPoins(tasks: LoyaltyTask[] | undefined) {
+function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {
   let sum = 0;
   if (tasks) {
     for (let index = 0; index < tasks.length; index++) {
@@ -161,17 +164,15 @@ function calculateTotalPoins(tasks: LoyaltyTask[] | undefined) {
   return sum;
 }
 
-function getStatus(task: LoyaltyTask, doneTasks) {
-  let status = 'active';
+function getStatus(task: LoyaltyTask, doneTasks: number[]) {
   if (doneTasks && doneTasks.includes(task.id)) {
-    status = 'done';
-  } else {
-    const dateNow = new Date();
-    if (task.startAt && task.endAt) {
-      if (dateNow > new Date(task.endAt)) status = 'expired';
-    }
+    return LoyaltyTaskStatus.Done;
   }
-  return status;
+
+  const dateNow = new Date();
+  if (task.startAt && task.endAt && dateNow > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
+
+  return LoyaltyTaskStatus.Active;
 }
 
 function getTasksTypes(tasks: LoyaltyTask[] | undefined) {

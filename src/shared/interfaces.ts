@@ -92,6 +92,13 @@ export interface LoyaltyTask {
   status?: string;
 }
 
+export type CompletedLoyaltyTask = {
+  loyaltyTaskId: LoyaltyTask['id'];
+  completedAt: Date;
+  body?: any;
+};
+export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
+
 export interface GetDashboardTaskBody {
   id: number;
   title: string;
@@ -101,6 +108,12 @@ export interface GetDashboardTaskBody {
   type: string;
   body?: any;
   status?: string;
+}
+
+export enum LoyaltyTaskStatus {
+  Active = 'active',
+  Done = 'done',
+  Expired = 'expired',
 }
 
 export interface GetLoyaltyProjects {
@@ -131,6 +144,18 @@ export interface GetLoyaltyProject {
     earned: number;
   };
   taskTypes: string[];
+}
+
+export interface LoyaltyProjectsScoreboard {
+  wallet: string;
+  earnedPoints: number;
+  projectTasksCount: number;
+  completedProjectTasksCount: number;
+}
+
+export interface LoyaltyProjectsScoreboardResponse {
+  scoreboard: LoyaltyProjectsScoreboard[];
+  userInfo?: LoyaltyProjectsScoreboard;
 }
 
 export enum EventTypes {

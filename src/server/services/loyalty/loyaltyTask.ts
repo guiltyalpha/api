@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 import { encryptRefLink } from '../../services/crypto';
 
-import { LoyaltyTask, Investor, LoyaltyProject } from '../../../db/entity';
-import { LoyaltyTaskType, GetDashboardTaskBody } from '../../../shared/interfaces';
+import { LoyaltyTask, Investor, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
+import { LoyaltyTaskType, GetDashboardTaskBody, LoyaltyTaskStatus } from '../../../shared/interfaces';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -102,13 +102,39 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
   return result;
 };
 
-export const getTasksBody = (loyaltyTask: GetDashboardTaskBody, investorId?: Investor['id']) => {
+export const getTasksBody = (
+  loyaltyTask: GetDashboardTaskBody,
+  investorId?: number,
+  loyaltyProjectProgress?: LoyaltyProjectProgress,
+) => {
   let body;
+  const completedTaskData = loyaltyProjectProgress?.completedLoyaltyTasks.find(
+    (clt) => clt.loyaltyTaskId === loyaltyTask.id,
+  );
+
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      body = {
-        description: loyaltyTask.body.description,
-      };
+      body = completedTaskData
+        ? {
+            description: loyaltyTask.body.description,
+            answer: completedTaskData.body.answer,
+            doneAt: completedTaskData.completedAt,
+          }
+        : {
+            description: loyaltyTask.body.description,
+          };
+      break;
+    case LoyaltyTaskType.Suggestion:
+      body = completedTaskData
+        ? {
+            description: loyaltyTask.body.description,
+            suggestionDescription: completedTaskData.body.description,
+            email: completedTaskData.body.email,
+            doneAt: completedTaskData.completedAt,
+          }
+        : {
+            description: loyaltyTask.body.description,
+          };
       break;
     case LoyaltyTaskType.ReferralLink:
       body = {
@@ -118,7 +144,22 @@ export const getTasksBody = (loyaltyTask: GetDashboardTaskBody, investorId?: Inv
       };
       break;
     default:
-      body = loyaltyTask.body;
+      body = completedTaskData
+        ? {
+            ...loyaltyTask.body,
+            doneAt: completedTaskData.completedAt,
+          }
+        : loyaltyTask.body;
   }
   return body;
+};
+
+export const getActiveLoyaltyTask = (loyaltyTasks: LoyaltyTask[]) => {
+  const NOW_IN_MILLISECONDS = new Date().getTime();
+  return loyaltyTasks.filter((aTask) => {
+    if (!aTask.startAt) return true;
+
+    if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
+    return true;
+  });
 };
