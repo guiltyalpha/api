@@ -118,7 +118,7 @@ export const getTasksBody = (
         ? {
             description: loyaltyTask.body.description,
             answer: completedTaskData.body.answer,
-            doneAt: completedTaskData.completedAt,
+            completedAt: completedTaskData.completedAt,
           }
         : {
             description: loyaltyTask.body.description,
@@ -130,7 +130,7 @@ export const getTasksBody = (
             description: loyaltyTask.body.description,
             suggestionDescription: completedTaskData.body.description,
             email: completedTaskData.body.email,
-            doneAt: completedTaskData.completedAt,
+            completedAt: completedTaskData.completedAt,
           }
         : {
             description: loyaltyTask.body.description,
@@ -147,7 +147,7 @@ export const getTasksBody = (
       body = completedTaskData
         ? {
             ...loyaltyTask.body,
-            doneAt: completedTaskData.completedAt,
+            completedAt: completedTaskData.completedAt,
           }
         : loyaltyTask.body;
   }
