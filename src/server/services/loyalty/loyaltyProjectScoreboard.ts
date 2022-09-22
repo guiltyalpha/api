@@ -28,7 +28,7 @@ export const getLoyaltyProjectsScoreboard = async (
 
   loyaltyProjectProgress.forEach((aProgressRecord) => {
     response.scoreboard.push({
-      wallet: aProgressRecord.investor.wallet,
+      wallet: walletShortener(aProgressRecord.investor.wallet),
       earnedPoints: aProgressRecord.earnedPoints,
       projectTasksCount: getProjectTasksCount(loyaltyProject),
       completedProjectTasksCount: getCompletedTasksCount(aProgressRecord),
@@ -50,6 +50,8 @@ export const getLoyaltyProjectsScoreboard = async (
 
   return response;
 };
+
+const walletShortener = (wallet: string) => `${wallet.slice(0, 4)}...${wallet.slice(-4)}`;
 
 const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
   return loyaltyProject.loyaltyTasks?.length || 0;
