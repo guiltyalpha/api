@@ -80,23 +80,27 @@ class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 class CreateFollowTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.FollowTwitter;
   username!: string;
+  description?: string | null;
 }
 
 class UpdateFollowTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.FollowTwitter;
   username?: string | null;
+  description?: string | null;
 }
 // FollowTwitter --------- END
 
 // MentionTwitter ------- START
 class CreateMentionTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.MentionTwitter;
+  description?: string | null;
   mentionUserName!: string;
   mentionUserId?: string | null;
 }
 
 class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.MentionTwitter;
+  description?: string | null;
   mentionUserId?: string | null;
   mentionUserName?: string | null;
 }
@@ -106,11 +110,13 @@ class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 class CreateTweetTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.TweetTwitter;
   tweetText!: string;
+  description?: string | null;
 }
 
 class UpdateTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.TweetTwitter;
-  tweetText?: string | null;
+  tweetText?: string;
+  description?: string | null;
 }
 // TweetTwitter --------- END
 
@@ -118,11 +124,13 @@ class UpdateTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 class CreateReTweetTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReTweetTwitter;
   tweetId!: string;
+  description?: string | null;
 }
 
 class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReTweetTwitter;
-  tweetId?: string | null;
+  tweetId?: string;
+  description?: string | null;
 }
 // ReTweetTwitter --------- END
 
@@ -143,12 +151,14 @@ class CreateJoinDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.JoinDiscord;
   serverId!: string;
   inviteLink!: string;
+  description?: string | null;
 }
 
 class UpdateJoinDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.JoinDiscord;
   serverId?: string;
   inviteLink?: string;
+  description?: string | null;
 }
 // JoinDiscord --------- END
 
@@ -158,6 +168,7 @@ class CreateRoleDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   serverId!: string;
   roleId!: string;
   roleName!: string;
+  description?: string | null;
 }
 
 class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
@@ -165,5 +176,6 @@ class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   serverId?: string;
   roleId?: string;
   roleName?: string;
+  description?: string | null;
 }
 // RoleDiscord --------- END

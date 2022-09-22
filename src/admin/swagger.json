@@ -2517,6 +2517,10 @@
 					},
 					"username": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -2555,6 +2559,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					},
 					"mentionUserName": {
 						"type": "string"
@@ -2603,6 +2611,10 @@
 					},
 					"tweetText": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -2644,6 +2656,10 @@
 					},
 					"tweetId": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -2729,6 +2745,10 @@
 					},
 					"inviteLink": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -2777,6 +2797,10 @@
 					},
 					"roleName": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -3063,6 +3087,10 @@
 					"username": {
 						"type": "string",
 						"nullable": true
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -3091,6 +3119,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					},
 					"mentionUserId": {
 						"type": "string",
@@ -3129,6 +3161,9 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
 					},
 					"tweetText": {
+						"type": "string"
+					},
+					"description": {
 						"type": "string",
 						"nullable": true
 					}
@@ -3161,6 +3196,9 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
 					"tweetId": {
+						"type": "string"
+					},
+					"description": {
 						"type": "string",
 						"nullable": true
 					}
@@ -3228,6 +3266,10 @@
 					},
 					"inviteLink": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -3265,6 +3307,10 @@
 					},
 					"roleName": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
