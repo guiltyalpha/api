@@ -4,7 +4,7 @@ import axios, { AxiosError } from 'axios';
 
 import { getConfig } from '../../config';
 import { constants } from '../../constants';
-import { Investor, TwitterToken } from '../../../db/entity';
+import { TwitterToken } from '../../../db/entity';
 import { TwitterTokenObject } from '../../interfaces';
 import { logger } from '../../logger';
 import { getInvestor } from '../investor';
@@ -44,7 +44,7 @@ export const twitterGetOauthTokenAndUserService = async (code: string, wallet: s
     });
 
   const user = await getUserInfo(data.access_token);
-  await twitterSaveOrUpdateToken(generateTwiterObject({ ...data, twitterId: user.id }), wallet);
+  await twitterSaveOrUpdateToken(generateTwitterObject({ ...data, twitterId: user.id }), wallet);
   return user;
 };
 
@@ -70,14 +70,14 @@ export const twitterRefreshTokenService = async (
       throw new Error('Error twitter api refresh auth token');
     });
 
-  const twitterObject = generateTwiterObject({ ...data, twitterId: twitterToken.twitterId });
+  const twitterObject = generateTwitterObject({ ...data, twitterId: twitterToken.twitterId });
 
   await twitterSaveOrUpdateToken(twitterObject, wallet);
 
   return twitterObject;
 };
 
-const generateTwiterObject = (data): TwitterTokenObject => {
+const generateTwitterObject = (data): TwitterTokenObject => {
   return {
     twitterId: data.twitterId,
     accessToken: data.access_token,
@@ -106,7 +106,7 @@ export const twitterGetFollowingService = async (
       log.error(error.response?.data, 'Error twitter api get following');
       throw new Error('Error twitter api get following');
     });
-  return data.data;
+  return data.data || [];
 };
 
 export const twitterGetMentionsService = async (
@@ -130,7 +130,7 @@ export const twitterGetMentionsService = async (
       log.error(error.response?.data, 'Error twitter api get mentions');
       throw new Error('Error twitter api get mentions');
     });
-  return data.data;
+  return data.data || [];
 };
 
 export const twitterGetReTweetsService = async (
@@ -156,7 +156,7 @@ export const twitterGetReTweetsService = async (
       throw new Error('Error twitter api get retweeted_by');
     });
 
-  return data.data;
+  return data.data || [];
 };
 
 export const getTwitterIdByUsername = async (username: string) => {
