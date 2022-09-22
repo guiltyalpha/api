@@ -1199,6 +1199,7 @@
 			},
 			"CompletedLoyaltyTask": {
 				"properties": {
+					"body": {},
 					"completedAt": {
 						"type": "string",
 						"format": "date-time"

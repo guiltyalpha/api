@@ -3,13 +3,14 @@ import { getRepository } from 'typeorm';
 
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
-import { CompletedLoyaltyTask, CompletedLoyaltyTasks } from '../../../shared/interfaces';
+import { CompletedLoyaltyTask, CompletedLoyaltyTasks, LoyaltyTaskType } from '../../../shared/interfaces';
 
 const log = logger(__filename);
 
 export const updateLoyaltyProjectProgress = async (
   investor: Investor,
   loyaltyTaskId: LoyaltyTask['id'],
+  completedLoyaltyTaskBody?: any,
 ): Promise<CompletedLoyaltyTask> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgress' });
   $log.trace('updateLoyaltyProjectProgress');
@@ -21,10 +22,14 @@ export const updateLoyaltyProjectProgress = async (
 
   if (taskAlreadyInDone) return taskAlreadyInDone;
 
-  const completedTask = {
+  const completedTask: CompletedLoyaltyTask = {
     loyaltyTaskId: loyaltyTask.id,
     completedAt: new Date(),
   };
+
+  if ([LoyaltyTaskType.Fulfilled, LoyaltyTaskType.Suggestion].includes(loyaltyTask.type) && completedLoyaltyTaskBody) {
+    completedTask.body = completedLoyaltyTaskBody;
+  }
 
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
   loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);

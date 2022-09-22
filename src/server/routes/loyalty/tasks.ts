@@ -19,7 +19,7 @@ tasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, async (req
     const success = await completeLoyaltyTask(req['wallet'], loyaltyTaskId, req.body);
 
     if (success) {
-      success.body = await updateLoyaltyProjectProgress(investor, loyaltyTaskId);
+      success.body = await updateLoyaltyProjectProgress(investor, loyaltyTaskId, req.body);
     }
 
     res.send({ success });

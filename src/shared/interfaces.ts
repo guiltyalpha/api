@@ -95,6 +95,7 @@ export interface LoyaltyTask {
 export type CompletedLoyaltyTask = {
   loyaltyTaskId: LoyaltyTask['id'];
   completedAt: Date;
+  body?: any;
 };
 export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
 
@@ -107,6 +108,12 @@ export interface GetDashboardTaskBody {
   type: string;
   body?: any;
   status?: string;
+}
+
+export enum LoyaltyTaskStatus {
+  Active = 'active',
+  Done = 'done',
+  Expired = 'expired',
 }
 
 export interface GetLoyaltyProjects {
