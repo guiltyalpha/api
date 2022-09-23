@@ -34,34 +34,37 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
     all: [],
   };
 
-  loyaltyProjects.forEach((p) => {
+  loyaltyProjects.forEach((loyaltyProject) => {
+    // hide tasks with startAt < NOW
+    const actualLoyaltyTasks = loyaltyProject.loyaltyTasks ? getActiveLoyaltyTask(loyaltyProject.loyaltyTasks) : [];
+
     const dashboardProject = {
-      id: p.id,
+      id: loyaltyProject.id,
       bucket: S3_BUCKET,
-      previewImage: generateS3Path(p.previewImage),
-      projectName: p.projectName,
-      shortDescription: p.shortDescription,
-      projectDescription: p.projectDescription,
-      backgroundImage: p.backgroundImage ? generateS3Path(p.backgroundImage) : null,
-      avatar: p.avatar ? generateS3Path(p.avatar) : null,
-      media: p.media,
-      startAt: p.startAt,
-      endAt: p.endAt,
-      linkTitle: p.linkTitle,
-      taskTypes: getTasksTypes(p.loyaltyTasks),
+      previewImage: generateS3Path(loyaltyProject.previewImage),
+      projectName: loyaltyProject.projectName,
+      shortDescription: loyaltyProject.shortDescription,
+      projectDescription: loyaltyProject.projectDescription,
+      backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
+      avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
+      media: loyaltyProject.media,
+      startAt: loyaltyProject.startAt,
+      endAt: loyaltyProject.endAt,
+      linkTitle: loyaltyProject.linkTitle,
+      taskTypes: getTasksTypes(actualLoyaltyTasks),
       tasks: {
-        total: p.loyaltyTasks?.length || 0,
+        total: actualLoyaltyTasks.length,
         done: 0,
       },
       points: {
-        total: calculateTotalPoints(p.loyaltyTasks),
+        total: calculateTotalPoints(actualLoyaltyTasks),
         earned: 0,
       },
     };
 
     let participatedProject;
     if (investor && investor.loyaltyProjectProgresses) {
-      participatedProject = investor.loyaltyProjectProgresses.find((lpp) => lpp.loyaltyProjectId === p.id);
+      participatedProject = investor.loyaltyProjectProgresses.find((lpp) => lpp.loyaltyProjectId === loyaltyProject.id);
     }
     if (participatedProject) {
       dashboardProject.tasks.done = participatedProject?.loyaltyTasks ? participatedProject.loyaltyTasks.length : 0;
