@@ -67,7 +67,9 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
       participatedProject = investor.loyaltyProjectProgresses.find((lpp) => lpp.loyaltyProjectId === loyaltyProject.id);
     }
     if (participatedProject) {
-      dashboardProject.tasks.done = participatedProject?.loyaltyTasks ? participatedProject.loyaltyTasks.length : 0;
+      dashboardProject.tasks.done = participatedProject?.completedLoyaltyTasks
+        ? participatedProject.completedLoyaltyTasks.length
+        : 0;
       dashboardProject.points.earned = participatedProject?.earnedPoints ? participatedProject.earnedPoints : 0;
       response.participated.push(dashboardProject);
     } else {
