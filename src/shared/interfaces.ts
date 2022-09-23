@@ -340,19 +340,23 @@ export interface FulfilledLoyaltyTaskBody {
 
 export interface FollowTwitterLoyaltyTaskBody {
   username: string;
+  description: string | null;
 }
 
 export interface MentionTwitterLoyaltyTaskBody {
   mentionUserId: string;
   mentionUserName: string;
+  description: string | null;
 }
 
 export interface TweetTwitterLoyaltyTaskBody {
   tweetText: string;
+  description: string | null;
 }
 
 export interface ReTweetTwitterLoyaltyTaskBody {
   tweetId: string;
+  description: string | null;
 }
 
 export interface SuggestionLoyaltyTaskBody {
@@ -363,11 +367,13 @@ export interface SuggestionLoyaltyTaskBody {
 export interface JoinDiscordLoyaltyTaskBody {
   serverId: string;
   inviteLink: string;
+  description: string | null;
 }
 export interface RoleDiscordLoyaltyTaskBody {
   serverId: string;
   roleId: string;
   roleName: string;
+  description: string | null;
 }
 
 export type LoyaltyTaskBody =

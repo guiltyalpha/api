@@ -340,6 +340,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "username": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -349,6 +350,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "mentionUserId": {"dataType":"string","required":true},
             "mentionUserName": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -357,6 +359,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "tweetText": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -365,6 +368,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "tweetId": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -383,6 +387,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "serverId": {"dataType":"string","required":true},
             "inviteLink": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -393,6 +398,7 @@ const models: TsoaRoute.Models = {
             "serverId": {"dataType":"string","required":true},
             "roleId": {"dataType":"string","required":true},
             "roleName": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },

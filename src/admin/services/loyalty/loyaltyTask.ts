@@ -40,19 +40,23 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
     case LoyaltyTaskType.FollowTwitter:
       return {
         username: data.username,
+        description: data.description || null,
       };
     case LoyaltyTaskType.MentionTwitter:
       return {
         mentionUserId: data.mentionUserId,
         mentionUserName: data.mentionUserName,
+        description: data.description || null,
       };
     case LoyaltyTaskType.TweetTwitter:
       return {
         tweetText: data.tweetText,
+        description: data.description || null,
       };
     case LoyaltyTaskType.ReTweetTwitter:
       return {
         tweetId: data.tweetId,
+        description: data.description || null,
       };
     case LoyaltyTaskType.Suggestion:
       return {
@@ -63,12 +67,14 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
       return {
         serverId: data.serverId,
         inviteLink: data.inviteLink,
+        description: data.description || null,
       };
     case LoyaltyTaskType.RoleDiscord:
       return {
         serverId: data.serverId,
         roleId: data.roleId,
         roleName: data.roleName,
+        description: data.description || null,
       };
   }
 };
@@ -109,7 +115,7 @@ export const updateLoyaltyTask = async (
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
     throw new WrongParameterError(`body doesn't have required fields with this type`);
 
-  const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...updateTaskDto });
+  const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
 
   return getRepository(LoyaltyTask).save(updatedLoyaltyTask);
 };
