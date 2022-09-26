@@ -8,6 +8,7 @@ import { TwitterToken } from '../../../db/entity';
 import { TwitterTokenObject } from '../../interfaces';
 import { logger } from '../../logger';
 import { getInvestor } from '../investor';
+import { SocialAuthError } from '../../errors/SocialAuthError';
 
 const log = logger(__filename);
 
@@ -67,7 +68,7 @@ export const twitterRefreshTokenService = async (
     .post(constants.twitter.getTokenUrl, params.toString(), { headers })
     .catch((error: AxiosError) => {
       log.error(error.response?.data, 'Error twitter api refresh auth token');
-      throw new Error('Error twitter api refresh auth token');
+      throw new SocialAuthError();
     });
 
   const twitterObject = generateTwitterObject({ ...data, twitterId: twitterToken.twitterId });
