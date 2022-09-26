@@ -8,6 +8,7 @@ import { logger } from '../../logger';
 import { getInvestor } from '../investor';
 import { getRepository } from 'typeorm';
 import { DiscordToken } from '../../../db/entity';
+import { SocialAuthError } from '../../errors/SocialAuthError';
 
 const log = logger(__filename);
 
@@ -105,7 +106,7 @@ export const discordRefreshTokenService = async (
     .post(constants.discord.oauthTokenUrl, params.toString(), { headers })
     .catch((error: AxiosError) => {
       log.error(error.response?.data, 'Error twitter api refresh auth token');
-      throw new Error('Error twitter api refresh auth token');
+      throw new SocialAuthError();
     });
 
   const discordObject = generateDiscordObject({ ...data, twitterId: discordToken.discordId });
