@@ -160,13 +160,21 @@ export const getLoyaltyProject = async (
 };
 
 function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {
-  let sum = 0;
-  if (tasks) {
-    for (let index = 0; index < tasks.length; index++) {
-      sum += tasks[index].points;
-    }
-  }
-  return sum;
+  return (
+    tasks?.reduce((previousValue, aTask) => {
+      if (isExpiredTask(aTask)) return previousValue;
+
+      return previousValue + aTask.points;
+    }, 0) || 0
+  );
+}
+
+function isExpiredTask(task: LoyaltyTask) {
+  const NOW = new Date().getTime();
+
+  if (task.endAt) return task.endAt?.getTime() < NOW;
+
+  return false;
 }
 
 function getStatus(task: LoyaltyTask, doneTasks: number[]) {
