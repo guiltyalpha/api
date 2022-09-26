@@ -57,7 +57,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
         done: 0,
       },
       points: {
-        total: calculateTotalPoints(actualLoyaltyTasks),
+        total: calculateTotalPoints(loyaltyProject, actualLoyaltyTasks),
         earned: 0,
       },
     };
@@ -116,7 +116,7 @@ export const getLoyaltyProject = async (
         done: 0,
       },
       points: {
-        total: calculateTotalPoints(actualLoyaltyTasks),
+        total: calculateTotalPoints(loyaltyProject, actualLoyaltyTasks),
         earned: 0,
       },
     };
@@ -159,22 +159,28 @@ export const getLoyaltyProject = async (
   }
 };
 
-function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {
+function calculateTotalPoints(project: LoyaltyProject, tasks: LoyaltyTask[] | undefined) {
   return (
     tasks?.reduce((previousValue, aTask) => {
-      if (isExpiredTask(aTask)) return previousValue;
+      if (isExpiredTaskInActiveProject(project, aTask)) return previousValue;
 
       return previousValue + aTask.points;
     }, 0) || 0
   );
 }
 
-function isExpiredTask(task: LoyaltyTask) {
+function isExpiredTaskInActiveProject(project: LoyaltyProject, task: LoyaltyTask) {
   const NOW = new Date().getTime();
 
-  if (task.endAt) return task.endAt?.getTime() < NOW;
+  if (task.endAt) return isProjectActive(project) && task.endAt?.getTime() < NOW;
 
   return false;
+}
+
+function isProjectActive(project: LoyaltyProject) {
+  const NOW = new Date().getTime();
+
+  return project.startAt.getTime() > NOW && NOW < project.endAt.getTime();
 }
 
 function getStatus(task: LoyaltyTask, doneTasks: number[]) {
