@@ -137,11 +137,18 @@ export const getTasksBody = (
           };
       break;
     case LoyaltyTaskType.ReferralLink:
-      body = {
-        redirectLink:
-          `${config.APP_HOST}reflink/` +
-          encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
-      };
+      body = completedTaskData
+        ? {
+            completedAt: completedTaskData.completedAt,
+            redirectLink:
+              `${config.APP_HOST}reflink/` +
+              encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+          }
+        : {
+            redirectLink:
+              `${config.APP_HOST}reflink/` +
+              encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+          };
       break;
     default:
       body = completedTaskData
