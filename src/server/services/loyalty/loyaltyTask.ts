@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 import { encryptRefLink } from '../../services/crypto';
 
-import { LoyaltyTask, Investor, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
-import { LoyaltyTaskType, GetDashboardTaskBody, LoyaltyTaskStatus } from '../../../shared/interfaces';
+import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
+import { LoyaltyTaskType, GetDashboardTaskBody } from '../../../shared/interfaces';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -140,9 +140,7 @@ export const getTasksBody = (
       body = completedTaskData
         ? {
             completedAt: completedTaskData.completedAt,
-            redirectLink:
-              `${config.APP_HOST}reflink/` +
-              encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+            redirectLink: completedTaskData.body.redirectLink,
           }
         : {
             redirectLink:
