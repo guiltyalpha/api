@@ -4,8 +4,8 @@ import {
   deleteLoyaltyEvent,
   getAllLoyaltyEvents,
   updateLoyaltyEvent,
-} from '../../services/loyaltyEvent';
-import { CreateLoyaltyEventDto, UpdateLoyaltyEventDto } from '../../types/dto/LoyaltyEventDto';
+} from '../../../services/loyalty/loyaltyEvent';
+import { CreateLoyaltyEventDto, UpdateLoyaltyEventDto } from '../../../types/dto/loyalty/LoyaltyEventDto';
 
 @Route('admin/loyalty-event')
 @Tags('loyalty-event')

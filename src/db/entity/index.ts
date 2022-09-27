@@ -9,13 +9,19 @@ import { Participation } from './Participation';
 import { Network } from './Network';
 import { SocialTask } from './SocialTask';
 import { ShortLink } from './ShortLink';
+import { Suggestion } from './Suggestion';
 import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
 import { Event } from './Event';
 import { LoyaltyEvent } from './LoyaltyEvent';
+import { LoyaltyProject } from './LoyaltyProject';
+import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
+import { LoyaltyTask } from './LoyaltyTask';
+import { TwitterToken } from './TwitterTokens';
+import { DiscordToken } from './DiscordTokens';
 
 export const entities = [
   AuthToken,
@@ -28,14 +34,20 @@ export const entities = [
   Participation,
   Network,
   SocialTask,
+  Suggestion,
   Candidate,
   ShortLink,
   Partner,
   Event,
   LoyaltyEvent,
+  LoyaltyProject,
+  LoyaltyProjectProgress,
+  LoyaltyTask,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterToken,
+  DiscordToken,
 ];
 
 export {
@@ -45,14 +57,22 @@ export {
   HeroSection,
   DeployHistory,
   Sale,
+  Suggestion,
   Investor,
   Participation,
   Network,
   SocialTask,
   Candidate,
   ShortLink,
+  Partner,
   LoyaltyEvent,
+  LoyaltyProject,
+  LoyaltyProjectProgress,
+  LoyaltyTask,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterToken,
+  DiscordToken,
+  Event,
 };
