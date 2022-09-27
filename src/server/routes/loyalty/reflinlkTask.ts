@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getRepository } from 'typeorm';
+import * as path from 'path';
 
 import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
 import { updateLoyaltyProjectProgress } from '../../services/loyalty/loyaltyProjectProgress';
@@ -29,7 +30,7 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
 
     const success = await completeLoyaltyTask(investor.wallet, loyaltyTaskId, req.body);
     if (success.status) {
-      updateLoyaltyProjectProgress(investor, loyaltyTaskId);
+      updateLoyaltyProjectProgress(investor, loyaltyTaskId, { redirectLink: path.join(config.APP_HOST, req.url) });
       redirectLinlk = success.body.redirectLink;
     }
 
