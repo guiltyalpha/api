@@ -57,7 +57,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
         done: 0,
       },
       points: {
-        total: calculateTotalPoints(loyaltyProject, actualLoyaltyTasks),
+        total: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
         earned: 0,
       },
     };
@@ -117,6 +117,7 @@ export const getLoyaltyProject = async (
       },
       points: {
         total: calculateTotalPoints(loyaltyProject, actualLoyaltyTasks),
+        available: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
         earned: 0,
       },
     };
@@ -159,20 +160,32 @@ export const getLoyaltyProject = async (
   }
 };
 
+function calculateAvailablePoints(project: LoyaltyProject, tasks: LoyaltyTask[] | undefined) {
+  if (!isProjectActive(project)) return 0;
+
+  return (
+    tasks?.reduce((previousValue, currentTask) => {
+      if (isTaskExpired(currentTask)) return previousValue;
+
+      return previousValue + currentTask.points;
+    }, 0) || 0
+  );
+}
+
 function calculateTotalPoints(project: LoyaltyProject, tasks: LoyaltyTask[] | undefined) {
   return (
     tasks?.reduce((previousValue, aTask) => {
-      if (isExpiredTaskInActiveProject(project, aTask)) return previousValue;
+      if (isProjectActive(project) && isTaskExpired(aTask)) return previousValue;
 
       return previousValue + aTask.points;
     }, 0) || 0
   );
 }
 
-function isExpiredTaskInActiveProject(project: LoyaltyProject, task: LoyaltyTask) {
+function isTaskExpired(task: LoyaltyTask) {
   const NOW = new Date().getTime();
 
-  if (task.endAt) return isProjectActive(project) && task.endAt?.getTime() < NOW;
+  if (task.endAt) return task.endAt?.getTime() < NOW;
 
   return false;
 }
@@ -180,7 +193,7 @@ function isExpiredTaskInActiveProject(project: LoyaltyProject, task: LoyaltyTask
 function isProjectActive(project: LoyaltyProject) {
   const NOW = new Date().getTime();
 
-  return project.startAt.getTime() > NOW && NOW < project.endAt.getTime();
+  return project.startAt.getTime() < NOW && NOW < project.endAt.getTime();
 }
 
 function getStatus(task: LoyaltyTask, doneTasks: number[]) {

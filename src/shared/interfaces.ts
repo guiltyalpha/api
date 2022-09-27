@@ -140,6 +140,7 @@ export interface GetLoyaltyProject {
     done: number;
   };
   points: {
+    available: number;
     total: number;
     earned: number;
   };
