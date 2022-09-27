@@ -27,7 +27,10 @@ export const updateLoyaltyProjectProgress = async (
     completedAt: new Date(),
   };
 
-  if ([LoyaltyTaskType.Fulfilled, LoyaltyTaskType.Suggestion].includes(loyaltyTask.type) && completedLoyaltyTaskBody) {
+  if (
+    [LoyaltyTaskType.Fulfilled, LoyaltyTaskType.Suggestion, LoyaltyTaskType.ReferralLink].includes(loyaltyTask.type) &&
+    completedLoyaltyTaskBody
+  ) {
     completedTask.body = completedLoyaltyTaskBody;
   }
 
