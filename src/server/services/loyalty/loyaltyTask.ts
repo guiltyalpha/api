@@ -140,7 +140,7 @@ export const getTasksBody = (
       body = completedTaskData
         ? {
             completedAt: completedTaskData.completedAt,
-            redirectLink: completedTaskData.body.redirectLink,
+            redirectLink: completedTaskData.body?.redirectLink,
           }
         : {
             redirectLink:
