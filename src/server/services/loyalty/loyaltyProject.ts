@@ -57,7 +57,8 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
         done: 0,
       },
       points: {
-        total: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
+        total: calculateTotalPoints(loyaltyProject, actualLoyaltyTasks),
+        available: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
         earned: 0,
       },
     };
@@ -117,7 +118,6 @@ export const getLoyaltyProject = async (
       },
       points: {
         total: calculateTotalPoints(loyaltyProject, actualLoyaltyTasks),
-        available: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
         earned: 0,
       },
     };

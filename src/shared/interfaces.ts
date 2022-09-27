@@ -63,6 +63,7 @@ export interface LoyaltyProject {
   points: {
     total: number;
     earned: number;
+    available: number;
   };
 }
 
@@ -140,7 +141,6 @@ export interface GetLoyaltyProject {
     done: number;
   };
   points: {
-    available: number;
     total: number;
     earned: number;
   };
