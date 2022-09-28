@@ -32,11 +32,15 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
   const response: GetLoyaltyProjects = {
     participated: [],
     all: [],
+    taskTypes: [],
   };
 
   loyaltyProjects.forEach((loyaltyProject) => {
     // hide tasks with startAt < NOW
     const actualLoyaltyTasks = loyaltyProject.loyaltyTasks ? getActiveLoyaltyTask(loyaltyProject.loyaltyTasks) : [];
+
+    const taskTypes = getTasksTypes(actualLoyaltyTasks);
+    response.taskTypes = [...new Set([...response.taskTypes, ...taskTypes])];
 
     const dashboardProject = {
       id: loyaltyProject.id,
@@ -51,7 +55,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
       startAt: loyaltyProject.startAt,
       endAt: loyaltyProject.endAt,
       linkTitle: loyaltyProject.linkTitle,
-      taskTypes: getTasksTypes(actualLoyaltyTasks),
+      taskTypes,
       tasks: {
         total: actualLoyaltyTasks.length,
         done: 0,
@@ -207,7 +211,7 @@ function getStatus(task: LoyaltyTask, doneTasks: number[]) {
   return LoyaltyTaskStatus.Active;
 }
 
-function getTasksTypes(tasks: LoyaltyTask[] | undefined) {
+function getTasksTypes(tasks: LoyaltyTask[] | undefined): string[] {
   let types;
   if (tasks) {
     types = [...new Set(tasks.map((item) => item.type))];
