@@ -27,6 +27,19 @@ export enum LoyaltyTaskType {
   RoleDiscord = 'roleDiscord',
 }
 
+export const CommonLoyaltyTaskType = {
+  [LoyaltyTaskType.Fulfilled]: 'Quest',
+  [LoyaltyTaskType.VisitLink]: 'Visit site',
+  [LoyaltyTaskType.ReferralLink]: 'Refer friend',
+  [LoyaltyTaskType.Suggestion]: 'Suggestions',
+  [LoyaltyTaskType.FollowTwitter]: 'Social interaction',
+  [LoyaltyTaskType.MentionTwitter]: 'Social interaction',
+  [LoyaltyTaskType.TweetTwitter]: 'Social interaction',
+  [LoyaltyTaskType.ReTweetTwitter]: 'Social interaction',
+  [LoyaltyTaskType.JoinDiscord]: 'Social interaction',
+  [LoyaltyTaskType.RoleDiscord]: 'Social interaction',
+};
+
 export interface GetProjects {
   id: number;
   previewImage: string;

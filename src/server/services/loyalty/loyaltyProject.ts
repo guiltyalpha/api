@@ -7,7 +7,13 @@ import { LoyaltyProject, Investor, LoyaltyProjectProgress } from '../../../db/en
 
 import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
 
-import { GetLoyaltyProjects, GetLoyaltyProject, LoyaltyTask, LoyaltyTaskStatus } from '../../../shared/interfaces';
+import {
+  GetLoyaltyProjects,
+  GetLoyaltyProject,
+  LoyaltyTask,
+  LoyaltyTaskStatus,
+  CommonLoyaltyTaskType,
+} from '../../../shared/interfaces';
 import { getConfig } from '../../config';
 const log = logger(__filename);
 
@@ -214,7 +220,7 @@ function getStatus(task: LoyaltyTask, doneTasks: number[]) {
 function getTasksTypes(tasks: LoyaltyTask[] | undefined): string[] {
   let types;
   if (tasks) {
-    types = [...new Set(tasks.map((item) => item.type))];
+    types = [...new Set(tasks.map((item) => CommonLoyaltyTaskType[item.type]))];
   }
   return types || [];
 }
