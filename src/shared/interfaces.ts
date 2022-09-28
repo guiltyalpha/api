@@ -120,6 +120,7 @@ export enum LoyaltyTaskStatus {
 export interface GetLoyaltyProjects {
   participated: LoyaltyProject[];
   all: LoyaltyProject[];
+  taskTypes: string[];
 }
 
 export interface GetLoyaltyProject {
