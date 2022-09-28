@@ -1,5 +1,31 @@
-import { Json } from 'aws-sdk/clients/robomaker';
 import { Project } from '../db/entity/Project';
+
+export interface TwitterTokenObject {
+  twitterId: string;
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+}
+
+export interface DiscordTokenObject {
+  discordId: string;
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+}
+
+export enum LoyaltyTaskType {
+  VisitLink = 'visitLink',
+  ReferralLink = 'referralLink',
+  Fulfilled = 'fulfilled',
+  Suggestion = 'suggestion',
+  FollowTwitter = 'followTwitter',
+  MentionTwitter = 'mentionTwitter',
+  TweetTwitter = 'tweetTwitter',
+  ReTweetTwitter = 'reTweetTwitter',
+  JoinDiscord = 'joinDiscord',
+  RoleDiscord = 'roleDiscord',
+}
 
 export interface GetProjects {
   id: number;
@@ -16,6 +42,125 @@ export interface GetProjects {
   status: ProjectStatus | null;
   network: string | any;
   isNFT: boolean;
+}
+
+export interface LoyaltyProject {
+  previewImage: string;
+  projectName: string;
+  shortDescription: string;
+  startAt: Date | null;
+  endAt: Date | null;
+  linkTitle: string | null;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage: string | null;
+  avatar: string | null;
+  bucket: string;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+    available: number;
+  };
+}
+
+interface Media {
+  discord?: string | null;
+  telegram?: string | null;
+  instagram?: string | null;
+  twitter?: string | null;
+  whitepaper?: string | null;
+  projectSite?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
+  youtube?: string | null;
+  medium?: string | null;
+  github?: string | null;
+  linkedin?: string | null;
+}
+
+export interface LoyaltyTask {
+  id: number;
+  title: string;
+  points: number;
+  startAt?: Date | null;
+  endAt?: Date | null;
+  type: string;
+  body?: LoyaltyTaskBody;
+  status?: string;
+}
+
+export type CompletedLoyaltyTask = {
+  loyaltyTaskId: LoyaltyTask['id'];
+  completedAt: Date;
+  body?: any;
+};
+export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
+
+export interface GetDashboardTaskBody {
+  id: number;
+  title: string;
+  points: number;
+  startAt?: Date | null;
+  endAt?: Date | null;
+  type: string;
+  body?: any;
+  status?: string;
+}
+
+export enum LoyaltyTaskStatus {
+  Active = 'active',
+  Done = 'done',
+  Expired = 'expired',
+}
+
+export interface GetLoyaltyProjects {
+  participated: LoyaltyProject[];
+  all: LoyaltyProject[];
+}
+
+export interface GetLoyaltyProject {
+  id: number;
+  bucket: string;
+  previewImage: string;
+  projectName: string;
+  shortDescription: string;
+  projectDescription?: string;
+  media?: Media;
+  backgroundImage: string | null;
+  avatar: string | null;
+  startAt: Date | null;
+  endAt: Date | null;
+  linkTitle: string | null;
+  loyaltyTasks: LoyaltyTask[] | undefined;
+  tasks: {
+    total: number;
+    done: number;
+  };
+  points: {
+    total: number;
+    earned: number;
+  };
+  taskTypes: string[];
+}
+
+export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
+  id: number;
+  place: number;
+}
+export interface LoyaltyProjectUsersScoreboard {
+  wallet: string;
+  earnedPoints: number;
+  projectTasksCount: number;
+  completedProjectTasksCount: number;
+}
+
+export interface LoyaltyProjectsScoreboardResponse {
+  scoreboard: LoyaltyProjectsScoreboard[];
+  userInfo?: LoyaltyProjectUsersScoreboard;
 }
 
 export enum EventTypes {
@@ -180,3 +325,66 @@ export interface GetLoyaltyEvent {
   description: string;
   bucket: string;
 }
+
+export interface VisitLinkLoyaltyTaskBody {
+  link: string;
+}
+
+export interface ReferralLinkLoyaltyTaskBody {
+  redirectLink: string;
+}
+
+export interface FulfilledLoyaltyTaskBody {
+  description: string;
+  answers: Array<string>;
+}
+
+export interface FollowTwitterLoyaltyTaskBody {
+  username: string;
+  description: string | null;
+}
+
+export interface MentionTwitterLoyaltyTaskBody {
+  mentionUserId: string;
+  mentionUserName: string;
+  description: string | null;
+}
+
+export interface TweetTwitterLoyaltyTaskBody {
+  tweetText: string;
+  description: string | null;
+}
+
+export interface ReTweetTwitterLoyaltyTaskBody {
+  tweetId: string;
+  description: string | null;
+}
+
+export interface SuggestionLoyaltyTaskBody {
+  description: string;
+  email: string;
+}
+
+export interface JoinDiscordLoyaltyTaskBody {
+  serverId: string;
+  inviteLink: string;
+  description: string | null;
+}
+export interface RoleDiscordLoyaltyTaskBody {
+  serverId: string;
+  roleId: string;
+  roleName: string;
+  description: string | null;
+}
+
+export type LoyaltyTaskBody =
+  | VisitLinkLoyaltyTaskBody
+  | FulfilledLoyaltyTaskBody
+  | ReferralLinkLoyaltyTaskBody
+  | FollowTwitterLoyaltyTaskBody
+  | MentionTwitterLoyaltyTaskBody
+  | TweetTwitterLoyaltyTaskBody
+  | ReTweetTwitterLoyaltyTaskBody
+  | SuggestionLoyaltyTaskBody
+  | JoinDiscordLoyaltyTaskBody
+  | RoleDiscordLoyaltyTaskBody;

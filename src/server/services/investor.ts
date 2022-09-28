@@ -1,4 +1,6 @@
 import { getRepository } from 'typeorm';
+import { v4 as uuidv4 } from 'uuid';
+
 import { Investor } from '../../db/entity/Investor';
 
 export const getInvestor = async (wallet: Investor['wallet']) => {
@@ -16,5 +18,13 @@ export const getInvestorOrCreate = async (wallet: Investor['wallet']) => {
 export const createInvestor = (wallet: Investor['wallet']) => {
   const savedInvestor = new Investor();
   savedInvestor.wallet = wallet.toLowerCase();
+  savedInvestor.nonce = generateNonce();
   return getRepository(Investor).save(savedInvestor);
 };
+
+export const updateInvestorsNonce = (investor: Investor) => {
+  investor.nonce = generateNonce();
+  return getRepository(Investor).save(investor);
+};
+
+const generateNonce = () => uuidv4();

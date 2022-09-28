@@ -1,5 +1,5 @@
 import { Project } from '../../../../db/entity/Project';
-import { MediaDto } from './MediaDto';
+import { MediaDto } from '../MediaDto';
 import { CreateSocialTaskDto } from './SocialTaskDto';
 
 export enum ProjectType {
