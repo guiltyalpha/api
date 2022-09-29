@@ -128,7 +128,7 @@ export const getTasksBody = (
       body = emailTaskBody(loyaltyTask.body, completedTaskData);
       break;
     case LoyaltyTaskType.ReferralLink:
-      body = referralLinkTaskBody(loyaltyTask.id, investorId, completedTaskData);
+      body = referralLinkTaskBody(loyaltyTask, investorId, completedTaskData);
       break;
     default:
       body = defaultTaskBody(loyaltyTask.body, completedTaskData);
@@ -186,17 +186,19 @@ const emailTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
   };
 };
 
-const referralLinkTaskBody = (loyaltyTaskId: number, investorId?: number, completedTaskData?: CompletedLoyaltyTask) => {
+const referralLinkTaskBody = (loyaltyTask, investorId?: number, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
+      description: loyaltyTask.body,
       completedAt: completedTaskData.completedAt,
       redirectLink: completedTaskData.body?.redirectLink,
     };
 
   return {
+    description: loyaltyTask.body,
     redirectLink:
       `${config.APP_HOST}reflink/` +
-      encryptRefLink(`${loyaltyTaskId}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+      encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
   };
 };
 

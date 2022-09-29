@@ -44,11 +44,13 @@ abstract class UpdatingLoyaltyTaskDto {
 class CreateVisitLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.VisitLink;
   link!: string;
+  description?: string | null;
 }
 
 class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.VisitLink;
   link?: string;
+  description?: string | null;
 }
 // VisitLink ------------ END
 
@@ -70,11 +72,13 @@ class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReferralLink;
   redirectLink!: string;
+  description?: string | null;
 }
 
 class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReferralLink;
   redirectLink?: string | null;
+  description?: string | null;
 }
 // ReferralLink --------- END
 

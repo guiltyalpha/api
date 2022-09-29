@@ -2433,6 +2433,10 @@
 					},
 					"link": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -2522,6 +2526,10 @@
 					},
 					"redirectLink": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -3074,6 +3082,10 @@
 					},
 					"link": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -3143,6 +3155,10 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
 					},
 					"redirectLink": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
 						"type": "string",
 						"nullable": true
 					}
@@ -5700,8 +5716,8 @@
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
-													"description": {},
 													"redirectLink": {},
+													"description": {},
 													"link": {}
 												},
 												"required": [
@@ -5711,6 +5727,7 @@
 													"points",
 													"title",
 													"id",
+													"description",
 													"link"
 												],
 												"type": "object"
@@ -5750,8 +5767,8 @@
 													"mentionUserId": {},
 													"username": {},
 													"answers": {},
-													"description": {},
 													"link": {},
+													"description": {},
 													"redirectLink": {}
 												},
 												"required": [
@@ -5761,6 +5778,7 @@
 													"points",
 													"title",
 													"id",
+													"description",
 													"redirectLink"
 												],
 												"type": "object"
@@ -6356,8 +6374,8 @@
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
-												"description": {},
 												"redirectLink": {},
+												"description": {},
 												"link": {}
 											},
 											"required": [
@@ -6367,6 +6385,7 @@
 												"points",
 												"title",
 												"id",
+												"description",
 												"link"
 											],
 											"type": "object"
@@ -6406,8 +6425,8 @@
 												"mentionUserId": {},
 												"username": {},
 												"answers": {},
-												"description": {},
 												"link": {},
+												"description": {},
 												"redirectLink": {}
 											},
 											"required": [
@@ -6417,6 +6436,7 @@
 												"points",
 												"title",
 												"id",
+												"description",
 												"redirectLink"
 											],
 											"type": "object"
