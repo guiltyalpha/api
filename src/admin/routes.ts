@@ -315,6 +315,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "link": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -332,6 +333,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "redirectLink": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },

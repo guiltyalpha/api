@@ -344,10 +344,12 @@ export interface GetLoyaltyEvent {
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
+  description: string | null;
 }
 
 export interface ReferralLinkLoyaltyTaskBody {
   redirectLink: string;
+  description: string | null;
 }
 
 export interface FulfilledLoyaltyTaskBody {

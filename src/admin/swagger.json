@@ -862,10 +862,15 @@
 				"properties": {
 					"link": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
-					"link"
+					"link",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -893,10 +898,15 @@
 				"properties": {
 					"redirectLink": {
 						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"required": [
-					"redirectLink"
+					"redirectLink",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
