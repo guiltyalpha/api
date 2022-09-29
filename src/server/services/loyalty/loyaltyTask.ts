@@ -189,13 +189,13 @@ const emailTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
 const referralLinkTaskBody = (loyaltyTask, investorId?: number, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
-      description: loyaltyTask.body,
+      description: loyaltyTask.body.description,
       completedAt: completedTaskData.completedAt,
       redirectLink: completedTaskData.body?.redirectLink,
     };
 
   return {
-    description: loyaltyTask.body,
+    description: loyaltyTask.body.description,
     redirectLink:
       `${config.APP_HOST}reflink/` +
       encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
