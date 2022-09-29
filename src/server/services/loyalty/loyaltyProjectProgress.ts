@@ -5,7 +5,7 @@ import { getRepository } from 'typeorm';
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
 import { CompletedLoyaltyTask, CompletedLoyaltyTasks, LoyaltyTaskType } from '../../../shared/interfaces';
-import { encryptData } from '../../../shared/crypto';
+import { decryptData, encryptData } from '../../../shared/crypto';
 
 const log = logger(__filename);
 
@@ -37,6 +37,8 @@ export const updateLoyaltyProjectProgress = async (
   loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
 
   await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
+
+  if (loyaltyTask.type === LoyaltyTaskType.Email) completedTask.body.email = decryptData(completedTask.body.email);
 
   return completedTask;
 };
