@@ -10,7 +10,8 @@ export type CreateLoyaltyTaskDto =
   | CreateReTweetTwitterLoyaltyTaskDto
   | CreateSuggestionLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
-  | CreateRoleDiscordLoyaltyTaskDto;
+  | CreateRoleDiscordLoyaltyTaskDto
+  | CreateEmailLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
@@ -22,7 +23,8 @@ export type UpdateLoyaltyTaskDto =
   | UpdateReTweetTwitterLoyaltyTaskDto
   | UpdateSuggestionLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
-  | UpdateRoleDiscordLoyaltyTaskDto;
+  | UpdateRoleDiscordLoyaltyTaskDto
+  | UpdateEmailLoyaltyTaskDto;
 
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -145,6 +147,18 @@ class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string;
 }
 // Suggestion --------- END
+
+// Email ------- START
+class CreateEmailLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Email;
+  description!: string;
+}
+
+class UpdateEmailLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Email;
+  description?: string;
+}
+// Email --------- END
 
 // JoinDiscord ------- START
 class CreateJoinDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {

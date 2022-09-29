@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import { encryptRefLink } from '../../services/crypto';
 
 import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
-import { LoyaltyTaskType, GetDashboardTaskBody } from '../../../shared/interfaces';
+import { LoyaltyTaskType, GetDashboardTaskBody, CompletedLoyaltyTask } from '../../../shared/interfaces';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -13,9 +13,11 @@ import {
   isReferralLinkLoyaltyTask,
   isJoinDiscordLoyaltyTask,
   isRoleDiscordLoyaltyTask,
+  isEmailLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
+import { decryptData } from '../../../shared/crypto';
 
 const config = getConfig();
 
@@ -78,6 +80,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       await isSuggestionLoyaltyTask(body);
       result.status = true;
       break;
+    case LoyaltyTaskType.Email:
+      result.status = await isEmailLoyaltyTask(body);
+      break;
     case LoyaltyTaskType.FollowTwitter:
       result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
@@ -114,47 +119,19 @@ export const getTasksBody = (
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      body = completedTaskData
-        ? {
-            description: loyaltyTask.body.description,
-            answer: completedTaskData.body.answer,
-            completedAt: completedTaskData.completedAt,
-          }
-        : {
-            description: loyaltyTask.body.description,
-          };
+      body = fulfilledTaskBody(loyaltyTask.body, completedTaskData);
       break;
     case LoyaltyTaskType.Suggestion:
-      body = completedTaskData
-        ? {
-            description: loyaltyTask.body.description,
-            suggestionDescription: completedTaskData.body.description,
-            email: completedTaskData.body.email,
-            completedAt: completedTaskData.completedAt,
-          }
-        : {
-            description: loyaltyTask.body.description,
-          };
+      body = suggestionTaskBody(loyaltyTask.body, completedTaskData);
+      break;
+    case LoyaltyTaskType.Email:
+      body = emailTaskBody(loyaltyTask.body, completedTaskData);
       break;
     case LoyaltyTaskType.ReferralLink:
-      body = completedTaskData
-        ? {
-            completedAt: completedTaskData.completedAt,
-            redirectLink: completedTaskData.body?.redirectLink,
-          }
-        : {
-            redirectLink:
-              `${config.APP_HOST}reflink/` +
-              encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
-          };
+      body = referralLinkTaskBody(loyaltyTask.id, investorId, completedTaskData);
       break;
     default:
-      body = completedTaskData
-        ? {
-            ...loyaltyTask.body,
-            completedAt: completedTaskData.completedAt,
-          }
-        : loyaltyTask.body;
+      body = defaultTaskBody(loyaltyTask.body, completedTaskData);
   }
   return body;
 };
@@ -167,4 +144,67 @@ export const getActiveLoyaltyTask = (loyaltyTasks: LoyaltyTask[]) => {
     if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
     return true;
   });
+};
+
+const fulfilledTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+  if (completedTaskData)
+    return {
+      description: body.description,
+      answer: completedTaskData.body.answer,
+      completedAt: completedTaskData.completedAt,
+    };
+
+  return {
+    description: body.description,
+  };
+};
+
+const suggestionTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+  if (completedTaskData)
+    return {
+      description: body.description,
+      suggestionDescription: completedTaskData.body.description,
+      email: completedTaskData.body.email,
+      completedAt: completedTaskData.completedAt,
+    };
+
+  return {
+    description: body.description,
+  };
+};
+
+const emailTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+  if (completedTaskData)
+    return {
+      description: body.description,
+      email: decryptData(completedTaskData.body.email),
+      completedAt: completedTaskData.completedAt,
+    };
+
+  return {
+    description: body.description,
+  };
+};
+
+const referralLinkTaskBody = (loyaltyTaskId: number, investorId?: number, completedTaskData?: CompletedLoyaltyTask) => {
+  if (completedTaskData)
+    return {
+      completedAt: completedTaskData.completedAt,
+      redirectLink: completedTaskData.body?.redirectLink,
+    };
+
+  return {
+    redirectLink:
+      `${config.APP_HOST}reflink/` +
+      encryptRefLink(`${loyaltyTaskId}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+  };
+};
+
+const defaultTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+  if (completedTaskData)
+    return {
+      ...body,
+      completedAt: completedTaskData.completedAt,
+    };
+  return body;
 };

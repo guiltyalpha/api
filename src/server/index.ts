@@ -29,6 +29,7 @@ const init = async () => {
   };
 
   process.on('SIGINT', async () => {
+    if (process.env.ENV === 'local') return;
     log.info('SIGINT signal received.');
     await gracefulShutdown();
     process.exit(1);

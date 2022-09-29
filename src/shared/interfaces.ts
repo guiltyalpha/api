@@ -19,6 +19,7 @@ export enum LoyaltyTaskType {
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
+  Email = 'email',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
   TweetTwitter = 'tweetTwitter',
@@ -32,6 +33,7 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.VisitLink]: 'Visit site',
   [LoyaltyTaskType.ReferralLink]: 'Refer friend',
   [LoyaltyTaskType.Suggestion]: 'Suggestions',
+  [LoyaltyTaskType.Email]: 'Suggestions',
   [LoyaltyTaskType.FollowTwitter]: 'Social interaction',
   [LoyaltyTaskType.MentionTwitter]: 'Social interaction',
   [LoyaltyTaskType.TweetTwitter]: 'Social interaction',
@@ -379,6 +381,10 @@ export interface SuggestionLoyaltyTaskBody {
   email: string;
 }
 
+export interface EmailLoyaltyTaskBody {
+  description: string;
+}
+
 export interface JoinDiscordLoyaltyTaskBody {
   serverId: string;
   inviteLink: string;
@@ -400,5 +406,6 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
+  | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody;

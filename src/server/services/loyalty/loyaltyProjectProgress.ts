@@ -1,9 +1,11 @@
+import { email } from './../../routes/email';
 import * as correlator from 'correlation-id';
 import { getRepository } from 'typeorm';
 
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
 import { CompletedLoyaltyTask, CompletedLoyaltyTasks, LoyaltyTaskType } from '../../../shared/interfaces';
+import { encryptData } from '../../../shared/crypto';
 
 const log = logger(__filename);
 
@@ -27,11 +29,8 @@ export const updateLoyaltyProjectProgress = async (
     completedAt: new Date(),
   };
 
-  if (
-    [LoyaltyTaskType.Fulfilled, LoyaltyTaskType.Suggestion, LoyaltyTaskType.ReferralLink].includes(loyaltyTask.type) &&
-    completedLoyaltyTaskBody
-  ) {
-    completedTask.body = completedLoyaltyTaskBody;
+  if (isTaskWithSavingBody(loyaltyTask.type) && completedLoyaltyTaskBody) {
+    completedTask.body = mappingSavingBody(loyaltyTask.type, completedLoyaltyTaskBody);
   }
 
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
@@ -64,4 +63,18 @@ const getLoyaltyProjectProgress = async (investorId: number, loyaltyProjectId: n
   loyaltyProjectProgress.loyaltyProject = loyaltyProject;
 
   return loyaltyProjectProgress;
+};
+
+const isTaskWithSavingBody = (taskType: LoyaltyTaskType) =>
+  [LoyaltyTaskType.Fulfilled, LoyaltyTaskType.ReferralLink, LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(
+    taskType,
+  );
+
+const mappingSavingBody = (taskType: LoyaltyTaskType, body) => {
+  if (taskType === LoyaltyTaskType.Email)
+    return {
+      email: encryptData(body.email),
+    };
+
+  return body;
 };
