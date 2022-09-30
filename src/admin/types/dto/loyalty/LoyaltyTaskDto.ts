@@ -10,7 +10,8 @@ export type CreateLoyaltyTaskDto =
   | CreateReTweetTwitterLoyaltyTaskDto
   | CreateSuggestionLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
-  | CreateRoleDiscordLoyaltyTaskDto;
+  | CreateRoleDiscordLoyaltyTaskDto
+  | CreateEmailLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
@@ -22,7 +23,8 @@ export type UpdateLoyaltyTaskDto =
   | UpdateReTweetTwitterLoyaltyTaskDto
   | UpdateSuggestionLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
-  | UpdateRoleDiscordLoyaltyTaskDto;
+  | UpdateRoleDiscordLoyaltyTaskDto
+  | UpdateEmailLoyaltyTaskDto;
 
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -42,11 +44,13 @@ abstract class UpdatingLoyaltyTaskDto {
 class CreateVisitLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.VisitLink;
   link!: string;
+  description?: string | null;
 }
 
 class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.VisitLink;
   link?: string;
+  description?: string | null;
 }
 // VisitLink ------------ END
 
@@ -68,11 +72,13 @@ class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReferralLink;
   redirectLink!: string;
+  description?: string | null;
 }
 
 class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReferralLink;
   redirectLink?: string | null;
+  description?: string | null;
 }
 // ReferralLink --------- END
 
@@ -145,6 +151,18 @@ class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string;
 }
 // Suggestion --------- END
+
+// Email ------- START
+class CreateEmailLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Email;
+  description!: string;
+}
+
+class UpdateEmailLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Email;
+  description?: string;
+}
+// Email --------- END
 
 // JoinDiscord ------- START
 class CreateJoinDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
