@@ -164,7 +164,7 @@ const suggestionTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
     return {
       description: body.description,
       suggestionDescription: completedTaskData.body.description,
-      email: completedTaskData.body.email,
+      email: decryptData(completedTaskData.body.email),
       completedAt: completedTaskData.completedAt,
     };
 

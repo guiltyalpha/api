@@ -38,7 +38,8 @@ export const updateLoyaltyProjectProgress = async (
 
   await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
 
-  if (loyaltyTask.type === LoyaltyTaskType.Email) completedTask.body.email = decryptData(completedTask.body.email);
+  if ([LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(loyaltyTask.type))
+    completedTask.body.email = decryptData(completedTask.body.email);
 
   return completedTask;
 };
@@ -73,8 +74,9 @@ const isTaskWithSavingBody = (taskType: LoyaltyTaskType) =>
   );
 
 const mappingSavingBody = (taskType: LoyaltyTaskType, body) => {
-  if (taskType === LoyaltyTaskType.Email)
+  if ([LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(taskType))
     return {
+      ...body,
       email: encryptData(body.email),
     };
 

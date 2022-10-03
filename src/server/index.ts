@@ -2,6 +2,7 @@ import { getConfig } from './config';
 import { logger } from './../shared/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
+import { encodeEmailsInProgress } from './services/encodeEmails';
 
 const log = logger(__filename);
 
@@ -14,6 +15,8 @@ const init = async () => {
     port: config.DB_PORT,
     username: config.DB_USER,
   });
+
+  await encodeEmailsInProgress();
 
   const httpServer = server.listen(config.APP_PORT); //for websocket connection
 
