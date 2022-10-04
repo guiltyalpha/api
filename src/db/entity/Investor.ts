@@ -1,6 +1,17 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Generated,
+  OneToMany,
+  OneToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
+import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
+import { TwitterToken } from './TwitterTokens';
 
 @Entity()
 export class Investor {
@@ -11,6 +22,10 @@ export class Investor {
     unique: true,
   })
   wallet!: string;
+
+  @Column()
+  @Generated('uuid')
+  nonce!: string;
 
   @CreateDateColumn()
   createdAt!: Date;
@@ -23,6 +38,12 @@ export class Investor {
 
   @OneToMany(() => Participation, (c) => c.investor)
   participation?: Participation[];
+
+  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
+  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+
+  @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
+  twitterTokens!: TwitterToken;
 
   // @Column('varchar', {
   //   unique: false,

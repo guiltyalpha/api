@@ -40,6 +40,46 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  ANALYTICS_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_SALT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_PASSWORD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_LOGIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ADMIN_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ADMIN_SALT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ADMIN_PASSWORD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ADMIN_LOGIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   IV!: string;
 
   @Expose()
@@ -66,6 +106,51 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   RECAPTCHA_INVISIBLE_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_BASIC_AUTHORIZATION_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_APP_BEARER_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_LOGIN_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_REDIRECT_URI!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_SCOPE!: string;
 }
 
 export interface Constants {

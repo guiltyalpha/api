@@ -1,7 +1,11 @@
 {
   "entryFile": "src/admin/index.ts",
   "noImplicitAdditionalProperties": "throw-on-extras",
-  "controllerPathGlobs": ["src/admin/controllers/*.ts", "src/admin/controllers/*/*.ts"],
+  "controllerPathGlobs": [
+    "src/admin/controllers/*.ts",
+    "src/admin/controllers/*/*.ts",
+    "src/admin/controllers/*/*/*.ts"
+  ],
   "spec": {
     "outputDirectory": "src/admin",
     "specVersion": 3,

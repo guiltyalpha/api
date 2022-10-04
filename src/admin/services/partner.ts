@@ -93,6 +93,11 @@ export const updatePartner = async (partnerId: number, partnerDto: UpdatePartner
 
 export const deletePartner = async (partnerId: number) => {
   const partnerRepository = getRepository(Partner);
+
+  const partner = await partnerRepository.findOne(partnerId);
+  if (!partner) {
+    throw new WrongParameterError('Partner with this partnerId does not exist');
+  }
   await partnerRepository.delete(partnerId);
 
   const allPartners = await getAllPartners();

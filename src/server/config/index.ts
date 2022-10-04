@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, validate } from 'class-validator';
+import { IsInt, IsNotEmpty, validate, IsString } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 import { Constants, constants, MainConfigDto } from '../../shared/config';
@@ -8,6 +8,31 @@ class ConfigDto extends MainConfigDto {
   @IsInt()
   @IsNotEmpty()
   APP_PORT!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  APP_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  APP_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FORNTEND_DOMAIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFLINK_IV!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFLINK_ENCRYPTION_KEY!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}
