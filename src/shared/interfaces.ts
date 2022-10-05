@@ -19,6 +19,7 @@ export enum LoyaltyTaskType {
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
+  Email = 'email',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
   TweetTwitter = 'tweetTwitter',
@@ -26,6 +27,20 @@ export enum LoyaltyTaskType {
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
 }
+
+export const CommonLoyaltyTaskType = {
+  [LoyaltyTaskType.Fulfilled]: 'Quest',
+  [LoyaltyTaskType.VisitLink]: 'Visit site',
+  [LoyaltyTaskType.ReferralLink]: 'Refer friend',
+  [LoyaltyTaskType.Suggestion]: 'Suggestions',
+  [LoyaltyTaskType.Email]: 'Suggestions',
+  [LoyaltyTaskType.FollowTwitter]: 'Social interaction',
+  [LoyaltyTaskType.MentionTwitter]: 'Social interaction',
+  [LoyaltyTaskType.TweetTwitter]: 'Social interaction',
+  [LoyaltyTaskType.ReTweetTwitter]: 'Social interaction',
+  [LoyaltyTaskType.JoinDiscord]: 'Social interaction',
+  [LoyaltyTaskType.RoleDiscord]: 'Social interaction',
+};
 
 export interface GetProjects {
   id: number;
@@ -120,6 +135,7 @@ export enum LoyaltyTaskStatus {
 export interface GetLoyaltyProjects {
   participated: LoyaltyProject[];
   all: LoyaltyProject[];
+  taskTypes: string[];
 }
 
 export interface GetLoyaltyProject {
@@ -328,10 +344,12 @@ export interface GetLoyaltyEvent {
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
+  description: string | null;
 }
 
 export interface ReferralLinkLoyaltyTaskBody {
   redirectLink: string;
+  description: string | null;
 }
 
 export interface FulfilledLoyaltyTaskBody {
@@ -365,6 +383,10 @@ export interface SuggestionLoyaltyTaskBody {
   email: string;
 }
 
+export interface EmailLoyaltyTaskBody {
+  description: string;
+}
+
 export interface JoinDiscordLoyaltyTaskBody {
   serverId: string;
   inviteLink: string;
@@ -386,5 +408,6 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
+  | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody;

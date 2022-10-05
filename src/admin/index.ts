@@ -36,6 +36,7 @@ const initAdmin = async () => {
   };
 
   process.on('SIGINT', async () => {
+    if (process.env.ENV === 'local') return process.exit(1);
     log.info('SIGINT signal received.');
     await gracefulShutdown();
     process.exit(1);
