@@ -11,6 +11,18 @@ export const createLoyaltyProject = (projectType: AssetLoyaltyProjectType) => {
   };
 };
 
+export const updatedLoyaltyProject = {
+  projectDescription: 'updatedTestLoyaltyProjectDescription',
+  backgroundImage: 'updatedTestBackgroundImage',
+  avatar: 'updatedTestAvatar',
+};
+
+export const failedCreateLoyaltyProject = {
+  projectDescription: 124,
+  backgroundImage: 123 + 'testBackgroundImage',
+  avatar: undefined,
+};
+
 const uniqueCreatingInfo = (type: AssetLoyaltyProjectType) => {
   return {
     projectName: `LoyaltyProject-${type}-${process.hrtime()}`,

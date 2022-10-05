@@ -42,10 +42,6 @@ export async function dbTruncate(connection, entity: any) {
 export async function dbTruncateAll(connection) {
   await connection.query(`DROP DATABASE test`);
   await connection.query(`CREATE DATABASE test`);
-  // return Promise.all(
-  //   entities.map((anEntity) =>
-  //   ),
-  // );
 }
 
 export function dbSave(connection, entity, data) {
@@ -59,7 +55,7 @@ export class TestDb {
   constructor(private connection: Connection) {}
 
   async save<T>(Entity, data): Promise<T> {
-    return this.connection.getRepository(Entity).save(data as T);
+    return this.connection.getRepository(Entity).save(data);
   }
 
   async findOneById<T>(Entity, id): Promise<T> {
