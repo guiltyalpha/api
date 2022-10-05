@@ -1,21 +1,21 @@
-import { TestDb } from './../../testDb';
+import { TestDb } from '../../../testDb';
 import 'jest';
 import request from 'supertest';
 import { Connection } from 'typeorm';
-import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/shared/services/generateToken';
-import { Project, SocialTask } from '../../../src/db/entity';
-import { loginCredentials } from '../../assets/login';
+import { admin } from '../../../../src/admin/app';
+import { generateToken } from '../../../../src/shared/services/generateToken';
+import { Project, SocialTask } from '../../../../src/db/entity';
+import { loginCredentials } from '../../../assets/login';
 import {
   AssetProjectType,
   createProject,
   failedCreateProject,
   saveProject,
   updateProjectFields,
-} from '../../assets/project';
-import { constants } from '../../../src/admin/config/constants';
+} from '../../../assets/project';
+import { constants } from '../../../../src/admin/config/constants';
 
-import { dbClear, dbConnection } from '../../testDb';
+import { dbClear, dbConnection } from '../../../testDb';
 
 describe('test admin project endpoints', () => {
   const removeProjectIds: number[] = [];

@@ -1,0 +1,56 @@
+export enum AssetLoyaltyProjectType {
+  Expired = 'expired',
+  Active = 'active',
+}
+
+export const createLoyaltyProject = (projectType: AssetLoyaltyProjectType) => {
+  return {
+    ...baseInfo,
+    ...uniqueCreatingInfo(projectType),
+    ...getDates(projectType),
+  };
+};
+
+const uniqueCreatingInfo = (type: AssetLoyaltyProjectType) => {
+  return {
+    projectName: `LoyaltyProject-${type}-${process.hrtime()}`,
+    linkTitle: `${type}-${process.hrtime()}`,
+  };
+};
+
+const baseInfo = {
+  projectDescription: 'testLoyaltyProjectDescription',
+  backgroundImage: 'testBackgroundImage',
+  avatar: 'testAvatar',
+  media: {
+    telegram: 'string',
+    discord: 'string',
+    instagram: 'string',
+    twitter: 'string',
+  },
+  shortDescription: 'string',
+  previewImage: 'string',
+};
+
+const getDates = (type: AssetLoyaltyProjectType) => {
+  switch (type) {
+    case AssetLoyaltyProjectType.Active:
+      return {
+        startAt: assetProjectDates.start,
+        endAt: assetProjectDates.endActive,
+      };
+    case AssetLoyaltyProjectType.Expired:
+      return {
+        startAt: assetProjectDates.start,
+        endAt: assetProjectDates.endExpired,
+      };
+  }
+};
+
+const NOW = new Date();
+
+const assetProjectDates = {
+  start: new Date(NOW.getTime() - 10 * 24 * 60 * 60 * 1000),
+  endExpired: new Date(NOW.getTime() - 1 * 24 * 60 * 60 * 1000),
+  endActive: new Date(NOW.getTime() + 10 * 24 * 60 * 60 * 1000),
+};

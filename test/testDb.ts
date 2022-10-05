@@ -6,16 +6,20 @@ import { getConfig } from '../src/shared/config';
 
 const config = getConfig();
 
-export async function dbConnection() {
-  const connection = await initDBConnection({
-    database: 'test',
-    host: config.DB_HOST,
-    password: config.DB_PASSWORD,
-    username: config.DB_USER,
-    port: config.DB_PORT,
-  });
+let connection: Connection;
 
-  await connection.runMigrations();
+export async function dbConnection(database = 'test') {
+  if (!connection) {
+    connection = await initDBConnection({
+      database,
+      host: config.DB_HOST,
+      password: config.DB_PASSWORD,
+      username: config.DB_USER,
+      port: config.DB_PORT,
+    });
+
+    if (database === 'test') await connection.runMigrations();
+  }
 
   return connection;
 }
@@ -34,6 +38,14 @@ export async function dbTruncate(connection, entity: any) {
   if (!isEntityExist) throw new Error();
 
   await connection.query(`TRUNCATE TABLE ${getManager().getRepository(entity.name).metadata.tableName}`);
+}
+export async function dbTruncateAll(connection) {
+  await connection.query(`DROP DATABASE test`);
+  await connection.query(`CREATE DATABASE test`);
+  // return Promise.all(
+  //   entities.map((anEntity) =>
+  //   ),
+  // );
 }
 
 export function dbSave(connection, entity, data) {

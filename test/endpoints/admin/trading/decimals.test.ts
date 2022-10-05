@@ -1,9 +1,9 @@
 import 'jest';
 import request from 'supertest';
 
-import { admin } from '../../../src/admin/app';
-import { calculatedDecimals, createDecimals } from '../../assets/decimals';
-import { loginCredentials } from '../../assets/login';
+import { admin } from '../../../../src/admin/app';
+import { calculatedDecimals, createDecimals } from '../../../assets/decimals';
+import { loginCredentials } from '../../../assets/login';
 
 describe('test admin decimals endpoints', () => {
   let bearer;
