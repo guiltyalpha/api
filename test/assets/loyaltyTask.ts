@@ -56,8 +56,64 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
         answers: ['correctAnswer1'],
       };
       break;
+    case LoyaltyTaskType.VisitLink:
+      body = {
+        link: 'https://google.com',
+        description: 'Test description VisitLink Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.ReferralLink:
+      body = {
+        redirectLink: 'https://google.com',
+        description: 'Test description ReferralLink Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.FollowTwitter:
+      body = {
+        username: 'testTwitterUsername',
+        description: 'Test description FollowTwitter Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.MentionTwitter:
+      body = {
+        mentionUserName: 'testTwitterUsername',
+        description: 'Test description MentionTwitter Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.TweetTwitter:
+      body = {
+        tweetText: 'tweet text random',
+        description: 'Test description TweetTwitter Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.ReTweetTwitter:
+      body = {
+        tweetId: '123542324232',
+        description: 'Test description ReTweetTwitter Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.Suggestion:
+      body = {
+        description: 'Test description Suggestion Loyalty Task',
+      };
+      break;
     case LoyaltyTaskType.Email:
       body = {
+        description: 'Test description Email Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.JoinDiscord:
+      body = {
+        serverId: '123123123123',
+        inviteLink: 'https://somelink.com',
+        description: 'Test description Email Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.RoleDiscord:
+      body = {
+        serverId: '123123123123',
+        roleId: '123123123123',
+        roleName: '80LVL',
         description: 'Test description Email Loyalty Task',
       };
       break;
