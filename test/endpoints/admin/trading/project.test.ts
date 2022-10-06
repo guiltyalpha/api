@@ -15,10 +15,9 @@ import {
 } from '../../../assets/project';
 import { constants } from '../../../../src/admin/config/constants';
 
-import { dbClear, dbConnection } from '../../../testDb';
+import { dbConnection } from '../../../testDb';
 
 describe('test admin project endpoints', () => {
-  const removeProjectIds: number[] = [];
   let connection: Connection;
   let db: TestDb;
   let bearer;
@@ -30,7 +29,6 @@ describe('test admin project endpoints', () => {
   });
 
   afterAll(async () => {
-    await dbClear(connection, Project, 'id', removeProjectIds);
     await connection.close();
   });
 
@@ -42,7 +40,6 @@ describe('test admin project endpoints', () => {
 
     expect(res.statusCode).toBe(200);
 
-    removeProjectIds.push(res.body.id);
     const project = await db.findOneById<Project>(Project, res.body.id);
     expect(project.id).toBe(res.body.id);
     const socialTask = await db.findByCondition<SocialTask>(SocialTask, {
@@ -56,7 +53,6 @@ describe('test admin project endpoints', () => {
 
   test('update project with whitelist by projectId', async () => {
     const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
-    removeProjectIds.push(savedProject.id);
     const res = await request(admin)
       .put(`/admin/project/${savedProject.id}`)
       .set('Authorization', 'bearer ' + bearer)
@@ -70,7 +66,6 @@ describe('test admin project endpoints', () => {
 
   test('get project with whitelist by projectId', async () => {
     const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
-    removeProjectIds.push(savedProject.id);
     const res = await request(admin)
       .get(`/admin/project/${savedProject.id}`)
       .set('Authorization', 'bearer ' + bearer);
@@ -84,7 +79,6 @@ describe('test admin project endpoints', () => {
 
   test('delete project with whitelist', async () => {
     const savedProject = await db.save<Project>(Project, createProject(AssetProjectType.active));
-    removeProjectIds.push(savedProject.id);
 
     const res = await request(admin)
       .delete(`/admin/project/${savedProject.id}`)

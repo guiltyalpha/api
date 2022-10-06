@@ -48,9 +48,9 @@ describe('test admin loyalty project endpoints', () => {
     );
 
     const res = await request(admin)
-      .post('/admin/loyalty-project')
+      .put(`/admin/loyalty-project/${savedLoyaltyProject.id}`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(createLoyaltyProject(AssetLoyaltyProjectType.Active));
+      .send(updatedLoyaltyProject);
     expect(res.statusCode).toBe(200);
 
     const updLoyaltyProject = await db.findOneById<LoyaltyProject>(LoyaltyProject, savedLoyaltyProject.id);
