@@ -76,7 +76,8 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
       break;
     case LoyaltyTaskType.MentionTwitter:
       body = {
-        mentionUserName: 'testTwitterUsername',
+        mentionUserName: 'testMentionUserName',
+        mentionUserId: '123412341234',
         description: 'Test description MentionTwitter Loyalty Task',
       };
       break;
