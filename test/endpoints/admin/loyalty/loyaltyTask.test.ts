@@ -323,7 +323,7 @@ describe('test admin loyalty project endpoints', () => {
       ),
     );
     await db.deleteById(LoyaltyTask, loyaltyTask.id);
-  }, 10000000);
+  });
 
   test('update MentionTwitter LoyaltyTask', async () => {
     const savedLoyaltyTask = await db.save<LoyaltyTask>(
@@ -366,6 +366,419 @@ describe('test admin loyalty project endpoints', () => {
     const savedLoyaltyTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
       createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+
+    expect(loyaltyTask).toBe(undefined);
+  });
+
+  test('create TweetTwitter LoyaltyTask', async () => {
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
+    expect(loyaltyTask).toEqual(
+      expect.objectContaining(
+        createAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+  });
+
+  test('update TweetTwitter LoyaltyTask', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+
+    const res = await request(admin)
+      .put(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const updatedLoyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+    expect(updatedLoyaltyTask).toEqual(
+      expect.objectContaining(
+        updateAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('get TweetTwitter LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active)),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('delete TweetTwitter LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.TweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+
+    expect(loyaltyTask).toBe(undefined);
+  });
+
+  test('create ReTweetTwitter LoyaltyTask', async () => {
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
+    expect(loyaltyTask).toEqual(
+      expect.objectContaining(
+        createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+  });
+
+  test('update ReTweetTwitter LoyaltyTask', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+
+    const res = await request(admin)
+      .put(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const updatedLoyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+    expect(updatedLoyaltyTask).toEqual(
+      expect.objectContaining(
+        updateAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('get ReTweetTwitter LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active)),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('delete ReTweetTwitter LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+
+    expect(loyaltyTask).toBe(undefined);
+  });
+
+  test('create Suggestion LoyaltyTask', async () => {
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
+    expect(loyaltyTask).toEqual(
+      expect.objectContaining(
+        createAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+  });
+
+  test('update Suggestion LoyaltyTask', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+
+    const res = await request(admin)
+      .put(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const updatedLoyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+    expect(updatedLoyaltyTask).toEqual(
+      expect.objectContaining(
+        updateAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('get Suggestion LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active)),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('delete Suggestion LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+
+    expect(loyaltyTask).toBe(undefined);
+  });
+
+  test('create Email LoyaltyTask', async () => {
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
+    expect(loyaltyTask).toEqual(
+      expect.objectContaining(
+        createAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+  });
+
+  test('update Email LoyaltyTask', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+
+    const res = await request(admin)
+      .put(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const updatedLoyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+    expect(updatedLoyaltyTask).toEqual(
+      expect.objectContaining(
+        updateAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('get Email LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active)),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('delete Email LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Email, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+
+    expect(loyaltyTask).toBe(undefined);
+  });
+
+  test('create JoinDiscord LoyaltyTask', async () => {
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
+    expect(loyaltyTask).toEqual(
+      expect.objectContaining(
+        createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+  });
+
+  test('update JoinDiscord LoyaltyTask', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+
+    const res = await request(admin)
+      .put(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const updatedLoyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+    expect(updatedLoyaltyTask).toEqual(
+      expect.objectContaining(
+        updateAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('get JoinDiscord LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active)),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('delete JoinDiscord LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+
+    expect(loyaltyTask).toBe(undefined);
+  });
+  test('create RoleDiscord LoyaltyTask', async () => {
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
+    expect(loyaltyTask).toEqual(
+      expect.objectContaining(
+        createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+  });
+
+  test('update RoleDiscord LoyaltyTask', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+
+    const res = await request(admin)
+      .put(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send(updateAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active));
+    expect(res.statusCode).toBe(200);
+
+    const updatedLoyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, savedLoyaltyTask.id);
+    expect(updatedLoyaltyTask).toEqual(
+      expect.objectContaining(
+        updateAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      ),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('get RoleDiscord LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual(
+      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active)),
+    );
+    await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
+  });
+
+  test('delete RoleDiscord LoyaltyTask by Id', async () => {
+    const savedLoyaltyTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
       .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
