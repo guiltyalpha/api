@@ -12,7 +12,7 @@ import {
   failedCreateLoyaltyProject,
   updatedLoyaltyProject,
 } from '../../../assets/loyaltyProject';
-import { dbClear, dbConnection, TestDb } from '../../../testDb';
+import { dbConnection, TestDb } from '../../../testDb';
 import { LoyaltyProject } from './../../../../src/db/entity/LoyaltyProject';
 
 describe('test admin loyalty project endpoints', () => {
@@ -53,10 +53,10 @@ describe('test admin loyalty project endpoints', () => {
       .send(createLoyaltyProject(AssetLoyaltyProjectType.Active));
     expect(res.statusCode).toBe(200);
 
-    const updatedLoyaltyProject = await db.findOneById<LoyaltyProject>(LoyaltyProject, savedLoyaltyProject.id);
-    expect(updatedLoyaltyProject).toEqual(expect.objectContaining(updatedLoyaltyProject));
+    const updLoyaltyProject = await db.findOneById<LoyaltyProject>(LoyaltyProject, savedLoyaltyProject.id);
+    expect(updLoyaltyProject).toEqual(expect.objectContaining(updatedLoyaltyProject));
 
-    await db.deleteById(LoyaltyProject, updatedLoyaltyProject.id);
+    await db.deleteById(LoyaltyProject, updLoyaltyProject.id);
   });
 
   test('get LoyaltyProject by Id', async () => {
