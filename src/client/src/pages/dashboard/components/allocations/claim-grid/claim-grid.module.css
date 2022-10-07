@@ -1,8 +1,0 @@
-.decor {
-  flex: 1;
-  margin: 0 5px 5px;
-  background-image: linear-gradient(to right, var(--text-color-3) 33%, rgba(255,255,255,0) 0%);
-  background-position: bottom;
-  background-size: 6px 1px;
-  background-repeat: repeat-x;
-}

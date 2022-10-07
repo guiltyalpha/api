@@ -3,6 +3,7 @@ import { logger } from './../shared/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
 import { encodeEmailsInProgress } from './services/encodeEmails';
+import { encodeWallets } from './services/encodeWallets';
 
 const log = logger(__filename);
 
@@ -17,6 +18,7 @@ const init = async () => {
   });
 
   await encodeEmailsInProgress();
+  await encodeWallets();
 
   const httpServer = server.listen(config.APP_PORT); //for websocket connection
 
