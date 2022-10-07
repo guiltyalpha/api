@@ -51,7 +51,7 @@
     "eslint-plugin-react": "^7.29.4",
     "jest": "^27.5.1",
     "jest-sonar-reporter": "^2.0.0",
-    "nodemon": "^2.0.15",
+    "nodemon": "^2.0.20",
     "pino-pretty": "^9.1.0",
     "prettier": "^2.5.1",
     "supertest": "^6.2.2",
@@ -80,6 +80,6 @@
     "swagger-ui-express": "^4.4.0",
     "tsoa": "^4.1.0",
     "typeorm": "^0.2.41",
-    "web3": "^1.7.1"
+    "web3": "^1.8.0"
   }
 }
