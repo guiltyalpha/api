@@ -1,6 +1,6 @@
 import 'jest';
 import request from 'supertest';
-import { Connection } from 'typeorm';
+import { Connection, In } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
@@ -90,6 +90,54 @@ describe('test server loyalty projects endpoint', () => {
           },
           {
             total: fulfilledAvailableTask.points + fulfilledExpiredTask.points,
+            available: fulfilledAvailableTask.points,
+            earned: 0,
+          },
+          ['Quest'],
+        ),
+      ),
+    );
+
+    await db.deleteByIds(LoyaltyProject, [activeLoyaltyProject.id]);
+  });
+
+  test('test loyaltyProject with Active and InFuture tasks', async () => {
+    const activeLoyaltyProject = await db.save<LoyaltyProject>(
+      LoyaltyProject,
+      createLoyaltyProject(AssetLoyaltyProjectType.Active),
+    );
+
+    const fulfilledAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    // fulfilled InFuture Task
+    await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.InFuture, activeLoyaltyProject.id),
+    );
+
+    const res = await request(server)
+      .get(`/api/loyalty-projects`)
+      .set('Authorization', 'bearer ' + bearer);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.all.length).toBe(1);
+    expect(res.body.participated.length).toBe(0);
+
+    const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
+
+    expect(respondedActiveLoyaltyProject).toEqual(
+      expect.objectContaining(
+        frontendLoyaltyTask(
+          activeLoyaltyProject,
+          {
+            total: 1,
+            done: 0,
+          },
+          {
+            total: fulfilledAvailableTask.points,
             available: fulfilledAvailableTask.points,
             earned: 0,
           },

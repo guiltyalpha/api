@@ -5,6 +5,7 @@ export enum AssetLoyaltyTaskStatus {
   ActiveWithDates,
   Expired,
   Done,
+  InFuture,
 }
 
 export const createAssetLoyaltyTask = (
@@ -134,6 +135,11 @@ const getTaskDates = (taskStatus: AssetLoyaltyTaskStatus) => {
         startAt: assetTaskDates.start,
         endAt: assetTaskDates.endExpired,
       };
+    case AssetLoyaltyTaskStatus.InFuture:
+      return {
+        startAt: assetTaskDates.startInFuture,
+        endAt: assetTaskDates.endActive,
+      };
     // ACTIVE
     default:
       return {
@@ -147,6 +153,7 @@ const NOW = new Date();
 
 const assetTaskDates = {
   start: new Date(NOW.getTime() - 10 * 24 * 60 * 60 * 1000),
+  startInFuture: new Date(NOW.getTime() + 5 * 24 * 60 * 60 * 1000),
   endExpired: new Date(NOW.getTime() - 1 * 1 * 60 * 60 * 1000),
   endActive: new Date(NOW.getTime() + 10 * 24 * 60 * 60 * 1000),
 };
