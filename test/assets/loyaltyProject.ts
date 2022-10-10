@@ -19,16 +19,21 @@ export const updatedLoyaltyProject = {
   avatar: 'updatedTestAvatar',
 };
 
-export const frontendLoyaltyTask = (loyaltyProject: LoyaltyProject) => {
+export const frontendLoyaltyTask = (
+  loyaltyProject: LoyaltyProject,
+  tasks: { total: number; done: number } = { total: 0, done: 0 },
+  points: { total: number; available: number; earned: number } = { total: 0, available: 0, earned: 0 },
+  taskTypes: string[] = [],
+) => {
   return {
     id: loyaltyProject.id,
     startAt: loyaltyProject.startAt.toISOString(),
     endAt: loyaltyProject.endAt.toISOString(),
     linkTitle: loyaltyProject.linkTitle,
     projectName: loyaltyProject.projectName,
-    tasks: { total: 0, done: 0 },
-    points: { total: 0, available: 0, earned: 0 },
-    taskTypes: [],
+    tasks,
+    points,
+    taskTypes,
     avatar: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.avatar}`,
     backgroundImage: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.backgroundImage}`,
     bucket: 'cnlp-public-dev',

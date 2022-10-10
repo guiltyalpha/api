@@ -1,11 +1,13 @@
 import 'jest';
 import request from 'supertest';
 import { Connection } from 'typeorm';
-import { LoyaltyProject } from '../../../../src/db/entity';
+import { LoyaltyProject, LoyaltyTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
+import { LoyaltyTaskType } from '../../../../src/shared/interfaces';
 import { getAuthToken } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
+import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 
 import { dbConnection, TestDb } from '../../../testDb';
 
@@ -24,14 +26,48 @@ describe('test server loyalty projects endpoint', () => {
     await connection.close();
   });
 
-  test('test loyaltyProject without tasks', async () => {
+  // test('test loyaltyProject without tasks', async () => {
+  //   const activeLoyaltyProject = await db.save<LoyaltyProject>(
+  //     LoyaltyProject,
+  //     createLoyaltyProject(AssetLoyaltyProjectType.Active),
+  //   );
+  //   const expiredLoyaltyProject = await db.save<LoyaltyProject>(
+  //     LoyaltyProject,
+  //     createLoyaltyProject(AssetLoyaltyProjectType.Expired),
+  //   );
+
+  //   const res = await request(server)
+  //     .get(`/api/loyalty-projects`)
+  //     .set('Authorization', 'bearer ' + bearer);
+
+  //   expect(res.statusCode).toBe(200);
+  //   expect(res.body.all.length).toBe(2);
+  //   expect(res.body.participated.length).toBe(0);
+  //   expect(res.body.taskTypes.length).toBe(0);
+
+  //   const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
+  //   const respondedExpiredLoyaltyProject = res.body.all.find((aProject) => aProject.id === expiredLoyaltyProject.id);
+
+  //   expect(respondedActiveLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(activeLoyaltyProject)));
+  //   expect(respondedExpiredLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(expiredLoyaltyProject)));
+
+  //   await db.deleteByIds(LoyaltyProject, [activeLoyaltyProject.id, expiredLoyaltyProject.id]);
+  // });
+
+  test('test loyaltyProject with Active and expired tasks', async () => {
     const activeLoyaltyProject = await db.save<LoyaltyProject>(
       LoyaltyProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
-    const expiredLoyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
-      createLoyaltyProject(AssetLoyaltyProjectType.Expired),
+
+    const fulfilledAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    const fulfilledExpiredTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Expired, activeLoyaltyProject.id),
     );
 
     const res = await request(server)
@@ -39,16 +75,29 @@ describe('test server loyalty projects endpoint', () => {
       .set('Authorization', 'bearer ' + bearer);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.all.length).toBe(2);
+    expect(res.body.all.length).toBe(1);
     expect(res.body.participated.length).toBe(0);
-    expect(res.body.taskTypes.length).toBe(0);
 
     const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
-    const respondedExpiredLoyaltyProject = res.body.all.find((aProject) => aProject.id === expiredLoyaltyProject.id);
 
-    expect(respondedActiveLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(activeLoyaltyProject)));
-    expect(respondedExpiredLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(expiredLoyaltyProject)));
+    expect(respondedActiveLoyaltyProject).toEqual(
+      expect.objectContaining(
+        frontendLoyaltyTask(
+          activeLoyaltyProject,
+          {
+            total: 2,
+            done: 0,
+          },
+          {
+            total: fulfilledAvailableTask.points + fulfilledExpiredTask.points,
+            available: fulfilledAvailableTask.points,
+            earned: 0,
+          },
+          ['Quest'],
+        ),
+      ),
+    );
 
-    await db.deleteByIds(LoyaltyProject, [activeLoyaltyProject.id, expiredLoyaltyProject.id]);
-  });
+    await db.deleteByIds(LoyaltyProject, [activeLoyaltyProject.id]);
+  }, 10000000);
 });
