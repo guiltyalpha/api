@@ -11,6 +11,8 @@ import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/
 
 import { dbConnection, TestDb } from '../../../testDb';
 
+const sumPoints = (tasks: LoyaltyTask[]) => tasks.reduce((prevValue, aTask) => prevValue + aTask.points, 0);
+
 describe('test server loyalty projects endpoint', () => {
   let connection: Connection;
   let bearer;
@@ -65,6 +67,16 @@ describe('test server loyalty projects endpoint', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
+    const visitLinkAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    const referralLinkAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
     const fulfilledExpiredTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Expired, activeLoyaltyProject.id),
@@ -85,15 +97,20 @@ describe('test server loyalty projects endpoint', () => {
         frontendLoyaltyTask(
           activeLoyaltyProject,
           {
-            total: 2,
+            total: 4,
             done: 0,
           },
           {
-            total: fulfilledAvailableTask.points + fulfilledExpiredTask.points,
-            available: fulfilledAvailableTask.points,
+            total: sumPoints([
+              fulfilledAvailableTask,
+              visitLinkAvailableTask,
+              referralLinkAvailableTask,
+              fulfilledExpiredTask,
+            ]),
+            available: sumPoints([fulfilledAvailableTask, visitLinkAvailableTask, referralLinkAvailableTask]),
             earned: 0,
           },
-          ['Quest'],
+          ['Quest', 'Refer friend', 'Visit site'],
         ),
       ),
     );
