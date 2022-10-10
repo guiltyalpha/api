@@ -1,3 +1,5 @@
+import { LoyaltyProject } from '../../src/db/entity';
+
 export enum AssetLoyaltyProjectType {
   Expired = 'expired',
   Active = 'active',
@@ -15,6 +17,26 @@ export const updatedLoyaltyProject = {
   projectDescription: 'updatedTestLoyaltyProjectDescription',
   backgroundImage: 'updatedTestBackgroundImage',
   avatar: 'updatedTestAvatar',
+};
+
+export const frontendLoyaltyTask = (loyaltyProject: LoyaltyProject) => {
+  return {
+    id: loyaltyProject.id,
+    startAt: loyaltyProject.startAt.toISOString(),
+    endAt: loyaltyProject.endAt.toISOString(),
+    linkTitle: loyaltyProject.linkTitle,
+    projectName: loyaltyProject.projectName,
+    tasks: { total: 0, done: 0 },
+    points: { total: 0, available: 0, earned: 0 },
+    taskTypes: [],
+    avatar: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.avatar}`,
+    backgroundImage: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.backgroundImage}`,
+    bucket: 'cnlp-public-dev',
+    media: loyaltyProject.media,
+    previewImage: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.previewImage}`,
+    projectDescription: loyaltyProject.projectDescription,
+    shortDescription: loyaltyProject.shortDescription,
+  };
 };
 
 export const failedCreateLoyaltyProject = {

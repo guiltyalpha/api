@@ -1,4 +1,4 @@
-import { Connection, FindManyOptions, getManager } from 'typeorm';
+import { Connection, FindManyOptions, getManager, In } from 'typeorm';
 
 import { entities } from '../src/db/entity';
 import { initDBConnection } from '../src/db/initDBConnection';
@@ -74,5 +74,9 @@ export class TestDb {
 
   deleteById(Entity, id) {
     return this.connection.getRepository(Entity).delete(id);
+  }
+
+  deleteByIds(Entity, ids: number[]) {
+    return this.connection.getRepository(Entity).delete({ id: In(ids) });
   }
 }
