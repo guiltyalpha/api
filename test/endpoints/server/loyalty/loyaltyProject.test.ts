@@ -77,6 +77,36 @@ describe('test server loyalty projects endpoint', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
+    const suggestionAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Suggestion, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    const followTwitterAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.FollowTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    const mentionTwitterAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    const reTweetTwitterAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    const joinDiscordAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
+    const roleDiscordAvailableTask = await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+    );
+
     const fulfilledExpiredTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Expired, activeLoyaltyProject.id),
@@ -97,7 +127,7 @@ describe('test server loyalty projects endpoint', () => {
         frontendLoyaltyTask(
           activeLoyaltyProject,
           {
-            total: 4,
+            total: 10,
             done: 0,
           },
           {
@@ -105,12 +135,28 @@ describe('test server loyalty projects endpoint', () => {
               fulfilledAvailableTask,
               visitLinkAvailableTask,
               referralLinkAvailableTask,
+              suggestionAvailableTask,
+              followTwitterAvailableTask,
+              mentionTwitterAvailableTask,
+              reTweetTwitterAvailableTask,
+              joinDiscordAvailableTask,
+              roleDiscordAvailableTask,
               fulfilledExpiredTask,
             ]),
-            available: sumPoints([fulfilledAvailableTask, visitLinkAvailableTask, referralLinkAvailableTask]),
+            available: sumPoints([
+              fulfilledAvailableTask,
+              visitLinkAvailableTask,
+              referralLinkAvailableTask,
+              suggestionAvailableTask,
+              followTwitterAvailableTask,
+              mentionTwitterAvailableTask,
+              reTweetTwitterAvailableTask,
+              joinDiscordAvailableTask,
+              roleDiscordAvailableTask,
+            ]),
             earned: 0,
           },
-          ['Quest', 'Refer friend', 'Visit site'],
+          ['Quest', 'Social interaction', 'Suggestions', 'Refer friend', 'Visit site'],
         ),
       ),
     );
