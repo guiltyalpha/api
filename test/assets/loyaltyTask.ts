@@ -1,3 +1,4 @@
+import { LoyaltyTask } from '../../src/db/entity';
 import { LoyaltyTaskType } from '../../src/shared/interfaces';
 
 export enum AssetLoyaltyTaskStatus {
@@ -46,6 +47,50 @@ export const updateAssetLoyaltyTask = (
     ...createAssetLoyaltyTask(taskType, taskStatus, loyaltyProjectId),
     ...baseInfo,
   };
+};
+
+export const doneAssetLoyaltyTask = (
+  loyaltyTask: LoyaltyTask,
+): { completedAt: Date; loyaltyTaskId: number; body?: any } => {
+  const base = {
+    completedAt: assetTaskDates.completed,
+    loyaltyTaskId: loyaltyTask.id,
+  };
+  switch (loyaltyTask.type) {
+    case LoyaltyTaskType.Fulfilled:
+      return {
+        ...base,
+        body: {
+          answer: 'correctAnswer1',
+        },
+      };
+    case LoyaltyTaskType.ReferralLink:
+      return {
+        ...base,
+        body: {
+          redirectLink: 'https://google.com',
+          description: 'Test description ReferralLink Loyalty Task',
+        },
+      };
+    case LoyaltyTaskType.Suggestion:
+      return {
+        ...base,
+        body: {
+          email: '9ac783a8037b7aa2dec08bb9f53189a3:5624ff84878d69434363d1fc380e',
+          description: 'Test description ReferralLink Loyalty Task',
+        },
+      };
+    case LoyaltyTaskType.Email:
+      return {
+        ...base,
+        body: {
+          email: '9ac783a8037b7aa2dec08bb9f53189a3:5624ff84878d69434363d1fc380e',
+        },
+      };
+
+    default:
+      return base;
+  }
 };
 
 const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
@@ -156,4 +201,5 @@ const assetTaskDates = {
   startInFuture: new Date(NOW.getTime() + 5 * 24 * 60 * 60 * 1000),
   endExpired: new Date(NOW.getTime() - 1 * 1 * 60 * 60 * 1000),
   endActive: new Date(NOW.getTime() + 10 * 24 * 60 * 60 * 1000),
+  completed: new Date(NOW.getTime() - 1 * 12 * 60 * 60 * 1000),
 };

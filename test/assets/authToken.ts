@@ -6,4 +6,4 @@ import { constants } from '../../src/server/config/constants';
 const { APP_SECRET } = getConfig();
 
 export const getAuthToken = () =>
-  sign({ wallet: '0x401f4E4E07092D49b4aeBcAFF3527BcB688846cf' }, APP_SECRET, { expiresIn: constants.jwt.expiresIn });
+  sign({ wallet: '0x401f4e4e07092d49b4aebcaff3527bcb688846cf' }, APP_SECRET, { expiresIn: constants.jwt.expiresIn });
