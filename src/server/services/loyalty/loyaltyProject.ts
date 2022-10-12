@@ -23,17 +23,14 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
-  const loyaltyProjects = await getRepository(LoyaltyProject)
-    .createQueryBuilder('loyaltyProject')
-    .leftJoinAndSelect('loyaltyProject.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
-    .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
-    .getMany();
+  const loyaltyProjects = await getRepository(LoyaltyProject).find({
+    relations: ['loyaltyTasks', 'loyaltyProjectProgresses'],
+  });
 
-  const investor = await getRepository(Investor)
-    .createQueryBuilder('investor')
-    .where('investor.wallet = :wallet', { wallet })
-    .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
-    .getOne();
+  const investor = await getRepository(Investor).findOne({
+    where: { wallet },
+    relations: ['loyaltyProjectProgresses'],
+  });
 
   const response: GetLoyaltyProjects = {
     participated: [],
