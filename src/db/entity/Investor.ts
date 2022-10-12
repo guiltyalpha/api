@@ -12,6 +12,7 @@ import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterToken } from './TwitterTokens';
+import { encrypt } from '../helpers';
 
 @Entity()
 export class Investor {
@@ -20,6 +21,7 @@ export class Investor {
 
   @Column('varchar', {
     unique: true,
+    transformer: encrypt,
   })
   wallet!: string;
 

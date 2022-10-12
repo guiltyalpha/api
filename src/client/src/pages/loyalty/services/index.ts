@@ -1,1 +1,0 @@
-export { LoyaltyService } from './LoyaltyService';
