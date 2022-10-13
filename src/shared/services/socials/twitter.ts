@@ -9,7 +9,6 @@ import { logger } from '../../logger';
 import { getInvestor } from '../investor';
 import { SocialAuthError } from '../../errors/SocialAuthError';
 import { OAuth } from 'oauth';
-import { TwitterOauthDto } from '../../../server/types/dto/auth/twitter';
 
 const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET, TWITTER_APP_BEARER_TOKEN } = getConfig();
 
@@ -35,9 +34,11 @@ function getOAuthRequestToken(): Promise<{ oauthRequestToken: string; oauthReque
   });
 }
 
-function getOAuthAccessTokenWith(
-  twitterOauthDto: TwitterOauthDto,
-): Promise<{ oauthAccessToken: string; oauthAccessTokenSecret: string; results }> {
+function getOAuthAccessTokenWith(twitterOauthDto: {
+  oauthRequestToken: string;
+  oauthRequestTokenSecret: string;
+  oauthVerifier: string;
+}): Promise<{ oauthAccessToken: string; oauthAccessTokenSecret: string; results }> {
   return new Promise((resolve, reject) => {
     oauthConsumer.getOAuthAccessToken(
       twitterOauthDto.oauthRequestToken,
@@ -62,7 +63,7 @@ export const twitterGenerateLoginUrlService = async () => {
   };
 };
 
-export const twitterGetOauthTokenAndUserService = async (twitterOauthDto: TwitterOauthDto, wallet: string) => {
+export const twitterGetOauthTokenAndUserService = async (twitterOauthDto, wallet: string) => {
   const { oauthAccessToken, oauthAccessTokenSecret, results } = await getOAuthAccessTokenWith(twitterOauthDto);
 
   await twitterSaveToken(
