@@ -80,28 +80,44 @@ export const twitterGetOauthTokenAndUserService = async (twitterOauthDto, wallet
   };
 };
 
+const twitterAPIGetFollowers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  userId: string,
+): Promise<{
+  users: any;
+  previous_cursor: number;
+  previous_cursor_str: string;
+  next_cursor: number;
+  next_cursor_str: string;
+}> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `https://api.twitter.com/1.1/friends/list.json?user_id=${userId}&count=5000`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
 export const twitterGetFollowingService = async (
   wallet: string,
 ): Promise<
-  Array<{
-    id: string;
-    name: string;
+  {
     username: string;
-  }>
+  }[]
 > => {
-  return [];
-  // const { bearer, twitterId } = await twitterGetTokenObject(wallet);
-  // const { data } = await axios
-  //   .get(constants.twitter.getApiUserUrl + twitterId + '/following', {
-  //     headers: {
-  //       Authorization: bearer,
-  //     },
-  //   })
-  //   .catch((error: AxiosError) => {
-  //     log.error(error.response?.data, 'Error twitter api get following');
-  //     throw new Error('Error twitter api get following');
-  //   });
-  // return data.data || [];
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const result = await twitterAPIGetFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch((error) => {
+    log.error(error, 'Error twitter api get friends');
+    throw new Error('Error twitter api get friends');
+  });
+  return result.users.map((aUser) => {
+    return { username: aUser.screen_name };
+  });
 };
 
 export const twitterGetMentionsService = async (
