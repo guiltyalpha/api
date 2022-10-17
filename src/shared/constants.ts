@@ -1,5 +1,7 @@
 export const constants = {
   twitter: {
+    oauthRequest: 'https://twitter.com/oauth/request_token',
+    oauthAccess: 'https://twitter.com/oauth/access_token',
     authorizeUrl: 'https://twitter.com/i/oauth2/authorize',
     getTokenUrl: 'https://api.twitter.com/2/oauth2/token',
     getApiUserUrl: 'https://api.twitter.com/2/users/',

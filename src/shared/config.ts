@@ -110,12 +110,12 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWITTER_CLIENT_ID!: string;
+  TWITTER_CONSUMER_KEY!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWITTER_BASIC_AUTHORIZATION_TOKEN!: string;
+  TWITTER_CONSUMER_SECRET!: string;
 
   @Expose()
   @IsString()

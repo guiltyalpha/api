@@ -1,4 +1,3 @@
-import { URLSearchParams } from 'url';
 import { getRepository } from 'typeorm';
 import axios, { AxiosError } from 'axios';
 
@@ -9,105 +8,116 @@ import { TwitterTokenObject } from '../../interfaces';
 import { logger } from '../../logger';
 import { getInvestor } from '../investor';
 import { SocialAuthError } from '../../errors/SocialAuthError';
+import { OAuth } from 'oauth';
+
+const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET, TWITTER_APP_BEARER_TOKEN } = getConfig();
+
+const oauthConsumer = new OAuth(
+  constants.twitter.oauthRequest,
+  constants.twitter.oauthAccess,
+  TWITTER_CONSUMER_KEY,
+  TWITTER_CONSUMER_SECRET,
+  '1.0A',
+  TWITTER_CALLBACK_URL,
+  'HMAC-SHA1',
+);
 
 const log = logger(__filename);
 
-const { TWITTER_CLIENT_ID, TWITTER_CALLBACK_URL, TWITTER_BASIC_AUTHORIZATION_TOKEN, TWITTER_APP_BEARER_TOKEN } =
-  getConfig();
+function getOAuthRequestToken(): Promise<{ oauthRequestToken: string; oauthRequestTokenSecret: string; results }> {
+  return new Promise((resolve, reject) => {
+    oauthConsumer.getOAuthRequestToken((error, oauthRequestToken, oauthRequestTokenSecret, results) =>
+      error
+        ? reject(new Error('Error getting OAuth request token'))
+        : resolve({ oauthRequestToken, oauthRequestTokenSecret, results }),
+    );
+  });
+}
+
+function getOAuthAccessTokenWith(twitterOauthDto: {
+  oauthRequestToken: string;
+  oauthRequestTokenSecret: string;
+  oauthVerifier: string;
+}): Promise<{ oauthAccessToken: string; oauthAccessTokenSecret: string; results }> {
+  return new Promise((resolve, reject) => {
+    oauthConsumer.getOAuthAccessToken(
+      twitterOauthDto.oauthRequestToken,
+      twitterOauthDto.oauthRequestTokenSecret,
+      twitterOauthDto.oauthVerifier,
+      function (error, oauthAccessToken, oauthAccessTokenSecret, results) {
+        return error
+          ? reject(new Error('Error getting OAuth access token'))
+          : resolve({ oauthAccessToken, oauthAccessTokenSecret, results });
+      },
+    );
+  });
+}
 
 export const twitterGenerateLoginUrlService = async () => {
-  return (
-    `${constants.twitter.authorizeUrl}?response_type=code` +
-    `&client_id=${TWITTER_CLIENT_ID}&redirect_uri=${TWITTER_CALLBACK_URL}` +
-    `&scope=${constants.twitter.scope}&state=state&code_challenge=challenge&code_challenge_method=plain`
-  );
-};
+  const { oauthRequestToken, oauthRequestTokenSecret } = await getOAuthRequestToken();
 
-export const twitterGetOauthTokenAndUserService = async (code: string, wallet: string) => {
-  const params = new URLSearchParams({
-    code,
-    grant_type: 'authorization_code',
-    client_id: TWITTER_CLIENT_ID,
-    redirect_uri: TWITTER_CALLBACK_URL,
-    code_verifier: 'challenge',
-  });
-
-  const headers = {
-    'Content-Type': 'application/x-www-form-urlencoded',
-    Authorization: `Basic ${TWITTER_BASIC_AUTHORIZATION_TOKEN}`,
-  };
-
-  const { data } = await axios
-    .post(constants.twitter.getTokenUrl, params.toString(), { headers })
-    .catch((error: AxiosError) => {
-      log.error(error.response?.data, 'Error twitter api get auth token');
-      throw new Error('Error twitter api get auth token');
-    });
-
-  const user = await getUserInfo(data.access_token);
-  await twitterSaveOrUpdateToken(generateTwitterObject({ ...data, twitterId: user.id }), wallet);
-  return user;
-};
-
-export const twitterRefreshTokenService = async (
-  twitterToken: TwitterToken,
-  wallet: string,
-): Promise<TwitterTokenObject> => {
-  const params = new URLSearchParams({
-    refresh_token: twitterToken.refreshToken,
-    grant_type: 'refresh_token',
-    client_id: TWITTER_CLIENT_ID,
-  });
-
-  const headers = {
-    'Content-Type': 'application/x-www-form-urlencoded',
-    Authorization: `Basic ${TWITTER_BASIC_AUTHORIZATION_TOKEN}`,
-  };
-
-  const { data } = await axios
-    .post(constants.twitter.getTokenUrl, params.toString(), { headers })
-    .catch((error: AxiosError) => {
-      log.error(error.response?.data, 'Error twitter api refresh auth token');
-      throw new SocialAuthError();
-    });
-
-  const twitterObject = generateTwitterObject({ ...data, twitterId: twitterToken.twitterId });
-
-  await twitterSaveOrUpdateToken(twitterObject, wallet);
-
-  return twitterObject;
-};
-
-const generateTwitterObject = (data): TwitterTokenObject => {
   return {
-    twitterId: data.twitterId,
-    accessToken: data.access_token,
-    refreshToken: data.refresh_token,
-    expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
+    authorizationUrl: `https://api.twitter.com/oauth/authorize?oauth_token=${oauthRequestToken}`,
+    oauthRequestToken,
+    oauthRequestTokenSecret,
   };
 };
+
+export const twitterGetOauthTokenAndUserService = async (twitterOauthDto, wallet: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret, results } = await getOAuthAccessTokenWith(twitterOauthDto);
+
+  await twitterSaveToken(
+    {
+      twitterId: results.user_id,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+    },
+    wallet,
+  );
+  return {
+    twitterId: results.user_id,
+    username: results.screen_name,
+  };
+};
+
+const twitterAPIGetFollowers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  userId: string,
+): Promise<{
+  users: any;
+  previous_cursor: number;
+  previous_cursor_str: string;
+  next_cursor: number;
+  next_cursor_str: string;
+}> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `https://api.twitter.com/1.1/friends/list.json?user_id=${userId}&count=5000`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
 
 export const twitterGetFollowingService = async (
   wallet: string,
 ): Promise<
-  Array<{
-    id: string;
-    name: string;
+  {
     username: string;
-  }>
+  }[]
 > => {
-  const { bearer, twitterId } = await twitterGetTokenObject(wallet);
-  const { data } = await axios
-    .get(constants.twitter.getApiUserUrl + twitterId + '/following', {
-      headers: {
-        Authorization: bearer,
-      },
-    })
-    .catch((error: AxiosError) => {
-      log.error(error.response?.data, 'Error twitter api get following');
-      throw new Error('Error twitter api get following');
-    });
-  return data.data || [];
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const result = await twitterAPIGetFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch((error) => {
+    log.error(error, 'Error twitter api get friends');
+    throw new Error('Error twitter api get friends');
+  });
+  return result.users.map((aUser) => {
+    return { username: aUser.screen_name };
+  });
 };
 
 export const twitterGetMentionsService = async (
@@ -120,18 +130,19 @@ export const twitterGetMentionsService = async (
     author_id: string;
   }>
 > => {
-  const { bearer } = await twitterGetTokenObject(wallet);
-  const { data } = await axios
-    .get(constants.twitter.getApiUserUrl + accountId + '/mentions?expansions=author_id', {
-      headers: {
-        Authorization: bearer,
-      },
-    })
-    .catch((error: AxiosError) => {
-      log.error(error.response?.data, 'Error twitter api get mentions');
-      throw new Error('Error twitter api get mentions');
-    });
-  return data.data || [];
+  return [];
+  // const { bearer } = await twitterGetTokenObject(wallet);
+  // const { data } = await axios
+  //   .get(constants.twitter.getApiUserUrl + accountId + '/mentions?expansions=author_id', {
+  //     headers: {
+  //       Authorization: bearer,
+  //     },
+  //   })
+  //   .catch((error: AxiosError) => {
+  //     log.error(error.response?.data, 'Error twitter api get mentions');
+  //     throw new Error('Error twitter api get mentions');
+  //   });
+  // return data.data || [];
 };
 
 export const twitterGetReTweetsService = async (
@@ -142,35 +153,36 @@ export const twitterGetReTweetsService = async (
     id: string;
   }>
 > => {
-  const { bearer } = await twitterGetTokenObject(wallet);
+  return [];
+  // const { bearer } = await twitterGetTokenObject(wallet);
 
-  const responseResult = await Promise.all([
-    axios.get(constants.twitter.getApiTweetUrl + tweetId + '/retweeted_by', {
-      headers: {
-        Authorization: bearer,
-      },
-    }),
-    axios.get(constants.twitter.getApiTweetUrl + tweetId + '/quote_tweets?tweet.fields=author_id', {
-      headers: {
-        Authorization: bearer,
-      },
-    }),
-  ]).catch((error: AxiosError) => {
-    log.error(error.response?.data, 'Error twitter api get retweeted_by');
-    throw new Error('Error twitter api get retweeted_by');
-  });
+  // const responseResult = await Promise.all([
+  //   axios.get(constants.twitter.getApiTweetUrl + tweetId + '/retweeted_by', {
+  //     headers: {
+  //       Authorization: bearer,
+  //     },
+  //   }),
+  //   axios.get(constants.twitter.getApiTweetUrl + tweetId + '/quote_tweets?tweet.fields=author_id', {
+  //     headers: {
+  //       Authorization: bearer,
+  //     },
+  //   }),
+  // ]).catch((error: AxiosError) => {
+  //   log.error(error.response?.data, 'Error twitter api get retweeted_by');
+  //   throw new Error('Error twitter api get retweeted_by');
+  // });
 
-  const result: any = [];
-  if (responseResult[0].data.data)
-    responseResult[0].data.data.forEach((element) => {
-      result.push(element);
-    });
-  if (responseResult[1].data.data)
-    responseResult[1].data.data.forEach((element) => {
-      result.push({ id: element.author_id });
-    });
+  // const result: any = [];
+  // if (responseResult[0].data.data)
+  //   responseResult[0].data.data.forEach((element) => {
+  //     result.push(element);
+  //   });
+  // if (responseResult[1].data.data)
+  //   responseResult[1].data.data.forEach((element) => {
+  //     result.push({ id: element.author_id });
+  //   });
 
-  return result;
+  // return result;
 };
 
 export const getTwitterIdByUsername = async (username: string) => {
@@ -194,26 +206,12 @@ export const twitterGetTwitterIdByWalletService = async (wallet: string) => {
 
 const twitterGetTokenObject = async (wallet: string) => {
   const twitterToken = await twitterGetToken(wallet);
-  if (!twitterToken) throw new Error(`'twitterToken doen't exist with this wallet`);
+  if (!twitterToken) throw new Error(`'twitterToken doesn't exist with this wallet`);
 
-  if (isTwitterTokenValid(twitterToken))
-    return {
-      bearer: `Bearer ${twitterToken.accessToken}`,
-      twitterId: twitterToken.twitterId,
-    };
-
-  const refreshedToken = await twitterRefreshTokenService(twitterToken, wallet);
-  return {
-    bearer: `Bearer ${refreshedToken.accessToken}`,
-    twitterId: twitterToken.twitterId,
-  };
+  return twitterToken;
 };
 
-const isTwitterTokenValid = (twitterTokenObject: TwitterTokenObject) => {
-  return Math.round(Date.now() / 1000) < new Date(twitterTokenObject.expiredIn).getTime();
-};
-
-const twitterSaveOrUpdateToken = async (tokenObject: TwitterTokenObject, wallet: string) => {
+const twitterSaveToken = async (tokenObject: TwitterTokenObject, wallet: string) => {
   let twitterToken = await twitterGetToken(wallet);
 
   if (!twitterToken) {
@@ -224,9 +222,8 @@ const twitterSaveOrUpdateToken = async (tokenObject: TwitterTokenObject, wallet:
   }
 
   twitterToken.twitterId = tokenObject.twitterId;
-  twitterToken.accessToken = tokenObject.accessToken;
-  twitterToken.refreshToken = tokenObject.refreshToken;
-  twitterToken.expiredIn = tokenObject.expiredIn;
+  twitterToken.oauthAccessToken = tokenObject.oauthAccessToken;
+  twitterToken.oauthAccessTokenSecret = tokenObject.oauthAccessTokenSecret;
 
   await getRepository(TwitterToken).save(twitterToken);
 };
@@ -240,18 +237,4 @@ const twitterGetToken = async (wallet: string) => {
       },
     },
   });
-};
-
-const getUserInfo = async (token: string) => {
-  const { data } = await axios
-    .get(constants.twitter.getApiUserUrl + 'me', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-    .catch((error: AxiosError) => {
-      log.error(error.response?.data, 'Error twitter api get userInfo');
-      throw new Error('Error twitter api get userInfo');
-    });
-  return data.data;
 };
