@@ -1,5 +1,6 @@
 import { getRepository } from 'typeorm';
 import axios, { AxiosError } from 'axios';
+import { OAuth } from 'oauth';
 
 import { getConfig } from '../../config';
 import { constants } from '../../constants';
@@ -7,8 +8,6 @@ import { TwitterToken } from '../../../db/entity';
 import { TwitterTokenObject } from '../../interfaces';
 import { logger } from '../../logger';
 import { getInvestor } from '../investor';
-import { SocialAuthError } from '../../errors/SocialAuthError';
-import { OAuth } from 'oauth';
 
 const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET, TWITTER_APP_BEARER_TOKEN } = getConfig();
 
@@ -129,6 +128,8 @@ const twitterAPIGetUserTimeline = (
     created_at: string;
     in_reply_to_user_id_str: string;
     in_reply_to_screen_name: string;
+    is_quote_status: boolean;
+    user: any;
   }[]
 > =>
   new Promise((resolve, reject) => {
@@ -160,44 +161,45 @@ export const twitterGetMentionsService = async (
   });
 };
 
-export const twitterGetReTweetsService = async (
-  wallet: string,
+const twitterAPIGetReTweet = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
   tweetId: string,
 ): Promise<
-  Array<{
-    id: string;
-  }>
-> => {
-  return [];
-  // const { bearer } = await twitterGetTokenObject(wallet);
+  {
+    user: any;
+  }[]
+> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiTweetReTweet}/${tweetId}.json?&count=100`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
 
-  // const responseResult = await Promise.all([
-  //   axios.get(constants.twitter.getApiTweetUrl + tweetId + '/retweeted_by', {
-  //     headers: {
-  //       Authorization: bearer,
-  //     },
-  //   }),
-  //   axios.get(constants.twitter.getApiTweetUrl + tweetId + '/quote_tweets?tweet.fields=author_id', {
-  //     headers: {
-  //       Authorization: bearer,
-  //     },
-  //   }),
-  // ]).catch((error: AxiosError) => {
-  //   log.error(error.response?.data, 'Error twitter api get retweeted_by');
-  //   throw new Error('Error twitter api get retweeted_by');
-  // });
-
-  // const result: any = [];
-  // if (responseResult[0].data.data)
-  //   responseResult[0].data.data.forEach((element) => {
-  //     result.push(element);
-  //   });
-  // if (responseResult[1].data.data)
-  //   responseResult[1].data.data.forEach((element) => {
-  //     result.push({ id: element.author_id });
-  //   });
-
-  // return result;
+export const twitterGetReTweetsService = async (wallet: string, tweetId: string): Promise<Array<string>> => {
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const result: string[] = [];
+  const resultRetweets = await twitterAPIGetReTweet(oauthAccessToken, oauthAccessTokenSecret, tweetId).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get Re Tweeters');
+      throw new Error('Error twitter api  get Re Tweeters');
+    },
+  );
+  const resultTimeline = await twitterAPIGetUserTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get user timeline');
+      throw new Error('Error twitter api  get user timeline');
+    },
+  );
+  result.push(...resultRetweets.map((aRecord) => aRecord.user.id_str));
+  result.push(...resultTimeline.filter((aRecord) => aRecord.is_quote_status).map((aRecord) => aRecord.user.id_str));
+  return result;
 };
 
 export const getTwitterIdByUsername = async (username: string) => {
