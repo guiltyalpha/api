@@ -57,7 +57,7 @@ export const twitterGenerateLoginUrlService = async () => {
   const { oauthRequestToken, oauthRequestTokenSecret } = await getOAuthRequestToken();
 
   return {
-    authorizationUrl: `https://api.twitter.com/oauth/authorize?oauth_token=${oauthRequestToken}`,
+    authorizationUrl: `${constants.twitter.oauthRedirectLink}?oauth_token=${oauthRequestToken}`,
     oauthRequestToken,
     oauthRequestTokenSecret,
   };
@@ -93,7 +93,7 @@ const twitterAPIGetFollowers = (
 }> =>
   new Promise((resolve, reject) => {
     oauthConsumer.get(
-      `https://api.twitter.com/1.1/friends/list.json?user_id=${userId}&count=5000`,
+      `${constants.twitter.getApiFriends}?user_id=${userId}&count=200`,
       oauthAccessToken,
       oauthAccessTokenSecret,
       (error, data, res) => {
