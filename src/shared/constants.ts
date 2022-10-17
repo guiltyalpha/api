@@ -1,5 +1,7 @@
 export const constants = {
   twitter: {
+    getApiFriends: 'https://api.twitter.com/1.1/friends/list.json',
+    oauthRedirectLink: 'https://api.twitter.com/oauth/authorize',
     oauthRequest: 'https://twitter.com/oauth/request_token',
     oauthAccess: 'https://twitter.com/oauth/access_token',
     authorizeUrl: 'https://twitter.com/i/oauth2/authorize',
