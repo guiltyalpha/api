@@ -120,29 +120,44 @@ export const twitterGetFollowingService = async (
   });
 };
 
+const twitterAPIGetUserTimeline = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  userId: string,
+): Promise<
+  {
+    created_at: string;
+    in_reply_to_user_id_str: string;
+    in_reply_to_screen_name: string;
+  }[]
+> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiUserTimeline}?user_id=${userId}&count=200&trim_user=1&exclude_replies=false&include_rts=false`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
 export const twitterGetMentionsService = async (
   wallet: string,
-  accountId: string,
-): Promise<
-  Array<{
-    id: string;
-    text: string;
-    author_id: string;
-  }>
-> => {
-  return [];
-  // const { bearer } = await twitterGetTokenObject(wallet);
-  // const { data } = await axios
-  //   .get(constants.twitter.getApiUserUrl + accountId + '/mentions?expansions=author_id', {
-  //     headers: {
-  //       Authorization: bearer,
-  //     },
-  //   })
-  //   .catch((error: AxiosError) => {
-  //     log.error(error.response?.data, 'Error twitter api get mentions');
-  //     throw new Error('Error twitter api get mentions');
-  //   });
-  // return data.data || [];
+): Promise<{ userTwitterId: string; userTwitterName: string; mentionedAt: string }[]> => {
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const result = await twitterAPIGetUserTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch((error) => {
+    log.error(error, 'Error twitter api get user timeline');
+    throw new Error('Error twitter api  get user timeline');
+  });
+  return result.map((anUser) => {
+    return {
+      userTwitterId: anUser.in_reply_to_user_id_str,
+      userTwitterName: anUser.in_reply_to_screen_name,
+      mentionedAt: anUser.created_at,
+    };
+  });
 };
 
 export const twitterGetReTweetsService = async (
