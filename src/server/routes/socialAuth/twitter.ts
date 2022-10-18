@@ -10,9 +10,9 @@ export const twitter = express.Router();
 
 twitter.get('/login', async (req, res, next) => {
   try {
-    const loginObject = await twitterGetLoginUrlService();
+    const authObject = await twitterGetLoginUrlService();
 
-    res.send(loginObject);
+    res.send(authObject);
   } catch (err) {
     next(err);
   }

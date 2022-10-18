@@ -5,12 +5,12 @@ import {
 } from './../../../shared/services/socials/twitter';
 
 export const twitterGetLoginUrlService = async () => {
-  const authorizationUrl = await twitterGenerateLoginUrlService();
+  const authObject = await twitterGenerateLoginUrlService();
 
-  return { authorizationUrl };
+  return authObject;
 };
 
 export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterOauthDto, wallet: string) => {
-  const user = await twitterGetOauthTokenAndUserService(twitterOauthDto.code, wallet);
+  const user = await twitterGetOauthTokenAndUserService(twitterOauthDto, wallet);
   return user;
 };
