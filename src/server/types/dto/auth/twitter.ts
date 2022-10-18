@@ -4,5 +4,13 @@ import { IsString } from 'class-validator';
 export class TwitterOauthDto {
   @Expose()
   @IsString()
-  code!: string;
+  oauthVerifier!: string;
+
+  @Expose()
+  @IsString()
+  oauthRequestToken!: string;
+
+  @Expose()
+  @IsString()
+  oauthRequestTokenSecret!: string;
 }
