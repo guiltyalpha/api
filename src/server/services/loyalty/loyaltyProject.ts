@@ -13,7 +13,7 @@ import {
   LoyaltyTask,
   LoyaltyTaskStatus,
   CommonLoyaltyTaskType,
-} from '../../../shared/interfaces';
+} from '../../../shared/interfaces/loyalty';
 import { getConfig } from '../../config';
 const log = logger(__filename);
 

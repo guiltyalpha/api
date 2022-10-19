@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { ReferralLinkLoyaltyTaskBody } from '../../../../shared/interfaces';
+import { ReferralLinkLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty';
 
 export const isReferralLinkLoyaltyTask = async (loyaltyTask: LoyaltyTask) => {
   const loyaltyBody = loyaltyTask.body as ReferralLinkLoyaltyTaskBody;

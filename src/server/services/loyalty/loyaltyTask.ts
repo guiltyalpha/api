@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import { encryptRefLink } from '../../services/crypto';
 
 import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
-import { LoyaltyTaskType, GetDashboardTaskBody, CompletedLoyaltyTask } from '../../../shared/interfaces';
+import { LoyaltyTaskType, GetDashboardTaskBody, CompletedLoyaltyTask } from '../../../shared/interfaces/loyalty';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -14,6 +14,7 @@ import {
   isJoinDiscordLoyaltyTask,
   isRoleDiscordLoyaltyTask,
   isEmailLoyaltyTask,
+  isReTweetQuoteTwitterLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -91,6 +92,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       break;
     case LoyaltyTaskType.ReTweetTwitter:
       result.status = await isReTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
+      result.status = await isReTweetQuoteTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.TweetTwitter:
       result.status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);

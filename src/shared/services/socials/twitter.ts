@@ -79,7 +79,7 @@ export const twitterGetOauthTokenAndUserService = async (twitterOauthDto, wallet
   };
 };
 
-const twitterAPIGetFollowers = (
+const twitterAPIGetFollowersUsername = (
   oauthAccessToken: string,
   oauthAccessTokenSecret: string,
   userId: string,
@@ -92,7 +92,7 @@ const twitterAPIGetFollowers = (
 }> =>
   new Promise((resolve, reject) => {
     oauthConsumer.get(
-      `${constants.twitter.getApiFriends}?user_id=${userId}&count=200`,
+      `${constants.twitter.getApiFriendsList}?user_id=${userId}&count=200`,
       oauthAccessToken,
       oauthAccessTokenSecret,
       (error, data, res) => {
@@ -102,7 +102,30 @@ const twitterAPIGetFollowers = (
     );
   });
 
-export const twitterGetFollowingService = async (
+const twitterAPIGetFollowersIds = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  userId: string,
+): Promise<{
+  ids: string[];
+  previous_cursor: number;
+  previous_cursor_str: string;
+  next_cursor: number;
+  next_cursor_str: string;
+}> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiFriendsIds}?user_id=${userId}&count=5000&stringify_ids=true`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
+export const twitterGetFollowingUsernameService = async (
   wallet: string,
 ): Promise<
   {
@@ -110,13 +133,24 @@ export const twitterGetFollowingService = async (
   }[]
 > => {
   const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
-  const result = await twitterAPIGetFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch((error) => {
-    log.error(error, 'Error twitter api get friends');
-    throw new Error('Error twitter api get friends');
-  });
+  const result = await twitterAPIGetFollowersUsername(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get friends');
+      throw new Error('Error twitter api get friends');
+    },
+  );
   return result.users.map((aUser) => {
     return { username: aUser.screen_name };
   });
+};
+
+export const twitterGetFollowingIdsService = async (wallet: string): Promise<string[]> => {
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const result = await twitterAPIGetFollowersIds(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch((error) => {
+    log.error(error, 'Error twitter api get friends');
+    throw new Error('Error twitter api get friends');
+  });
+  return result.ids;
 };
 
 const twitterAPIGetUserTimeline = (
@@ -161,7 +195,7 @@ export const twitterGetMentionsService = async (
   });
 };
 
-const twitterAPIGetReTweet = (
+const twitterAPIGetReTweets = (
   oauthAccessToken: string,
   oauthAccessTokenSecret: string,
   tweetId: string,
@@ -185,21 +219,24 @@ const twitterAPIGetReTweet = (
 export const twitterGetReTweetsService = async (wallet: string, tweetId: string): Promise<Array<string>> => {
   const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
   const result: string[] = [];
-  const resultRetweets = await twitterAPIGetReTweet(oauthAccessToken, oauthAccessTokenSecret, tweetId).catch(
+  const resultRetweets = await twitterAPIGetReTweets(oauthAccessToken, oauthAccessTokenSecret, tweetId).catch(
     (error) => {
       log.error(error, 'Error twitter api get Re Tweeters');
       throw new Error('Error twitter api  get Re Tweeters');
     },
   );
+  return resultRetweets.map((aRecord) => aRecord.user.id_str);
+};
+
+export const twitterGetQuoteReTweetsService = async (wallet: string, tweetId: string): Promise<Array<string>> => {
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
   const resultTimeline = await twitterAPIGetUserTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch(
     (error) => {
       log.error(error, 'Error twitter api get user timeline');
       throw new Error('Error twitter api  get user timeline');
     },
   );
-  result.push(...resultRetweets.map((aRecord) => aRecord.user.id_str));
-  result.push(...resultTimeline.filter((aRecord) => aRecord.is_quote_status).map((aRecord) => aRecord.user.id_str));
-  return result;
+  return resultTimeline.filter((aRecord) => aRecord.is_quote_status).map((aRecord) => aRecord.user.id_str);
 };
 
 export const getTwitterIdByUsername = async (username: string) => {

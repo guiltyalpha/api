@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
-import { LoyaltyTaskType } from '../../../shared/interfaces';
+import { LoyaltyTaskType } from '../../../shared/interfaces/loyalty';
 import { getTwitterIdByUsername } from '../../../shared/services/socials/twitter';
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
@@ -42,6 +42,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
     case LoyaltyTaskType.FollowTwitter:
       return {
         username: data.username,
+        userId: data.userId,
         description: data.description || null,
       };
     case LoyaltyTaskType.MentionTwitter:
@@ -56,6 +57,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
         description: data.description || null,
       };
     case LoyaltyTaskType.ReTweetTwitter:
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
       return {
         tweetId: data.tweetId,
         description: data.description || null,
@@ -94,6 +96,10 @@ export const createLoyaltyTask = async (
 
   if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
     createTaskDto.mentionUserId = await getTwitterIdByUsername(createTaskDto.mentionUserName);
+  }
+
+  if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
+    createTaskDto.userId = await getTwitterIdByUsername(createTaskDto.username);
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
