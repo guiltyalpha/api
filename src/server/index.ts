@@ -24,31 +24,31 @@ const init = async () => {
 
   log.info(`APP Server is running on port: ${config.APP_PORT}`);
 
-  // const gracefulShutdown = async () => {
-  //   try {
-  //     // await dbConnection.close();
-  //     log.info('DB gracefulShutdown.');
-  //   } catch (err) {
-  //     log.error(`Server shutdown error: ${err.message}`);
-  //   }
-  // };
+  const gracefulShutdown = async () => {
+    try {
+      // await dbConnection.close();
+      log.info('DB gracefulShutdown.');
+    } catch (err) {
+      log.error(`Server shutdown error: ${err.message}`);
+    }
+  };
 
-  // process.on('SIGINT', async () => {
-  //   if (process.env.ENV === 'local') return process.exit(1);
-  //   log.info('SIGINT signal received.');
-  //   await gracefulShutdown();
-  //   process.exit(1);
-  // });
+  process.on('SIGINT', async () => {
+    if (process.env.ENV === 'local') return process.exit(1);
+    log.info('SIGINT signal received.');
+    await gracefulShutdown();
+    process.exit(1);
+  });
 
-  // process.on('SIGTERM', async () => {
-  //   log.info('SIGTERM signal received.');
-  //   await gracefulShutdown();
-  //   process.exit(0);
-  // });
+  process.on('SIGTERM', async () => {
+    log.info('SIGTERM signal received.');
+    await gracefulShutdown();
+    process.exit(0);
+  });
 
-  // process.on('unhandledRejection', (reason, p) => {
-  //   log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
-  // });
+  process.on('unhandledRejection', (reason, p) => {
+    log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
+  });
 };
 
 init();
