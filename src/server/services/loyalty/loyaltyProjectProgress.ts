@@ -1,4 +1,3 @@
-import { email } from './../../routes/email';
 import * as correlator from 'correlation-id';
 import { getRepository } from 'typeorm';
 
@@ -11,17 +10,15 @@ const log = logger(__filename);
 
 export const updateLoyaltyProjectProgress = async (
   investor: Investor,
-  loyaltyTaskId: LoyaltyTask['id'],
+  loyaltyTask: LoyaltyTask,
   completedLoyaltyTaskBody?: any,
 ): Promise<CompletedLoyaltyTask> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgress' });
   $log.trace('updateLoyaltyProjectProgress');
 
-  const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail({ where: { id: loyaltyTaskId } });
   const loyaltyProjectProgress = await getLoyaltyProjectProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
   const taskAlreadyInDone = isTaskAlreadyInDone(loyaltyProjectProgress.completedLoyaltyTasks, loyaltyTask.id);
-
   if (taskAlreadyInDone) return taskAlreadyInDone;
 
   const completedTask: CompletedLoyaltyTask = {
@@ -29,8 +26,10 @@ export const updateLoyaltyProjectProgress = async (
     completedAt: new Date(),
   };
 
-  if (isTaskWithSavingBody(loyaltyTask.type) && completedLoyaltyTaskBody) {
-    completedTask.body = mappingSavingBody(loyaltyTask.type, completedLoyaltyTaskBody);
+  if (completedLoyaltyTaskBody) {
+    completedTask.body = completedLoyaltyTaskBody.email
+      ? { ...completedLoyaltyTaskBody, email: encryptData(completedLoyaltyTaskBody.email) }
+      : completedLoyaltyTaskBody;
   }
 
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
@@ -38,8 +37,7 @@ export const updateLoyaltyProjectProgress = async (
 
   await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
 
-  if ([LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(loyaltyTask.type))
-    completedTask.body.email = decryptData(completedTask.body.email);
+  if (completedTask.body.email) completedTask.body.email = decryptData(completedTask.body.email);
 
   return completedTask;
 };
@@ -66,19 +64,4 @@ const getLoyaltyProjectProgress = async (investorId: number, loyaltyProjectId: n
   loyaltyProjectProgress.loyaltyProject = loyaltyProject;
 
   return loyaltyProjectProgress;
-};
-
-const isTaskWithSavingBody = (taskType: LoyaltyTaskType) =>
-  [LoyaltyTaskType.Fulfilled, LoyaltyTaskType.ReferralLink, LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(
-    taskType,
-  );
-
-const mappingSavingBody = (taskType: LoyaltyTaskType, body) => {
-  if ([LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(taskType))
-    return {
-      ...body,
-      email: encryptData(body.email),
-    };
-
-  return body;
 };

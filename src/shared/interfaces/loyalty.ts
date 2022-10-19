@@ -77,6 +77,14 @@ export interface LoyaltyTask {
   status?: string;
 }
 
+export type AdditionalTwitterProgram = {
+  description: string[];
+  pointsPerLike?: number;
+  pointsPerComment?: number;
+  pointsPerReTweet?: number;
+  individualDuration?: number;
+};
+
 export type CompletedLoyaltyTask = {
   loyaltyTaskId: LoyaltyTask['id'];
   completedAt: Date;
@@ -180,6 +188,7 @@ export interface MentionTwitterLoyaltyTaskBody {
   mentionUserId: string;
   mentionUserName: string;
   description: string | null;
+  additionalTwitterProgram: AdditionalTwitterProgram | null;
 }
 
 export interface TweetTwitterLoyaltyTaskBody {
@@ -195,6 +204,7 @@ export interface ReTweetTwitterLoyaltyTaskBody {
 export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   tweetId: string;
   description: string | null;
+  additionalTwitterProgram: AdditionalTwitterProgram | null;
 }
 
 export interface SuggestionLoyaltyTaskBody {

@@ -348,12 +348,18 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "AdditionalTwitterProgram": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"individualDuration":{"dataType":"double"},"pointsPerReTweet":{"dataType":"double"},"pointsPerComment":{"dataType":"double"},"pointsPerLike":{"dataType":"double"},"description":{"dataType":"array","array":{"dataType":"string"},"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "MentionTwitterLoyaltyTaskBody": {
         "dataType": "refObject",
         "properties": {
             "mentionUserId": {"dataType":"string","required":true},
             "mentionUserName": {"dataType":"string","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "additionalTwitterProgram": {"dataType":"union","subSchemas":[{"ref":"AdditionalTwitterProgram"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -936,6 +942,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "mentionUserName": {"dataType":"string","required":true},
             "mentionUserId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "additionalProgram": {"dataType":"union","subSchemas":[{"ref":"AdditionalTwitterProgram"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
     },
@@ -993,6 +1000,7 @@ const models: TsoaRoute.Models = {
             "type": {"ref":"LoyaltyTaskType.ReTweetQuoteTwitter","required":true},
             "tweetId": {"dataType":"string","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "additionalProgram": {"dataType":"union","subSchemas":[{"ref":"AdditionalTwitterProgram"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
     },
@@ -1182,6 +1190,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "mentionUserId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "mentionUserName": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "additionalProgram": {"dataType":"union","subSchemas":[{"ref":"AdditionalTwitterProgram"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
     },
@@ -1224,6 +1233,7 @@ const models: TsoaRoute.Models = {
             "type": {"ref":"LoyaltyTaskType.ReTweetQuoteTwitter"},
             "tweetId": {"dataType":"string"},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "additionalProgram": {"dataType":"union","subSchemas":[{"ref":"AdditionalTwitterProgram"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
     },

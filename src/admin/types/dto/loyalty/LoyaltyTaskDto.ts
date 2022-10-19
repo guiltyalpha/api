@@ -1,4 +1,4 @@
-import { LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
+import { AdditionalTwitterProgram, LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
@@ -106,6 +106,7 @@ class CreateMentionTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   description?: string | null;
   mentionUserName!: string;
   mentionUserId?: string | null;
+  additionalProgram?: AdditionalTwitterProgram | null;
 }
 
 class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
@@ -113,6 +114,7 @@ class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string | null;
   mentionUserId?: string | null;
   mentionUserName?: string | null;
+  additionalProgram?: AdditionalTwitterProgram | null;
 }
 // MentionTwitter --------- END
 
@@ -148,12 +150,14 @@ class CreateReTweetQuoteTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReTweetQuoteTwitter;
   tweetId!: string;
   description?: string | null;
+  additionalProgram?: AdditionalTwitterProgram | null;
 }
 
 class UpdateReTweetQuoteTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReTweetQuoteTwitter;
   tweetId?: string;
   description?: string | null;
+  additionalProgram?: AdditionalTwitterProgram | null;
 }
 // ReTweetQuoteTwitter --------- END
 

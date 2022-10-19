@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
-import { encryptRefLink } from '../../services/crypto';
 
-import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
+import { encryptRefLink } from '../../services/crypto';
+import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress, Investor } from '../../../db/entity';
 import { LoyaltyTaskType, GetDashboardTaskBody, CompletedLoyaltyTask } from '../../../shared/interfaces/loyalty';
 import {
   isFollowTwitterLoyaltyTask,
@@ -19,17 +19,26 @@ import {
 
 import { getConfig } from '../../config';
 import { decryptData } from '../../../shared/crypto';
+import { updateLoyaltyProjectProgress } from './loyaltyProjectProgress';
 
 const config = getConfig();
 
 export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, body: any) => {
-  let result;
+  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+  const result = {
+    status: false,
+    body: {},
+  };
   const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
-
   if (!loyaltyTask) return result;
+
   const taskActive = await isTaskActive(loyaltyTask);
-  if (taskActive) {
-    result = await isTaskCompleted(wallet, loyaltyTask, body);
+  if (!taskActive) return result;
+
+  result.status = await isTaskCompleted(wallet, loyaltyTask, body);
+
+  if (result.status) {
+    result.body = await updateLoyaltyProjectProgress(investor, loyaltyTask, body);
   }
   return result;
 };
@@ -63,52 +72,47 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 };
 
 const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: any) => {
-  let result = {
-    status: false,
-    body: {},
-  };
+  let status = false;
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      result.status = await isFulfilledLoyaltyTask(wallet, loyaltyTask, body);
+      status = await isFulfilledLoyaltyTask(loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
-      result.status = true;
+      status = true;
       break;
     case LoyaltyTaskType.ReferralLink:
-      result = await isReferralLinkLoyaltyTask(loyaltyTask);
+      status = true;
       break;
     case LoyaltyTaskType.Suggestion:
       await isSuggestionLoyaltyTask(body);
-      result.status = true;
+      status = true;
       break;
     case LoyaltyTaskType.Email:
-      result.status = await isEmailLoyaltyTask(body);
+      status = await isEmailLoyaltyTask(body);
       break;
     case LoyaltyTaskType.FollowTwitter:
-      result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.MentionTwitter:
-      result.status = await isMentionTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isMentionTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetTwitter:
-      result.status = await isReTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isReTweetTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      result.status = await isReTweetQuoteTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isReTweetQuoteTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.TweetTwitter:
-      result.status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.JoinDiscord:
-      result.status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
+      status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.RoleDiscord:
-      result.status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
+      status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
-    default:
-      throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);
   }
-  return result;
+  return status;
 };
 
 export const getTasksBody = (

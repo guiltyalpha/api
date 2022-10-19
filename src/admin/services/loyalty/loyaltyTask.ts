@@ -50,6 +50,7 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
         mentionUserId: data.mentionUserId,
         mentionUserName: data.mentionUserName,
         description: data.description || null,
+        additionalProgram: data.additionalProgram || null,
       };
     case LoyaltyTaskType.TweetTwitter:
       return {
@@ -57,10 +58,15 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
         description: data.description || null,
       };
     case LoyaltyTaskType.ReTweetTwitter:
+      return {
+        tweetId: data.tweetId,
+        description: data.description || null,
+      };
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return {
         tweetId: data.tweetId,
         description: data.description || null,
+        additionalProgram: data.additionalProgram || null,
       };
     case LoyaltyTaskType.Suggestion:
       return {
