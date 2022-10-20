@@ -3,15 +3,21 @@ import { getRepository } from 'typeorm';
 
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
-import { CompletedLoyaltyTask, CompletedLoyaltyTasks, LoyaltyTaskType } from '../../../shared/interfaces/loyalty';
+import {
+  AdditionalProgramProgress,
+  CompletedLoyaltyTask,
+  CompletedLoyaltyTasks,
+  LoyaltyTaskType,
+} from '../../../shared/interfaces/loyalty';
 import { decryptData, encryptData } from '../../../shared/crypto';
+import { additionalProgram } from './additionalProgram';
 
 const log = logger(__filename);
 
 export const updateLoyaltyProjectProgress = async (
   investor: Investor,
   loyaltyTask: LoyaltyTask,
-  completedLoyaltyTaskBody?: any,
+  completedLoyaltyTaskBody: any,
 ): Promise<CompletedLoyaltyTask> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgress' });
   $log.trace('updateLoyaltyProjectProgress');
@@ -26,15 +32,21 @@ export const updateLoyaltyProjectProgress = async (
     completedAt: new Date(),
   };
 
-  if (completedLoyaltyTaskBody) {
-    completedTask.body = completedLoyaltyTaskBody.email
-      ? { ...completedLoyaltyTaskBody, email: encryptData(completedLoyaltyTaskBody.email) }
-      : completedLoyaltyTaskBody;
-  }
+  completedTask.body = completedLoyaltyTaskBody.email
+    ? { ...completedLoyaltyTaskBody, email: encryptData(completedLoyaltyTaskBody.email) }
+    : completedLoyaltyTaskBody;
 
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
-  loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
 
+  if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
+    completedTask.body.additionalProgram = await additionalProgram(
+      loyaltyTask,
+      loyaltyTask.body.additionalProgram,
+      investor.wallet,
+    );
+  }
+
+  loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
   await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
 
   if (completedTask.body.email) completedTask.body.email = decryptData(completedTask.body.email);

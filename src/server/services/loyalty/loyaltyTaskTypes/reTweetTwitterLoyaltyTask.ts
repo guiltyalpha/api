@@ -24,9 +24,6 @@ export const isReTweetQuoteTwitterLoyaltyTask = async (wallet: string, loyaltyTa
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
 
   const reTweets = await twitterGetQuoteReTweetsService(wallet, loyaltyTaskBody.tweetId);
-  const userTwitterId = await twitterGetTwitterIdByWalletService(wallet);
 
-  const isUserReTweeted = !!reTweets.find((aReTweetId) => aReTweetId === userTwitterId);
-
-  return isUserReTweeted;
+  return reTweets.length > 0;
 };

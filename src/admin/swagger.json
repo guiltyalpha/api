@@ -933,7 +933,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"AdditionalTwitterProgram": {
+			"AdditionalProgram": {
 				"properties": {
 					"individualDuration": {
 						"type": "number",
@@ -975,10 +975,10 @@
 						"type": "string",
 						"nullable": true
 					},
-					"additionalTwitterProgram": {
+					"additionalProgram": {
 						"allOf": [
 							{
-								"$ref": "#/components/schemas/AdditionalTwitterProgram"
+								"$ref": "#/components/schemas/AdditionalProgram"
 							}
 						],
 						"nullable": true
@@ -988,7 +988,7 @@
 					"mentionUserId",
 					"mentionUserName",
 					"description",
-					"additionalTwitterProgram"
+					"additionalProgram"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2679,12 +2679,7 @@
 						"nullable": true
 					},
 					"additionalProgram": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/AdditionalTwitterProgram"
-							}
-						],
-						"nullable": true
+						"$ref": "#/components/schemas/AdditionalProgram"
 					}
 				},
 				"required": [
@@ -2824,7 +2819,7 @@
 					"additionalProgram": {
 						"allOf": [
 							{
-								"$ref": "#/components/schemas/AdditionalTwitterProgram"
+								"$ref": "#/components/schemas/AdditionalProgram"
 							}
 						],
 						"nullable": true
@@ -3362,7 +3357,7 @@
 					"additionalProgram": {
 						"allOf": [
 							{
-								"$ref": "#/components/schemas/AdditionalTwitterProgram"
+								"$ref": "#/components/schemas/AdditionalProgram"
 							}
 						],
 						"nullable": true
@@ -3475,7 +3470,7 @@
 					"additionalProgram": {
 						"allOf": [
 							{
-								"$ref": "#/components/schemas/AdditionalTwitterProgram"
+								"$ref": "#/components/schemas/AdditionalProgram"
 							}
 						],
 						"nullable": true

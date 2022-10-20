@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { encryptRefLink } from '../../services/crypto';
 import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress, Investor } from '../../../db/entity';
-import { LoyaltyTaskType, GetDashboardTaskBody, CompletedLoyaltyTask } from '../../../shared/interfaces/loyalty';
+import { LoyaltyTaskType, CompletedLoyaltyTask } from '../../../shared/interfaces/loyalty';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -10,7 +10,6 @@ import {
   isReTweetTwitterLoyaltyTask,
   isTweetTwitterLoyaltyTask,
   isSuggestionLoyaltyTask,
-  isReferralLinkLoyaltyTask,
   isJoinDiscordLoyaltyTask,
   isRoleDiscordLoyaltyTask,
   isEmailLoyaltyTask,
@@ -38,7 +37,8 @@ export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number,
   result.status = await isTaskCompleted(wallet, loyaltyTask, body);
 
   if (result.status) {
-    result.body = await updateLoyaltyProjectProgress(investor, loyaltyTask, body);
+    const completedTaskData = await updateLoyaltyProjectProgress(investor, loyaltyTask, body);
+    result.body = loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investor.id);
   }
   return result;
 };
@@ -116,32 +116,14 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
 };
 
 export const getTasksBody = (
-  loyaltyTask: GetDashboardTaskBody,
+  loyaltyTask: LoyaltyTask,
   investorId?: number,
   loyaltyProjectProgress?: LoyaltyProjectProgress,
 ) => {
-  let body;
   const completedTaskData = loyaltyProjectProgress?.completedLoyaltyTasks.find(
     (clt) => clt.loyaltyTaskId === loyaltyTask.id,
   );
-
-  switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      body = fulfilledTaskBody(loyaltyTask.body, completedTaskData);
-      break;
-    case LoyaltyTaskType.Suggestion:
-      body = suggestionTaskBody(loyaltyTask.body, completedTaskData);
-      break;
-    case LoyaltyTaskType.Email:
-      body = emailTaskBody(loyaltyTask.body, completedTaskData);
-      break;
-    case LoyaltyTaskType.ReferralLink:
-      body = referralLinkTaskBody(loyaltyTask, investorId, completedTaskData);
-      break;
-    default:
-      body = defaultTaskBody(loyaltyTask.body, completedTaskData);
-  }
-  return body;
+  return loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investorId);
 };
 
 export const getActiveLoyaltyTask = (loyaltyTasks: LoyaltyTask[]) => {
@@ -152,6 +134,29 @@ export const getActiveLoyaltyTask = (loyaltyTasks: LoyaltyTask[]) => {
     if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
     return true;
   });
+};
+
+const loyaltyTaskBodyMapper = (
+  loyaltyTask: LoyaltyTask,
+  completedTaskData: CompletedLoyaltyTask | undefined,
+  investorId?: number,
+) => {
+  switch (loyaltyTask.type) {
+    case LoyaltyTaskType.Fulfilled:
+      return fulfilledTaskBody(loyaltyTask.body, completedTaskData);
+    case LoyaltyTaskType.Suggestion:
+      return suggestionTaskBody(loyaltyTask.body, completedTaskData);
+    case LoyaltyTaskType.Email:
+      return emailTaskBody(loyaltyTask.body, completedTaskData);
+    case LoyaltyTaskType.ReferralLink:
+      return referralLinkTaskBody(loyaltyTask, investorId, completedTaskData);
+    case LoyaltyTaskType.MentionTwitter:
+      return mentionTwitterTaskBody(loyaltyTask, completedTaskData);
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
+      return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTaskData);
+    default:
+      return defaultTaskBody(loyaltyTask.body, completedTaskData);
+  }
 };
 
 const fulfilledTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
@@ -207,6 +212,41 @@ const referralLinkTaskBody = (loyaltyTask, investorId?: number, completedTaskDat
     redirectLink:
       `${config.APP_HOST}reflink/` +
       encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+  };
+};
+
+const mentionTwitterTaskBody = (loyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  if (completedTaskData)
+    return {
+      description: loyaltyTask.body.description,
+      completedAt: completedTaskData.completedAt,
+      mentionUserName: loyaltyTask.body.mentionUserName,
+      additionalProgram: {
+        ...loyaltyTask.body.additionalProgram,
+        ...completedTaskData.body.additionalProgram,
+      },
+    };
+  return {
+    description: loyaltyTask.body.description,
+    additionalProgram: !!loyaltyTask.body.additionalProgram,
+    mentionUserName: loyaltyTask.body.mentionUserName,
+  };
+};
+const reTweetQuoteTwitterTaskBody = (loyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  if (completedTaskData)
+    return {
+      tweetId: loyaltyTask.body.tweetId,
+      description: loyaltyTask.body.description,
+      completedAt: completedTaskData.completedAt,
+      additionalProgram: {
+        ...loyaltyTask.body.additionalProgram,
+        ...completedTaskData.body.additionalProgram,
+      },
+    };
+  return {
+    tweetId: loyaltyTask.body.tweetId,
+    description: loyaltyTask.body.description,
+    additionalProgram: !!loyaltyTask.body.additionalProgram,
   };
 };
 

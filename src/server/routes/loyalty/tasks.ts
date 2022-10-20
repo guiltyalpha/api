@@ -1,7 +1,6 @@
 import { Router } from 'express';
 
 import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
-import { updateLoyaltyProjectProgress } from '../../services/loyalty/loyaltyProjectProgress';
 import { authMiddleware } from '../../middlewares/authValidating';
 
 export const tasks = Router();

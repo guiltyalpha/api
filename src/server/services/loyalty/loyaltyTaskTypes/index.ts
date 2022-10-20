@@ -1,6 +1,5 @@
 export { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
 export { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
-export { isReferralLinkLoyaltyTask } from './referralLinkLoyaltyTask';
 export { isMentionTwitterLoyaltyTask } from './mentionTwitterLoyaltyTask';
 export { isReTweetTwitterLoyaltyTask, isReTweetQuoteTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
 export { isTweetTwitterLoyaltyTask } from './tweetTwitterLoyaltyTask';

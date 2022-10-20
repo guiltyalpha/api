@@ -77,12 +77,19 @@ export interface LoyaltyTask {
   status?: string;
 }
 
-export type AdditionalTwitterProgram = {
+export type AdditionalProgram = {
   description: string[];
   pointsPerLike?: number;
   pointsPerComment?: number;
   pointsPerReTweet?: number;
   individualDuration?: number;
+};
+export type AdditionalProgramProgress = {
+  tweetId: string;
+  additionalProgramEndAt: Date;
+  likes?: number;
+  comments?: number;
+  reTweets?: number;
 };
 
 export type CompletedLoyaltyTask = {
@@ -91,17 +98,6 @@ export type CompletedLoyaltyTask = {
   body?: any;
 };
 export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
-
-export interface GetDashboardTaskBody {
-  id: number;
-  title: string;
-  points: number;
-  startAt?: Date | null;
-  endAt?: Date | null;
-  type: string;
-  body?: any;
-  status?: string;
-}
 
 export enum LoyaltyTaskStatus {
   Active = 'active',
@@ -188,7 +184,7 @@ export interface MentionTwitterLoyaltyTaskBody {
   mentionUserId: string;
   mentionUserName: string;
   description: string | null;
-  additionalTwitterProgram: AdditionalTwitterProgram | null;
+  additionalProgram: AdditionalProgram | null;
 }
 
 export interface TweetTwitterLoyaltyTaskBody {
@@ -204,7 +200,7 @@ export interface ReTweetTwitterLoyaltyTaskBody {
 export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   tweetId: string;
   description: string | null;
-  additionalTwitterProgram: AdditionalTwitterProgram | null;
+  additionalProgram: AdditionalProgram | null;
 }
 
 export interface SuggestionLoyaltyTaskBody {
