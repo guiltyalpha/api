@@ -1,19 +1,18 @@
-import { LoyaltyTask } from '../../../db/entity';
+import { LoyaltyTask } from '../../../../db/entity';
 import {
   AdditionalProgramProgress,
   LoyaltyTaskType,
   MentionTwitterLoyaltyTaskBody,
   AdditionalProgram,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../shared/interfaces/loyalty';
+} from '../../../../shared/interfaces/loyalty';
 import {
   twitterGetMentionsService,
   twitterGetQuoteReTweetsService,
   twitterGetTweetStatusService,
-  twitterGetTwitterIdByWalletService,
-} from '../../../shared/services/socials/twitter';
+} from '../../../../shared/services/socials/twitter';
 
-export const additionalProgram = async (
+export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,
   additionalProgram: AdditionalProgram,
   wallet: string,
@@ -27,7 +26,6 @@ export const additionalProgram = async (
   };
   if (additionalProgram.pointsPerReTweet) result.reTweets = tweetStatus.reTweets;
   if (additionalProgram.pointsPerLike) result.likes = tweetStatus.likes;
-  if (additionalProgram.pointsPerComment) result.comments = 0;
   return result;
 };
 
@@ -45,9 +43,7 @@ const getTweetId = async (loyaltyTask: LoyaltyTask, wallet: string) => {
     const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
     const quoteReTweets = await twitterGetQuoteReTweetsService(wallet, loyaltyTaskBody.tweetId);
 
-    const [quoteReTweet] = quoteReTweets
-      // .filter((reTweet) => reTweet.userTwitterId === userTwitterId)
-      .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+    const [quoteReTweet] = quoteReTweets.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
 
     return quoteReTweet.tweetId;
   }
@@ -58,14 +54,9 @@ const getAdditionalProgramEnd = (loyaltyTask: LoyaltyTask, additionalProgram: Ad
   const NOW = new Date().getTime();
   if (additionalProgram.individualDuration) {
     const endDurationDateTime = new Date(NOW + additionalProgram.individualDuration * 1000);
-    if (loyaltyTask.endAt) {
-      if (endDurationDateTime > loyaltyTask.endAt) return loyaltyTask.endAt;
-      return endDurationDateTime;
-    }
 
     if (endDurationDateTime > loyaltyTask.loyaltyProject.endAt) return loyaltyTask.loyaltyProject.endAt;
     return endDurationDateTime;
   }
-  if (loyaltyTask.endAt) return loyaltyTask.endAt;
   return loyaltyTask.loyaltyProject.endAt;
 };

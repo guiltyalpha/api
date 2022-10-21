@@ -126,14 +126,16 @@ export const getTasksBody = (
   return loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investorId);
 };
 
-export const getActiveLoyaltyTask = (loyaltyTasks: LoyaltyTask[]) => {
+export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
   const NOW_IN_MILLISECONDS = new Date().getTime();
-  return loyaltyTasks.filter((aTask) => {
-    if (!aTask.startAt) return true;
+  return (
+    loyaltyTasks?.filter((aTask) => {
+      if (!aTask.startAt) return true;
 
-    if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
-    return true;
-  });
+      if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
+      return true;
+    }) || []
+  );
 };
 
 const loyaltyTaskBodyMapper = (

@@ -3,14 +3,9 @@ import { getRepository } from 'typeorm';
 
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
-import {
-  AdditionalProgramProgress,
-  CompletedLoyaltyTask,
-  CompletedLoyaltyTasks,
-  LoyaltyTaskType,
-} from '../../../shared/interfaces/loyalty';
+import { CompletedLoyaltyTask, CompletedLoyaltyTasks } from '../../../shared/interfaces/loyalty';
 import { decryptData, encryptData } from '../../../shared/crypto';
-import { additionalProgram } from './additionalProgram';
+import { startAdditionalProgram } from './additionalProgram';
 
 const log = logger(__filename);
 
@@ -39,7 +34,7 @@ export const updateLoyaltyProjectProgress = async (
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
 
   if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
-    completedTask.body.additionalProgram = await additionalProgram(
+    completedTask.body.additionalProgram = await startAdditionalProgram(
       loyaltyTask,
       loyaltyTask.body.additionalProgram,
       investor.wallet,

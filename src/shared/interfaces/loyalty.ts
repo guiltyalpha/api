@@ -1,3 +1,5 @@
+import { LoyaltyTask } from '../../db/entity';
+
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',
@@ -66,21 +68,9 @@ interface Media {
   linkedin?: string | null;
 }
 
-export interface LoyaltyTask {
-  id: number;
-  title: string;
-  points: number;
-  startAt?: Date | null;
-  endAt?: Date | null;
-  type: string;
-  body?: LoyaltyTaskBody;
-  status?: string;
-}
-
 export type AdditionalProgram = {
   description: string[];
   pointsPerLike?: number;
-  pointsPerComment?: number;
   pointsPerReTweet?: number;
   individualDuration?: number;
 };
@@ -93,7 +83,7 @@ export type AdditionalProgramProgress = {
 };
 
 export type CompletedLoyaltyTask = {
-  loyaltyTaskId: LoyaltyTask['id'];
+  loyaltyTaskId: number;
   completedAt: Date;
   body?: any;
 };
@@ -103,6 +93,7 @@ export enum LoyaltyTaskStatus {
   Active = 'active',
   Done = 'done',
   Expired = 'expired',
+  AdditionalProgram = 'additionalProgram',
 }
 
 export interface GetLoyaltyProjects {
@@ -124,7 +115,7 @@ export interface GetLoyaltyProject {
   startAt: Date | null;
   endAt: Date | null;
   linkTitle: string | null;
-  loyaltyTasks: LoyaltyTask[] | undefined;
+  loyaltyTasks?: LoyaltyTaskDashboard[];
   tasks: {
     total: number;
     done: number;
@@ -132,8 +123,20 @@ export interface GetLoyaltyProject {
   points: {
     total: number;
     earned: number;
+    available?: number;
   };
   taskTypes: string[];
+}
+
+export interface LoyaltyTaskDashboard {
+  id: number;
+  title: String;
+  points: number;
+  startAt?: Date;
+  endAt?: Date;
+  type: LoyaltyTaskType;
+  body: any;
+  status: LoyaltyTaskStatus;
 }
 
 export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {

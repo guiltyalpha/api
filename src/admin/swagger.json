@@ -943,10 +943,6 @@
 						"type": "number",
 						"format": "double"
 					},
-					"pointsPerComment": {
-						"type": "number",
-						"format": "double"
-					},
 					"pointsPerLike": {
 						"type": "number",
 						"format": "double"
