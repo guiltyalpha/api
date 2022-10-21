@@ -54,7 +54,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
       projectDescription: loyaltyProject.projectDescription,
       backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
       avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
-      media: loyaltyProject.media,
+      media: Array.isArray(loyaltyProject.media) ? loyaltyProject.media : [loyaltyProject.media],
       startAt: loyaltyProject.startAt,
       endAt: loyaltyProject.endAt,
       linkTitle: loyaltyProject.linkTitle,
@@ -116,7 +116,7 @@ export const getLoyaltyProject = async (
       backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
       linkTitle: loyaltyProject.linkTitle,
       avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
-      media: loyaltyProject.media,
+      media: Array.isArray(loyaltyProject.media) ? loyaltyProject.media : [loyaltyProject.media],
       loyaltyTasks: [],
       taskTypes: getTasksTypes(actualLoyaltyTasks),
       tasks: {

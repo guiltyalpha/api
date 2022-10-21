@@ -42,7 +42,7 @@ export class LoyaltyProject {
   @Column('jsonb', {
     unique: false,
   })
-  media?: Media;
+  media!: Media | Media[];
 
   @Column('varchar', {
     unique: false,
