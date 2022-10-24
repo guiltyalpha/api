@@ -382,6 +382,16 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ReTweetQuoteTwitterLoyaltyTaskBody": {
+        "dataType": "refObject",
+        "properties": {
+            "tweetId": {"dataType":"string","required":true},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "additionalProgram": {"dataType":"union","subSchemas":[{"ref":"AdditionalProgram"},{"dataType":"enum","enums":[null]}],"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "SuggestionLoyaltyTaskBody": {
         "dataType": "refObject",
         "properties": {
@@ -422,7 +432,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"FulfilledLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"FulfilledLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetQuoteTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyProject": {

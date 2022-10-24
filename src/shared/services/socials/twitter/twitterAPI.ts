@@ -169,3 +169,25 @@ export const twitterAPIGetTweetStatus = (
       },
     );
   });
+export const twitterAPIGetTweetLookup = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetsId: string,
+): Promise<
+  {
+    id_str: string;
+    favorite_count: number;
+    retweet_count: number;
+  }[]
+> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiTweetLookup}?id=${tweetsId}&trim_user=true`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });

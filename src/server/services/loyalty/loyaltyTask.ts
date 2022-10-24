@@ -2,7 +2,13 @@ import { getRepository } from 'typeorm';
 
 import { encryptRefLink } from '../../services/crypto';
 import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress, Investor } from '../../../db/entity';
-import { LoyaltyTaskType, CompletedLoyaltyTask } from '../../../shared/interfaces/loyalty';
+import {
+  LoyaltyTaskType,
+  CompletedLoyaltyTask,
+  LoyaltyTaskBody,
+  MentionTwitterLoyaltyTaskBody,
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+} from '../../../shared/interfaces/loyalty';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -19,6 +25,7 @@ import {
 import { getConfig } from '../../config';
 import { decryptData } from '../../../shared/crypto';
 import { updateLoyaltyProjectProgress } from './loyaltyProjectProgress';
+import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgress';
 
 const config = getConfig();
 
@@ -48,6 +55,7 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
     where: {
       id: loyaltyTaskId,
     },
+    relations: ['loyaltyProject'],
   });
 
   if (!loyaltyTask) throw new Error(`loyaltyTask doesn't exist`);
@@ -161,7 +169,7 @@ const loyaltyTaskBodyMapper = (
   }
 };
 
-const fulfilledTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+const fulfilledTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
       description: body.description,
@@ -174,7 +182,7 @@ const fulfilledTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
   };
 };
 
-const suggestionTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+const suggestionTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
       description: body.description,
@@ -188,7 +196,7 @@ const suggestionTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
   };
 };
 
-const emailTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+const emailTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
       description: body.description,
@@ -201,7 +209,11 @@ const emailTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
   };
 };
 
-const referralLinkTaskBody = (loyaltyTask, investorId?: number, completedTaskData?: CompletedLoyaltyTask) => {
+const referralLinkTaskBody = (
+  loyaltyTask: LoyaltyTask,
+  investorId?: number,
+  completedTaskData?: CompletedLoyaltyTask,
+) => {
   if (completedTaskData)
     return {
       description: loyaltyTask.body.description,
@@ -217,38 +229,54 @@ const referralLinkTaskBody = (loyaltyTask, investorId?: number, completedTaskDat
   };
 };
 
-const mentionTwitterTaskBody = (loyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
   if (completedTaskData)
     return {
-      description: loyaltyTask.body.description,
+      description: loyaltyTaskBody.description,
       completedAt: completedTaskData.completedAt,
-      mentionUserName: loyaltyTask.body.mentionUserName,
-      additionalProgram: {
-        ...loyaltyTask.body.additionalProgram,
-        ...completedTaskData.body.additionalProgram,
-      },
+      mentionUserName: loyaltyTaskBody.mentionUserName,
+      additionalProgram: !!loyaltyTaskBody.additionalProgram
+        ? {
+            ...loyaltyTaskBody.additionalProgram,
+            ...completedTaskData.body.additionalProgram,
+            totalEarned: calculateTaskAdditionalPoints(
+              loyaltyTask.points,
+              loyaltyTaskBody.additionalProgram,
+              completedTaskData.body.additionalProgram,
+            ),
+          }
+        : false,
     };
   return {
-    description: loyaltyTask.body.description,
-    additionalProgram: !!loyaltyTask.body.additionalProgram,
-    mentionUserName: loyaltyTask.body.mentionUserName,
+    description: loyaltyTaskBody.description,
+    additionalProgram: !!loyaltyTaskBody.additionalProgram,
+    mentionUserName: loyaltyTaskBody.mentionUserName,
   };
 };
-const reTweetQuoteTwitterTaskBody = (loyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
   if (completedTaskData)
     return {
-      tweetId: loyaltyTask.body.tweetId,
+      tweetId: loyaltyTaskBody.tweetId,
       description: loyaltyTask.body.description,
       completedAt: completedTaskData.completedAt,
-      additionalProgram: {
-        ...loyaltyTask.body.additionalProgram,
-        ...completedTaskData.body.additionalProgram,
-      },
+      additionalProgram: !!loyaltyTaskBody.additionalProgram
+        ? {
+            ...loyaltyTaskBody.additionalProgram,
+            ...completedTaskData.body.additionalProgram,
+            totalEarned: calculateTaskAdditionalPoints(
+              loyaltyTask.points,
+              loyaltyTaskBody.additionalProgram,
+              completedTaskData.body.additionalProgram,
+            ),
+          }
+        : false,
     };
   return {
-    tweetId: loyaltyTask.body.tweetId,
+    tweetId: loyaltyTaskBody.tweetId,
     description: loyaltyTask.body.description,
-    additionalProgram: !!loyaltyTask.body.additionalProgram,
+    additionalProgram: !!loyaltyTaskBody.additionalProgram,
   };
 };
 

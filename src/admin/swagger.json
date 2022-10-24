@@ -1023,6 +1023,32 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ReTweetQuoteTwitterLoyaltyTaskBody": {
+				"properties": {
+					"tweetId": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"tweetId",
+					"description",
+					"additionalProgram"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"SuggestionLoyaltyTaskBody": {
 				"properties": {
 					"description": {
@@ -1119,6 +1145,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ReTweetTwitterLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/ReTweetQuoteTwitterLoyaltyTaskBody"
 					},
 					{
 						"$ref": "#/components/schemas/SuggestionLoyaltyTaskBody"

@@ -3,5 +3,5 @@ import { updateAdditionalProgramProgress } from './services/loyalty/additionalPr
 
 export const runCronJobs = () => {
   // every minutes
-  schedule('* * * * *', () => updateAdditionalProgramProgress);
+  // schedule('*/15 * * * * *', () => updateAdditionalProgramProgress());
 };

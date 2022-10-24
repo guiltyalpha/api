@@ -235,6 +235,7 @@ export type LoyaltyTaskBody =
   | MentionTwitterLoyaltyTaskBody
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
+  | ReTweetQuoteTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody

@@ -13,6 +13,7 @@ import {
   twitterAPIGetFollowersIds,
   twitterAPIGetFollowersUsername,
   twitterAPIGetReTweets,
+  twitterAPIGetTweetLookup,
   twitterAPIGetTweetStatus,
   twitterAPIGetUserTimeline,
 } from './twitterAPI';
@@ -152,6 +153,24 @@ export const twitterGetTweetStatusService = async (wallet: string, tweetId: stri
     likes: resultTweetStatus.favorite_count,
     reTweets: resultTweetStatus.retweet_count,
   };
+};
+export const twitterGetListOfTweetStatusService = async (wallet: string, tweetsId: string[]) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const resultTweetsStatus = await twitterAPIGetTweetLookup(
+    oauthAccessToken,
+    oauthAccessTokenSecret,
+    tweetsId.join(','),
+  ).catch((error) => {
+    log.error(error, 'Error twitter api get tweet status');
+    throw new Error('Error twitter api get tweet status');
+  });
+  return resultTweetsStatus.map((resultTweetStatus) => {
+    return {
+      id: resultTweetStatus.id_str,
+      likes: resultTweetStatus.favorite_count,
+      reTweets: resultTweetStatus.retweet_count,
+    };
+  });
 };
 
 export const getTwitterIdByUsername = async (username: string) => {
