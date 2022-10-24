@@ -111,7 +111,11 @@ function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: 
     projectDescription: loyaltyProject.projectDescription,
     backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
     avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
-    media: loyaltyProject.media,
+    media: !!loyaltyProject.media
+      ? Array.isArray(loyaltyProject.media)
+        ? loyaltyProject.media
+        : [loyaltyProject.media]
+      : [],
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
     taskTypes: getTasksTypes(actualLoyaltyTasks),

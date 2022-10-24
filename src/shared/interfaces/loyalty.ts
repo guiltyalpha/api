@@ -38,7 +38,7 @@ export interface LoyaltyProject {
   endAt: Date | null;
   linkTitle: string | null;
   projectDescription?: string;
-  media?: Media;
+  media?: Media[];
   backgroundImage: string | null;
   avatar: string | null;
   bucket: string;
@@ -109,7 +109,7 @@ export interface GetLoyaltyProject {
   projectName: string;
   shortDescription: string;
   projectDescription?: string;
-  media?: Media;
+  media: Media[];
   backgroundImage: string | null;
   avatar: string | null;
   startAt: Date | null;
