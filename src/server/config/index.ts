@@ -33,6 +33,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   REFLINK_ENCRYPTION_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

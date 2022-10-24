@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { LoyaltyTaskType, LoyaltyTaskBody } from '../../shared/interfaces';
+import { LoyaltyTaskType, LoyaltyTaskBody } from '../../shared/interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 
 @Entity()

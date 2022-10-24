@@ -3,17 +3,17 @@ import { logger } from '../../../shared/logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
-import { LoyaltyProject, Investor, LoyaltyProjectProgress } from '../../../db/entity';
+import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
 
 import {
   GetLoyaltyProjects,
   GetLoyaltyProject,
-  LoyaltyTask,
   LoyaltyTaskStatus,
   CommonLoyaltyTaskType,
-} from '../../../shared/interfaces';
+  LoyaltyTaskDashboard,
+} from '../../../shared/interfaces/loyalty';
 import { getConfig } from '../../config';
 const log = logger(__filename);
 
@@ -39,46 +39,22 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
   };
 
   loyaltyProjects.forEach((loyaltyProject) => {
-    // hide tasks with startAt < NOW
-    const actualLoyaltyTasks = loyaltyProject.loyaltyTasks ? getActiveLoyaltyTask(loyaltyProject.loyaltyTasks) : [];
+    const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const taskTypes = getTasksTypes(actualLoyaltyTasks);
     response.taskTypes = [...new Set([...response.taskTypes, ...taskTypes])];
 
+    const loyaltyProjectProgress = investor?.loyaltyProjectProgresses.find(
+      (lpp) => lpp.loyaltyProjectId === loyaltyProject.id,
+    );
+
     const dashboardProject = {
-      id: loyaltyProject.id,
-      bucket: S3_BUCKET,
-      previewImage: generateS3Path(loyaltyProject.previewImage),
-      projectName: loyaltyProject.projectName,
-      shortDescription: loyaltyProject.shortDescription,
-      projectDescription: loyaltyProject.projectDescription,
-      backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
-      avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
-      media: Array.isArray(loyaltyProject.media) ? loyaltyProject.media : [loyaltyProject.media],
-      startAt: loyaltyProject.startAt,
-      endAt: loyaltyProject.endAt,
-      linkTitle: loyaltyProject.linkTitle,
-      taskTypes,
-      tasks: {
-        total: actualLoyaltyTasks.length,
-        done: 0,
-      },
-      points: {
-        total: calculateTotalPoints(actualLoyaltyTasks),
-        available: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
-        earned: 0,
-      },
+      ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
+      tasks: calculateProjectTasksCount(actualLoyaltyTasks, loyaltyProjectProgress),
+      points: calculateProjectPointsCount(loyaltyProject, actualLoyaltyTasks, loyaltyProjectProgress),
     };
 
-    let participatedProject;
-    if (investor && investor.loyaltyProjectProgresses) {
-      participatedProject = investor.loyaltyProjectProgresses.find((lpp) => lpp.loyaltyProjectId === loyaltyProject.id);
-    }
-    if (participatedProject) {
-      dashboardProject.tasks.done = participatedProject?.completedLoyaltyTasks
-        ? participatedProject.completedLoyaltyTasks.length
-        : 0;
-      dashboardProject.points.earned = participatedProject?.earnedPoints ? participatedProject.earnedPoints : 0;
+    if (loyaltyProjectProgress) {
       response.participated.push(dashboardProject);
     } else {
       response.all.push(dashboardProject);
@@ -95,70 +71,27 @@ export const getLoyaltyProject = async (
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
-    const investor = await getRepository(Investor).findOne({ where: { wallet } });
     const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
       where: { linkTitle },
       relations: ['loyaltyTasks'],
     });
+    const investor = await getRepository(Investor).findOne({
+      where: { wallet },
+      relations: ['loyaltyProjectProgresses'],
+    });
 
-    // hide tasks with startAt < NOW
-    const actualLoyaltyTasks = loyaltyProject.loyaltyTasks ? getActiveLoyaltyTask(loyaltyProject.loyaltyTasks) : [];
+    const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
+
+    const loyaltyProjectProgress = investor?.loyaltyProjectProgresses?.find(
+      (lpp) => lpp.loyaltyProjectId === loyaltyProject.id,
+    );
 
     const response: GetLoyaltyProject = {
-      id: loyaltyProject.id,
-      bucket: S3_BUCKET,
-      previewImage: generateS3Path(loyaltyProject.previewImage),
-      projectName: loyaltyProject.projectName,
-      shortDescription: loyaltyProject.shortDescription,
-      startAt: loyaltyProject.startAt,
-      endAt: loyaltyProject.endAt,
-      projectDescription: loyaltyProject.projectDescription,
-      backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
-      linkTitle: loyaltyProject.linkTitle,
-      avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
-      media: Array.isArray(loyaltyProject.media) ? loyaltyProject.media : [loyaltyProject.media],
-      loyaltyTasks: [],
-      taskTypes: getTasksTypes(actualLoyaltyTasks),
-      tasks: {
-        total: actualLoyaltyTasks.length,
-        done: 0,
-      },
-      points: {
-        total: calculateTotalPoints(actualLoyaltyTasks),
-        earned: 0,
-      },
+      ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
+      tasks: calculateProjectTasksCount(actualLoyaltyTasks, loyaltyProjectProgress),
+      points: calculateProjectPointsCount(loyaltyProject, actualLoyaltyTasks, loyaltyProjectProgress),
+      loyaltyTasks: mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress),
     };
-    let doneTaskIds: number[];
-    let loyaltyProjectProgress: LoyaltyProjectProgress | undefined;
-    if (investor) {
-      loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
-        where: { investorId: investor.id, loyaltyProjectId: loyaltyProject.id },
-      });
-
-      if (loyaltyProjectProgress) {
-        response.tasks.done = loyaltyProjectProgress?.completedLoyaltyTasks
-          ? loyaltyProjectProgress.completedLoyaltyTasks.length
-          : 0;
-        response.points.earned = loyaltyProjectProgress?.earnedPoints ? loyaltyProjectProgress.earnedPoints : 0;
-        doneTaskIds = loyaltyProjectProgress.completedLoyaltyTasks.map((clt) => {
-          return clt.loyaltyTaskId;
-        });
-      }
-    }
-
-    actualLoyaltyTasks.forEach((task) => {
-      const respTask = {
-        id: task.id,
-        title: task.title,
-        points: task.points,
-        startAt: task.startAt,
-        endAt: task.endAt,
-        type: task.type,
-        body: getTasksBody(task, investor?.id, loyaltyProjectProgress),
-        status: getStatus(task, doneTaskIds),
-      };
-      response.loyaltyTasks?.push(respTask);
-    });
 
     return response;
   } catch (e) {
@@ -166,6 +99,69 @@ export const getLoyaltyProject = async (
     return null;
   }
 };
+
+function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: LoyaltyTask[]) {
+  return {
+    id: loyaltyProject.id,
+    linkTitle: loyaltyProject.linkTitle,
+    bucket: S3_BUCKET,
+    previewImage: generateS3Path(loyaltyProject.previewImage),
+    projectName: loyaltyProject.projectName,
+    shortDescription: loyaltyProject.shortDescription,
+    projectDescription: loyaltyProject.projectDescription,
+    backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
+    avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
+    media: !!loyaltyProject.media
+      ? Array.isArray(loyaltyProject.media)
+        ? loyaltyProject.media
+        : [loyaltyProject.media]
+      : [],
+    startAt: loyaltyProject.startAt,
+    endAt: loyaltyProject.endAt,
+    taskTypes: getTasksTypes(actualLoyaltyTasks),
+  };
+}
+
+function calculateProjectTasksCount(
+  actualLoyaltyTasks: LoyaltyTask[],
+  loyaltyProjectProgress?: LoyaltyProjectProgress,
+) {
+  return {
+    total: actualLoyaltyTasks.length,
+    done: loyaltyProjectProgress?.completedLoyaltyTasks ? loyaltyProjectProgress.completedLoyaltyTasks.length : 0,
+  };
+}
+
+function calculateProjectPointsCount(
+  loyaltyProject: LoyaltyProject,
+  actualLoyaltyTasks: LoyaltyTask[],
+  loyaltyProjectProgress?: LoyaltyProjectProgress,
+) {
+  return {
+    total: calculateTotalPoints(actualLoyaltyTasks),
+    earned: loyaltyProjectProgress?.earnedPoints ? loyaltyProjectProgress.earnedPoints : 0,
+    available: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
+  };
+}
+
+function mappingLoyaltyTasks(
+  actualLoyaltyTasks: LoyaltyTask[],
+  investorId?: number,
+  loyaltyProjectProgress?: LoyaltyProjectProgress,
+): LoyaltyTaskDashboard[] {
+  return actualLoyaltyTasks.map((aTask) => {
+    return {
+      id: aTask.id,
+      title: aTask.title,
+      points: aTask.points,
+      startAt: aTask.startAt,
+      endAt: aTask.endAt,
+      type: aTask.type,
+      body: getTasksBody(aTask, investorId, loyaltyProjectProgress),
+      status: getStatus(aTask, loyaltyProjectProgress),
+    };
+  });
+}
 
 function calculateAvailablePoints(project: LoyaltyProject, tasks: LoyaltyTask[] | undefined) {
   if (!isProjectActive(project)) return 0;
@@ -197,13 +193,21 @@ function isProjectActive(project: LoyaltyProject) {
   return project.startAt.getTime() < NOW && NOW < project.endAt.getTime();
 }
 
-function getStatus(task: LoyaltyTask, doneTasks: number[]) {
-  if (doneTasks && doneTasks.includes(task.id)) {
+function getStatus(task: LoyaltyTask, loyaltyProjectProgress?: LoyaltyProjectProgress) {
+  const NOW = new Date();
+
+  const completedTask = loyaltyProjectProgress?.completedLoyaltyTasks.find(
+    (completedTask) => completedTask.loyaltyTaskId === task.id,
+  );
+  if (completedTask) {
+    if (completedTask.body && completedTask.body.additionalProgram) {
+      if (NOW > completedTask.body.additionalProgram.additionalProgramEndAt) return LoyaltyTaskStatus.Done;
+      return LoyaltyTaskStatus.AdditionalProgram;
+    }
     return LoyaltyTaskStatus.Done;
   }
 
-  const dateNow = new Date();
-  if (task.startAt && task.endAt && dateNow > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
+  if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
 
   return LoyaltyTaskStatus.Active;
 }

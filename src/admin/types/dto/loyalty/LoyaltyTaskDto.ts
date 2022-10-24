@@ -1,4 +1,4 @@
-import { LoyaltyTaskType } from '../../../../shared/interfaces';
+import { AdditionalProgram, LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
@@ -8,6 +8,7 @@ export type CreateLoyaltyTaskDto =
   | CreateMentionTwitterLoyaltyTaskDto
   | CreateTweetTwitterLoyaltyTaskDto
   | CreateReTweetTwitterLoyaltyTaskDto
+  | CreateReTweetQuoteTwitterLoyaltyTaskDto
   | CreateSuggestionLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateRoleDiscordLoyaltyTaskDto
@@ -21,6 +22,7 @@ export type UpdateLoyaltyTaskDto =
   | UpdateMentionTwitterLoyaltyTaskDto
   | UpdateTweetTwitterLoyaltyTaskDto
   | UpdateReTweetTwitterLoyaltyTaskDto
+  | UpdateReTweetQuoteTwitterLoyaltyTaskDto
   | UpdateSuggestionLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateRoleDiscordLoyaltyTaskDto
@@ -86,12 +88,14 @@ class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 class CreateFollowTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.FollowTwitter;
   username!: string;
+  userId?: string | null;
   description?: string | null;
 }
 
 class UpdateFollowTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.FollowTwitter;
   username?: string | null;
+  userId?: string | null;
   description?: string | null;
 }
 // FollowTwitter --------- END
@@ -102,6 +106,7 @@ class CreateMentionTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   description?: string | null;
   mentionUserName!: string;
   mentionUserId?: string | null;
+  additionalProgram?: AdditionalProgram;
 }
 
 class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
@@ -109,6 +114,7 @@ class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string | null;
   mentionUserId?: string | null;
   mentionUserName?: string | null;
+  additionalProgram?: AdditionalProgram | null;
 }
 // MentionTwitter --------- END
 
@@ -139,6 +145,21 @@ class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string | null;
 }
 // ReTweetTwitter --------- END
+// ReTweetQuoteTwitter ------- START
+class CreateReTweetQuoteTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.ReTweetQuoteTwitter;
+  tweetId!: string;
+  description?: string | null;
+  additionalProgram?: AdditionalProgram | null;
+}
+
+class UpdateReTweetQuoteTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.ReTweetQuoteTwitter;
+  tweetId?: string;
+  description?: string | null;
+  additionalProgram?: AdditionalProgram | null;
+}
+// ReTweetQuoteTwitter --------- END
 
 // Suggestion ------- START
 class CreateSuggestionLoyaltyTaskDto extends CreatingLoyaltyTaskDto {

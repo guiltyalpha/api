@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyEvent } from '../../db/entity';
-import { GetLoyaltyEvent } from '../../shared/interfaces';
+import { GetLoyaltyEvent } from '../../shared/interfaces/loyalty';
 import { getConfig } from '../config';
 
 const { S3_BUCKET } = getConfig();
