@@ -69,7 +69,7 @@ interface Media {
 }
 
 export type AdditionalProgram = {
-  description: string[];
+  description: string;
   pointsPerLike?: number;
   pointsPerReTweet?: number;
   individualDuration?: number;

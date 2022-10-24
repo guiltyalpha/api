@@ -959,10 +959,7 @@
 						"format": "double"
 					},
 					"description": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
+						"type": "string"
 					}
 				},
 				"required": [

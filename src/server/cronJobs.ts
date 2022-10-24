@@ -10,9 +10,11 @@ const { UPDATE_LOYALTY_PROGRESS_PERIOD } = getConfig();
 
 export const runCronJobs = () => {
   // every minutes
-  schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, () =>
-    updateAdditionalProgramProgress().catch((error) =>
-      log.error(error, 'happen error: updateAdditionalProgramProgress'),
-    ),
+  schedule(
+    UPDATE_LOYALTY_PROGRESS_PERIOD,
+    async () =>
+      await updateAdditionalProgramProgress().catch((error) =>
+        log.error(error, 'happen error: updateAdditionalProgramProgress'),
+      ),
   );
 };

@@ -15,7 +15,7 @@ export const updateAdditionalProgramProgress = async () => {
 
   loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
     const tasksWithAdditionalProgram = getTasksWithAdditionalProgram(loyaltyProgress);
-    if (!!tasksWithAdditionalProgram) {
+    if (tasksWithAdditionalProgram.length > 0) {
       const listOfTweets = tasksWithAdditionalProgram.map(
         (completedLoyaltyTask) => completedLoyaltyTask.body.additionalProgram.tweetId as string,
       );
@@ -79,7 +79,7 @@ export const updateAdditionalProgramProgress = async () => {
 const getTasksWithAdditionalProgram = (loyaltyProgress: LoyaltyProjectProgress) => {
   return loyaltyProgress.completedLoyaltyTasks.filter((taskProgress) => {
     return (
-      !!taskProgress.body.additionalProgram?.additionalProgramEndAt &&
+      !!taskProgress.body?.additionalProgram?.additionalProgramEndAt &&
       new Date() < new Date(taskProgress.body.additionalProgram.additionalProgramEndAt)
     );
   });
