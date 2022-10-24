@@ -79,7 +79,7 @@ export const updateAdditionalProgramProgress = async () => {
 const getTasksWithAdditionalProgram = (loyaltyProgress: LoyaltyProjectProgress) => {
   return loyaltyProgress.completedLoyaltyTasks.filter((taskProgress) => {
     return (
-      !!taskProgress.body.additionalProgram.additionalProgramEndAt &&
+      !!taskProgress.body.additionalProgram?.additionalProgramEndAt &&
       new Date() < new Date(taskProgress.body.additionalProgram.additionalProgramEndAt)
     );
   });
