@@ -75,7 +75,10 @@ export const getLoyaltyProject = async (
       where: { linkTitle },
       relations: ['loyaltyTasks'],
     });
-    const investor = await getRepository(Investor).findOne({ where: { wallet } });
+    const investor = await getRepository(Investor).findOne({
+      where: { wallet },
+      relations: ['loyaltyProjectProgresses'],
+    });
 
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 

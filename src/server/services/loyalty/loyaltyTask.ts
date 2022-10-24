@@ -238,7 +238,7 @@ const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: Co
       mentionUserName: loyaltyTaskBody.mentionUserName,
       additionalProgram: !!loyaltyTaskBody.additionalProgram
         ? {
-            ...loyaltyTaskBody.additionalProgram,
+            description: loyaltyTaskBody.additionalProgram.description,
             ...completedTaskData.body.additionalProgram,
             totalEarned: calculateTaskAdditionalPoints(
               loyaltyTask.points,
@@ -263,7 +263,7 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData
       completedAt: completedTaskData.completedAt,
       additionalProgram: !!loyaltyTaskBody.additionalProgram
         ? {
-            ...loyaltyTaskBody.additionalProgram,
+            description: loyaltyTaskBody.additionalProgram.description,
             ...completedTaskData.body.additionalProgram,
             totalEarned: calculateTaskAdditionalPoints(
               loyaltyTask.points,
