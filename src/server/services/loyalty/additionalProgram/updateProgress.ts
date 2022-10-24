@@ -1,11 +1,16 @@
 import { getRepository } from 'typeorm';
+
 import { LoyaltyProjectProgress } from '../../../../db/entity';
-import { AdditionalProgram } from '../../../../shared/interfaces/loyalty';
+import {
+  AdditionalProgram,
+  MentionTwitterLoyaltyTaskBody,
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+} from '../../../../shared/interfaces/loyalty';
 import { twitterGetListOfTweetStatusService } from '../../../../shared/services/socials/twitter';
 
 export const updateAdditionalProgramProgress = async () => {
   const loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).find({
-    relations: ['investor', 'loyaltyProject'],
+    relations: ['investor', 'loyaltyProject', 'loyaltyProject.loyaltyTasks'],
   });
 
   loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
@@ -18,36 +23,54 @@ export const updateAdditionalProgramProgress = async () => {
       const tweetsStatuses = await twitterGetListOfTweetStatusService(loyaltyProgress.investor.wallet, listOfTweets);
       let isChangedValues = false;
       tasksWithAdditionalProgram.forEach((taskWithAdditionalProgram) => {
+        const loyaltyTask = loyaltyProgress.loyaltyProject.loyaltyTasks?.find(
+          (loyaltyTask) => loyaltyTask.id === taskWithAdditionalProgram.loyaltyTaskId,
+        );
+        if (!loyaltyTask) return;
+        const { additionalProgram } = loyaltyTask.body as
+          | MentionTwitterLoyaltyTaskBody
+          | ReTweetQuoteTwitterLoyaltyTaskBody;
+        if (!additionalProgram) return;
+
+        const additionalProgramProgress = taskWithAdditionalProgram.body.additionalProgram;
+        const totalTaskPoints = calculateTaskAdditionalPoints(
+          loyaltyTask.points,
+          additionalProgram,
+          additionalProgramProgress,
+        );
+
         const tweetStatus = tweetsStatuses.find(
           (tweetStatus) => tweetStatus.id === taskWithAdditionalProgram.body.additionalProgram.tweetId,
         );
         if (!tweetStatus) return;
 
-        const additionalProgram = taskWithAdditionalProgram.body.additionalProgram;
-
         if (
-          (additionalProgram.likes || additionalProgram.likes === 0) &&
-          additionalProgram.likes !== tweetStatus.likes
+          (additionalProgramProgress.likes || additionalProgramProgress.likes === 0) &&
+          additionalProgramProgress.likes !== tweetStatus.likes
         ) {
-          additionalProgram.likes = tweetStatus.likes;
+          additionalProgramProgress.likes = tweetStatus.likes;
           isChangedValues = true;
         }
         if (
-          (additionalProgram.reTweets || additionalProgram.reTweets === 0) &&
-          additionalProgram.reTweets !== tweetStatus.reTweets
+          (additionalProgramProgress.reTweets || additionalProgramProgress.reTweets === 0) &&
+          additionalProgramProgress.reTweets !== tweetStatus.reTweets
         ) {
-          additionalProgram.reTweets = tweetStatus.reTweets;
+          additionalProgramProgress.reTweets = tweetStatus.reTweets;
           isChangedValues = true;
         }
-        taskWithAdditionalProgram.body.additionalProgram = additionalProgram;
+        taskWithAdditionalProgram.body.additionalProgram = additionalProgramProgress;
+        const updatedTotalTaskPoints = calculateTaskAdditionalPoints(
+          loyaltyTask.points,
+          additionalProgram,
+          additionalProgramProgress,
+        );
+        if (updatedTotalTaskPoints !== totalTaskPoints) {
+          const diff = updatedTotalTaskPoints - totalTaskPoints;
+          loyaltyProgress.earnedPoints += diff;
+        }
       });
       if (isChangedValues) {
-        // const totalTaskPoints = calculateTaskAdditionalPoints(
-        //   loyaltyProgress. loyaltyTask.points,
-        //   loyaltyTaskBody.additionalProgram,
-        //   completedTaskData.body.additionalProgram,
-        // );
-        await getRepository(LoyaltyProjectProgress).update(loyaltyProgress.id, loyaltyProgress);
+        await getRepository(LoyaltyProjectProgress).save(loyaltyProgress);
       }
     }
   });
