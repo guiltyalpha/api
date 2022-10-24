@@ -44,8 +44,6 @@ export const updateLoyaltyProjectProgress = async (
   loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
   await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
 
-  if (completedTask.body.email) completedTask.body.email = decryptData(completedTask.body.email);
-
   return completedTask;
 };
 
