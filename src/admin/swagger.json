@@ -1286,15 +1286,11 @@
 					"twitterId": {
 						"type": "string"
 					},
-					"accessToken": {
+					"oauthAccessToken": {
 						"type": "string"
 					},
-					"refreshToken": {
+					"oauthAccessTokenSecret": {
 						"type": "string"
-					},
-					"expiredIn": {
-						"type": "number",
-						"format": "double"
 					},
 					"createdAt": {
 						"type": "string",
@@ -1311,9 +1307,8 @@
 				"required": [
 					"id",
 					"twitterId",
-					"accessToken",
-					"refreshToken",
-					"expiredIn",
+					"oauthAccessToken",
+					"oauthAccessTokenSecret",
 					"createdAt"
 				],
 				"type": "object",
@@ -2805,7 +2800,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"inviteLink": {
 						"type": "string"
@@ -2854,7 +2850,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"roleId": {
 						"type": "string"
@@ -3378,7 +3375,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"inviteLink": {
 						"type": "string"
@@ -3416,7 +3414,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"roleId": {
 						"type": "string"
