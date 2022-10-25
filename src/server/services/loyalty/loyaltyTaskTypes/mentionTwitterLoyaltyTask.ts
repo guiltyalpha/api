@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { MentionTwitterLoyaltyTaskBody } from '../../../../shared/interfaces';
+import { MentionTwitterLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty';
 import { twitterGetMentionsService } from '../../../../shared/services/socials/twitter';
 
 export const isMentionTwitterLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
@@ -10,6 +10,6 @@ export const isMentionTwitterLoyaltyTask = async (wallet: string, loyaltyTask: L
   const walletMentions = await twitterGetMentionsService(wallet);
   const isUserMentioned = !!walletMentions
     .filter((aMention) => new Date(aMention.mentionedAt) > taskStartAt)
-    .find((aMention) => aMention.userTwitterId === loyaltyTaskBody.mentionUserId);
+    .find((aMention) => aMention.mentionTwitterUserIds.includes(loyaltyTaskBody.mentionUserId));
   return isUserMentioned;
 };

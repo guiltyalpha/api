@@ -25,7 +25,7 @@ export class CreateProjectDto {
 
   backgroundImage!: string;
   avatar!: string;
-  media!: MediaDto;
+  media!: MediaDto | MediaDto[];
   shortDescription!: string;
   previewImage!: string;
 

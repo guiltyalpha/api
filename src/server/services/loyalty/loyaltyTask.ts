@@ -1,8 +1,14 @@
 import { getRepository } from 'typeorm';
-import { encryptRefLink } from '../../services/crypto';
 
-import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
-import { LoyaltyTaskType, GetDashboardTaskBody, CompletedLoyaltyTask } from '../../../shared/interfaces';
+import { encryptRefLink } from '../../services/crypto';
+import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress, Investor } from '../../../db/entity';
+import {
+  LoyaltyTaskType,
+  CompletedLoyaltyTask,
+  LoyaltyTaskBody,
+  MentionTwitterLoyaltyTaskBody,
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+} from '../../../shared/interfaces/loyalty';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -10,25 +16,36 @@ import {
   isReTweetTwitterLoyaltyTask,
   isTweetTwitterLoyaltyTask,
   isSuggestionLoyaltyTask,
-  isReferralLinkLoyaltyTask,
   isJoinDiscordLoyaltyTask,
   isRoleDiscordLoyaltyTask,
   isEmailLoyaltyTask,
+  isReTweetQuoteTwitterLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
 import { decryptData } from '../../../shared/crypto';
+import { updateLoyaltyProjectProgress } from './loyaltyProjectProgress';
+import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgress';
 
 const config = getConfig();
 
 export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, body: any) => {
-  let result;
+  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+  const result = {
+    status: false,
+    body: {},
+  };
   const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
-
   if (!loyaltyTask) return result;
+
   const taskActive = await isTaskActive(loyaltyTask);
-  if (taskActive) {
-    result = await isTaskCompleted(wallet, loyaltyTask, body);
+  if (!taskActive) return result;
+
+  result.status = await isTaskCompleted(wallet, loyaltyTask, body);
+
+  if (result.status) {
+    const completedTaskData = await updateLoyaltyProjectProgress(investor, loyaltyTask, body);
+    result.body = loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investor.id);
   }
   return result;
 };
@@ -38,6 +55,7 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
     where: {
       id: loyaltyTaskId,
     },
+    relations: ['loyaltyProject'],
   });
 
   if (!loyaltyTask) throw new Error(`loyaltyTask doesn't exist`);
@@ -62,91 +80,96 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 };
 
 const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: any) => {
-  let result = {
-    status: false,
-    body: {},
-  };
+  let status = false;
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      result.status = await isFulfilledLoyaltyTask(wallet, loyaltyTask, body);
+      status = await isFulfilledLoyaltyTask(loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
-      result.status = true;
+      status = true;
       break;
     case LoyaltyTaskType.ReferralLink:
-      result = await isReferralLinkLoyaltyTask(loyaltyTask);
+      status = true;
       break;
     case LoyaltyTaskType.Suggestion:
       await isSuggestionLoyaltyTask(body);
-      result.status = true;
+      status = true;
       break;
     case LoyaltyTaskType.Email:
-      result.status = await isEmailLoyaltyTask(body);
+      status = await isEmailLoyaltyTask(body);
       break;
     case LoyaltyTaskType.FollowTwitter:
-      result.status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.MentionTwitter:
-      result.status = await isMentionTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isMentionTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetTwitter:
-      result.status = await isReTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isReTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
+      status = await isReTweetQuoteTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.TweetTwitter:
-      result.status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+      status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.JoinDiscord:
-      result.status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
+      status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.RoleDiscord:
-      result.status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
+      status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
-    default:
-      throw new Error(`complete function for this type: ${loyaltyTask.type} is not implemented`);
   }
-  return result;
+  return status;
 };
 
 export const getTasksBody = (
-  loyaltyTask: GetDashboardTaskBody,
+  loyaltyTask: LoyaltyTask,
   investorId?: number,
   loyaltyProjectProgress?: LoyaltyProjectProgress,
 ) => {
-  let body;
   const completedTaskData = loyaltyProjectProgress?.completedLoyaltyTasks.find(
     (clt) => clt.loyaltyTaskId === loyaltyTask.id,
   );
+  return loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investorId);
+};
 
+export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
+  const NOW_IN_MILLISECONDS = new Date().getTime();
+  return (
+    loyaltyTasks?.filter((aTask) => {
+      if (!aTask.startAt) return true;
+
+      if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
+      return true;
+    }) || []
+  );
+};
+
+const loyaltyTaskBodyMapper = (
+  loyaltyTask: LoyaltyTask,
+  completedTaskData: CompletedLoyaltyTask | undefined,
+  investorId?: number,
+) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      body = fulfilledTaskBody(loyaltyTask.body, completedTaskData);
-      break;
+      return fulfilledTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.Suggestion:
-      body = suggestionTaskBody(loyaltyTask.body, completedTaskData);
-      break;
+      return suggestionTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.Email:
-      body = emailTaskBody(loyaltyTask.body, completedTaskData);
-      break;
+      return emailTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.ReferralLink:
-      body = referralLinkTaskBody(loyaltyTask, investorId, completedTaskData);
-      break;
+      return referralLinkTaskBody(loyaltyTask, investorId, completedTaskData);
+    case LoyaltyTaskType.MentionTwitter:
+      return mentionTwitterTaskBody(loyaltyTask, completedTaskData);
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
+      return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTaskData);
     default:
-      body = defaultTaskBody(loyaltyTask.body, completedTaskData);
+      return defaultTaskBody(loyaltyTask.body, completedTaskData);
   }
-  return body;
 };
 
-export const getActiveLoyaltyTask = (loyaltyTasks: LoyaltyTask[]) => {
-  const NOW_IN_MILLISECONDS = new Date().getTime();
-  return loyaltyTasks.filter((aTask) => {
-    if (!aTask.startAt) return true;
-
-    if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
-    return true;
-  });
-};
-
-const fulfilledTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+const fulfilledTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
       description: body.description,
@@ -159,7 +182,7 @@ const fulfilledTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
   };
 };
 
-const suggestionTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+const suggestionTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
       description: body.description,
@@ -173,7 +196,7 @@ const suggestionTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
   };
 };
 
-const emailTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
+const emailTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
   if (completedTaskData)
     return {
       description: body.description,
@@ -186,7 +209,11 @@ const emailTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
   };
 };
 
-const referralLinkTaskBody = (loyaltyTask, investorId?: number, completedTaskData?: CompletedLoyaltyTask) => {
+const referralLinkTaskBody = (
+  loyaltyTask: LoyaltyTask,
+  investorId?: number,
+  completedTaskData?: CompletedLoyaltyTask,
+) => {
   if (completedTaskData)
     return {
       description: loyaltyTask.body.description,
@@ -199,6 +226,57 @@ const referralLinkTaskBody = (loyaltyTask, investorId?: number, completedTaskDat
     redirectLink:
       `${config.APP_HOST}reflink/` +
       encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+  };
+};
+
+const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
+  if (completedTaskData)
+    return {
+      description: loyaltyTaskBody.description,
+      completedAt: completedTaskData.completedAt,
+      mentionUserName: loyaltyTaskBody.mentionUserName,
+      additionalProgram: !!loyaltyTaskBody.additionalProgram
+        ? {
+            ...completedTaskData.body.additionalProgram,
+            totalEarned: calculateTaskAdditionalPoints(
+              loyaltyTask.points,
+              loyaltyTaskBody.additionalProgram,
+              completedTaskData.body.additionalProgram,
+            ),
+            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
+          }
+        : false,
+    };
+  return {
+    description: loyaltyTaskBody.description,
+    additionalProgram: !!loyaltyTaskBody.additionalProgram,
+    mentionUserName: loyaltyTaskBody.mentionUserName,
+  };
+};
+const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
+  if (completedTaskData)
+    return {
+      tweetId: loyaltyTaskBody.tweetId,
+      description: loyaltyTask.body.description,
+      completedAt: completedTaskData.completedAt,
+      additionalProgram: !!loyaltyTaskBody.additionalProgram
+        ? {
+            ...completedTaskData.body.additionalProgram,
+            totalEarned: calculateTaskAdditionalPoints(
+              loyaltyTask.points,
+              loyaltyTaskBody.additionalProgram,
+              completedTaskData.body.additionalProgram,
+            ),
+            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
+          }
+        : false,
+    };
+  return {
+    tweetId: loyaltyTaskBody.tweetId,
+    description: loyaltyTask.body.description,
+    additionalProgram: !!loyaltyTaskBody.additionalProgram,
   };
 };
 

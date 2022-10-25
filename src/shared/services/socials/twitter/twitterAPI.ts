@@ -1,0 +1,193 @@
+import { OAuth } from 'oauth';
+
+import { getConfig } from '../../../config';
+import { constants } from '../../../constants';
+
+const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET } = getConfig();
+
+const oauthConsumer = new OAuth(
+  constants.twitter.oauthRequest,
+  constants.twitter.oauthAccess,
+  TWITTER_CONSUMER_KEY,
+  TWITTER_CONSUMER_SECRET,
+  '1.0A',
+  TWITTER_CALLBACK_URL,
+  'HMAC-SHA1',
+);
+
+export const getOAuthRequestToken = (): Promise<{
+  oauthRequestToken: string;
+  oauthRequestTokenSecret: string;
+  results;
+}> => {
+  return new Promise((resolve, reject) => {
+    oauthConsumer.getOAuthRequestToken((error, oauthRequestToken, oauthRequestTokenSecret, results) =>
+      error
+        ? reject(new Error('Error getting OAuth request token'))
+        : resolve({ oauthRequestToken, oauthRequestTokenSecret, results }),
+    );
+  });
+};
+
+export const getOAuthAccessTokenWith = (twitterOauthDto: {
+  oauthRequestToken: string;
+  oauthRequestTokenSecret: string;
+  oauthVerifier: string;
+}): Promise<{ oauthAccessToken: string; oauthAccessTokenSecret: string; results }> => {
+  return new Promise((resolve, reject) => {
+    oauthConsumer.getOAuthAccessToken(
+      twitterOauthDto.oauthRequestToken,
+      twitterOauthDto.oauthRequestTokenSecret,
+      twitterOauthDto.oauthVerifier,
+      function (error, oauthAccessToken, oauthAccessTokenSecret, results) {
+        return error
+          ? reject(new Error('Error getting OAuth access token'))
+          : resolve({ oauthAccessToken, oauthAccessTokenSecret, results });
+      },
+    );
+  });
+};
+
+export const twitterAPIGetFollowersUsername = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  userId: string,
+): Promise<{
+  users: any;
+  previous_cursor: number;
+  previous_cursor_str: string;
+  next_cursor: number;
+  next_cursor_str: string;
+}> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiFriendsList}?user_id=${userId}&count=200`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
+export const twitterAPIGetFollowersIds = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  userId: string,
+): Promise<{
+  ids: string[];
+  previous_cursor: number;
+  previous_cursor_str: string;
+  next_cursor: number;
+  next_cursor_str: string;
+}> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiFriendsIds}?user_id=${userId}&count=5000&stringify_ids=true`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
+export const twitterAPIGetUserTimeline = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  userId: string,
+): Promise<
+  {
+    id_str: string;
+    created_at: string;
+    in_reply_to_user_id_str: string;
+    in_reply_to_screen_name: string;
+    is_quote_status: boolean;
+    quoted_status: {
+      id_str: string;
+    };
+    entities: {
+      user_mentions: {
+        id_str: string;
+        screen_name: string;
+      }[];
+    };
+    user: { id_str: string };
+  }[]
+> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiUserTimeline}?user_id=${userId}&count=200&trim_user=1&exclude_replies=false&include_rts=false`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
+export const twitterAPIGetReTweets = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+): Promise<
+  {
+    user: any;
+  }[]
+> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiTweetReTweet}/${tweetId}.json?&count=100`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
+export const twitterAPIGetTweetStatus = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+): Promise<{
+  favorite_count: number;
+  retweet_count: number;
+}> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiTweetStatus}?id=${tweetId}&trim_user=true`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+export const twitterAPIGetTweetLookup = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetsId: string,
+): Promise<
+  {
+    id_str: string;
+    favorite_count: number;
+    retweet_count: number;
+  }[]
+> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiTweetLookup}?id=${tweetsId}&trim_user=true`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
