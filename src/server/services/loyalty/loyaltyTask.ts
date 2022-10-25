@@ -244,6 +244,7 @@ const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: Co
               loyaltyTaskBody.additionalProgram,
               completedTaskData.body.additionalProgram,
             ),
+            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
           }
         : false,
     };
@@ -268,6 +269,7 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData
               loyaltyTaskBody.additionalProgram,
               completedTaskData.body.additionalProgram,
             ),
+            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
           }
         : false,
     };
