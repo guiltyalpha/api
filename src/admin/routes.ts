@@ -350,7 +350,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "AdditionalProgram": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"individualDuration":{"dataType":"double"},"pointsPerReTweet":{"dataType":"double"},"pointsPerLike":{"dataType":"double"},"description":{"dataType":"array","array":{"dataType":"string"},"required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"individualDuration":{"dataType":"double"},"pointsPerReTweet":{"dataType":"double"},"pointsPerLike":{"dataType":"double"}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "MentionTwitterLoyaltyTaskBody": {

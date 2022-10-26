@@ -957,17 +957,8 @@
 					"pointsPerLike": {
 						"type": "number",
 						"format": "double"
-					},
-					"description": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
 					}
 				},
-				"required": [
-					"description"
-				],
 				"type": "object"
 			},
 			"MentionTwitterLoyaltyTaskBody": {

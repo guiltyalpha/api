@@ -201,7 +201,7 @@ function getStatus(task: LoyaltyTask, loyaltyProjectProgress?: LoyaltyProjectPro
   );
   if (completedTask) {
     if (completedTask.body && completedTask.body.additionalProgram) {
-      if (NOW > completedTask.body.additionalProgram.additionalProgramEndAt) return LoyaltyTaskStatus.Done;
+      if (NOW > new Date(completedTask.body.additionalProgram.additionalProgramEndAt)) return LoyaltyTaskStatus.Done;
       return LoyaltyTaskStatus.AdditionalProgram;
     }
     return LoyaltyTaskStatus.Done;

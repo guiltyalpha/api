@@ -238,13 +238,13 @@ const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: Co
       mentionUserName: loyaltyTaskBody.mentionUserName,
       additionalProgram: !!loyaltyTaskBody.additionalProgram
         ? {
-            description: loyaltyTaskBody.additionalProgram.description,
             ...completedTaskData.body.additionalProgram,
             totalEarned: calculateTaskAdditionalPoints(
               loyaltyTask.points,
               loyaltyTaskBody.additionalProgram,
               completedTaskData.body.additionalProgram,
             ),
+            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
           }
         : false,
     };
@@ -263,13 +263,13 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData
       completedAt: completedTaskData.completedAt,
       additionalProgram: !!loyaltyTaskBody.additionalProgram
         ? {
-            description: loyaltyTaskBody.additionalProgram.description,
             ...completedTaskData.body.additionalProgram,
             totalEarned: calculateTaskAdditionalPoints(
               loyaltyTask.points,
               loyaltyTaskBody.additionalProgram,
               completedTaskData.body.additionalProgram,
             ),
+            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
           }
         : false,
     };
