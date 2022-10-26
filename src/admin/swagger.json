@@ -2952,7 +2952,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"inviteLink": {
 						"type": "string"
@@ -3001,7 +3002,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"roleId": {
 						"type": "string"
@@ -3599,7 +3601,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"inviteLink": {
 						"type": "string"
@@ -3637,7 +3640,8 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
 					},
 					"serverId": {
-						"type": "string"
+						"type": "string",
+						"minLength": 1
 					},
 					"roleId": {
 						"type": "string"
