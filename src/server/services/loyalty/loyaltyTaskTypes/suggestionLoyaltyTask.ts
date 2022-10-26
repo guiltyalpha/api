@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { SuggestionLoyaltyTaskBody } from '../../../../shared/interfaces';
+import { SuggestionLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty';
 
 import { Suggestion } from '../../../../db/entity';
 

@@ -143,7 +143,7 @@ export const getProject = async (linkTitle: Project['linkTitle']): Promise<GetPr
   const resp: GetProject = {
     backgroundImage: generateS3Path(project.backgroundImage),
     id: project.id,
-    media: project.media,
+    media: Array.isArray(project.media) ? project.media : [project.media],
     projectDescription: project.projectDescription,
     projectName: project.projectName,
     shortDescription: project.shortDescription,
