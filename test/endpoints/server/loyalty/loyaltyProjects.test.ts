@@ -5,7 +5,7 @@ import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '.
 
 import { server } from '../../../../src/server/app';
 import { LoyaltyTaskType } from '../../../../src/shared/interfaces';
-import { getAuthToken } from '../../../assets/authToken';
+import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 
@@ -264,7 +264,7 @@ describe('test server loyalty projects endpoint', () => {
     );
 
     const investor = await db.save<Investor>(Investor, {
-      wallet: '0x401f4e4e07092d49b4aebcaff3527bcb688846cf',
+      wallet: testWallet,
     });
 
     const earnedPoints = sumPoints([

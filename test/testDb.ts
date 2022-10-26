@@ -58,6 +58,12 @@ export class TestDb {
     return this.connection.getRepository(Entity).save(data);
   }
 
+  async findAll<T>(Entity): Promise<T[]> {
+    const records = await this.connection.getRepository(Entity).find();
+
+    return records as T[];
+  }
+
   async findOneById<T>(Entity, id): Promise<T> {
     const record = await this.connection.getRepository(Entity).findOne({
       id,
@@ -75,7 +81,7 @@ export class TestDb {
   deleteById(Entity, id) {
     return this.connection.getRepository(Entity).delete(id);
   }
-
+  
   deleteByIds(Entity, ids: number[]) {
     return this.connection.getRepository(Entity).delete({ id: In(ids) });
   }
