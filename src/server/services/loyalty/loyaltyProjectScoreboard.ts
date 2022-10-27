@@ -15,7 +15,6 @@ export const getLoyaltyProjectsScoreboard = async (
   const loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId: loyaltyProject.id },
     relations: ['investor'],
-    take: 10,
     order: {
       earnedPoints: 'DESC',
       updatedDate: 'ASC',
