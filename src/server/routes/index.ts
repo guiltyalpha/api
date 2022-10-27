@@ -20,7 +20,7 @@ import { loyaltyEvent } from './loyaltyEvent';
 import { socials } from './socialAuth';
 import { auth } from './auth';
 import { loyalty } from './loyalty';
-import { reflinkLoyaltyTask } from './loyalty/reflinlkTask';
+import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
 
 const log = logger(__filename);
