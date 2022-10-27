@@ -11,13 +11,10 @@ export class TwitterToken {
   twitterId!: string;
 
   @Column('varchar')
-  accessToken!: string;
+  oauthAccessToken!: string;
 
   @Column('varchar')
-  refreshToken!: string;
-
-  @Column({ type: 'numeric', unique: false })
-  expiredIn!: number;
+  oauthAccessTokenSecret!: string;
 
   @CreateDateColumn()
   createdAt!: Date;

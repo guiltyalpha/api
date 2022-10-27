@@ -61,12 +61,14 @@ const baseInfo = {
   projectDescription: 'testLoyaltyProjectDescription',
   backgroundImage: 'testBackgroundImage',
   avatar: 'testAvatar',
-  media: {
-    telegram: 'string',
-    discord: 'string',
-    instagram: 'string',
-    twitter: 'string',
-  },
+  media: [
+    {
+      telegram: 'string',
+      discord: 'string',
+      instagram: 'string',
+      twitter: 'string',
+    },
+  ],
   shortDescription: 'string',
   previewImage: 'string',
 };

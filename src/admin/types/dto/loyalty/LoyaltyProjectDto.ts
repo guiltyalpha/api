@@ -8,7 +8,7 @@ export class CreateLoyaltyProjectDto {
   endAt!: Date;
   backgroundImage!: string | null;
   avatar!: string | null;
-  media!: MediaDto;
+  media!: MediaDto | MediaDto[];
   shortDescription!: string;
   previewImage!: string;
   linkTitle!: string;
@@ -23,7 +23,7 @@ export class UpdateLoyaltyProjectDto {
 
   backgroundImage?: string | null;
   avatar?: string | null;
-  media?: MediaDto | null;
+  media?: MediaDto | MediaDto[] | null;
   shortDescription?: string | null;
   previewImage?: string | null;
 

@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../src/db/entity';
-import { LoyaltyTaskType } from '../../src/shared/interfaces';
+import { LoyaltyTaskType } from '../../src/shared/interfaces/loyalty';
 
 export enum AssetLoyaltyTaskStatus {
   Active,
@@ -117,6 +117,7 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
     case LoyaltyTaskType.FollowTwitter:
       body = {
         username: 'testTwitterUsername',
+        userId: '123412341234',
         description: 'Test description FollowTwitter Loyalty Task',
       };
       break;
@@ -125,6 +126,7 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
         mentionUserName: 'testMentionUserName',
         mentionUserId: '123412341234',
         description: 'Test description MentionTwitter Loyalty Task',
+        additionalProgram: null,
       };
       break;
     case LoyaltyTaskType.TweetTwitter:

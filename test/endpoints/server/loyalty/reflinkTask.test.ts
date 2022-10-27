@@ -5,7 +5,7 @@ import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '.
 import { getConfig } from '../../../../src/server/config';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces';
+import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
@@ -28,7 +28,6 @@ describe('test server loyalty projects endpoint', () => {
   });
 
   test('test reflinkTask successful completion and redirect on task link', async () => {
-
     const investor = await db.save<Investor>(Investor, {
       wallet: testWallet,
     });
@@ -45,29 +44,30 @@ describe('test server loyalty projects endpoint', () => {
 
     const loyaltyProjectRes = await request(server)
       .get(`/api/loyalty-project/${loyaltyProject.linkTitle}`)
-      .set('Authorization', 'bearer ' + bearer);  
- 
+      .set('Authorization', 'bearer ' + bearer);
+
     const redirectLink = loyaltyProjectRes.body.loyaltyTasks[0].body.redirectLink;
-    const code = redirectLink.split('/').slice(-1)
+    const code = redirectLink.split('/').slice(-1);
 
     const res = await request(server)
       .get(`/reflink/${code}`)
       .set('Authorization', 'bearer ' + bearer);
 
-    const loyaltyProjectProgress =  await db.findByCondition(LoyaltyProjectProgress, {
+    const loyaltyProjectProgress = await db.findByCondition(LoyaltyProjectProgress, {
       where: {
         investorId: investor.id,
-      } as LoyaltyProjectProgress
-    });  
+      } as LoyaltyProjectProgress,
+    });
 
     expect(res.statusCode).toBe(302);
     expect(res.header.location).toEqual(
-        createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, referralLinkAvailableTask.id).body.redirectLink,
+      createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, referralLinkAvailableTask.id)
+        .body.redirectLink,
     );
 
     expect(loyaltyProjectProgress[0].earnedPoints).toBe(referralLinkAvailableTask.points);
     expect(loyaltyProjectProgress[0].completedLoyaltyTasks[0].loyaltyTaskId).toBe(referralLinkAvailableTask.id);
-          
+
     await db.deleteByIds(LoyaltyProject, [loyaltyProject.id]);
     await db.deleteByIds(LoyaltyProjectProgress, [loyaltyProjectProgress[0].id]);
     await db.deleteByIds(LoyaltyTask, [referralLinkAvailableTask.id]);
@@ -75,9 +75,7 @@ describe('test server loyalty projects endpoint', () => {
     await db.deleteById(Investor, investor.id);
   });
 
-
   test('test reflinkTask redirect on main url if fake  code', async () => {
-  
     const res = await request(server)
       .get(`/reflink/fakeCode}`)
       .set('Authorization', 'bearer ' + bearer);
@@ -86,8 +84,5 @@ describe('test server loyalty projects endpoint', () => {
 
     expect(res.statusCode).toBe(302);
     expect(res.header.location).toEqual(config.FORNTEND_DOMAIN);
-
   });
-
-
 });

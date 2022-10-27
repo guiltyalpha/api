@@ -1,27 +1,26 @@
-import { email } from './../../routes/email';
 import * as correlator from 'correlation-id';
 import { getRepository } from 'typeorm';
 
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
-import { CompletedLoyaltyTask, CompletedLoyaltyTasks, LoyaltyTaskType } from '../../../shared/interfaces';
+import { CompletedLoyaltyTask, CompletedLoyaltyTasks } from '../../../shared/interfaces/loyalty';
 import { decryptData, encryptData } from '../../../shared/crypto';
+import { startAdditionalProgram } from './additionalProgram';
+import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgress';
 
 const log = logger(__filename);
 
 export const updateLoyaltyProjectProgress = async (
   investor: Investor,
-  loyaltyTaskId: LoyaltyTask['id'],
-  completedLoyaltyTaskBody?: any,
+  loyaltyTask: LoyaltyTask,
+  completedLoyaltyTaskBody: any,
 ): Promise<CompletedLoyaltyTask> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProjectProgress' });
   $log.trace('updateLoyaltyProjectProgress');
 
-  const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail({ where: { id: loyaltyTaskId } });
   const loyaltyProjectProgress = await getLoyaltyProjectProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
   const taskAlreadyInDone = isTaskAlreadyInDone(loyaltyProjectProgress.completedLoyaltyTasks, loyaltyTask.id);
-
   if (taskAlreadyInDone) return taskAlreadyInDone;
 
   const completedTask: CompletedLoyaltyTask = {
@@ -29,17 +28,31 @@ export const updateLoyaltyProjectProgress = async (
     completedAt: new Date(),
   };
 
-  if (isTaskWithSavingBody(loyaltyTask.type) && completedLoyaltyTaskBody) {
-    completedTask.body = mappingSavingBody(loyaltyTask.type, completedLoyaltyTaskBody);
-  }
+  completedTask.body = completedLoyaltyTaskBody.email
+    ? { ...completedLoyaltyTaskBody, email: encryptData(completedLoyaltyTaskBody.email) }
+    : completedLoyaltyTaskBody;
 
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
+
+  if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
+    completedTask.body.additionalProgram = await startAdditionalProgram(
+      loyaltyTask,
+      loyaltyTask.body.additionalProgram,
+      investor.wallet,
+    );
+    if (completedTask.body.additionalProgram.likes || completedTask.body.additionalProgram.reTweets) {
+      const points = calculateTaskAdditionalPoints(
+        loyaltyTask.points,
+        loyaltyTask.body.additionalProgram,
+        completedTask.body.additionalProgram,
+      );
+      const diff = points - loyaltyTask.points;
+      loyaltyProjectProgress.earnedPoints += diff;
+    }
+  }
+
   loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
-
   await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
-
-  if ([LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(loyaltyTask.type))
-    completedTask.body.email = decryptData(completedTask.body.email);
 
   return completedTask;
 };
@@ -66,19 +79,4 @@ const getLoyaltyProjectProgress = async (investorId: number, loyaltyProjectId: n
   loyaltyProjectProgress.loyaltyProject = loyaltyProject;
 
   return loyaltyProjectProgress;
-};
-
-const isTaskWithSavingBody = (taskType: LoyaltyTaskType) =>
-  [LoyaltyTaskType.Fulfilled, LoyaltyTaskType.ReferralLink, LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(
-    taskType,
-  );
-
-const mappingSavingBody = (taskType: LoyaltyTaskType, body) => {
-  if ([LoyaltyTaskType.Suggestion, LoyaltyTaskType.Email].includes(taskType))
-    return {
-      ...body,
-      email: encryptData(body.email),
-    };
-
-  return body;
 };

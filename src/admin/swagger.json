@@ -501,7 +501,17 @@
 						"nullable": true
 					},
 					"media": {
-						"$ref": "#/components/schemas/Media"
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/Media"
+							},
+							{
+								"items": {
+									"$ref": "#/components/schemas/Media"
+								},
+								"type": "array"
+							}
+						]
 					},
 					"projectDescription": {
 						"type": "string"
@@ -600,6 +610,7 @@
 					"previewImage",
 					"subscribeStartAt",
 					"subscribeEndAt",
+					"media",
 					"projectDescription",
 					"projectCurrency",
 					"projectCurrencyAddress",
@@ -853,6 +864,7 @@
 					"mentionTwitter",
 					"tweetTwitter",
 					"reTweetTwitter",
+					"reTweetQuoteTwitter",
 					"joinDiscord",
 					"roleDiscord"
 				],
@@ -916,6 +928,9 @@
 					"username": {
 						"type": "string"
 					},
+					"userId": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string",
 						"nullable": true
@@ -923,10 +938,28 @@
 				},
 				"required": [
 					"username",
+					"userId",
 					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
+			},
+			"AdditionalProgram": {
+				"properties": {
+					"individualDuration": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerReTweet": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerLike": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"type": "object"
 			},
 			"MentionTwitterLoyaltyTaskBody": {
 				"properties": {
@@ -939,12 +972,21 @@
 					"description": {
 						"type": "string",
 						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
 					}
 				},
 				"required": [
 					"mentionUserId",
 					"mentionUserName",
-					"description"
+					"description",
+					"additionalProgram"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -979,6 +1021,32 @@
 				"required": [
 					"tweetId",
 					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReTweetQuoteTwitterLoyaltyTaskBody": {
+				"properties": {
+					"tweetId": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"tweetId",
+					"description",
+					"additionalProgram"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1081,6 +1149,9 @@
 						"$ref": "#/components/schemas/ReTweetTwitterLoyaltyTaskBody"
 					},
 					{
+						"$ref": "#/components/schemas/ReTweetQuoteTwitterLoyaltyTaskBody"
+					},
+					{
 						"$ref": "#/components/schemas/SuggestionLoyaltyTaskBody"
 					},
 					{
@@ -1121,7 +1192,17 @@
 						"type": "string"
 					},
 					"media": {
-						"$ref": "#/components/schemas/Media"
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/Media"
+							},
+							{
+								"items": {
+									"$ref": "#/components/schemas/Media"
+								},
+								"type": "array"
+							}
+						]
 					},
 					"projectDescription": {
 						"type": "string"
@@ -1153,6 +1234,7 @@
 					"shortDescription",
 					"projectName",
 					"previewImage",
+					"media",
 					"projectDescription",
 					"startAt",
 					"endAt",
@@ -1286,15 +1368,11 @@
 					"twitterId": {
 						"type": "string"
 					},
-					"accessToken": {
+					"oauthAccessToken": {
 						"type": "string"
 					},
-					"refreshToken": {
+					"oauthAccessTokenSecret": {
 						"type": "string"
-					},
-					"expiredIn": {
-						"type": "number",
-						"format": "double"
 					},
 					"createdAt": {
 						"type": "string",
@@ -1311,9 +1389,8 @@
 				"required": [
 					"id",
 					"twitterId",
-					"accessToken",
-					"refreshToken",
-					"expiredIn",
+					"oauthAccessToken",
+					"oauthAccessTokenSecret",
 					"createdAt"
 				],
 				"type": "object",
@@ -1886,7 +1963,17 @@
 						"type": "string"
 					},
 					"media": {
-						"$ref": "#/components/schemas/MediaDto"
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/MediaDto"
+							},
+							{
+								"items": {
+									"$ref": "#/components/schemas/MediaDto"
+								},
+								"type": "array"
+							}
+						]
 					},
 					"shortDescription": {
 						"type": "string"
@@ -2582,6 +2669,10 @@
 					"username": {
 						"type": "string"
 					},
+					"userId": {
+						"type": "string",
+						"nullable": true
+					},
 					"description": {
 						"type": "string",
 						"nullable": true
@@ -2633,6 +2724,14 @@
 					},
 					"mentionUserId": {
 						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
 						"nullable": true
 					}
 				},
@@ -2723,6 +2822,59 @@
 					},
 					"description": {
 						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"tweetId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.ReTweetQuoteTwitter": {
+				"enum": [
+					"reTweetQuoteTwitter"
+				],
+				"type": "string"
+			},
+			"CreateReTweetQuoteTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
 						"nullable": true
 					}
 				},
@@ -2943,6 +3095,9 @@
 						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateReTweetQuoteTwitterLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateSuggestionLoyaltyTaskDto"
 					},
 					{
@@ -2981,7 +3136,17 @@
 						"nullable": true
 					},
 					"media": {
-						"$ref": "#/components/schemas/MediaDto"
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/MediaDto"
+							},
+							{
+								"items": {
+									"$ref": "#/components/schemas/MediaDto"
+								},
+								"type": "array"
+							}
+						]
 					},
 					"shortDescription": {
 						"type": "string"
@@ -3043,9 +3208,15 @@
 						"nullable": true
 					},
 					"media": {
-						"allOf": [
+						"anyOf": [
 							{
 								"$ref": "#/components/schemas/MediaDto"
+							},
+							{
+								"items": {
+									"$ref": "#/components/schemas/MediaDto"
+								},
+								"type": "array"
 							}
 						],
 						"nullable": true
@@ -3204,6 +3375,10 @@
 						"type": "string",
 						"nullable": true
 					},
+					"userId": {
+						"type": "string",
+						"nullable": true
+					},
 					"description": {
 						"type": "string",
 						"nullable": true
@@ -3246,6 +3421,14 @@
 					},
 					"mentionUserName": {
 						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
 						"nullable": true
 					}
 				},
@@ -3316,6 +3499,49 @@
 					},
 					"description": {
 						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateReTweetQuoteTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
 						"nullable": true
 					}
 				},
@@ -3485,6 +3711,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
@@ -5719,11 +5948,12 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
@@ -5770,11 +6000,12 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"link": {},
@@ -5821,11 +6052,12 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"redirectLink": {},
 													"link": {},
@@ -5872,15 +6104,16 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
 													"answers": {},
 													"redirectLink": {},
 													"link": {},
 													"description": {},
+													"userId": {},
 													"username": {}
 												},
 												"required": [
@@ -5891,6 +6124,7 @@
 													"title",
 													"id",
 													"description",
+													"userId",
 													"username"
 												],
 												"type": "object"
@@ -5923,13 +6157,14 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
 													"link": {},
+													"additionalProgram": {},
 													"description": {},
 													"mentionUserName": {},
 													"mentionUserId": {}
@@ -5941,6 +6176,7 @@
 													"points",
 													"title",
 													"id",
+													"additionalProgram",
 													"description",
 													"mentionUserName",
 													"mentionUserId"
@@ -5975,10 +6211,11 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
@@ -6026,10 +6263,11 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
@@ -6077,16 +6315,17 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"tweetId": {},
 													"tweetText": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
 													"link": {},
-													"email": {},
-													"description": {}
+													"additionalProgram": {},
+													"description": {},
+													"tweetId": {}
 												},
 												"required": [
 													"type",
@@ -6095,8 +6334,9 @@
 													"points",
 													"title",
 													"id",
-													"email",
-													"description"
+													"additionalProgram",
+													"description",
+													"tweetId"
 												],
 												"type": "object"
 											},
@@ -6128,11 +6368,12 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
@@ -6176,11 +6417,12 @@
 													},
 													"roleName": {},
 													"roleId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
@@ -6227,11 +6469,12 @@
 														"format": "double"
 													},
 													"inviteLink": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
+													"additionalProgram": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
+													"userId": {},
 													"username": {},
 													"answers": {},
 													"redirectLink": {},
@@ -6377,11 +6620,12 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},
@@ -6428,11 +6672,12 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"link": {},
@@ -6479,11 +6724,12 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"redirectLink": {},
 												"link": {},
@@ -6530,15 +6776,16 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
 												"answers": {},
 												"redirectLink": {},
 												"link": {},
 												"description": {},
+												"userId": {},
 												"username": {}
 											},
 											"required": [
@@ -6549,6 +6796,7 @@
 												"title",
 												"id",
 												"description",
+												"userId",
 												"username"
 											],
 											"type": "object"
@@ -6581,13 +6829,14 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},
 												"link": {},
+												"additionalProgram": {},
 												"description": {},
 												"mentionUserName": {},
 												"mentionUserId": {}
@@ -6599,6 +6848,7 @@
 												"points",
 												"title",
 												"id",
+												"additionalProgram",
 												"description",
 												"mentionUserName",
 												"mentionUserId"
@@ -6633,10 +6883,11 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},
@@ -6684,10 +6935,11 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},
@@ -6735,16 +6987,17 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"tweetId": {},
 												"tweetText": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},
 												"link": {},
-												"email": {},
-												"description": {}
+												"additionalProgram": {},
+												"description": {},
+												"tweetId": {}
 											},
 											"required": [
 												"type",
@@ -6753,8 +7006,9 @@
 												"points",
 												"title",
 												"id",
-												"email",
-												"description"
+												"additionalProgram",
+												"description",
+												"tweetId"
 											],
 											"type": "object"
 										},
@@ -6786,11 +7040,12 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},
@@ -6834,11 +7089,12 @@
 												},
 												"roleName": {},
 												"roleId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},
@@ -6885,11 +7141,12 @@
 													"format": "double"
 												},
 												"inviteLink": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
+												"additionalProgram": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
+												"userId": {},
 												"username": {},
 												"answers": {},
 												"redirectLink": {},

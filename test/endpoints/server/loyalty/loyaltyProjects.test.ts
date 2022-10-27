@@ -4,7 +4,7 @@ import { Connection, In } from 'typeorm';
 import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces';
+import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
@@ -301,7 +301,6 @@ describe('test server loyalty projects endpoint', () => {
       .set('Authorization', 'bearer ' + bearer);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.all.length).toBe(0);
     expect(res.body.participated.length).toBe(1);
 
     const respondedActiveLoyaltyProject = res.body.participated.find(
