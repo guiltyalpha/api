@@ -21,7 +21,7 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
 
     const decodedData = decryptRefLink(code).split(':');
 
-    if (decodedData.length < 3) res.redirect(redirectLink);
+    if (decodedData.length < 3) return res.redirect(redirectLink);
     const loyaltyTaskId = Number(decodedData[0]);
     const investorId = decodedData[1];
 

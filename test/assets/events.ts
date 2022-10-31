@@ -1,6 +1,6 @@
 export const events = {
   valid: {
-    type: 'wallet_connect',
+    type: 'Wallet Connect',
     cookieAG: 'test_cookieAG',
     cookieGA: 'test_cookieGA',
     fromAddress: 'null',

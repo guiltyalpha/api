@@ -17,6 +17,7 @@ import {
   twitterAPIGetTweetStatus,
   twitterAPIGetUserTimeline,
 } from './twitterAPI';
+import { TweetStatus } from '../../../interfaces/loyalty';
 
 const { TWITTER_APP_BEARER_TOKEN } = getConfig();
 
@@ -154,21 +155,22 @@ export const twitterGetTweetStatusService = async (wallet: string, tweetId: stri
     reTweets: resultTweetStatus.retweet_count,
   };
 };
-export const twitterGetListOfTweetStatusService = async (wallet: string, tweetsId: string[]) => {
+export const twitterGetListOfTweetStatusService = async (
+  wallet: string,
+  tweetsId: string[],
+): Promise<TweetStatus[]> => {
   const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
-  const resultTweetsStatus = await twitterAPIGetTweetLookup(
-    oauthAccessToken,
-    oauthAccessTokenSecret,
-    tweetsId.join(','),
-  ).catch((error) => {
-    log.error(error, 'Error twitter api get tweet status');
-    throw new Error('Error twitter api get tweet status');
-  });
-  return resultTweetsStatus.map((resultTweetStatus) => {
+  const { data } = await twitterAPIGetTweetLookup(oauthAccessToken, oauthAccessTokenSecret, tweetsId.join(',')).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get tweet status');
+      throw new Error('Error twitter api get tweet status');
+    },
+  );
+  return data.map((resultTweetStatus) => {
     return {
-      id: resultTweetStatus.id_str,
-      likes: resultTweetStatus.favorite_count,
-      reTweets: resultTweetStatus.retweet_count,
+      id: resultTweetStatus.id,
+      likes: resultTweetStatus.public_metrics.like_count,
+      reTweets: resultTweetStatus.public_metrics.retweet_count + resultTweetStatus.public_metrics.quote_count,
     };
   });
 };

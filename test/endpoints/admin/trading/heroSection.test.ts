@@ -2,16 +2,16 @@ import 'jest';
 import request from 'supertest';
 import { Connection } from 'typeorm';
 
-import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/shared/services/generateToken';
-import { HeroSection } from '../../../src/db/entity';
-import { Project } from '../../../src/db/entity/Project';
-import { createHeroSection, failedCreateHeroSection, updateHeroSection } from '../../assets/heroSection';
-import { loginCredentials } from '../../assets/login';
-import { AssetProjectType, createProject } from '../../assets/project';
-import { constants } from '../../../src/admin/config/constants';
+import { admin } from '../../../../src/admin/app';
+import { generateToken } from '../../../../src/shared/services/generateToken';
+import { HeroSection } from '../../../../src/db/entity';
+import { Project } from '../../../../src/db/entity/Project';
+import { createHeroSection, failedCreateHeroSection, updateHeroSection } from '../../../assets/heroSection';
+import { loginCredentials } from '../../../assets/login';
+import { AssetProjectType, createProject } from '../../../assets/project';
+import { constants } from '../../../../src/admin/config/constants';
 
-import { dbClear, dbConnection, TestDb } from '../../testDb';
+import { dbClear, dbConnection, TestDb } from '../../../testDb';
 
 describe('test admin heroSection endpoints', () => {
   let bearer;
