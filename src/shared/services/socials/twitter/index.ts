@@ -17,6 +17,7 @@ import {
   twitterAPIGetTweetStatus,
   twitterAPIGetUserTimeline,
 } from './twitterAPI';
+import { TweetStatus } from '../../../interfaces/loyalty';
 
 const { TWITTER_APP_BEARER_TOKEN } = getConfig();
 
@@ -154,7 +155,10 @@ export const twitterGetTweetStatusService = async (wallet: string, tweetId: stri
     reTweets: resultTweetStatus.retweet_count,
   };
 };
-export const twitterGetListOfTweetStatusService = async (wallet: string, tweetsId: string[]) => {
+export const twitterGetListOfTweetStatusService = async (
+  wallet: string,
+  tweetsId: string[],
+): Promise<TweetStatus[]> => {
   const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
   const resultTweetsStatus = await twitterAPIGetTweetLookup(
     oauthAccessToken,
