@@ -7,3 +7,4 @@ export { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
 export { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 export { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 export { isEmailLoyaltyTask } from './emailLoyaltyTask';
+export { isPartnerLoyaltyTask } from './partnerLoyaltyTask';

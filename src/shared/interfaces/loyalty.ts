@@ -13,21 +13,32 @@ export enum LoyaltyTaskType {
   ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
+  Partner = 'partner',
+}
+
+enum CommonLoyaltyTaskTypeEnum {
+  Quest = 'Quest',
+  VisitSite = 'Visit site',
+  ReferFriend = 'Refer friend',
+  Suggestions = 'Suggestions',
+  SocialInteraction = 'Social interaction',
+  Partner = 'Partner',
 }
 
 export const CommonLoyaltyTaskType = {
-  [LoyaltyTaskType.Fulfilled]: 'Quest',
-  [LoyaltyTaskType.VisitLink]: 'Visit site',
-  [LoyaltyTaskType.ReferralLink]: 'Refer friend',
-  [LoyaltyTaskType.Suggestion]: 'Suggestions',
-  [LoyaltyTaskType.Email]: 'Suggestions',
-  [LoyaltyTaskType.FollowTwitter]: 'Social interaction',
-  [LoyaltyTaskType.MentionTwitter]: 'Social interaction',
-  [LoyaltyTaskType.TweetTwitter]: 'Social interaction',
-  [LoyaltyTaskType.ReTweetTwitter]: 'Social interaction',
-  [LoyaltyTaskType.ReTweetQuoteTwitter]: 'Social interaction',
-  [LoyaltyTaskType.JoinDiscord]: 'Social interaction',
-  [LoyaltyTaskType.RoleDiscord]: 'Social interaction',
+  [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
+  [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
+  [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
+  [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.MentionTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.TweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.ReTweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.ReTweetQuoteTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
 };
 
 export interface LoyaltyProject {
@@ -79,6 +90,12 @@ export type AdditionalProgramProgress = {
   likes?: number;
   comments?: number;
   reTweets?: number;
+};
+
+export type PartnerTask = {
+  projectId: number;
+  projectLink?: string;
+  tasksCount: number;
 };
 
 export type CompletedLoyaltyTask = {
@@ -226,6 +243,11 @@ export interface RoleDiscordLoyaltyTaskBody {
   description: string | null;
 }
 
+export interface PartnerLoyaltyTaskBody {
+  description: string | null;
+  partnerTask: PartnerTask;
+}
+
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
   | FulfilledLoyaltyTaskBody
@@ -238,4 +260,5 @@ export type LoyaltyTaskBody =
   | SuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
-  | RoleDiscordLoyaltyTaskBody;
+  | RoleDiscordLoyaltyTaskBody
+  | PartnerLoyaltyTaskBody;

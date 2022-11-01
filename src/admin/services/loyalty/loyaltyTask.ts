@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
-import { LoyaltyTaskType } from '../../../shared/interfaces/loyalty';
+import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../shared/interfaces/loyalty';
 import { getTwitterIdByUsername } from '../../../shared/services/socials/twitter';
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
@@ -22,7 +22,7 @@ const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
   return loyaltyTaskMapping(new LoyaltyTask(), createTaskDto);
 };
 
-const bodyMapping = (type: LoyaltyTaskType, data) => {
+const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
     case LoyaltyTaskType.VisitLink:
       return {
@@ -90,6 +90,11 @@ const bodyMapping = (type: LoyaltyTaskType, data) => {
         roleName: data.roleName,
         description: data.description || null,
       };
+    case LoyaltyTaskType.Partner:
+      return {
+        partnerTask: data.partnerTask,
+        description: data.description || null,
+      };
   }
 };
 
@@ -106,6 +111,10 @@ export const createLoyaltyTask = async (
 
   if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
     createTaskDto.userId = await getTwitterIdByUsername(createTaskDto.username);
+  }
+
+  if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
+    createTaskDto.partnerTask.projectLink = await getPartnerLinkTitle(createTaskDto.partnerTask.projectId);
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
@@ -204,4 +213,10 @@ export const deleteLoyaltyTask = async (loyaltyProjectId: LoyaltyProject['id'], 
   const loyaltyTask = await getLoyaltyTask(loyaltyProjectId, loyaltyTaskId);
 
   return getRepository(LoyaltyTask).delete(loyaltyTask.id);
+};
+
+const getPartnerLinkTitle = async (partnerId: number) => {
+  const loyaltyProject = await getRepository(LoyaltyProject).findOne(partnerId);
+  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+  return loyaltyProject.linkTitle;
 };
