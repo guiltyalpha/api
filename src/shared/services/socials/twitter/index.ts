@@ -133,7 +133,7 @@ export const twitterGetQuoteReTweetsService = async (
     },
   );
   return resultTimeline
-    .filter((aRecord) => aRecord.is_quote_status && aRecord.quoted_status.id_str === tweetId)
+    .filter((aRecord) => !!aRecord.quoted_status_id_str && aRecord.quoted_status_id_str === tweetId)
     .map((aRecord) => {
       return {
         createdAt: new Date(aRecord.created_at),

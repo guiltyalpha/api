@@ -104,10 +104,7 @@ export const twitterAPIGetUserTimeline = (
     created_at: string;
     in_reply_to_user_id_str: string;
     in_reply_to_screen_name: string;
-    is_quote_status: boolean;
-    quoted_status: {
-      id_str: string;
-    };
+    quoted_status_id_str: string;
     entities: {
       user_mentions: {
         id_str: string;
