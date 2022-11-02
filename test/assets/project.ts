@@ -153,13 +153,15 @@ const baseInfo = {
   tokenSymbol: 'AMPR',
   showStickyMenu: false,
   participateButton: null,
-  media: {
-    twitter: 'https://twitter.com/test',
-    facebook: 'https://www.facebook.com/test',
-    linkedin: 'https://www.linkedin.com/company/test/',
-    telegram: 'https://t.me/test',
-    projectSite: 'https://projectSite.com',
-  },
+  media: [
+    {
+      twitter: 'https://twitter.com/test',
+      facebook: 'https://www.facebook.com/test',
+      linkedin: 'https://www.linkedin.com/company/test/',
+      telegram: 'https://t.me/test',
+      projectSite: 'https://projectSite.com',
+    },
+  ],
 };
 
 const creatingInfo = (projectType: AssetProjectType) => {

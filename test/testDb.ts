@@ -1,4 +1,4 @@
-import { Connection, FindManyOptions, getManager } from 'typeorm';
+import { Connection, FindManyOptions, getManager, In } from 'typeorm';
 
 import { entities } from '../src/db/entity';
 import { initDBConnection } from '../src/db/initDBConnection';
@@ -6,16 +6,20 @@ import { getConfig } from '../src/shared/config';
 
 const config = getConfig();
 
-export async function dbConnection() {
-  const connection = await initDBConnection({
-    database: 'test',
-    host: config.DB_HOST,
-    password: config.DB_PASSWORD,
-    username: config.DB_USER,
-    port: config.DB_PORT,
-  });
+let connection: Connection;
 
-  await connection.runMigrations();
+export async function dbConnection(database = 'test') {
+  if (!connection) {
+    connection = await initDBConnection({
+      database,
+      host: config.DB_HOST,
+      password: config.DB_PASSWORD,
+      username: config.DB_USER,
+      port: config.DB_PORT,
+    });
+
+    if (database === 'test') await connection.runMigrations();
+  }
 
   return connection;
 }
@@ -35,6 +39,10 @@ export async function dbTruncate(connection, entity: any) {
 
   await connection.query(`TRUNCATE TABLE ${getManager().getRepository(entity.name).metadata.tableName}`);
 }
+export async function dbTruncateAll(connection) {
+  await connection.query(`DROP DATABASE test`);
+  await connection.query(`CREATE DATABASE test`);
+}
 
 export function dbSave(connection, entity, data) {
   const isEntityExist = entities.includes(entity);
@@ -47,7 +55,13 @@ export class TestDb {
   constructor(private connection: Connection) {}
 
   async save<T>(Entity, data): Promise<T> {
-    return this.connection.getRepository(Entity).save(data as T);
+    return this.connection.getRepository(Entity).save(data);
+  }
+
+  async findAll<T>(Entity): Promise<T[]> {
+    const records = await this.connection.getRepository(Entity).find();
+
+    return records as T[];
   }
 
   async findOneById<T>(Entity, id): Promise<T> {
@@ -66,5 +80,9 @@ export class TestDb {
 
   deleteById(Entity, id) {
     return this.connection.getRepository(Entity).delete(id);
+  }
+  
+  deleteByIds(Entity, ids: number[]) {
+    return this.connection.getRepository(Entity).delete({ id: In(ids) });
   }
 }

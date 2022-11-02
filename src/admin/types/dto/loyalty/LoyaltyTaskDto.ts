@@ -106,7 +106,7 @@ class CreateMentionTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   description?: string | null;
   mentionUserName!: string;
   mentionUserId?: string | null;
-  additionalProgram?: AdditionalProgram;
+  additionalProgram?: AdditionalProgram | null;
 }
 
 class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
