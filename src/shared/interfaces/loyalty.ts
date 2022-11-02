@@ -81,6 +81,12 @@ export type AdditionalProgramProgress = {
   reTweets?: number;
 };
 
+export type TweetStatus = {
+  id: String;
+  likes: number;
+  reTweets: number;
+};
+
 export type CompletedLoyaltyTask = {
   loyaltyTaskId: number;
   completedAt: Date;
