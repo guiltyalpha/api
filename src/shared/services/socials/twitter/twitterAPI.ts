@@ -104,10 +104,7 @@ export const twitterAPIGetUserTimeline = (
     created_at: string;
     in_reply_to_user_id_str: string;
     in_reply_to_screen_name: string;
-    is_quote_status: boolean;
-    quoted_status: {
-      id_str: string;
-    };
+    quoted_status_id_str: string;
     entities: {
       user_mentions: {
         id_str: string;
@@ -173,16 +170,20 @@ export const twitterAPIGetTweetLookup = (
   oauthAccessToken: string,
   oauthAccessTokenSecret: string,
   tweetsId: string,
-): Promise<
-  {
-    id_str: string;
-    favorite_count: number;
-    retweet_count: number;
-  }[]
-> =>
+): Promise<{
+  data: {
+    id: string;
+    public_metrics: {
+      retweet_count: number;
+      reply_count: number;
+      like_count: number;
+      quote_count: number;
+    };
+  }[];
+}> =>
   new Promise((resolve, reject) => {
     oauthConsumer.get(
-      `${constants.twitter.getApiTweetLookup}?id=${tweetsId}&trim_user=true`,
+      `${constants.twitter.getApiTweetData}?ids=${tweetsId}&tweet.fields=public_metrics`,
       oauthAccessToken,
       oauthAccessTokenSecret,
       (error, data, res) => {

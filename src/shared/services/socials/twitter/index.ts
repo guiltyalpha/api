@@ -133,7 +133,7 @@ export const twitterGetQuoteReTweetsService = async (
     },
   );
   return resultTimeline
-    .filter((aRecord) => aRecord.is_quote_status && aRecord.quoted_status.id_str === tweetId)
+    .filter((aRecord) => !!aRecord.quoted_status_id_str && aRecord.quoted_status_id_str === tweetId)
     .map((aRecord) => {
       return {
         createdAt: new Date(aRecord.created_at),
@@ -160,19 +160,17 @@ export const twitterGetListOfTweetStatusService = async (
   tweetsId: string[],
 ): Promise<TweetStatus[]> => {
   const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
-  const resultTweetsStatus = await twitterAPIGetTweetLookup(
-    oauthAccessToken,
-    oauthAccessTokenSecret,
-    tweetsId.join(','),
-  ).catch((error) => {
-    log.error(error, 'Error twitter api get tweet status');
-    throw new Error('Error twitter api get tweet status');
-  });
-  return resultTweetsStatus.map((resultTweetStatus) => {
+  const { data } = await twitterAPIGetTweetLookup(oauthAccessToken, oauthAccessTokenSecret, tweetsId.join(',')).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get tweet status');
+      throw new Error('Error twitter api get tweet status');
+    },
+  );
+  return data.map((resultTweetStatus) => {
     return {
-      id: resultTweetStatus.id_str,
-      likes: resultTweetStatus.favorite_count,
-      reTweets: resultTweetStatus.retweet_count,
+      id: resultTweetStatus.id,
+      likes: resultTweetStatus.public_metrics.like_count,
+      reTweets: resultTweetStatus.public_metrics.retweet_count + resultTweetStatus.public_metrics.quote_count,
     };
   });
 };
