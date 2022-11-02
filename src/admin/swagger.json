@@ -2727,7 +2727,12 @@
 						"nullable": true
 					},
 					"additionalProgram": {
-						"$ref": "#/components/schemas/AdditionalProgram"
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
 					}
 				},
 				"required": [
@@ -5943,7 +5948,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"additionalProgram": {},
@@ -5996,7 +6000,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"additionalProgram": {},
@@ -6049,7 +6052,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"additionalProgram": {},
@@ -6102,7 +6104,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"additionalProgram": {},
@@ -6156,7 +6157,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"userId": {},
@@ -6211,7 +6211,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetId": {},
 													"additionalProgram": {},
 													"mentionUserName": {},
@@ -6264,7 +6263,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetText": {},
 													"additionalProgram": {},
 													"mentionUserName": {},
@@ -6317,7 +6315,6 @@
 													"roleId": {},
 													"inviteLink": {},
 													"serverId": {},
-													"email": {},
 													"tweetText": {},
 													"mentionUserName": {},
 													"mentionUserId": {},
@@ -6381,60 +6378,6 @@
 													"answers": {},
 													"redirectLink": {},
 													"link": {},
-													"email": {},
-													"description": {}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"email",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"email": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
 													"description": {}
 												},
 												"required": [
@@ -6474,7 +6417,6 @@
 													},
 													"roleName": {},
 													"roleId": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"additionalProgram": {},
@@ -6527,7 +6469,6 @@
 														"format": "double"
 													},
 													"inviteLink": {},
-													"email": {},
 													"tweetId": {},
 													"tweetText": {},
 													"additionalProgram": {},
@@ -6679,7 +6620,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"additionalProgram": {},
@@ -6732,7 +6672,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"additionalProgram": {},
@@ -6785,7 +6724,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"additionalProgram": {},
@@ -6838,7 +6776,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"additionalProgram": {},
@@ -6892,7 +6829,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"userId": {},
@@ -6947,7 +6883,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetId": {},
 												"additionalProgram": {},
 												"mentionUserName": {},
@@ -7000,7 +6935,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetText": {},
 												"additionalProgram": {},
 												"mentionUserName": {},
@@ -7053,7 +6987,6 @@
 												"roleId": {},
 												"inviteLink": {},
 												"serverId": {},
-												"email": {},
 												"tweetText": {},
 												"mentionUserName": {},
 												"mentionUserId": {},
@@ -7117,60 +7050,6 @@
 												"answers": {},
 												"redirectLink": {},
 												"link": {},
-												"email": {},
-												"description": {}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"email",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"email": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
 												"description": {}
 											},
 											"required": [
@@ -7210,7 +7089,6 @@
 												},
 												"roleName": {},
 												"roleId": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"additionalProgram": {},
@@ -7263,7 +7141,6 @@
 													"format": "double"
 												},
 												"inviteLink": {},
-												"email": {},
 												"tweetId": {},
 												"tweetText": {},
 												"additionalProgram": {},

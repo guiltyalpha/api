@@ -1,21 +1,21 @@
 import 'jest';
 import request from 'supertest';
 
-import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/shared/services/generateToken';
-import { SocialTask } from '../../../src/db/entity';
-import { Project } from '../../../src/db/entity/Project';
-import { loginCredentials } from '../../assets/login';
+import { admin } from '../../../../src/admin/app';
+import { generateToken } from '../../../../src/shared/services/generateToken';
+import { SocialTask } from '../../../../src/db/entity';
+import { Project } from '../../../../src/db/entity/Project';
+import { loginCredentials } from '../../../assets/login';
 import {
   AssetProjectType,
   createProject,
   createSocialTask,
   failedCreateSocialTask,
   updateSocialTask,
-} from '../../assets/project';
-import { constants } from '../../../src/admin/config/constants';
+} from '../../../assets/project';
+import { constants } from '../../../../src/admin/config/constants';
 
-import { dbClear, dbConnection, TestDb } from '../../testDb';
+import { dbClear, dbConnection, TestDb } from '../../../testDb';
 
 describe('test admin socialTask endpoints', () => {
   const removeProjectIds: number[] = [];

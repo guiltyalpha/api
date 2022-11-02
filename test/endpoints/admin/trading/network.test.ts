@@ -1,14 +1,14 @@
 import 'jest';
 import request from 'supertest';
 
-import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/shared/services/generateToken';
-import { Network } from '../../../src/db/entity/Network';
-import { loginCredentials } from '../../assets/login';
-import { createNetwork, failedCreateNetwork, updateNetwork } from '../../assets/network';
-import { constants } from '../../../src/admin/config/constants';
+import { admin } from '../../../../src/admin/app';
+import { generateToken } from '../../../../src/shared/services/generateToken';
+import { Network } from '../../../../src/db/entity/Network';
+import { loginCredentials } from '../../../assets/login';
+import { createNetwork, failedCreateNetwork, updateNetwork } from '../../../assets/network';
+import { constants } from '../../../../src/admin/config/constants';
 
-import { dbClear, dbConnection, TestDb } from '../../testDb';
+import { dbClear, dbConnection, TestDb } from '../../../testDb';
 
 describe('test admin sale endpoints', () => {
   let connection, bearer;
@@ -18,7 +18,7 @@ describe('test admin sale endpoints', () => {
     bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
     db = new TestDb(connection);
-  });
+  }, 1000000);
 
   afterAll(async () => {
     await dbClear(connection, Network, 'id', deleteNetworkIds);
