@@ -2,13 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { encryptRefLink } from '../../services/crypto';
 import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress, Investor } from '../../../db/entity';
-import {
-  LoyaltyTaskType,
-  CompletedLoyaltyTask,
-  LoyaltyTaskBody,
-  MentionTwitterLoyaltyTaskBody,
-  ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../shared/interfaces/loyalty';
+import { LoyaltyTaskType, CompletedLoyaltyTask, LoyaltyTaskBody } from '../../../shared/interfaces/loyalty';
 import {
   isFollowTwitterLoyaltyTask,
   isFulfilledLoyaltyTask,
@@ -26,6 +20,10 @@ import { getConfig } from '../../config';
 import { decryptData } from '../../../shared/crypto';
 import { updateLoyaltyProjectProgress } from './loyaltyProjectProgress';
 import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgress';
+import {
+  MentionTwitterLoyaltyTaskBody,
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+} from '../../../shared/interfaces/loyalty/tasks';
 
 const config = getConfig();
 

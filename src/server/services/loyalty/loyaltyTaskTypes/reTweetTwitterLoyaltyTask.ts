@@ -2,7 +2,7 @@ import { LoyaltyTask } from '../../../../db/entity';
 import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
-} from '../../../../shared/interfaces/loyalty';
+} from '../../../../shared/interfaces/loyalty/tasks';
 import {
   twitterGetQuoteReTweetsService,
   twitterGetReTweetsService,

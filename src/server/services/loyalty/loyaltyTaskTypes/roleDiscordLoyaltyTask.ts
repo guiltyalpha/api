@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { RoleDiscordLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty';
+import { RoleDiscordLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty/tasks';
 import { discordGetGuildMemberService } from '../../../../shared/services/socials/discord';
 
 export const isRoleDiscordLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {

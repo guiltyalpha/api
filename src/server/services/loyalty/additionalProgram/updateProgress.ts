@@ -1,13 +1,11 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProjectProgress } from '../../../../db/entity';
+import { AdditionalProgram, CompletedLoyaltyTask } from '../../../../shared/interfaces/loyalty';
 import {
-  AdditionalProgram,
-  CompletedLoyaltyTask,
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-  TweetStatus,
-} from '../../../../shared/interfaces/loyalty';
+} from '../../../../shared/interfaces/loyalty/tasks';
 import { twitterGetListOfTweetStatusService } from '../../../../shared/services/socials/twitter';
 
 export const updateAdditionalProgramProgress = async () => {

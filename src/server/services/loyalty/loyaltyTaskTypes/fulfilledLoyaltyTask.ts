@@ -2,7 +2,7 @@ import { bodyValidator } from './bodyValidator';
 
 import { LoyaltyTask } from '../../../../db/entity';
 import { FulfilledLoyaltyTaskDto } from '../../../types/dto/loyalty/FulfilledLoyaltyTaskDto';
-import { FulfilledLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty';
+import { FulfilledLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty/tasks';
 
 export const isFulfilledLoyaltyTask = async (loyaltyTask: LoyaltyTask, body: any) => {
   const { answer } = await bodyValidator(FulfilledLoyaltyTaskDto, body);

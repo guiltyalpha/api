@@ -1,10 +1,26 @@
-import { LoyaltyTask } from '../../db/entity';
+import { LoyaltyTask } from '../../../db/entity';
+import {
+  EmailLoyaltyTaskBody,
+  FollowTwitterLoyaltyTaskBody,
+  FulfilledLoyaltyTaskBody,
+  JoinDiscordLoyaltyTaskBody,
+  MentionTwitterLoyaltyTaskBody,
+  MultipleSuggestionLoyaltyTaskBody,
+  ReferralLinkLoyaltyTaskBody,
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+  ReTweetTwitterLoyaltyTaskBody,
+  RoleDiscordLoyaltyTaskBody,
+  SuggestionLoyaltyTaskBody,
+  TweetTwitterLoyaltyTaskBody,
+  VisitLinkLoyaltyTaskBody,
+} from './tasks';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
+  MultipleSuggestion = 'multipleSuggestion',
   Email = 'email',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
@@ -20,6 +36,7 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.VisitLink]: 'Visit site',
   [LoyaltyTaskType.ReferralLink]: 'Refer friend',
   [LoyaltyTaskType.Suggestion]: 'Suggestions',
+  [LoyaltyTaskType.MultipleSuggestion]: 'Suggestions',
   [LoyaltyTaskType.Email]: 'Suggestions',
   [LoyaltyTaskType.FollowTwitter]: 'Social interaction',
   [LoyaltyTaskType.MentionTwitter]: 'Social interaction',
@@ -167,71 +184,6 @@ export interface GetLoyaltyEvent {
   bucket: string;
 }
 
-export interface VisitLinkLoyaltyTaskBody {
-  link: string;
-  description: string | null;
-}
-
-export interface ReferralLinkLoyaltyTaskBody {
-  redirectLink: string;
-  description: string | null;
-}
-
-export interface FulfilledLoyaltyTaskBody {
-  description: string;
-  answers: Array<string>;
-}
-
-export interface FollowTwitterLoyaltyTaskBody {
-  username: string;
-  userId: string;
-  description: string | null;
-}
-
-export interface MentionTwitterLoyaltyTaskBody {
-  mentionUserId: string;
-  mentionUserName: string;
-  description: string | null;
-  additionalProgram: AdditionalProgram | null;
-}
-
-export interface TweetTwitterLoyaltyTaskBody {
-  tweetText: string;
-  description: string | null;
-}
-
-export interface ReTweetTwitterLoyaltyTaskBody {
-  tweetId: string;
-  description: string | null;
-}
-
-export interface ReTweetQuoteTwitterLoyaltyTaskBody {
-  tweetId: string;
-  description: string | null;
-  additionalProgram: AdditionalProgram | null;
-}
-
-export interface SuggestionLoyaltyTaskBody {
-  description: string;
-  email: string;
-}
-
-export interface EmailLoyaltyTaskBody {
-  description: string;
-}
-
-export interface JoinDiscordLoyaltyTaskBody {
-  serverId: string;
-  inviteLink: string;
-  description: string | null;
-}
-export interface RoleDiscordLoyaltyTaskBody {
-  serverId: string;
-  roleId: string;
-  roleName: string;
-  description: string | null;
-}
-
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
   | FulfilledLoyaltyTaskBody
@@ -242,6 +194,7 @@ export type LoyaltyTaskBody =
   | ReTweetTwitterLoyaltyTaskBody
   | ReTweetQuoteTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
+  | MultipleSuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody;
