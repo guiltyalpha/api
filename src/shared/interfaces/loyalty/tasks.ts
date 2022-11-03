@@ -51,9 +51,8 @@ export interface SuggestionLoyaltyTaskBody {
 
 export interface MultipleSuggestionLoyaltyTaskBody {
   description: string;
-  onReview: number[];
-  confirmed: number[];
-  rejected: number[];
+  attempts: number;
+  pointsPerConfirmed: number;
 }
 
 export interface EmailLoyaltyTaskBody {

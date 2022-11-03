@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { Suggestion } from '../../../../db/entity';
+import { Suggestion } from '../../../../../db/entity';
 
 export const isEmailLoyaltyTask = async (body: any) => {
   const suggestion = new Suggestion();

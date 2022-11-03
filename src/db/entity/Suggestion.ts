@@ -1,5 +1,8 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+
 import { encrypt } from '../helpers';
+import { Investor } from './Investor';
+import { LoyaltyTask } from './LoyaltyTask';
 
 @Entity()
 export class Suggestion {
@@ -17,4 +20,16 @@ export class Suggestion {
     transformer: encrypt,
   })
   email!: string;
+
+  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  investor!: Investor;
+  @Column({ nullable: false })
+  investorId!: number;
+
+  @ManyToOne(() => LoyaltyTask, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  loyaltyTask!: LoyaltyTask;
+  @Column({ nullable: false })
+  loyaltyTaskId!: number;
 }

@@ -1,9 +1,9 @@
-import { LoyaltyTask } from '../../../../db/entity';
-import { FollowTwitterLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty/tasks';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { FollowTwitterLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
 import {
   twitterGetFollowingUsernameService,
   twitterGetFollowingIdsService,
-} from '../../../../shared/services/socials/twitter';
+} from '../../../../../shared/services/socials/twitter';
 
 export const isFollowTwitterLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as FollowTwitterLoyaltyTaskBody;

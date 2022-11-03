@@ -13,6 +13,7 @@ import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterToken } from './TwitterTokens';
 import { encrypt } from '../helpers';
+import { Suggestion } from './Suggestion';
 
 @Entity()
 export class Investor {
@@ -44,31 +45,9 @@ export class Investor {
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 
+  @OneToMany(() => Suggestion, (s) => s.investor)
+  suggestions!: Suggestion[];
+
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
-
-  // @Column('varchar', {
-  //   unique: false,
-  // })
-  // firstName?: string | undefined;
-
-  // @Column('varchar', {
-  //   unique: false,
-  // })
-  // lastName?: string | undefined;
-
-  // @Column('varchar', {
-  //   unique: false,
-  // })
-  // bio?: string | undefined;
-
-  // @Column('varchar', {
-  //   unique: false,
-  // })
-  // avatar?: string | undefined;
-
-  // @Column('jsonb', {
-  //   unique: false,
-  // })
-  // media?: Record<string, string>;
 }

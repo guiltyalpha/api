@@ -405,9 +405,8 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "description": {"dataType":"string","required":true},
-            "onReview": {"dataType":"array","array":{"dataType":"double"},"required":true},
-            "confirmed": {"dataType":"array","array":{"dataType":"double"},"required":true},
-            "rejected": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "attempts": {"dataType":"double","required":true},
+            "pointsPerConfirmed": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },

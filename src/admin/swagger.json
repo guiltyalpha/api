@@ -1073,33 +1073,19 @@
 					"description": {
 						"type": "string"
 					},
-					"onReview": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
+					"attempts": {
+						"type": "number",
+						"format": "double"
 					},
-					"confirmed": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"rejected": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
+					"pointsPerConfirmed": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"description",
-					"onReview",
-					"confirmed",
-					"rejected"
+					"attempts",
+					"pointsPerConfirmed"
 				],
 				"type": "object",
 				"additionalProperties": false
