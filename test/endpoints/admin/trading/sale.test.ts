@@ -1,14 +1,14 @@
 import 'jest';
 import request from 'supertest';
-import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/shared/services/generateToken';
-import { Sale, Project } from '../../../src/db/entity';
-import { loginCredentials } from '../../assets/login';
-import { AssetProjectType, createProject } from '../../assets/project';
-import { createSale, failedCreateSale, updateSale } from '../../assets/sale';
-import { constants } from '../../../src/admin/config/constants';
+import { admin } from '../../../../src/admin/app';
+import { generateToken } from '../../../../src/shared/services/generateToken';
+import { Sale, Project } from '../../../../src/db/entity';
+import { loginCredentials } from '../../../assets/login';
+import { AssetProjectType, createProject } from '../../../assets/project';
+import { createSale, failedCreateSale, updateSale } from '../../../assets/sale';
+import { constants } from '../../../../src/admin/config/constants';
 
-import { dbClear, dbConnection, TestDb } from '../../testDb';
+import { dbClear, dbConnection, TestDb } from '../../../testDb';
 
 describe('test admin sale endpoints', () => {
   let connection, bearer;

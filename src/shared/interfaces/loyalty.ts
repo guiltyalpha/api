@@ -98,6 +98,12 @@ export type PartnerTask = {
   tasksCount: number;
 };
 
+export type TweetStatus = {
+  id: String;
+  likes: number;
+  reTweets: number;
+};
+
 export type CompletedLoyaltyTask = {
   loyaltyTaskId: number;
   completedAt: Date;

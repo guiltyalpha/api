@@ -71,7 +71,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Suggestion:
       return {
         description: data.description,
-        email: data.email,
       };
     case LoyaltyTaskType.Email:
       return {
@@ -138,6 +137,10 @@ export const updateLoyaltyTask = async (
     updateTaskDto.mentionUserName
   ) {
     updateTaskDto.mentionUserId = await getTwitterIdByUsername(updateTaskDto.mentionUserName);
+  }
+
+  if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+    updateTaskDto.userId = await getTwitterIdByUsername(updateTaskDto.username);
   }
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
     throw new WrongParameterError(`body doesn't have required fields with this type`);

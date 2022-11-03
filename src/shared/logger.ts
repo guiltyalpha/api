@@ -2,6 +2,7 @@ import { pino } from 'pino';
 
 const pinoLogger = pino({
   level: process.env.ENV === 'local' ? 'debug' : 'trace',
+  enabled: !(process.env.NO_LOGS === 'true'),
   transport: {
     target: 'pino-pretty',
     options: {
@@ -16,10 +17,7 @@ const pinoLogger = pino({
 });
 
 export const logger = (name = ''): pino.Logger => {
-  let pathToFile = name;
-  if (pathToFile) {
-    pathToFile = name.replace(/.+\/src/, '').replace(/.(js|ts)$/, '');
-  }
+  const pathToFile = name ? name.replace(/.+\/src/, '').replace(/.(js|ts)$/, '') : '';
 
   return pinoLogger.child({
     path: pathToFile,

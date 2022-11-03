@@ -108,7 +108,7 @@ class CreateMentionTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   description?: string | null;
   mentionUserName!: string;
   mentionUserId?: string | null;
-  additionalProgram?: AdditionalProgram;
+  additionalProgram?: AdditionalProgram | null;
 }
 
 class UpdateMentionTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
@@ -190,6 +190,10 @@ class UpdateEmailLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // JoinDiscord ------- START
 class CreateJoinDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.JoinDiscord;
+  /**
+   *
+   * @minLength 1
+   */
   serverId!: string;
   inviteLink!: string;
   description?: string | null;
@@ -197,6 +201,10 @@ class CreateJoinDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 
 class UpdateJoinDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.JoinDiscord;
+  /**
+   *
+   * @minLength 1
+   */
   serverId?: string;
   inviteLink?: string;
   description?: string | null;
@@ -206,6 +214,10 @@ class UpdateJoinDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // RoleDiscord ------- START
 class CreateRoleDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.RoleDiscord;
+  /**
+   *
+   * @minLength 1
+   */
   serverId!: string;
   roleId!: string;
   roleName!: string;
@@ -214,6 +226,10 @@ class CreateRoleDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 
 class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.RoleDiscord;
+  /**
+   *
+   * @minLength 1
+   */
   serverId?: string;
   roleId?: string;
   roleName?: string;
