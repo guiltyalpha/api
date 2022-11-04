@@ -285,6 +285,7 @@ const models: TsoaRoute.Models = {
             "candidate": {"dataType":"array","array":{"dataType":"refObject","ref":"Candidate"}},
             "participation": {"dataType":"array","array":{"dataType":"refObject","ref":"Participation"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
+            "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"},"required":true},
             "twitterTokens": {"ref":"TwitterToken","required":true},
         },
         "additionalProperties": false,
@@ -477,6 +478,21 @@ const models: TsoaRoute.Models = {
             "body": {"ref":"LoyaltyTaskBody","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"double","required":true},
+            "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Suggestion": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "description": {"dataType":"string","required":true},
+            "email": {"dataType":"string","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
+            "loyaltyTaskId": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -496,9 +512,29 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "AdditionalProgramProgress": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"reTweets":{"dataType":"double"},"comments":{"dataType":"double"},"likes":{"dataType":"double"},"additionalProgramEndAt":{"dataType":"datetime","required":true},"tweetId":{"dataType":"string","required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "SuggestionProgress": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"description":{"dataType":"string"},"email":{"dataType":"string","required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "MultipleSuggestionProgress": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"rejected":{"dataType":"array","array":{"dataType":"double"},"required":true},"confirmed":{"dataType":"array","array":{"dataType":"double"},"required":true},"onReview":{"dataType":"array","array":{"dataType":"double"},"required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CompletedLoyaltyTaskBody": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"redirectLink":{"dataType":"string"},"answer":{"dataType":"string"},"email":{"dataType":"string"},"multipleSuggestion":{"ref":"MultipleSuggestionProgress"},"suggestion":{"ref":"SuggestionProgress"},"additionalProgram":{"ref":"AdditionalProgramProgress"}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CompletedLoyaltyTask": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"body":{"dataType":"any"},"completedAt":{"dataType":"datetime","required":true},"loyaltyTaskId":{"dataType":"double","required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"body":{"ref":"CompletedLoyaltyTaskBody","required":true},"completedAt":{"dataType":"datetime","required":true},"loyaltyTaskId":{"dataType":"double","required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CompletedLoyaltyTasks": {

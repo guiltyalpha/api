@@ -67,7 +67,8 @@ const updateLoyaltyProgress = async (
     return loyaltyProgress.loyaltyProject.loyaltyTasks?.find((loyaltyTask) => loyaltyTask.id === loyaltyTaskId);
   };
 
-  const getTweetStatus = (tweetId: string) => {
+  const getTweetStatus = (tweetId: string | undefined) => {
+    if (!tweetId) return undefined;
     return tweetsStatuses.find((tweetStatus) => tweetStatus.id === tweetId);
   };
 
@@ -76,7 +77,7 @@ const updateLoyaltyProgress = async (
   };
 
   const listOfTweets = tasksWithAdditionalProgram.map(
-    (completedLoyaltyTask) => completedLoyaltyTask.body.additionalProgram.tweetId as string,
+    (completedLoyaltyTask) => completedLoyaltyTask.body.additionalProgram?.tweetId as string,
   );
   const tweetsStatuses = await twitterGetListOfTweetStatusService(loyaltyProgress.investor.wallet, listOfTweets);
 
@@ -90,20 +91,21 @@ const updateLoyaltyProgress = async (
     if (!additionalProgram) return;
 
     const additionalProgramProgress = taskWithAdditionalProgram.body.additionalProgram;
+
     const totalTaskPoints = calculateTaskAdditionalPoints(
       loyaltyTask.points,
       additionalProgram,
       additionalProgramProgress,
     );
 
-    const tweetStatus = getTweetStatus(taskWithAdditionalProgram.body.additionalProgram.tweetId);
+    const tweetStatus = getTweetStatus(taskWithAdditionalProgram.body.additionalProgram?.tweetId);
     if (!tweetStatus) return;
 
-    if (isDifference(additionalProgramProgress.likes, tweetStatus.likes)) {
+    if (additionalProgramProgress?.likes && isDifference(additionalProgramProgress.likes, tweetStatus.likes)) {
       additionalProgramProgress.likes = tweetStatus.likes;
       isChangedValues = true;
     }
-    if (isDifference(additionalProgramProgress.reTweets, tweetStatus.reTweets)) {
+    if (additionalProgramProgress?.reTweets && isDifference(additionalProgramProgress.reTweets, tweetStatus.reTweets)) {
       additionalProgramProgress.reTweets = tweetStatus.reTweets;
       isChangedValues = true;
     }

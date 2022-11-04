@@ -98,6 +98,17 @@ export type AdditionalProgramProgress = {
   reTweets?: number;
 };
 
+export type SuggestionProgress = {
+  email: string;
+  description?: string;
+};
+
+export type MultipleSuggestionProgress = {
+  onReview: number[];
+  confirmed: number[];
+  rejected: number[];
+};
+
 export type TweetStatus = {
   id: String;
   likes: number;
@@ -107,8 +118,18 @@ export type TweetStatus = {
 export type CompletedLoyaltyTask = {
   loyaltyTaskId: number;
   completedAt: Date;
-  body?: any;
+  body: CompletedLoyaltyTaskBody;
 };
+
+export type CompletedLoyaltyTaskBody = {
+  additionalProgram?: AdditionalProgramProgress;
+  suggestion?: SuggestionProgress;
+  multipleSuggestion?: MultipleSuggestionProgress;
+  email?: string;
+  answer?: string;
+  redirectLink?: string;
+};
+
 export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
 
 export enum LoyaltyTaskStatus {
@@ -116,6 +137,7 @@ export enum LoyaltyTaskStatus {
   Done = 'done',
   Expired = 'expired',
   AdditionalProgram = 'additionalProgram',
+  MultipleDone = 'multipleDone',
 }
 
 export interface GetLoyaltyProjects {

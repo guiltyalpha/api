@@ -786,6 +786,12 @@
 						},
 						"type": "array"
 					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
+					},
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
 					}
@@ -797,6 +803,7 @@
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
+					"suggestions",
 					"twitterTokens"
 				],
 				"type": "object",
@@ -1302,6 +1309,12 @@
 					"loyaltyProjectId": {
 						"type": "number",
 						"format": "double"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1311,7 +1324,47 @@
 					"type",
 					"body",
 					"loyaltyProject",
-					"loyaltyProjectId"
+					"loyaltyProjectId",
+					"suggestions"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Suggestion": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"description": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"description",
+					"email",
+					"investor",
+					"investorId",
+					"loyaltyTask",
+					"loyaltyTaskId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1361,9 +1414,107 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"AdditionalProgramProgress": {
+				"properties": {
+					"reTweets": {
+						"type": "number",
+						"format": "double"
+					},
+					"comments": {
+						"type": "number",
+						"format": "double"
+					},
+					"likes": {
+						"type": "number",
+						"format": "double"
+					},
+					"additionalProgramEndAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"tweetId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"additionalProgramEndAt",
+					"tweetId"
+				],
+				"type": "object"
+			},
+			"SuggestionProgress": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"email"
+				],
+				"type": "object"
+			},
+			"MultipleSuggestionProgress": {
+				"properties": {
+					"rejected": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"confirmed": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"onReview": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rejected",
+					"confirmed",
+					"onReview"
+				],
+				"type": "object"
+			},
+			"CompletedLoyaltyTaskBody": {
+				"properties": {
+					"redirectLink": {
+						"type": "string"
+					},
+					"answer": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"multipleSuggestion": {
+						"$ref": "#/components/schemas/MultipleSuggestionProgress"
+					},
+					"suggestion": {
+						"$ref": "#/components/schemas/SuggestionProgress"
+					},
+					"additionalProgram": {
+						"$ref": "#/components/schemas/AdditionalProgramProgress"
+					}
+				},
+				"type": "object"
+			},
 			"CompletedLoyaltyTask": {
 				"properties": {
-					"body": {},
+					"body": {
+						"$ref": "#/components/schemas/CompletedLoyaltyTaskBody"
+					},
 					"completedAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1374,6 +1525,7 @@
 					}
 				},
 				"required": [
+					"body",
 					"completedAt",
 					"loyaltyTaskId"
 				],

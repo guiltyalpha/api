@@ -21,7 +21,7 @@ export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number,
 
   if (result.status) {
     const loyaltyProjectProgress = await updateLoyaltyProjectProgress(investor, loyaltyTask, requestBody);
-    result.body = getTasksBody(loyaltyTask, investor.id, loyaltyProjectProgress);
+    result.body = await getTasksBody(loyaltyTask, investor.id, loyaltyProjectProgress);
   }
   return result;
 };
@@ -55,7 +55,7 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
   return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };
 
-export const getTasksBody = (
+export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId?: number,
   loyaltyProjectProgress?: LoyaltyProjectProgress,

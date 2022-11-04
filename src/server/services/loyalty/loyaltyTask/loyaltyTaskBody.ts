@@ -1,4 +1,7 @@
-import { LoyaltyTask } from '../../../../db/entity';
+import { getRepository } from 'typeorm';
+
+import { MultipleSuggestionLoyaltyTaskBody } from './../../../../shared/interfaces/loyalty/tasks';
+import { LoyaltyTask, Suggestion } from '../../../../db/entity';
 import { decryptData } from '../../../../shared/crypto';
 import { CompletedLoyaltyTask, LoyaltyTaskBody, LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
 import { encryptRefLink } from '../../crypto';
@@ -11,7 +14,7 @@ import { calculateTaskAdditionalPoints } from '../additionalProgram/updateProgre
 
 const config = getConfig();
 
-export const loyaltyTaskBodyMapper = (
+export const loyaltyTaskBodyMapper = async (
   loyaltyTask: LoyaltyTask,
   completedTaskData: CompletedLoyaltyTask | undefined,
   investorId?: number,
@@ -21,6 +24,8 @@ export const loyaltyTaskBodyMapper = (
       return fulfilledTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.Suggestion:
       return suggestionTaskBody(loyaltyTask.body, completedTaskData);
+    case LoyaltyTaskType.MultipleSuggestion:
+      return multipleSuggestionTaskBody(loyaltyTask, completedTaskData);
     case LoyaltyTaskType.Email:
       return emailTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.ReferralLink:
@@ -51,13 +56,48 @@ const suggestionTaskBody = (body: LoyaltyTaskBody, completedTaskData?: Completed
   if (completedTaskData)
     return {
       description: body.description,
-      suggestionDescription: completedTaskData.body.description,
-      email: decryptData(completedTaskData.body.email),
+      suggestionDescription: completedTaskData.body.suggestion?.description,
+      email: decryptData(completedTaskData.body.suggestion?.email),
       completedAt: completedTaskData.completedAt,
     };
 
   return {
     description: body.description,
+  };
+};
+
+const multipleSuggestionTaskBody = async (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  if (!completedTaskData)
+    return {
+      description: loyaltyTask.body.description,
+    };
+  const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
+  const multipleSuggestion = completedTaskData.body.multipleSuggestion;
+
+  const ids = [
+    ...(multipleSuggestion?.onReview || []),
+    ...(multipleSuggestion?.confirmed || []),
+    ...(multipleSuggestion?.rejected || []),
+  ];
+
+  const suggestions = await getRepository(Suggestion).findByIds(ids);
+
+  const getStatus = (suggestionId: number) => {
+    if (multipleSuggestion?.confirmed.includes(suggestionId)) return 'confirmed';
+    if (multipleSuggestion?.rejected.includes(suggestionId)) return 'rejected';
+    return 'onReview';
+  };
+
+  return {
+    totalEarned: loyaltyTask.points + (multipleSuggestion?.confirmed.length || 0 * loyaltyTaskBody.pointsPerConfirmed),
+    description: loyaltyTaskBody.description,
+    suggestions: suggestions.map((aSuggestion) => {
+      return {
+        status: getStatus(aSuggestion.id),
+        email: aSuggestion.email,
+        description: aSuggestion.description,
+      };
+    }),
   };
 };
 

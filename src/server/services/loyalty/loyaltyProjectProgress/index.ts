@@ -2,11 +2,13 @@ import * as correlator from 'correlation-id';
 import { getRepository } from 'typeorm';
 
 import { logger } from '../../../../shared/logger';
-import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../../db/entity';
+import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask, Suggestion } from '../../../../db/entity';
 import { CompletedLoyaltyTask, CompletedLoyaltyTasks, LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
 import { encryptData } from '../../../../shared/crypto';
 import { startAdditionalProgram } from '../additionalProgram';
 import { calculateTaskAdditionalPoints } from '../additionalProgram/updateProgress';
+import { CompletedEmailLoyaltyTaskDto } from '../../../types/dto/loyalty/CompletedEmailLoyaltyTaskDto';
+import { CompletedSuggestionLoyaltyTaskDto } from '../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 
 const log = logger(__filename);
 
@@ -27,7 +29,12 @@ export const updateLoyaltyProjectProgress = async (
     if (taskAlreadyInDone) return loyaltyProjectProgress;
   }
 
-  const updatedLoyaltyProgress = await updatingLoyaltyProgress(loyaltyProjectProgress, loyaltyTask, requestBody);
+  const updatedLoyaltyProgress = await updatingLoyaltyProgress(
+    investor,
+    loyaltyProjectProgress,
+    loyaltyTask,
+    requestBody,
+  );
   await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
   return updatedLoyaltyProgress;
 };
@@ -57,9 +64,10 @@ const getLoyaltyProjectProgress = async (investorId: number, loyaltyProjectId: n
 };
 
 const updatingLoyaltyProgress = async (
+  investor: Investor,
   loyaltyProjectProgress: LoyaltyProjectProgress,
   loyaltyTask: LoyaltyTask,
-  requestBody,
+  requestBody: any,
 ) => {
   const completedTask: CompletedLoyaltyTask = {
     loyaltyTaskId: loyaltyTask.id,
@@ -67,27 +75,82 @@ const updatingLoyaltyProgress = async (
     body: {},
   };
 
-  completedTask.body = requestBody.email ? { ...requestBody, email: encryptData(requestBody.email) } : requestBody;
-
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
 
-  if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
-    completedTask.body.additionalProgram = await startAdditionalProgram(
-      loyaltyTask,
-      loyaltyTask.body.additionalProgram,
-      loyaltyProjectProgress.investor.wallet,
-    );
-    if (completedTask.body.additionalProgram.likes || completedTask.body.additionalProgram.reTweets) {
-      const points = calculateTaskAdditionalPoints(
-        loyaltyTask.points,
-        loyaltyTask.body.additionalProgram,
-        completedTask.body.additionalProgram,
+  switch (loyaltyTask.type) {
+    case LoyaltyTaskType.Fulfilled:
+      completedTask.body.answer = requestBody.answer;
+      break;
+    case LoyaltyTaskType.Email:
+      completedTask.body.email = emailHandler(requestBody);
+      break;
+    case LoyaltyTaskType.Suggestion:
+      completedTask.body.suggestion = suggestionHandler(requestBody);
+      break;
+    case LoyaltyTaskType.MultipleSuggestion:
+      completedTask.body.multipleSuggestion = await multipleSuggestionHandler(
+        investor,
+        requestBody,
+        loyaltyProjectProgress,
+        loyaltyTask,
       );
-      const diff = points - loyaltyTask.points;
-      loyaltyProjectProgress.earnedPoints += diff;
-    }
+      break;
+    case LoyaltyTaskType.MentionTwitter:
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
+      if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
+        completedTask.body.additionalProgram = await startAdditionalProgram(
+          loyaltyTask,
+          loyaltyTask.body.additionalProgram,
+          loyaltyProjectProgress.investor.wallet,
+        );
+        const points = calculateTaskAdditionalPoints(
+          loyaltyTask.points,
+          loyaltyTask.body.additionalProgram,
+          completedTask.body.additionalProgram,
+        );
+        const diff = points - loyaltyTask.points;
+        loyaltyProjectProgress.earnedPoints += diff;
+      }
+      break;
   }
 
   loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
   return loyaltyProjectProgress;
+};
+
+const emailHandler = (requestBody: CompletedEmailLoyaltyTaskDto) => {
+  return encryptData(requestBody.email);
+};
+
+const suggestionHandler = (requestBody: CompletedSuggestionLoyaltyTaskDto) => {
+  return {
+    email: emailHandler(requestBody),
+    description: requestBody.description,
+  };
+};
+
+const multipleSuggestionHandler = async (
+  investor: Investor,
+  requestBody: CompletedSuggestionLoyaltyTaskDto,
+  loyaltyProjectProgress: LoyaltyProjectProgress,
+  loyaltyTask: LoyaltyTask,
+) => {
+  const taskProgress = loyaltyProjectProgress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTask.id);
+
+  const multipleSuggestionProgress = taskProgress?.body.multipleSuggestion || {
+    onReview: [],
+    confirmed: [],
+    rejected: [],
+  };
+
+  const suggestion = await getRepository(Suggestion).save({
+    email: requestBody.email,
+    description: requestBody.description,
+    investor: investor,
+    loyaltyTask: loyaltyTask,
+  });
+
+  multipleSuggestionProgress.onReview.push(suggestion.id);
+
+  return multipleSuggestionProgress;
 };
