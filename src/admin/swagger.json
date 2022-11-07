@@ -1276,6 +1276,14 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"SuggestionStatus": {
+				"enum": [
+					"onReview",
+					"confirmed",
+					"rejected"
+				],
+				"type": "string"
+			},
 			"LoyaltyTask": {
 				"properties": {
 					"id": {
@@ -1330,45 +1338,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Suggestion": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"description": {
-						"type": "string"
-					},
-					"email": {
-						"type": "string"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"description",
-					"email",
-					"investor",
-					"investorId",
-					"loyaltyTask",
-					"loyaltyTaskId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"LoyaltyProjectProgress": {
 				"properties": {
 					"id": {
@@ -1399,6 +1368,12 @@
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1409,7 +1384,60 @@
 					"investor",
 					"investorId",
 					"completedLoyaltyTasks",
-					"updatedDate"
+					"updatedDate",
+					"suggestions"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Suggestion": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"description": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/SuggestionStatus"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProjectProgress": {
+						"$ref": "#/components/schemas/LoyaltyProjectProgress"
+					},
+					"loyaltyProjectProgressId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"description",
+					"email",
+					"status",
+					"investor",
+					"investorId",
+					"loyaltyTask",
+					"loyaltyTaskId",
+					"loyaltyProjectProgress",
+					"loyaltyProjectProgressId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6188,6 +6216,26 @@
 						}
 					}
 				]
+			}
+		},
+		"/admin/loyalty-suggestion": {
+			"get": {
+				"operationId": "GetLoyaltySuggestions",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Get all on review suggestions",
+				"tags": [
+					"loyalty-suggestion"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
 			}
 		},
 		"/admin/loyalty-project/{projectId}/loyalty-task": {

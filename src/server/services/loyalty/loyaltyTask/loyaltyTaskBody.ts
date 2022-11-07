@@ -3,7 +3,12 @@ import { getRepository } from 'typeorm';
 import { MultipleSuggestionLoyaltyTaskBody } from './../../../../shared/interfaces/loyalty/tasks';
 import { LoyaltyTask, Suggestion } from '../../../../db/entity';
 import { decryptData } from '../../../../shared/crypto';
-import { CompletedLoyaltyTask, LoyaltyTaskBody, LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
+import {
+  CompletedLoyaltyTask,
+  LoyaltyTaskBody,
+  LoyaltyTaskType,
+  SuggestionStatus,
+} from '../../../../shared/interfaces/loyalty';
 import { encryptRefLink } from '../../crypto';
 import { getConfig } from '../../../config';
 import {
@@ -25,7 +30,7 @@ export const loyaltyTaskBodyMapper = async (
     case LoyaltyTaskType.Suggestion:
       return suggestionTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.MultipleSuggestion:
-      return multipleSuggestionTaskBody(loyaltyTask, completedTaskData);
+      return multipleSuggestionTaskBody(loyaltyTask, completedTaskData, investorId);
     case LoyaltyTaskType.Email:
       return emailTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.ReferralLink:
@@ -66,34 +71,32 @@ const suggestionTaskBody = (body: LoyaltyTaskBody, completedTaskData?: Completed
   };
 };
 
-const multipleSuggestionTaskBody = async (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+const multipleSuggestionTaskBody = async (
+  loyaltyTask: LoyaltyTask,
+  completedTaskData?: CompletedLoyaltyTask,
+  investorId?: number,
+) => {
   if (!completedTaskData)
     return {
       description: loyaltyTask.body.description,
     };
   const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-  const multipleSuggestion = completedTaskData.body.multipleSuggestion;
 
-  const ids = [
-    ...(multipleSuggestion?.onReview || []),
-    ...(multipleSuggestion?.confirmed || []),
-    ...(multipleSuggestion?.rejected || []),
-  ];
+  const suggestions = await getRepository(Suggestion).find({
+    where: {
+      loyaltyTaskId: completedTaskData.loyaltyTaskId,
+      loyaltyProjectProgressId: investorId,
+    },
+  });
 
-  const suggestions = await getRepository(Suggestion).findByIds(ids);
-
-  const getStatus = (suggestionId: number) => {
-    if (multipleSuggestion?.confirmed.includes(suggestionId)) return 'confirmed';
-    if (multipleSuggestion?.rejected.includes(suggestionId)) return 'rejected';
-    return 'onReview';
-  };
+  const confirmedList = suggestions.filter((aSuggestion) => aSuggestion.status === SuggestionStatus.Confirmed);
 
   return {
-    totalEarned: loyaltyTask.points + (multipleSuggestion?.confirmed.length || 0 * loyaltyTaskBody.pointsPerConfirmed),
+    totalEarned: loyaltyTask.points + confirmedList.length * loyaltyTaskBody.pointsPerConfirmed,
     description: loyaltyTaskBody.description,
     suggestions: suggestions.map((aSuggestion) => {
       return {
-        status: getStatus(aSuggestion.id),
+        status: aSuggestion.status,
         email: aSuggestion.email,
         description: aSuggestion.description,
       };

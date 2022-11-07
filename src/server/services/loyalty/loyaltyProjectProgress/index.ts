@@ -60,6 +60,8 @@ const getLoyaltyProjectProgress = async (investorId: number, loyaltyProjectId: n
   loyaltyProjectProgress.investorId = investorId;
   loyaltyProjectProgress.loyaltyProject = loyaltyProject;
 
+  loyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
+
   return loyaltyProjectProgress;
 };
 
@@ -77,6 +79,20 @@ const updatingLoyaltyProgress = async (
 
   loyaltyProjectProgress.earnedPoints += loyaltyTask.points;
 
+  if (LoyaltyTaskType.MultipleSuggestion === loyaltyTask.type) {
+    let newRecord = false;
+    let multiCompletedTask = loyaltyProjectProgress.completedLoyaltyTasks.find(
+      (clt) => clt.loyaltyTaskId === loyaltyTask.id,
+    );
+    if (!multiCompletedTask) {
+      multiCompletedTask = completedTask;
+      newRecord = true;
+    }
+    await multipleSuggestionHandler(investor, requestBody, loyaltyProjectProgress, loyaltyTask);
+    if (newRecord) loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
+    return loyaltyProjectProgress;
+  }
+
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
       completedTask.body.answer = requestBody.answer;
@@ -86,14 +102,6 @@ const updatingLoyaltyProgress = async (
       break;
     case LoyaltyTaskType.Suggestion:
       completedTask.body.suggestion = suggestionHandler(requestBody);
-      break;
-    case LoyaltyTaskType.MultipleSuggestion:
-      completedTask.body.multipleSuggestion = await multipleSuggestionHandler(
-        investor,
-        requestBody,
-        loyaltyProjectProgress,
-        loyaltyTask,
-      );
       break;
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
@@ -135,22 +143,11 @@ const multipleSuggestionHandler = async (
   loyaltyProjectProgress: LoyaltyProjectProgress,
   loyaltyTask: LoyaltyTask,
 ) => {
-  const taskProgress = loyaltyProjectProgress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTask.id);
-
-  const multipleSuggestionProgress = taskProgress?.body.multipleSuggestion || {
-    onReview: [],
-    confirmed: [],
-    rejected: [],
-  };
-
-  const suggestion = await getRepository(Suggestion).save({
+  return getRepository(Suggestion).save({
     email: requestBody.email,
     description: requestBody.description,
     investor: investor,
     loyaltyTask: loyaltyTask,
+    loyaltyProjectProgressId: loyaltyProjectProgress.id,
   });
-
-  multipleSuggestionProgress.onReview.push(suggestion.id);
-
-  return multipleSuggestionProgress;
 };

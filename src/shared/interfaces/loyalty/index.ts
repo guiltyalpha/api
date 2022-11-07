@@ -47,6 +47,12 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.RoleDiscord]: 'Social interaction',
 };
 
+export enum SuggestionStatus {
+  OnReview = 'onReview',
+  Confirmed = 'confirmed',
+  Rejected = 'rejected',
+}
+
 export interface LoyaltyProject {
   previewImage: string;
   projectName: string;

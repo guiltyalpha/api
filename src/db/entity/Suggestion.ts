@@ -1,7 +1,9 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { SuggestionStatus } from '../../shared/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
 import { Investor } from './Investor';
+import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 
 @Entity()
@@ -21,6 +23,9 @@ export class Suggestion {
   })
   email!: string;
 
+  @Column({ type: 'enum', enum: SuggestionStatus, default: SuggestionStatus.OnReview })
+  status!: SuggestionStatus;
+
   @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   investor!: Investor;
@@ -32,4 +37,10 @@ export class Suggestion {
   loyaltyTask!: LoyaltyTask;
   @Column({ nullable: false })
   loyaltyTaskId!: number;
+
+  @ManyToOne(() => LoyaltyProjectProgress, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  loyaltyProjectProgress!: LoyaltyProjectProgress;
+  @Column({ nullable: true })
+  loyaltyProjectProgressId!: number;
 }
