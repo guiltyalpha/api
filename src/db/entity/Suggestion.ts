@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SuggestionStatus } from '../../shared/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
@@ -43,4 +43,7 @@ export class Suggestion {
   loyaltyProjectProgress!: LoyaltyProjectProgress;
   @Column({ nullable: true })
   loyaltyProjectProgressId!: number;
+
+  @CreateDateColumn()
+  createdAt!: Date;
 }

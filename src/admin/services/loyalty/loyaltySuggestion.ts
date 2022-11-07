@@ -1,21 +1,85 @@
 import { LoyaltyProjectProgress } from './../../../db/entity/LoyaltyProjectProgress';
-import { getRepository } from 'typeorm';
+import { getRepository, In } from 'typeorm';
+
 import { Suggestion } from '../../../db/entity';
+import { SuggestionStatus } from '../../../shared/interfaces/loyalty';
+import { WrongParameterError } from '../../errors';
+import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
+import { MultipleSuggestionLoyaltyTaskBody } from '../../../shared/interfaces/loyalty/tasks';
 
 export const getLoyaltySuggestions = async () => {
-  const loyaltyTaskSuggestions = await getRepository(LoyaltyProjectProgress)
-    .createQueryBuilder('loyalty_project_progress')
-    .where(
-      `exists (
-    select *
-    from jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
-    where value -> 'body' -> 'multipleSuggestion' is not null
-  )`,
-    )
-    .leftJoinAndSelect('loyalty_project_progress.investor', 'investor')
-    .leftJoinAndSelect('loyalty_project_progress.loyaltyProject', 'loyaltyProject')
-    .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
-    .getMany();
+  const whereOptions = {
+    status: SuggestionStatus.OnReview,
+  } as any;
 
-  console.log(loyaltyTaskSuggestions);
+  const suggestions = await getRepository(Suggestion).find({
+    where: whereOptions,
+    relations: ['investor'],
+  });
+  return suggestions.map((aSuggestion) => {
+    return {
+      id: aSuggestion.id,
+      wallet: aSuggestion.investor.wallet,
+      email: aSuggestion.email,
+      description: aSuggestion.description,
+      status: aSuggestion.status,
+      createdAt: aSuggestion.createdAt,
+    };
+  });
+};
+
+export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSuggestionDto) => {
+  const ids: number[] = [];
+  if (changeStatusDto.confirmed && changeStatusDto.rejected) {
+    let isUnique = true;
+    changeStatusDto.confirmed.forEach((id) => {
+      if (changeStatusDto.rejected?.includes(id)) isUnique = false;
+    });
+    if (!isUnique) throw new WrongParameterError(`suggestion id from confirmed list can't be in the rejected list`);
+  }
+  if (changeStatusDto.confirmed) ids.push(...changeStatusDto.confirmed);
+  if (changeStatusDto.rejected) ids.push(...changeStatusDto.rejected);
+
+  const suggestions = await getRepository(Suggestion).find({
+    where: {
+      id: In(ids),
+    },
+    relations: ['loyaltyProjectProgress', 'loyaltyTask'],
+  });
+
+  const updatedSuggestions = suggestions.map((anSuggestion) => {
+    return {
+      ...anSuggestion,
+      status: changeStatusDto.confirmed?.includes(anSuggestion.id)
+        ? SuggestionStatus.Confirmed
+        : SuggestionStatus.Rejected,
+    };
+  });
+
+  await getRepository(Suggestion).save(updatedSuggestions);
+
+  const confirmedSuggestions = updatedSuggestions.filter((anSuggestion) =>
+    changeStatusDto.confirmed?.includes(anSuggestion.id),
+  );
+
+  const loyaltyProjectProgressList = [] as LoyaltyProjectProgress[];
+
+  confirmedSuggestions.forEach((aConformedSuggestion) => {
+    const loyaltyTaskBody = aConformedSuggestion.loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
+
+    let progressInList = loyaltyProjectProgressList.find(
+      (progress) => progress.id === aConformedSuggestion.loyaltyProjectProgressId,
+    );
+
+    if (!progressInList) {
+      progressInList = aConformedSuggestion.loyaltyProjectProgress;
+      progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
+      loyaltyProjectProgressList.push(progressInList);
+      return;
+    }
+
+    progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
+  });
+
+  await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgressList);
 };

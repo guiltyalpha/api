@@ -1,7 +1,7 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class updatedSuggestions1667816735127 implements MigrationInterface {
-    name = 'updatedSuggestions1667816735127'
+export class updatedSuggestions1667818836488 implements MigrationInterface {
+    name = 'updatedSuggestions1667818836488'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."suggestion_status_enum" AS ENUM('onReview', 'confirmed', 'rejected')`);
@@ -9,6 +9,7 @@ export class updatedSuggestions1667816735127 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "investorId" integer NOT NULL`);
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "loyaltyTaskId" integer NOT NULL`);
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "loyaltyProjectProgressId" integer`);
+        await queryRunner.query(`ALTER TABLE "suggestion" ADD "createdAt" TIMESTAMP NOT NULL DEFAULT now()`);
         await queryRunner.query(`ALTER TYPE "public"."loyalty_task_type_enum" RENAME TO "loyalty_task_type_enum_old"`);
         await queryRunner.query(`CREATE TYPE "public"."loyalty_task_type_enum" AS ENUM('visitLink', 'referralLink', 'fulfilled', 'suggestion', 'multipleSuggestion', 'email', 'followTwitter', 'mentionTwitter', 'tweetTwitter', 'reTweetTwitter', 'reTweetQuoteTwitter', 'joinDiscord', 'roleDiscord')`);
         await queryRunner.query(`ALTER TABLE "loyalty_task" ALTER COLUMN "type" TYPE "public"."loyalty_task_type_enum" USING "type"::"text"::"public"."loyalty_task_type_enum"`);
@@ -26,6 +27,7 @@ export class updatedSuggestions1667816735127 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "loyalty_task" ALTER COLUMN "type" TYPE "public"."loyalty_task_type_enum_old" USING "type"::"text"::"public"."loyalty_task_type_enum_old"`);
         await queryRunner.query(`DROP TYPE "public"."loyalty_task_type_enum"`);
         await queryRunner.query(`ALTER TYPE "public"."loyalty_task_type_enum_old" RENAME TO "loyalty_task_type_enum"`);
+        await queryRunner.query(`ALTER TABLE "suggestion" DROP COLUMN "createdAt"`);
         await queryRunner.query(`ALTER TABLE "suggestion" DROP COLUMN "loyaltyProjectProgressId"`);
         await queryRunner.query(`ALTER TABLE "suggestion" DROP COLUMN "loyaltyTaskId"`);
         await queryRunner.query(`ALTER TABLE "suggestion" DROP COLUMN "investorId"`);

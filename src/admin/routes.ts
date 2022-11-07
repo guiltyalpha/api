@@ -519,6 +519,7 @@ const models: TsoaRoute.Models = {
             "loyaltyTaskId": {"dataType":"double","required":true},
             "loyaltyProjectProgress": {"ref":"LoyaltyProjectProgress","required":true},
             "loyaltyProjectProgressId": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
         },
         "additionalProperties": false,
     },
@@ -1205,6 +1206,15 @@ const models: TsoaRoute.Models = {
             "shortDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "previewImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "linkTitle": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ChangeStatusSuggestionDto": {
+        "dataType": "refObject",
+        "properties": {
+            "confirmed": {"dataType":"array","array":{"dataType":"double"}},
+            "rejected": {"dataType":"array","array":{"dataType":"double"}},
         },
         "additionalProperties": false,
     },
@@ -2733,6 +2743,32 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getLoyaltySuggestions.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/loyalty-suggestion',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltySuggestionController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltySuggestionController.prototype.setStatusLoyaltySuggestion)),
+
+            function LoyaltySuggestionController_setStatusLoyaltySuggestion(request: any, response: any, next: any) {
+            const args = {
+                    statusDto: {"in":"body","name":"statusDto","required":true,"ref":"ChangeStatusSuggestionDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltySuggestionController();
+
+
+              const promise = controller.setStatusLoyaltySuggestion.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

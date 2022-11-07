@@ -1425,6 +1425,10 @@
 					"loyaltyProjectProgressId": {
 						"type": "number",
 						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
 					}
 				},
 				"required": [
@@ -1437,7 +1441,8 @@
 					"loyaltyTask",
 					"loyaltyTaskId",
 					"loyaltyProjectProgress",
-					"loyaltyProjectProgressId"
+					"loyaltyProjectProgressId",
+					"createdAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3494,6 +3499,26 @@
 					"linkTitle": {
 						"type": "string",
 						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ChangeStatusSuggestionDto": {
+				"properties": {
+					"confirmed": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"rejected": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
 					}
 				},
 				"type": "object",
@@ -6222,8 +6247,48 @@
 			"get": {
 				"operationId": "GetLoyaltySuggestions",
 				"responses": {
-					"204": {
-						"description": "No content"
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"properties": {
+											"createdAt": {
+												"type": "string",
+												"format": "date-time"
+											},
+											"status": {
+												"$ref": "#/components/schemas/SuggestionStatus"
+											},
+											"description": {
+												"type": "string"
+											},
+											"email": {
+												"type": "string"
+											},
+											"wallet": {
+												"type": "string"
+											},
+											"id": {
+												"type": "number",
+												"format": "double"
+											}
+										},
+										"required": [
+											"createdAt",
+											"status",
+											"description",
+											"email",
+											"wallet",
+											"id"
+										],
+										"type": "object"
+									},
+									"type": "array"
+								}
+							}
+						}
 					}
 				},
 				"description": "Get all on review suggestions",
@@ -6236,6 +6301,49 @@
 					}
 				],
 				"parameters": []
+			},
+			"post": {
+				"operationId": "SetStatusLoyaltySuggestion",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Set suggestion status confirmed or rejected by list of id",
+				"tags": [
+					"loyalty-suggestion"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ChangeStatusSuggestionDto"
+							}
+						}
+					}
+				}
 			}
 		},
 		"/admin/loyalty-project/{projectId}/loyalty-task": {

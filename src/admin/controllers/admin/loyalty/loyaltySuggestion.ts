@@ -1,5 +1,6 @@
-import { Controller, Get, Route, Security, Tags } from 'tsoa';
-import { getLoyaltySuggestions } from '../../../services/loyalty/loyaltySuggestion';
+import { Body, Controller, Get, Post, Query, Route, Security, Tags } from 'tsoa';
+import { getLoyaltySuggestions, setStatusLoyaltySuggestion } from '../../../services/loyalty/loyaltySuggestion';
+import { ChangeStatusSuggestionDto } from '../../../types/dto/loyalty/LoyaltySuggestionDto';
 
 @Route('admin/loyalty-suggestion')
 @Tags('loyalty-suggestion')
@@ -13,13 +14,13 @@ export class LoyaltySuggestionController extends Controller {
     return getLoyaltySuggestions();
   }
 
-  // /**
-  //  * Delete project by projectId
-  //  */
-  // @Delete('{projectId}')
-  // public async deleteLoyaltyProject(@Path() projectId: number) {
-  //   await deleteLoyaltyProject(projectId);
+  /**
+   * Set suggestion status confirmed or rejected by list of id
+   */
+  @Post()
+  public async setStatusLoyaltySuggestion(@Body() statusDto: ChangeStatusSuggestionDto) {
+    await setStatusLoyaltySuggestion(statusDto);
 
-  //   return { success: true };
-  // }
+    return { success: true };
+  }
 }
