@@ -6247,48 +6247,8 @@
 			"get": {
 				"operationId": "GetLoyaltySuggestions",
 				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"properties": {
-											"createdAt": {
-												"type": "string",
-												"format": "date-time"
-											},
-											"status": {
-												"$ref": "#/components/schemas/SuggestionStatus"
-											},
-											"description": {
-												"type": "string"
-											},
-											"email": {
-												"type": "string"
-											},
-											"wallet": {
-												"type": "string"
-											},
-											"id": {
-												"type": "number",
-												"format": "double"
-											}
-										},
-										"required": [
-											"createdAt",
-											"status",
-											"description",
-											"email",
-											"wallet",
-											"id"
-										],
-										"type": "object"
-									},
-									"type": "array"
-								}
-							}
-						}
+					"204": {
+						"description": "No content"
 					}
 				},
 				"description": "Get all on review suggestions",

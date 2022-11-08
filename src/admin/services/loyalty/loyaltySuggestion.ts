@@ -1,11 +1,12 @@
-import { LoyaltyProjectProgress } from './../../../db/entity/LoyaltyProjectProgress';
+import { loyaltyProject } from './../../../server/routes/loyalty/loyaltyProjects';
 import { getRepository, In } from 'typeorm';
 
-import { Suggestion } from '../../../db/entity';
+import { Suggestion, LoyaltyProjectProgress } from '../../../db/entity';
 import { SuggestionStatus } from '../../../shared/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
 import { MultipleSuggestionLoyaltyTaskBody } from '../../../shared/interfaces/loyalty/tasks';
+import { convertToCSV } from '../../../shared/helpers/objectToCsv';
 
 export const getLoyaltySuggestions = async () => {
   const whereOptions = {
@@ -14,18 +15,20 @@ export const getLoyaltySuggestions = async () => {
 
   const suggestions = await getRepository(Suggestion).find({
     where: whereOptions,
-    relations: ['investor'],
+    relations: ['investor', 'loyaltyTask', 'loyaltyTask.loyaltyProject'],
   });
-  return suggestions.map((aSuggestion) => {
+  const responseSuggestions = suggestions.map((aSuggestion) => {
     return {
       id: aSuggestion.id,
       wallet: aSuggestion.investor.wallet,
+      project: aSuggestion.loyaltyTask.loyaltyProject.projectName,
       email: aSuggestion.email,
       description: aSuggestion.description,
       status: aSuggestion.status,
       createdAt: aSuggestion.createdAt,
     };
   });
+  return convertToCSV(responseSuggestions);
 };
 
 export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSuggestionDto) => {
@@ -43,6 +46,7 @@ export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSu
   const suggestions = await getRepository(Suggestion).find({
     where: {
       id: In(ids),
+      status: SuggestionStatus.OnReview,
     },
     relations: ['loyaltyProjectProgress', 'loyaltyTask'],
   });
