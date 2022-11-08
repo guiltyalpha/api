@@ -1,3 +1,4 @@
+import { PartnerLoyaltyTaskBody } from './../../../shared/interfaces/loyalty';
 import { getRepository } from 'typeorm';
 
 import { encryptRefLink } from '../../services/crypto';
@@ -20,6 +21,7 @@ import {
   isRoleDiscordLoyaltyTask,
   isEmailLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
+  isPartnerLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -119,6 +121,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
     case LoyaltyTaskType.RoleDiscord:
       status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
+    case LoyaltyTaskType.Partner:
+      status = await isPartnerLoyaltyTask(wallet, loyaltyTask);
+      break;
   }
   return status;
 };
@@ -164,6 +169,8 @@ const loyaltyTaskBodyMapper = (
       return mentionTwitterTaskBody(loyaltyTask, completedTaskData);
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTaskData);
+    case LoyaltyTaskType.Partner:
+      return partnerTaskBody(loyaltyTask, completedTaskData);
     default:
       return defaultTaskBody(loyaltyTask.body, completedTaskData);
   }
@@ -277,6 +284,19 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData
     tweetId: loyaltyTaskBody.tweetId,
     description: loyaltyTask.body.description,
     additionalProgram: !!loyaltyTaskBody.additionalProgram,
+  };
+};
+
+const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
+  if (completedTaskData)
+    return {
+      description: loyaltyTaskBody.description,
+      completedAt: completedTaskData.completedAt,
+    };
+  return {
+    description: loyaltyTaskBody.description,
+    partnerProjectLink: loyaltyTaskBody.partnerTask.projectLink,
   };
 };
 
