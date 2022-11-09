@@ -1,4 +1,4 @@
-import { AdditionalProgram, LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
+import { AdditionalProgram, LoyaltyTaskType, PartnerTask } from '../../../../shared/interfaces/loyalty';
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
@@ -12,7 +12,8 @@ export type CreateLoyaltyTaskDto =
   | CreateSuggestionLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateRoleDiscordLoyaltyTaskDto
-  | CreateEmailLoyaltyTaskDto;
+  | CreateEmailLoyaltyTaskDto
+  | CreatePartnerLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
@@ -26,7 +27,8 @@ export type UpdateLoyaltyTaskDto =
   | UpdateSuggestionLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateRoleDiscordLoyaltyTaskDto
-  | UpdateEmailLoyaltyTaskDto;
+  | UpdateEmailLoyaltyTaskDto
+  | UpdatePartnerLoyaltyTaskDto;
 
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -234,3 +236,17 @@ class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string | null;
 }
 // RoleDiscord --------- END
+
+// Partner ------- START
+class CreatePartnerLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Partner;
+  description?: string | null;
+  partnerTask!: PartnerTask;
+}
+
+class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Partner;
+  description?: string | null;
+  partnerTask?: PartnerTask;
+}
+// Partner --------- END
