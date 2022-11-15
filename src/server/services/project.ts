@@ -10,6 +10,7 @@ import { HeroSection } from '../../db/entity/HeroSection';
 
 import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
 import { callProjectContract, ContractMethod } from '../../shared/services/contract';
+import { getTokenSaleinfo } from './contractsCalls';
 
 import {
   GetProject,
@@ -75,18 +76,7 @@ export const getProjects = async (): Promise<GetProjects[]> => {
 };
 
 export const getNftGasLimmit = async (sale: Sale, node: string, amount: number): Promise<number> => {
-  const tokenSaleinfo = await callProjectContract(
-    {
-      contract: sale.project.projectAddress,
-      method: ContractMethod.getTokenSaleInfo,
-      params: {
-        $1saleId: sale.id.toString(),
-      },
-    },
-    'call',
-    node,
-    sale.project.projectType === 'INO',
-  );
+  const tokenSaleinfo = await getTokenSaleinfo(sale, node);
 
   const tokenAddress = tokenSaleinfo[0];
   const tokenHolderAddress = tokenSaleinfo[1];
@@ -206,8 +196,16 @@ export const saveFulfilledAllocationForSale = async (
 
   const saleRepository = getRepository(Sale);
   const sale = await saleRepository.findOneOrFail({ where: { id } });
+  if (sale.fulfilledAllocation = saveFulfilledAllocationDto.fulfilledAllocation) {
+    sale.fulfilledAllocation = saveFulfilledAllocationDto.fulfilledAllocation;
+  } else {
+    const chain = await getChain(sale.project.network);
+    const tokenSaleinfo = await getTokenSaleinfo(sale, chain.node);
 
-  sale.fulfilledAllocation = saveFulfilledAllocationDto.fulfilledAllocation;
+    const fulfilledAllocation = tokenSaleinfo[7];
+    sale.fulfilledAllocation = fulfilledAllocation;
+  }
+
   await saleRepository.save(sale);
 };
 
