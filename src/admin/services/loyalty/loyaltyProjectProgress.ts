@@ -24,8 +24,9 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     const discordToken = await getRepository(DiscordToken).findOne({ where: { id: progrss.investorId }});
     
     console.log('TRY DECODE WALLLET -', progrss.investor.wallet)
+    const encodedWallet = progrss.investor.wallet.split(':').length > 1;
     const investorData = {
-      wallet:  decryptData(progrss.investor.wallet),
+      wallet:  encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
       seggestionTasks,
       twitterToken: twitterToken?.twitterId,
       discordToken: discordToken?.discordId
