@@ -1,5 +1,3 @@
-import { Expose } from 'class-transformer';
-import { IsOptional, IsString, IsEnum } from 'class-validator';
 import { SocialMedia } from '../../../../shared/interfaces';
 
 export class CreateSocialTaskDto {
