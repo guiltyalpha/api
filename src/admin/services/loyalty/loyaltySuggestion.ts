@@ -1,4 +1,3 @@
-import { loyaltyProject } from './../../../server/routes/loyalty/loyaltyProjects';
 import { getRepository, In } from 'typeorm';
 
 import { Suggestion, LoyaltyProjectProgress } from '../../../db/entity';
