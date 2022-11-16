@@ -1,5 +1,15 @@
 {
-  "cSpell.words": ["avalaibale", "correlator", "hardcap", "healthcheck", "middlewares", "pino", "tsoa", "typeorm"],
+  "cSpell.words": [
+    "avalaibale",
+    "bullmq",
+    "correlator",
+    "hardcap",
+    "healthcheck",
+    "middlewares",
+    "pino",
+    "tsoa",
+    "typeorm"
+  ],
   "sqltools.connections": [
     {
       "previewLimit": 50,

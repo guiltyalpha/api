@@ -87,9 +87,14 @@ export type AdditionalProgram = {
 export type AdditionalProgramProgress = {
   tweetId: string;
   additionalProgramEndAt: Date;
-  likes?: number;
-  comments?: number;
-  reTweets?: number;
+  likes?: number | TweetStatsRecord;
+  reTweets?: number | TweetStatsRecord;
+};
+
+export type TweetStatsRecord = {
+  count: number;
+  users: string[];
+  unCheckedUsers: string[];
 };
 
 export type PartnerTask = {

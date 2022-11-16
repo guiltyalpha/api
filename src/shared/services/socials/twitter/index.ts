@@ -3,7 +3,7 @@ import axios, { AxiosError } from 'axios';
 
 import { getConfig } from '../../../config';
 import { constants } from '../../../constants';
-import { TwitterToken } from '../../../../db/entity';
+import { LoyaltyProjectProgress, TwitterToken } from '../../../../db/entity';
 import { TwitterTokenObject } from '../../../interfaces';
 import { logger } from '../../../logger';
 import { getInvestor } from '../../investor';
@@ -13,6 +13,7 @@ import {
   twitterAPIGetFollowersIds,
   twitterAPIGetFollowersUsername,
   twitterAPIGetReTweets,
+  twitterAPIGetTweetLikesUsers,
   twitterAPIGetTweetLookup,
   twitterAPIGetTweetStatus,
   twitterAPIGetUserTimeline,
@@ -155,6 +156,7 @@ export const twitterGetTweetStatusService = async (wallet: string, tweetId: stri
     reTweets: resultTweetStatus.retweet_count,
   };
 };
+
 export const twitterGetListOfTweetStatusService = async (
   wallet: string,
   tweetsId: string[],
@@ -173,6 +175,20 @@ export const twitterGetListOfTweetStatusService = async (
       reTweets: resultTweetStatus.public_metrics.retweet_count + resultTweetStatus.public_metrics.quote_count,
     };
   });
+};
+
+export const twitterGetTweetLikesUsersService = async (wallet: string, tweetId: string, paginationToken?: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const data = await twitterAPIGetTweetLikesUsers(
+    oauthAccessToken,
+    oauthAccessTokenSecret,
+    tweetId,
+    paginationToken,
+  ).catch((error) => {
+    log.error(error, 'Error twitter api get tweet like users');
+    throw new Error('Error twitter api get tweet like users');
+  });
+  return data;
 };
 
 export const getTwitterIdByUsername = async (username: string) => {
@@ -194,7 +210,7 @@ export const twitterGetTwitterIdByWalletService = async (wallet: string) => {
   return twitterId;
 };
 
-const twitterGetTokenObject = async (wallet: string) => {
+export const twitterGetTokenObject = async (wallet: string) => {
   const twitterToken = await twitterGetToken(wallet);
   if (!twitterToken) throw new Error(`'twitterToken doesn't exist with this wallet`);
 

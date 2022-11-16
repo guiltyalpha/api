@@ -166,6 +166,7 @@ export const twitterAPIGetTweetStatus = (
       },
     );
   });
+
 export const twitterAPIGetTweetLookup = (
   oauthAccessToken: string,
   oauthAccessTokenSecret: string,
@@ -191,4 +192,19 @@ export const twitterAPIGetTweetLookup = (
         resolve(JSON.parse(data.toString()));
       },
     );
+  });
+
+export const twitterAPIGetTweetLikesUsers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+  paginationToken?: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    let requestUrl = `${constants.twitter.getApiTweetData}/${tweetId}/liking_users`;
+    if (paginationToken) requestUrl += `?pagination_token=${paginationToken}`;
+    oauthConsumer.get(requestUrl, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+      if (error || !data) return reject(error);
+      resolve(JSON.parse(data.toString()));
+    });
   });

@@ -1,46 +1,64 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProjectProgress } from '../../../../db/entity';
-import {
-  AdditionalProgram,
-  CompletedLoyaltyTask,
-  MentionTwitterLoyaltyTaskBody,
-  ReTweetQuoteTwitterLoyaltyTaskBody,
-  TweetStatus,
-} from '../../../../shared/interfaces/loyalty';
-import { twitterGetListOfTweetStatusService } from '../../../../shared/services/socials/twitter';
+import { AdditionalProgram, CompletedLoyaltyTask, TweetStatsRecord } from '../../../../shared/interfaces/loyalty';
+import { twitterGetListOfTweetStatusService, twitterGetTokenObject } from '../../../../shared/services/socials/twitter';
+import { AnalyzingData, tweetAnalyzerService } from '../../../../shared/twitterAnalyzer/tweetAnalyzerService';
 
 export const updateAdditionalProgramProgress = async () => {
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
 
-  loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-    const tasksWithAdditionalProgram = getTasksWithActiveAdditionalProgram(loyaltyProgress);
-    if (tasksWithAdditionalProgram.length > 0) {
-      const { updatedLoyaltyProgress, isChangedValues } = await updateLoyaltyProgress(
-        loyaltyProgress,
-        tasksWithAdditionalProgram,
+  const progressGropedByWallet: { wallet: string; loyaltyProjectProgress: LoyaltyProjectProgress[] }[] = [];
+
+  loyaltyProjectProgress.forEach((lpp) => {
+    const isInGropedList = progressGropedByWallet.find((pgw) => pgw.wallet === lpp.investor.wallet);
+    if (isInGropedList) {
+      isInGropedList.loyaltyProjectProgress.push(lpp);
+      return;
+    }
+
+    progressGropedByWallet.push({
+      wallet: lpp.investor.wallet,
+      loyaltyProjectProgress: [lpp],
+    });
+  });
+
+  progressGropedByWallet.forEach((progressByWallet) => {
+    const analyzingData: AnalyzingData[] = [];
+    progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
+      const tasks = getTasksWithActiveAdditionalProgram(lpp);
+      analyzingData.push(
+        ...tasks.map((aTask) => {
+          return {
+            loyaltyProgressId: lpp.id,
+            loyaltyTaskId: aTask.loyaltyTaskId,
+            tweetId: aTask.body.additionalProgram.tweetId,
+            likes: aTask.body.additionalProgram.likes,
+            reTweets: aTask.body.additionalProgram.reTweets,
+          };
+        }),
       );
-      if (isChangedValues) {
-        await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
-      }
+    });
+
+    if (analyzingData.length > 0) {
+      updatingAdditionalProgramProgress(progressByWallet.wallet, analyzingData);
     }
   });
 };
 
 export const endAdditionalProgramHandler = async () => {
-  const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
-
-  loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-    const endedTasksWithAdditionalProgram = getTasksWithEndedAdditionalProgram(loyaltyProgress);
-
-    const { updatedLoyaltyProgress, isChangedValues } = await updateLoyaltyProgress(
-      loyaltyProgress,
-      endedTasksWithAdditionalProgram,
-    );
-    if (isChangedValues) {
-      await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
-    }
-  });
+  // const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
+  // loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
+  //   const endedTasksWithAdditionalProgram = getTasksWithEndedAdditionalProgram(loyaltyProgress);
+  //   await updatingAdditionalProgramProgress(loyaltyProgress, endedTasksWithAdditionalProgram);
+  //   // const { updatedLoyaltyProgress, isChangedValues } = await updatingAdditionalProgramProgress(
+  //   //   loyaltyProgress,
+  //   //   endedTasksWithAdditionalProgram,
+  //   // );
+  //   // if (isChangedValues) {
+  //   //   await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
+  //   // }
+  // });
 };
 
 const getLoyaltyProjectProgressWithAdditionalProgram = () => {
@@ -59,68 +77,16 @@ const getLoyaltyProjectProgressWithAdditionalProgram = () => {
     .getMany();
 };
 
-const updateLoyaltyProgress = async (
-  loyaltyProgress: LoyaltyProjectProgress,
-  tasksWithAdditionalProgram: CompletedLoyaltyTask[],
-) => {
-  let isChangedValues = false;
+const updatingAdditionalProgramProgress = async (wallet: string, analyzingData: AnalyzingData[]) => {
+  const listOfTweets = analyzingData.map((aData) => aData.tweetId as string);
+  const tweetsStatuses = await twitterGetListOfTweetStatusService(wallet, listOfTweets);
 
-  const getLoyaltyTask = (loyaltyTaskId: number) => {
-    return loyaltyProgress.loyaltyProject.loyaltyTasks?.find((loyaltyTask) => loyaltyTask.id === loyaltyTaskId);
-  };
-
-  const getTweetStatus = (tweetId: string) => {
-    return tweetsStatuses.find((tweetStatus) => tweetStatus.id === tweetId);
-  };
-
-  const isDifference = (valueA, valueB) => {
-    return (valueA || valueA === 0) && valueA !== valueB;
-  };
-
-  const listOfTweets = tasksWithAdditionalProgram.map(
-    (completedLoyaltyTask) => completedLoyaltyTask.body.additionalProgram.tweetId as string,
-  );
-  const tweetsStatuses = await twitterGetListOfTweetStatusService(loyaltyProgress.investor.wallet, listOfTweets);
-
-  tasksWithAdditionalProgram.forEach((taskWithAdditionalProgram) => {
-    const loyaltyTask = getLoyaltyTask(taskWithAdditionalProgram.loyaltyTaskId);
-    if (!loyaltyTask) return;
-
-    const { additionalProgram } = loyaltyTask.body as
-      | MentionTwitterLoyaltyTaskBody
-      | ReTweetQuoteTwitterLoyaltyTaskBody;
-    if (!additionalProgram) return;
-
-    const additionalProgramProgress = taskWithAdditionalProgram.body.additionalProgram;
-    const totalTaskPoints = calculateTaskAdditionalPoints(
-      loyaltyTask.points,
-      additionalProgram,
-      additionalProgramProgress,
-    );
-
-    const tweetStatus = getTweetStatus(taskWithAdditionalProgram.body.additionalProgram.tweetId);
-    if (!tweetStatus) return;
-
-    if (isDifference(additionalProgramProgress.likes, tweetStatus.likes)) {
-      additionalProgramProgress.likes = tweetStatus.likes;
-      isChangedValues = true;
-    }
-    if (isDifference(additionalProgramProgress.reTweets, tweetStatus.reTweets)) {
-      additionalProgramProgress.reTweets = tweetStatus.reTweets;
-      isChangedValues = true;
-    }
-    taskWithAdditionalProgram.body.additionalProgram = additionalProgramProgress;
-    const updatedTotalTaskPoints = calculateTaskAdditionalPoints(
-      loyaltyTask.points,
-      additionalProgram,
-      additionalProgramProgress,
-    );
-    if (updatedTotalTaskPoints !== totalTaskPoints) {
-      const diff = updatedTotalTaskPoints - totalTaskPoints;
-      loyaltyProgress.earnedPoints += diff;
-    }
+  tweetAnalyzerService({
+    wallet: wallet,
+    tweetIds: listOfTweets,
+    tweetsStatuses,
+    analyzingData,
   });
-  return { updatedLoyaltyProgress: loyaltyProgress, isChangedValues };
 };
 
 const getTasksWithActiveAdditionalProgram = (loyaltyProgress: LoyaltyProjectProgress) => {
@@ -154,4 +120,49 @@ export const calculateTaskAdditionalPoints = (
     ? additionalProgramData.pointsPerReTweet * additionalProgramResults.reTweets
     : 0;
   return loyaltyTaskPoints + totalLikes + totalReTweets;
+};
+
+export const getAdditionalProgramData = async (loyaltyProgramProgressId: number, loyaltyTaskId: number) => {
+  const progress = await getRepository(LoyaltyProjectProgress).findOne(loyaltyProgramProgressId);
+  const additionalProgramData = progress?.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
+  return additionalProgramData?.body.additionalProgram;
+};
+
+export const updateStructureAdditionalProgramData = async (
+  loyaltyProgramProgressId: number,
+  loyaltyTaskId: number,
+  key: string,
+  data: TweetStatsRecord,
+) => {
+  const progress = await getRepository(LoyaltyProjectProgress).findOneOrFail(loyaltyProgramProgressId);
+  const additionalProgramData = progress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
+  if (!additionalProgramData) return;
+  additionalProgramData.body.additionalProgram[key] = data;
+  await getRepository(LoyaltyProjectProgress)
+    .save(progress)
+    .catch((error) => {
+      console.log(error);
+    });
+};
+
+export const updateTweetStatsAdditionalProgramData = async (
+  loyaltyProgramProgressId: number,
+  loyaltyTaskId: number,
+  key: string,
+  newUsers: string[],
+) => {
+  const progress = await getRepository(LoyaltyProjectProgress).findOneOrFail(loyaltyProgramProgressId);
+  const additionalProgramData = progress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
+  if (!additionalProgramData) return;
+  const usersStats = additionalProgramData.body.additionalProgram[key] as TweetStatsRecord;
+  const updatedUsersStats = {
+    users: [...usersStats.users, ...newUsers],
+    unCheckedUsers: [...usersStats.unCheckedUsers, ...newUsers],
+  };
+  additionalProgramData.body.additionalProgram[key] = updatedUsersStats;
+  await getRepository(LoyaltyProjectProgress)
+    .save(progress)
+    .catch((error) => {
+      console.log(error);
+    });
 };
