@@ -86,7 +86,7 @@ const multipleSuggestionTaskBody = async (
   const suggestions = await getRepository(Suggestion).find({
     where: {
       loyaltyTaskId: completedTaskData.loyaltyTaskId,
-      loyaltyProjectProgressId: investorId,
+      investorId,
     },
   });
 
