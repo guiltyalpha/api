@@ -18,7 +18,7 @@ export const isMultipleSuggestionLoyaltyTask = async (wallet: string, loyaltyTas
 
   const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
 
-  if (suggestions.length > loyaltyTaskBody.attempts) {
+  if (suggestions.length >= loyaltyTaskBody.attempts) {
     return false;
   }
 
