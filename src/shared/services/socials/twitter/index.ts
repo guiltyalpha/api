@@ -217,6 +217,26 @@ export const twitterGetTokenObject = async (wallet: string) => {
   return twitterToken;
 };
 
+export const twitterGetUserTimelineService = async (wallet: string, userId: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const resultTimeline = await twitterAPIGetUserTimeline(oauthAccessToken, oauthAccessTokenSecret, userId).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get user timeline');
+      throw new Error('Error twitter api  get user timeline');
+    },
+  );
+  return resultTimeline;
+};
+
+export const twitterGetMentionsByQService = async (wallet: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const result = await twitterAPIGetUserTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch((error) => {
+    log.error(error, 'Error twitter api get user timeline');
+    throw new Error('Error twitter api  get user timeline');
+  });
+  return result;
+};
+
 const twitterSaveToken = async (tokenObject: TwitterTokenObject, wallet: string) => {
   let twitterToken = await twitterGetToken(wallet);
 

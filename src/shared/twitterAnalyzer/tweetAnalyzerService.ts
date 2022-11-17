@@ -1,5 +1,4 @@
-import { CompletedLoyaltyTask, TweetStatsRecord, TweetStatus } from '../interfaces/loyalty';
-import { tweetStatsQueue } from './twitterQueues';
+import { tweetStatsQueue } from './twitterTweetStatsQueues';
 
 export interface AnalyzingData {
   loyaltyProgressId: number;
@@ -10,8 +9,6 @@ export interface AnalyzingData {
 
 export interface TweetAnalyzerDto {
   wallet: string;
-  tweetIds: string[];
-  tweetsStatuses: TweetStatus[];
   analyzingData: AnalyzingData[];
 }
 

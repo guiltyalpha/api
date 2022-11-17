@@ -208,3 +208,20 @@ export const twitterAPIGetTweetLikesUsers = (
       resolve(JSON.parse(data.toString()));
     });
   });
+
+export const twitterAPIGetTweetSearch = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  accountName: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiTweetSearch}?q=%4${accountName}&count=100`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });

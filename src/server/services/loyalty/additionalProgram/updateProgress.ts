@@ -78,13 +78,8 @@ const getLoyaltyProjectProgressWithAdditionalProgram = () => {
 };
 
 const updatingAdditionalProgramProgress = async (wallet: string, analyzingData: AnalyzingData[]) => {
-  const listOfTweets = analyzingData.map((aData) => aData.tweetId as string);
-  const tweetsStatuses = await twitterGetListOfTweetStatusService(wallet, listOfTweets);
-
   tweetAnalyzerService({
     wallet: wallet,
-    tweetIds: listOfTweets,
-    tweetsStatuses,
     analyzingData,
   });
 };

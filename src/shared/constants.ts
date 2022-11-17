@@ -5,6 +5,7 @@ export const constants = {
     getApiUserTimeline: 'https://api.twitter.com/1.1/statuses/user_timeline.json',
     getApiTweetReTweet: 'https://api.twitter.com/1.1/statuses/retweets/',
     getApiTweetStatus: 'https://api.twitter.com/1.1/statuses/show.json',
+    getApiTweetSearch: 'https://api.twitter.com/1.1/search/tweets.json',
     getApiTweetData: 'https://api.twitter.com/2/tweets',
     oauthRedirectLink: 'https://api.twitter.com/oauth/authorize',
     oauthRequest: 'https://twitter.com/oauth/request_token',
