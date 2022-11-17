@@ -76,11 +76,12 @@ const multipleSuggestionTaskBody = async (
   completedTaskData?: CompletedLoyaltyTask,
   investorId?: number,
 ) => {
+  const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
   if (!completedTaskData)
     return {
-      description: loyaltyTask.body.description,
+      attempts: loyaltyTaskBody.attempts,
+      description: loyaltyTaskBody.description,
     };
-  const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
 
   const suggestions = await getRepository(Suggestion).find({
     where: {
@@ -92,6 +93,7 @@ const multipleSuggestionTaskBody = async (
   const confirmedList = suggestions.filter((aSuggestion) => aSuggestion.status === SuggestionStatus.Confirmed);
 
   return {
+    attempts: loyaltyTaskBody.attempts,
     totalEarned: loyaltyTask.points + confirmedList.length * loyaltyTaskBody.pointsPerConfirmed,
     description: loyaltyTaskBody.description,
     suggestions: suggestions.map((aSuggestion) => {
