@@ -155,7 +155,7 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TELEGRAM_BOT_NAME!: string;
+  TELEGRAM_BOT_ID!: string;
 
   @Expose()
   @IsString()

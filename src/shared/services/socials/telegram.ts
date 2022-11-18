@@ -9,11 +9,11 @@ import { getInvestor } from '../investor';
 
 const log = logger(__filename);
 
-const { TELEGRAM_BOT_NAME, TELEGRAM_API_KEY } = getConfig();
+const { TELEGRAM_BOT_ID, TELEGRAM_API_KEY } = getConfig();
 
 export const telegramGetLoginUrlService = () => {
   return {
-    botName: TELEGRAM_BOT_NAME,
+    botId: TELEGRAM_BOT_ID,
   };
 };
 
