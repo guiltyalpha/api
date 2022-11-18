@@ -856,6 +856,7 @@
 			"LoyaltyTaskType": {
 				"enum": [
 					"visitLink",
+					"medium",
 					"referralLink",
 					"fulfilled",
 					"suggestion",
@@ -2586,6 +2587,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Medium": {
+				"enum": [
+					"medium"
+				],
+				"type": "string"
+			},
+			"CreateMediumLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
+					},
+					"link": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"link"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.Fulfilled": {
 				"enum": [
 					"fulfilled"
@@ -3165,6 +3211,9 @@
 						"$ref": "#/components/schemas/CreateVisitLinkLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateMediumLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateFulfilledLoyaltyTaskDto"
 					},
 					{
@@ -3351,6 +3400,41 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+					},
+					"link": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateMediumLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
 					"link": {
 						"type": "string"
@@ -3821,6 +3905,9 @@
 				"anyOf": [
 					{
 						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateFulfilledLoyaltyTaskDto"
