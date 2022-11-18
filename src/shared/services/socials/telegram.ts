@@ -1,10 +1,15 @@
+import axios from 'axios';
 import { getRepository } from 'typeorm';
-import { TelegramUser } from '../../../db/entity';
 
+import { TelegramUser } from '../../../db/entity';
 import { getConfig } from '../../config';
+import { constants } from '../../constants';
+import { logger } from '../../logger';
 import { getInvestor } from '../investor';
 
-const { TELEGRAM_BOT_NAME } = getConfig();
+const log = logger(__filename);
+
+const { TELEGRAM_BOT_NAME, TELEGRAM_API_KEY } = getConfig();
 
 export const telegramGetLoginUrlService = () => {
   return {
@@ -28,4 +33,18 @@ export const telegramSaveOrUpdateUser = async (telegramId: string, wallet: strin
   telegramUser.telegramId = telegramId;
 
   await getRepository(TelegramUser).save(telegramUser);
+};
+
+export const checkJoined = async (user_id: string, group: string) => {
+  try {
+    const { data } = await axios.post(constants.telegram.getApiGetMembership, {
+      api_key: TELEGRAM_API_KEY,
+      group,
+      user_id,
+    } as any);
+    return !!data.ok;
+  } catch (error) {
+    log.error(error.response?.data, 'Error telegram custom api get membership');
+    throw new Error('Error telegram custom api get membership');
+  }
 };

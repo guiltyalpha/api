@@ -161,6 +161,11 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   TELEGRAM_BOT_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_API_KEY!: string;
 }
 
 export interface Constants {
