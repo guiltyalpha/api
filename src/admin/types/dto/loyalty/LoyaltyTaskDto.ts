@@ -13,7 +13,8 @@ export type CreateLoyaltyTaskDto =
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateRoleDiscordLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
-  | CreatePartnerLoyaltyTaskDto;
+  | CreatePartnerLoyaltyTaskDto
+  | CreateJoinTelegramLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
@@ -28,7 +29,8 @@ export type UpdateLoyaltyTaskDto =
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateRoleDiscordLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
-  | UpdatePartnerLoyaltyTaskDto;
+  | UpdatePartnerLoyaltyTaskDto
+  | UpdateJoinTelegramLoyaltyTaskDto;
 
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -248,5 +250,21 @@ class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Partner;
   description?: string | null;
   partnerTask?: PartnerTask;
+}
+// Partner --------- END
+
+// JoinTelegram ------- START
+class CreateJoinTelegramLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.JoinTelegram;
+  description?: string | null;
+  chatId!: string;
+  inviteLink!: string;
+}
+
+class UpdateJoinTelegramLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.JoinTelegram;
+  description?: string | null;
+  chatId?: string;
+  inviteLink?: string;
 }
 // Partner --------- END

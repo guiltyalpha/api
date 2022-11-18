@@ -14,6 +14,7 @@ export enum LoyaltyTaskType {
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
   Partner = 'partner',
+  JoinTelegram = 'joinTelegram',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -38,6 +39,7 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.ReTweetQuoteTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.JoinDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinTelegram]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
 };
 
@@ -254,6 +256,12 @@ export interface PartnerLoyaltyTaskBody {
   partnerTask: PartnerTask;
 }
 
+export interface JoinTelegramLoyaltyTaskBody {
+  description: string | null;
+  chatId: string;
+  inviteLink: string;
+}
+
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
   | FulfilledLoyaltyTaskBody
@@ -267,4 +275,5 @@ export type LoyaltyTaskBody =
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody
-  | PartnerLoyaltyTaskBody;
+  | PartnerLoyaltyTaskBody
+  | JoinTelegramLoyaltyTaskBody;

@@ -94,6 +94,12 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         partnerTask: data.partnerTask,
         description: data.description || null,
       };
+    case LoyaltyTaskType.JoinTelegram:
+      return {
+        description: data.description || null,
+        chatId: data.chatId,
+        inviteLink: data.inviteLink,
+      };
   }
 };
 
