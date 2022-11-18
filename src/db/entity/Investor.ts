@@ -8,11 +8,13 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterToken } from './TwitterTokens';
 import { encrypt } from '../helpers';
+import { TelegramUser } from './TelegramUser';
 
 @Entity()
 export class Investor {
@@ -46,6 +48,9 @@ export class Investor {
 
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
+
+  @OneToOne(() => TelegramUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
+  telegramUser!: TelegramUser;
 
   // @Column('varchar', {
   //   unique: false,

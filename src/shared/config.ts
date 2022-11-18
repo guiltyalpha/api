@@ -151,6 +151,21 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   DISCORD_SCOPE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_NAME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_REDIRECT_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_TOKEN!: string;
 }
 
 export interface Constants {
