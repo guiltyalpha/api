@@ -288,6 +288,7 @@ const models: TsoaRoute.Models = {
             "participation": {"dataType":"array","array":{"dataType":"refObject","ref":"Participation"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
             "twitterTokens": {"ref":"TwitterToken","required":true},
+            "telegramUser": {"ref":"TelegramUser","required":true},
         },
         "additionalProperties": false,
     },
@@ -520,6 +521,17 @@ const models: TsoaRoute.Models = {
             "oauthAccessToken": {"dataType":"string","required":true},
             "oauthAccessTokenSecret": {"dataType":"string","required":true},
             "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TelegramUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "telegramId": {"dataType":"string","required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
         },

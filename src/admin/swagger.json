@@ -788,6 +788,9 @@
 					},
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
+					},
+					"telegramUser": {
+						"$ref": "#/components/schemas/TelegramUser"
 					}
 				},
 				"required": [
@@ -797,7 +800,8 @@
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
-					"twitterTokens"
+					"twitterTokens",
+					"telegramUser"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1433,6 +1437,30 @@
 					"oauthAccessToken",
 					"oauthAccessTokenSecret",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TelegramUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"telegramId": {
+						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"telegramId"
 				],
 				"type": "object",
 				"additionalProperties": false

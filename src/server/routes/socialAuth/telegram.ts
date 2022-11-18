@@ -19,7 +19,7 @@ telegram.get('/login', async (req, res, next) => {
   }
 });
 
-telegram.post('/token', authMiddleware, async (req, res, next) => {
+telegram.post('/validate', authMiddleware, async (req, res, next) => {
   try {
     const telegramOauthDto = plainToClass(TelegramOauthDto, req.body, {
       enableImplicitConversion: true,
