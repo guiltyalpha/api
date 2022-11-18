@@ -1,7 +1,7 @@
 import { HmacSHA256, SHA256 } from 'crypto-js';
 
 import { getConfig } from '../../config';
-import { telegramGetLoginUrlService, telegramValidateUserService } from '../../../shared/services/socials/telegram';
+import { telegramGetLoginUrlService, telegramSaveOrUpdateUser } from '../../../shared/services/socials/telegram';
 import { TelegramOauthDto } from '../../types/dto/auth/telegram';
 
 const { TELEGRAM_BOT_TOKEN } = getConfig();
@@ -14,9 +14,11 @@ export const telegramLoginService = () => {
 
 export const telegramAccessTokenService = async (telegramOauthDto: TelegramOauthDto, wallet: string) => {
   if (!isUserValid(telegramOauthDto)) throw new Error('parameters is not valid');
-  const user = await telegramValidateUserService(telegramOauthDto, wallet);
-
-  return user;
+  await telegramSaveOrUpdateUser(telegramOauthDto.id, wallet);
+  return {
+    username: telegramOauthDto.username,
+    id: telegramOauthDto.id,
+  };
 };
 
 const isUserValid = (telegramOauthDto: TelegramOauthDto) => {
