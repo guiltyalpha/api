@@ -4,12 +4,11 @@ import { TelegramUser } from '../../../db/entity';
 import { getConfig } from '../../config';
 import { getInvestor } from '../investor';
 
-const { TELEGRAM_BOT_NAME, TELEGRAM_REDIRECT_URL } = getConfig();
+const { TELEGRAM_BOT_NAME } = getConfig();
 
 export const telegramGetLoginUrlService = () => {
   return {
     botName: TELEGRAM_BOT_NAME,
-    redirectUrl: TELEGRAM_REDIRECT_URL,
   };
 };
 

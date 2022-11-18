@@ -7,9 +7,7 @@ import { TelegramOauthDto } from '../../types/dto/auth/telegram';
 const { TELEGRAM_BOT_TOKEN } = getConfig();
 
 export const telegramLoginService = () => {
-  return {
-    authorizationUrl: telegramGetLoginUrlService(),
-  };
+  return telegramGetLoginUrlService();
 };
 
 export const telegramAccessTokenService = async (telegramOauthDto: TelegramOauthDto, wallet: string) => {

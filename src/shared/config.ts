@@ -160,11 +160,6 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TELEGRAM_REDIRECT_URL!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   TELEGRAM_BOT_TOKEN!: string;
 }
 
