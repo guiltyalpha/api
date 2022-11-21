@@ -25,6 +25,7 @@ const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
 const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
     case LoyaltyTaskType.VisitLink:
+    case LoyaltyTaskType.Medium:
       return {
         link: data.link,
         description: data.description || null,
@@ -93,6 +94,17 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         partnerTask: data.partnerTask,
         description: data.description || null,
+      };
+    case LoyaltyTaskType.CheckSpaceTwitter:
+      return {
+        redirectLink: data.redirectLink,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.JoinTelegram:
+      return {
+        description: data.description || null,
+        chatId: data.chatId,
+        inviteLink: data.inviteLink,
       };
   }
 };

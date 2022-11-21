@@ -22,6 +22,7 @@ import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
+import { TelegramUser } from './TelegramUser';
 
 export const entities = [
   AuthToken,
@@ -48,6 +49,7 @@ export const entities = [
   PersonalData,
   TwitterToken,
   DiscordToken,
+  TelegramUser,
 ];
 
 export {
@@ -75,4 +77,5 @@ export {
   TwitterToken,
   DiscordToken,
   Event,
+  TelegramUser,
 };

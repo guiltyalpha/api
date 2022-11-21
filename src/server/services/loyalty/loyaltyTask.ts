@@ -22,6 +22,7 @@ import {
   isEmailLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
   isPartnerLoyaltyTask,
+  isJoinTelegramLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -88,8 +89,7 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       status = await isFulfilledLoyaltyTask(loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
-      status = true;
-      break;
+    case LoyaltyTaskType.Medium:
     case LoyaltyTaskType.ReferralLink:
       status = true;
       break;
@@ -114,6 +114,8 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       break;
     case LoyaltyTaskType.TweetTwitter:
       status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
+    case LoyaltyTaskType.CheckSpaceTwitter:
+      status = true;
       break;
     case LoyaltyTaskType.JoinDiscord:
       status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
@@ -123,6 +125,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       break;
     case LoyaltyTaskType.Partner:
       status = await isPartnerLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.JoinTelegram:
+      status = await isJoinTelegramLoyaltyTask(wallet, loyaltyTask);
       break;
   }
   return status;
