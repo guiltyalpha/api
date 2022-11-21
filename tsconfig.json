@@ -16,6 +16,6 @@
     "useUnknownInCatchVariables": false,
     "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "src/db/migration/1669022580315-addTelegramLoyaltyTask.ts "],
   "exclude": ["node_modules", "data_volumes", "src/client/*"]
 }
