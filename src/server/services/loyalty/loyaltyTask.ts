@@ -22,6 +22,7 @@ import {
   isEmailLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
   isPartnerLoyaltyTask,
+  isJoinTelegramLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -32,7 +33,7 @@ import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgres
 const config = getConfig();
 
 export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, body: any) => {
-  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });  
   const result = {
     status: false,
     body: {},
@@ -88,6 +89,7 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       status = await isFulfilledLoyaltyTask(loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
+    case LoyaltyTaskType.Medium:
       status = true;
       break;
     case LoyaltyTaskType.ReferralLink:
@@ -123,6 +125,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       break;
     case LoyaltyTaskType.Partner:
       status = await isPartnerLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.JoinTelegram:
+      status = await isJoinTelegramLoyaltyTask(wallet, loyaltyTask);
       break;
   }
   return status;

@@ -2,6 +2,7 @@ import { LoyaltyTask } from '../../db/entity';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
+  Medium = 'medium',
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
@@ -15,6 +16,7 @@ export enum LoyaltyTaskType {
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
   Partner = 'partner',
+  JoinTelegram = 'joinTelegram',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -32,6 +34,7 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
   [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
   [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Medium]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.MentionTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.TweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
@@ -40,6 +43,7 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.CheckSpaceTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.JoinDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinTelegram]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
 };
 
@@ -261,6 +265,12 @@ export interface PartnerLoyaltyTaskBody {
   partnerTask: PartnerTask;
 }
 
+export interface JoinTelegramLoyaltyTaskBody {
+  description: string | null;
+  chatId: string;
+  inviteLink: string;
+}
+
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
   | FulfilledLoyaltyTaskBody
@@ -275,4 +285,5 @@ export type LoyaltyTaskBody =
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody
-  | PartnerLoyaltyTaskBody;
+  | PartnerLoyaltyTaskBody
+  | JoinTelegramLoyaltyTaskBody;

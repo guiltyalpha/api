@@ -1,0 +1,28 @@
+import { Expose } from 'class-transformer';
+import { IsString } from 'class-validator';
+
+export class TelegramOauthDto {
+  @Expose()
+  @IsString()
+  id!: string;
+
+  @Expose()
+  @IsString()
+  first_name!: string;
+
+  @Expose()
+  @IsString()
+  last_name!: string;
+
+  @Expose()
+  @IsString()
+  username!: string;
+
+  @Expose()
+  @IsString()
+  auth_date!: string;
+
+  @Expose()
+  @IsString()
+  hash!: string;
+}

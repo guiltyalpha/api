@@ -2,6 +2,7 @@ import { AdditionalProgram, LoyaltyTaskType, PartnerTask } from '../../../../sha
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
+  | CreateMediumLoyaltyTaskDto
   | CreateFulfilledLoyaltyTaskDto
   | CreateReferralLinkLoyaltyTaskDto
   | CreateFollowTwitterLoyaltyTaskDto
@@ -14,10 +15,12 @@ export type CreateLoyaltyTaskDto =
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateRoleDiscordLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
-  | CreatePartnerLoyaltyTaskDto;
+  | CreatePartnerLoyaltyTaskDto
+  | CreateJoinTelegramLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
+  | UpdateMediumLoyaltyTaskDto
   | UpdateFulfilledLoyaltyTaskDto
   | UpdateReferralLinkLoyaltyTaskDto
   | UpdateFollowTwitterLoyaltyTaskDto
@@ -30,7 +33,8 @@ export type UpdateLoyaltyTaskDto =
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateRoleDiscordLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
-  | UpdatePartnerLoyaltyTaskDto;
+  | UpdatePartnerLoyaltyTaskDto
+  | UpdateJoinTelegramLoyaltyTaskDto;
 
 abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -45,6 +49,20 @@ abstract class UpdatingLoyaltyTaskDto {
   startAt?: Date | null;
   endAt?: Date | null;
 }
+
+// Medium ---------- START
+class CreateMediumLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Medium;
+  link!: string;
+  description?: string | null;
+}
+
+class UpdateMediumLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Medium;
+  link?: string;
+  description?: string | null;
+}
+// Medium ------------ END
 
 // VisitLink ---------- START
 class CreateVisitLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
@@ -266,3 +284,19 @@ class UpdateCheckSpaceTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   redirectLink?: string;
 }
 // CheckSpaceTwitter --------- END
+
+// JoinTelegram ------- START
+class CreateJoinTelegramLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.JoinTelegram;
+  description?: string | null;
+  chatId!: string;
+  inviteLink!: string;
+}
+
+class UpdateJoinTelegramLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.JoinTelegram;
+  description?: string | null;
+  chatId?: string;
+  inviteLink?: string;
+}
+// JoinTelegram --------- END

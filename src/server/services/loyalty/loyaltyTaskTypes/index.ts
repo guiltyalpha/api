@@ -8,3 +8,4 @@ export { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 export { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 export { isEmailLoyaltyTask } from './emailLoyaltyTask';
 export { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
+export { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';

@@ -20,4 +20,7 @@ export const constants = {
     grandType: 'authorization_code',
     getApiUrl: 'https://discord.com/api/',
   },
+  telegram: {
+    getApiGetMembership: 'http://168.119.49.10:8080/getMembership',
+  },
 };
