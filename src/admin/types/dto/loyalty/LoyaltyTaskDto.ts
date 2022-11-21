@@ -9,6 +9,7 @@ export type CreateLoyaltyTaskDto =
   | CreateTweetTwitterLoyaltyTaskDto
   | CreateReTweetTwitterLoyaltyTaskDto
   | CreateReTweetQuoteTwitterLoyaltyTaskDto
+  | CreateCheckSpaceTwitterLoyaltyTaskDto
   | CreateSuggestionLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateRoleDiscordLoyaltyTaskDto
@@ -24,6 +25,7 @@ export type UpdateLoyaltyTaskDto =
   | UpdateTweetTwitterLoyaltyTaskDto
   | UpdateReTweetTwitterLoyaltyTaskDto
   | UpdateReTweetQuoteTwitterLoyaltyTaskDto
+  | UpdateCheckSpaceTwitterLoyaltyTaskDto
   | UpdateSuggestionLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateRoleDiscordLoyaltyTaskDto
@@ -250,3 +252,17 @@ class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   partnerTask?: PartnerTask;
 }
 // Partner --------- END
+
+// CheckSpaceTwitter ------- START
+class CreateCheckSpaceTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.CheckSpaceTwitter;
+  description?: string | null;
+  redirectLink!: string;
+}
+
+class UpdateCheckSpaceTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.CheckSpaceTwitter;
+  description?: string | null;
+  redirectLink?: string;
+}
+// CheckSpaceTwitter --------- END

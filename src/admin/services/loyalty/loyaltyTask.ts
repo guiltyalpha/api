@@ -94,6 +94,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         partnerTask: data.partnerTask,
         description: data.description || null,
       };
+    case LoyaltyTaskType.CheckSpaceTwitter:
+      return {
+        redirectLink: data.redirectLink,
+        description: data.description || null,
+      };
   }
 };
 

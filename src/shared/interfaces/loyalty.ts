@@ -11,6 +11,7 @@ export enum LoyaltyTaskType {
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
   ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
+  CheckSpaceTwitter = 'checkSpaceTwitter',
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
   Partner = 'partner',
@@ -36,6 +37,7 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.TweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.ReTweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.ReTweetQuoteTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.CheckSpaceTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.JoinDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
@@ -228,6 +230,11 @@ export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   additionalProgram: AdditionalProgram | null;
 }
 
+export interface CheckSpaceTwitterLoyaltyTaskBody {
+  description: string;
+  redirectLink: string;
+}
+
 export interface SuggestionLoyaltyTaskBody {
   description: string;
   email: string;
@@ -263,6 +270,7 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | ReTweetQuoteTwitterLoyaltyTaskBody
+  | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
