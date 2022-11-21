@@ -6,7 +6,6 @@ import {
   CompletedLoyaltyTask,
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-  TweetStatus,
 } from '../../../../shared/interfaces/loyalty';
 import { twitterGetListOfTweetStatusService } from '../../../../shared/services/socials/twitter';
 
@@ -33,12 +32,14 @@ export const endAdditionalProgramHandler = async () => {
   loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
     const endedTasksWithAdditionalProgram = getTasksWithEndedAdditionalProgram(loyaltyProgress);
 
-    const { updatedLoyaltyProgress, isChangedValues } = await updateLoyaltyProgress(
-      loyaltyProgress,
-      endedTasksWithAdditionalProgram,
-    );
-    if (isChangedValues) {
-      await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
+    if (endedTasksWithAdditionalProgram.length > 0) {
+      const { updatedLoyaltyProgress, isChangedValues } = await updateLoyaltyProgress(
+        loyaltyProgress,
+        endedTasksWithAdditionalProgram,
+      );
+      if (isChangedValues) {
+        await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
+      }
     }
   });
 };
