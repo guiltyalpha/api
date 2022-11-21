@@ -2,6 +2,7 @@ import { LoyaltyTask } from '../../db/entity';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
+  Medium = 'medium',
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
@@ -32,6 +33,7 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
   [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
   [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Medium]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.MentionTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.TweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,

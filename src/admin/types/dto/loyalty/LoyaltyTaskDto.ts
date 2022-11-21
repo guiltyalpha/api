@@ -2,6 +2,7 @@ import { AdditionalProgram, LoyaltyTaskType, PartnerTask } from '../../../../sha
 
 export type CreateLoyaltyTaskDto =
   | CreateVisitLinkLoyaltyTaskDto
+  | CreateMediumLoyaltyTaskDto
   | CreateFulfilledLoyaltyTaskDto
   | CreateReferralLinkLoyaltyTaskDto
   | CreateFollowTwitterLoyaltyTaskDto
@@ -18,6 +19,7 @@ export type CreateLoyaltyTaskDto =
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
+  | UpdateMediumLoyaltyTaskDto
   | UpdateFulfilledLoyaltyTaskDto
   | UpdateReferralLinkLoyaltyTaskDto
   | UpdateFollowTwitterLoyaltyTaskDto
@@ -45,6 +47,20 @@ abstract class UpdatingLoyaltyTaskDto {
   startAt?: Date | null;
   endAt?: Date | null;
 }
+
+// Medium ---------- START
+class CreateMediumLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Medium;
+  link!: string;
+  description?: string | null;
+}
+
+class UpdateMediumLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Medium;
+  link?: string;
+  description?: string | null;
+}
+// Medium ------------ END
 
 // VisitLink ---------- START
 class CreateVisitLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {

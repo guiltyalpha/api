@@ -33,7 +33,7 @@ import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgres
 const config = getConfig();
 
 export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, body: any) => {
-  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });  
   const result = {
     status: false,
     body: {},
@@ -89,6 +89,7 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       status = await isFulfilledLoyaltyTask(loyaltyTask, body);
       break;
     case LoyaltyTaskType.VisitLink:
+    case LoyaltyTaskType.Medium:
       status = true;
       break;
     case LoyaltyTaskType.ReferralLink:

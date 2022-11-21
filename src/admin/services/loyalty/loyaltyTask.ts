@@ -25,6 +25,7 @@ const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
 const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
     case LoyaltyTaskType.VisitLink:
+    case LoyaltyTaskType.Medium:  
       return {
         link: data.link,
         description: data.description || null,
