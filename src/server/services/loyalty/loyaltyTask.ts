@@ -22,6 +22,7 @@ import {
   isEmailLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
   isPartnerLoyaltyTask,
+  isJoinTelegramLoyaltyTask,
 } from './loyaltyTaskTypes';
 
 import { getConfig } from '../../config';
@@ -124,6 +125,9 @@ const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, body?: 
       break;
     case LoyaltyTaskType.Partner:
       status = await isPartnerLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.JoinTelegram:
+      status = await isJoinTelegramLoyaltyTask(wallet, loyaltyTask);
       break;
   }
   return status;
