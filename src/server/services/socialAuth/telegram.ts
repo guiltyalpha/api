@@ -2,7 +2,6 @@ import { HmacSHA256, SHA256 } from 'crypto-js';
 
 import { getConfig } from '../../config';
 import { telegramGetLoginUrlService, telegramSaveOrUpdateUser } from '../../../shared/services/socials/telegram';
-import { TelegramOauthDto } from '../../types/dto/auth/telegram';
 
 const { TELEGRAM_BOT_TOKEN } = getConfig();
 
@@ -10,29 +9,21 @@ export const telegramLoginService = () => {
   return telegramGetLoginUrlService();
 };
 
-export const telegramAccessTokenService = async (telegramOauthDto: TelegramOauthDto, wallet: string) => {
-  if (!isUserValid(telegramOauthDto)) throw new Error('parameters is not valid');
-  await telegramSaveOrUpdateUser(telegramOauthDto.id, wallet);
+export const telegramAccessTokenService = async (telegramData: any, wallet: string) => {
+  if (!isUserValid(telegramData)) throw new Error('parameters is not valid');
+  await telegramSaveOrUpdateUser(telegramData.id, wallet);
   return {
-    username: telegramOauthDto.username,
-    id: telegramOauthDto.id,
+    username: telegramData.username || telegramData.first_name || telegramData.last_name || telegramData.id,
+    id: telegramData.id,
   };
 };
 
-const isUserValid = (telegramOauthDto: TelegramOauthDto) => {
+const isUserValid = (telegramOauthDto: any) => {
   const { hash: checkHash } = telegramOauthDto;
 
-  const authData = {
-    id: telegramOauthDto.id,
-    first_name: telegramOauthDto.first_name,
-    last_name: telegramOauthDto.last_name,
-    auth_date: telegramOauthDto.auth_date,
-  } as any;
-
-  if (telegramOauthDto.username) authData.username = telegramOauthDto.username;
-
-  const dataCheckArr = Object.keys(authData)
-    .map((key) => `${key}=${authData[key]}`)
+  const dataCheckArr = Object.keys(telegramOauthDto)
+    .filter((key) => key !== 'hash')
+    .map((key) => `${key}=${telegramOauthDto[key]}`)
     .sort()
     .join('\n');
 
