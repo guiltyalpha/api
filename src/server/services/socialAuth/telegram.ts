@@ -26,9 +26,10 @@ const isUserValid = (telegramOauthDto: TelegramOauthDto) => {
     id: telegramOauthDto.id,
     first_name: telegramOauthDto.first_name,
     last_name: telegramOauthDto.last_name,
-    username: telegramOauthDto.username,
     auth_date: telegramOauthDto.auth_date,
-  };
+  } as any;
+
+  if (telegramOauthDto.username) authData.username = telegramOauthDto.username;
 
   const dataCheckArr = Object.keys(authData)
     .map((key) => `${key}=${authData[key]}`)

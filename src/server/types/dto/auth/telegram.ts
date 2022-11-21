@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class TelegramOauthDto {
   @Expose()
@@ -14,9 +14,9 @@ export class TelegramOauthDto {
   @IsString()
   last_name!: string;
 
-  @Expose()
+  @IsOptional()
   @IsString()
-  username!: string;
+  username?: string;
 
   @Expose()
   @IsString()
