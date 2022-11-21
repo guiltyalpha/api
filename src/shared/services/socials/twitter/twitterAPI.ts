@@ -171,6 +171,7 @@ export const twitterAPIGetTweetLookup = (
   oauthAccessTokenSecret: string,
   tweetsId: string,
 ): Promise<{
+  errors;
   data: {
     id: string;
     public_metrics: {
