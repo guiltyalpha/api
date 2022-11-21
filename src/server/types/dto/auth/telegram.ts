@@ -11,12 +11,17 @@ export class TelegramOauthDto {
   first_name!: string;
 
   @Expose()
+  @IsOptional()
   @IsString()
-  last_name!: string;
+  last_name?: string;
 
   @IsOptional()
   @IsString()
   username?: string;
+
+  @IsOptional()
+  @IsString()
+  photo_url?: string;
 
   @Expose()
   @IsString()
