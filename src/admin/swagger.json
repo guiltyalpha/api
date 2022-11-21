@@ -870,6 +870,7 @@
 					"tweetTwitter",
 					"reTweetTwitter",
 					"reTweetQuoteTwitter",
+					"checkSpaceTwitter",
 					"joinDiscord",
 					"roleDiscord",
 					"partner",
@@ -1058,6 +1059,22 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CheckSpaceTwitterLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"SuggestionLoyaltyTaskBody": {
 				"properties": {
 					"description": {
@@ -1215,6 +1232,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ReTweetQuoteTwitterLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/CheckSpaceTwitterLoyaltyTaskBody"
 					},
 					{
 						"$ref": "#/components/schemas/SuggestionLoyaltyTaskBody"
@@ -3027,6 +3047,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.CheckSpaceTwitter": {
+				"enum": [
+					"checkSpaceTwitter"
+				],
+				"type": "string"
+			},
+			"CreateCheckSpaceTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.Suggestion": {
 				"enum": [
 					"suggestion"
@@ -3335,6 +3400,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateReTweetQuoteTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateCheckSpaceTwitterLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateSuggestionLoyaltyTaskDto"
@@ -3828,6 +3896,41 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateCheckSpaceTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateSuggestionLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -4072,6 +4175,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
@@ -6709,6 +6815,49 @@
 														"type": "number",
 														"format": "double"
 													},
+													"redirectLink": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"redirectLink",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"email": {
 														"type": "string"
 													},
@@ -7409,6 +7558,49 @@
 												"additionalProgram",
 												"description",
 												"tweetId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"redirectLink": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"redirectLink",
+												"description"
 											],
 											"type": "object"
 										},
