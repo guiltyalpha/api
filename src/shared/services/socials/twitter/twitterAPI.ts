@@ -116,7 +116,7 @@ export const twitterAPIGetUserTimeline = (
 > =>
   new Promise((resolve, reject) => {
     oauthConsumer.get(
-      `${constants.twitter.getApiUserTimeline}?user_id=${userId}&count=200&trim_user=1&exclude_replies=false&include_rts=false`,
+      `${constants.twitter.getApiUserTimeline}?user_id=${userId}&count=200&include_rts=true`,
       oauthAccessToken,
       oauthAccessTokenSecret,
       (error, data, res) => {
@@ -216,7 +216,7 @@ export const twitterAPIGetTweetSearch = (
 ): Promise<any> =>
   new Promise((resolve, reject) => {
     oauthConsumer.get(
-      `${constants.twitter.getApiTweetSearch}?q=%4${accountName}&count=100`,
+      `${constants.twitter.getApiTweetSearch}?q=%40${accountName}&count=100`,
       oauthAccessToken,
       oauthAccessTokenSecret,
       (error, data, res) => {

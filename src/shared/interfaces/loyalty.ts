@@ -94,7 +94,6 @@ export type AdditionalProgramProgress = {
 export type TweetStatsRecord = {
   count: number;
   users: string[];
-  unCheckedUsers: string[];
 };
 
 export type PartnerTask = {

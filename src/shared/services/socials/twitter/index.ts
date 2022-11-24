@@ -15,6 +15,7 @@ import {
   twitterAPIGetReTweets,
   twitterAPIGetTweetLikesUsers,
   twitterAPIGetTweetLookup,
+  twitterAPIGetTweetSearch,
   twitterAPIGetTweetStatus,
   twitterAPIGetUserTimeline,
 } from './twitterAPI';
@@ -228,13 +229,15 @@ export const twitterGetUserTimelineService = async (wallet: string, userId: stri
   return resultTimeline;
 };
 
-export const twitterGetMentionsByQService = async (wallet: string) => {
-  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
-  const result = await twitterAPIGetUserTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId).catch((error) => {
-    log.error(error, 'Error twitter api get user timeline');
-    throw new Error('Error twitter api  get user timeline');
-  });
-  return result;
+export const twitterGetMentionsByQService = async (wallet: string, accountName: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const result = await twitterAPIGetTweetSearch(oauthAccessToken, oauthAccessTokenSecret, accountName).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get user timeline');
+      throw new Error('Error twitter api  get user timeline');
+    },
+  );
+  return result.statuses;
 };
 
 const twitterSaveToken = async (tokenObject: TwitterTokenObject, wallet: string) => {

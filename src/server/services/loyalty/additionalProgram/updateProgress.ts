@@ -150,11 +150,10 @@ export const updateTweetStatsAdditionalProgramData = async (
   const additionalProgramData = progress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
   if (!additionalProgramData) return;
   const usersStats = additionalProgramData.body.additionalProgram[key] as TweetStatsRecord;
-  const updatedUsersStats = {
+  additionalProgramData.body.additionalProgram[key] = {
+    count: usersStats.count + newUsers.length,
     users: [...usersStats.users, ...newUsers],
-    unCheckedUsers: [...usersStats.unCheckedUsers, ...newUsers],
   };
-  additionalProgramData.body.additionalProgram[key] = updatedUsersStats;
   await getRepository(LoyaltyProjectProgress)
     .save(progress)
     .catch((error) => {

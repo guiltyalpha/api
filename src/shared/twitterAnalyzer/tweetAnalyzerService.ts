@@ -1,4 +1,4 @@
-import { tweetStatsQueue } from './twitterTweetStatsQueues';
+import { addTaskInQueue } from '../services/sqs';
 
 export interface AnalyzingData {
   loyaltyProgressId: number;
@@ -18,18 +18,22 @@ export interface TweetAnalyzingProgress {
   onCheckingData: AnalyzingData | null;
 }
 
-export interface TweetStatsReturnValue {
+export interface TweetCheckUserValue {
+  wallet: string;
   loyaltyProgressId: number;
   loyaltyTaskId: number;
-  newUsers: string[];
+  uncheckedUsers: {
+    id: string;
+    username: string;
+  }[];
 }
 
 export const tweetAnalyzerService = async (tweetAnalyzerData: TweetAnalyzerDto) => {
-  tweetStatsQueue.add('likes', {
+  addTaskInQueue('likes', {
     tweetAnalyzerData,
     checkedTweets: [],
     onCheckingData: null,
-  } as TweetAnalyzingProgress);
+  });
   // get user who reTweeted
   // get user who quoteReTweeted
 };

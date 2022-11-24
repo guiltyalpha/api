@@ -21,4 +21,7 @@ export const constants = {
     grandType: 'authorization_code',
     getApiUrl: 'https://discord.com/api/',
   },
+  botometer: {
+    checkUrl: 'https://botometer-pro.p.rapidapi.com/4/check_account',
+  },
 };

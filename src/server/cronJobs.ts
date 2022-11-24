@@ -1,6 +1,8 @@
 import { schedule } from 'node-cron';
 
 import { logger } from '../shared/logger';
+import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
+import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
 import { getConfig } from './config';
 import { updateAdditionalProgramProgress } from './services/loyalty/additionalProgram';
 import { endAdditionalProgramHandler } from './services/loyalty/additionalProgram/updateProgress';
@@ -23,4 +25,10 @@ export const runCronJobs = () => {
   //     );
   //   });
   // }
+  schedule('*/12 * * * * *', async () => {
+    tweetStatsWorker();
+  });
+  schedule('*/5 * * * * *', async () => {
+    tweetCheckUserWorker();
+  });
 };

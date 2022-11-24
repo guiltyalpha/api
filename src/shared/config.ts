@@ -151,6 +151,41 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   DISCORD_SCOPE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_REGION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_SERVICE_ENDPOINT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_ACCESS_KEY_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_SECRET_ACCESS_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_ACCOUNT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  BOTOMETER_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  BOTOMETER_HEADER_HOST!: string;
 }
 
 export interface Constants {

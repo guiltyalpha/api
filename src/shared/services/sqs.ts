@@ -1,0 +1,52 @@
+import AWS from 'aws-sdk';
+import { MessageList } from 'aws-sdk/clients/sqs';
+import { getConfig } from '../config';
+
+const { SQS_REGION, SQS_SERVICE_ENDPOINT, SQS_ACCESS_KEY_ID, SQS_SECRET_ACCESS_KEY, SQS_ACCOUNT_ID } = getConfig();
+
+const sqs = new AWS.SQS({
+  endpoint: SQS_SERVICE_ENDPOINT,
+  accessKeyId: SQS_ACCESS_KEY_ID,
+  secretAccessKey: SQS_SECRET_ACCESS_KEY,
+  region: SQS_REGION,
+});
+
+const getQueueUrl = (queueName) => SQS_SERVICE_ENDPOINT + '/' + SQS_ACCOUNT_ID + '/' + queueName;
+
+export const addTaskInQueue = (queueName: string, queueData) =>
+  new Promise((resolve, reject) => {
+    if (!queueName) reject('No queueName');
+
+    const messageObject = {
+      QueueUrl: getQueueUrl(queueName),
+      MessageBody: JSON.stringify(queueData),
+    };
+
+    sqs.sendMessage(messageObject, (err, data) => (err ? reject(err) : resolve(data.MessageId)));
+  });
+
+export const getTaskFromQueue = (queueName: string): Promise<MessageList> =>
+  new Promise((resolve, reject) => {
+    if (!queueName) reject('No queueName');
+    const receiveParams = {
+      QueueUrl: getQueueUrl(queueName),
+      MessageAttributeNames: ['All'],
+      VisibilityTimeout: 5,
+      WaitTimeSeconds: 0,
+    };
+    sqs.receiveMessage(receiveParams, (err, data) => {
+      return err ? reject(err) : resolve(data.Messages || []);
+    });
+  });
+
+export const removeTaskFromQueue = (queueName: string, receiptHandle: string) =>
+  new Promise((resolve, reject) => {
+    if (!queueName) reject('No queueName');
+    const receiveParams = {
+      QueueUrl: getQueueUrl(queueName),
+      ReceiptHandle: receiptHandle,
+    };
+    sqs.deleteMessage(receiveParams, (err, data) => {
+      return err ? reject(err) : resolve(data);
+    });
+  });
