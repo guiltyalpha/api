@@ -1,16 +1,16 @@
-import { LoyaltyTask } from '../../../../db/entity';
+import { LoyaltyTask } from '../../../db/entity';
 import {
+  AdditionalProgram,
   AdditionalProgramProgress,
   LoyaltyTaskType,
   MentionTwitterLoyaltyTaskBody,
-  AdditionalProgram,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../../shared/interfaces/loyalty';
+} from '../../interfaces/loyalty';
 import {
   twitterGetMentionsService,
   twitterGetQuoteReTweetsService,
   twitterGetTweetStatusService,
-} from '../../../../shared/services/socials/twitter';
+} from '../socials/twitter';
 
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,

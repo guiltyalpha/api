@@ -1,4 +1,3 @@
-import { PartnerLoyaltyTaskBody } from './../../../shared/interfaces/loyalty';
 import { getRepository } from 'typeorm';
 
 import { encryptRefLink } from '../../services/crypto';
@@ -9,6 +8,7 @@ import {
   LoyaltyTaskBody,
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
+  PartnerLoyaltyTaskBody,
 } from '../../../shared/interfaces/loyalty';
 import {
   isFollowTwitterLoyaltyTask,
@@ -27,7 +27,7 @@ import {
 import { getConfig } from '../../config';
 import { decryptData } from '../../../shared/crypto';
 import { updateLoyaltyProjectProgress } from './loyaltyProjectProgress';
-import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgress';
+import { calculateTaskAdditionalPoints } from '../../../shared/services/additionalProgram/updateProgress';
 
 const config = getConfig();
 

@@ -1,9 +1,7 @@
 import { getRepository } from 'typeorm';
-
-import { LoyaltyProjectProgress } from '../../../../db/entity';
-import { AdditionalProgram, CompletedLoyaltyTask, TweetStatsRecord } from '../../../../shared/interfaces/loyalty';
-import { twitterGetListOfTweetStatusService, twitterGetTokenObject } from '../../../../shared/services/socials/twitter';
-import { AnalyzingData, tweetAnalyzerService } from '../../../../shared/twitterAnalyzer/tweetAnalyzerService';
+import { LoyaltyProjectProgress } from '../../../db/entity';
+import { AdditionalProgram, TweetStatsRecord } from '../../interfaces/loyalty';
+import { AnalyzingData, tweetAnalyzerService } from '../../twitterAnalyzer/tweetAnalyzerService';
 
 export const updateAdditionalProgramProgress = async () => {
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
