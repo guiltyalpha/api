@@ -1,7 +1,8 @@
-import { LoyaltyProjectProgress } from './../../../../db/entity/LoyaltyProjectProgress';
 import { getRepository } from 'typeorm';
-import { LoyaltyTask } from '../../../../db/entity';
-import { PartnerLoyaltyTaskBody, PartnerTask } from '../../../../shared/interfaces/loyalty';
+
+import { LoyaltyProjectProgress, LoyaltyTask } from '../../../../../db/entity';
+import { PartnerTask } from '../../../../../shared/interfaces/loyalty';
+import { PartnerLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
 
 export const isPartnerLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;

@@ -786,6 +786,12 @@
 						},
 						"type": "array"
 					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
+					},
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
 					},
@@ -800,6 +806,7 @@
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
+					"suggestions",
 					"twitterTokens",
 					"telegramUser"
 				],
@@ -864,6 +871,7 @@
 					"referralLink",
 					"fulfilled",
 					"suggestion",
+					"multipleSuggestion",
 					"email",
 					"followTwitter",
 					"mentionTwitter",
@@ -1091,6 +1099,28 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"MultipleSuggestionLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"attempts": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerConfirmed": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"description",
+					"attempts",
+					"pointsPerConfirmed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"EmailLoyaltyTaskBody": {
 				"properties": {
 					"description": {
@@ -1240,6 +1270,9 @@
 						"$ref": "#/components/schemas/SuggestionLoyaltyTaskBody"
 					},
 					{
+						"$ref": "#/components/schemas/MultipleSuggestionLoyaltyTaskBody"
+					},
+					{
 						"$ref": "#/components/schemas/EmailLoyaltyTaskBody"
 					},
 					{
@@ -1334,6 +1367,14 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"SuggestionStatus": {
+				"enum": [
+					"onReview",
+					"confirmed",
+					"rejected"
+				],
+				"type": "string"
+			},
 			"LoyaltyTask": {
 				"properties": {
 					"id": {
@@ -1367,6 +1408,12 @@
 					"loyaltyProjectId": {
 						"type": "number",
 						"format": "double"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1376,7 +1423,8 @@
 					"type",
 					"body",
 					"loyaltyProject",
-					"loyaltyProjectId"
+					"loyaltyProjectId",
+					"suggestions"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1411,6 +1459,12 @@
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1421,14 +1475,173 @@
 					"investor",
 					"investorId",
 					"completedLoyaltyTasks",
-					"updatedDate"
+					"updatedDate",
+					"suggestions"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Suggestion": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"description": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"status": {
+						"$ref": "#/components/schemas/SuggestionStatus"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProjectProgress": {
+						"$ref": "#/components/schemas/LoyaltyProjectProgress"
+					},
+					"loyaltyProjectProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"description",
+					"email",
+					"status",
+					"investor",
+					"investorId",
+					"loyaltyTask",
+					"loyaltyTaskId",
+					"loyaltyProjectProgress",
+					"loyaltyProjectProgressId",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"AdditionalProgramProgress": {
+				"properties": {
+					"reTweets": {
+						"type": "number",
+						"format": "double"
+					},
+					"comments": {
+						"type": "number",
+						"format": "double"
+					},
+					"likes": {
+						"type": "number",
+						"format": "double"
+					},
+					"additionalProgramEndAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"tweetId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"additionalProgramEndAt",
+					"tweetId"
+				],
+				"type": "object"
+			},
+			"SuggestionProgress": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"email"
+				],
+				"type": "object"
+			},
+			"MultipleSuggestionProgress": {
+				"properties": {
+					"rejected": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"confirmed": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"onReview": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rejected",
+					"confirmed",
+					"onReview"
+				],
+				"type": "object"
+			},
+			"CompletedLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"redirectLink": {
+						"type": "string"
+					},
+					"answer": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"multipleSuggestion": {
+						"$ref": "#/components/schemas/MultipleSuggestionProgress"
+					},
+					"suggestion": {
+						"$ref": "#/components/schemas/SuggestionProgress"
+					},
+					"additionalProgram": {
+						"$ref": "#/components/schemas/AdditionalProgramProgress"
+					}
+				},
+				"type": "object"
+			},
 			"CompletedLoyaltyTask": {
 				"properties": {
-					"body": {},
+					"body": {
+						"$ref": "#/components/schemas/CompletedLoyaltyTaskBody"
+					},
 					"completedAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1439,6 +1652,7 @@
 					}
 				},
 				"required": [
+					"body",
 					"completedAt",
 					"loyaltyTaskId"
 				],
@@ -3133,6 +3347,57 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.MultipleSuggestion": {
+				"enum": [
+					"multipleSuggestion"
+				],
+				"type": "string"
+			},
+			"CreateMultipleSuggestionLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
+					},
+					"description": {
+						"type": "string"
+					},
+					"attempts": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerConfirmed": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"attempts",
+					"pointsPerConfirmed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.JoinDiscord": {
 				"enum": [
 					"joinDiscord"
@@ -3408,6 +3673,9 @@
 						"$ref": "#/components/schemas/CreateSuggestionLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateMultipleSuggestionLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateJoinDiscordLoyaltyTaskDto"
 					},
 					{
@@ -3545,6 +3813,26 @@
 					"linkTitle": {
 						"type": "string",
 						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ChangeStatusSuggestionDto": {
+				"properties": {
+					"confirmed": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"rejected": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
 					}
 				},
 				"type": "object",
@@ -3962,6 +4250,48 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateMultipleSuggestionLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
+					},
+					"description": {
+						"type": "string"
+					},
+					"attempts": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerConfirmed": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"pointsPerConfirmed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateJoinDiscordLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -4181,6 +4511,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateMultipleSuggestionLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
@@ -6417,6 +6750,69 @@
 				]
 			}
 		},
+		"/admin/loyalty-suggestion": {
+			"get": {
+				"operationId": "GetLoyaltySuggestions",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Get all on review suggestions",
+				"tags": [
+					"loyalty-suggestion"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "SetStatusLoyaltySuggestion",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Set suggestion status confirmed or rejected by list of id",
+				"tags": [
+					"loyalty-suggestion"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ChangeStatusSuggestionDto"
+							}
+						}
+					}
+				}
+			}
+		},
 		"/admin/loyalty-project/{projectId}/loyalty-task": {
 			"get": {
 				"operationId": "GetLoyaltyTasks",
@@ -6873,6 +7269,55 @@
 													"title",
 													"id",
 													"email",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"pointsPerConfirmed": {
+														"type": "number",
+														"format": "double"
+													},
+													"attempts": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"pointsPerConfirmed",
+													"attempts",
 													"description"
 												],
 												"type": "object"
@@ -7643,6 +8088,55 @@
 												"title",
 												"id",
 												"email",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"pointsPerConfirmed": {
+													"type": "number",
+													"format": "double"
+												},
+												"attempts": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"pointsPerConfirmed",
+												"attempts",
 												"description"
 											],
 											"type": "object"

@@ -13,6 +13,7 @@ import {
   LoyaltyTaskStatus,
   CommonLoyaltyTaskType,
   LoyaltyTaskDashboard,
+  LoyaltyTaskType,
 } from '../../../shared/interfaces/loyalty';
 import { getConfig } from '../../config';
 const log = logger(__filename);
@@ -90,7 +91,7 @@ export const getLoyaltyProject = async (
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
       tasks: calculateProjectTasksCount(actualLoyaltyTasks, loyaltyProjectProgress),
       points: calculateProjectPointsCount(loyaltyProject, actualLoyaltyTasks, loyaltyProjectProgress),
-      loyaltyTasks: mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress),
+      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress),
     };
 
     return response;
@@ -144,23 +145,25 @@ function calculateProjectPointsCount(
   };
 }
 
-function mappingLoyaltyTasks(
+async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   investorId?: number,
   loyaltyProjectProgress?: LoyaltyProjectProgress,
-): LoyaltyTaskDashboard[] {
-  return actualLoyaltyTasks.map((aTask) => {
-    return {
-      id: aTask.id,
-      title: aTask.title,
-      points: aTask.points,
-      startAt: aTask.startAt,
-      endAt: aTask.endAt,
-      type: aTask.type,
-      body: getTasksBody(aTask, investorId, loyaltyProjectProgress),
-      status: getStatus(aTask, loyaltyProjectProgress),
-    };
-  });
+): Promise<LoyaltyTaskDashboard[]> {
+  return Promise.all(
+    actualLoyaltyTasks.map(async (aTask) => {
+      return {
+        id: aTask.id,
+        title: aTask.title,
+        points: aTask.points,
+        startAt: aTask.startAt,
+        endAt: aTask.endAt,
+        type: aTask.type,
+        body: await getTasksBody(aTask, investorId, loyaltyProjectProgress),
+        status: getStatus(aTask, loyaltyProjectProgress),
+      };
+    }),
+  );
 }
 
 function calculateAvailablePoints(project: LoyaltyProject, tasks: LoyaltyTask[] | undefined) {
@@ -195,6 +198,8 @@ function isProjectActive(project: LoyaltyProject) {
 
 function getStatus(task: LoyaltyTask, loyaltyProjectProgress?: LoyaltyProjectProgress) {
   const NOW = new Date();
+
+  if (task.type === LoyaltyTaskType.MultipleSuggestion) return LoyaltyTaskStatus.MultipleDone;
 
   const completedTask = loyaltyProjectProgress?.completedLoyaltyTasks.find(
     (completedTask) => completedTask.loyaltyTaskId === task.id,
