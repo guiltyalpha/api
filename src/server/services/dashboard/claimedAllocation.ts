@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { Investor, Participation, Sale } from '../../../db/entity';
-import { getParticipationInfo } from './participation';
+import { getParticipationInfo } from '../contractsCalls';
 
 export const updateClaimedAllocation = async (investorId: Investor['id'], saleId: Sale['id'], wallet: string) => {
   const participation = await getRepository(Participation).findOneOrFail({
