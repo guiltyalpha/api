@@ -1,7 +1,8 @@
 import { getUserIsBotScore } from './botometer';
 import { addTaskInQueue, getTaskFromQueue, removeTaskFromQueue } from '../services/sqs';
-import { TweetCheckUserValue } from './tweetAnalyzerService';
+import { TweetCheckUserValue } from '.';
 import { Queues } from '../interfaces';
+import { updateLoyaltyAdditionalProgramProgress } from '../services/additionalProgram/updateProgress';
 
 export const tweetCheckUserWorker = async () => {
   try {
@@ -22,11 +23,17 @@ const tweetCheckUserHandler = async (receiptHandle?: string, body?: string) => {
   const user = handlerData.uncheckedUsers.shift();
   if (!user) return;
 
-  const userIsBotScore = await getUserIsBotScore(handlerData.wallet, user.id, user.username);
-  console.log(user.username, userIsBotScore);
+  const checkedUser = await getUserIsBotScore(handlerData.wallet, user.id, user.username);
+  console.log(user.username, checkedUser);
 
   if (handlerData.uncheckedUsers.length > 0) {
     await addTaskInQueue(Queues.CheckUser, handlerData);
   }
   // save in progress
+  await updateLoyaltyAdditionalProgramProgress(
+    handlerData.loyaltyProgressId,
+    handlerData.loyaltyTaskId,
+    [checkedUser],
+    'likes',
+  );
 };

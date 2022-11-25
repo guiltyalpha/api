@@ -1,4 +1,5 @@
 import { LoyaltyTask } from '../../../db/entity';
+import { Queues } from '../../interfaces';
 import {
   AdditionalProgram,
   AdditionalProgramProgress,
@@ -11,21 +12,40 @@ import {
   twitterGetQuoteReTweetsService,
   twitterGetTweetStatusService,
 } from '../socials/twitter';
+import { addTaskInQueue } from '../sqs';
 
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,
   additionalProgram: AdditionalProgram,
   wallet: string,
+  loyaltyProgressId: number,
 ): Promise<AdditionalProgramProgress> => {
   const tweetId = await getTweetId(loyaltyTask, wallet);
   const additionalProgramEndAt = getAdditionalProgramEnd(loyaltyTask, additionalProgram);
-  const tweetStatus = await twitterGetTweetStatusService(wallet, tweetId);
   const result: AdditionalProgramProgress = {
     tweetId,
     additionalProgramEndAt,
   };
-  if (additionalProgram.pointsPerReTweet) result.reTweets = tweetStatus.reTweets;
-  if (additionalProgram.pointsPerLike) result.likes = tweetStatus.likes;
+  if (additionalProgram.pointsPerReTweet) {
+    result.reTweets = { count: 0, users: [] };
+  }
+  if (additionalProgram.pointsPerLike) {
+    addTaskInQueue(Queues.Likes, {
+      tweetAnalyzerData: {
+        wallet,
+        analyzingData: [
+          {
+            loyaltyProgressId,
+            loyaltyTaskId: loyaltyTask.id,
+            tweetId,
+          },
+        ],
+      },
+      checkedTweets: [],
+      onCheckingData: null,
+    });
+    result.likes = { count: 0, users: [] };
+  }
   return result;
 };
 

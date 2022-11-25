@@ -6,7 +6,7 @@ import {
   AdditionalProgramProgress,
   TweetStatsRecord,
 } from '../../interfaces/loyalty';
-import { AnalyzingData, tweetAnalyzerService } from '../../twitterAnalyzer/tweetAnalyzerService';
+import { AnalyzingData, tweetAnalyzerService } from '../../twitterAnalyzer';
 
 export const updateAdditionalProgramProgress = async () => {
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
@@ -191,14 +191,15 @@ export const updateLoyaltyAdditionalProgramProgress = async (
   // as AdditionalProgramProgress
   if (!loyaltyTaskProgress) return;
   const additionalProgramProgressBody = loyaltyTaskProgress.body as AdditionalProgramProgress;
-  additionalProgramProgressBody.earnedPoints = (additionalProgramProgressBody.earnedPoints || 0) + newEarnedPoints;
-  loyaltyProgress.earnedPoints += newEarnedPoints;
+  additionalProgramProgressBody.earnedPoints = Number(
+    ((additionalProgramProgressBody.earnedPoints || 0) + newEarnedPoints).toFixed(3),
+  );
+  loyaltyProgress.earnedPoints = Number((loyaltyProgress.earnedPoints + newEarnedPoints).toFixed(3));
 
   await getRepository(LoyaltyProjectProgress).save(loyaltyProgress);
 };
 
 const getPointsPerActivity = (points: number, cap: number) => {
   if (cap < 0.75) return points;
-  // suggestion: if result like 0.51252312312 -> round to 0.51 or 0.5125 or ...
   return Number((points - points * cap).toFixed(3));
 };

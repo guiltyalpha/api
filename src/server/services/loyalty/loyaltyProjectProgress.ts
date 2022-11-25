@@ -39,6 +39,7 @@ export const updateLoyaltyProjectProgress = async (
       loyaltyTask,
       loyaltyTask.body.additionalProgram,
       investor.wallet,
+      loyaltyProjectProgress.id,
     );
   }
 

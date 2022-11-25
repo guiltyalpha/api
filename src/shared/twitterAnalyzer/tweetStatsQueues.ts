@@ -8,7 +8,7 @@ import {
 import { twitterGetTweetLikesUsersService } from '../services/socials/twitter';
 import { addTaskInQueue, getTaskFromQueue, removeTaskFromQueue } from '../services/sqs';
 import { sortTwitterUsers } from './botometer';
-import { AnalyzingData, TweetAnalyzingProgress } from './tweetAnalyzerService';
+import { AnalyzingData, TweetAnalyzingProgress } from '.';
 
 export const tweetStatsWorker = async () => {
   try {
@@ -109,12 +109,14 @@ const saveNewUsersAndAddInCheckQueue = async (wallet: string, onCheckingData: An
 
     const { checkedUsers, uncheckedUsers } = await sortTwitterUsers(newUsers);
 
-    await addTaskInQueue(Queues.CheckUser, {
-      wallet,
-      loyaltyProgressId: onCheckingData.loyaltyProgressId,
-      loyaltyTaskId: onCheckingData.loyaltyTaskId,
-      uncheckedUsers,
-    });
+    if (uncheckedUsers.length > 0) {
+      await addTaskInQueue(Queues.CheckUser, {
+        wallet,
+        loyaltyProgressId: onCheckingData.loyaltyProgressId,
+        loyaltyTaskId: onCheckingData.loyaltyTaskId,
+        uncheckedUsers,
+      });
+    }
 
     if (checkedUsers.length > 0) {
       // update additionalProgram loyalty progress
