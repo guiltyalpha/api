@@ -1,8 +1,10 @@
+import { Queues } from '../interfaces';
 import {
   getAdditionalProgramData,
+  updateLoyaltyAdditionalProgramProgress,
   updateStructureAdditionalProgramData,
   updateTweetStatsAdditionalProgramData,
-} from '../../server/services/loyalty/additionalProgram/updateProgress';
+} from '../services/additionalProgram/updateProgress';
 import { twitterGetTweetLikesUsersService } from '../services/socials/twitter';
 import { addTaskInQueue, getTaskFromQueue, removeTaskFromQueue } from '../services/sqs';
 import { sortTwitterUsers } from './botometer';
@@ -10,7 +12,7 @@ import { AnalyzingData, TweetAnalyzingProgress } from './tweetAnalyzerService';
 
 export const tweetStatsWorker = async () => {
   try {
-    const likesMessages = await getTaskFromQueue('likes');
+    const likesMessages = await getTaskFromQueue(Queues.Likes);
     likesMessages.forEach((message) => tweetStatsLikesHandler(message.ReceiptHandle, message.Body));
   } catch (error) {
     console.log(error);
@@ -38,7 +40,7 @@ const tweetStatsLikesHandler = async (receiptHandle?: string, body?: string) => 
       return { id: user.id, username: user.username };
     });
 
-  await removeTaskFromQueue('likes', receiptHandle);
+  await removeTaskFromQueue(Queues.Likes, receiptHandle);
 
   if (newUsers.length <= 50) {
     // if get all tweet likes
@@ -49,7 +51,7 @@ const tweetStatsLikesHandler = async (receiptHandle?: string, body?: string) => 
     );
     if (uncheckedTweets.length !== 0) {
       handlerData.onCheckingData = uncheckedTweets[0];
-      await addTaskInQueue('likes', handlerData);
+      await addTaskInQueue(Queues.Likes, handlerData);
     }
     return await saveNewUsersAndAddInCheckQueue(
       handlerData.tweetAnalyzerData.wallet,
@@ -59,7 +61,7 @@ const tweetStatsLikesHandler = async (receiptHandle?: string, body?: string) => 
   }
   // get next chunk
   handlerData.onCheckingData.paginationToken = tweetLikesUsers.meta.next_token;
-  await addTaskInQueue('likes', handlerData);
+  await addTaskInQueue(Queues.Likes, handlerData);
   await saveNewUsersAndAddInCheckQueue(handlerData.tweetAnalyzerData.wallet, handlerData.onCheckingData, newUsers);
 };
 
@@ -107,13 +109,21 @@ const saveNewUsersAndAddInCheckQueue = async (wallet: string, onCheckingData: An
 
     const { checkedUsers, uncheckedUsers } = await sortTwitterUsers(newUsers);
 
-    await addTaskInQueue('checkUser', {
+    await addTaskInQueue(Queues.CheckUser, {
       wallet,
       loyaltyProgressId: onCheckingData.loyaltyProgressId,
       loyaltyTaskId: onCheckingData.loyaltyTaskId,
       uncheckedUsers,
     });
 
-    // update additionalProgram loyalty progress
+    if (checkedUsers.length > 0) {
+      // update additionalProgram loyalty progress
+      await updateLoyaltyAdditionalProgramProgress(
+        onCheckingData.loyaltyProgressId,
+        onCheckingData.loyaltyTaskId,
+        checkedUsers,
+        'likes',
+      );
+    }
   }
 };

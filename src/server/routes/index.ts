@@ -22,7 +22,7 @@ import { auth } from './auth';
 import { loyalty } from './loyalty';
 import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
-import { updateAdditionalProgramProgress } from '../services/loyalty/additionalProgram';
+import { updateAdditionalProgramProgress } from '../../shared/services/additionalProgram';
 
 const log = logger(__filename);
 

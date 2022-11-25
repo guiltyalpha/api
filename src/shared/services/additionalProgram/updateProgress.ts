@@ -1,6 +1,11 @@
 import { getRepository } from 'typeorm';
-import { LoyaltyProjectProgress } from '../../../db/entity';
-import { AdditionalProgram, TweetStatsRecord } from '../../interfaces/loyalty';
+import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../db/entity';
+import {
+  AdditionalLoyaltyTaskBody,
+  AdditionalProgram,
+  AdditionalProgramProgress,
+  TweetStatsRecord,
+} from '../../interfaces/loyalty';
 import { AnalyzingData, tweetAnalyzerService } from '../../twitterAnalyzer/tweetAnalyzerService';
 
 export const updateAdditionalProgramProgress = async () => {
@@ -157,4 +162,43 @@ export const updateTweetStatsAdditionalProgramData = async (
     .catch((error) => {
       console.log(error);
     });
+};
+
+export const updateLoyaltyAdditionalProgramProgress = async (
+  loyaltyProgressId: number,
+  loyaltyTaskId: number,
+  checkedUsers: CheckedTwitterUsers[],
+  type: 'likes' | 'reTweets',
+) => {
+  const activityTypes = {
+    likes: 'pointsPerLike',
+    reTweets: 'pointsPerReTweet',
+  };
+  const activityType = activityTypes[type];
+  const loyaltyTask = await getRepository(LoyaltyTask).findOne(loyaltyTaskId);
+  if (!loyaltyTask) return;
+  const { additionalProgram } = loyaltyTask.body as AdditionalLoyaltyTaskBody;
+  if (!additionalProgram) return;
+
+  const newEarnedPoints = checkedUsers.reduce((prevVal, user) => {
+    return prevVal + getPointsPerActivity(additionalProgram[activityType] || 0, user.score);
+  }, 0);
+
+  const loyaltyProgress = await getRepository(LoyaltyProjectProgress).findOne(loyaltyProgressId);
+  if (!loyaltyProgress) return;
+
+  const loyaltyTaskProgress = loyaltyProgress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
+  // as AdditionalProgramProgress
+  if (!loyaltyTaskProgress) return;
+  const additionalProgramProgressBody = loyaltyTaskProgress.body as AdditionalProgramProgress;
+  additionalProgramProgressBody.earnedPoints = (additionalProgramProgressBody.earnedPoints || 0) + newEarnedPoints;
+  loyaltyProgress.earnedPoints += newEarnedPoints;
+
+  await getRepository(LoyaltyProjectProgress).save(loyaltyProgress);
+};
+
+const getPointsPerActivity = (points: number, cap: number) => {
+  if (cap < 0.75) return points;
+  // suggestion: if result like 0.51252312312 -> round to 0.51 or 0.5125 or ...
+  return Number((points - points * cap).toFixed(3));
 };

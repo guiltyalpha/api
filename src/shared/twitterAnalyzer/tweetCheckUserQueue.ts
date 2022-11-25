@@ -1,10 +1,11 @@
 import { getUserIsBotScore } from './botometer';
 import { addTaskInQueue, getTaskFromQueue, removeTaskFromQueue } from '../services/sqs';
 import { TweetCheckUserValue } from './tweetAnalyzerService';
+import { Queues } from '../interfaces';
 
 export const tweetCheckUserWorker = async () => {
   try {
-    const likesMessages = await getTaskFromQueue('checkUser');
+    const likesMessages = await getTaskFromQueue(Queues.CheckUser);
     likesMessages.forEach((message) => {
       tweetCheckUserHandler(message.ReceiptHandle, message.Body);
     });
@@ -17,7 +18,7 @@ const tweetCheckUserHandler = async (receiptHandle?: string, body?: string) => {
   if (!body || !receiptHandle) return;
   const handlerData = JSON.parse(body) as TweetCheckUserValue;
 
-  await removeTaskFromQueue('checkUser', receiptHandle);
+  await removeTaskFromQueue(Queues.CheckUser, receiptHandle);
   const user = handlerData.uncheckedUsers.shift();
   if (!user) return;
 
@@ -25,7 +26,7 @@ const tweetCheckUserHandler = async (receiptHandle?: string, body?: string) => {
   console.log(user.username, userIsBotScore);
 
   if (handlerData.uncheckedUsers.length > 0) {
-    await addTaskInQueue('checkUser', handlerData);
+    await addTaskInQueue(Queues.CheckUser, handlerData);
   }
   // save in progress
 };

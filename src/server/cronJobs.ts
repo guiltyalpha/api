@@ -4,8 +4,6 @@ import { logger } from '../shared/logger';
 import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
 import { getConfig } from './config';
-import { updateAdditionalProgramProgress } from './services/loyalty/additionalProgram';
-import { endAdditionalProgramHandler } from './services/loyalty/additionalProgram/updateProgress';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';

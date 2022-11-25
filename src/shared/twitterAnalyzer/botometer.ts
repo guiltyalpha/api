@@ -46,7 +46,7 @@ const checkUserInBotometer = async (mentions, timeline, user): Promise<number> =
 
 export const getUserIsBotScore = async (wallet: string, twitterId: string, twitterUsername: string) => {
   const checkedStats = await getRepository(CheckedTwitterUsers).findOne({ where: { twitterId } });
-  if (checkedStats) return checkedStats.score;
+  if (checkedStats) return checkedStats;
 
   const usersMentions = await twitterGetMentionsByQService(wallet, twitterUsername);
   const usersTimeline = await twitterGetUserTimelineService(wallet, twitterId);
@@ -61,7 +61,7 @@ export const getUserIsBotScore = async (wallet: string, twitterId: string, twitt
   checkedTwitterUsers.score = Number(checkedUserCap.toFixed(3));
 
   await getRepository(CheckedTwitterUsers).save(checkedTwitterUsers);
-  return checkedTwitterUsers.score;
+  return checkedTwitterUsers;
 };
 
 export const sortTwitterUsers = async (users) => {
@@ -78,10 +78,4 @@ export const sortTwitterUsers = async (users) => {
     checkedUsers: records,
     uncheckedUsers,
   };
-};
-
-const getPointsPerActivity = (points: number, cap: number) => {
-  if (cap < 0.75) return points;
-  // suggestion: if result like 0.51252312312 -> round to 0.51 or 0.5125 or ...
-  return points - points * cap;
 };

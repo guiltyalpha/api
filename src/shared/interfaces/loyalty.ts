@@ -85,6 +85,7 @@ export type AdditionalProgram = {
   individualDuration?: number;
 };
 export type AdditionalProgramProgress = {
+  earnedPoints?: number;
   tweetId: string;
   additionalProgramEndAt: Date;
   likes?: number | TweetStatsRecord;
@@ -257,6 +258,8 @@ export interface PartnerLoyaltyTaskBody {
   description: string | null;
   partnerTask: PartnerTask;
 }
+
+export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody

@@ -1,3 +1,4 @@
+import { Queues } from '../interfaces';
 import { addTaskInQueue } from '../services/sqs';
 
 export interface AnalyzingData {
@@ -29,7 +30,7 @@ export interface TweetCheckUserValue {
 }
 
 export const tweetAnalyzerService = async (tweetAnalyzerData: TweetAnalyzerDto) => {
-  addTaskInQueue('likes', {
+  addTaskInQueue(Queues.Likes, {
     tweetAnalyzerData,
     checkedTweets: [],
     onCheckingData: null,

@@ -186,3 +186,9 @@ export interface GetEvent {
   isBanner: boolean;
   bucket: string;
 }
+
+export enum Queues {
+  Likes = 'likes',
+  ReTweets = 'reTweets',
+  CheckUser = 'checkUser',
+}
