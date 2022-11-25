@@ -202,6 +202,12 @@ function getStatus(task: LoyaltyTask, loyaltyProjectProgress?: LoyaltyProjectPro
   const completedTask = loyaltyProjectProgress?.completedLoyaltyTasks.find(
     (completedTask) => completedTask.loyaltyTaskId === task.id,
   );
+
+  if (task.type === LoyaltyTaskType.MultipleSuggestion) {
+    if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
+    return LoyaltyTaskStatus.MultipleDone;
+  }
+
   if (completedTask) {
     if (completedTask.body && completedTask.body.additionalProgram) {
       if (NOW > new Date(completedTask.body.additionalProgram.additionalProgramEndAt)) return LoyaltyTaskStatus.Done;
@@ -211,8 +217,6 @@ function getStatus(task: LoyaltyTask, loyaltyProjectProgress?: LoyaltyProjectPro
   }
 
   if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
-
-  if (task.type === LoyaltyTaskType.MultipleSuggestion) return LoyaltyTaskStatus.MultipleDone;
 
   return LoyaltyTaskStatus.Active;
 }
