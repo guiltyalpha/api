@@ -6,7 +6,6 @@ import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../../shared/interfaces/loyalty/tasks';
-
 import { twitterGetListOfTweetStatusService } from '../../../../shared/services/socials/twitter';
 
 export const updateAdditionalProgramProgress = async () => {
