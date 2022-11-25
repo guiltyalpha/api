@@ -78,6 +78,20 @@ export class UpdateReTweetQuoteTwitterLoyaltyTaskDto extends UpdatingLoyaltyTask
 }
 // ReTweetQuoteTwitter --------- END
 
+// CheckSpaceTwitter ------- START
+export class CreateCheckSpaceTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.CheckSpaceTwitter;
+  description?: string | null;
+  redirectLink!: string;
+}
+
+export class UpdateCheckSpaceTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.CheckSpaceTwitter;
+  description?: string | null;
+  redirectLink?: string;
+}
+// CheckSpaceTwitter --------- END
+
 // JoinDiscord ------- START
 export class CreateJoinDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.JoinDiscord;
@@ -127,3 +141,33 @@ export class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string | null;
 }
 // RoleDiscord --------- END
+
+// Medium ---------- START
+export class CreateMediumLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Medium;
+  link!: string;
+  description?: string | null;
+}
+
+export class UpdateMediumLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Medium;
+  link?: string;
+  description?: string | null;
+}
+// Medium ------------ END
+
+// JoinTelegram ------- START
+export class CreateJoinTelegramLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.JoinTelegram;
+  description?: string | null;
+  chatId!: string;
+  inviteLink!: string;
+}
+
+export class UpdateJoinTelegramLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.JoinTelegram;
+  description?: string | null;
+  chatId?: string;
+  inviteLink?: string;
+}
+// JoinTelegram --------- END

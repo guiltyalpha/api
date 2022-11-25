@@ -794,6 +794,9 @@
 					},
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
+					},
+					"telegramUser": {
+						"$ref": "#/components/schemas/TelegramUser"
 					}
 				},
 				"required": [
@@ -804,7 +807,8 @@
 					"updatedAt",
 					"loyaltyProjectProgresses",
 					"suggestions",
-					"twitterTokens"
+					"twitterTokens",
+					"telegramUser"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -863,6 +867,7 @@
 			"LoyaltyTaskType": {
 				"enum": [
 					"visitLink",
+					"medium",
 					"referralLink",
 					"fulfilled",
 					"suggestion",
@@ -873,8 +878,11 @@
 					"tweetTwitter",
 					"reTweetTwitter",
 					"reTweetQuoteTwitter",
+					"checkSpaceTwitter",
 					"joinDiscord",
-					"roleDiscord"
+					"roleDiscord",
+					"partner",
+					"joinTelegram"
 				],
 				"type": "string"
 			},
@@ -1059,6 +1067,22 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CheckSpaceTwitterLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"SuggestionLoyaltyTaskBody": {
 				"properties": {
 					"description": {
@@ -1155,6 +1179,64 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"PartnerTask": {
+				"properties": {
+					"tasksCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"projectLink": {
+						"type": "string"
+					},
+					"projectId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"tasksCount",
+					"projectId"
+				],
+				"type": "object"
+			},
+			"PartnerLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"partnerTask": {
+						"$ref": "#/components/schemas/PartnerTask"
+					}
+				},
+				"required": [
+					"description",
+					"partnerTask"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"JoinTelegramLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"chatId": {
+						"type": "string"
+					},
+					"inviteLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"chatId",
+					"inviteLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1182,6 +1264,9 @@
 						"$ref": "#/components/schemas/ReTweetQuoteTwitterLoyaltyTaskBody"
 					},
 					{
+						"$ref": "#/components/schemas/CheckSpaceTwitterLoyaltyTaskBody"
+					},
+					{
 						"$ref": "#/components/schemas/SuggestionLoyaltyTaskBody"
 					},
 					{
@@ -1195,6 +1280,12 @@
 					},
 					{
 						"$ref": "#/components/schemas/RoleDiscordLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/PartnerLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/JoinTelegramLoyaltyTaskBody"
 					}
 				]
 			},
@@ -1522,6 +1613,9 @@
 			},
 			"CompletedLoyaltyTaskBody": {
 				"properties": {
+					"description": {
+						"type": "string"
+					},
 					"redirectLink": {
 						"type": "string"
 					},
@@ -1603,6 +1697,30 @@
 					"oauthAccessToken",
 					"oauthAccessTokenSecret",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TelegramUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"telegramId": {
+						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"telegramId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2756,6 +2874,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Medium": {
+				"enum": [
+					"medium"
+				],
+				"type": "string"
+			},
+			"CreateMediumLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
+					},
+					"link": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"link"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.Fulfilled": {
 				"enum": [
 					"fulfilled"
@@ -3098,6 +3261,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.CheckSpaceTwitter": {
+				"enum": [
+					"checkSpaceTwitter"
+				],
+				"type": "string"
+			},
+			"CreateCheckSpaceTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.Suggestion": {
 				"enum": [
 					"suggestion"
@@ -3335,10 +3543,107 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Partner": {
+				"enum": [
+					"partner"
+				],
+				"type": "string"
+			},
+			"CreatePartnerLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"partnerTask": {
+						"$ref": "#/components/schemas/PartnerTask"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"partnerTask"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.JoinTelegram": {
+				"enum": [
+					"joinTelegram"
+				],
+				"type": "string"
+			},
+			"CreateJoinTelegramLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"chatId": {
+						"type": "string"
+					},
+					"inviteLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"chatId",
+					"inviteLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
 						"$ref": "#/components/schemas/CreateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateMediumLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateFulfilledLoyaltyTaskDto"
@@ -3362,6 +3667,9 @@
 						"$ref": "#/components/schemas/CreateReTweetQuoteTwitterLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateCheckSpaceTwitterLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateSuggestionLoyaltyTaskDto"
 					},
 					{
@@ -3375,6 +3683,12 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateEmailLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreatePartnerLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateJoinTelegramLoyaltyTaskDto"
 					}
 				]
 			},
@@ -3547,6 +3861,41 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+					},
+					"link": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateMediumLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
 					"link": {
 						"type": "string"
@@ -3835,6 +4184,41 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateCheckSpaceTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateSuggestionLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -4020,10 +4404,86 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdatePartnerLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"partnerTask": {
+						"$ref": "#/components/schemas/PartnerTask"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateJoinTelegramLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"chatId": {
+						"type": "string"
+					},
+					"inviteLink": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
 						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateFulfilledLoyaltyTaskDto"
@@ -4047,6 +4507,9 @@
 						"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
 					},
 					{
@@ -4060,6 +4523,12 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateEmailLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdatePartnerLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
 					}
 				]
 			}
@@ -6243,6 +6712,44 @@
 				]
 			}
 		},
+		"/admin/loyalty-project-progresses/{projectId}": {
+			"get": {
+				"operationId": "GetProjectById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get progress info by project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
 		"/admin/loyalty-suggestion": {
 			"get": {
 				"operationId": "GetLoyaltySuggestions",
@@ -6341,23 +6848,12 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"description": {},
-													"link": {}
+													"description": {
+														"type": "string"
+													},
+													"link": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6395,77 +6891,15 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"link": {},
-													"description": {},
-													"redirectLink": {}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"description",
-													"redirectLink"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
+													"answers": {
+														"items": {
+															"type": "string"
+														},
+														"type": "array"
 													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
+													"description": {
 														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"redirectLink": {},
-													"link": {},
-													"answers": {},
-													"description": {}
+													}
 												},
 												"required": [
 													"type",
@@ -6503,23 +6937,58 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"description": {},
-													"userId": {},
-													"username": {}
+													"description": {
+														"type": "string"
+													},
+													"redirectLink": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"description",
+													"redirectLink"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													},
+													"userId": {
+														"type": "string"
+													},
+													"username": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6558,23 +7027,18 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"additionalProgram": {},
-													"description": {},
-													"mentionUserName": {},
-													"mentionUserId": {}
+													"additionalProgram": {
+														"$ref": "#/components/schemas/AdditionalProgram"
+													},
+													"description": {
+														"type": "string"
+													},
+													"mentionUserName": {
+														"type": "string"
+													},
+													"mentionUserId": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6614,23 +7078,12 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"description": {},
-													"tweetText": {}
+													"description": {
+														"type": "string"
+													},
+													"tweetText": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6668,23 +7121,12 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"description": {},
-													"tweetId": {}
+													"description": {
+														"type": "string"
+													},
+													"tweetId": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6722,23 +7164,15 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetText": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"additionalProgram": {},
-													"description": {},
-													"tweetId": {}
+													"additionalProgram": {
+														"$ref": "#/components/schemas/AdditionalProgram"
+													},
+													"description": {
+														"type": "string"
+													},
+													"tweetId": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6777,23 +7211,12 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"description": {}
+													"redirectLink": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6802,6 +7225,7 @@
 													"points",
 													"title",
 													"id",
+													"redirectLink",
 													"description"
 												],
 												"type": "object"
@@ -6830,23 +7254,60 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"inviteLink": {},
-													"serverId": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"description": {}
+													"email": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"email",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"pointsPerConfirmed": {
+														"type": "number",
+														"format": "double"
+													},
+													"attempts": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6885,23 +7346,54 @@
 														"type": "number",
 														"format": "double"
 													},
-													"roleName": {},
-													"roleId": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"description": {},
-													"inviteLink": {},
-													"serverId": {}
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													},
+													"inviteLink": {
+														"type": "string"
+													},
+													"serverId": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6940,23 +7432,18 @@
 														"type": "number",
 														"format": "double"
 													},
-													"inviteLink": {},
-													"pointsPerConfirmed": {},
-													"attempts": {},
-													"tweetId": {},
-													"tweetText": {},
-													"additionalProgram": {},
-													"mentionUserName": {},
-													"mentionUserId": {},
-													"userId": {},
-													"username": {},
-													"answers": {},
-													"redirectLink": {},
-													"link": {},
-													"description": {},
-													"roleName": {},
-													"roleId": {},
-													"serverId": {}
+													"description": {
+														"type": "string"
+													},
+													"roleName": {
+														"type": "string"
+													},
+													"roleId": {
+														"type": "string"
+													},
+													"serverId": {
+														"type": "string"
+													}
 												},
 												"required": [
 													"type",
@@ -6969,6 +7456,96 @@
 													"roleName",
 													"roleId",
 													"serverId"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"partnerTask": {
+														"$ref": "#/components/schemas/PartnerTask"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"partnerTask",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"inviteLink": {
+														"type": "string"
+													},
+													"chatId": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"inviteLink",
+													"chatId",
+													"description"
 												],
 												"type": "object"
 											}
@@ -7090,23 +7667,12 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"description": {},
-												"link": {}
+												"description": {
+													"type": "string"
+												},
+												"link": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7144,77 +7710,15 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"link": {},
-												"description": {},
-												"redirectLink": {}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"description",
-												"redirectLink"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
+												"answers": {
+													"items": {
+														"type": "string"
+													},
+													"type": "array"
 												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
+												"description": {
 													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"redirectLink": {},
-												"link": {},
-												"answers": {},
-												"description": {}
+												}
 											},
 											"required": [
 												"type",
@@ -7252,23 +7756,58 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"description": {},
-												"userId": {},
-												"username": {}
+												"description": {
+													"type": "string"
+												},
+												"redirectLink": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"description",
+												"redirectLink"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												},
+												"userId": {
+													"type": "string"
+												},
+												"username": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7307,23 +7846,18 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"additionalProgram": {},
-												"description": {},
-												"mentionUserName": {},
-												"mentionUserId": {}
+												"additionalProgram": {
+													"$ref": "#/components/schemas/AdditionalProgram"
+												},
+												"description": {
+													"type": "string"
+												},
+												"mentionUserName": {
+													"type": "string"
+												},
+												"mentionUserId": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7363,23 +7897,12 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"description": {},
-												"tweetText": {}
+												"description": {
+													"type": "string"
+												},
+												"tweetText": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7417,23 +7940,12 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"description": {},
-												"tweetId": {}
+												"description": {
+													"type": "string"
+												},
+												"tweetId": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7471,23 +7983,15 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetText": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"additionalProgram": {},
-												"description": {},
-												"tweetId": {}
+												"additionalProgram": {
+													"$ref": "#/components/schemas/AdditionalProgram"
+												},
+												"description": {
+													"type": "string"
+												},
+												"tweetId": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7526,23 +8030,12 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"description": {}
+												"redirectLink": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7551,6 +8044,7 @@
 												"points",
 												"title",
 												"id",
+												"redirectLink",
 												"description"
 											],
 											"type": "object"
@@ -7579,23 +8073,60 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"inviteLink": {},
-												"serverId": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"description": {}
+												"email": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"email",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"pointsPerConfirmed": {
+													"type": "number",
+													"format": "double"
+												},
+												"attempts": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7634,23 +8165,54 @@
 													"type": "number",
 													"format": "double"
 												},
-												"roleName": {},
-												"roleId": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"description": {},
-												"inviteLink": {},
-												"serverId": {}
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												},
+												"inviteLink": {
+													"type": "string"
+												},
+												"serverId": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7689,23 +8251,18 @@
 													"type": "number",
 													"format": "double"
 												},
-												"inviteLink": {},
-												"pointsPerConfirmed": {},
-												"attempts": {},
-												"tweetId": {},
-												"tweetText": {},
-												"additionalProgram": {},
-												"mentionUserName": {},
-												"mentionUserId": {},
-												"userId": {},
-												"username": {},
-												"answers": {},
-												"redirectLink": {},
-												"link": {},
-												"description": {},
-												"roleName": {},
-												"roleId": {},
-												"serverId": {}
+												"description": {
+													"type": "string"
+												},
+												"roleName": {
+													"type": "string"
+												},
+												"roleId": {
+													"type": "string"
+												},
+												"serverId": {
+													"type": "string"
+												}
 											},
 											"required": [
 												"type",
@@ -7718,6 +8275,96 @@
 												"roleName",
 												"roleId",
 												"serverId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"partnerTask": {
+													"$ref": "#/components/schemas/PartnerTask"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"partnerTask",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"inviteLink": {
+													"type": "string"
+												},
+												"chatId": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"inviteLink",
+												"chatId",
+												"description"
 											],
 											"type": "object"
 										}

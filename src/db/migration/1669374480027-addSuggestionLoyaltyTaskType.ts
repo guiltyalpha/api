@@ -1,7 +1,7 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class updatedSuggestions1667818836488 implements MigrationInterface {
-    name = 'updatedSuggestions1667818836488'
+export class addSuggestionLoyaltyTaskType1669374480027 implements MigrationInterface {
+    name = 'addSuggestionLoyaltyTaskType1669374480027'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."suggestion_status_enum" AS ENUM('onReview', 'confirmed', 'rejected')`);
@@ -11,7 +11,7 @@ export class updatedSuggestions1667818836488 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "loyaltyProjectProgressId" integer`);
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "createdAt" TIMESTAMP NOT NULL DEFAULT now()`);
         await queryRunner.query(`ALTER TYPE "public"."loyalty_task_type_enum" RENAME TO "loyalty_task_type_enum_old"`);
-        await queryRunner.query(`CREATE TYPE "public"."loyalty_task_type_enum" AS ENUM('visitLink', 'referralLink', 'fulfilled', 'suggestion', 'multipleSuggestion', 'email', 'followTwitter', 'mentionTwitter', 'tweetTwitter', 'reTweetTwitter', 'reTweetQuoteTwitter', 'joinDiscord', 'roleDiscord')`);
+        await queryRunner.query(`CREATE TYPE "public"."loyalty_task_type_enum" AS ENUM('visitLink', 'medium', 'referralLink', 'fulfilled', 'suggestion', 'multipleSuggestion', 'email', 'followTwitter', 'mentionTwitter', 'tweetTwitter', 'reTweetTwitter', 'reTweetQuoteTwitter', 'checkSpaceTwitter', 'joinDiscord', 'roleDiscord', 'partner', 'joinTelegram')`);
         await queryRunner.query(`ALTER TABLE "loyalty_task" ALTER COLUMN "type" TYPE "public"."loyalty_task_type_enum" USING "type"::"text"::"public"."loyalty_task_type_enum"`);
         await queryRunner.query(`DROP TYPE "public"."loyalty_task_type_enum_old"`);
         await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_3c3e6d88ccc72c68ca8573e82fa" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
@@ -23,7 +23,7 @@ export class updatedSuggestions1667818836488 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c45a4dcc1fce4d832321b6a1237"`);
         await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c3b849b4678fbfeaf1fbfae6b2c"`);
         await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_3c3e6d88ccc72c68ca8573e82fa"`);
-        await queryRunner.query(`CREATE TYPE "public"."loyalty_task_type_enum_old" AS ENUM('visitLink', 'referralLink', 'fulfilled', 'suggestion', 'email', 'followTwitter', 'mentionTwitter', 'tweetTwitter', 'reTweetTwitter', 'reTweetQuoteTwitter', 'joinDiscord', 'roleDiscord')`);
+        await queryRunner.query(`CREATE TYPE "public"."loyalty_task_type_enum_old" AS ENUM('visitLink', 'medium', 'referralLink', 'fulfilled', 'suggestion', 'email', 'followTwitter', 'mentionTwitter', 'tweetTwitter', 'reTweetTwitter', 'reTweetQuoteTwitter', 'checkSpaceTwitter', 'joinDiscord', 'roleDiscord', 'partner', 'joinTelegram')`);
         await queryRunner.query(`ALTER TABLE "loyalty_task" ALTER COLUMN "type" TYPE "public"."loyalty_task_type_enum_old" USING "type"::"text"::"public"."loyalty_task_type_enum_old"`);
         await queryRunner.query(`DROP TYPE "public"."loyalty_task_type_enum"`);
         await queryRunner.query(`ALTER TYPE "public"."loyalty_task_type_enum_old" RENAME TO "loyalty_task_type_enum"`);

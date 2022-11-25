@@ -1,11 +1,13 @@
-import { LoyaltyTask } from '../../../db/entity';
 import {
+  CheckSpaceTwitterLoyaltyTaskBody,
   EmailLoyaltyTaskBody,
   FollowTwitterLoyaltyTaskBody,
   FulfilledLoyaltyTaskBody,
   JoinDiscordLoyaltyTaskBody,
+  JoinTelegramLoyaltyTaskBody,
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
+  PartnerLoyaltyTaskBody,
   ReferralLinkLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
@@ -17,6 +19,7 @@ import {
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
+  Medium = 'medium',
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
@@ -27,24 +30,39 @@ export enum LoyaltyTaskType {
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
   ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
+  CheckSpaceTwitter = 'checkSpaceTwitter',
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
+  Partner = 'partner',
+  JoinTelegram = 'joinTelegram',
+}
+
+enum CommonLoyaltyTaskTypeEnum {
+  Quest = 'Quest',
+  VisitSite = 'Visit site',
+  ReferFriend = 'Refer friend',
+  Suggestions = 'Suggestions',
+  SocialInteraction = 'Social interaction',
+  Partner = 'Partner',
 }
 
 export const CommonLoyaltyTaskType = {
-  [LoyaltyTaskType.Fulfilled]: 'Quest',
-  [LoyaltyTaskType.VisitLink]: 'Visit site',
-  [LoyaltyTaskType.ReferralLink]: 'Refer friend',
-  [LoyaltyTaskType.Suggestion]: 'Suggestions',
-  [LoyaltyTaskType.MultipleSuggestion]: 'Suggestions',
-  [LoyaltyTaskType.Email]: 'Suggestions',
-  [LoyaltyTaskType.FollowTwitter]: 'Social interaction',
-  [LoyaltyTaskType.MentionTwitter]: 'Social interaction',
-  [LoyaltyTaskType.TweetTwitter]: 'Social interaction',
-  [LoyaltyTaskType.ReTweetTwitter]: 'Social interaction',
-  [LoyaltyTaskType.ReTweetQuoteTwitter]: 'Social interaction',
-  [LoyaltyTaskType.JoinDiscord]: 'Social interaction',
-  [LoyaltyTaskType.RoleDiscord]: 'Social interaction',
+  [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
+  [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
+  [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
+  [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Medium]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.MentionTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.TweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.ReTweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.ReTweetQuoteTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.CheckSpaceTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinTelegram]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
 };
 
 export enum SuggestionStatus {
@@ -115,6 +133,12 @@ export type MultipleSuggestionProgress = {
   rejected: number[];
 };
 
+export type PartnerTask = {
+  projectId: number;
+  projectLink?: string;
+  tasksCount: number;
+};
+
 export type TweetStatus = {
   id: String;
   likes: number;
@@ -134,6 +158,7 @@ export type CompletedLoyaltyTaskBody = {
   email?: string;
   answer?: string;
   redirectLink?: string;
+  description?: string;
 };
 
 export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
@@ -221,8 +246,11 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | ReTweetQuoteTwitterLoyaltyTaskBody
+  | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
   | MultipleSuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
-  | RoleDiscordLoyaltyTaskBody;
+  | RoleDiscordLoyaltyTaskBody
+  | PartnerLoyaltyTaskBody
+  | JoinTelegramLoyaltyTaskBody;

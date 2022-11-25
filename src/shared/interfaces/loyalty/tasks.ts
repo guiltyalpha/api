@@ -1,4 +1,4 @@
-import { AdditionalProgram } from './index';
+import { AdditionalProgram, PartnerTask } from './index';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -44,6 +44,11 @@ export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   additionalProgram: AdditionalProgram | null;
 }
 
+export interface CheckSpaceTwitterLoyaltyTaskBody {
+  description: string;
+  redirectLink: string;
+}
+
 export interface SuggestionLoyaltyTaskBody {
   description: string;
   email: string;
@@ -69,4 +74,15 @@ export interface RoleDiscordLoyaltyTaskBody {
   roleId: string;
   roleName: string;
   description: string | null;
+}
+
+export interface PartnerLoyaltyTaskBody {
+  description: string | null;
+  partnerTask: PartnerTask;
+}
+
+export interface JoinTelegramLoyaltyTaskBody {
+  description: string | null;
+  chatId: string;
+  inviteLink: string;
 }

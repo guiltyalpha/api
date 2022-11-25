@@ -1,4 +1,4 @@
-import { LoyaltyTaskType } from '../../../../../shared/interfaces/loyalty';
+import { LoyaltyTaskType, PartnerTask } from '../../../../../shared/interfaces/loyalty';
 
 export abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -55,3 +55,17 @@ export class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string | null;
 }
 // ReferralLink --------- END
+
+// Partner ------- START
+export class CreatePartnerLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Partner;
+  description?: string | null;
+  partnerTask!: PartnerTask;
+}
+
+export class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Partner;
+  description?: string | null;
+  partnerTask?: PartnerTask;
+}
+// Partner --------- END
