@@ -98,10 +98,15 @@ const updatingLoyaltyProgress = async (
       completedTask.body.answer = requestBody.answer;
       break;
     case LoyaltyTaskType.Email:
-      completedTask.body.email = emailHandler(requestBody);
+      completedTask.body.email = await emailHandler(investor, requestBody, loyaltyProjectProgress, loyaltyTask);
       break;
     case LoyaltyTaskType.Suggestion:
-      completedTask.body.suggestion = suggestionHandler(requestBody);
+      completedTask.body.suggestion = await suggestionHandler(
+        investor,
+        requestBody,
+        loyaltyProjectProgress,
+        loyaltyTask,
+      );
       break;
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
@@ -126,13 +131,37 @@ const updatingLoyaltyProgress = async (
   return loyaltyProjectProgress;
 };
 
-const emailHandler = (requestBody: CompletedEmailLoyaltyTaskDto) => {
+const emailHandler = async (
+  investor: Investor,
+  requestBody: CompletedSuggestionLoyaltyTaskDto,
+  loyaltyProjectProgress: LoyaltyProjectProgress,
+  loyaltyTask: LoyaltyTask,
+) => {
+  await getRepository(Suggestion).save({
+    email: requestBody.email,
+    description: 'emailLoyaltyTask',
+    investor,
+    loyaltyTask,
+    loyaltyProjectProgress,
+  });
   return encryptData(requestBody.email);
 };
 
-const suggestionHandler = (requestBody: CompletedSuggestionLoyaltyTaskDto) => {
+const suggestionHandler = async (
+  investor: Investor,
+  requestBody: CompletedSuggestionLoyaltyTaskDto,
+  loyaltyProjectProgress: LoyaltyProjectProgress,
+  loyaltyTask: LoyaltyTask,
+) => {
+  await getRepository(Suggestion).save({
+    email: requestBody.email,
+    description: requestBody.description,
+    investor,
+    loyaltyTask,
+    loyaltyProjectProgress,
+  });
   return {
-    email: emailHandler(requestBody),
+    email: encryptData(requestBody.email),
     description: requestBody.description,
   };
 };
@@ -146,8 +175,8 @@ const multipleSuggestionHandler = async (
   return getRepository(Suggestion).save({
     email: requestBody.email,
     description: requestBody.description,
-    investor: investor,
-    loyaltyTask: loyaltyTask,
-    loyaltyProjectProgressId: loyaltyProjectProgress.id,
+    investor,
+    loyaltyTask,
+    loyaltyProjectProgress,
   });
 };
