@@ -1,13 +1,13 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class addSuggestionLoyaltyTaskType1669374480027 implements MigrationInterface {
-    name = 'addSuggestionLoyaltyTaskType1669374480027'
+export class updatedSuggestion1669629337162 implements MigrationInterface {
+    name = 'updatedSuggestion1669629337162'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."suggestion_status_enum" AS ENUM('onReview', 'confirmed', 'rejected')`);
-        await queryRunner.query(`ALTER TABLE "suggestion" ADD "status" "public"."suggestion_status_enum" NOT NULL DEFAULT 'onReview'`);
-        await queryRunner.query(`ALTER TABLE "suggestion" ADD "investorId" integer NOT NULL`);
-        await queryRunner.query(`ALTER TABLE "suggestion" ADD "loyaltyTaskId" integer NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "suggestion" ADD "status" "public"."suggestion_status_enum"`);
+        await queryRunner.query(`ALTER TABLE "suggestion" ADD "investorId" integer`);
+        await queryRunner.query(`ALTER TABLE "suggestion" ADD "loyaltyTaskId" integer`);
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "loyaltyProjectProgressId" integer`);
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "createdAt" TIMESTAMP NOT NULL DEFAULT now()`);
         await queryRunner.query(`ALTER TYPE "public"."loyalty_task_type_enum" RENAME TO "loyalty_task_type_enum_old"`);
