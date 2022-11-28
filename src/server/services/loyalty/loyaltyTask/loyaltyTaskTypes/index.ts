@@ -24,14 +24,13 @@ export const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, 
       status = true;
       break;
     case LoyaltyTaskType.Suggestion:
-      await isSuggestionLoyaltyTask(requestedBody);
-      status = true;
+      status = await isSuggestionLoyaltyTask(requestedBody);
       break;
     case LoyaltyTaskType.MultipleSuggestion:
       status = await isMultipleSuggestionLoyaltyTask(wallet, loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.Email:
-      status = await isEmailLoyaltyTask(requestedBody);
+      status = isEmailLoyaltyTask(requestedBody);
       break;
     case LoyaltyTaskType.FollowTwitter:
       status = await isFollowTwitterLoyaltyTask(wallet, loyaltyTask);
