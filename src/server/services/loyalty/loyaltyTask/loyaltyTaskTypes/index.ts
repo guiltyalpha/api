@@ -10,6 +10,7 @@ import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { LoyaltyTaskType } from '../../../../../shared/interfaces/loyalty';
 import { LoyaltyTask } from '../../../../../db/entity';
+import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 
 export const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -52,6 +53,9 @@ export const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, 
       break;
     case LoyaltyTaskType.RoleDiscord:
       status = await isRoleDiscordLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.JoinTelegram:
+      status = await isJoinTelegramLoyaltyTask(wallet, loyaltyTask);
       break;
   }
   return status;
