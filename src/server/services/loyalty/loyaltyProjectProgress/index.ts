@@ -12,7 +12,6 @@ import {
 import { encryptData } from '../../../../shared/crypto';
 import { startAdditionalProgram } from '../additionalProgram';
 import { calculateTaskAdditionalPoints } from '../additionalProgram/updateProgress';
-import { CompletedEmailLoyaltyTaskDto } from '../../../types/dto/loyalty/CompletedEmailLoyaltyTaskDto';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 
 const log = logger(__filename);
@@ -103,15 +102,10 @@ const updatingLoyaltyProgress = async (
       completedTask.body.answer = requestBody.answer;
       break;
     case LoyaltyTaskType.Email:
-      completedTask.body.email = await emailHandler(investor, requestBody, loyaltyProjectProgress, loyaltyTask);
+      await emailHandler(investor, requestBody, loyaltyProjectProgress, loyaltyTask);
       break;
     case LoyaltyTaskType.Suggestion:
-      completedTask.body.suggestion = await suggestionHandler(
-        investor,
-        requestBody,
-        loyaltyProjectProgress,
-        loyaltyTask,
-      );
+      await suggestionHandler(investor, requestBody, loyaltyProjectProgress, loyaltyTask);
       break;
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:

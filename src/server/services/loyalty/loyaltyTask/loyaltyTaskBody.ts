@@ -31,11 +31,11 @@ export const loyaltyTaskBodyMapper = async (
     case LoyaltyTaskType.Fulfilled:
       return fulfilledTaskBody(loyaltyTask.body, completedTaskData);
     case LoyaltyTaskType.Suggestion:
-      return suggestionTaskBody(loyaltyTask.body, completedTaskData);
+      return suggestionTaskBody(loyaltyTask.body, completedTaskData, investorId);
     case LoyaltyTaskType.MultipleSuggestion:
       return multipleSuggestionTaskBody(loyaltyTask, completedTaskData, investorId);
     case LoyaltyTaskType.Email:
-      return emailTaskBody(loyaltyTask.body, completedTaskData);
+      return emailTaskBody(loyaltyTask.body, completedTaskData, investorId);
     case LoyaltyTaskType.ReferralLink:
       return referralLinkTaskBody(loyaltyTask, investorId, completedTaskData);
     case LoyaltyTaskType.MentionTwitter:
@@ -62,17 +62,45 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedL
   };
 };
 
-const suggestionTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
-  if (completedTaskData)
+const suggestionTaskBody = async (
+  body: LoyaltyTaskBody,
+  completedTaskData?: CompletedLoyaltyTask,
+  investorId?: number,
+) => {
+  if (!completedTaskData) {
+    return {
+      description: body.description,
+    };
+  }
+
+  // for old cases
+  if (completedTaskData.body.suggestion) {
     return {
       description: body.description,
       suggestionDescription: completedTaskData.body.suggestion?.description,
       email: decryptData(completedTaskData.body.suggestion?.email),
       completedAt: completedTaskData.completedAt,
     };
+  }
+
+  const suggestion = await getRepository(Suggestion).findOne({
+    where: {
+      loyaltyTaskId: completedTaskData.loyaltyTaskId,
+      investorId,
+    },
+  });
+
+  if (!suggestion) {
+    return {
+      description: body.description,
+    };
+  }
 
   return {
     description: body.description,
+    email: suggestion.email,
+    suggestionDescription: suggestion.description,
+    completedAt: completedTaskData.completedAt,
   };
 };
 
@@ -111,16 +139,39 @@ const multipleSuggestionTaskBody = async (
   };
 };
 
-const emailTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
-  if (completedTaskData)
+const emailTaskBody = async (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask, investorId?: number) => {
+  if (!completedTaskData) {
     return {
       description: body.description,
-      email: decryptData(completedTaskData.body.email),
+    };
+  }
+
+  // for old cases
+  if (completedTaskData.body.suggestion) {
+    return {
+      description: body.description,
+      email: decryptData(completedTaskData.body.suggestion?.email),
       completedAt: completedTaskData.completedAt,
     };
+  }
+
+  const suggestion = await getRepository(Suggestion).findOne({
+    where: {
+      loyaltyTaskId: completedTaskData.loyaltyTaskId,
+      investorId,
+    },
+  });
+
+  if (!suggestion) {
+    return {
+      description: body.description,
+    };
+  }
 
   return {
     description: body.description,
+    email: suggestion.email,
+    completedAt: completedTaskData.completedAt,
   };
 };
 
