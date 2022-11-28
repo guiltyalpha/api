@@ -3,7 +3,12 @@ import { getRepository } from 'typeorm';
 
 import { logger } from '../../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask, Suggestion } from '../../../../db/entity';
-import { CompletedLoyaltyTask, CompletedLoyaltyTasks, LoyaltyTaskType } from '../../../../shared/interfaces/loyalty';
+import {
+  CompletedLoyaltyTask,
+  CompletedLoyaltyTasks,
+  LoyaltyTaskType,
+  SuggestionStatus,
+} from '../../../../shared/interfaces/loyalty';
 import { encryptData } from '../../../../shared/crypto';
 import { startAdditionalProgram } from '../additionalProgram';
 import { calculateTaskAdditionalPoints } from '../additionalProgram/updateProgress';
@@ -175,6 +180,7 @@ const multipleSuggestionHandler = async (
   return getRepository(Suggestion).save({
     email: requestBody.email,
     description: requestBody.description,
+    status: SuggestionStatus.OnReview,
     investor,
     loyaltyTask,
     loyaltyProjectProgress,

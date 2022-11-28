@@ -23,19 +23,19 @@ export class Suggestion {
   })
   email!: string;
 
-  @Column({ type: 'enum', enum: SuggestionStatus, default: SuggestionStatus.OnReview })
+  @Column({ nullable: true, type: 'enum', enum: SuggestionStatus })
   status!: SuggestionStatus;
 
   @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   investor!: Investor;
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   investorId!: number;
 
   @ManyToOne(() => LoyaltyTask, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   loyaltyTask!: LoyaltyTask;
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   loyaltyTaskId!: number;
 
   @ManyToOne(() => LoyaltyProjectProgress, { nullable: false, onDelete: 'CASCADE' })
