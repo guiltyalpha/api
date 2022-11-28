@@ -114,7 +114,7 @@ const updatingLoyaltyProgress = async (
         completedTask.body.additionalProgram = await startAdditionalProgram(
           loyaltyTask,
           loyaltyTask.body.additionalProgram,
-          loyaltyProjectProgress.investor.wallet,
+          investor.wallet,
         );
         const points = calculateTaskAdditionalPoints(
           loyaltyTask.points,
