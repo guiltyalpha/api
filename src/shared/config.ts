@@ -171,6 +171,11 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   TELEGRAM_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SNS_ARN!: string; 
 }
 
 export interface Constants {
