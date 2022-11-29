@@ -1,5 +1,6 @@
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
+  Medium = 'medium',
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
@@ -9,9 +10,11 @@ export enum LoyaltyTaskType {
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
   ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
+  CheckSpaceTwitter = 'checkSpaceTwitter',
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
   Partner = 'partner',
+  JoinTelegram = 'joinTelegram',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -29,13 +32,16 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
   [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
   [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Medium]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.MentionTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.TweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.ReTweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.ReTweetQuoteTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.CheckSpaceTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.JoinDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinTelegram]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
 };
 
@@ -231,6 +237,11 @@ export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   additionalProgram: AdditionalProgram | null;
 }
 
+export interface CheckSpaceTwitterLoyaltyTaskBody {
+  description: string;
+  redirectLink: string;
+}
+
 export interface SuggestionLoyaltyTaskBody {
   description: string;
   email: string;
@@ -258,6 +269,11 @@ export interface PartnerLoyaltyTaskBody {
 }
 
 export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
+export interface JoinTelegramLoyaltyTaskBody {
+  description: string | null;
+  chatId: string;
+  inviteLink: string;
+}
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
@@ -268,8 +284,10 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | ReTweetQuoteTwitterLoyaltyTaskBody
+  | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody
-  | PartnerLoyaltyTaskBody;
+  | PartnerLoyaltyTaskBody
+  | JoinTelegramLoyaltyTaskBody;

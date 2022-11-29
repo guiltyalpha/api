@@ -164,20 +164,30 @@ export const twitterGetListOfTweetStatusService = async (
   wallet: string,
   tweetsId: string[],
 ): Promise<TweetStatus[]> => {
-  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
-  const { data } = await twitterAPIGetTweetLookup(oauthAccessToken, oauthAccessTokenSecret, tweetsId.join(',')).catch(
-    (error) => {
-      log.error(error, 'Error twitter api get tweet status');
-      throw new Error('Error twitter api get tweet status');
-    },
-  );
-  return data.map((resultTweetStatus) => {
-    return {
-      id: resultTweetStatus.id,
-      likes: resultTweetStatus.public_metrics.like_count,
-      reTweets: resultTweetStatus.public_metrics.retweet_count + resultTweetStatus.public_metrics.quote_count,
-    };
-  });
+  try {
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+    const { errors, data } = await twitterAPIGetTweetLookup(
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      tweetsId.join(','),
+    );
+
+    if (errors) {
+      // log.error(errors, 'twitter api get tweet status');
+      return [];
+    }
+
+    return data.map((resultTweetStatus) => {
+      return {
+        id: resultTweetStatus.id,
+        likes: resultTweetStatus.public_metrics.like_count,
+        reTweets: resultTweetStatus.public_metrics.retweet_count + resultTweetStatus.public_metrics.quote_count,
+      };
+    });
+  } catch (error) {
+    log.error(error, 'Error twitter api get tweet status');
+    throw new Error('Error twitter api get tweet status');
+  }
 };
 
 export const twitterGetTweetLikesUsersService = async (wallet: string, tweetId: string, paginationToken?: string) => {

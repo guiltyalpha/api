@@ -24,4 +24,7 @@ export const constants = {
   botometer: {
     checkUrl: 'https://botometer-pro.p.rapidapi.com/4/check_account',
   },
+  telegram: {
+    getApiGetMembership: 'http://168.119.49.10:8080/getMembership',
+  },
 };

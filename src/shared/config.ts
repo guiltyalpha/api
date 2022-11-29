@@ -160,6 +160,26 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  TELEGRAM_BOT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_NAME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   SQS_REGION!: string;
 
   @Expose()
