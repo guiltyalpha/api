@@ -4,6 +4,7 @@ import {
   AdditionalLoyaltyTaskBody,
   AdditionalProgram,
   AdditionalProgramProgress,
+  CompletedLoyaltyTask,
   TweetStatsRecord,
 } from '../../interfaces/loyalty';
 import { AnalyzingData, tweetAnalyzerService } from '../../twitterAnalyzer';
@@ -11,6 +12,45 @@ import { AnalyzingData, tweetAnalyzerService } from '../../twitterAnalyzer';
 export const updateAdditionalProgramProgress = async () => {
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
 
+  const progressGropedByWallet = groupProgressByWallet(loyaltyProjectProgress);
+
+  progressGropedByWallet.forEach((progressByWallet) => {
+    const analyzingData: AnalyzingData[] = [];
+    progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
+      const tasks = getTasksWithActiveAdditionalProgram(lpp);
+      analyzingData.push(...tasks.map((aTask) => taskMapperForChecking(lpp.id, aTask)));
+    });
+
+    if (analyzingData.length > 0) {
+      tweetAnalyzerService({
+        wallet: progressByWallet.wallet,
+        analyzingData,
+      });
+    }
+  });
+};
+
+export const endAdditionalProgramHandler = async () => {
+  const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
+  const progressGropedByWallet = groupProgressByWallet(loyaltyProjectProgress);
+
+  progressGropedByWallet.forEach((progressByWallet) => {
+    const analyzingData: AnalyzingData[] = [];
+    progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
+      const tasks = getTasksWithEndedAdditionalProgram(lpp);
+      analyzingData.push(...tasks.map((aTask) => taskMapperForChecking(lpp.id, aTask)));
+    });
+
+    if (analyzingData.length > 0) {
+      tweetAnalyzerService({
+        wallet: progressByWallet.wallet,
+        analyzingData,
+      });
+    }
+  });
+};
+
+const groupProgressByWallet = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
   const progressGropedByWallet: { wallet: string; loyaltyProjectProgress: LoyaltyProjectProgress[] }[] = [];
 
   loyaltyProjectProgress.forEach((lpp) => {
@@ -26,45 +66,17 @@ export const updateAdditionalProgramProgress = async () => {
     });
   });
 
-  progressGropedByWallet.forEach((progressByWallet) => {
-    const analyzingData: AnalyzingData[] = [];
-    progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
-      const tasks = getTasksWithActiveAdditionalProgram(lpp);
-      analyzingData.push(
-        ...tasks.map((aTask) => {
-          return {
-            loyaltyProgressId: lpp.id,
-            loyaltyTaskId: aTask.loyaltyTaskId,
-            tweetId: aTask.body.additionalProgram.tweetId,
-            likes: aTask.body.additionalProgram.likes,
-            reTweets: aTask.body.additionalProgram.reTweets,
-          };
-        }),
-      );
-    });
-
-    if (analyzingData.length > 0) {
-      tweetAnalyzerService({
-        wallet: progressByWallet.wallet,
-        analyzingData,
-      });
-    }
-  });
+  return progressGropedByWallet;
 };
 
-export const endAdditionalProgramHandler = async () => {
-  // const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
-  // loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-  //   const endedTasksWithAdditionalProgram = getTasksWithEndedAdditionalProgram(loyaltyProgress);
-  //   await updatingAdditionalProgramProgress(loyaltyProgress, endedTasksWithAdditionalProgram);
-  //   // const { updatedLoyaltyProgress, isChangedValues } = await updatingAdditionalProgramProgress(
-  //   //   loyaltyProgress,
-  //   //   endedTasksWithAdditionalProgram,
-  //   // );
-  //   // if (isChangedValues) {
-  //   //   await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
-  //   // }
-  // });
+const taskMapperForChecking = (loyaltyProgressId: number, aTask: CompletedLoyaltyTask) => {
+  return {
+    loyaltyProgressId,
+    loyaltyTaskId: aTask.loyaltyTaskId,
+    tweetId: aTask.body.additionalProgram.tweetId,
+    likes: aTask.body.additionalProgram.likes,
+    reTweets: aTask.body.additionalProgram.reTweets,
+  };
 };
 
 const getLoyaltyProjectProgressWithAdditionalProgram = () => {
@@ -75,6 +87,10 @@ const getLoyaltyProjectProgressWithAdditionalProgram = () => {
     select *
     from jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
     where value -> 'body' -> 'additionalProgram' -> 'additionalProgramEndAt' is not null
+    and
+      (value -> 'body' -> 'additionalProgram' -> 'likes' -> 'users' is not null
+      or
+      value -> 'body' -> 'additionalProgram' -> 'reTweets' -> 'users' is not null)
   )`,
     )
     .leftJoinAndSelect('loyalty_project_progress.investor', 'investor')

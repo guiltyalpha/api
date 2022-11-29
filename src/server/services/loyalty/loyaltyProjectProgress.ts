@@ -5,8 +5,7 @@ import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
 import { CompletedLoyaltyTask, CompletedLoyaltyTasks } from '../../../shared/interfaces/loyalty';
 import { encryptData } from '../../../shared/crypto';
-import { startAdditionalProgram } from '../../../shared/services/additionalProgram';
-import { calculateTaskAdditionalPoints } from '../../../shared/services/additionalProgram/updateProgress';
+import { startAdditionalProgram } from '../../../shared/services/additionalProgram/start';
 
 const log = logger(__filename);
 

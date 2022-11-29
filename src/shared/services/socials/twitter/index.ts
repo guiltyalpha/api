@@ -227,10 +227,12 @@ export const twitterGetTweetQuoteReTweetsUsersService = async (
     log.error(error, 'Error twitter api get tweet re tweets users');
     throw new Error('Error twitter api get tweet re tweets users');
   });
+  const arrayOfTweets = data.data || [];
   return {
-    data: data.data.map((tweet) => {
-      return { id: tweet.author_id };
-    }),
+    data:
+      arrayOfTweets.map((tweet) => {
+        return { id: tweet.author_id };
+      }) || [],
     meta: data.meta,
   };
 };

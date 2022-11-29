@@ -93,17 +93,7 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
     checkingTweetData.loyaltyTaskId,
   );
 
-  if (!additionalProgramData.likes.users) {
-    await updateStructureAdditionalProgramData(
-      checkingTweetData.loyaltyProgressId,
-      checkingTweetData.loyaltyTaskId,
-      type,
-      { count: additionalProgramData.likes, users: [] },
-    );
-    return [];
-  }
-
-  return additionalProgramData.likes.users;
+  return additionalProgramData[type].users;
 };
 
 const getStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
