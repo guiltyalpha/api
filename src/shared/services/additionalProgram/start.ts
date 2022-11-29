@@ -7,6 +7,7 @@ import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../interfaces/loyalty';
+import { tweetAnalyzerService } from '../../twitterAnalyzer';
 import {
   twitterGetMentionsService,
   twitterGetQuoteReTweetsService,
@@ -27,10 +28,24 @@ export const startAdditionalProgram = async (
     additionalProgramEndAt,
   };
   if (additionalProgram.pointsPerReTweet) {
+    addTaskInQueue(Queues.reTweets, {
+      tweetAnalyzerData: {
+        wallet,
+        analyzingData: [
+          {
+            loyaltyProgressId,
+            loyaltyTaskId: loyaltyTask.id,
+            tweetId,
+          },
+        ],
+      },
+      checkedTweets: [],
+      onCheckingData: null,
+    });
     result.reTweets = { count: 0, users: [] };
   }
   if (additionalProgram.pointsPerLike) {
-    addTaskInQueue(Queues.Likes, {
+    addTaskInQueue(Queues.likes, {
       tweetAnalyzerData: {
         wallet,
         analyzingData: [

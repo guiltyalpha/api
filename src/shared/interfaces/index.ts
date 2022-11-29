@@ -188,7 +188,7 @@ export interface GetEvent {
 }
 
 export enum Queues {
-  Likes = 'likes',
-  ReTweets = 'reTweets',
-  CheckUser = 'checkUser',
+  likes = 'likes',
+  reTweets = 'reTweets',
+  checkUser = 'checkUser',
 }

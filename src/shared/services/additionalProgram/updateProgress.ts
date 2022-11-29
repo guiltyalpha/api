@@ -44,7 +44,10 @@ export const updateAdditionalProgramProgress = async () => {
     });
 
     if (analyzingData.length > 0) {
-      updatingAdditionalProgramProgress(progressByWallet.wallet, analyzingData);
+      tweetAnalyzerService({
+        wallet: progressByWallet.wallet,
+        analyzingData,
+      });
     }
   });
 };
@@ -78,13 +81,6 @@ const getLoyaltyProjectProgressWithAdditionalProgram = () => {
     .leftJoinAndSelect('loyalty_project_progress.loyaltyProject', 'loyaltyProject')
     .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
     .getMany();
-};
-
-const updatingAdditionalProgramProgress = async (wallet: string, analyzingData: AnalyzingData[]) => {
-  tweetAnalyzerService({
-    wallet: wallet,
-    analyzingData,
-  });
 };
 
 const getTasksWithActiveAdditionalProgram = (loyaltyProgress: LoyaltyProjectProgress) => {

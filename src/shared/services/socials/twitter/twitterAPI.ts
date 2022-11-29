@@ -209,6 +209,36 @@ export const twitterAPIGetTweetLikesUsers = (
     });
   });
 
+export const twitterAPIGetTweetReTweetsUsers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+  paginationToken?: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    let requestUrl = `${constants.twitter.getApiTweetData}/${tweetId}/retweeted_by`;
+    if (paginationToken) requestUrl += `?pagination_token=${paginationToken}`;
+    oauthConsumer.get(requestUrl, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+      if (error || !data) return reject(error);
+      resolve(JSON.parse(data.toString()));
+    });
+  });
+
+export const twitterAPIGetTweetQuoteReTweetsUsers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+  paginationToken?: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    let requestUrl = `${constants.twitter.getApiTweetData}/${tweetId}/quote_tweets?tweet.fields=author_id&max_results=100`;
+    if (paginationToken) requestUrl += `&pagination_token=${paginationToken}`;
+    oauthConsumer.get(requestUrl, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+      if (error || !data) return reject(error);
+      resolve(JSON.parse(data.toString()));
+    });
+  });
+
 export const twitterAPIGetTweetSearch = (
   oauthAccessToken: string,
   oauthAccessTokenSecret: string,

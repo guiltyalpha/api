@@ -15,6 +15,8 @@ import {
   twitterAPIGetReTweets,
   twitterAPIGetTweetLikesUsers,
   twitterAPIGetTweetLookup,
+  twitterAPIGetTweetQuoteReTweetsUsers,
+  twitterAPIGetTweetReTweetsUsers,
   twitterAPIGetTweetSearch,
   twitterAPIGetTweetStatus,
   twitterAPIGetUserTimeline,
@@ -192,6 +194,47 @@ export const twitterGetTweetLikesUsersService = async (wallet: string, tweetId: 
   return data;
 };
 
+export const twitterGetTweetReTweetsUsersService = async (
+  wallet: string,
+  tweetId: string,
+  paginationToken?: string,
+) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const data = await twitterAPIGetTweetReTweetsUsers(
+    oauthAccessToken,
+    oauthAccessTokenSecret,
+    tweetId,
+    paginationToken,
+  ).catch((error) => {
+    log.error(error, 'Error twitter api get tweet re tweets users');
+    throw new Error('Error twitter api get tweet re tweets users');
+  });
+  return data;
+};
+
+export const twitterGetTweetQuoteReTweetsUsersService = async (
+  wallet: string,
+  tweetId: string,
+  paginationToken?: string,
+) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const data = await twitterAPIGetTweetQuoteReTweetsUsers(
+    oauthAccessToken,
+    oauthAccessTokenSecret,
+    tweetId,
+    paginationToken,
+  ).catch((error) => {
+    log.error(error, 'Error twitter api get tweet re tweets users');
+    throw new Error('Error twitter api get tweet re tweets users');
+  });
+  return {
+    data: data.data.map((tweet) => {
+      return { id: tweet.author_id };
+    }),
+    meta: data.meta,
+  };
+};
+
 export const getTwitterIdByUsername = async (username: string) => {
   const { data } = await axios
     .get(constants.twitter.getApiUserUrl + 'by/username/' + username, {
@@ -204,6 +247,20 @@ export const getTwitterIdByUsername = async (username: string) => {
       throw new Error('Error twitter api get username');
     });
   return data.data.id;
+};
+
+export const getUsernameByTwitterId = async (id: string): Promise<string> => {
+  const { data } = await axios
+    .get(constants.twitter.getApiUserUrl + id, {
+      headers: {
+        Authorization: `Bearer ${TWITTER_APP_BEARER_TOKEN}`,
+      },
+    })
+    .catch((error: AxiosError) => {
+      log.error(error.response?.data, 'Error twitter api get username');
+      throw new Error('Error twitter api get username');
+    });
+  return data.data.username;
 };
 
 export const twitterGetTwitterIdByWalletService = async (wallet: string) => {

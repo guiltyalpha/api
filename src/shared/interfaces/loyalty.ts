@@ -1,5 +1,3 @@
-import { LoyaltyTask } from '../../db/entity';
-
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   ReferralLink = 'referralLink',

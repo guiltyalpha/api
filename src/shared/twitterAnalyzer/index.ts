@@ -5,7 +5,11 @@ export interface AnalyzingData {
   loyaltyProgressId: number;
   loyaltyTaskId: number;
   tweetId: string;
-  paginationToken?: string;
+  paginationToken?: {
+    likes?: string;
+    reTweet?: string;
+    quoteReTweet?: string;
+  };
 }
 
 export interface TweetAnalyzerDto {
@@ -23,18 +27,27 @@ export interface TweetCheckUserValue {
   wallet: string;
   loyaltyProgressId: number;
   loyaltyTaskId: number;
+  type: TweetStatsTypeEnum;
   uncheckedUsers: {
     id: string;
     username: string;
   }[];
 }
 
+export enum TweetStatsTypeEnum {
+  Likes = 'likes',
+  ReTweets = 'reTweets',
+}
+
 export const tweetAnalyzerService = async (tweetAnalyzerData: TweetAnalyzerDto) => {
-  addTaskInQueue(Queues.Likes, {
+  addTaskInQueue(Queues.likes, {
     tweetAnalyzerData,
     checkedTweets: [],
     onCheckingData: null,
   });
-  // get user who reTweeted
-  // get user who quoteReTweeted
+  addTaskInQueue(Queues.reTweets, {
+    tweetAnalyzerData,
+    checkedTweets: [],
+    onCheckingData: null,
+  });
 };

@@ -4,19 +4,25 @@ import { getRepository, In } from 'typeorm';
 import { CheckedTwitterUsers } from '../../db/entity';
 import { getConfig } from '../config';
 import { constants } from '../constants';
-import { twitterGetMentionsByQService, twitterGetUserTimelineService } from '../services/socials/twitter';
+import { logger } from '../logger';
+import {
+  getUsernameByTwitterId,
+  twitterGetMentionsByQService,
+  twitterGetUserTimelineService,
+} from '../services/socials/twitter';
 
+const log = logger(__filename);
 const { BOTOMETER_KEY, BOTOMETER_HEADER_HOST } = getConfig();
 
 const checkUserInBotometer = async (mentions, timeline, user): Promise<number> => {
   try {
     const options: AxiosRequestConfig = {
       method: 'POST',
-      url: 'https://botometer-pro.p.rapidapi.com/4/check_account',
+      url: constants.botometer.checkUrl,
       headers: {
         'content-type': 'application/json',
-        'X-RapidAPI-Key': '9c3518290cmsh8ea4c0c15ad11aep1bf224jsnffe235773b9c',
-        'X-RapidAPI-Host': 'botometer-pro.p.rapidapi.com',
+        'X-RapidAPI-Key': BOTOMETER_KEY,
+        'X-RapidAPI-Host': BOTOMETER_HEADER_HOST,
       },
       data: {
         mentions,
@@ -24,29 +30,21 @@ const checkUserInBotometer = async (mentions, timeline, user): Promise<number> =
         user,
       },
     };
-    // const { data } = await axios.post(constants.botometer.checkUrl, {
-    //   headers: {
-    //     'content-type': 'application/json',
-    //     'X-RapidAPI-Key': BOTOMETER_KEY,
-    //     'X-RapidAPI-Host': BOTOMETER_HEADER_HOST,
-    //   },
-    //   data: {
-    //     mentions,
-    //     timeline,
-    //     user,
-    //   },
-    // });
     const { data } = await axios.request(options);
     return data.cap.universal;
   } catch (error) {
-    console.error(error?.response?.data, 'Error botometer api check user');
+    log.error(error?.response?.data, 'Error botometer api check user');
     throw new Error('Error botometer api check user');
   }
 };
 
-export const getUserIsBotScore = async (wallet: string, twitterId: string, twitterUsername: string) => {
+export const getUserIsBotScore = async (wallet: string, twitterId: string, twitterUsername: string | undefined) => {
   const checkedStats = await getRepository(CheckedTwitterUsers).findOne({ where: { twitterId } });
   if (checkedStats) return checkedStats;
+
+  if (!twitterUsername) {
+    twitterUsername = await getUsernameByTwitterId(twitterId);
+  }
 
   const usersMentions = await twitterGetMentionsByQService(wallet, twitterUsername);
   const usersTimeline = await twitterGetUserTimelineService(wallet, twitterId);

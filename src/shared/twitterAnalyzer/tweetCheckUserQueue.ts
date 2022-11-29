@@ -3,10 +3,13 @@ import { addTaskInQueue, getTaskFromQueue, removeTaskFromQueue } from '../servic
 import { TweetCheckUserValue } from '.';
 import { Queues } from '../interfaces';
 import { updateLoyaltyAdditionalProgramProgress } from '../services/additionalProgram/updateProgress';
+import { logger } from '../logger';
+
+const log = logger(__filename);
 
 export const tweetCheckUserWorker = async () => {
   try {
-    const likesMessages = await getTaskFromQueue(Queues.CheckUser);
+    const likesMessages = await getTaskFromQueue(Queues.checkUser);
     likesMessages.forEach((message) => {
       tweetCheckUserHandler(message.ReceiptHandle, message.Body);
     });
@@ -19,21 +22,25 @@ const tweetCheckUserHandler = async (receiptHandle?: string, body?: string) => {
   if (!body || !receiptHandle) return;
   const handlerData = JSON.parse(body) as TweetCheckUserValue;
 
-  await removeTaskFromQueue(Queues.CheckUser, receiptHandle);
+  log.info(
+    `tweetCheckUserHandler | uncheckedUsers ${handlerData.uncheckedUsers.length} | progressId ${handlerData.loyaltyProgressId}`,
+  );
+
   const user = handlerData.uncheckedUsers.shift();
   if (!user) return;
 
   const checkedUser = await getUserIsBotScore(handlerData.wallet, user.id, user.username);
-  console.log(user.username, checkedUser);
+  log.info(`checked user score: ${checkedUser.score}`);
+  await removeTaskFromQueue(Queues.checkUser, receiptHandle);
 
   if (handlerData.uncheckedUsers.length > 0) {
-    await addTaskInQueue(Queues.CheckUser, handlerData);
+    await addTaskInQueue(Queues.checkUser, handlerData);
   }
   // save in progress
   await updateLoyaltyAdditionalProgramProgress(
     handlerData.loyaltyProgressId,
     handlerData.loyaltyTaskId,
     [checkedUser],
-    'likes',
+    handlerData.type,
   );
 };
