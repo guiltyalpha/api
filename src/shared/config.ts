@@ -1,12 +1,17 @@
 import * as dotenv from 'dotenv';
 import 'reflect-metadata';
 
-import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 dotenv.config();
 
 export class MainConfigDto {
+  @Expose()
+  @IsString()
+  @IsOptional()
+  ENV!: string;
+
   @Expose()
   @IsString()
   @IsNotEmpty()
@@ -164,12 +169,12 @@ export class MainConfigDto {
 
   @Expose()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   SQS_ACCESS_KEY_ID!: string;
 
   @Expose()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   SQS_SECRET_ACCESS_KEY!: string;
 
   @Expose()

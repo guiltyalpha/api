@@ -3,6 +3,7 @@ import { MessageList } from 'aws-sdk/clients/sqs';
 import { getConfig } from '../config';
 
 const {
+  ENV,
   SQS_REGION,
   SQS_SERVICE_ENDPOINT,
   SQS_ACCESS_KEY_ID,
@@ -13,12 +14,19 @@ const {
   SQS_CHECK_USER_QUEUE,
 } = getConfig();
 
-const sqs = new AWS.SQS({
-  endpoint: SQS_SERVICE_ENDPOINT,
-  accessKeyId: SQS_ACCESS_KEY_ID,
-  secretAccessKey: SQS_SECRET_ACCESS_KEY,
-  region: SQS_REGION,
-});
+const sqs = new AWS.SQS(
+  ENV === 'local'
+    ? {
+        endpoint: SQS_SERVICE_ENDPOINT,
+        accessKeyId: SQS_ACCESS_KEY_ID,
+        secretAccessKey: SQS_SECRET_ACCESS_KEY,
+        region: SQS_REGION,
+      }
+    : {
+        endpoint: SQS_SERVICE_ENDPOINT,
+        region: SQS_REGION,
+      },
+);
 
 const getQueueUrl = (queueName) => SQS_SERVICE_ENDPOINT + '/' + SQS_ACCOUNT_ID + '/' + queueName;
 
