@@ -2,7 +2,16 @@ import AWS from 'aws-sdk';
 import { MessageList } from 'aws-sdk/clients/sqs';
 import { getConfig } from '../config';
 
-const { SQS_REGION, SQS_SERVICE_ENDPOINT, SQS_ACCESS_KEY_ID, SQS_SECRET_ACCESS_KEY, SQS_ACCOUNT_ID } = getConfig();
+const {
+  SQS_REGION,
+  SQS_SERVICE_ENDPOINT,
+  SQS_ACCESS_KEY_ID,
+  SQS_SECRET_ACCESS_KEY,
+  SQS_ACCOUNT_ID,
+  SQS_LIKES_QUEUE,
+  SQS_RETWEETS_QUEUE,
+  SQS_CHECK_USER_QUEUE,
+} = getConfig();
 
 const sqs = new AWS.SQS({
   endpoint: SQS_SERVICE_ENDPOINT,
@@ -50,3 +59,9 @@ export const removeTaskFromQueue = (queueName: string, receiptHandle: string) =>
       return err ? reject(err) : resolve(data);
     });
   });
+
+export const Queues = {
+  likes: SQS_LIKES_QUEUE,
+  reTweets: SQS_RETWEETS_QUEUE,
+  checkUser: SQS_CHECK_USER_QUEUE,
+};

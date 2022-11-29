@@ -180,6 +180,21 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  SQS_LIKES_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_RETWEETS_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_CHECK_USER_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   BOTOMETER_KEY!: string;
 
   @Expose()

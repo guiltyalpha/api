@@ -1,5 +1,6 @@
 import { getRepository } from 'typeorm';
 import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../db/entity';
+import { AnalyzingData } from '../../interfaces';
 import {
   AdditionalLoyaltyTaskBody,
   AdditionalProgram,
@@ -7,7 +8,7 @@ import {
   CompletedLoyaltyTask,
   TweetStatsRecord,
 } from '../../interfaces/loyalty';
-import { AnalyzingData, tweetAnalyzerService } from '../../twitterAnalyzer';
+import { tweetAnalyzerService } from '../../twitterAnalyzer';
 
 export const updateAdditionalProgramProgress = async () => {
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();

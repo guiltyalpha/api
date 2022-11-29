@@ -1,4 +1,4 @@
-import { Queues } from '../interfaces';
+import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../interfaces';
 import { logger } from '../logger';
 import {
   getAdditionalProgramData,
@@ -11,9 +11,8 @@ import {
   twitterGetTweetQuoteReTweetsUsersService,
   twitterGetTweetReTweetsUsersService,
 } from '../services/socials/twitter';
-import { addTaskInQueue, getTaskFromQueue, removeTaskFromQueue } from '../services/sqs';
+import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/sqs';
 import { sortTwitterUsers } from './botometer';
-import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from './index';
 
 const log = logger(__filename);
 

@@ -187,8 +187,40 @@ export interface GetEvent {
   bucket: string;
 }
 
-export enum Queues {
-  likes = 'likes',
-  reTweets = 'reTweets',
-  checkUser = 'checkUser',
+export interface AnalyzingData {
+  loyaltyProgressId: number;
+  loyaltyTaskId: number;
+  tweetId: string;
+  paginationToken?: {
+    likes?: string;
+    reTweet?: string;
+    quoteReTweet?: string;
+  };
+}
+
+export interface TweetAnalyzerDto {
+  wallet: string;
+  analyzingData: AnalyzingData[];
+}
+
+export interface TweetAnalyzingProgress {
+  tweetAnalyzerData: TweetAnalyzerDto;
+  checkedTweets: string[];
+  onCheckingData: AnalyzingData | null;
+}
+
+export interface TweetCheckUserValue {
+  wallet: string;
+  loyaltyProgressId: number;
+  loyaltyTaskId: number;
+  type: TweetStatsTypeEnum;
+  uncheckedUsers: {
+    id: string;
+    username: string;
+  }[];
+}
+
+export enum TweetStatsTypeEnum {
+  Likes = 'likes',
+  ReTweets = 'reTweets',
 }

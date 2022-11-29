@@ -1,9 +1,8 @@
 import { getUserIsBotScore } from './botometer';
-import { addTaskInQueue, getTaskFromQueue, removeTaskFromQueue } from '../services/sqs';
-import { TweetCheckUserValue } from '.';
-import { Queues } from '../interfaces';
+import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/sqs';
 import { updateLoyaltyAdditionalProgramProgress } from '../services/additionalProgram/updateProgress';
 import { logger } from '../logger';
+import { TweetCheckUserValue } from '../interfaces';
 
 const log = logger(__filename);
 
