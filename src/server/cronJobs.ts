@@ -7,7 +7,7 @@ import {
 } from '../shared/services/additionalProgram/updateProgress';
 import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
-import { removeOldBotometerRecords } from './services/botometerRequestCounter';
+import { removeOldBotometerRecords } from '../shared/services/botometerRequestCounter';
 import { getConfig } from './config';
 
 const log = logger(__filename);

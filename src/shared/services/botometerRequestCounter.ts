@@ -2,9 +2,9 @@ import { getRepository } from 'typeorm';
 
 import { BotometerRequests } from '../../db/entity/BotometerRequests';
 
-import { sendSNSNotification } from '../../shared/services/aws/sns';
+import { sendSNSNotification } from './aws/sns';
 
-import { getConfig } from '../config';
+import { getConfig } from '../../server/config';
 
 const { BOTOMETER_NOTIFIED_AMOUNT_REQUEST } = getConfig();
 

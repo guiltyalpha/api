@@ -2,10 +2,10 @@ import axios, { AxiosRequestConfig } from 'axios';
 import { getRepository, In } from 'typeorm';
 
 import { CheckedTwitterUsers } from '../../db/entity';
-import { collectBotometerRequest } from '../../server/services/botometerRequestCounter';
 import { getConfig } from '../config';
 import { constants } from '../constants';
 import { logger } from '../logger';
+import { collectBotometerRequest } from '../services/botometerRequestCounter';
 import {
   getUsernameByTwitterId,
   twitterGetMentionsByQService,
