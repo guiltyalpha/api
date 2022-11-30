@@ -1,13 +1,13 @@
-import { LoyaltyTask } from '../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
 import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
-} from '../../../../shared/interfaces/loyalty';
+} from '../../../../../shared/interfaces/loyalty/tasks';
 import {
   twitterGetQuoteReTweetsService,
   twitterGetReTweetsService,
   twitterGetTwitterIdByWalletService,
-} from '../../../../shared/services/socials/twitter';
+} from '../../../../../shared/services/socials/twitter';
 
 export const isReTweetTwitterLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody;

@@ -1,8 +1,8 @@
 import { Expose } from 'class-transformer';
 import { IsString } from 'class-validator';
 
-export class FulfilledLoyaltyTaskDto {
+export class CompletedEmailLoyaltyTaskDto {
   @Expose()
   @IsString()
-  answer!: string;
+  email!: string;
 }

@@ -19,25 +19,25 @@ const ON_MIDNIGHTE = '0 0 * * *';
 const { UPDATE_LOYALTY_PROGRESS_PERIOD, REMOVE_BOTOMETER_REQUEST_PERIOD } = getConfig();
 
 export const runCronJobs = () => {
-  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHTE, async () =>
-    removeOldBotometerRecords().catch((error) => log.error(error, 'happen error: removeOldBototmeterRecords')),
-  );
-  schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
-    await updateAdditionalProgramProgress().catch((error) =>
-      log.error(error, 'happen error: updateAdditionalProgramProgress'),
-    );
-  });
-  if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
-    schedule(EVERY_MINUTE, async () => {
-      await endAdditionalProgramHandler().catch((error) =>
-        log.error(error, 'happen error: endAdditionalProgramHandler'),
-      );
-    });
-  }
-  schedule(EVERY_12_SECONDS, async () => {
-    tweetStatsWorker();
-  });
-  schedule(EVERY_5_SECONDS, async () => {
-    tweetCheckUserWorker();
-  });
+  //schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHTE, async () =>
+  //  removeOldBotometerRecords().catch((error) => log.error(error, 'happen error: removeOldBototmeterRecords')),
+  //);
+  // schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
+  //   await updateAdditionalProgramProgress().catch((error) =>
+  //     log.error(error, 'happen error: updateAdditionalProgramProgress'),
+  //   );
+  // });
+  // if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
+  //   schedule(EVERY_MINUTE, async () => {
+  //     await endAdditionalProgramHandler().catch((error) =>
+  //       log.error(error, 'happen error: endAdditionalProgramHandler'),
+  //     );
+  //   });
+  // }
+  // schedule(EVERY_12_SECONDS, async () => {
+  //   tweetStatsWorker();
+  // });
+  // schedule(EVERY_5_SECONDS, async () => {
+  //   tweetCheckUserWorker();
+  // });
 };
