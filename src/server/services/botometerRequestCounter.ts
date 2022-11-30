@@ -6,7 +6,7 @@ import { sendSNSNotification } from '../../shared/services/aws/sns';
 
 import { getConfig } from '../config';
 
-const { BOTOMETER_NOTIFIED_AMOUNT_REQUEST: BOTOMETER_NOTIFIED_AMOUNT_REQUEST } = getConfig();
+const { BOTOMETER_NOTIFIED_AMOUNT_REQUEST } = getConfig();
 
 export const collectBotometerRequest = async () => {
   const botometerRequestsRepository = getRepository(BotometerRequests);
