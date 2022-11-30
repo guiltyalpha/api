@@ -17,12 +17,9 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
       }
     })
 
-    console.log('investorId: ', progrss.investorId);
+  
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId }});
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId }});
-
-     console.log('twitterToken: ', twitterToken);
-      console.log('discordToken: ', discordToken);
     
     const encodedWallet = progrss.investor.wallet.split(':').length > 1;
     const investorData = {
