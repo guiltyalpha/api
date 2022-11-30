@@ -17,22 +17,22 @@ const EVERY_5_SECONDS = '*/5 * * * * *';
 const { UPDATE_LOYALTY_PROGRESS_PERIOD } = getConfig();
 
 export const runCronJobs = () => {
-  schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
-    await updateAdditionalProgramProgress().catch((error) =>
-      log.error(error, 'happen error: updateAdditionalProgramProgress'),
-    );
-  });
-  if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
-    schedule(EVERY_MINUTE, async () => {
-      await endAdditionalProgramHandler().catch((error) =>
-        log.error(error, 'happen error: endAdditionalProgramHandler'),
-      );
-    });
-  }
-  schedule(EVERY_12_SECONDS, async () => {
-    tweetStatsWorker();
-  });
-  schedule(EVERY_5_SECONDS, async () => {
-    tweetCheckUserWorker();
-  });
+  // schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
+  //   await updateAdditionalProgramProgress().catch((error) =>
+  //     log.error(error, 'happen error: updateAdditionalProgramProgress'),
+  //   );
+  // });
+  // if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
+  //   schedule(EVERY_MINUTE, async () => {
+  //     await endAdditionalProgramHandler().catch((error) =>
+  //       log.error(error, 'happen error: endAdditionalProgramHandler'),
+  //     );
+  //   });
+  // }
+  // schedule(EVERY_12_SECONDS, async () => {
+  //   tweetStatsWorker();
+  // });
+  // schedule(EVERY_5_SECONDS, async () => {
+  //   tweetCheckUserWorker();
+  // });
 };
