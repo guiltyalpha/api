@@ -3,7 +3,6 @@ import { logger } from '../logger';
 import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
-  updateStructureAdditionalProgramData,
   updateTweetStatsAdditionalProgramData,
 } from '../services/additionalProgram/updateProgress';
 import {
@@ -45,11 +44,12 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
     })();
 
   const statsUsersData = await getUsersData(type, checkingTweetData);
+  if (!statsUsersData || typeof statsUsersData === 'number') throw new Error('wrong statsUsersData');
 
   const tweetStatsUsers = await getStatsUsers(type, handlerData);
 
   const newUsers = tweetStatsUsers.data
-    .filter((user) => !statsUsersData.includes(user.id))
+    .filter((user) => !statsUsersData.users.includes(user.id))
     .map((user) => {
       return { id: user.id, username: user.username };
     });
@@ -92,7 +92,10 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
     checkingTweetData.loyaltyTaskId,
   );
 
-  return additionalProgramData[type].users;
+  if (!additionalProgramData[type])
+    throw new Error(`additionalProgramData[type] not exist loyaltyProgressId:${checkingTweetData.loyaltyProgressId}`);
+
+  return additionalProgramData[type];
 };
 
 const getStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
@@ -123,7 +126,11 @@ const getStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
     };
   } catch (error) {
     log.error(error, `getStatsUsers | ${type} | tweetId:${jobData.onCheckingData.tweetId}`);
-    return { data: [], paginationToken: {} };
+    return {
+      data: [],
+      paginationToken:
+        type === TweetStatsTypeEnum.Likes ? { likes: undefined } : { reTweet: undefined, quoteReTweet: undefined },
+    };
   }
 };
 

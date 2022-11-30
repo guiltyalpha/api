@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
-import { LoyaltyTask, TelegramUser } from '../../../../db/entity';
-
-import { JoinTelegramLoyaltyTaskBody } from '../../../../shared/interfaces/loyalty';
-import { checkJoined } from '../../../../shared/services/socials/telegram';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { TelegramUser } from '../../../../../db/entity/TelegramUser';
+import { JoinTelegramLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
+import { checkJoined } from '../../../../../shared/services/socials/telegram';
 
 export const isJoinTelegramLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as JoinTelegramLoyaltyTaskBody;
