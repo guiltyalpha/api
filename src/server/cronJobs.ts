@@ -7,16 +7,21 @@ import {
 } from '../shared/services/additionalProgram/updateProgress';
 import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
+import { removeOldBotometerRecords } from './services/botometerRequestCounter';
 import { getConfig } from './config';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
 const EVERY_12_SECONDS = '*/12 * * * * *';
 const EVERY_5_SECONDS = '*/5 * * * * *';
+const ON_MIDNIGHTE = '0 0 * * *';
 
-const { UPDATE_LOYALTY_PROGRESS_PERIOD } = getConfig();
+const { UPDATE_LOYALTY_PROGRESS_PERIOD, REMOVE_BOTOMETER_REQUEST_PERIOD } = getConfig();
 
 export const runCronJobs = () => {
+  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHTE, async () =>
+    removeOldBotometerRecords().catch((error) => log.error(error, 'happen error: removeOldBototmeterRecords')),
+  );
   schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
     await updateAdditionalProgramProgress().catch((error) =>
       log.error(error, 'happen error: updateAdditionalProgramProgress'),
