@@ -226,6 +226,16 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   BOTOMETER_HEADER_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SNS_ARN!: string;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
 }
 
 export interface Constants {
