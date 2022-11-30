@@ -27,7 +27,6 @@ const getSqsConfig = () => {
           region: SQS_REGION,
         }
       : {
-          endpoint: SQS_SERVICE_ENDPOINT,
           region: SQS_REGION,
         };
 
