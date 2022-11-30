@@ -1,11 +1,6 @@
 import { LoyaltyTask } from '../../../db/entity';
-import {
-  AdditionalProgram,
-  AdditionalProgramProgress,
-  LoyaltyTaskType,
-  MentionTwitterLoyaltyTaskBody,
-  ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../interfaces/loyalty';
+import { AdditionalProgram, AdditionalProgramProgress, LoyaltyTaskType } from '../../interfaces/loyalty';
+import { MentionTwitterLoyaltyTaskBody, ReTweetQuoteTwitterLoyaltyTaskBody } from '../../interfaces/loyalty/tasks';
 import { twitterGetMentionsService, twitterGetQuoteReTweetsService } from '../socials/twitter';
 import { addTaskInQueue, Queues } from '../sqs';
 
