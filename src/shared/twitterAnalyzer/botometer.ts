@@ -2,6 +2,7 @@ import axios, { AxiosRequestConfig } from 'axios';
 import { getRepository, In } from 'typeorm';
 
 import { CheckedTwitterUsers } from '../../db/entity';
+import { collectBotometerRequest } from '../../server/services/botometerRequestCounter';
 import { getConfig } from '../config';
 import { constants } from '../constants';
 import { logger } from '../logger';
@@ -31,6 +32,7 @@ const checkUserInBotometer = async (mentions, timeline, user): Promise<number> =
       },
     };
     const { data } = await axios.request(options);
+    collectBotometerRequest();
     return data.cap.universal;
   } catch (error) {
     log.error(error?.response?.data, 'Error botometer api check user');

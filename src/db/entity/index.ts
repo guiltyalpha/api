@@ -24,9 +24,11 @@ import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
+import { BotometerRequests } from './BotometerRequests';
 
 export const entities = [
   AuthToken,
+  BotometerRequests,
   Project,
   EmailSubscription,
   HeroSection,
