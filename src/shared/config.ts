@@ -1,12 +1,17 @@
 import * as dotenv from 'dotenv';
 import 'reflect-metadata';
 
-import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 dotenv.config();
 
 export class MainConfigDto {
+  @Expose()
+  @IsString()
+  @IsOptional()
+  ENV!: string;
+
   @Expose()
   @IsString()
   @IsNotEmpty()
@@ -165,17 +170,72 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TELEGRAM_BOT_TOKEN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   TELEGRAM_API_KEY!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  SNS_ARN!: string; 
+  TELEGRAM_BOT_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_REGION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_SERVICE_ENDPOINT!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  SQS_ACCESS_KEY_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  SQS_SECRET_ACCESS_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_ACCOUNT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_LIKES_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_RETWEETS_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_CHECK_USER_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  BOTOMETER_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  BOTOMETER_HEADER_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SNS_ARN!: string;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
 }
 
 export interface Constants {

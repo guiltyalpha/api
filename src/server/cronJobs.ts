@@ -1,14 +1,21 @@
 import { schedule } from 'node-cron';
 
 import { logger } from '../shared/logger';
+import {
+  endAdditionalProgramHandler,
+  updateAdditionalProgramProgress,
+} from '../shared/services/additionalProgram/updateProgress';
+import { removeOldBotometerRecords } from '../shared/twitterAnalyzer/botometerRequestCounter';
+import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
+import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
 import { getConfig } from './config';
-import { updateAdditionalProgramProgress } from './services/loyalty/additionalProgram';
-import { endAdditionalProgramHandler } from './services/loyalty/additionalProgram/updateProgress';
-import { removeOldBototmeterRecords } from './services/botometerRequestCounter';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
-const ON_MIDNIGHTE = '0 0 * * *';
+const ON_MIDNIGHT = '0 0 * * *';
+
+const EVERY_12_SECONDS = '*/12 * * * * *';
+const EVERY_5_SECONDS = '*/5 * * * * *';
 
 const { UPDATE_LOYALTY_PROGRESS_PERIOD, REMOVE_BOTOMETER_REQUEST_PERIOD } = getConfig();
 
@@ -21,12 +28,8 @@ export const runCronJobs = () => {
       ),
   );
 
-  schedule(
-    (REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHTE),
-    async () =>
-      removeOldBototmeterRecords().catch((error) =>
-        log.error(error, 'happen error: removeOldBototmeterRecords'),
-      ),
+  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHT, async () =>
+    removeOldBotometerRecords().catch((error) => log.error(error, 'happen error: removeOldBotometerRecords')),
   );
 
   if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
@@ -38,4 +41,11 @@ export const runCronJobs = () => {
         ),
     );
   }
+
+  schedule(EVERY_12_SECONDS, async () => {
+    tweetStatsWorker();
+  });
+  schedule(EVERY_5_SECONDS, async () => {
+    tweetCheckUserWorker();
+  });
 };

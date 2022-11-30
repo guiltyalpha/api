@@ -3,7 +3,7 @@ import axios, { AxiosError } from 'axios';
 
 import { getConfig } from '../../../config';
 import { constants } from '../../../constants';
-import { TwitterToken } from '../../../../db/entity';
+import { LoyaltyProjectProgress, TwitterToken } from '../../../../db/entity';
 import { TwitterTokenObject } from '../../../interfaces';
 import { logger } from '../../../logger';
 import { getInvestor } from '../../investor';
@@ -13,7 +13,11 @@ import {
   twitterAPIGetFollowersIds,
   twitterAPIGetFollowersUsername,
   twitterAPIGetReTweets,
+  twitterAPIGetTweetLikesUsers,
   twitterAPIGetTweetLookup,
+  twitterAPIGetTweetQuoteReTweetsUsers,
+  twitterAPIGetTweetReTweetsUsers,
+  twitterAPIGetTweetSearch,
   twitterAPIGetTweetStatus,
   twitterAPIGetUserTimeline,
 } from './twitterAPI';
@@ -155,6 +159,7 @@ export const twitterGetTweetStatusService = async (wallet: string, tweetId: stri
     reTweets: resultTweetStatus.retweet_count,
   };
 };
+
 export const twitterGetListOfTweetStatusService = async (
   wallet: string,
   tweetsId: string[],
@@ -185,6 +190,63 @@ export const twitterGetListOfTweetStatusService = async (
   }
 };
 
+export const twitterGetTweetLikesUsersService = async (wallet: string, tweetId: string, paginationToken?: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const data = await twitterAPIGetTweetLikesUsers(
+    oauthAccessToken,
+    oauthAccessTokenSecret,
+    tweetId,
+    paginationToken,
+  ).catch((error) => {
+    log.error(error, 'Error twitter api get tweet like users');
+    throw new Error('Error twitter api get tweet like users');
+  });
+  return data;
+};
+
+export const twitterGetTweetReTweetsUsersService = async (
+  wallet: string,
+  tweetId: string,
+  paginationToken?: string,
+) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const data = await twitterAPIGetTweetReTweetsUsers(
+    oauthAccessToken,
+    oauthAccessTokenSecret,
+    tweetId,
+    paginationToken,
+  ).catch((error) => {
+    log.error(error, 'Error twitter api get tweet re tweets users');
+    throw new Error('Error twitter api get tweet re tweets users');
+  });
+  return data;
+};
+
+export const twitterGetTweetQuoteReTweetsUsersService = async (
+  wallet: string,
+  tweetId: string,
+  paginationToken?: string,
+) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const data = await twitterAPIGetTweetQuoteReTweetsUsers(
+    oauthAccessToken,
+    oauthAccessTokenSecret,
+    tweetId,
+    paginationToken,
+  ).catch((error) => {
+    log.error(error, 'Error twitter api get tweet re tweets users');
+    throw new Error('Error twitter api get tweet re tweets users');
+  });
+  const arrayOfTweets = data.data || [];
+  return {
+    data:
+      arrayOfTweets.map((tweet) => {
+        return { id: tweet.author_id };
+      }) || [],
+    meta: data.meta,
+  };
+};
+
 export const getTwitterIdByUsername = async (username: string) => {
   const { data } = await axios
     .get(constants.twitter.getApiUserUrl + 'by/username/' + username, {
@@ -199,16 +261,52 @@ export const getTwitterIdByUsername = async (username: string) => {
   return data.data.id;
 };
 
+export const getUsernameByTwitterId = async (id: string): Promise<string> => {
+  const { data } = await axios
+    .get(constants.twitter.getApiUserUrl + id, {
+      headers: {
+        Authorization: `Bearer ${TWITTER_APP_BEARER_TOKEN}`,
+      },
+    })
+    .catch((error: AxiosError) => {
+      log.error(error.response?.data, 'Error twitter api get username');
+      throw new Error('Error twitter api get username');
+    });
+  return data.data.username;
+};
+
 export const twitterGetTwitterIdByWalletService = async (wallet: string) => {
   const { twitterId } = await twitterGetTokenObject(wallet);
   return twitterId;
 };
 
-const twitterGetTokenObject = async (wallet: string) => {
+export const twitterGetTokenObject = async (wallet: string) => {
   const twitterToken = await twitterGetToken(wallet);
   if (!twitterToken) throw new Error(`'twitterToken doesn't exist with this wallet`);
 
   return twitterToken;
+};
+
+export const twitterGetUserTimelineService = async (wallet: string, userId: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const resultTimeline = await twitterAPIGetUserTimeline(oauthAccessToken, oauthAccessTokenSecret, userId).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get user timeline');
+      throw new Error('Error twitter api  get user timeline');
+    },
+  );
+  return resultTimeline;
+};
+
+export const twitterGetMentionsByQService = async (wallet: string, accountName: string) => {
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
+  const result = await twitterAPIGetTweetSearch(oauthAccessToken, oauthAccessTokenSecret, accountName).catch(
+    (error) => {
+      log.error(error, 'Error twitter api get user timeline');
+      throw new Error('Error twitter api  get user timeline');
+    },
+  );
+  return result.statuses;
 };
 
 const twitterSaveToken = async (tokenObject: TwitterTokenObject, wallet: string) => {

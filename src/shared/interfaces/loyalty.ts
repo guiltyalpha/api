@@ -1,5 +1,3 @@
-import { LoyaltyTask } from '../../db/entity';
-
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   Medium = 'medium',
@@ -91,11 +89,16 @@ export type AdditionalProgram = {
   individualDuration?: number;
 };
 export type AdditionalProgramProgress = {
+  earnedPoints?: number;
   tweetId: string;
   additionalProgramEndAt: Date;
-  likes?: number;
-  comments?: number;
-  reTweets?: number;
+  likes?: number | TweetStatsRecord;
+  reTweets?: number | TweetStatsRecord;
+};
+
+export type TweetStatsRecord = {
+  count: number;
+  users: string[];
 };
 
 export type PartnerTask = {
@@ -265,6 +268,7 @@ export interface PartnerLoyaltyTaskBody {
   partnerTask: PartnerTask;
 }
 
+export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
 export interface JoinTelegramLoyaltyTaskBody {
   description: string | null;
   chatId: string;

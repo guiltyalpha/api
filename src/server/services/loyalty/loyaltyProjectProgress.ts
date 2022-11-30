@@ -4,9 +4,8 @@ import { getRepository } from 'typeorm';
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
 import { CompletedLoyaltyTask, CompletedLoyaltyTasks } from '../../../shared/interfaces/loyalty';
-import { decryptData, encryptData } from '../../../shared/crypto';
-import { startAdditionalProgram } from './additionalProgram';
-import { calculateTaskAdditionalPoints } from './additionalProgram/updateProgress';
+import { encryptData } from '../../../shared/crypto';
+import { startAdditionalProgram } from '../../../shared/services/additionalProgram/start';
 
 const log = logger(__filename);
 
@@ -39,16 +38,8 @@ export const updateLoyaltyProjectProgress = async (
       loyaltyTask,
       loyaltyTask.body.additionalProgram,
       investor.wallet,
+      loyaltyProjectProgress.id,
     );
-    if (completedTask.body.additionalProgram.likes || completedTask.body.additionalProgram.reTweets) {
-      const points = calculateTaskAdditionalPoints(
-        loyaltyTask.points,
-        loyaltyTask.body.additionalProgram,
-        completedTask.body.additionalProgram,
-      );
-      const diff = points - loyaltyTask.points;
-      loyaltyProjectProgress.earnedPoints += diff;
-    }
   }
 
   loyaltyProjectProgress.completedLoyaltyTasks.push(completedTask);
