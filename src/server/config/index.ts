@@ -38,16 +38,6 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
-
-  @Expose()
-  @IsInt()
-  @IsNotEmpty()
-  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
 }
 
 interface MergedConfig extends Constants, ConfigDto {}

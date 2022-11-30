@@ -231,6 +231,16 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   SNS_ARN!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
 }
 
 export interface Constants {
