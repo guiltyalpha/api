@@ -5,7 +5,6 @@ import {
   AdditionalLoyaltyTaskBody,
   AdditionalProgram,
   AdditionalProgramProgress,
-  CompletedLoyaltyTask,
   TweetStatsRecord,
 } from '../../interfaces/loyalty';
 import { tweetAnalyzerService } from '../../twitterAnalyzer';
@@ -19,7 +18,9 @@ export const updateAdditionalProgramProgress = async () => {
     const analyzingData: AnalyzingData[] = [];
     progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
       const tasks = getTasksWithActiveAdditionalProgram(lpp);
-      analyzingData.push(...tasks.map((aTask) => taskMapperForChecking(lpp.id, aTask)));
+      analyzingData.push(
+        ...tasks.map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
+      );
     });
 
     if (analyzingData.length > 0) {
@@ -39,7 +40,11 @@ export const endAdditionalProgramHandler = async () => {
     const analyzingData: AnalyzingData[] = [];
     progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
       const tasks = getTasksWithEndedAdditionalProgram(lpp);
-      analyzingData.push(...tasks.map((aTask) => taskMapperForChecking(lpp.id, aTask)));
+      analyzingData.push(
+        ...tasks
+          .filter((aTask) => !!aTask.body.additionalProgram)
+          .map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
+      );
     });
 
     if (analyzingData.length > 0) {
@@ -70,13 +75,13 @@ const groupProgressByWallet = (loyaltyProjectProgress: LoyaltyProjectProgress[])
   return progressGropedByWallet;
 };
 
-const taskMapperForChecking = (loyaltyProgressId: number, aTask: CompletedLoyaltyTask) => {
+const taskMapperForChecking = (loyaltyProgressId: number, loyaltyTaskId: number, additionalProgram) => {
   return {
     loyaltyProgressId,
-    loyaltyTaskId: aTask.loyaltyTaskId,
-    tweetId: aTask.body.additionalProgram.tweetId,
-    likes: aTask.body.additionalProgram.likes,
-    reTweets: aTask.body.additionalProgram.reTweets,
+    loyaltyTaskId,
+    tweetId: additionalProgram.tweetId,
+    likes: additionalProgram.likes,
+    reTweets: additionalProgram.reTweets,
   };
 };
 
@@ -147,7 +152,12 @@ export const updateStructureAdditionalProgramData = async (
 ) => {
   const progress = await getRepository(LoyaltyProjectProgress).findOneOrFail(loyaltyProgramProgressId);
   const additionalProgramData = progress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
-  if (!additionalProgramData) return;
+  if (
+    !additionalProgramData ||
+    !additionalProgramData?.body.additionalProgram ||
+    !additionalProgramData?.body.additionalProgram[key]
+  )
+    return;
   additionalProgramData.body.additionalProgram[key] = data;
   await getRepository(LoyaltyProjectProgress)
     .save(progress)
@@ -164,7 +174,12 @@ export const updateTweetStatsAdditionalProgramData = async (
 ) => {
   const progress = await getRepository(LoyaltyProjectProgress).findOneOrFail(loyaltyProgramProgressId);
   const additionalProgramData = progress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
-  if (!additionalProgramData) return;
+  if (
+    !additionalProgramData ||
+    !additionalProgramData?.body.additionalProgram ||
+    !additionalProgramData?.body.additionalProgram[key]
+  )
+    return;
   const usersStats = additionalProgramData.body.additionalProgram[key] as TweetStatsRecord;
   additionalProgramData.body.additionalProgram[key] = {
     count: usersStats.count + newUsers.length,

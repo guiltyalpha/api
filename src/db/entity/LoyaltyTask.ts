@@ -1,7 +1,8 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { LoyaltyTaskType, LoyaltyTaskBody } from '../../shared/interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
+import { Suggestion } from './Suggestion';
 
 @Entity()
 export class LoyaltyTask {
@@ -37,4 +38,7 @@ export class LoyaltyTask {
   loyaltyProject!: LoyaltyProject;
   @Column({ nullable: false })
   loyaltyProjectId!: number;
+
+  @OneToMany(() => Suggestion, (s) => s.investor)
+  suggestions!: Suggestion[];
 }
