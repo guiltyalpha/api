@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, validate, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, validate, IsString, IsOptional } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 import { Constants, constants, MainConfigDto } from '../../shared/config';
@@ -41,10 +41,11 @@ class ConfigDto extends MainConfigDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
   REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
 
   @Expose()
-  @IsString()
+  @IsInt()
   @IsNotEmpty()
   BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
 }
