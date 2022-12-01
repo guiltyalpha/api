@@ -14,17 +14,17 @@ const {
   SQS_CHECK_USER_QUEUE,
 } = getConfig();
 
+AWS.config.update({ region: SQS_REGION });
+
 const sqs = new AWS.SQS(
   ENV === 'local'
     ? {
         endpoint: SQS_SERVICE_ENDPOINT,
         accessKeyId: SQS_ACCESS_KEY_ID,
         secretAccessKey: SQS_SECRET_ACCESS_KEY,
-        region: SQS_REGION,
       }
     : {
         endpoint: SQS_SERVICE_ENDPOINT,
-        region: SQS_REGION,
       },
 );
 
