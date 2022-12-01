@@ -6,8 +6,8 @@ import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../interfaces/loyalty';
+import { addTaskInQueue, Queues } from '../aws/sqs';
 import { twitterGetMentionsService, twitterGetQuoteReTweetsService } from '../socials/twitter';
-import { addTaskInQueue, Queues } from '../sqs';
 
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,

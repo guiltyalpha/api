@@ -11,7 +11,7 @@ import {
   twitterGetTweetQuoteReTweetsUsersService,
   twitterGetTweetReTweetsUsersService,
 } from '../services/socials/twitter';
-import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/sqs';
+import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
 
 const log = logger(__filename);
@@ -22,6 +22,7 @@ export const tweetStatsWorker = async () => {
       getTaskFromQueue(Queues.likes),
       getTaskFromQueue(Queues.reTweets),
     ]);
+
     likesMessages.forEach((message) => {
       tweetStatsHandler(TweetStatsTypeEnum.Likes, message.ReceiptHandle, message.Body);
     });

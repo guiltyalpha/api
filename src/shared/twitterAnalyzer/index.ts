@@ -1,5 +1,5 @@
 import { TweetAnalyzerDto } from '../interfaces';
-import { addTaskInQueue, Queues } from '../services/sqs';
+import { addTaskInQueue, Queues } from '../services/aws/sqs';
 
 export const tweetAnalyzerService = async (tweetAnalyzerData: TweetAnalyzerDto) => {
   addTaskInQueue(Queues.likes, {
