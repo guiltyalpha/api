@@ -1538,19 +1538,48 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"TweetStatsRecord": {
+				"properties": {
+					"users": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"count": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"users",
+					"count"
+				],
+				"type": "object"
+			},
 			"AdditionalProgramProgress": {
 				"properties": {
 					"reTweets": {
-						"type": "number",
-						"format": "double"
-					},
-					"comments": {
-						"type": "number",
-						"format": "double"
+						"anyOf": [
+							{
+								"type": "number",
+								"format": "double"
+							},
+							{
+								"$ref": "#/components/schemas/TweetStatsRecord"
+							}
+						]
 					},
 					"likes": {
-						"type": "number",
-						"format": "double"
+						"anyOf": [
+							{
+								"type": "number",
+								"format": "double"
+							},
+							{
+								"$ref": "#/components/schemas/TweetStatsRecord"
+							}
+						]
 					},
 					"additionalProgramEndAt": {
 						"type": "string",
@@ -1558,6 +1587,10 @@
 					},
 					"tweetId": {
 						"type": "string"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [

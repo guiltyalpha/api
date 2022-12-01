@@ -1,29 +1,55 @@
-import { LoyaltyTask } from '../../../../db/entity';
-import { AdditionalProgramProgress, LoyaltyTaskType, AdditionalProgram } from '../../../../shared/interfaces/loyalty';
-import {
-  MentionTwitterLoyaltyTaskBody,
-  ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../../shared/interfaces/loyalty/tasks';
-import {
-  twitterGetMentionsService,
-  twitterGetQuoteReTweetsService,
-  twitterGetTweetStatusService,
-} from '../../../../shared/services/socials/twitter';
+import { LoyaltyTask } from '../../../db/entity';
+import { AdditionalProgram, AdditionalProgramProgress, LoyaltyTaskType } from '../../interfaces/loyalty';
+import { MentionTwitterLoyaltyTaskBody, ReTweetQuoteTwitterLoyaltyTaskBody } from '../../interfaces/loyalty/tasks';
+import { twitterGetMentionsService, twitterGetQuoteReTweetsService } from '../socials/twitter';
+import { addTaskInQueue, Queues } from '../sqs';
 
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,
   additionalProgram: AdditionalProgram,
   wallet: string,
+  loyaltyProgressId: number,
 ): Promise<AdditionalProgramProgress> => {
   const tweetId = await getTweetId(loyaltyTask, wallet);
   const additionalProgramEndAt = getAdditionalProgramEnd(loyaltyTask, additionalProgram);
-  const tweetStatus = await twitterGetTweetStatusService(wallet, tweetId);
   const result: AdditionalProgramProgress = {
     tweetId,
     additionalProgramEndAt,
   };
-  if (additionalProgram.pointsPerReTweet) result.reTweets = tweetStatus.reTweets;
-  if (additionalProgram.pointsPerLike) result.likes = tweetStatus.likes;
+  if (additionalProgram.pointsPerReTweet) {
+    addTaskInQueue(Queues.reTweets, {
+      tweetAnalyzerData: {
+        wallet,
+        analyzingData: [
+          {
+            loyaltyProgressId,
+            loyaltyTaskId: loyaltyTask.id,
+            tweetId,
+          },
+        ],
+      },
+      checkedTweets: [],
+      onCheckingData: null,
+    });
+    result.reTweets = { count: 0, users: [] };
+  }
+  if (additionalProgram.pointsPerLike) {
+    addTaskInQueue(Queues.likes, {
+      tweetAnalyzerData: {
+        wallet,
+        analyzingData: [
+          {
+            loyaltyProgressId,
+            loyaltyTaskId: loyaltyTask.id,
+            tweetId,
+          },
+        ],
+      },
+      checkedTweets: [],
+      onCheckingData: null,
+    });
+    result.likes = { count: 0, users: [] };
+  }
   return result;
 };
 

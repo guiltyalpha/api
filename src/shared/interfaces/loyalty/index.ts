@@ -116,11 +116,16 @@ export type AdditionalProgram = {
   individualDuration?: number;
 };
 export type AdditionalProgramProgress = {
+  earnedPoints?: number;
   tweetId: string;
   additionalProgramEndAt: Date;
-  likes?: number;
-  comments?: number;
-  reTweets?: number;
+  likes?: number | TweetStatsRecord;
+  reTweets?: number | TweetStatsRecord;
+};
+
+export type TweetStatsRecord = {
+  count: number;
+  users: string[];
 };
 
 export type SuggestionProgress = {
@@ -237,6 +242,8 @@ export interface GetLoyaltyEvent {
   description: string;
   bucket: string;
 }
+
+export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody

@@ -10,9 +10,9 @@ import {
   SuggestionStatus,
 } from '../../../../shared/interfaces/loyalty';
 import { encryptData } from '../../../../shared/crypto';
-import { startAdditionalProgram } from '../additionalProgram';
 import { calculateTaskAdditionalPoints } from '../additionalProgram/updateProgress';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
+import { startAdditionalProgram } from '../../../../shared/services/additionalProgram/start';
 
 const log = logger(__filename);
 
@@ -114,14 +114,8 @@ const updatingLoyaltyProgress = async (
           loyaltyTask,
           loyaltyTask.body.additionalProgram,
           investor.wallet,
+          loyaltyProjectProgress.id,
         );
-        const points = calculateTaskAdditionalPoints(
-          loyaltyTask.points,
-          loyaltyTask.body.additionalProgram,
-          completedTask.body.additionalProgram,
-        );
-        const diff = points - loyaltyTask.points;
-        loyaltyProjectProgress.earnedPoints += diff;
       }
       break;
   }

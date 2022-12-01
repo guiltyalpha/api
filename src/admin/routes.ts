@@ -560,9 +560,14 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TweetStatsRecord": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"users":{"dataType":"array","array":{"dataType":"string"},"required":true},"count":{"dataType":"double","required":true}},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "AdditionalProgramProgress": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"reTweets":{"dataType":"double"},"comments":{"dataType":"double"},"likes":{"dataType":"double"},"additionalProgramEndAt":{"dataType":"datetime","required":true},"tweetId":{"dataType":"string","required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"reTweets":{"dataType":"union","subSchemas":[{"dataType":"double"},{"ref":"TweetStatsRecord"}]},"likes":{"dataType":"union","subSchemas":[{"dataType":"double"},{"ref":"TweetStatsRecord"}]},"additionalProgramEndAt":{"dataType":"datetime","required":true},"tweetId":{"dataType":"string","required":true},"earnedPoints":{"dataType":"double"}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "SuggestionProgress": {
