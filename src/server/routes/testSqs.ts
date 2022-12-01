@@ -1,5 +1,5 @@
 import express from 'express';
-import AWS from 'aws-sdk';
+// import AWS from 'aws-sdk';
 
 export const testSqs = express.Router();
 
@@ -17,6 +17,7 @@ testSqs.post('/sqs', async (req, res, next) => {
     //     });
     //   res.send(data);
     // });
+    res.send('ok');
   } catch (err) {
     console.log(JSON.stringify(err), 'error with sqs constructor');
     next(err);
