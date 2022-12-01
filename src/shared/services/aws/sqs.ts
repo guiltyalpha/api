@@ -27,8 +27,10 @@ const sqsConfig = () => {
   return ENV === 'local'
     ? {
         endpoint: SQS_SERVICE_ENDPOINT,
-        accessKeyId: SQS_ACCESS_KEY_ID,
-        secretAccessKey: SQS_SECRET_ACCESS_KEY,
+        credentials: {
+          accessKeyId: SQS_ACCESS_KEY_ID,
+          secretAccessKey: SQS_SECRET_ACCESS_KEY,
+        },
         region: SQS_REGION,
       }
     : {
@@ -36,6 +38,8 @@ const sqsConfig = () => {
         region: SQS_REGION,
       };
 };
+
+console.log(sqsConfig());
 
 const sqsClient = new SQSClient(sqsConfig());
 

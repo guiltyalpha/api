@@ -93,7 +93,12 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
     checkingTweetData.loyaltyTaskId,
   );
 
-  return additionalProgramData[type].users;
+  if (!additionalProgramData || !additionalProgramData[type])
+    throw new Error(
+      `getUsersData, additionalProgramData[type] no exist: ${type} | loyaltyProgressId: ${checkingTweetData.loyaltyProgressId}`,
+    );
+  const addProgramData = additionalProgramData[type] as any;
+  return addProgramData.users;
 };
 
 const getStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
