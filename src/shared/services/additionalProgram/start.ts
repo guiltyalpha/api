@@ -2,7 +2,7 @@ import { LoyaltyTask } from '../../../db/entity';
 import { AdditionalProgram, AdditionalProgramProgress, LoyaltyTaskType } from '../../interfaces/loyalty';
 import { MentionTwitterLoyaltyTaskBody, ReTweetQuoteTwitterLoyaltyTaskBody } from '../../interfaces/loyalty/tasks';
 import { twitterGetMentionsService, twitterGetQuoteReTweetsService } from '../socials/twitter';
-import { addTaskInQueue, Queues } from '../sqs';
+// import { addTaskInQueue, Queues } from '../sqs';
 
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,
@@ -17,37 +17,37 @@ export const startAdditionalProgram = async (
     additionalProgramEndAt,
   };
   if (additionalProgram.pointsPerReTweet) {
-    addTaskInQueue(Queues.reTweets, {
-      tweetAnalyzerData: {
-        wallet,
-        analyzingData: [
-          {
-            loyaltyProgressId,
-            loyaltyTaskId: loyaltyTask.id,
-            tweetId,
-          },
-        ],
-      },
-      checkedTweets: [],
-      onCheckingData: null,
-    });
+    // addTaskInQueue(Queues.reTweets, {
+    //   tweetAnalyzerData: {
+    //     wallet,
+    //     analyzingData: [
+    //       {
+    //         loyaltyProgressId,
+    //         loyaltyTaskId: loyaltyTask.id,
+    //         tweetId,
+    //       },
+    //     ],
+    //   },
+    //   checkedTweets: [],
+    //   onCheckingData: null,
+    // });
     result.reTweets = { count: 0, users: [] };
   }
   if (additionalProgram.pointsPerLike) {
-    addTaskInQueue(Queues.likes, {
-      tweetAnalyzerData: {
-        wallet,
-        analyzingData: [
-          {
-            loyaltyProgressId,
-            loyaltyTaskId: loyaltyTask.id,
-            tweetId,
-          },
-        ],
-      },
-      checkedTweets: [],
-      onCheckingData: null,
-    });
+    // addTaskInQueue(Queues.likes, {
+    //   tweetAnalyzerData: {
+    //     wallet,
+    //     analyzingData: [
+    //       {
+    //         loyaltyProgressId,
+    //         loyaltyTaskId: loyaltyTask.id,
+    //         tweetId,
+    //       },
+    //     ],
+    //   },
+    //   checkedTweets: [],
+    //   onCheckingData: null,
+    // });
     result.likes = { count: 0, users: [] };
   }
   return result;
