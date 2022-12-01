@@ -11,6 +11,7 @@ import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { LoyaltyTaskType } from '../../../../../shared/interfaces/loyalty';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
+import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
 
 export const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -19,8 +20,7 @@ export const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, 
       status = await isFulfilledLoyaltyTask(loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.VisitLink:
-      status = true;
-      break;
+    case LoyaltyTaskType.Medium:
     case LoyaltyTaskType.ReferralLink:
       status = true;
       break;
@@ -59,6 +59,9 @@ export const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, 
       break;
     case LoyaltyTaskType.JoinTelegram:
       status = await isJoinTelegramLoyaltyTask(wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.Partner:
+      status = await isPartnerLoyaltyTask(wallet, loyaltyTask);
       break;
   }
   return status;
