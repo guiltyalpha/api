@@ -34,7 +34,7 @@ const checkUserInBotometer = async (mentions, timeline, user): Promise<number> =
     return data.cap.universal;
   } catch (error) {
     log.error(error?.response?.data, 'Error botometer api check user');
-    throw new Error('Error botometer api check user');
+    return 1;
   }
 };
 

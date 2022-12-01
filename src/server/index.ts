@@ -22,16 +22,8 @@ const log = logger(__filename);
 
   log.info(`APP Server is running on port: ${config.APP_PORT}`);
 
-  try {
-    log.info('try to import AWS library');
-    const AWS = await import('aws-sdk');
-    log.info(Object.keys(AWS));
-  } catch (error) {
-    log.error(error, 'error with AWS library');
-  }
-
   process.on('unhandledRejection', (reason, p) => {
     log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
-    // p.catch((error) => log.error(error, 'unhandled error'));
+    p.catch((error) => log.error(error, 'unhandled error'));
   });
 })();
