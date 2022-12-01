@@ -22,6 +22,7 @@ import { auth } from './auth';
 import { loyalty } from './loyalty';
 import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
+import { testSqs } from './testSqs';
 
 const log = logger(__filename);
 
@@ -72,6 +73,7 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(testSqs);
 api.use(auth);
 api.use(project);
 api.use(partners);
