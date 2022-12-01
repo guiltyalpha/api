@@ -48,6 +48,9 @@ export const isTaskCompleted = async (wallet: string, loyaltyTask: LoyaltyTask, 
     case LoyaltyTaskType.TweetTwitter:
       status = await isTweetTwitterLoyaltyTask(wallet, loyaltyTask);
       break;
+    case LoyaltyTaskType.CheckSpaceTwitter:
+      status = true;
+      break;
     case LoyaltyTaskType.JoinDiscord:
       status = await isJoinDiscordLoyaltyTask(wallet, loyaltyTask);
       break;
