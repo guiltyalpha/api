@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { BotometerRequests } from '../../db/entity/BotometerRequests';
 
-import { sendSNSNotification } from '../../shared/services/aws/sns';
+// import { sendSNSNotification } from '../../shared/services/aws/sns';
 import { getConfig } from '../config';
 
 const { BOTOMETER_NOTIFIED_AMOUNT_REQUEST } = getConfig();
@@ -20,7 +20,7 @@ export const collectBotometerRequest = async () => {
     .getCount();
   if (requestsToday === BOTOMETER_NOTIFIED_AMOUNT_REQUEST) {
     const message = `Botometer request count reached ${BOTOMETER_NOTIFIED_AMOUNT_REQUEST}`;
-    sendSNSNotification(message);
+    // sendSNSNotification(message);
   }
 };
 
