@@ -226,7 +226,7 @@ export const updateLoyaltyAdditionalProgramProgress = async (
 };
 
 const getPointsPerActivity = (points: number, cap: number) => {
-  if (cap < 0.75) return points;
+  if (cap < 0.85) return points;
   return Number((points - points * cap).toFixed(3));
 };
 
