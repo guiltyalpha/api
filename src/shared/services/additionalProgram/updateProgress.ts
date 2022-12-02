@@ -19,7 +19,14 @@ export const updateAdditionalProgramProgress = async () => {
     progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
       const tasks = getTasksWithActiveAdditionalProgram(lpp);
       analyzingData.push(
-        ...tasks.map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
+        ...tasks
+          .filter(
+            (aTask) =>
+              !!aTask.body.additionalProgram &&
+              (typeof aTask.body.additionalProgram.likes !== 'number' ||
+                typeof aTask.body.additionalProgram.reTweets !== 'number'),
+          )
+          .map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
       );
     });
 
@@ -42,7 +49,12 @@ export const endAdditionalProgramHandler = async () => {
       const tasks = getTasksWithEndedAdditionalProgram(lpp);
       analyzingData.push(
         ...tasks
-          .filter((aTask) => !!aTask.body.additionalProgram)
+          .filter(
+            (aTask) =>
+              !!aTask.body.additionalProgram &&
+              (typeof aTask.body.additionalProgram.likes !== 'number' ||
+                typeof aTask.body.additionalProgram.reTweets !== 'number'),
+          )
           .map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
       );
     });
@@ -122,20 +134,6 @@ const getTasksWithEndedAdditionalProgram = (loyaltyProgress: LoyaltyProjectProgr
     const now = new Date();
     return now > additionalProgramEndAtDate && now < new Date(additionalProgramEndAtDate.getTime() + 1 * 60 * 1000);
   });
-};
-
-export const calculateTaskAdditionalPoints = (
-  loyaltyTaskPoints: number,
-  additionalProgramData: AdditionalProgram,
-  additionalProgramResults,
-) => {
-  const totalLikes = additionalProgramData.pointsPerLike
-    ? additionalProgramData.pointsPerLike * additionalProgramResults.likes
-    : 0;
-  const totalReTweets = additionalProgramData.pointsPerReTweet
-    ? additionalProgramData.pointsPerReTweet * additionalProgramResults.reTweets
-    : 0;
-  return loyaltyTaskPoints + totalLikes + totalReTweets;
 };
 
 export const getAdditionalProgramData = async (loyaltyProgramProgressId: number, loyaltyTaskId: number) => {
@@ -218,7 +216,7 @@ export const updateLoyaltyAdditionalProgramProgress = async (
   const loyaltyTaskProgress = loyaltyProgress.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
   // as AdditionalProgramProgress
   if (!loyaltyTaskProgress) return;
-  const additionalProgramProgressBody = loyaltyTaskProgress.body as AdditionalProgramProgress;
+  const additionalProgramProgressBody = loyaltyTaskProgress.body.additionalProgram as AdditionalProgramProgress;
   additionalProgramProgressBody.earnedPoints = Number(
     ((additionalProgramProgressBody.earnedPoints || 0) + newEarnedPoints).toFixed(3),
   );
@@ -230,4 +228,18 @@ export const updateLoyaltyAdditionalProgramProgress = async (
 const getPointsPerActivity = (points: number, cap: number) => {
   if (cap < 0.75) return points;
   return Number((points - points * cap).toFixed(3));
+};
+
+export const calculateTaskOldAdditionalPoints = (
+  loyaltyTaskPoints: number,
+  additionalProgramData: AdditionalProgram,
+  additionalProgramResults,
+) => {
+  const totalLikes = additionalProgramData.pointsPerLike
+    ? additionalProgramData.pointsPerLike * additionalProgramResults.likes
+    : 0;
+  const totalReTweets = additionalProgramData.pointsPerReTweet
+    ? additionalProgramData.pointsPerReTweet * additionalProgramResults.reTweets
+    : 0;
+  return loyaltyTaskPoints + totalLikes + totalReTweets;
 };

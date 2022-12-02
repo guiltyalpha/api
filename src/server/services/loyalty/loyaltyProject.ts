@@ -140,7 +140,7 @@ function calculateProjectPointsCount(
 ) {
   return {
     total: calculateTotalPoints(actualLoyaltyTasks),
-    earned: loyaltyProjectProgress?.earnedPoints ? loyaltyProjectProgress.earnedPoints : 0,
+    earned: Math.round(loyaltyProjectProgress?.earnedPoints || 0),
     available: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
   };
 }
