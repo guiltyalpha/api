@@ -3,7 +3,6 @@ import { logger } from './../shared/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
 import { runCronJobs } from './cronJobs';
-import { sendSNSNotification } from '../shared/services/aws/sns';
 
 const log = logger(__filename);
 
@@ -22,7 +21,6 @@ const log = logger(__filename);
   const httpServer = server.listen(config.APP_PORT); //for websocket connection
 
   log.info(`APP Server is running on port: ${config.APP_PORT}`);
-  sendSNSNotification('test sns service');
 
   process.on('unhandledRejection', (reason, p) => {
     log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
