@@ -15,6 +15,7 @@ export const startAdditionalProgram = async (
   const result: AdditionalProgramProgress = {
     tweetId,
     additionalProgramEndAt,
+    earnedPoints: loyaltyTask.points,
   };
   if (additionalProgram.pointsPerReTweet) {
     addTaskInQueue(Queues.reTweets, {

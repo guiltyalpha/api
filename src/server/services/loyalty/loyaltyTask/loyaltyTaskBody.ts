@@ -7,6 +7,8 @@ import {
 import { LoyaltyTask, Suggestion } from '../../../../db/entity';
 import { decryptData } from '../../../../shared/crypto';
 import {
+  AdditionalProgram,
+  AdditionalProgramProgress,
   CompletedLoyaltyTask,
   LoyaltyTaskBody,
   LoyaltyTaskType,
@@ -18,7 +20,7 @@ import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../../shared/interfaces/loyalty/tasks';
-import { calculateTaskAdditionalPoints } from '../additionalProgram/updateProgress';
+import { calculateTaskOldAdditionalPoints } from '../../../../shared/services/additionalProgram/updateProgress';
 
 const config = getConfig();
 
@@ -202,17 +204,11 @@ const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: Co
       description: loyaltyTaskBody.description,
       completedAt: completedTaskData.completedAt,
       mentionUserName: loyaltyTaskBody.mentionUserName,
-      additionalProgram: !!loyaltyTaskBody.additionalProgram
-        ? {
-            ...completedTaskData.body.additionalProgram,
-            totalEarned: calculateTaskAdditionalPoints(
-              loyaltyTask.points,
-              loyaltyTaskBody.additionalProgram,
-              completedTaskData.body.additionalProgram,
-            ),
-            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
-          }
-        : false,
+      additionalProgram: getAdditionalProgramBodyResponse(
+        loyaltyTask,
+        loyaltyTaskBody.additionalProgram,
+        completedTaskData.body.additionalProgram,
+      ),
     };
   return {
     description: loyaltyTaskBody.description,
@@ -227,22 +223,44 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData
       tweetId: loyaltyTaskBody.tweetId,
       description: loyaltyTask.body.description,
       completedAt: completedTaskData.completedAt,
-      additionalProgram: !!loyaltyTaskBody.additionalProgram
-        ? {
-            ...completedTaskData.body.additionalProgram,
-            totalEarned: calculateTaskAdditionalPoints(
-              loyaltyTask.points,
-              loyaltyTaskBody.additionalProgram,
-              completedTaskData.body.additionalProgram,
-            ),
-            individualDuration: !!loyaltyTaskBody.additionalProgram.individualDuration,
-          }
-        : false,
+      additionalProgram: getAdditionalProgramBodyResponse(
+        loyaltyTask,
+        loyaltyTaskBody.additionalProgram,
+        completedTaskData.body.additionalProgram,
+      ),
     };
   return {
     tweetId: loyaltyTaskBody.tweetId,
     description: loyaltyTask.body.description,
     additionalProgram: !!loyaltyTaskBody.additionalProgram,
+  };
+};
+
+const getAdditionalProgramBodyResponse = (
+  loyaltyTask: LoyaltyTask,
+  taskAdditionalProgram: AdditionalProgram | null,
+  progressAdditionalProgram: AdditionalProgramProgress | undefined,
+) => {
+  if (!taskAdditionalProgram || !progressAdditionalProgram) return false;
+
+  if (typeof progressAdditionalProgram.likes === 'number' || typeof progressAdditionalProgram.reTweets === 'number') {
+    return {
+      ...progressAdditionalProgram,
+      totalEarned: calculateTaskOldAdditionalPoints(
+        loyaltyTask.points,
+        taskAdditionalProgram,
+        progressAdditionalProgram,
+      ),
+      individualDuration: !!taskAdditionalProgram.individualDuration,
+    };
+  }
+
+  return {
+    additionalProgramEndAt: progressAdditionalProgram.additionalProgramEndAt,
+    likes: progressAdditionalProgram.likes?.count || 0,
+    reTweets: progressAdditionalProgram.reTweets?.count || 0,
+    totalEarned: Math.round(progressAdditionalProgram.earnedPoints || 0),
+    individualDuration: !!taskAdditionalProgram.individualDuration,
   };
 };
 

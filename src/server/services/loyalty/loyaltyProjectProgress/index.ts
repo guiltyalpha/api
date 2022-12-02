@@ -10,7 +10,6 @@ import {
   SuggestionStatus,
 } from '../../../../shared/interfaces/loyalty';
 import { encryptData } from '../../../../shared/crypto';
-import { calculateTaskAdditionalPoints } from '../additionalProgram/updateProgress';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 import { startAdditionalProgram } from '../../../../shared/services/additionalProgram/start';
 
