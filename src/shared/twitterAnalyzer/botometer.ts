@@ -10,12 +10,14 @@ import {
   twitterGetMentionsByQService,
   twitterGetUserTimelineService,
 } from '../services/socials/twitter';
+import { collectBotometerRequest } from './botometerRequestCounter';
 
 const log = logger(__filename);
 const { BOTOMETER_KEY, BOTOMETER_HEADER_HOST } = getConfig();
 
 const checkUserInBotometer = async (mentions, timeline, user): Promise<number> => {
   try {
+    await collectBotometerRequest();
     const options: AxiosRequestConfig = {
       method: 'POST',
       url: constants.botometer.checkUrl,
