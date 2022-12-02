@@ -13,6 +13,7 @@ import {
   LoyaltyTaskStatus,
   CommonLoyaltyTaskType,
   LoyaltyTaskDashboard,
+  LoyaltyTaskType,
 } from '../../../shared/interfaces/loyalty';
 import { getConfig } from '../../config';
 const log = logger(__filename);
@@ -90,7 +91,7 @@ export const getLoyaltyProject = async (
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
       tasks: calculateProjectTasksCount(actualLoyaltyTasks, loyaltyProjectProgress),
       points: calculateProjectPointsCount(loyaltyProject, actualLoyaltyTasks, loyaltyProjectProgress),
-      loyaltyTasks: mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress),
+      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress),
     };
 
     return response;
@@ -139,28 +140,30 @@ function calculateProjectPointsCount(
 ) {
   return {
     total: calculateTotalPoints(actualLoyaltyTasks),
-    earned: loyaltyProjectProgress?.earnedPoints ? loyaltyProjectProgress.earnedPoints : 0,
+    earned: Math.round(loyaltyProjectProgress?.earnedPoints || 0),
     available: calculateAvailablePoints(loyaltyProject, actualLoyaltyTasks),
   };
 }
 
-function mappingLoyaltyTasks(
+async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   investorId?: number,
   loyaltyProjectProgress?: LoyaltyProjectProgress,
-): LoyaltyTaskDashboard[] {
-  return actualLoyaltyTasks.map((aTask) => {
-    return {
-      id: aTask.id,
-      title: aTask.title,
-      points: aTask.points,
-      startAt: aTask.startAt,
-      endAt: aTask.endAt,
-      type: aTask.type,
-      body: getTasksBody(aTask, investorId, loyaltyProjectProgress),
-      status: getStatus(aTask, loyaltyProjectProgress),
-    };
-  });
+): Promise<LoyaltyTaskDashboard[]> {
+  return Promise.all(
+    actualLoyaltyTasks.map(async (aTask) => {
+      return {
+        id: aTask.id,
+        title: aTask.title,
+        points: aTask.points,
+        startAt: aTask.startAt,
+        endAt: aTask.endAt,
+        type: aTask.type,
+        body: await getTasksBody(aTask, investorId, loyaltyProjectProgress),
+        status: getStatus(aTask, loyaltyProjectProgress),
+      };
+    }),
+  );
 }
 
 function calculateAvailablePoints(project: LoyaltyProject, tasks: LoyaltyTask[] | undefined) {
@@ -199,6 +202,12 @@ function getStatus(task: LoyaltyTask, loyaltyProjectProgress?: LoyaltyProjectPro
   const completedTask = loyaltyProjectProgress?.completedLoyaltyTasks.find(
     (completedTask) => completedTask.loyaltyTaskId === task.id,
   );
+
+  if (task.type === LoyaltyTaskType.MultipleSuggestion) {
+    if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
+    return LoyaltyTaskStatus.MultipleDone;
+  }
+
   if (completedTask) {
     if (completedTask.body && completedTask.body.additionalProgram) {
       if (NOW > new Date(completedTask.body.additionalProgram.additionalProgramEndAt)) return LoyaltyTaskStatus.Done;
