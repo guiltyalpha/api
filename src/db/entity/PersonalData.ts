@@ -14,6 +14,16 @@ export class PersonalData {
   cookie_ag!: string;
 
   @Column('varchar', {
+    nullable: true,
+  })
+  wallet_connected?: boolean | null;
+
+  @Column('varchar', {
+    nullable: true,
+  })
+  wallet_verifyed?: boolean | null;
+
+  @Column('varchar', {
     unique: false,
     nullable: true,
   })
