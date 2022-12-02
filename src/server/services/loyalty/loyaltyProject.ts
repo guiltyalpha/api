@@ -86,7 +86,6 @@ export const getLoyaltyProject = async (
     const loyaltyProjectProgress = investor?.loyaltyProjectProgresses?.find(
       (lpp) => lpp.loyaltyProjectId === loyaltyProject.id,
     );
-    throw new Error('test test test');
 
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
