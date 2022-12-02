@@ -59,6 +59,6 @@ export class LoyaltyProject {
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
 
-  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
+  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 }
