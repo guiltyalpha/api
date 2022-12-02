@@ -207,7 +207,7 @@ const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: Co
       additionalProgram: getAdditionalProgramBodyResponse(
         loyaltyTask,
         loyaltyTaskBody.additionalProgram,
-        completedTaskData.body.additionalProgram,
+        completedTaskData.body?.additionalProgram,
       ),
     };
   return {
@@ -226,7 +226,7 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData
       additionalProgram: getAdditionalProgramBodyResponse(
         loyaltyTask,
         loyaltyTaskBody.additionalProgram,
-        completedTaskData.body.additionalProgram,
+        completedTaskData.body?.additionalProgram,
       ),
     };
   return {
