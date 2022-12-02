@@ -96,7 +96,7 @@ export const getLoyaltyProject = async (
 
     return response;
   } catch (e) {
-    console.log(e.message);
+    log.error(e, 'ERROR');
     return null;
   }
 };
