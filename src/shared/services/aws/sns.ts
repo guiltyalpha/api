@@ -6,10 +6,10 @@ import { logger } from '../../logger';
 const log = logger(__filename);
 
 export const sendSNSNotification = async (message: string) => {
-  const { SNS_ARN, SQS_REGION } = getConfig();
+  const { SNS_ARN, SQS_REGION, ENV } = getConfig();
 
   const params = {
-    Message: message,
+    Message: `Environment: ${ENV || 'PRODUCTION'} ` + message,
     TopicArn: SNS_ARN,
   };
   try {
