@@ -116,7 +116,7 @@ export const twitterAPIGetUserTimeline = (
 > =>
   new Promise((resolve, reject) => {
     oauthConsumer.get(
-      `${constants.twitter.getApiUserTimeline}?user_id=${userId}&count=200&trim_user=1&exclude_replies=false&include_rts=false`,
+      `${constants.twitter.getApiUserTimeline}?user_id=${userId}&count=200&include_rts=true`,
       oauthAccessToken,
       oauthAccessTokenSecret,
       (error, data, res) => {
@@ -166,12 +166,13 @@ export const twitterAPIGetTweetStatus = (
       },
     );
   });
+
 export const twitterAPIGetTweetLookup = (
   oauthAccessToken: string,
   oauthAccessTokenSecret: string,
   tweetsId: string,
 ): Promise<{
-  errors;
+  errors: Error[];
   data: {
     id: string;
     public_metrics: {
@@ -185,6 +186,68 @@ export const twitterAPIGetTweetLookup = (
   new Promise((resolve, reject) => {
     oauthConsumer.get(
       `${constants.twitter.getApiTweetData}?ids=${tweetsId}&tweet.fields=public_metrics`,
+      oauthAccessToken,
+      oauthAccessTokenSecret,
+      (error, data, res) => {
+        if (error || !data) return reject(error);
+        resolve(JSON.parse(data.toString()));
+      },
+    );
+  });
+
+export const twitterAPIGetTweetLikesUsers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+  paginationToken?: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    let requestUrl = `${constants.twitter.getApiTweetData}/${tweetId}/liking_users`;
+    if (paginationToken) requestUrl += `?pagination_token=${paginationToken}`;
+    oauthConsumer.get(requestUrl, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+      if (error || !data) return reject(error);
+      resolve(JSON.parse(data.toString()));
+    });
+  });
+
+export const twitterAPIGetTweetReTweetsUsers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+  paginationToken?: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    let requestUrl = `${constants.twitter.getApiTweetData}/${tweetId}/retweeted_by`;
+    if (paginationToken) requestUrl += `?pagination_token=${paginationToken}`;
+    oauthConsumer.get(requestUrl, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+      if (error || !data) return reject(error);
+      resolve(JSON.parse(data.toString()));
+    });
+  });
+
+export const twitterAPIGetTweetQuoteReTweetsUsers = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  tweetId: string,
+  paginationToken?: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    let requestUrl = `${constants.twitter.getApiTweetData}/${tweetId}/quote_tweets?tweet.fields=author_id&max_results=100`;
+    if (paginationToken) requestUrl += `&pagination_token=${paginationToken}`;
+    oauthConsumer.get(requestUrl, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+      if (error || !data) return reject(error);
+      resolve(JSON.parse(data.toString()));
+    });
+  });
+
+export const twitterAPIGetTweetSearch = (
+  oauthAccessToken: string,
+  oauthAccessTokenSecret: string,
+  accountName: string,
+): Promise<any> =>
+  new Promise((resolve, reject) => {
+    oauthConsumer.get(
+      `${constants.twitter.getApiTweetSearch}?q=%40${accountName}&count=100`,
       oauthAccessToken,
       oauthAccessTokenSecret,
       (error, data, res) => {

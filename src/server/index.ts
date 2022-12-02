@@ -24,5 +24,6 @@ const log = logger(__filename);
 
   process.on('unhandledRejection', (reason, p) => {
     log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
+    p.catch((error) => log.error(error, 'unhandled error'));
   });
 })();
