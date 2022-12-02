@@ -1,23 +1,21 @@
-import AWS from 'aws-sdk';
+import { SNSClient, PublishCommand } from '@aws-sdk/client-sns';
 
 import { getConfig } from '../../config';
+import { logger } from '../../logger';
 
-// export const sendSNSNotification = async (message: string) => {
-//   const { SNS_ARN } = getConfig();
+const log = logger(__filename);
 
-//   var params = {
-//     Message: message,
-//     TopicArn: SNS_ARN,
-//   };
+export const sendSNSNotification = async (message: string) => {
+  const { SNS_ARN, SQS_REGION } = getConfig();
 
-//   var publishTextPromise = new AWS.SNS({ apiVersion: '2010-03-31' }).publish(params).promise();
-
-//   publishTextPromise
-//     .then(function (data) {
-//       console.log(`Message ${params.Message} sent to the topic ${params.TopicArn}`);
-//       console.log('MessageID is ' + data.MessageId);
-//     })
-//     .catch(function (err) {
-//       console.error(err, err.stack);
-//     });
-// };
+  const params = {
+    Message: message,
+    TopicArn: SNS_ARN,
+  };
+  try {
+    const publishText = await new SNSClient({ region: SQS_REGION }).send(new PublishCommand(params));
+    log.info(publishText, 'SEND SNS MESSAGE');
+  } catch (error) {
+    log.error(error, 'happen error when try to send message to sns');
+  }
+};
