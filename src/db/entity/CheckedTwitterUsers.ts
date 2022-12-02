@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class CheckedTwitterUsers {
@@ -12,4 +12,7 @@ export class CheckedTwitterUsers {
     unique: false,
   })
   score!: number;
+
+  @CreateDateColumn()
+  createdAt!: Date;
 }
