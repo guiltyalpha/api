@@ -11,7 +11,10 @@ export const events = {
     timezone: 'GMT',
     userAgent: 'ddd',
     country: 'USA',
+    previousPage: 'test',
 
+    walletConnected: true,
+    walletVerifyed: true,
     walletType: 'Meta',
     walletAddress: '0x877eAsdfsCA6CA6',
     email: 'eml@gmail.com',

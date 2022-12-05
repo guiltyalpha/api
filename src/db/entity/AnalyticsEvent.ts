@@ -34,6 +34,12 @@ export class AnalyticsEvent {
     unique: false,
     nullable: true,
   })
+  previous_page!: string | null;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
   current_page!: string | null;
 
   @CreateDateColumn()
