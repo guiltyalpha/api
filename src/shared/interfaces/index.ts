@@ -224,3 +224,8 @@ export enum TweetStatsTypeEnum {
   Likes = 'likes',
   ReTweets = 'reTweets',
 }
+
+export interface UserStatsObject {
+  id: string;
+  username: string;
+}

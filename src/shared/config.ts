@@ -219,6 +219,11 @@ export class MainConfigDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
+  NO_TWEET_ANALYZE!: string;
+
+  @Expose()
+  @IsString()
   @IsNotEmpty()
   BOTOMETER_KEY!: string;
 
@@ -238,23 +243,7 @@ export class MainConfigDto {
   BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
 }
 
-export interface Constants {
-  algorithm: string;
-  maxImageSize: number;
-  authTokenBufferLength: number;
-  authTokenLength: number;
-  autoTokenActiveTime: number;
-}
-
-export const constants: Constants = {
-  algorithm: 'aes-256-ctr',
-  maxImageSize: Math.floor(20 * 1024 * 1024),
-  authTokenBufferLength: 24,
-  authTokenLength: 48,
-  autoTokenActiveTime: 600_000,
-};
-
-interface MergedConfig extends Constants, MainConfigDto {}
+interface MergedConfig extends MainConfigDto {}
 
 let mergedConfig: MergedConfig;
 
@@ -272,7 +261,5 @@ export const getConfig = (): MergedConfig => {
     }
   });
 
-  mergedConfig = Object.assign(config, constants);
-
-  return mergedConfig;
+  return config;
 };

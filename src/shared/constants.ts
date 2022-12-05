@@ -1,4 +1,9 @@
 export const constants = {
+  algorithm: 'aes-256-ctr',
+  maxImageSize: Math.floor(20 * 1024 * 1024),
+  authTokenBufferLength: 24,
+  authTokenLength: 48,
+  autoTokenActiveTime: 600_000,
   twitter: {
     getApiFriendsList: 'https://api.twitter.com/1.1/friends/list.json',
     getApiFriendsIds: 'https://api.twitter.com/1.1/friends/ids.json',
