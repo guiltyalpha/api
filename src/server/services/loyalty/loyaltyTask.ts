@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 import { PartnerLoyaltyTaskBody } from './../../../shared/interfaces/loyalty';
 import { getRepository } from 'typeorm';
 
@@ -232,12 +234,12 @@ const referralLinkTaskBody = (
       completedAt: completedTaskData.completedAt,
       redirectLink: completedTaskData.body?.redirectLink,
     };
-
+console.log(parseInt(crypto.randomBytes(4).toString("hex"), 16) )
   return {
     description: loyaltyTask.body.description,
     redirectLink:
       `${config.APP_HOST}reflink/` +
-      encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+      encryptRefLink(`${loyaltyTask.id}:${investorId}:${parseInt(crypto.randomBytes(4).toString("hex"), 16)}`),
   };
 };
 
