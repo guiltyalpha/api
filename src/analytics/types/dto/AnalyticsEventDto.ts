@@ -18,6 +18,9 @@ export class RequestAnalyticsEventDto {
   fromAddress?: string | null;
 
   @Expose()
+  previousPage?: string | null;
+
+  @Expose()
   currentPageName?: string | null;
 
   @Expose()
@@ -31,6 +34,12 @@ export class RequestAnalyticsEventDto {
 
   @Expose()
   country?: string | null;
+
+  @Expose()
+  walletConnected?: boolean | null;
+
+  @Expose()
+  walletVerifyed?: boolean | null;
 
   @Expose()
   walletType?: string | null;
