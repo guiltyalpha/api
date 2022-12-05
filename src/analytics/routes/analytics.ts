@@ -6,7 +6,7 @@ import { logger } from '../../shared/logger';
 import { RequestAnalyticsEventDto } from '../types/dto/AnalyticsEventDto';
 import { PesonalDataIdsDto } from '../types/dto/GeneratePersonalDataDto';
 import { LoginDto } from '../types/dto/LoginDto';
-import { constants } from '../config/constants';
+import { constants } from '../constants';
 import { AuthenticationError, OriginError } from '../../shared/errors';
 import { getConfig } from '../config';
 

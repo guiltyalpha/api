@@ -1,7 +1,7 @@
 import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
-import { Constants, constants, MainConfigDto } from '../../shared/config';
+import { MainConfigDto } from '../../shared/config';
 
 class ConfigDto extends MainConfigDto {
   @Expose()
@@ -25,13 +25,7 @@ class ConfigDto extends MainConfigDto {
   ANALYTICS_ALLOWED_ORIGINS!: string;
 }
 
-interface MergedConfig extends Constants, ConfigDto {}
-
-let mergedConfig: MergedConfig;
-
-export const getConfig = (): MergedConfig => {
-  if (mergedConfig) return mergedConfig;
-
+export const getConfig = (): ConfigDto => {
   const config = plainToClass(ConfigDto, process.env, {
     enableImplicitConversion: true,
     excludeExtraneousValues: true,
@@ -43,7 +37,5 @@ export const getConfig = (): MergedConfig => {
     }
   });
 
-  mergedConfig = Object.assign(config, constants);
-
-  return mergedConfig;
+  return config;
 };
