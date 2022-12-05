@@ -10,6 +10,10 @@ import {
 import { tweetAnalyzerService } from '../../twitterAnalyzer';
 
 export const updateAdditionalProgramProgress = async () => {
+  if (isTimeForPurge()) {
+    await purgeAdditionalProgramStatsUsers();
+  }
+
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
 
   const progressGropedByWallet = groupProgressByWallet(loyaltyProjectProgress);
@@ -66,6 +70,45 @@ export const endAdditionalProgramHandler = async () => {
       });
     }
   });
+};
+
+const isTimeForPurge = () => {
+  const NOW = new Date();
+  const hoursNow = NOW.getHours();
+  const minNow = NOW.getMinutes();
+  return [12, 0].includes(hoursNow) && minNow === 0;
+};
+
+const purgeAdditionalProgramStatsUsers = async () => {
+  const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
+
+  await Promise.all(
+    loyaltyProjectProgress.map(async (lpp) => {
+      let totalEarnedPoints = 0;
+      const tasks = getTasksWithActiveAdditionalProgram(lpp);
+      tasks.forEach((task) => {
+        if (!task.body.additionalProgram) return;
+
+        const loyaltyTask = lpp.loyaltyProject.loyaltyTasks?.find(
+          (loyaltyTask) => loyaltyTask.id === task.loyaltyTaskId,
+        );
+
+        if (!loyaltyTask) return;
+
+        totalEarnedPoints += task.body.additionalProgram?.earnedPoints
+          ? task.body.additionalProgram?.earnedPoints - loyaltyTask.points
+          : 0;
+        totalEarnedPoints = Number(totalEarnedPoints.toFixed(3));
+        task.body.additionalProgram.earnedPoints = loyaltyTask.points;
+        task.body.additionalProgram.likes = { count: 0, users: [] };
+        task.body.additionalProgram.reTweets = { count: 0, users: [] };
+      });
+
+      lpp.earnedPoints = Number((lpp.earnedPoints - totalEarnedPoints).toFixed(3));
+
+      await getRepository(LoyaltyProjectProgress).save(lpp);
+    }),
+  );
 };
 
 const groupProgressByWallet = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {

@@ -21,6 +21,7 @@ const {
   SQS_LIKES_QUEUE,
   SQS_RETWEETS_QUEUE,
   SQS_CHECK_USER_QUEUE,
+  NO_TWEET_ANALYZE,
 } = getConfig();
 
 const sqsConfig = () => {
@@ -45,6 +46,8 @@ const sqsClient = new SQSClient(sqsConfig());
 const getQueueUrl = (queueName) => SQS_SERVICE_ENDPOINT + '/' + SQS_ACCOUNT_ID + '/' + queueName;
 
 export const addTaskInQueue = (queueName: string, queueData) => {
+  if (NO_TWEET_ANALYZE) return [];
+
   return sqsClient.send(
     new SendMessageCommand({
       QueueUrl: getQueueUrl(queueName),
@@ -55,6 +58,8 @@ export const addTaskInQueue = (queueName: string, queueData) => {
 
 export const getTaskFromQueue = async (queueName: string): Promise<Message[]> => {
   try {
+    if (NO_TWEET_ANALYZE) return [];
+
     const response = await sqsClient.send(
       new ReceiveMessageCommand({
         QueueUrl: getQueueUrl(queueName),
@@ -71,6 +76,7 @@ export const getTaskFromQueue = async (queueName: string): Promise<Message[]> =>
 };
 
 export const removeTaskFromQueue = async (queueName: string, receiptHandle: string) => {
+  if (NO_TWEET_ANALYZE) return;
   return sqsClient.send(
     new DeleteMessageCommand({
       QueueUrl: getQueueUrl(queueName),

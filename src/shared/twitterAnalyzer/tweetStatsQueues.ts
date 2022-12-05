@@ -1,4 +1,4 @@
-import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../interfaces';
+import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum, UserStatsObject } from '../interfaces';
 import { logger } from '../logger';
 import {
   getAdditionalProgramData,
@@ -45,15 +45,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
       return handlerData.onCheckingData;
     })();
 
-  const statsUsersData = await getUsersData(type, checkingTweetData);
-
-  const tweetStatsUsers = await getStatsUsers(type, handlerData);
-
-  const newUsers = tweetStatsUsers.data
-    .filter((user) => !statsUsersData.includes(user.id))
-    .map((user) => {
-      return { id: user.id, username: user.username };
-    });
+  const { newUsers, paginationToken } = await getNewUsers(type, checkingTweetData, handlerData);
 
   log.info(`${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId}`);
   await removeTaskFromQueue(Queues[type], receiptHandle);
@@ -77,7 +69,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
     );
   }
   // get next chunk
-  handlerData.onCheckingData.paginationToken = tweetStatsUsers.paginationToken;
+  handlerData.onCheckingData.paginationToken = paginationToken;
   await addTaskInQueue(Queues[type], handlerData);
   await saveNewUsersAndAddInCheckQueue(
     type,
@@ -85,6 +77,26 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
     handlerData.onCheckingData,
     newUsers,
   );
+};
+
+const getNewUsers = async (
+  type: TweetStatsTypeEnum,
+  checkingTweetData: AnalyzingData,
+  handlerData: TweetAnalyzingProgress,
+) => {
+  const mapUsers = (user) => {
+    return { id: user.id, username: user.username };
+  };
+
+  const tweetStatsUsers = await fetchStatsUsers(type, handlerData);
+
+  const statsUsersData = await getUsersData(type, checkingTweetData);
+  const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id)).map(mapUsers);
+
+  return {
+    newUsers,
+    paginationToken: tweetStatsUsers.paginationToken,
+  };
 };
 
 const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: AnalyzingData) => {
@@ -101,7 +113,7 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
   return addProgramData.users;
 };
 
-const getStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
+const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
   try {
     if (type === TweetStatsTypeEnum.Likes) {
       const { data, meta } = await twitterGetTweetLikesUsersService(

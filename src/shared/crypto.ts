@@ -1,13 +1,14 @@
 import crypto from 'crypto';
 
 import { getConfig } from './config';
+import { constants } from './constants';
 
 const config = getConfig();
 const OUTPUT_FORMAT = 'hex';
 
 export const encryptData = (data) => {
   const iv = Buffer.from(config.IV, OUTPUT_FORMAT);
-  const cipher = crypto.createCipheriv(config.algorithm, Buffer.from(config.ENCRYPTION_KEY, 'base64'), iv);
+  const cipher = crypto.createCipheriv(constants.algorithm, Buffer.from(config.ENCRYPTION_KEY, 'base64'), iv);
   let encrypted = cipher.update(data);
   encrypted = Buffer.concat([encrypted, cipher.final()]);
   return iv.toString(OUTPUT_FORMAT) + ':' + encrypted.toString(OUTPUT_FORMAT);
@@ -20,7 +21,7 @@ export const decryptData = (data) => {
 
   const iv = Buffer.from(textParts.shift(), OUTPUT_FORMAT);
   const encryptedText = Buffer.from(textParts.join(':'), OUTPUT_FORMAT);
-  const decipher = crypto.createDecipheriv(config.algorithm, Buffer.from(config.ENCRYPTION_KEY, 'base64'), iv);
+  const decipher = crypto.createDecipheriv(constants.algorithm, Buffer.from(config.ENCRYPTION_KEY, 'base64'), iv);
   let decrypted = decipher.update(encryptedText);
   decrypted = Buffer.concat([decrypted, decipher.final()]);
   return decrypted.toString();
