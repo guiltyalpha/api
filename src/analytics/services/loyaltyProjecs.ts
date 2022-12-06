@@ -3,60 +3,93 @@ import { DateTime } from 'luxon';
 
 import { LoyaltyProject, Investor } from '../../db/entity';
 
-import { LoyaltyProjectStatisticsDto, LoyaltyProjectsStatisticsDto } from '../types/dto/LoyaltyProjectsStatisticsDto';
+import {
+  LoyaltyProjectStatisticsDto,
+  LoyaltyProjectsStatisticsDto,
+  LoyaltyProjectStatisticsFullDto,
+} from '../types/dto/LoyaltyProjectsStatisticsDto';
 
-export const getLoyaltyProjectsStatistics = async (): Promise<LoyaltyProjectStatisticsDto> => {
-  const loyaltyProjects = await getRepository(LoyaltyProject).find({
+export const getLoyaltyProjectsStatistics = async (): Promise<LoyaltyProjectsStatisticsDto> => {
+  const loyaltyProjects = await getRepository(LoyaltyProject).find({});
+
+  const investors = await getRepository(Investor).find({
     relations: ['loyaltyProjectProgresses'],
   });
 
-  const loyaltyProject: LoyaltyProjectsStatisticsDto = {
-    'Progects onboarded': 0,
-    'AlphaLoyalty members (total)': 0,
-    'AlphaLoyalty (new members)': 0,
-    'AlphaLoyalty (returning members)': 0,
-    'Tasks completed total': 0,
-    'Tasks completed (new members)': 0,
-    'Tasks completed (returning members)': 0,
-    'Points earned (total)': 0,
-    'Points earned (new members)': 0,
-    'Points earned (returning members)': 0,
-
+  const loyaltyProjectsStatistics = await loyaltyProjectStatisticsGenerate(investors);
+  const loyaltyProjectsStatisticsFull: LoyaltyProjectsStatisticsDto = {
+    'AlphaLoyalty members (total)': loyaltyProjectsStatistics['AlphaLoyalty members (total)'],
+    'AlphaLoyalty (new members)': loyaltyProjectsStatistics['AlphaLoyalty (new members)'],
+    'AlphaLoyalty (returning members)': loyaltyProjectsStatistics['AlphaLoyalty (returning members)'],
+    'Tasks completed total': loyaltyProjectsStatistics['Tasks completed total'],
+    'Tasks completed (new members)': loyaltyProjectsStatistics['Tasks completed (new members)'],
+    'Tasks completed (returning members)': loyaltyProjectsStatistics['Tasks completed (returning members)'],
+    'Points earned (total)': loyaltyProjectsStatistics['Points earned (total)'],
+    'Points earned (new members)': loyaltyProjectsStatistics['Points earned (new members)'],
+    'Points earned (returning members)': loyaltyProjectsStatistics['Points earned (returning members)'],
     'DailyActiveUsers (AlphaLoyalty)': 0,
     'WeeklyActiveUsers (AlphaLoyalty)': 0,
     'MonthlyActiveUsers (AlphaLoyalty)': 0,
+    'Progects onboarded': loyaltyProjects.length,
   };
 
-  loyaltyProject['Progects onboarded'] = loyaltyProjects.length;
-
-  for (const loyaltyProject of loyaltyProjects) {
-    const loyaltyProjectStatistics = await loyaltyProjectStatisticsGenerate(loyaltyProject);
-
-    loyaltyProject['AlphaLoyalty members (total)'] += loyaltyProjectStatistics['AlphaLoyalty members (total)'];
-    loyaltyProject['AlphaLoyalty (new members)'] += loyaltyProjectStatistics['AlphaLoyalty (new members)'];
-    loyaltyProject['AlphaLoyalty (returning members)'] += loyaltyProjectStatistics['AlphaLoyalty (returning members)'];
-    loyaltyProject['Tasks completed total'] += loyaltyProjectStatistics['Tasks completed total'];
-    loyaltyProject['Tasks completed (new members)'] += loyaltyProjectStatistics['Tasks completed (new members)'];
-    loyaltyProject['Tasks completed (returning members)'] +=
-      loyaltyProjectStatistics['Tasks completed (returning members)'];
-    loyaltyProject['Points earned (total)'] += loyaltyProjectStatistics['Points earned (total)'];
-    loyaltyProject['Points earned (new members)'] += loyaltyProjectStatistics['Points earned (new members)'];
-    loyaltyProject['Points earned (returning members)'] +=
-      loyaltyProjectStatistics['Points earned (returning members)'];
-  }
-  return loyaltyProject;
+  const activityPeriods = generateDatesPeriods();
+  investors.forEach((investor) => {
+    investor.loyaltyProjectProgresses.forEach((progress) => {
+      const activity = checkActivity(progress.completedLoyaltyTasks, activityPeriods);
+      if (activity.todayRange && activity.prevDayRange) {
+        loyaltyProjectsStatisticsFull['DailyActiveUsers (AlphaLoyalty)'] += 1;
+      }
+      if (activity.thisWeekRange && activity.prevWeekRange) {
+        loyaltyProjectsStatisticsFull['WeeklyActiveUsers (AlphaLoyalty)'] += 1;
+      }
+      if (activity.thisMonthRange && activity.prevMonthRange) {
+        loyaltyProjectsStatisticsFull['MonthlyActiveUsers (AlphaLoyalty)'] += 1;
+      }
+    });
+  });
+  return loyaltyProjectsStatisticsFull;
 };
 
 export const getLoyaltyProjectStatistics = async (
   linkTitle: LoyaltyProject['linkTitle'],
-): Promise<LoyaltyProjectStatisticsDto | null> => {
+): Promise<LoyaltyProjectStatisticsFullDto | null> => {
   try {
     const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
       where: { linkTitle },
       relations: ['loyaltyProjectProgresses'],
     });
 
-    const response = await loyaltyProjectStatisticsGenerate(loyaltyProject);
+    const investorIds = [
+      ...new Set(
+        loyaltyProject.loyaltyProjectProgresses.map((pr) => {
+          return pr.investorId;
+        }),
+      ),
+    ];
+
+    const investors = await getRepository(Investor).find({
+      where: { id: In(investorIds) },
+      relations: ['loyaltyProjectProgresses'],
+    });
+
+    const response = loyaltyProjectStatisticsGenerate(investors, loyaltyProject.id);
+    const activityPeriods = generateDatesPeriods();
+    response['DailyActiveUsers (AlphaLoyalty)'] = 0;
+    response['WeeklyActiveUsers (AlphaLoyalty)'] = 0;
+    response['MonthlyActiveUsers (AlphaLoyalty)'] = 0;
+    loyaltyProject.loyaltyProjectProgresses.forEach((progress) => {
+      const activity = checkActivity(progress.completedLoyaltyTasks, activityPeriods);
+      if (activity.todayRange && activity.prevDayRange) {
+        response['DailyActiveUsers (AlphaLoyalty)'] += 1;
+      }
+      if (activity.thisWeekRange && activity.prevWeekRange) {
+        response['WeeklyActiveUsers (AlphaLoyalty)'] += 1;
+      }
+      if (activity.thisMonthRange && activity.prevMonthRange) {
+        response['MonthlyActiveUsers (AlphaLoyalty)'] += 1;
+      }
+    });
 
     return response;
   } catch (e) {
@@ -65,10 +98,11 @@ export const getLoyaltyProjectStatistics = async (
   }
 };
 
-const loyaltyProjectStatisticsGenerate = async (
-  loyaltyProject: LoyaltyProject,
-): Promise<LoyaltyProjectStatisticsDto> => {
-  const loyaltyProjectData: LoyaltyProjectStatisticsDto = {
+const loyaltyProjectStatisticsGenerate = (
+  investors: Investor[],
+  loyaltyProjectId?: LoyaltyProject['id'],
+): LoyaltyProjectStatisticsDto => {
+  const loyaltyProjecstData: LoyaltyProjectStatisticsDto = {
     'AlphaLoyalty members (total)': 0,
     'AlphaLoyalty (new members)': 0,
     'AlphaLoyalty (returning members)': 0,
@@ -78,63 +112,106 @@ const loyaltyProjectStatisticsGenerate = async (
     'Points earned (total)': 0,
     'Points earned (new members)': 0,
     'Points earned (returning members)': 0,
-
-    'DailyActiveUsers (AlphaLoyalty)': 0,
-    'WeeklyActiveUsers (AlphaLoyalty)': 0,
-    'MonthlyActiveUsers (AlphaLoyalty)': 0,
   };
 
-  const investorIds = [
-    ...new Set(
-      loyaltyProject.loyaltyProjectProgresses.map((pr) => {
-        return pr.investorId;
-      }),
-    ),
-  ];
-
-  const investors = await getRepository(Investor).find({
-    where: { id: In(investorIds) },
-    relations: ['loyaltyProjectProgresses'],
-  });
-
-  loyaltyProjectData['AlphaLoyalty members (total)'] = investors.length;
+  loyaltyProjecstData['AlphaLoyalty members (total)'] = investors.length;
 
   investors.forEach((investor) => {
-    const curentProgectLPP = investor.loyaltyProjectProgresses.find(
-      (lpp) => lpp.loyaltyProjectId === loyaltyProject.id,
-    );
-    if (investor.loyaltyProjectProgresses.length === 1) {
-      loyaltyProjectData['AlphaLoyalty (new members)'] += 1;
+    if (loyaltyProjectId) {
+      const curentProgectLPP = investor.loyaltyProjectProgresses.find(
+        (lpp) => lpp.loyaltyProjectId === loyaltyProjectId,
+      );
       if (curentProgectLPP) {
-        loyaltyProjectData['Tasks completed (new members)'] += curentProgectLPP.completedLoyaltyTasks.length;
-        loyaltyProjectData['Points earned (new members)'] += curentProgectLPP.earnedPoints;
+        if (investor.loyaltyProjectProgresses.length === 1) {
+          loyaltyProjecstData['AlphaLoyalty (new members)'] += 1;
+          loyaltyProjecstData['Tasks completed (new members)'] += curentProgectLPP.completedLoyaltyTasks.length;
+          loyaltyProjecstData['Points earned (new members)'] += curentProgectLPP.earnedPoints;
+        } else if (investor.loyaltyProjectProgresses.length < 1) {
+          loyaltyProjecstData['AlphaLoyalty (returning members)'] += 1;
+          loyaltyProjecstData['Tasks completed (returning members)'] += curentProgectLPP.completedLoyaltyTasks.length;
+          loyaltyProjecstData['Points earned (returning members)'] += curentProgectLPP.earnedPoints;
+        }
       }
     } else {
-      loyaltyProjectData['AlphaLoyalty (returning members)'] += 1;
-      if (curentProgectLPP) {
-        loyaltyProjectData['Tasks completed (returning members)'] += curentProgectLPP.completedLoyaltyTasks.length;
-        loyaltyProjectData['Points earned (returning members)'] += curentProgectLPP.earnedPoints;
+      if (investor.loyaltyProjectProgresses.length === 1) {
+        loyaltyProjecstData['AlphaLoyalty (new members)'] += 1;
+      } else if (investor.loyaltyProjectProgresses.length < 1) {
+        loyaltyProjecstData['AlphaLoyalty (returning members)'] += 1;
       }
+      investor.loyaltyProjectProgresses.forEach((lpp) => {
+        if (investor.loyaltyProjectProgresses.length === 1) {
+          loyaltyProjecstData['Tasks completed (new members)'] += lpp.completedLoyaltyTasks.length;
+          loyaltyProjecstData['Points earned (new members)'] += lpp.earnedPoints;
+        } else if (investor.loyaltyProjectProgresses.length < 1)  {
+          loyaltyProjecstData['Tasks completed (returning members)'] += lpp.completedLoyaltyTasks.length;
+          loyaltyProjecstData['Points earned (returning members)'] += lpp.earnedPoints;
+        }
+      });
     }
   });
-  loyaltyProjectData['Tasks completed total'] =
-    loyaltyProjectData['Tasks completed (returning members)'] + loyaltyProjectData['Tasks completed (new members)'];
 
-  loyaltyProjectData['Points earned (total)'] =
-    loyaltyProjectData['Points earned (returning members)'] + loyaltyProjectData['Points earned (new members)'];
+  loyaltyProjecstData['Tasks completed total'] =
+    loyaltyProjecstData['Tasks completed (returning members)'] + loyaltyProjecstData['Tasks completed (new members)'];
 
-  return loyaltyProjectData;
+  loyaltyProjecstData['Points earned (total)'] =
+    loyaltyProjecstData['Points earned (returning members)'] + loyaltyProjecstData['Points earned (new members)'];
+
+  return loyaltyProjecstData;
+};
+const checkActivity = (completedLoyaltyTasks, periods) => {
+  const activity = {
+    todayRange: false,
+    prevDayRange: false,
+    thisWeekRange: false,
+    prevWeekRange: false,
+    thisMonthRange: false,
+    prevMonthRange: false,
+  };
+  completedLoyaltyTasks.forEach((task) => {
+    const completedAtDate = DateTime.fromISO(task.completedAt);
+
+    if (completedAtDate > periods.dayli.start[0] && completedAtDate < periods.dayli.start[1]) {
+      activity.prevDayRange = true;
+    }
+
+    if (periods.weekly.start[0] < completedAtDate && completedAtDate < periods.weekly.start[1]) {
+      activity.prevWeekRange = true;
+    }
+
+    if (periods.monthly.start[0] < completedAtDate && completedAtDate < periods.monthly.start[1]) {
+      activity.prevMonthRange = true;
+    }
+
+    if (completedAtDate > periods.dayli.end[0] && completedAtDate < periods.dayli.end[1]) {
+      activity.todayRange = true;
+      activity.thisWeekRange = true;
+      activity.thisMonthRange = true;
+    } else if (periods.weekly.end[0] < completedAtDate && completedAtDate < periods.weekly.end[1]) {
+      activity.thisWeekRange = true;
+      activity.thisMonthRange = true;
+    } else if (periods.monthly.end[0] < completedAtDate && completedAtDate < periods.monthly.end[1]) {
+      activity.thisMonthRange = true;
+    }
+  });
+  console.log(activity);
+  return activity;
 };
 
-const generateDatesPeriods = async () => {
+const generateDatesPeriods = () => {
   const now = DateTime.now();
-  const dayAgo = now.minus({ day: now.c.day }).startOf('day').toISO();
-  const weekAgo = now.minus({ day: now.c.day }).startOf('week').toISO();
-  const monthAgo = now.minus({ day: now.c.day }).startOf('month').toISO();
-  const nowISO = now.toISO();
-  const a = {
-    dayRange: { start: nowISO, end: dayAgo },
-    weekRange: { start: nowISO, end: weekAgo },
-    monthRange: { start: nowISO, end: monthAgo },
+
+  const todayRange = [now.startOf('day'), now];
+  const prevDayRange = [todayRange[0].minus({ day: 1 }), todayRange[0]];
+
+  const thisWeekRange = [now.startOf('week'), now];
+  const prevWeekRange = [thisWeekRange[0].minus({ week: 1 }), thisWeekRange[0]];
+
+  const thisMonthRange = [now.startOf('month'), now];
+  const prevMonthRange = [thisMonthRange[0].minus({ month: 1 }), thisMonthRange[0]];
+
+  return {
+    dayli: { end: todayRange, start: prevDayRange },
+    weekly: { end: thisWeekRange, start: prevWeekRange },
+    monthly: { end: prevMonthRange, start: thisMonthRange },
   };
 };

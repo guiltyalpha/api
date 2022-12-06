@@ -27,18 +27,3 @@ loyalty.get('/loyalty-projects-statistics/:link', authMiddleware, async (req, re
     next(err);
   }
 });
-
-// import { getRepository } from 'typeorm';
-// import { LoyaltyProjectProgress } from '../../db/entity/LoyaltyProjectProgress';
-// const addProgresses = async () => {
-//   const loyaltyProjectProgress = {
-//     loyaltyProjectId: 23,
-//     earnedPoints: 3,
-//     investorId: 6,
-//     completedLoyaltyTasks: [
-//       { body: {}, completedAt: '2022-11-22T16:22:10.452Z', loyaltyTaskId: 153 },
-//       { body: {}, completedAt: '2022-11-22T16:23:10.759Z', loyaltyTaskId: 155 },
-//     ],
-//   };
-//   await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgress);
-// };
