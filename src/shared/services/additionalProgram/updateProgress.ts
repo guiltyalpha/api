@@ -20,23 +20,7 @@ export const updateAdditionalProgramProgress = async () => {
   handleProgresses(loyaltyProjectProgress);
 
   // handle tasks without analyze
-  loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-    const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
-      (aTask) =>
-        !!aTask.body.additionalProgram &&
-        (typeof aTask.body.additionalProgram.likes === 'number' ||
-          typeof aTask.body.additionalProgram.reTweets === 'number'),
-    );
-    if (tasksWithAdditionalProgram.length > 0) {
-      const { updatedLoyaltyProgress, isChangedValues } = await updateOldLoyaltyProgress(
-        loyaltyProgress,
-        tasksWithAdditionalProgram,
-      );
-      if (isChangedValues) {
-        await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
-      }
-    }
-  });
+  oldHandlerProgress(loyaltyProjectProgress);
 };
 
 export const endAdditionalProgramHandler = async () => {
@@ -46,6 +30,9 @@ export const endAdditionalProgramHandler = async () => {
 
   await purgeAdditionalProgramStatsUsers(loyaltyProjectProgress);
   handleProgresses(loyaltyProjectProgress);
+
+  // handle tasks without analyze
+  oldHandlerProgress(loyaltyProjectProgress);
 };
 
 const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
@@ -365,4 +352,25 @@ const updateOldLoyaltyProgress = async (
     }
   });
   return { updatedLoyaltyProgress: loyaltyProgress, isChangedValues };
+};
+
+export const oldHandlerProgress = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
+  // handle tasks without analyze
+  loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
+    const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
+      (aTask) =>
+        !!aTask.body.additionalProgram &&
+        (typeof aTask.body.additionalProgram.likes === 'number' ||
+          typeof aTask.body.additionalProgram.reTweets === 'number'),
+    );
+    if (tasksWithAdditionalProgram.length > 0) {
+      const { updatedLoyaltyProgress, isChangedValues } = await updateOldLoyaltyProgress(
+        loyaltyProgress,
+        tasksWithAdditionalProgram,
+      );
+      if (isChangedValues) {
+        await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
+      }
+    }
+  });
 };
