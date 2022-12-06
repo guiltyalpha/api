@@ -121,7 +121,7 @@ const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
         jobData.onCheckingData.tweetId,
         jobData.onCheckingData?.paginationToken?.likes,
       );
-      return { data: data || [], paginationToken: { likes: meta.next_token } };
+      return { data: data || [], paginationToken: { likes: meta?.next_token } };
     }
     const reTweetsData = await twitterGetTweetReTweetsUsersService(
       jobData.tweetAnalyzerData.wallet,
@@ -137,7 +137,7 @@ const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
 
     return {
       data: [...new Map(allReTweetUsers.map((item) => [item.id, item])).values()],
-      paginationToken: { reTweet: reTweetsData.meta.next_token, quoteReTweet: quoteReTweetsData.meta.next_token },
+      paginationToken: { reTweet: reTweetsData.meta?.next_token, quoteReTweet: quoteReTweetsData.meta?.next_token },
     };
   } catch (error) {
     log.error(error, `getStatsUsers | ${type} | tweetId:${jobData.onCheckingData.tweetId}`);
