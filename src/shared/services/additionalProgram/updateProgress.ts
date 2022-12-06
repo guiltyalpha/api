@@ -15,36 +15,19 @@ export const updateAdditionalProgramProgress = async () => {
   }
 
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
-
-  const progressGropedByWallet = groupProgressByWallet(loyaltyProjectProgress);
-
-  progressGropedByWallet.forEach((progressByWallet) => {
-    const analyzingData: AnalyzingData[] = [];
-    progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
-      const tasks = getTasksWithActiveAdditionalProgram(lpp);
-      analyzingData.push(
-        ...tasks
-          .filter(
-            (aTask) =>
-              !!aTask.body.additionalProgram &&
-              (typeof aTask.body.additionalProgram.likes !== 'number' ||
-                typeof aTask.body.additionalProgram.reTweets !== 'number'),
-          )
-          .map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
-      );
-    });
-
-    if (analyzingData.length > 0) {
-      tweetAnalyzerService({
-        wallet: progressByWallet.wallet,
-        analyzingData,
-      });
-    }
-  });
+  handleProgresses(loyaltyProjectProgress);
 };
 
 export const endAdditionalProgramHandler = async () => {
-  const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
+  const loyaltyProjectProgress = await getEndedAdditionalProgramLoyaltyProgress();
+
+  if (loyaltyProjectProgress.length === 0) return;
+
+  await purgeAdditionalProgramStatsUsers(loyaltyProjectProgress);
+  handleProgresses(loyaltyProjectProgress);
+};
+
+const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
   const progressGropedByWallet = groupProgressByWallet(loyaltyProjectProgress);
 
   progressGropedByWallet.forEach((progressByWallet) => {
@@ -79,8 +62,8 @@ const isTimeForPurge = () => {
   return [12, 0].includes(hoursNow) && minNow === 0;
 };
 
-const purgeAdditionalProgramStatsUsers = async () => {
-  const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
+const purgeAdditionalProgramStatsUsers = async (loyaltyProjectProgress?: LoyaltyProjectProgress[]) => {
+  if (!loyaltyProjectProgress) loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
 
   await Promise.all(
     loyaltyProjectProgress.map(async (lpp) => {
@@ -140,18 +123,38 @@ const taskMapperForChecking = (loyaltyProgressId: number, loyaltyTaskId: number,
   };
 };
 
+const getEndedAdditionalProgramLoyaltyProgress = () => {
+  return getRepository(LoyaltyProjectProgress)
+    .createQueryBuilder('loyalty_project_progress')
+    .where(
+      `exists (
+        select *
+        from (
+          select value -> 'body' -> 'additionalProgram' ->> 'additionalProgramEndAt' as DATE
+          from loyalty_project_progress, jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
+          where value -> 'body' -> 'additionalProgram' -> 'additionalProgramEndAt' is not null
+        ) t
+        where to_date(t.date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') > now() and to_date(t.date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') < now() + interval '1 minute'
+  )`,
+    )
+    .leftJoinAndSelect('loyalty_project_progress.investor', 'investor')
+    .leftJoinAndSelect('loyalty_project_progress.loyaltyProject', 'loyaltyProject')
+    .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
+    .getMany();
+};
+
 const getLoyaltyProjectProgressWithAdditionalProgram = () => {
   return getRepository(LoyaltyProjectProgress)
     .createQueryBuilder('loyalty_project_progress')
     .where(
       `exists (
-    select *
-    from jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
-    where value -> 'body' -> 'additionalProgram' -> 'additionalProgramEndAt' is not null
-    and
-      (value -> 'body' -> 'additionalProgram' -> 'likes' -> 'users' is not null
-      or
-      value -> 'body' -> 'additionalProgram' -> 'reTweets' -> 'users' is not null)
+        select *
+        from (
+          select value -> 'body' -> 'additionalProgram' ->> 'additionalProgramEndAt' as DATE
+          from loyalty_project_progress, jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
+          where value -> 'body' -> 'additionalProgram' -> 'additionalProgramEndAt' is not null
+        ) t
+        where to_date(t.date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') > now()
   )`,
     )
     .leftJoinAndSelect('loyalty_project_progress.investor', 'investor')
