@@ -5,6 +5,13 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "queueCreator",
+      "program": "${workspaceFolder}/queueCreator.js",
+      "request": "launch",
+      "skipFiles": ["<node_internals>/**"],
+      "type": "node"
+    },
+    {
       "name": "Attach Admin",
       "type": "node",
       "request": "attach",
