@@ -33,9 +33,8 @@ const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
   progressGropedByWallet.forEach((progressByWallet) => {
     const analyzingData: AnalyzingData[] = [];
     progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
-      const tasks = getTasksWithEndedAdditionalProgram(lpp);
       analyzingData.push(
-        ...tasks
+        ...lpp.completedLoyaltyTasks
           .filter(
             (aTask) =>
               !!aTask.body.additionalProgram &&
@@ -68,8 +67,7 @@ const purgeAdditionalProgramStatsUsers = async (loyaltyProjectProgress?: Loyalty
   await Promise.all(
     loyaltyProjectProgress.map(async (lpp) => {
       let totalEarnedPoints = 0;
-      const tasks = getTasksWithActiveAdditionalProgram(lpp);
-      tasks.forEach((task) => {
+      lpp.completedLoyaltyTasks.forEach((task) => {
         if (!task.body.additionalProgram) return;
 
         const loyaltyTask = lpp.loyaltyProject.loyaltyTasks?.find(
