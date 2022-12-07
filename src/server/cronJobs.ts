@@ -27,9 +27,7 @@ export const runCronJobs = () => {
         log.error(error, 'happen error: updateAdditionalProgramProgress'),
       ),
   );
-  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHT, async () =>
-    removeOldBotometerRecords().catch((error) => log.error(error, 'happen error: removeOldBotometerRecords')),
-  );
+
   if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
     schedule(
       EVERY_MINUTE,
@@ -39,10 +37,13 @@ export const runCronJobs = () => {
         ),
     );
   }
+  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHT, async () =>
+    removeOldBotometerRecords().catch((error) => log.error(error, 'happen error: removeOldBotometerRecords')),
+  );
   schedule(EVERY_12_SECONDS, async () => {
-    tweetStatsWorker();
+    tweetStatsWorker().catch((error) => log.error(error, 'happen error: tweetStatsWorker'));
   });
   schedule(EVERY_5_SECONDS, async () => {
-    tweetCheckUserWorker();
+    tweetCheckUserWorker().catch((error) => log.error(error, 'happen error: tweetCheckUserWorker'));
   });
 };

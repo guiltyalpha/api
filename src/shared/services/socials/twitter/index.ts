@@ -173,7 +173,7 @@ export const twitterGetListOfTweetStatusService = async (
     );
 
     if (errors) {
-      // log.error(errors, 'twitter api get tweet status');
+      log.error(errors, 'twitter api get tweet status');
       return [];
     }
 
