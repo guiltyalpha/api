@@ -6,7 +6,8 @@ import { getPrecision } from '../../../shared/getPrecision';
 import { DashboardSale } from '../../../shared/interfaces';
 import { generateS3Path } from '../generateS3Path';
 import { isSaleWithoutVesting } from './helpers';
-import { getParticipationInfo, getParticipationsInNetwork } from './participation';
+import { getParticipationsInNetwork } from './participation';
+import { getParticipationInfo } from '../contractsCalls';
 
 export const getDashboardAllocatedSales = async (investor: Investor, network: Project['network'], wallet: string) => {
   const finished: DashboardSale[] = [];
