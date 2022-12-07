@@ -2,7 +2,7 @@ import { randomBytes } from 'crypto';
 import { getRepository } from 'typeorm';
 
 import { AuthToken } from '../../db/entity/AuthToken';
-import { constants } from '../../shared/config';
+import { constants } from '../../shared/constants';
 
 export const generateTransactionToken = () => {
   const token = randomBytes(constants.authTokenBufferLength).toString('hex');

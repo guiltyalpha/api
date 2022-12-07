@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { constants } from '../../shared/config';
+import { constants } from '../../shared/constants';
 
 @Entity()
 export class AuthToken {

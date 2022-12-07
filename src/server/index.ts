@@ -22,6 +22,21 @@ const log = logger(__filename);
 
   log.info(`APP Server is running on port: ${config.APP_PORT}`);
 
+  process.on('SIGINT', async () => {
+    log.info('SIGINT signal received.');
+    process.exit(0);
+  });
+
+  process.on('SIGTERM', async () => {
+    log.info('SIGTERM signal received.');
+    process.exit(1);
+  });
+
+  process.on('uncaughtException', (err) => {
+    log.error(err, `Uncaught Exception: ${err.message}`);
+    process.exit(1);
+  });
+
   process.on('unhandledRejection', (reason, p) => {
     log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
     p.catch((error) => log.error(error, 'unhandled error'));
