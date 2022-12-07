@@ -58,10 +58,10 @@ describe('test admin email endpoints', () => {
       expect(browserDataRecords.length).toEqual(1);
     }, 10000);
 
-    // test('not valid params', async () => {
-    //   const res = await request(analytics).post('/api/event').send(events.notValid);
-    //   expect(res.statusCode).toBe(400);
-    // });
+    test('not valid params', async () => {
+      const res = await request(analytics).post('/api/event').send(events.notValid);
+      expect(res.statusCode).toBe(400);
+    });
   });
 
   describe('test login endpoint', () => {
