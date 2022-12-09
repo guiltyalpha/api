@@ -25,6 +25,8 @@ import { DiscordToken } from './DiscordTokens';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
+import { TokensStorage } from './TokensStorage';
+import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
 
 export const entities = [
   AuthToken,
@@ -54,6 +56,8 @@ export const entities = [
   DiscordToken,
   CheckedTwitterUsers,
   TelegramUser,
+  TokensStorage,
+  LoyaltyProjectTokensEarnRule,
 ];
 
 export {
@@ -83,4 +87,6 @@ export {
   Event,
   CheckedTwitterUsers,
   TelegramUser,
+  TokensStorage,
+  LoyaltyProjectTokensEarnRule,
 };

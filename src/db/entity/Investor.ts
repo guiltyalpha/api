@@ -16,6 +16,7 @@ import { TwitterToken } from './TwitterTokens';
 import { encrypt } from '../helpers';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
+import { TokensStorage } from './TokensStorage';
 
 @Entity()
 export class Investor {
@@ -55,4 +56,7 @@ export class Investor {
 
   @OneToOne(() => TelegramUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
   telegramUser!: TelegramUser;
+
+  @OneToOne(() => TokensStorage, (ts) => ts.investor, { onDelete: 'CASCADE' })
+  tokensStorage!: TokensStorage;
 }

@@ -1,7 +1,9 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, OneToOne, Entity, OneToMany, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { Media } from './interfaces/media';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
+import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
+import { Token } from './Token';
 
 @Entity()
 export class LoyaltyProject {
@@ -56,9 +58,21 @@ export class LoyaltyProject {
   @Column('timestamp', { nullable: true })
   endAt!: Date;
 
+  @Column('numeric', { nullable: true })
+  tokensAmount!: number;
+
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+
+  @OneToOne(() => LoyaltyProjectTokensEarnRule, (lpter) => lpter.loyaltyProject, { onDelete: 'CASCADE' })
+  tokensStorage!: LoyaltyProjectTokensEarnRule;
+
+  @ManyToOne(() => Token, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  token!: Token;
+  @Column({ nullable: false })
+  tokenId!: number;
 }
