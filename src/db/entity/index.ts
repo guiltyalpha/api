@@ -25,6 +25,7 @@ import { DiscordToken } from './DiscordTokens';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
+import { ReferralInfo } from './ReferralInfo';
 
 export const entities = [
   AuthToken,
@@ -54,6 +55,7 @@ export const entities = [
   DiscordToken,
   CheckedTwitterUsers,
   TelegramUser,
+  ReferralInfo,
 ];
 
 export {
@@ -83,4 +85,5 @@ export {
   Event,
   CheckedTwitterUsers,
   TelegramUser,
+  ReferralInfo,
 };

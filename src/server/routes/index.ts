@@ -22,6 +22,7 @@ import { auth } from './auth';
 import { loyalty } from './loyalty';
 import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
+import { referral } from './referral';
 
 const log = logger(__filename);
 
@@ -85,4 +86,5 @@ api.use(event);
 api.use(loyaltyEvent);
 api.use(socials);
 api.use(loyaltyProject);
+api.use(referral);
 api.use(errorRequestHandler);

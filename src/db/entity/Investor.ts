@@ -7,6 +7,7 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  ManyToOne,
 } from 'typeorm';
 
 import { Candidate } from './Candidate';
@@ -16,6 +17,7 @@ import { TwitterToken } from './TwitterTokens';
 import { encrypt } from '../helpers';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
+import { ReferralInfo } from './ReferralInfo';
 
 @Entity()
 export class Investor {
@@ -55,4 +57,13 @@ export class Investor {
 
   @OneToOne(() => TelegramUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
   telegramUser!: TelegramUser;
+
+  @OneToOne(() => ReferralInfo, (r) => r.investor, { onDelete: 'CASCADE' })
+  referralInfo!: ReferralInfo;
+
+  // @OneToMany(() => ReferralInfo, (ci) => c.referrer)
+  // referrals!: ReferralInfo[];
+
+  // @ManyToOne(() => Investor, (i) => i.referrals)
+  // referrer!: Investor;
 }
