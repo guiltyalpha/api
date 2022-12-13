@@ -1,4 +1,4 @@
-import { Column, JoinColumn, Entity, PrimaryGeneratedColumn, OneToOne } from 'typeorm';
+import { Column, JoinColumn, Entity, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
 import { LoyaltyProject } from './LoyaltyProject';
 
 @Entity()
@@ -15,9 +15,9 @@ export class LoyaltyProjectTokensEarnRule {
   @Column('numeric')
   profit!: number;
 
-  @OneToOne(() => LoyaltyProject, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyProject?: LoyaltyProject;
+  loyaltyProject!: LoyaltyProject;
   @Column({ nullable: false })
-  loyaltyProjectId?: number;
+  loyaltyProjectId!: number;
 }

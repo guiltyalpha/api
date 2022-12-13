@@ -8,14 +8,8 @@ export class TokensStorage {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('varchar')
-  tokenSymbol!: string;
-
-  @Column('varchar')
-  tokenName?: string;
-
-  @Column('varchar')
-  amount!: string;
+  @Column('numeric', { default: 0 })
+  amount!: number;
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()

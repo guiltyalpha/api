@@ -11,7 +11,7 @@ import {
   ReplaceLoyaltyProjectTokensEarnRuleDto,
 } from '../../../types/dto/loyalty/LoyaltyProjectTokensEarnRuleDto';
 
-@Route('admin/loyalty-project/:projectId/loyalty-project-tokens-earn-rule')
+@Route('admin/loyalty-project/:projectId/tokens-earn-rule')
 @Tags('loyalty-project-tokens-earn-rule')
 @Security('jwt')
 export class LoyaltyProjectTokensEarnRuleController extends Controller {
@@ -53,7 +53,7 @@ export class LoyaltyProjectTokensEarnRuleController extends Controller {
   /**
    * Delete LoyaltyProjectTokensEarnRules by projectId
    */
-  @Delete('{LoyaltyProjectTokensEarnRuleId}')
+  @Delete()
   public async deleteLoyaltyProjectTokensEarnRule(@Path() projectId: number) {
     await deleteLoyaltyProjectTokensEarnRules(projectId);
 

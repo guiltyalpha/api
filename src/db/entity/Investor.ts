@@ -17,6 +17,7 @@ import { encrypt } from '../helpers';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
+import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()
 export class Investor {
@@ -59,4 +60,7 @@ export class Investor {
 
   @OneToOne(() => TokensStorage, (ts) => ts.investor, { onDelete: 'CASCADE' })
   tokensStorage!: TokensStorage;
+
+  @OneToMany(() => TokensStorageHistory, (tsh) => tsh.investor)
+  tokensStorageHistories!: TokensStorageHistory[];
 }

@@ -4,6 +4,7 @@ import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
 import { Token } from './Token';
+import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()
 export class LoyaltyProject {
@@ -58,21 +59,24 @@ export class LoyaltyProject {
   @Column('timestamp', { nullable: true })
   endAt!: Date;
 
-  @Column('numeric', { nullable: true })
-  tokensAmount!: number;
+  @Column('numeric', { default: 0 })
+  tokensAmount?: number;
+
+  @Column('boolean', { default: false })
+  complited?: boolean;
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
 
-  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
+  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 
-  @OneToOne(() => LoyaltyProjectTokensEarnRule, (lpter) => lpter.loyaltyProject, { onDelete: 'CASCADE' })
-  tokensStorage!: LoyaltyProjectTokensEarnRule;
+  @OneToMany(() => LoyaltyProjectTokensEarnRule, (lpter) => lpter.loyaltyProject, { onDelete: 'CASCADE' })
+  loyaltyProjectTokensEarnRules!: LoyaltyProjectTokensEarnRule[];
 
-  @ManyToOne(() => Token, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn()
-  token!: Token;
-  @Column({ nullable: false })
-  tokenId!: number;
+  @ManyToOne(() => Token, (t) => t.loyaltyProjects)
+  token?: Token;
+
+  @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
+  tokensStorageHistories!: TokensStorageHistory[];
 }

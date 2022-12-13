@@ -2,6 +2,7 @@ import { Column, OneToMany, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 import { LoyaltyProject } from './LoyaltyProject';
 import { TokensStorage } from './TokensStorage';
+import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()
 export class Token {
@@ -19,4 +20,7 @@ export class Token {
 
   @OneToMany(() => TokensStorage, (ts) => ts.token)
   tokensStorage!: TokensStorage[];
+
+  @OneToMany(() => TokensStorageHistory, (tsh) => tsh.token)
+  tokensStorageHistories!: TokensStorageHistory[];
 }

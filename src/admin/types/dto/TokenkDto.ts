@@ -7,5 +7,3 @@ export class UpdateTokenkDto {
   symbol?: string;
   name?: string;
 }
-
-
