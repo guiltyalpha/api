@@ -42,7 +42,7 @@ export const getLoyaltyProjectsScoreboard = async (
       where: { loyaltyProjectId: loyaltyProject.id, investor },
     });
     response.userInfo = {
-      wallet: investor.wallet,
+      wallet: investor.wallet || 'empty',
       earnedPoints: usersLoyaltyProjectProgress?.earnedPoints || 0,
       projectTasksCount: getProjectTasksCount(loyaltyProject),
       completedProjectTasksCount: usersLoyaltyProjectProgress ? getCompletedTasksCount(usersLoyaltyProjectProgress) : 0,
@@ -52,7 +52,8 @@ export const getLoyaltyProjectsScoreboard = async (
   return response;
 };
 
-const walletShortener = (wallet: string) => `${wallet.slice(0, 4)}...${wallet.slice(-4)}`;
+const walletShortener = (wallet: string | undefined) =>
+  wallet ? `${wallet.slice(0, 4)}...${wallet.slice(-4)}` : 'empty';
 
 const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
   return loyaltyProject.loyaltyTasks?.length || 0;

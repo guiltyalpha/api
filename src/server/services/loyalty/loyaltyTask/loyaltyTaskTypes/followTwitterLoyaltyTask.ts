@@ -5,14 +5,14 @@ import {
   twitterGetFollowingIdsService,
 } from '../../../../../shared/services/socials/twitter';
 
-export const isFollowTwitterLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
+export const isFollowTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as FollowTwitterLoyaltyTaskBody;
 
   if (loyaltyTaskBody.userId) {
-    const usersFollowingIds = await twitterGetFollowingIdsService(wallet);
+    const usersFollowingIds = await twitterGetFollowingIdsService(investorId);
     return !!usersFollowingIds.find((followingId) => followingId === loyaltyTaskBody.userId);
   }
 
-  const usersFollowingAccounts = await twitterGetFollowingUsernameService(wallet);
+  const usersFollowingAccounts = await twitterGetFollowingUsernameService(investorId);
   return !!usersFollowingAccounts.find((anAccount) => anAccount.username === loyaltyTaskBody.username);
 };

@@ -20,11 +20,13 @@ import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
-import { TwitterToken } from './TwitterTokens';
-import { DiscordToken } from './DiscordTokens';
+import { TwitterUser } from './TwitterUser';
+import { DiscordUser } from './DiscordUser';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
+import { TwitterToken } from './TwitterTokens';
+import { DiscordToken } from './DiscordTokens';
 
 export const entities = [
   AuthToken,
@@ -50,7 +52,9 @@ export const entities = [
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterUser,
   TwitterToken,
+  DiscordUser,
   DiscordToken,
   CheckedTwitterUsers,
   TelegramUser,
@@ -78,7 +82,9 @@ export {
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterUser,
   TwitterToken,
+  DiscordUser,
   DiscordToken,
   Event,
   CheckedTwitterUsers,

@@ -7,10 +7,10 @@ import { twitterGetMentionsService, twitterGetQuoteReTweetsService } from '../so
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,
   additionalProgram: AdditionalProgram,
-  wallet: string,
+  investorId: number,
   loyaltyProgressId: number,
 ): Promise<AdditionalProgramProgress> => {
-  const tweetId = await getTweetId(loyaltyTask, wallet);
+  const tweetId = await getTweetId(loyaltyTask, investorId);
   const additionalProgramEndAt = getAdditionalProgramEnd(loyaltyTask, additionalProgram);
   const result: AdditionalProgramProgress = {
     tweetId,
@@ -20,7 +20,7 @@ export const startAdditionalProgram = async (
   if (additionalProgram.pointsPerReTweet) {
     addTaskInQueue(Queues.reTweets, {
       tweetAnalyzerData: {
-        wallet,
+        investorId,
         analyzingData: [
           {
             loyaltyProgressId,
@@ -37,7 +37,7 @@ export const startAdditionalProgram = async (
   if (additionalProgram.pointsPerLike) {
     addTaskInQueue(Queues.likes, {
       tweetAnalyzerData: {
-        wallet,
+        investorId,
         analyzingData: [
           {
             loyaltyProgressId,
@@ -54,10 +54,10 @@ export const startAdditionalProgram = async (
   return result;
 };
 
-const getTweetId = async (loyaltyTask: LoyaltyTask, wallet: string) => {
+const getTweetId = async (loyaltyTask: LoyaltyTask, investorId: number) => {
   if (loyaltyTask.type === LoyaltyTaskType.MentionTwitter) {
     const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
-    const mentionList = await twitterGetMentionsService(wallet);
+    const mentionList = await twitterGetMentionsService(investorId);
     const taskMention = mentionList.find((aMention) =>
       aMention.mentionTwitterUserIds.includes(loyaltyTaskBody.mentionUserId),
     );
@@ -66,7 +66,7 @@ const getTweetId = async (loyaltyTask: LoyaltyTask, wallet: string) => {
   }
   if (loyaltyTask.type === LoyaltyTaskType.ReTweetQuoteTwitter) {
     const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
-    const quoteReTweets = await twitterGetQuoteReTweetsService(wallet, loyaltyTaskBody.tweetId);
+    const quoteReTweets = await twitterGetQuoteReTweetsService(investorId, loyaltyTaskBody.tweetId);
 
     const [quoteReTweet] = quoteReTweets.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
 

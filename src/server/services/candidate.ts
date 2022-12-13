@@ -3,11 +3,11 @@ import { getRepository } from 'typeorm';
 
 import { Candidate } from '../../db/entity/Candidate';
 import { AddCandidateToWhitelistDto } from '../types/dto/WhitelistDto';
-import { getInvestorOrCreate } from './investor';
+import { investorService } from '../../shared/services/investor';
 
 export const createCandidate = async (addCandidateToWhitelistDto: AddCandidateToWhitelistDto) => {
   const candidate = new Candidate();
-  const investor = await getInvestorOrCreate(addCandidateToWhitelistDto.wallet);
+  const investor = await investorService.getByWalletOrCreate(addCandidateToWhitelistDto.wallet);
 
   candidate.projectId = addCandidateToWhitelistDto.projectId;
   candidate.fullName = addCandidateToWhitelistDto.fullName;

@@ -1,7 +1,7 @@
 import { Expose } from 'class-transformer';
 import { IsString } from 'class-validator';
 
-export class TwitterOauthDto {
+export class TwitterEntryDto {
   @Expose()
   @IsString()
   oauthVerifier!: string;

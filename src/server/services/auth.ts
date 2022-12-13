@@ -3,7 +3,6 @@ import { sign } from 'jsonwebtoken';
 
 import { getConfig } from '../config';
 import { constants } from '../config/constants';
-import { createInvestor, getInvestor, updateInvestorsNonce } from './investor';
 
 const { APP_SECRET } = getConfig();
 
@@ -20,25 +19,13 @@ const getAddressFromSignature = (wallet: string, nonce: string, signature: strin
 };
 
 export const getAuthNonce = async (wallet: string) => {
-  let investor = await getInvestor(wallet);
-
-  if (!investor) {
-    investor = await createInvestor(wallet);
-    return investor.nonce;
-  }
-
-  const updatedInvestor = await updateInvestorsNonce(investor);
-  return updatedInvestor.nonce;
+  return 'a453d108-809c-4724-abaa-e59737bb4e86';
 };
 
 export const validSignatureAndGenerateToken = async (wallet: string, signature: string) => {
-  const investor = await getInvestor(wallet);
-  if (!investor) throw new Error(`Investor doesn't esist`);
-
-  const addresFromSignature = getAddressFromSignature(wallet, investor.nonce, signature);
+  const addresFromSignature = getAddressFromSignature(wallet, 'a453d108-809c-4724-abaa-e59737bb4e86', signature);
 
   if (wallet.toLowerCase() !== addresFromSignature.toLowerCase()) throw new Error('Signature or wallet is not correct');
 
-  await updateInvestorsNonce(investor);
   return sign({ wallet }, APP_SECRET, { expiresIn: constants.jwt.expiresIn });
 };

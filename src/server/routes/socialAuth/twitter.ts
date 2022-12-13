@@ -1,12 +1,11 @@
-import { plainToClass } from 'class-transformer';
-import { validate } from 'class-validator';
-import express from 'express';
+import { Router } from 'express';
 
+import { bodyValidator } from '../../../shared/helpers/bodyValidator';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { twitterGetAuthTokenAndUserService, twitterGetLoginUrlService } from '../../services/socialAuth/twitter';
-import { TwitterOauthDto } from '../../types/dto/auth/twitter';
+import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 
-export const twitter = express.Router();
+export const twitter = Router();
 
 twitter.get('/login', async (req, res, next) => {
   try {
@@ -20,20 +19,9 @@ twitter.get('/login', async (req, res, next) => {
 
 twitter.post('/token', authMiddleware, async (req, res, next) => {
   try {
-    const twitterOauthDto = plainToClass(TwitterOauthDto, req.body, {
-      enableImplicitConversion: true,
-      excludeExtraneousValues: true,
-    });
+    const twitterOauthDto = await bodyValidator(TwitterEntryDto, req.body);
 
-    const validationErrors = await validate(twitterOauthDto, {
-      validationError: { target: false, value: false },
-    });
-
-    if (validationErrors.length) {
-      return next(validationErrors);
-    }
-
-    const results = await twitterGetAuthTokenAndUserService(twitterOauthDto, req['wallet']);
+    const results = await twitterGetAuthTokenAndUserService(twitterOauthDto, req['investorId']);
 
     res.send(results);
   } catch (err) {

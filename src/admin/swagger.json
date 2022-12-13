@@ -757,9 +757,6 @@
 					"wallet": {
 						"type": "string"
 					},
-					"nonce": {
-						"type": "string"
-					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -792,8 +789,11 @@
 						},
 						"type": "array"
 					},
-					"twitterTokens": {
-						"$ref": "#/components/schemas/TwitterToken"
+					"twitterUser": {
+						"$ref": "#/components/schemas/TwitterUser"
+					},
+					"discordUser": {
+						"$ref": "#/components/schemas/DiscordUser"
 					},
 					"telegramUser": {
 						"$ref": "#/components/schemas/TelegramUser"
@@ -801,13 +801,12 @@
 				},
 				"required": [
 					"id",
-					"wallet",
-					"nonce",
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
 					"suggestions",
-					"twitterTokens",
+					"twitterUser",
+					"discordUser",
 					"telegramUser"
 				],
 				"type": "object",
@@ -1697,13 +1696,16 @@
 				},
 				"type": "array"
 			},
-			"TwitterToken": {
+			"TwitterUser": {
 				"properties": {
 					"id": {
 						"type": "number",
 						"format": "double"
 					},
 					"twitterId": {
+						"type": "string"
+					},
+					"twitterName": {
 						"type": "string"
 					},
 					"oauthAccessToken": {
@@ -1727,8 +1729,55 @@
 				"required": [
 					"id",
 					"twitterId",
+					"twitterName",
 					"oauthAccessToken",
 					"oauthAccessTokenSecret",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DiscordUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"discordId": {
+						"type": "string"
+					},
+					"discordUsername": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"refreshToken": {
+						"type": "string"
+					},
+					"expiredIn": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"discordId",
+					"discordUsername",
+					"accessToken",
+					"refreshToken",
+					"expiredIn",
 					"createdAt"
 				],
 				"type": "object",

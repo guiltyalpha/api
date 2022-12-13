@@ -63,7 +63,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
     }
     return await saveNewUsersAndAddInCheckQueue(
       type,
-      handlerData.tweetAnalyzerData.wallet,
+      handlerData.tweetAnalyzerData.investorId,
       handlerData.onCheckingData,
       newUsers,
     );
@@ -73,7 +73,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   await addTaskInQueue(Queues[type], handlerData);
   await saveNewUsersAndAddInCheckQueue(
     type,
-    handlerData.tweetAnalyzerData.wallet,
+    handlerData.tweetAnalyzerData.investorId,
     handlerData.onCheckingData,
     newUsers,
   );
@@ -147,7 +147,7 @@ const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
 
 const saveNewUsersAndAddInCheckQueue = async (
   type: TweetStatsTypeEnum,
-  wallet: string,
+  investorId: number,
   onCheckingData: AnalyzingData,
   newUsers,
 ) => {
@@ -167,7 +167,7 @@ const saveNewUsersAndAddInCheckQueue = async (
 
     if (uncheckedUsers.length > 0) {
       await addTaskInQueue(Queues.checkUser, {
-        wallet,
+        investorId,
         type,
         loyaltyProgressId: onCheckingData.loyaltyProgressId,
         loyaltyTaskId: onCheckingData.loyaltyTaskId,

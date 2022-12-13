@@ -10,7 +10,7 @@ tasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, async (req
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
     if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
 
-    const success = await completeLoyaltyTask(req['wallet'], loyaltyTaskId, req.body);
+    const success = await completeLoyaltyTask(Number(req['investorId']), loyaltyTaskId, req.body);
 
     res.send({ success });
   } catch (error) {

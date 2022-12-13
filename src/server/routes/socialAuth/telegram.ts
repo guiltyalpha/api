@@ -1,11 +1,9 @@
-import { plainToClass } from 'class-transformer';
-import { validate } from 'class-validator';
-import express from 'express';
+import { Router } from 'express';
 
 import { authMiddleware } from '../../middlewares/authValidating';
 import { telegramAccessTokenService, telegramLoginService } from '../../services/socialAuth/telegram';
 
-export const telegram = express.Router();
+export const telegram = Router();
 
 telegram.get('/login', async (req, res, next) => {
   try {

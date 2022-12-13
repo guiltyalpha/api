@@ -36,11 +36,11 @@ export const endAdditionalProgramHandler = async () => {
 };
 
 const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
-  const progressGropedByWallet = groupProgressByWallet(loyaltyProjectProgress);
+  const progressGropedByInvestor = groupProgressByInvestor(loyaltyProjectProgress);
 
-  progressGropedByWallet.forEach((progressByWallet) => {
+  progressGropedByInvestor.forEach((progressByInvestor) => {
     const analyzingData: AnalyzingData[] = [];
-    progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
+    progressByInvestor.loyaltyProjectProgress.forEach((lpp) => {
       analyzingData.push(
         ...lpp.completedLoyaltyTasks
           .filter(
@@ -55,7 +55,7 @@ const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
 
     if (analyzingData.length > 0) {
       tweetAnalyzerService({
-        wallet: progressByWallet.wallet,
+        investorId: progressByInvestor.investorId,
         analyzingData,
       });
     }
@@ -107,23 +107,23 @@ const purgeAdditionalProgramStatsUsers = async (loyaltyProjectProgress?: Loyalty
   );
 };
 
-const groupProgressByWallet = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
-  const progressGropedByWallet: { wallet: string; loyaltyProjectProgress: LoyaltyProjectProgress[] }[] = [];
+const groupProgressByInvestor = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
+  const progressGropedByInvestor: { investorId: number; loyaltyProjectProgress: LoyaltyProjectProgress[] }[] = [];
 
   loyaltyProjectProgress.forEach((lpp) => {
-    const isInGropedList = progressGropedByWallet.find((pgw) => pgw.wallet === lpp.investor.wallet);
+    const isInGropedList = progressGropedByInvestor.find((pgw) => pgw.investorId === lpp.investorId);
     if (isInGropedList) {
       isInGropedList.loyaltyProjectProgress.push(lpp);
       return;
     }
 
-    progressGropedByWallet.push({
-      wallet: lpp.investor.wallet,
+    progressGropedByInvestor.push({
+      investorId: lpp.investorId,
       loyaltyProjectProgress: [lpp],
     });
   });
 
-  return progressGropedByWallet;
+  return progressGropedByInvestor;
 };
 
 const taskMapperForChecking = (loyaltyProgressId: number, loyaltyTaskId: number, additionalProgram) => {
@@ -306,7 +306,7 @@ const updateOldLoyaltyProgress = async (
   const listOfTweets = tasksWithAdditionalProgram.map(
     (completedLoyaltyTask) => completedLoyaltyTask.body.additionalProgram?.tweetId as string,
   );
-  const tweetsStatuses = await twitterGetListOfTweetStatusService(loyaltyProgress.investor.wallet, listOfTweets);
+  const tweetsStatuses = await twitterGetListOfTweetStatusService(loyaltyProgress.investorId, listOfTweets);
 
   tasksWithAdditionalProgram.forEach((taskWithAdditionalProgram) => {
     const loyaltyTask = getLoyaltyTask(taskWithAdditionalProgram.loyaltyTaskId);

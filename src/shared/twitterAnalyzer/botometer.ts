@@ -40,7 +40,7 @@ const checkUserInBotometer = async (mentions, timeline, user): Promise<number> =
   }
 };
 
-export const getUserIsBotScore = async (wallet: string, twitterId: string, twitterUsername: string | undefined) => {
+export const getUserIsBotScore = async (investorId: number, twitterId: string, twitterUsername: string | undefined) => {
   const checkedStats = await getRepository(CheckedTwitterUsers).findOne({ where: { twitterId } });
   if (checkedStats) return checkedStats;
 
@@ -48,8 +48,8 @@ export const getUserIsBotScore = async (wallet: string, twitterId: string, twitt
     twitterUsername = await getUsernameByTwitterId(twitterId);
   }
 
-  const usersMentions = await twitterGetMentionsByQService(wallet, twitterUsername);
-  const usersTimeline = await twitterGetUserTimelineService(wallet, twitterId);
+  const usersMentions = await twitterGetMentionsByQService(investorId, twitterUsername);
+  const usersTimeline = await twitterGetUserTimelineService(investorId, twitterId);
 
   const checkedUserCap = await checkUserInBotometer(usersMentions, usersTimeline, {
     id_str: twitterId,

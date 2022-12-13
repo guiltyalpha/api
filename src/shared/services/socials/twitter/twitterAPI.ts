@@ -29,16 +29,20 @@ export const getOAuthRequestToken = (): Promise<{
   });
 };
 
-export const getOAuthAccessTokenWith = (twitterOauthDto: {
+export const getOAuthAccessTokenWith = (TwitterEntryDto: {
   oauthRequestToken: string;
   oauthRequestTokenSecret: string;
   oauthVerifier: string;
-}): Promise<{ oauthAccessToken: string; oauthAccessTokenSecret: string; results }> => {
+}): Promise<{
+  oauthAccessToken: string;
+  oauthAccessTokenSecret: string;
+  results: { user_id: string; screen_name: string };
+}> => {
   return new Promise((resolve, reject) => {
     oauthConsumer.getOAuthAccessToken(
-      twitterOauthDto.oauthRequestToken,
-      twitterOauthDto.oauthRequestTokenSecret,
-      twitterOauthDto.oauthVerifier,
+      TwitterEntryDto.oauthRequestToken,
+      TwitterEntryDto.oauthRequestTokenSecret,
+      TwitterEntryDto.oauthVerifier,
       function (error, oauthAccessToken, oauthAccessTokenSecret, results) {
         return error
           ? reject(new Error('Error getting OAuth access token'))

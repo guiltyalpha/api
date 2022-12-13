@@ -1,14 +1,11 @@
-import { DiscordTokenObject } from './../../interfaces';
 import { URLSearchParams } from 'url';
 import axios, { AxiosError } from 'axios';
 
 import { getConfig } from '../../config';
 import { constants } from '../../constants';
 import { logger } from '../../logger';
-import { getInvestor } from '../investor';
-import { getRepository } from 'typeorm';
-import { DiscordToken } from '../../../db/entity';
 import { SocialAuthError } from '../../errors/SocialAuthError';
+import { discordTokenService } from './discordTokenService';
 
 const log = logger(__filename);
 
@@ -16,14 +13,14 @@ const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_RED
   getConfig();
 
 export const discordGetGuildsService = async (
-  wallet: string,
+  investorId: number,
 ): Promise<
   Array<{
     id: string;
     name: string;
   }>
 > => {
-  const { bearer } = await discordGetTokenObject(wallet);
+  const bearer = await discordTokenService.getBearerToken(investorId);
 
   const { data } = await axios
     .get(constants.discord.getApiUrl + 'users/@me/guilds', {
@@ -37,9 +34,8 @@ export const discordGetGuildsService = async (
     });
   return data;
 };
-export const discordGetGuildMemberService = async (wallet: string, guildId: string): Promise<Array<string>> => {
-  const { bearer } = await discordGetTokenObject(wallet);
-
+export const discordGetGuildMemberService = async (investorId: number, guildId: string): Promise<Array<string>> => {
+  const bearer = await discordTokenService.getBearerToken(investorId);
   const { data } = await axios
     .get(constants.discord.getApiUrl + `users/@me/guilds/${guildId}/member`, {
       headers: {
@@ -53,11 +49,21 @@ export const discordGetGuildMemberService = async (wallet: string, guildId: stri
   return data.roles;
 };
 
-export const discordGetloginUrlService = () => {
-  return DISCORD_LOGIN_URL;
+export const discordGetLoginUrlService = () => {
+  return {
+    authorizationUrl: DISCORD_LOGIN_URL,
+  };
 };
 
-export const discordGetAccessTokenAndUserService = async (code: string, wallet: string) => {
+export const discordGetOauthDataService = async (
+  code: string,
+): Promise<{
+  discordId: string;
+  discordUsername: string;
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+}> => {
   const params = new URLSearchParams({
     client_id: DISCORD_CLIENT_ID,
     client_secret: DISCORD_CLIENT_SECRET,
@@ -79,20 +85,25 @@ export const discordGetAccessTokenAndUserService = async (code: string, wallet: 
     });
 
   const user = await getUserInfo(data.access_token);
-  await discordSaveOrUpdateToken(generateDiscordObject({ ...data, discordId: user.id }), wallet);
 
   return {
-    id: user.id,
-    username: user.username,
+    discordId: user.id,
+    discordUsername: user.username,
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token,
+    expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
   };
 };
 
 export const discordRefreshTokenService = async (
-  discordToken: DiscordToken,
-  wallet: string,
-): Promise<DiscordTokenObject> => {
+  refreshToken: string,
+): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  expiredIn: number;
+}> => {
   const params = new URLSearchParams({
-    refresh_token: discordToken.refreshToken,
+    refresh_token: refreshToken,
     client_id: DISCORD_CLIENT_ID,
     client_secret: DISCORD_CLIENT_SECRET,
     grant_type: 'refresh_token',
@@ -109,70 +120,11 @@ export const discordRefreshTokenService = async (
       throw new SocialAuthError();
     });
 
-  const discordObject = generateDiscordObject({ ...data, twitterId: discordToken.discordId });
-
-  await discordSaveOrUpdateToken(discordObject, wallet);
-
-  return discordObject;
-};
-
-const generateDiscordObject = (data): DiscordTokenObject => {
   return {
-    discordId: data.discordId,
     accessToken: data.access_token,
     refreshToken: data.refresh_token,
     expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
   };
-};
-
-const discordSaveOrUpdateToken = async (tokenObject: DiscordTokenObject, wallet: string) => {
-  let discordToken = await discordGetToken(wallet);
-
-  if (!discordToken) {
-    const investor = await getInvestor(wallet);
-    if (!investor) throw new Error(`investor with wallet doesn't exist`);
-    discordToken = new DiscordToken();
-    discordToken.investor = investor;
-  }
-
-  discordToken.discordId = tokenObject.discordId;
-  discordToken.accessToken = tokenObject.accessToken;
-  discordToken.refreshToken = tokenObject.refreshToken;
-  discordToken.expiredIn = tokenObject.expiredIn;
-
-  await getRepository(DiscordToken).save(discordToken);
-};
-
-const discordGetToken = async (wallet: string) => {
-  return getRepository(DiscordToken).findOne({
-    relations: ['investor'],
-    where: {
-      investor: {
-        wallet,
-      },
-    },
-  });
-};
-
-const discordGetTokenObject = async (wallet: string) => {
-  const discordToken = await discordGetToken(wallet);
-  if (!discordToken) throw new Error(`'discordToken doen't exist with this wallet`);
-
-  if (isDiscordTokenValid(discordToken))
-    return {
-      bearer: `Bearer ${discordToken.accessToken}`,
-      // discordId: discordToken.discordId,
-    };
-
-  const refreshedToken = await discordRefreshTokenService(discordToken, wallet);
-  return {
-    bearer: `Bearer ${refreshedToken.accessToken}`,
-    // discordId: discordToken.discordId,
-  };
-};
-
-const isDiscordTokenValid = (discordTokenObject: DiscordTokenObject) => {
-  return Math.round(Date.now() / 1000) < new Date(discordTokenObject.expiredIn).getTime();
 };
 
 const getUserInfo = async (token: string) => {

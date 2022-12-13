@@ -112,7 +112,7 @@ const updatingLoyaltyProgress = async (
         completedTask.body.additionalProgram = await startAdditionalProgram(
           loyaltyTask,
           loyaltyTask.body.additionalProgram,
-          investor.wallet,
+          investor.id,
           loyaltyProjectProgress.id,
         );
       }

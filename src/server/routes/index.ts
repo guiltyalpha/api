@@ -18,10 +18,11 @@ import { partners } from './partner';
 import { event } from './event';
 import { loyaltyEvent } from './loyaltyEvent';
 import { socials } from './socialAuth';
-import { auth } from './auth';
 import { loyalty } from './loyalty';
 import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
+import { entry } from './entry';
+import { auth } from './auth';
 
 const log = logger(__filename);
 
@@ -73,6 +74,7 @@ router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
 api.use(auth);
+api.use(entry);
 api.use(project);
 api.use(partners);
 api.use(loyalty);

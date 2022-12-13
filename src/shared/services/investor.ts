@@ -2,6 +2,28 @@ import { getRepository } from 'typeorm';
 
 import { Investor } from '../../db/entity';
 
-export const getInvestor = async (wallet: Investor['wallet']) => {
+export const getInvestor = async (wallet: string) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
 };
+
+class InvestorService {
+  getByWallet(wallet: string) {
+    return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
+  }
+  getByInvestorIdOrFail(investorId: number) {
+    return getRepository(Investor).findOneOrFail(investorId);
+  }
+
+  create() {
+    return getRepository(Investor).save({});
+  }
+
+  async getByWalletOrCreate(wallet: string) {
+    const investor = await this.getByWallet(wallet.toLocaleLowerCase());
+    if (investor) return investor;
+
+    return getRepository(Investor).save({ wallet });
+  }
+}
+
+export const investorService = new InvestorService();

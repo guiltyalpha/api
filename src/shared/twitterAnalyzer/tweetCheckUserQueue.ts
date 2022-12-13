@@ -28,7 +28,7 @@ const tweetCheckUserHandler = async (receiptHandle?: string, body?: string) => {
   const user = handlerData.uncheckedUsers.shift();
   if (!user) return;
 
-  const checkedUser = await getUserIsBotScore(handlerData.wallet, user.id, user.username);
+  const checkedUser = await getUserIsBotScore(handlerData.investorId, user.id, user.username);
   log.info(`checked user score: ${checkedUser.score}`);
   await removeTaskFromQueue(Queues.checkUser, receiptHandle);
 

@@ -1,7 +1,8 @@
-import { TwitterOauthDto } from '../../types/dto/auth/twitter';
+import { twitterTokenService } from '../../../shared/services/socials/twitterTokenService';
+import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import {
   twitterGenerateLoginUrlService,
-  twitterGetOauthTokenAndUserService,
+  twitterGetOauthTokenService,
 } from './../../../shared/services/socials/twitter';
 
 export const twitterGetLoginUrlService = async () => {
@@ -10,7 +11,22 @@ export const twitterGetLoginUrlService = async () => {
   return authObject;
 };
 
-export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterOauthDto, wallet: string) => {
-  const user = await twitterGetOauthTokenAndUserService(twitterOauthDto, wallet);
-  return user;
+export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterEntryDto, investorId: number) => {
+  const twitterOathData = await twitterGetOauthTokenService(twitterOauthDto);
+
+  const existedTwitterToken = await twitterTokenService.getByInvestorId(investorId);
+
+  if (!existedTwitterToken) {
+    await twitterTokenService.create({
+      investorId,
+      twitterId: twitterOathData.results.user_id,
+      oauthAccessToken: twitterOathData.oauthAccessToken,
+      oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
+    });
+  }
+
+  return {
+    id: twitterOathData.results.user_id,
+    username: twitterOathData.results.screen_name,
+  };
 };
