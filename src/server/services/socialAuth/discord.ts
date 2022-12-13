@@ -3,9 +3,7 @@ import { discordTokenService } from '../../../shared/services/socials/discordTok
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 
 export const discordLoginService = () => {
-  return {
-    authorizationUrl: discordGetLoginUrlService(),
-  };
+  return discordGetLoginUrlService();
 };
 
 export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto, investorId: number) => {
@@ -24,7 +22,7 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
   }
 
   return {
-    discordId: discordOathData.discordId,
-    discordUsername: discordOathData.discordUsername,
+    id: discordOathData.discordId,
+    username: discordOathData.discordUsername,
   };
 };

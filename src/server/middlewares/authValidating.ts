@@ -9,11 +9,9 @@ export const authMiddleware = (req, res, next) => {
 
   if (token) {
     const { investorId } = verify(token, APP_SECRET) as { investorId: number };
-    const { wallet } = verify(token, APP_SECRET) as { wallet: string };
 
-    if (!wallet) next(new Error('wrong token'));
+    if (!investorId) next(new Error('wrong token'));
     req.investorId = investorId;
-    req.wallet = wallet;
   }
 
   next();

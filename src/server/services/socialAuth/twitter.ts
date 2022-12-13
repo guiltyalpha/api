@@ -26,7 +26,7 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
   }
 
   return {
-    id: twitterOathData.results.user_id,
+    twitterId: twitterOathData.results.user_id,
     username: twitterOathData.results.screen_name,
   };
 };
