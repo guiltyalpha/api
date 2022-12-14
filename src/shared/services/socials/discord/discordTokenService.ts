@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
-import { DiscordToken } from '../../../db/entity';
-import { discordRefreshTokenService } from './discord';
+import { DiscordToken } from '../../../../db/entity';
+import { discordApiService } from './discordApiService';
 
 interface CreateDiscordToken {
   investorId: number;
@@ -49,7 +49,7 @@ class DiscordTokenService {
   }
 
   private async refreshAccessToken(discordTokenData: DiscordToken) {
-    const newOauthData = await discordRefreshTokenService(discordTokenData.refreshToken);
+    const newOauthData = await discordApiService.fetchRefreshToken(discordTokenData.refreshToken);
 
     discordTokenData.accessToken = newOauthData.accessToken;
     discordTokenData.refreshToken = newOauthData.refreshToken;

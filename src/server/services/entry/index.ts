@@ -1,8 +1,6 @@
 import { EntryTypesEnum } from '../../../shared/interfaces/entry';
 import { investorService } from '../../../shared/services/investor';
-import { discordGetOauthDataService, discordGetLoginUrlService } from '../../../shared/services/socials/discord';
-import { discordTokenService } from '../../../shared/services/socials/discordTokenService';
-import { discordUserService } from '../../../shared/services/socials/discordUserService';
+import { discordApiService, discordTokenService, discordUserService } from '../../../shared/services/socials/discord';
 import { twitterGenerateLoginUrlService, twitterGetOauthTokenService } from '../../../shared/services/socials/twitter';
 import { twitterTokenService } from '../../../shared/services/socials/twitterTokenService';
 import { twitterUserService } from '../../../shared/services/socials/twitterUserService';
@@ -17,7 +15,7 @@ export const getEntryUrl = async (entryType: EntryTypesEnum) => {
       return twitterGenerateLoginUrlService();
 
     case EntryTypesEnum.Discord:
-      return discordGetLoginUrlService();
+      return discordApiService.getAuthUrl();
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
   }
@@ -61,7 +59,7 @@ const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
 };
 
 const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
-  const discordOathData = await discordGetOauthDataService(discordEntryDto.code);
+  const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordEntryDto.code);
 
   const existedDiscordUser = await discordUserService.getByDiscordId(discordOathData.discordId);
   if (existedDiscordUser) {

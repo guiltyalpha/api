@@ -4,7 +4,7 @@ import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgres
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { decryptData } from '../../../shared/crypto';
 import { twitterTokenService } from '../../../shared/services/socials/twitterTokenService';
-import { discordTokenService } from '../../../shared/services/socials/discordTokenService';
+import { discordTokenService } from '../../../shared/services/socials/discord';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];

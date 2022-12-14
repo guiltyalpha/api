@@ -1,13 +1,12 @@
-import { discordGetLoginUrlService, discordGetOauthDataService } from '../../../shared/services/socials/discord';
-import { discordTokenService } from '../../../shared/services/socials/discordTokenService';
+import { discordApiService, discordTokenService } from '../../../shared/services/socials/discord';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 
 export const discordLoginService = () => {
-  return discordGetLoginUrlService();
+  return discordApiService.getAuthUrl();
 };
 
 export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto, investorId: number) => {
-  const discordOathData = await discordGetOauthDataService(discordOauthDto.code);
+  const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordOauthDto.code);
 
   const existedDiscordToken = await discordTokenService.getByInvestorId(investorId);
 
