@@ -1,0 +1,14 @@
+import { Expose } from 'class-transformer';
+import { IsOptional, IsString } from 'class-validator';
+
+export class UpdateInvestorDto {
+  @Expose()
+  @IsString()
+  @IsOptional()
+  wallet?: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  referralCode?: string;
+}

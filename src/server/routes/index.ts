@@ -23,6 +23,7 @@ import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
 import { entry } from './entry';
 import { auth } from './auth';
+import { investor } from './investor';
 
 const log = logger(__filename);
 
@@ -75,6 +76,7 @@ router.use('/', reflinkLoyaltyTask);
 
 api.use(auth);
 api.use(entry);
+api.use(investor);
 api.use(project);
 api.use(partners);
 api.use(loyalty);

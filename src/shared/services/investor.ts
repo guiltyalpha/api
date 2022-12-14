@@ -18,6 +18,10 @@ class InvestorService {
     return getRepository(Investor).save({});
   }
 
+  update(investor: Investor) {
+    return getRepository(Investor).save(investor);
+  }
+
   async getByWalletOrCreate(wallet: string) {
     const investor = await this.getByWallet(wallet.toLocaleLowerCase());
     if (investor) return investor;
