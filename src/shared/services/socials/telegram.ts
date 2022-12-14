@@ -5,7 +5,7 @@ import { TelegramUser } from '../../../db/entity';
 import { getConfig } from '../../config';
 import { constants } from '../../constants';
 import { logger } from '../../logger';
-import { getInvestor } from '../investor';
+import { investorService } from '../investor';
 
 const log = logger(__filename);
 
@@ -18,15 +18,14 @@ export const telegramGetLoginUrlService = () => {
   };
 };
 
-export const telegramSaveOrUpdateUser = async (telegramId: string, wallet: string) => {
+export const telegramSaveOrUpdateUser = async (telegramId: string, investorId: number) => {
   let telegramUser = await getRepository(TelegramUser).findOne({
-    where: { investor: { wallet } },
+    where: { investor: { id: investorId } },
     relations: ['investor'],
   });
 
   if (!telegramUser) {
-    const investor = await getInvestor(wallet);
-    if (!investor) throw new Error(`investor with wallet doesn't exist`);
+    const investor = await investorService.getByInvestorIdOrFail(investorId);
     telegramUser = new TelegramUser();
     telegramUser.investor = investor;
   }

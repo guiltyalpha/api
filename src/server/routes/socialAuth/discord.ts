@@ -21,7 +21,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
   try {
     const discordOauthDto = await bodyValidator(DiscordEntryDto, req.body);
 
-    const results = await discordAccessTokenService(discordOauthDto, req['investorId']);
+    const results = await discordAccessTokenService(discordOauthDto, req['investorId'] as number);
 
     res.send(results);
   } catch (err) {

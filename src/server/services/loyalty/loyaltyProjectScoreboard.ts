@@ -5,7 +5,7 @@ import { LoyaltyProjectsScoreboardResponse } from '../../../shared/interfaces/lo
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
-  wallet?: string,
+  investorId: number | undefined,
 ): Promise<LoyaltyProjectsScoreboardResponse> => {
   const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
     where: { linkTitle },
@@ -36,8 +36,8 @@ export const getLoyaltyProjectsScoreboard = async (
     });
   });
 
-  if (wallet) {
-    const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+  if (investorId) {
+    const investor = await getRepository(Investor).findOneOrFail({ where: { id: investorId } });
     const usersLoyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
       where: { loyaltyProjectId: loyaltyProject.id, investor },
     });

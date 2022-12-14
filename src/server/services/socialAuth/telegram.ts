@@ -9,9 +9,9 @@ export const telegramLoginService = () => {
   return telegramGetLoginUrlService();
 };
 
-export const telegramAccessTokenService = async (telegramData: any, wallet: string) => {
+export const telegramAccessTokenService = async (telegramData: any, investorId: number) => {
   if (!isUserValid(telegramData)) throw new Error('parameters is not valid');
-  await telegramSaveOrUpdateUser(telegramData.id, wallet);
+  await telegramSaveOrUpdateUser(telegramData.id, investorId);
   return {
     username: telegramData.username || telegramData.first_name || telegramData.last_name || telegramData.id,
     id: telegramData.id,

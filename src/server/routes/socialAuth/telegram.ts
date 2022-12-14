@@ -17,7 +17,7 @@ telegram.get('/login', async (req, res, next) => {
 
 telegram.post('/validate', authMiddleware, async (req, res, next) => {
   try {
-    const results = await telegramAccessTokenService(req.body, req['wallet']);
+    const results = await telegramAccessTokenService(req.body, req['investorId'] as number);
 
     res.send(results);
   } catch (err) {

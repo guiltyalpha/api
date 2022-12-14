@@ -21,7 +21,7 @@ const log = logger(__filename);
 
 const { S3_BUCKET } = getConfig();
 
-export const getLoyaltyProjects = async (investorId: number): Promise<GetLoyaltyProjects> => {
+export const getLoyaltyProjects = async (investorId: number | undefined): Promise<GetLoyaltyProjects> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
@@ -65,7 +65,7 @@ export const getLoyaltyProjects = async (investorId: number): Promise<GetLoyalty
   return response;
 };
 
-export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number) => {
+export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number | undefined) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
