@@ -2,7 +2,7 @@ import { LoyaltyTask } from '../../../db/entity';
 import { AdditionalProgram, AdditionalProgramProgress, LoyaltyTaskType } from '../../interfaces/loyalty';
 import { MentionTwitterLoyaltyTaskBody, ReTweetQuoteTwitterLoyaltyTaskBody } from '../../interfaces/loyalty/tasks';
 import { addTaskInQueue, Queues } from '../aws/sqs';
-import { twitterGetMentionsService, twitterGetQuoteReTweetsService } from '../socials/twitter';
+import { twitterApiService } from '../socials/twitter';
 
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,
@@ -57,7 +57,7 @@ export const startAdditionalProgram = async (
 const getTweetId = async (loyaltyTask: LoyaltyTask, investorId: number) => {
   if (loyaltyTask.type === LoyaltyTaskType.MentionTwitter) {
     const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
-    const mentionList = await twitterGetMentionsService(investorId);
+    const mentionList = await twitterApiService.fetchMentions(investorId);
     const taskMention = mentionList.find((aMention) =>
       aMention.mentionTwitterUserIds.includes(loyaltyTaskBody.mentionUserId),
     );
@@ -66,7 +66,7 @@ const getTweetId = async (loyaltyTask: LoyaltyTask, investorId: number) => {
   }
   if (loyaltyTask.type === LoyaltyTaskType.ReTweetQuoteTwitter) {
     const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
-    const quoteReTweets = await twitterGetQuoteReTweetsService(investorId, loyaltyTaskBody.tweetId);
+    const quoteReTweets = await twitterApiService.fetchQuotReTweets(investorId, loyaltyTaskBody.tweetId);
 
     const [quoteReTweet] = quoteReTweets.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
 

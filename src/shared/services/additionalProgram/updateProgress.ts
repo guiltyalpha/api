@@ -9,7 +9,7 @@ import {
   TweetStatsRecord,
 } from '../../interfaces/loyalty';
 import { tweetAnalyzerService } from '../../twitterAnalyzer';
-import { twitterGetListOfTweetStatusService } from '../socials/twitter';
+import { twitterApiService } from '../socials/twitter';
 
 export const updateAdditionalProgramProgress = async () => {
   if (isTimeForPurge()) {
@@ -306,7 +306,7 @@ const updateOldLoyaltyProgress = async (
   const listOfTweets = tasksWithAdditionalProgram.map(
     (completedLoyaltyTask) => completedLoyaltyTask.body.additionalProgram?.tweetId as string,
   );
-  const tweetsStatuses = await twitterGetListOfTweetStatusService(loyaltyProgress.investorId, listOfTweets);
+  const tweetsStatuses = await twitterApiService.fetchListOfTweetStatus(loyaltyProgress.investorId, listOfTweets);
 
   tasksWithAdditionalProgram.forEach((taskWithAdditionalProgram) => {
     const loyaltyTask = getLoyaltyTask(taskWithAdditionalProgram.loyaltyTaskId);

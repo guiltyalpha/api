@@ -1,18 +1,12 @@
-import { twitterTokenService } from '../../../shared/services/socials/twitterTokenService';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import {
-  twitterGenerateLoginUrlService,
-  twitterGetOauthTokenService,
-} from './../../../shared/services/socials/twitter';
+import { twitterApiService, twitterTokenService } from './../../../shared/services/socials/twitter';
 
-export const twitterGetLoginUrlService = async () => {
-  const authObject = await twitterGenerateLoginUrlService();
-
-  return authObject;
+export const twitterGetLoginUrlService = () => {
+  return twitterApiService.fetchAuthUrl();
 };
 
 export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterEntryDto, investorId: number) => {
-  const twitterOathData = await twitterGetOauthTokenService(twitterOauthDto);
+  const twitterOathData = await twitterApiService.fetchAuthData(twitterOauthDto);
 
   const existedTwitterToken = await twitterTokenService.getByInvestorId(investorId);
 

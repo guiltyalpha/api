@@ -3,7 +3,7 @@ import { getRepository } from 'typeorm';
 import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { decryptData } from '../../../shared/crypto';
-import { twitterTokenService } from '../../../shared/services/socials/twitterTokenService';
+import { twitterTokenService } from '../../../shared/services/socials/twitter';
 import { discordTokenService } from '../../../shared/services/socials/discord';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {

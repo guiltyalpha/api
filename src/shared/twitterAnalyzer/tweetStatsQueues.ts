@@ -1,16 +1,11 @@
-import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum, UserStatsObject } from '../interfaces';
+import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../interfaces';
 import { logger } from '../logger';
 import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
-  updateStructureAdditionalProgramData,
   updateTweetStatsAdditionalProgramData,
 } from '../services/additionalProgram/updateProgress';
-import {
-  twitterGetTweetLikesUsersService,
-  twitterGetTweetQuoteReTweetsUsersService,
-  twitterGetTweetReTweetsUsersService,
-} from '../services/socials/twitter';
+import { twitterApiService } from '../services/socials/twitter';
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
 
@@ -116,19 +111,19 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
 const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
   try {
     if (type === TweetStatsTypeEnum.Likes) {
-      const { data, meta } = await twitterGetTweetLikesUsersService(
+      const { data, meta } = await twitterApiService.fetchTweetLikeUsers(
         jobData.tweetAnalyzerData.wallet,
         jobData.onCheckingData.tweetId,
         jobData.onCheckingData?.paginationToken?.likes,
       );
       return { data: data || [], paginationToken: { likes: meta?.next_token } };
     }
-    const reTweetsData = await twitterGetTweetReTweetsUsersService(
+    const reTweetsData = await twitterApiService.fetchTweetReTweetUsers(
       jobData.tweetAnalyzerData.wallet,
       jobData.onCheckingData.tweetId,
       jobData.onCheckingData?.paginationToken?.reTweet,
     );
-    const quoteReTweetsData = await twitterGetTweetQuoteReTweetsUsersService(
+    const quoteReTweetsData = await twitterApiService.fetchTweetQuoteReTweetUsers(
       jobData.tweetAnalyzerData.wallet,
       jobData.onCheckingData.tweetId,
       jobData.onCheckingData?.paginationToken?.quoteReTweet,

@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { TwitterToken } from '../../../db/entity';
+import { TwitterToken } from '../../../../db/entity';
 
 interface CreateTwitterToken {
   twitterId: string;

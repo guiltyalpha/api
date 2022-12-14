@@ -3,19 +3,15 @@ import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
 } from '../../../../../shared/interfaces/loyalty/tasks';
-import {
-  twitterGetQuoteReTweetsService,
-  twitterGetReTweetsService,
-  twitterGetTwitterIdByWalletService,
-} from '../../../../../shared/services/socials/twitter';
+import { twitterApiService, twitterTokenService } from '../../../../../shared/services/socials/twitter';
 
 export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody;
 
-  const reTweets = await twitterGetReTweetsService(investorId, loyaltyTaskBody.tweetId);
-  const userTwitterId = await twitterGetTwitterIdByWalletService(investorId);
+  const reTweets = await twitterApiService.fetchReTweets(investorId, loyaltyTaskBody.tweetId);
+  const { twitterId } = await twitterTokenService.getByInvestorIdOrFail(investorId);
 
-  const isUserReTweeted = !!reTweets.find((aReTweetId) => aReTweetId === userTwitterId);
+  const isUserReTweeted = !!reTweets.find((aReTweetId) => aReTweetId === twitterId);
 
   return isUserReTweeted;
 };
@@ -23,7 +19,7 @@ export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTas
 export const isReTweetQuoteTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
 
-  const reTweets = await twitterGetQuoteReTweetsService(investorId, loyaltyTaskBody.tweetId);
+  const reTweets = await twitterApiService.fetchQuotReTweets(investorId, loyaltyTaskBody.tweetId);
 
   return reTweets.length > 0;
 };

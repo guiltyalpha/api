@@ -1,9 +1,7 @@
 import { EntryTypesEnum } from '../../../shared/interfaces/entry';
 import { investorService } from '../../../shared/services/investor';
 import { discordApiService, discordTokenService, discordUserService } from '../../../shared/services/socials/discord';
-import { twitterGenerateLoginUrlService, twitterGetOauthTokenService } from '../../../shared/services/socials/twitter';
-import { twitterTokenService } from '../../../shared/services/socials/twitterTokenService';
-import { twitterUserService } from '../../../shared/services/socials/twitterUserService';
+import { twitterTokenService, twitterUserService, twitterApiService } from '../../../shared/services/socials/twitter';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
@@ -12,7 +10,7 @@ import { generateJWTToken } from './jwt';
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
     case EntryTypesEnum.Twitter:
-      return twitterGenerateLoginUrlService();
+      return twitterApiService.fetchAuthUrl();
 
     case EntryTypesEnum.Discord:
       return discordApiService.getAuthUrl();
@@ -34,7 +32,7 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
 };
 
 const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
-  const twitterOathData = await twitterGetOauthTokenService(twitterEntryDto);
+  const twitterOathData = await twitterApiService.fetchAuthData(twitterEntryDto);
 
   const existedTwitterUser = await twitterUserService.getByTwitterId(twitterOathData.results.user_id);
   if (existedTwitterUser) {
