@@ -4,7 +4,7 @@ import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
   updateTweetStatsAdditionalProgramData,
-} from '../services/additionalProgram/updateProgress';
+} from '../services/loyalty/additionalProgram/updateProgress';
 import { twitterApiService } from '../services/socials/twitter';
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { sortTwitterUsers } from './botometer';

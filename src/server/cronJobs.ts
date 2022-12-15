@@ -4,7 +4,7 @@ import { logger } from '../shared/logger';
 import {
   endAdditionalProgramHandler,
   updateAdditionalProgramProgress,
-} from '../shared/services/additionalProgram/updateProgress';
+} from '../shared/services/loyalty/additionalProgram/updateProgress';
 import { removeOldBotometerRecords } from '../shared/twitterAnalyzer/botometerRequestCounter';
 import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';

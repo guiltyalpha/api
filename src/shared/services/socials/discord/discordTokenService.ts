@@ -40,6 +40,14 @@ class DiscordTokenService {
     return getRepository(DiscordToken).save(discordToken);
   }
 
+  async transferByOldInvestorId(oldInvestorId: number, newInvestorId: number) {
+    const oldToken = await this.getByInvestorId(oldInvestorId);
+    if (oldToken) {
+      const updatedToken = { ...oldToken, investorId: newInvestorId };
+      await this.update(updatedToken);
+    }
+  }
+
   private isAccessTokenValid(discordTokenData: DiscordToken) {
     return Math.round(Date.now() / 1000) < new Date(discordTokenData.expiredIn).getTime();
   }

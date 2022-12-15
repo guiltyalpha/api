@@ -1,6 +1,6 @@
 import { getUserIsBotScore } from './botometer';
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
-import { updateLoyaltyAdditionalProgramProgress } from '../services/additionalProgram/updateProgress';
+import { updateLoyaltyAdditionalProgramProgress } from '../services/loyalty/additionalProgram/updateProgress';
 import { logger } from '../logger';
 import { TweetCheckUserValue } from '../interfaces';
 

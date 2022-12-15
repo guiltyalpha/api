@@ -24,6 +24,10 @@ class TwitterTokenService {
     return getRepository(TwitterToken).save(twitterToken);
   }
 
+  update(twitterToken: TwitterToken) {
+    return getRepository(TwitterToken).save(twitterToken);
+  }
+
   async getCredentials(investorId: number) {
     const twitterTokenData = await this.getByInvestorIdOrFail(investorId);
     return {
@@ -31,6 +35,14 @@ class TwitterTokenService {
       oauthAccessTokenSecret: twitterTokenData.oauthAccessTokenSecret,
       twitterId: twitterTokenData.twitterId,
     };
+  }
+
+  async transferByOldInvestorId(oldInvestorId: number, newInvestorId: number) {
+    const oldToken = await this.getByInvestorId(oldInvestorId);
+    if (oldToken) {
+      const updatedToken = { ...oldToken, investorId: newInvestorId };
+      await this.update(updatedToken);
+    }
   }
 }
 export const twitterTokenService = new TwitterTokenService();

@@ -3,7 +3,7 @@ import { getRepository } from 'typeorm';
 
 import { Candidate } from '../../db/entity/Candidate';
 import { AddCandidateToWhitelistDto } from '../types/dto/WhitelistDto';
-import { investorService } from '../../shared/services/investor';
+import { investorService } from '../../shared/services/investorService';
 
 export const createCandidate = async (addCandidateToWhitelistDto: AddCandidateToWhitelistDto) => {
   const candidate = new Candidate();

@@ -1,17 +1,18 @@
 import * as correlator from 'correlation-id';
 import { getRepository } from 'typeorm';
 
-import { logger } from '../../../../shared/logger';
-import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask, Suggestion } from '../../../../db/entity';
+import { logger } from '../../../shared/logger';
+import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask, Suggestion } from '../../../db/entity';
 import {
   CompletedLoyaltyTask,
   CompletedLoyaltyTasks,
   LoyaltyTaskType,
   SuggestionStatus,
-} from '../../../../shared/interfaces/loyalty';
-import { encryptData } from '../../../../shared/crypto';
-import { CompletedSuggestionLoyaltyTaskDto } from '../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
-import { startAdditionalProgram } from '../../../../shared/services/additionalProgram/start';
+} from '../../../shared/interfaces/loyalty';
+import { encryptData } from '../../../shared/crypto';
+import { CompletedSuggestionLoyaltyTaskDto } from '../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
+import { startAdditionalProgram } from '../../../shared/services/loyalty/additionalProgram/start';
+import { loyaltyProjectProgressService } from '../../../shared/services/loyalty/loyaltyProgramProgressService';
 
 const log = logger(__filename);
 
@@ -40,6 +41,15 @@ export const updateLoyaltyProjectProgress = async (
   );
   await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
   return updatedLoyaltyProgress;
+};
+
+export const transferOldLoyaltyProgress = async (oldInvestorId: number, newInvestorId: number) => {
+  const oldLoyaltyProgresses = await loyaltyProjectProgressService.getByInvestorId(oldInvestorId);
+  const transferredLoyaltyProgresses = oldLoyaltyProgresses.map((progress) => {
+    progress.investorId = newInvestorId;
+    return progress;
+  });
+  await loyaltyProjectProgressService.updateMany(transferredLoyaltyProgresses);
 };
 
 const isTaskAlreadyInDone = (completedLoyaltyTasks: CompletedLoyaltyTasks, loyaltyTaskId: number) =>

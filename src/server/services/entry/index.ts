@@ -1,5 +1,5 @@
 import { EntryTypesEnum } from '../../../shared/interfaces/entry';
-import { investorService } from '../../../shared/services/investor';
+import { investorService } from '../../../shared/services/investorService';
 import { discordApiService, discordTokenService, discordUserService } from '../../../shared/services/socials/discord';
 import { twitterTokenService, twitterUserService, twitterApiService } from '../../../shared/services/socials/twitter';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';

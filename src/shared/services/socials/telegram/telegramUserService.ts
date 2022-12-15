@@ -11,9 +11,20 @@ class TelegramUserService {
 
   getByInvestorId(investorId: number) {
     return getRepository(TelegramUser).findOne({
-      where: { investor: { id: investorId } },
-      relations: ['investor'],
+      where: { investorId },
     });
+  }
+
+  async transferByOldInvestorId(oldInvestorId: number, newInvestorId: number) {
+    const oldToken = await this.getByInvestorId(oldInvestorId);
+    if (oldToken) {
+      const updatedToken = { ...oldToken, investorId: newInvestorId };
+      await this.update(updatedToken);
+    }
+  }
+
+  private update(telegramUser: TelegramUser) {
+    return getRepository(TelegramUser).save(telegramUser);
   }
 
   private save(telegramId: string, investorId: number) {
