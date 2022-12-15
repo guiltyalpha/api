@@ -9,7 +9,7 @@ export const discord = Router();
 
 discord.get('/login', async (req, res, next) => {
   try {
-    const loginObject = discordLoginService();
+    const loginObject = await discordLoginService();
 
     res.send(loginObject);
   } catch (err) {

@@ -32,7 +32,7 @@ class DiscordApiService {
     }
   }
 
-  async getAuthUrl() {
+  getAuthUrl() {
     return {
       authorizationUrl: DISCORD_LOGIN_URL,
     };

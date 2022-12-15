@@ -1,9 +1,11 @@
 import { EntryTypesEnum } from '../../../shared/interfaces/entry';
 import { investorService } from '../../../shared/services/investorService';
 import { discordApiService, discordTokenService, discordUserService } from '../../../shared/services/socials/discord';
+import { googleApiService } from '../../../shared/services/socials/google';
 import { twitterTokenService, twitterUserService, twitterApiService } from '../../../shared/services/socials/twitter';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
+import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { generateJWTToken } from './jwt';
 
@@ -14,6 +16,9 @@ export const getEntryUrl = async (entryType: EntryTypesEnum) => {
 
     case EntryTypesEnum.Discord:
       return discordApiService.getAuthUrl();
+
+    case EntryTypesEnum.Google:
+      return googleApiService.getAuthUrl();
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
   }
@@ -26,6 +31,10 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
 
     case EntryTypesEnum.Discord:
       return discordEntryService(entryBodyDto as DiscordEntryDto);
+
+    case EntryTypesEnum.Google:
+      return googleEntryService(entryBodyDto as GoogleEntryDto);
+
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
   }
@@ -81,4 +90,32 @@ const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   });
 
   return generateJWTToken(discordUser.investorId);
+};
+
+const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
+  const googleUser = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
+
+  // const existedDiscordUser = await discordUserService.getByDiscordId(discordOathData.discordId);
+  // if (existedDiscordUser) {
+  //   return generateJWTToken(existedDiscordUser.investorId);
+  // }
+
+  // const investor = await investorService.create();
+
+  // const discordUser = await discordUserService.create({
+  //   investorId: investor.id,
+  //   discordId: discordOathData.discordId,
+  //   discordUsername: discordOathData.discordUsername,
+  // });
+
+  // await discordTokenService.create({
+  //   investorId: investor.id,
+  //   discordId: discordOathData.discordId,
+  //   accessToken: discordOathData.accessToken,
+  //   refreshToken: discordOathData.refreshToken,
+  //   expiredIn: discordOathData.expiredIn,
+  // });
+
+  // return generateJWTToken(discordUser.investorId);
+  return {};
 };
