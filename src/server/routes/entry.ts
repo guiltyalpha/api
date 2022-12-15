@@ -4,6 +4,7 @@ import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { EntryTypesEnum } from '../../shared/interfaces/entry';
 import { checkEntryAction, getEntryUrl } from '../services/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
+import { GoogleEntryDto } from '../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
 
 export const entry = Router();
@@ -40,6 +41,8 @@ const validatorHelper = (entryType: EntryTypesEnum, body) => {
       return bodyValidator(TwitterEntryDto, body);
     case EntryTypesEnum.Discord:
       return bodyValidator(DiscordEntryDto, body);
+    case EntryTypesEnum.Google:
+      return bodyValidator(GoogleEntryDto, body);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);

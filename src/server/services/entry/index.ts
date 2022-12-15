@@ -1,7 +1,7 @@
 import { EntryTypesEnum } from '../../../shared/interfaces/entry';
 import { investorService } from '../../../shared/services/investorService';
 import { discordApiService, discordTokenService, discordUserService } from '../../../shared/services/socials/discord';
-import { googleApiService } from '../../../shared/services/socials/google';
+import { googleApiService, googleUserService } from '../../../shared/services/socials/google';
 import { twitterTokenService, twitterUserService, twitterApiService } from '../../../shared/services/socials/twitter';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
@@ -93,29 +93,20 @@ const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
 };
 
 const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
-  const googleUser = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
+  const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
+  const existedGoogleUser = await googleUserService.getByGoogleId(googleOauthData.id);
+  if (existedGoogleUser) {
+    return generateJWTToken(existedGoogleUser.investorId);
+  }
 
-  // const existedDiscordUser = await discordUserService.getByDiscordId(discordOathData.discordId);
-  // if (existedDiscordUser) {
-  //   return generateJWTToken(existedDiscordUser.investorId);
-  // }
+  const investor = await investorService.create();
 
-  // const investor = await investorService.create();
+  await googleUserService.create({
+    investorId: investor.id,
+    googleId: googleOauthData.id,
+    googleUsername: googleOauthData.name,
+    email: googleOauthData.email,
+  });
 
-  // const discordUser = await discordUserService.create({
-  //   investorId: investor.id,
-  //   discordId: discordOathData.discordId,
-  //   discordUsername: discordOathData.discordUsername,
-  // });
-
-  // await discordTokenService.create({
-  //   investorId: investor.id,
-  //   discordId: discordOathData.discordId,
-  //   accessToken: discordOathData.accessToken,
-  //   refreshToken: discordOathData.refreshToken,
-  //   expiredIn: discordOathData.expiredIn,
-  // });
-
-  // return generateJWTToken(discordUser.investorId);
-  return {};
+  return generateJWTToken(investor.id);
 };

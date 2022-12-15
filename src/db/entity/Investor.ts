@@ -19,6 +19,7 @@ import { TelegramUser } from './TelegramUser';
 import { DiscordUser } from './DiscordUser';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
+import { GoogleUser } from './GoogleUser';
 
 @Entity()
 export class Investor {
@@ -64,4 +65,7 @@ export class Investor {
 
   @OneToOne(() => TelegramUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
   telegramUser!: TelegramUser;
+
+  @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
+  googleUser!: GoogleUser;
 }

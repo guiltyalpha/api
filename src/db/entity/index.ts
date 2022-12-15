@@ -27,6 +27,7 @@ import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
+import { GoogleUser } from './GoogleUser';
 
 export const entities = [
   AuthToken,
@@ -58,6 +59,7 @@ export const entities = [
   DiscordToken,
   CheckedTwitterUsers,
   TelegramUser,
+  GoogleUser,
 ];
 
 export {
@@ -89,4 +91,5 @@ export {
   Event,
   CheckedTwitterUsers,
   TelegramUser,
+  GoogleUser,
 };
