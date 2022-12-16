@@ -7,6 +7,19 @@ import { twitterTokenService } from '../../shared/services/socials/twitter';
 import { UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
+export const getInvestorInfo = async (investorId: number) => {
+  const investor = await investorService.getByInvestorIdOrFail(investorId, [
+    'twitterUser',
+    'discordUser',
+    'googleUser',
+  ]);
+
+  return {
+    investorId: investor.id,
+    wallet: investor.wallet || null,
+  };
+};
+
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorService.getByInvestorIdOrFail(investorId);
 

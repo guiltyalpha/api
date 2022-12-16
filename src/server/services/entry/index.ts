@@ -7,7 +7,7 @@ import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import { generateEntryResponse } from './entryResponse';
+import { generateEntryResponse } from './jwt';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -45,7 +45,7 @@ const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
 
   const existedTwitterUser = await twitterUserService.getByTwitterId(twitterOathData.results.user_id);
   if (existedTwitterUser) {
-    return generateEntryResponse(existedTwitterUser);
+    return generateEntryResponse(existedTwitterUser.investorId);
   }
 
   const investor = await investorService.create();
@@ -62,7 +62,7 @@ const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
   });
 
-  return generateEntryResponse(twitterUser);
+  return generateEntryResponse(twitterUser.investorId);
 };
 
 const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
@@ -70,7 +70,7 @@ const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
 
   const existedDiscordUser = await discordUserService.getByDiscordId(discordOathData.discordId);
   if (existedDiscordUser) {
-    return generateEntryResponse(existedDiscordUser);
+    return generateEntryResponse(existedDiscordUser.investorId);
   }
 
   const investor = await investorService.create();
@@ -89,14 +89,14 @@ const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     expiredIn: discordOathData.expiredIn,
   });
 
-  return generateEntryResponse(discordUser);
+  return generateEntryResponse(discordUser.investorId);
 };
 
 const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
   const existedGoogleUser = await googleUserService.getByGoogleId(googleOauthData.id);
   if (existedGoogleUser) {
-    return generateEntryResponse(existedGoogleUser);
+    return generateEntryResponse(existedGoogleUser.investorId);
   }
 
   const investor = await investorService.create();
@@ -108,5 +108,5 @@ const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
     email: googleOauthData.email,
   });
 
-  return generateEntryResponse(googleUser);
+  return generateEntryResponse(googleUser.investorId);
 };

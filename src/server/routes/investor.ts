@@ -7,6 +7,8 @@ import { UpdateInvestorDto } from '../types/dto/InvestorDto';
 
 export const investor = Router();
 
+investor.get('/investor', authMiddleware, async (req, res) => {});
+
 investor.put('/investor', authMiddleware, async (req, res) => {
   const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
 

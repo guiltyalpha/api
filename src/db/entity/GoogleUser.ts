@@ -24,7 +24,7 @@ export class GoogleUser {
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor?: Investor;
+  investor!: Investor;
   @Column({ nullable: false })
-  investorId?: number;
+  investorId!: number;
 }
