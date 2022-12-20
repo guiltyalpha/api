@@ -11,6 +11,11 @@ export class UpdateInvestorDto {
   @IsString()
   @IsOptional()
   referralCode?: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  username?: string;
 }
 
 export interface ResponseInvestorDto {
