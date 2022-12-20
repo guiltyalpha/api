@@ -1,21 +1,22 @@
 import { isAddress } from 'web3-utils';
 
 import { investorService } from '../../shared/services/investorService';
-import { discordTokenService } from '../../shared/services/socials/discord';
-import { telegramUserService } from '../../shared/services/socials/telegram';
 import { twitterTokenService } from '../../shared/services/socials/twitter';
-import { UpdateInvestorDto } from '../types/dto/InvestorDto';
+import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
-export const getInvestorInfo = async (investorId: number) => {
-  const investor = await investorService.getByInvestorIdOrFail(investorId, [
-    'twitterUser',
-    'discordUser',
-    'googleUser',
-  ]);
+export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
+  const investorData = await investorService.getByInvestorForResponse(investorId);
 
   return {
-    wallet: investor.wallet || null,
+    wallet: investorData.wallet || null,
+    username: investorData.username || `default_${investorData.id}`, // imposable for new users
+    referralCode: null,
+    connectedAccounts: {
+      twitter: investorData.twitterTokens?.twitterUsername || null,
+      discord: investorData.discordTokens?.discordUsername || null,
+      telegram: investorData.telegramUser?.telegramUsername || null,
+    },
   };
 };
 
@@ -40,6 +41,4 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {
   await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
   await twitterTokenService.transferByOldInvestorId(oldInvestorId, newInvestorId);
-  await discordTokenService.transferByOldInvestorId(oldInvestorId, newInvestorId);
-  await telegramUserService.transferByOldInvestorId(oldInvestorId, newInvestorId);
 };

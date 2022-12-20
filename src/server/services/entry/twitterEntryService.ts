@@ -21,6 +21,7 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   await twitterTokenService.create({
     investorId: investor.id,
     twitterId: twitterOathData.results.user_id,
+    twitterUsername: twitterOathData.results.screen_name,
     oauthAccessToken: twitterOathData.oauthAccessToken,
     oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
   });

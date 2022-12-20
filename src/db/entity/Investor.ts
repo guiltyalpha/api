@@ -33,6 +33,12 @@ export class Investor {
   })
   wallet?: string;
 
+  @Column('varchar', {
+    unique: true,
+    nullable: true,
+  })
+  username!: string | null;
+
   @CreateDateColumn()
   createdAt!: Date;
 

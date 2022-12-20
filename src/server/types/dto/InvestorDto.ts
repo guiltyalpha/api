@@ -12,3 +12,14 @@ export class UpdateInvestorDto {
   @IsOptional()
   referralCode?: string;
 }
+
+export interface ResponseInvestorDto {
+  wallet: string | null;
+  username: string;
+  referralCode: string | null;
+  connectedAccounts: {
+    twitter: string | null;
+    discord: string | null;
+    telegram: string | null;
+  };
+}

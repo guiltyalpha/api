@@ -10,10 +10,16 @@ class InvestorService {
   getByWallet(wallet: string) {
     return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
   }
-  getByInvestorIdOrFail(investorId: number, relations?: string[]) {
+  getByInvestorIdOrFail(investorId: number) {
+    return getRepository(Investor).findOneOrFail(investorId);
+  }
+
+  getByInvestorForResponse(investorId: number) {
     return getRepository(Investor).findOneOrFail({
-      where: { id: investorId },
-      relations,
+      where: {
+        id: investorId,
+      },
+      relations: ['twitterTokens', 'discordTokens', 'telegramUser'],
     });
   }
 

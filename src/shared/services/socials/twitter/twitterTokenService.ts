@@ -3,6 +3,7 @@ import { TwitterToken } from '../../../../db/entity';
 
 interface CreateTwitterToken {
   twitterId: string;
+  twitterUsername: string;
   investorId: number;
   oauthAccessToken: string;
   oauthAccessTokenSecret: string;

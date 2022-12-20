@@ -14,6 +14,7 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
     await twitterTokenService.create({
       investorId,
       twitterId: twitterOathData.results.user_id,
+      twitterUsername: twitterOathData.results.screen_name,
       oauthAccessToken: twitterOathData.oauthAccessToken,
       oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
     });
