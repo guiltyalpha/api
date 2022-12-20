@@ -1,4 +1,5 @@
 import { getRepository } from 'typeorm';
+import { adjectives, animals, colors, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 
 import { Investor } from '../../db/entity';
 
@@ -23,8 +24,9 @@ class InvestorService {
     });
   }
 
-  create() {
-    return getRepository(Investor).save({});
+  async create() {
+    const randomUserName = await this.generateUniqueRandomUsername();
+    return getRepository(Investor).save({ username: randomUserName });
   }
 
   update(investor: Investor) {
@@ -36,6 +38,27 @@ class InvestorService {
     if (investor) return investor;
 
     return getRepository(Investor).save({ wallet });
+  }
+
+  private async generateUniqueRandomUsername() {
+    let isGenerated = false;
+    let name: string;
+    do {
+      const numberDictionary = NumberDictionary.generate({ min: 1000, max: 9999 });
+      name = uniqueNamesGenerator({
+        dictionaries: [adjectives, starWars, numberDictionary],
+        separator: '_',
+      });
+      const uniqueName = await this.isUsernameUnique(name);
+      if (uniqueName) isGenerated = true;
+    } while (!isGenerated);
+
+    return name;
+  }
+
+  private async isUsernameUnique(username: string) {
+    const record = await getRepository(Investor).findOne({ where: { username } });
+    return !record;
   }
 }
 

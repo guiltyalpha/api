@@ -90,6 +90,7 @@
     "swagger-ui-express": "^4.4.0",
     "tsoa": "^4.1.0",
     "typeorm": "^0.2.41",
+    "unique-names-generator": "^4.7.1",
     "web3": "^1.8.0"
   }
 }
