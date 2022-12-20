@@ -289,9 +289,12 @@ const models: TsoaRoute.Models = {
             "participation": {"dataType":"array","array":{"dataType":"refObject","ref":"Participation"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"},"required":true},
+            "twitterTokens": {"ref":"TwitterToken","required":true},
             "twitterUser": {"ref":"TwitterUser","required":true},
             "discordUser": {"ref":"DiscordUser","required":true},
+            "discordTokens": {"ref":"DiscordToken","required":true},
             "telegramUser": {"ref":"TelegramUser","required":true},
+            "googleUser": {"ref":"GoogleUser","required":true},
         },
         "additionalProperties": false,
     },
@@ -595,17 +598,29 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"array","array":{"dataType":"refAlias","ref":"CompletedLoyaltyTask"},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TwitterUser": {
+    "TwitterToken": {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
             "twitterId": {"dataType":"string","required":true},
-            "twitterName": {"dataType":"string","required":true},
             "oauthAccessToken": {"dataType":"string","required":true},
             "oauthAccessTokenSecret": {"dataType":"string","required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwitterUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "twitterId": {"dataType":"string","required":true},
+            "twitterUsername": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -616,6 +631,18 @@ const models: TsoaRoute.Models = {
             "id": {"dataType":"double","required":true},
             "discordId": {"dataType":"string","required":true},
             "discordUsername": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DiscordToken": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "discordId": {"dataType":"string","required":true},
             "accessToken": {"dataType":"string","required":true},
             "refreshToken": {"dataType":"string","required":true},
             "expiredIn": {"dataType":"double","required":true},
@@ -633,6 +660,20 @@ const models: TsoaRoute.Models = {
             "telegramId": {"dataType":"string","required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "GoogleUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "googleId": {"dataType":"string","required":true},
+            "googleUsername": {"dataType":"string","required":true},
+            "email": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },

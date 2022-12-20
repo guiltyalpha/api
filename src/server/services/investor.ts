@@ -15,7 +15,6 @@ export const getInvestorInfo = async (investorId: number) => {
   ]);
 
   return {
-    investorId: investor.id,
     wallet: investor.wallet || null,
   };
 };
