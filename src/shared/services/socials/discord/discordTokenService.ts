@@ -40,6 +40,10 @@ class DiscordTokenService {
     return getRepository(DiscordToken).save(discordToken);
   }
 
+  delete(discordToken: DiscordToken) {
+    return getRepository(DiscordToken).remove(discordToken);
+  }
+
   private isAccessTokenValid(discordTokenData: DiscordToken) {
     return Math.round(Date.now() / 1000) < new Date(discordTokenData.expiredIn).getTime();
   }

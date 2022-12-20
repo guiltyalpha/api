@@ -25,3 +25,10 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
     username: twitterOathData.results.screen_name,
   };
 };
+
+export const twitterDisconnectUserService = async (investorId: number) => {
+  const twitterToken = await twitterTokenService.getByInvestorId(investorId);
+  if (!twitterToken) throw new Error('User does not have twitter token');
+
+  await twitterTokenService.delete(twitterToken);
+};

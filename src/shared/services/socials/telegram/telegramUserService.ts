@@ -15,8 +15,8 @@ class TelegramUserService {
     });
   }
 
-  private update(telegramUser: TelegramUser) {
-    return getRepository(TelegramUser).save(telegramUser);
+  delete(telegramUser: TelegramUser) {
+    return getRepository(TelegramUser).remove(telegramUser);
   }
 
   private save(telegramId: string, investorId: number) {

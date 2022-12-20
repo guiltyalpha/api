@@ -25,3 +25,10 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
     username: discordOathData.discordUsername,
   };
 };
+
+export const discordDisconnectUserService = async (investorId: number) => {
+  const discordTokens = await discordTokenService.getByInvestorId(investorId);
+  if (!discordTokens) throw new Error('User does not have discord data');
+
+  await discordTokenService.delete(discordTokens);
+};

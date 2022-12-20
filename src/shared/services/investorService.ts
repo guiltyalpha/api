@@ -44,7 +44,7 @@ class InvestorService {
     let isGenerated = false;
     let name: string;
     do {
-      const numberDictionary = NumberDictionary.generate({ min: 1000, max: 9999 });
+      const numberDictionary = NumberDictionary.generate({ min: 10, max: 9999 });
       name = uniqueNamesGenerator({
         dictionaries: [adjectives, starWars, numberDictionary],
         separator: '_',

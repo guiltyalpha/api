@@ -29,6 +29,10 @@ class TwitterTokenService {
     return getRepository(TwitterToken).save(twitterToken);
   }
 
+  delete(twitterToken: TwitterToken) {
+    return getRepository(TwitterToken).remove(twitterToken);
+  }
+
   async getCredentials(investorId: number) {
     const twitterTokenData = await this.getByInvestorIdOrFail(investorId);
     return {

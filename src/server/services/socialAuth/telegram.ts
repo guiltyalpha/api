@@ -14,3 +14,10 @@ export const telegramAccessTokenService = async (telegramData: any, investorId: 
     id: telegramData.id,
   };
 };
+
+export const telegramDisconnectUserService = async (investorId: number) => {
+  const telegramUser = await telegramUserService.getByInvestorId(investorId);
+  if (!telegramUser) throw new Error('User does not have telegram data');
+
+  await telegramUserService.delete(telegramUser);
+};
