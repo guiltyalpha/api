@@ -19,6 +19,13 @@ class TelegramUserService {
     return getRepository(TelegramUser).remove(telegramUser);
   }
 
+  async isAccountUsed(telegramId: string) {
+    const record = await getRepository(TelegramUser).findOne({
+      where: { telegramId },
+    });
+    return !!record;
+  }
+
   private save(telegramId: string, investorId: number) {
     const telegramUser = getRepository(TelegramUser).create({
       investorId,

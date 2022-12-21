@@ -1,3 +1,4 @@
+import { SocialConnectionError } from '../../../shared/errors/socialConnectionError';
 import { discordApiService, discordTokenService } from '../../../shared/services/socials/discord';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 
@@ -11,6 +12,8 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
   const existedDiscordToken = await discordTokenService.getByInvestorId(investorId);
 
   if (!existedDiscordToken) {
+    const accountUsed = await discordTokenService.isAccountUsed(discordOathData.discordId);
+    if (accountUsed) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
     await discordTokenService.create({
       investorId,
       discordId: discordOathData.discordId,

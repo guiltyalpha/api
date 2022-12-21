@@ -1,3 +1,4 @@
+import { SocialConnectionError } from '../../../shared/errors/socialConnectionError';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService, twitterTokenService } from './../../../shared/services/socials/twitter';
 
@@ -11,6 +12,8 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
   const existedTwitterToken = await twitterTokenService.getByInvestorId(investorId);
 
   if (!existedTwitterToken) {
+    const accountUsed = await twitterTokenService.isAccountUsed(twitterOathData.results.user_id);
+    if (accountUsed) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
     await twitterTokenService.create({
       investorId,
       twitterId: twitterOathData.results.user_id,

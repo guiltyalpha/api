@@ -18,13 +18,16 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     twitterUsername: twitterOathData.results.screen_name,
   });
 
-  await twitterTokenService.create({
-    investorId: investor.id,
-    twitterId: twitterOathData.results.user_id,
-    twitterUsername: twitterOathData.results.screen_name,
-    oauthAccessToken: twitterOathData.oauthAccessToken,
-    oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
-  });
+  const accountUsed = await twitterTokenService.isAccountUsed(twitterOathData.results.user_id);
+  if (!accountUsed) {
+    await twitterTokenService.create({
+      investorId: investor.id,
+      twitterId: twitterOathData.results.user_id,
+      twitterUsername: twitterOathData.results.screen_name,
+      oauthAccessToken: twitterOathData.oauthAccessToken,
+      oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
+    });
+  }
 
   return generateEntryResponse(twitterUser.investorId, twitterUser.twitterUsername);
 };

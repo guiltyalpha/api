@@ -49,5 +49,10 @@ class TwitterTokenService {
       await this.update(updatedToken);
     }
   }
+
+  async isAccountUsed(twitterId: string) {
+    const token = await this.getByTwitterId(twitterId);
+    return !!token;
+  }
 }
 export const twitterTokenService = new TwitterTokenService();

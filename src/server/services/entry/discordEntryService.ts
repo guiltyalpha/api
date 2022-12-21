@@ -19,13 +19,16 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     discordUsername: discordOathData.discordUsername,
   });
 
-  await discordTokenService.create({
-    investorId: investor.id,
-    discordId: discordOathData.discordId,
-    accessToken: discordOathData.accessToken,
-    refreshToken: discordOathData.refreshToken,
-    expiredIn: discordOathData.expiredIn,
-  });
+  const accountUsed = await discordTokenService.isAccountUsed(discordOathData.discordId);
+  if (!accountUsed) {
+    await discordTokenService.create({
+      investorId: investor.id,
+      discordId: discordOathData.discordId,
+      accessToken: discordOathData.accessToken,
+      refreshToken: discordOathData.refreshToken,
+      expiredIn: discordOathData.expiredIn,
+    });
+  }
 
   return generateEntryResponse(discordUser.investorId, discordUser.discordUsername);
 };

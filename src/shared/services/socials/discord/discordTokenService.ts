@@ -44,6 +44,11 @@ class DiscordTokenService {
     return getRepository(DiscordToken).remove(discordToken);
   }
 
+  async isAccountUsed(discordId: string) {
+    const account = await this.getByDiscordId(discordId);
+    return !!account;
+  }
+
   private isAccessTokenValid(discordTokenData: DiscordToken) {
     return Math.round(Date.now() / 1000) < new Date(discordTokenData.expiredIn).getTime();
   }
