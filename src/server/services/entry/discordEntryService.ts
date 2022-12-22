@@ -24,6 +24,7 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     await discordTokenService.create({
       investorId: investor.id,
       discordId: discordOathData.discordId,
+      discordUsername: discordOathData.discordUsername,
       accessToken: discordOathData.accessToken,
       refreshToken: discordOathData.refreshToken,
       expiredIn: discordOathData.expiredIn,

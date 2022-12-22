@@ -1,6 +1,8 @@
 import { isAddress } from 'web3-utils';
 
 import { investorService } from '../../shared/services/investorService';
+import { discordTokenService } from '../../shared/services/socials/discord';
+import { telegramUserService } from '../../shared/services/socials/telegram';
 import { twitterTokenService } from '../../shared/services/socials/twitter';
 import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
@@ -44,4 +46,14 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {
   await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
+
+  // remove old tokens
+  const twitterToken = await twitterTokenService.getByInvestorId(oldInvestorId);
+  if (twitterToken) await twitterTokenService.delete(twitterToken);
+
+  const discordToken = await discordTokenService.getByInvestorId(oldInvestorId);
+  if (discordToken) await discordTokenService.delete(discordToken);
+
+  const telegramUser = await telegramUserService.getByInvestorId(oldInvestorId);
+  if (telegramUser) await telegramUserService.delete(telegramUser);
 };

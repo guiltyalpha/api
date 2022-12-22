@@ -6,6 +6,7 @@ import { discordApiService } from './discordApiService';
 interface CreateDiscordToken {
   investorId: number;
   discordId: string;
+  discordUsername: string;
   accessToken: string;
   refreshToken: string;
   expiredIn: number;

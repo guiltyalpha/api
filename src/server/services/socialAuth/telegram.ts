@@ -28,8 +28,9 @@ export const telegramDisconnectUserService = async (investorId: number) => {
 
 const getUsername = (telegramData) => {
   if (telegramData.username) return telegramData.username;
-  if (telegramData.first_name || telegramData.last_name)
-    return telegramData.first_name + telegramData.first_name ? ' ' : '' + telegramData.last_name;
+  if (telegramData.first_name && telegramData.last_name) return telegramData.first_name + telegramData.last_name;
+  if (telegramData.first_name) return telegramData.first_name;
+  if (telegramData.last_name) return telegramData.last_name;
 
   return telegramData.id;
 };
