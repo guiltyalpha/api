@@ -12,7 +12,7 @@ export const telegramAccessTokenService = async (telegramData: any, investorId: 
   const accountUsed = await telegramUserService.isAccountUsed(telegramData.id);
   if (accountUsed) throw new SocialConnectionError('Account already in use', getUsername(telegramData));
 
-  await telegramUserService.store(telegramData.id, investorId);
+  await telegramUserService.store(telegramData.id, getUsername(telegramData), investorId);
   return {
     username: getUsername(telegramData),
     id: telegramData.id,

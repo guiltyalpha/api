@@ -2,11 +2,11 @@ import { getRepository } from 'typeorm';
 import { TelegramUser } from '../../../../db/entity';
 
 class TelegramUserService {
-  async store(telegramId: string, investorId: number) {
+  async store(telegramId: string, username: string, investorId: number) {
     const savedTelegramTokenUser = await this.getByInvestorId(investorId);
     if (savedTelegramTokenUser) return;
 
-    await this.save(telegramId, investorId);
+    await this.save(telegramId, username, investorId);
   }
 
   getByInvestorId(investorId: number) {
@@ -26,10 +26,11 @@ class TelegramUserService {
     return !!record;
   }
 
-  private save(telegramId: string, investorId: number) {
+  private save(telegramId: string, telegramUsername: string, investorId: number) {
     const telegramUser = getRepository(TelegramUser).create({
       investorId,
       telegramId,
+      telegramUsername,
     });
 
     return getRepository(TelegramUser).save(telegramUser);
