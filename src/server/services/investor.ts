@@ -29,7 +29,11 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     if (!investor.wallet) {
       // try to find old investor with same wallet
       const oldInvestor = await investorService.getByWallet(updatedInvestorDto.wallet);
-      if (oldInvestor) await transferOldProgress(oldInvestor.id, investorId);
+      if (oldInvestor) {
+        oldInvestor.wallet = null;
+        await investorService.update(oldInvestor);
+        await transferOldProgress(oldInvestor.id, investorId);
+      }
     }
   }
 
@@ -40,5 +44,4 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {
   await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
-  await twitterTokenService.transferByOldInvestorId(oldInvestorId, newInvestorId);
 };

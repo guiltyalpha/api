@@ -10,7 +10,7 @@ class LoyaltyProjectProgressService {
     });
   }
 
-  updateMany(loyaltyProgresses: LoyaltyProjectProgress[]) {
+  update(loyaltyProgresses: LoyaltyProjectProgress) {
     return getRepository(LoyaltyProjectProgress).save(loyaltyProgresses);
   }
 }

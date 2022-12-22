@@ -1,9 +1,11 @@
 import * as correlator from 'correlation-id';
-import { getRepository } from 'typeorm';
+import { getRepository, In } from 'typeorm';
 
 import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask, Suggestion } from '../../../db/entity';
 import {
+  AdditionalLoyaltyTaskBody,
+  AdditionalProgram,
   CompletedLoyaltyTask,
   CompletedLoyaltyTasks,
   LoyaltyTaskType,
@@ -13,6 +15,7 @@ import { encryptData } from '../../../shared/crypto';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 import { startAdditionalProgram } from '../../../shared/services/loyalty/additionalProgram/start';
 import { loyaltyProjectProgressService } from '../../../shared/services/loyalty/loyaltyProgramProgressService';
+import { calculateTaskOldAdditionalPoints } from '../../../shared/services/loyalty/additionalProgram/updateProgress';
 
 const log = logger(__filename);
 
@@ -45,11 +48,66 @@ export const updateLoyaltyProjectProgress = async (
 
 export const transferOldLoyaltyProgress = async (oldInvestorId: number, newInvestorId: number) => {
   const oldLoyaltyProgresses = await loyaltyProjectProgressService.getByInvestorId(oldInvestorId);
-  const transferredLoyaltyProgresses = oldLoyaltyProgresses.map((progress) => {
-    progress.investorId = newInvestorId;
-    return progress;
+
+  oldLoyaltyProgresses.map(async (progress) => {
+    const { updatedProgress } = await undoneActiveTasksWithAdditionalProgram(progress);
+    updatedProgress.investorId = newInvestorId;
+    await loyaltyProjectProgressService.update(progress);
   });
-  await loyaltyProjectProgressService.updateMany(transferredLoyaltyProgresses);
+};
+
+export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyProjectProgress) => {
+  let isChanged = false;
+  const progressWithTasksForUndone = progress.completedLoyaltyTasks.filter(
+    (clt) => clt.body.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
+  );
+
+  if (progressWithTasksForUndone.length > 0) {
+    isChanged = true;
+    const pointsDiff = await calculateAdditionalProgramTaskPoints(progressWithTasksForUndone);
+    progress.earnedPoints -= pointsDiff;
+
+    progress.completedLoyaltyTasks = progress.completedLoyaltyTasks.filter(
+      (clt) => !progressWithTasksForUndone.find((task) => task.loyaltyTaskId === clt.loyaltyTaskId),
+    );
+  }
+
+  return { updatedProgress: progress, isChanged };
+};
+
+const calculateAdditionalProgramTaskPoints = async (progressForUndone: CompletedLoyaltyTask[]) => {
+  let sum = 0;
+  const tasksId = progressForUndone.map((taskProgress) => taskProgress.loyaltyTaskId);
+  const tasks = await getRepository(LoyaltyTask).find({
+    where: {
+      id: In(tasksId),
+    },
+  });
+  progressForUndone.forEach((taskProgress) => {
+    if (
+      taskProgress?.body &&
+      (typeof taskProgress.body.additionalProgram?.likes === 'number' ||
+        typeof taskProgress.body.additionalProgram?.reTweets === 'number')
+    ) {
+      const loyaltyTask = tasks.find((task) => task.id === taskProgress.loyaltyTaskId);
+      if (!loyaltyTask) return;
+
+      const taskBody = loyaltyTask.body as AdditionalLoyaltyTaskBody;
+      if (!taskBody.additionalProgram) return;
+
+      const totalEarned = calculateTaskOldAdditionalPoints(
+        loyaltyTask.points,
+        taskBody.additionalProgram,
+        taskProgress,
+      );
+      sum += totalEarned;
+      return;
+    }
+
+    sum += taskProgress.body.additionalProgram?.earnedPoints || 0;
+  });
+
+  return sum;
 };
 
 const isTaskAlreadyInDone = (completedLoyaltyTasks: CompletedLoyaltyTasks, loyaltyTaskId: number) =>

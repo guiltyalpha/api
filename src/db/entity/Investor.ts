@@ -31,7 +31,7 @@ export class Investor {
     transformer: encrypt,
     nullable: true,
   })
-  wallet?: string;
+  wallet!: string | null;
 
   @Column('varchar', {
     unique: true,

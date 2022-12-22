@@ -42,14 +42,6 @@ class TwitterTokenService {
     };
   }
 
-  async transferByOldInvestorId(oldInvestorId: number, newInvestorId: number) {
-    const oldToken = await this.getByInvestorId(oldInvestorId);
-    if (oldToken) {
-      const updatedToken = { ...oldToken, investorId: newInvestorId };
-      await this.update(updatedToken);
-    }
-  }
-
   async isAccountUsed(twitterId: string) {
     const token = await this.getByTwitterId(twitterId);
     return !!token;
