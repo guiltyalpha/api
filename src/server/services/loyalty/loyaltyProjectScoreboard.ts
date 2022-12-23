@@ -5,7 +5,7 @@ import { LoyaltyProjectsScoreboardResponse } from '../../../shared/interfaces/lo
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
-  wallet?: string,
+  investorId: number | undefined,
 ): Promise<LoyaltyProjectsScoreboardResponse> => {
   const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
     where: { linkTitle },
@@ -29,20 +29,22 @@ export const getLoyaltyProjectsScoreboard = async (
     response.scoreboard.push({
       id: aProgressRecord.id,
       place: index + 1,
-      wallet: walletShortener(aProgressRecord.investor.wallet),
+      wallet: aProgressRecord.investor.wallet
+        ? walletShortener(aProgressRecord.investor.wallet)
+        : aProgressRecord.investor.username || `default_${aProgressRecord.investor.id}`,
       earnedPoints: aProgressRecord.earnedPoints,
       projectTasksCount: getProjectTasksCount(loyaltyProject),
       completedProjectTasksCount: getCompletedTasksCount(aProgressRecord),
     });
   });
 
-  if (wallet) {
-    const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+  if (investorId) {
+    const investor = await getRepository(Investor).findOneOrFail({ where: { id: investorId } });
     const usersLoyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
       where: { loyaltyProjectId: loyaltyProject.id, investor },
     });
     response.userInfo = {
-      wallet: investor.wallet,
+      wallet: investor.wallet || 'empty',
       earnedPoints: usersLoyaltyProjectProgress?.earnedPoints || 0,
       projectTasksCount: getProjectTasksCount(loyaltyProject),
       completedProjectTasksCount: usersLoyaltyProjectProgress ? getCompletedTasksCount(usersLoyaltyProjectProgress) : 0,
@@ -52,7 +54,8 @@ export const getLoyaltyProjectsScoreboard = async (
   return response;
 };
 
-const walletShortener = (wallet: string) => `${wallet.slice(0, 4)}...${wallet.slice(-4)}`;
+const walletShortener = (wallet: string | undefined) =>
+  wallet ? `${wallet.slice(0, 4)}...${wallet.slice(-4)}` : 'empty';
 
 const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
   return loyaltyProject.loyaltyTasks?.length || 0;

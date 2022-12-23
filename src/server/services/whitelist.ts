@@ -51,7 +51,7 @@ const isWalletWhitelisted = async (wallet: Investor['wallet'], projectId: Projec
     .from(Candidate, 'candidate')
     .innerJoin(Investor, 'investor', 'investor.id = candidate."investorId"')
     .where('candidate.projectId = :projectId', { projectId })
-    .andWhere('investor.wallet = :wallet', { wallet: wallet.toLowerCase() })
+    .andWhere('investor.wallet = :wallet', { wallet: wallet?.toLowerCase() })
     .execute();
 
   return !!candidate.length;

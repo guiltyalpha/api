@@ -241,6 +241,21 @@ export class MainConfigDto {
   @IsInt()
   @IsNotEmpty()
   BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CALLBACK_URL!: string;
 }
 
 interface MergedConfig extends MainConfigDto {}

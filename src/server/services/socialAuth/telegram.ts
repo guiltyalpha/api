@@ -1,34 +1,36 @@
-import { HmacSHA256, SHA256 } from 'crypto-js';
-
-import { getConfig } from '../../config';
-import { telegramGetLoginUrlService, telegramSaveOrUpdateUser } from '../../../shared/services/socials/telegram';
-
-const { TELEGRAM_BOT_TOKEN } = getConfig();
+import { SocialConnectionError } from '../../../shared/errors/socialConnectionError';
+import { telegramUserService } from '../../../shared/services/socials/telegram';
+import { telegramAuthService } from '../../../shared/services/socials/telegram/telegramAuthService';
 
 export const telegramLoginService = () => {
-  return telegramGetLoginUrlService();
+  return telegramAuthService.getUrl();
 };
 
-export const telegramAccessTokenService = async (telegramData: any, wallet: string) => {
-  if (!isUserValid(telegramData)) throw new Error('parameters is not valid');
-  await telegramSaveOrUpdateUser(telegramData.id, wallet);
+export const telegramAccessTokenService = async (telegramData: any, investorId: number) => {
+  if (!telegramAuthService.isValid(telegramData)) throw new Error('parameters is not valid');
+
+  const accountUsed = await telegramUserService.isAccountUsed(telegramData.id);
+  if (accountUsed) throw new SocialConnectionError('Account already in use', getUsername(telegramData));
+
+  await telegramUserService.store(telegramData.id, getUsername(telegramData), investorId);
   return {
-    username: telegramData.username || telegramData.first_name || telegramData.last_name || telegramData.id,
+    username: getUsername(telegramData),
     id: telegramData.id,
   };
 };
 
-const isUserValid = (telegramOauthDto: any) => {
-  const { hash: checkHash } = telegramOauthDto;
+export const telegramDisconnectUserService = async (investorId: number) => {
+  const telegramUser = await telegramUserService.getByInvestorId(investorId);
+  if (!telegramUser) throw new Error('User does not have telegram data');
 
-  const dataCheckArr = Object.keys(telegramOauthDto)
-    .filter((key) => key !== 'hash')
-    .map((key) => `${key}=${telegramOauthDto[key]}`)
-    .sort()
-    .join('\n');
+  await telegramUserService.delete(telegramUser);
+};
 
-  const secretKey = SHA256(TELEGRAM_BOT_TOKEN);
-  const hash = String(HmacSHA256(dataCheckArr, secretKey));
+const getUsername = (telegramData) => {
+  if (telegramData.username) return telegramData.username;
+  if (telegramData.first_name && telegramData.last_name) return telegramData.first_name + telegramData.last_name;
+  if (telegramData.first_name) return telegramData.first_name;
+  if (telegramData.last_name) return telegramData.last_name;
 
-  return hash === checkHash; // returns true if hash is valid
+  return telegramData.id;
 };

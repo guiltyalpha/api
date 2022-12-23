@@ -21,7 +21,7 @@ import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../../shared/interfaces/loyalty/tasks';
-import { calculateTaskOldAdditionalPoints } from '../../../../shared/services/additionalProgram/updateProgress';
+import { calculateTaskOldAdditionalPoints } from '../../../../shared/services/loyalty/additionalProgram/updateProgress';
 
 const config = getConfig();
 

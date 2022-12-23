@@ -1,4 +1,5 @@
 import { getRepository } from 'typeorm';
+
 import { logger } from '../../../shared/logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
@@ -20,16 +21,16 @@ const log = logger(__filename);
 
 const { S3_BUCKET } = getConfig();
 
-export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<GetLoyaltyProjects> => {
+export const getLoyaltyProjects = async (investorId: number | undefined): Promise<GetLoyaltyProjects> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
   const loyaltyProjects = await getRepository(LoyaltyProject).find({
-    relations: ['loyaltyTasks', 'loyaltyProjectProgresses'],
+    relations: ['loyaltyTasks'],
   });
 
   const investor = await getRepository(Investor).findOne({
-    where: { wallet },
+    where: { id: investorId },
     relations: ['loyaltyProjectProgresses'],
   });
 
@@ -64,10 +65,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
   return response;
 };
 
-export const getLoyaltyProject = async (
-  linkTitle: LoyaltyProject['linkTitle'],
-  wallet: Investor['wallet'] | undefined,
-) => {
+export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number | undefined) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
@@ -77,7 +75,7 @@ export const getLoyaltyProject = async (
       relations: ['loyaltyTasks'],
     });
     const investor = await getRepository(Investor).findOne({
-      where: { wallet },
+      where: { id: investorId },
       relations: ['loyaltyProjectProgresses'],
     });
 

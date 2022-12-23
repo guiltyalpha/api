@@ -201,7 +201,7 @@ export interface AnalyzingData {
 }
 
 export interface TweetAnalyzerDto {
-  wallet: string;
+  investorId: number;
   analyzingData: AnalyzingData[];
 }
 
@@ -212,7 +212,7 @@ export interface TweetAnalyzingProgress {
 }
 
 export interface TweetCheckUserValue {
-  wallet: string;
+  investorId: number;
   loyaltyProgressId: number;
   loyaltyTaskId: number;
   type: TweetStatsTypeEnum;

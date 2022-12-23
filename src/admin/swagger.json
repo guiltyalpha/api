@@ -755,10 +755,12 @@
 						"format": "double"
 					},
 					"wallet": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
-					"nonce": {
-						"type": "string"
+					"username": {
+						"type": "string",
+						"nullable": true
 					},
 					"createdAt": {
 						"type": "string",
@@ -795,20 +797,36 @@
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
 					},
+					"twitterUser": {
+						"$ref": "#/components/schemas/TwitterUser"
+					},
+					"discordUser": {
+						"$ref": "#/components/schemas/DiscordUser"
+					},
+					"discordTokens": {
+						"$ref": "#/components/schemas/DiscordToken"
+					},
 					"telegramUser": {
 						"$ref": "#/components/schemas/TelegramUser"
+					},
+					"googleUser": {
+						"$ref": "#/components/schemas/GoogleUser"
 					}
 				},
 				"required": [
 					"id",
 					"wallet",
-					"nonce",
+					"username",
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
 					"suggestions",
 					"twitterTokens",
-					"telegramUser"
+					"twitterUser",
+					"discordUser",
+					"discordTokens",
+					"telegramUser",
+					"googleUser"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1706,6 +1724,10 @@
 					"twitterId": {
 						"type": "string"
 					},
+					"twitterUsername": {
+						"type": "string",
+						"nullable": true
+					},
 					"oauthAccessToken": {
 						"type": "string"
 					},
@@ -1727,8 +1749,125 @@
 				"required": [
 					"id",
 					"twitterId",
+					"twitterUsername",
 					"oauthAccessToken",
 					"oauthAccessTokenSecret",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwitterUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"twitterId": {
+						"type": "string"
+					},
+					"twitterUsername": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"twitterId",
+					"twitterUsername",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DiscordUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"discordId": {
+						"type": "string"
+					},
+					"discordUsername": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"discordId",
+					"discordUsername",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DiscordToken": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"discordId": {
+						"type": "string"
+					},
+					"discordUsername": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"refreshToken": {
+						"type": "string"
+					},
+					"expiredIn": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"discordId",
+					"discordUsername",
+					"accessToken",
+					"refreshToken",
+					"expiredIn",
 					"createdAt"
 				],
 				"type": "object",
@@ -1743,6 +1882,10 @@
 					"telegramId": {
 						"type": "string"
 					},
+					"telegramUsername": {
+						"type": "string",
+						"nullable": true
+					},
 					"investor": {
 						"$ref": "#/components/schemas/Investor"
 					},
@@ -1753,7 +1896,47 @@
 				},
 				"required": [
 					"id",
-					"telegramId"
+					"telegramId",
+					"telegramUsername"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"GoogleUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"googleId": {
+						"type": "string"
+					},
+					"googleUsername": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"googleId",
+					"googleUsername",
+					"email",
+					"createdAt",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false

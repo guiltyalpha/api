@@ -1,16 +1,11 @@
-import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum, UserStatsObject } from '../interfaces';
+import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../interfaces';
 import { logger } from '../logger';
 import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
-  updateStructureAdditionalProgramData,
   updateTweetStatsAdditionalProgramData,
-} from '../services/additionalProgram/updateProgress';
-import {
-  twitterGetTweetLikesUsersService,
-  twitterGetTweetQuoteReTweetsUsersService,
-  twitterGetTweetReTweetsUsersService,
-} from '../services/socials/twitter';
+} from '../services/loyalty/additionalProgram/updateProgress';
+import { twitterApiService } from '../services/socials/twitter';
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
 import { TweetStatsRecord } from '../interfaces/loyalty';
@@ -66,7 +61,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
     }
     return await saveNewUsersAndAddInCheckQueue(
       type,
-      handlerData.tweetAnalyzerData.wallet,
+      handlerData.tweetAnalyzerData.investorId,
       handlerData.onCheckingData,
       newUsers,
     );
@@ -76,7 +71,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   await addTaskInQueue(Queues[type], handlerData);
   await saveNewUsersAndAddInCheckQueue(
     type,
-    handlerData.tweetAnalyzerData.wallet,
+    handlerData.tweetAnalyzerData.investorId,
     handlerData.onCheckingData,
     newUsers,
   );
@@ -122,19 +117,19 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
 const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
   try {
     if (type === TweetStatsTypeEnum.Likes) {
-      const { data, meta } = await twitterGetTweetLikesUsersService(
+      const { data, meta } = await twitterApiService.fetchTweetLikeUsers(
         jobData.tweetAnalyzerData.wallet,
         jobData.onCheckingData.tweetId,
         jobData.onCheckingData?.paginationToken?.likes,
       );
       return { data: data || [], paginationToken: { likes: meta?.next_token } };
     }
-    const reTweetsData = await twitterGetTweetReTweetsUsersService(
+    const reTweetsData = await twitterApiService.fetchTweetReTweetUsers(
       jobData.tweetAnalyzerData.wallet,
       jobData.onCheckingData.tweetId,
       jobData.onCheckingData?.paginationToken?.reTweet,
     );
-    const quoteReTweetsData = await twitterGetTweetQuoteReTweetsUsersService(
+    const quoteReTweetsData = await twitterApiService.fetchTweetQuoteReTweetUsers(
       jobData.tweetAnalyzerData.wallet,
       jobData.onCheckingData.tweetId,
       jobData.onCheckingData?.paginationToken?.quoteReTweet,
@@ -153,7 +148,7 @@ const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
 
 const saveNewUsersAndAddInCheckQueue = async (
   type: TweetStatsTypeEnum,
-  wallet: string,
+  investorId: number,
   onCheckingData: AnalyzingData,
   newUsers,
 ) => {
@@ -173,7 +168,7 @@ const saveNewUsersAndAddInCheckQueue = async (
 
     if (uncheckedUsers.length > 0) {
       await addTaskInQueue(Queues.checkUser, {
-        wallet,
+        investorId,
         type,
         loyaltyProgressId: onCheckingData.loyaltyProgressId,
         loyaltyTaskId: onCheckingData.loyaltyTaskId,
