@@ -1,4 +1,4 @@
-import { SocialConnectionError } from '../../../shared/errors/socialConnectionError';
+import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
 import { discordApiService, discordTokenService } from '../../../shared/services/socials/discord';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 

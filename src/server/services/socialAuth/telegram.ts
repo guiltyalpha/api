@@ -1,4 +1,4 @@
-import { SocialConnectionError } from '../../../shared/errors/socialConnectionError';
+import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
 import { telegramUserService } from '../../../shared/services/socials/telegram';
 import { telegramAuthService } from '../../../shared/services/socials/telegram/telegramAuthService';
 
