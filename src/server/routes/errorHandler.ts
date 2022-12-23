@@ -1,6 +1,6 @@
 import { ErrorRequestHandler } from 'express';
 import { JsonWebTokenError } from 'jsonwebtoken';
-import { SocialConnectionError } from '../../shared/errors/socialConnectionError';
+import { SocialConnectionError } from '../../shared/errors/SocialConnectionError';
 
 import { errorToLoggerProps, logger } from '../../shared/logger';
 

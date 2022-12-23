@@ -1,4 +1,4 @@
-import { SocialConnectionError } from '../../../shared/errors/socialConnectionError';
+import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
 import { loyaltyProjectProgressService } from '../../../shared/services/loyalty/loyaltyProgramProgressService';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
