@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { getRepository } from 'typeorm';
 
 import {
@@ -193,7 +194,7 @@ const referralLinkTaskBody = (
     description: loyaltyTask.body.description,
     redirectLink:
       `${config.APP_HOST}reflink/` +
-      encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+      encryptRefLink(`${loyaltyTask.id}:${investorId}:${parseInt(crypto.randomBytes(4).toString("hex"), 16)}`),
   };
 };
 
