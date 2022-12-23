@@ -755,7 +755,12 @@
 						"format": "double"
 					},
 					"wallet": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
+					},
+					"username": {
+						"type": "string",
+						"nullable": true
 					},
 					"createdAt": {
 						"type": "string",
@@ -810,6 +815,8 @@
 				},
 				"required": [
 					"id",
+					"wallet",
+					"username",
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
@@ -1717,6 +1724,10 @@
 					"twitterId": {
 						"type": "string"
 					},
+					"twitterUsername": {
+						"type": "string",
+						"nullable": true
+					},
 					"oauthAccessToken": {
 						"type": "string"
 					},
@@ -1738,6 +1749,7 @@
 				"required": [
 					"id",
 					"twitterId",
+					"twitterUsername",
 					"oauthAccessToken",
 					"oauthAccessTokenSecret",
 					"createdAt"
@@ -1824,6 +1836,9 @@
 					"discordId": {
 						"type": "string"
 					},
+					"discordUsername": {
+						"type": "string"
+					},
 					"accessToken": {
 						"type": "string"
 					},
@@ -1849,6 +1864,7 @@
 				"required": [
 					"id",
 					"discordId",
+					"discordUsername",
 					"accessToken",
 					"refreshToken",
 					"expiredIn",
@@ -1866,6 +1882,10 @@
 					"telegramId": {
 						"type": "string"
 					},
+					"telegramUsername": {
+						"type": "string",
+						"nullable": true
+					},
 					"investor": {
 						"$ref": "#/components/schemas/Investor"
 					},
@@ -1876,7 +1896,8 @@
 				},
 				"required": [
 					"id",
-					"telegramId"
+					"telegramId",
+					"telegramUsername"
 				],
 				"type": "object",
 				"additionalProperties": false

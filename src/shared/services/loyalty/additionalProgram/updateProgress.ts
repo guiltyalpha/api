@@ -45,7 +45,8 @@ const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
         ...lpp.completedLoyaltyTasks
           .filter(
             (aTask) =>
-              !!aTask.body.additionalProgram &&
+              aTask.body &&
+              aTask.body.additionalProgram &&
               (typeof aTask.body.additionalProgram.likes !== 'number' ||
                 typeof aTask.body.additionalProgram.reTweets !== 'number'),
           )
@@ -78,7 +79,8 @@ const purgeAdditionalProgramStatsUsers = async (loyaltyProjectProgress?: Loyalty
       lpp.completedLoyaltyTasks
         .filter(
           (aTask) =>
-            !!aTask.body.additionalProgram &&
+            aTask.body &&
+            aTask.body.additionalProgram &&
             (typeof aTask.body.additionalProgram.likes !== 'number' ||
               typeof aTask.body.additionalProgram.reTweets !== 'number'),
         )
@@ -359,7 +361,8 @@ export const oldHandlerProgress = (loyaltyProjectProgress: LoyaltyProjectProgres
   loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
     const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
       (aTask) =>
-        !!aTask.body.additionalProgram &&
+        aTask.body &&
+        aTask.body.additionalProgram &&
         (typeof aTask.body.additionalProgram.likes === 'number' ||
           typeof aTask.body.additionalProgram.reTweets === 'number'),
     );

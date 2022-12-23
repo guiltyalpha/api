@@ -282,7 +282,8 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
-            "wallet": {"dataType":"string"},
+            "wallet": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "updatedAt": {"dataType":"datetime","required":true},
             "candidate": {"dataType":"array","array":{"dataType":"refObject","ref":"Candidate"}},
@@ -603,6 +604,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "twitterId": {"dataType":"string","required":true},
+            "twitterUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "oauthAccessToken": {"dataType":"string","required":true},
             "oauthAccessTokenSecret": {"dataType":"string","required":true},
             "createdAt": {"dataType":"datetime","required":true},
@@ -643,6 +645,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "discordId": {"dataType":"string","required":true},
+            "discordUsername": {"dataType":"string","required":true},
             "accessToken": {"dataType":"string","required":true},
             "refreshToken": {"dataType":"string","required":true},
             "expiredIn": {"dataType":"double","required":true},
@@ -658,6 +661,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "telegramId": {"dataType":"string","required":true},
+            "telegramUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
         },

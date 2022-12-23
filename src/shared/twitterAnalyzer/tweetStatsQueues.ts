@@ -8,6 +8,7 @@ import {
 import { twitterApiService } from '../services/socials/twitter';
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
+import { TweetStatsRecord } from '../interfaces/loyalty';
 
 const log = logger(__filename);
 
@@ -42,7 +43,9 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
 
   const { newUsers, paginationToken } = await getNewUsers(type, checkingTweetData, handlerData);
 
-  log.info(`${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId}`);
+  log.info(
+    `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${handlerData.onCheckingData.loyaltyProgressId}`,
+  );
   await removeTaskFromQueue(Queues[type], receiptHandle);
 
   if (newUsers.length <= 50) {
@@ -95,6 +98,9 @@ const getNewUsers = async (
 };
 
 const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: AnalyzingData) => {
+  if (checkingTweetData[type]) {
+    return checkingTweetData[type].users;
+  }
   const additionalProgramData = await getAdditionalProgramData(
     checkingTweetData.loyaltyProgressId,
     checkingTweetData.loyaltyTaskId,
@@ -104,7 +110,7 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
     throw new Error(
       `getUsersData, additionalProgramData[type] no exist: ${type} | loyaltyProgressId: ${checkingTweetData.loyaltyProgressId}`,
     );
-  const addProgramData = additionalProgramData[type] as any;
+  const addProgramData = additionalProgramData[type] as TweetStatsRecord;
   return addProgramData.users;
 };
 
@@ -157,7 +163,7 @@ const saveNewUsersAndAddInCheckQueue = async (
     const { checkedUsers, uncheckedUsers } = await sortTwitterUsers(newUsers);
 
     log.info(
-      `checkedUsers: ${checkedUsers.length} | uncheckedUsers: ${uncheckedUsers.length} | tweetId:${onCheckingData.tweetId}`,
+      `checkedUsers: ${checkedUsers.length} | uncheckedUsers: ${uncheckedUsers.length} | tweetId:${onCheckingData.tweetId} | progressId: ${onCheckingData.loyaltyProgressId}`,
     );
 
     if (uncheckedUsers.length > 0) {

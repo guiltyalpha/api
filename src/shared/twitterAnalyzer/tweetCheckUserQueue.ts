@@ -22,7 +22,7 @@ const tweetCheckUserHandler = async (receiptHandle?: string, body?: string) => {
   const handlerData = JSON.parse(body) as TweetCheckUserValue;
 
   log.info(
-    `tweetCheckUserHandler | uncheckedUsers ${handlerData.uncheckedUsers.length} | progressId ${handlerData.loyaltyProgressId}`,
+    `tweetCheckUserHandler | uncheckedUsers ${handlerData.uncheckedUsers.length} | progressId ${handlerData.loyaltyProgressId} | progressId: ${handlerData.loyaltyProgressId}`,
   );
 
   const user = handlerData.uncheckedUsers.shift();
