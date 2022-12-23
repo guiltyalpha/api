@@ -1,21 +1,25 @@
 import axios from 'axios';
-import { google } from 'googleapis';
+import { URLSearchParams } from 'url';
 
 import { getConfig } from '../../../config';
 import { constants } from '../../../constants';
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL } = getConfig();
 
-const oauth2Client = new google.auth.OAuth2(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL);
-
 class GoogleApiService {
   getAuthUrl() {
+    const rootUrl = constants.google.rootUrl;
+    const options = {
+      redirect_uri: GOOGLE_CALLBACK_URL,
+      client_id: GOOGLE_CLIENT_ID,
+      access_type: 'offline',
+      response_type: 'code',
+      prompt: 'consent',
+      scope: constants.google.authScope.join(' '),
+    };
+
     return {
-      authorizationUrl: oauth2Client.generateAuthUrl({
-        access_type: 'offline',
-        prompt: 'consent',
-        scope: constants.google.authScope, // If you only need one scope you can pass it as string
-      }),
+      authorizationUrl: `${rootUrl}?${new URLSearchParams(options).toString()}`,
     };
   }
 
@@ -24,7 +28,7 @@ class GoogleApiService {
     email: string;
     name: string;
   }> {
-    const { tokens } = await oauth2Client.getToken(code);
+    const tokens = await this.fetchAccessToken(code);
 
     const googleUser = await axios
       .get(`${constants.google.getApiUserInfo}?alt=json&access_token=${tokens.access_token}`, {
@@ -38,6 +42,28 @@ class GoogleApiService {
       });
 
     return googleUser;
+  }
+
+  private fetchAccessToken(code: string) {
+    const url = constants.google.fetchToken;
+    const values = {
+      code,
+      client_id: GOOGLE_CLIENT_ID,
+      client_secret: GOOGLE_CLIENT_SECRET,
+      redirect_uri: GOOGLE_CALLBACK_URL,
+      grant_type: 'authorization_code',
+    };
+
+    return axios
+      .post(url, new URLSearchParams(values).toString(), {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      })
+      .then((res) => res.data)
+      .catch((error) => {
+        throw new Error(error.message);
+      });
   }
 }
 
