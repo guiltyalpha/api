@@ -59,6 +59,11 @@ export enum SocialMedia {
   medium = 'medium',
 }
 
+export enum TokensStorageHistoryTypes {
+  loyaltyProject = 'loyaltyProject',
+  referral = 'referral',
+}
+
 export interface GetProjectStatus {
   id: number;
   status: ProjectStatus | null;

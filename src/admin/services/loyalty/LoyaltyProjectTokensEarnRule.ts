@@ -7,6 +7,7 @@ import {
   CreateLoyaltyProjectTokensEarnRuleDto,
   ReplaceLoyaltyProjectTokensEarnRuleDto,
   LoyaltyProjectTokensEarnRuleDto,
+  CalculatedRuleDto,
 } from '../../types/dto/loyalty/LoyaltyProjectTokensEarnRuleDto';
 import { getLoyaltyProject } from './loyaltyProject';
 
@@ -81,34 +82,36 @@ const dataToLoyaltyProjectTokensEarnRule = (
   return loyaltyProjectTokensEarnRule;
 };
 
-export const calculateProfitTable = (rules, tokensAmount?: number) => {
-  const response: any[] = [];
-  if (rules) {
-    rules.forEach((rule) => {
-      let place;
-      if (rule.startPlace === rule.endPlace) {
-        place = `${rule.startPlace}`;
-      } else {
-        place = `${rule.startPlace}-${rule.endPlace}`;
-      }
-      const numberOfPlces = rule.endPlace - rule.startPlace + 1;
-      const rewardPerPlace = parseInt((rule.profit / numberOfPlces).toFixed(2));
+export const calculateProfitTable = (
+  rules: LoyaltyProjectTokensEarnRule[],
+  tokensAmount?: number,
+): CalculatedRuleDto[] => {
+  const response: CalculatedRuleDto[] = [];
 
-      const calculatedRule = {
-        place,
-        profit: rule.profit,
-        numberOfPlces,
-        rewardPerPlace,
-        tokenAmount: 0,
-        startPlace: rule.startPlace,
-        endPlace: rule.endPlace,
-      };
-      if (tokensAmount) {
-        calculatedRule.tokenAmount = parseInt((tokensAmount * (rewardPerPlace / 100)).toFixed(2));
-      }
-      response.push(calculatedRule);
-    });
-  }
+  rules.forEach((rule) => {
+    let place;
+    if (rule.startPlace === rule.endPlace) {
+      place = `${rule.startPlace}`;
+    } else {
+      place = `${rule.startPlace}-${rule.endPlace}`;
+    }
+    const numberOfPlces = rule.endPlace - rule.startPlace + 1;
+    const rewardPerPlace = parseInt((rule.profit / numberOfPlces).toFixed(2));
+
+    const calculatedRule = {
+      place,
+      profit: rule.profit,
+      numberOfPlces,
+      rewardPerPlace,
+      tokenAmount: 0,
+      startPlace: rule.startPlace,
+      endPlace: rule.endPlace,
+    };
+    if (tokensAmount) {
+      calculatedRule.tokenAmount = parseInt((tokensAmount * (rewardPerPlace / 100)).toFixed(2));
+    }
+    response.push(calculatedRule);
+  });
 
   return response;
 };

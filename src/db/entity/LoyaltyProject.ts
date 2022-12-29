@@ -1,4 +1,4 @@
-import { Column, OneToOne, Entity, OneToMany, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
 import { Media } from './interfaces/media';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
@@ -70,9 +70,6 @@ export class LoyaltyProject {
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
-
-  @OneToMany(() => LoyaltyProjectTokensEarnRule, (lpter) => lpter.loyaltyProject, { onDelete: 'CASCADE' })
-  loyaltyProjectTokensEarnRules!: LoyaltyProjectTokensEarnRule[];
 
   @ManyToOne(() => Token, (t) => t.loyaltyProjects)
   token?: Token;

@@ -1,0 +1,243 @@
+import 'jest';
+import { Connection } from 'typeorm';
+
+import { handleCompletedLoyaltyProjects } from '../../src/shared/services/loyalty/loyaltyProjectCompliteHandler';
+
+import {
+  Investor,
+  LoyaltyProject,
+  LoyaltyProjectProgress,
+  ReferralInfo,
+  LoyaltyProjectTokensEarnRule,
+  ReferralRanksRule,
+  Token,
+  TokensStorage,
+  TokensStorageHistory,
+} from '../../src/db/entity';
+
+import { calculateProfitTable } from '../../src/shared/services/loyalty/LoyaltyProjectTokensEarnRule';
+
+import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
+import { investors } from '../assets/referral/inverstorsReferral';
+import { loyaltyProjectProgressTemplate, earnedPoints } from '../assets/referral/loyaltyProjectsProgreses';
+import { loyaltyProjectTokensEarnRules } from '../assets/referral/loyaltyProjectTokensEarnRules';
+import { referralRanksRules } from '../assets/referral/referralRanksRule';
+import { token } from '../assets/referral/token';
+
+import { dbConnection, TestDb } from '../testDb';
+
+describe('test loyaltyProjectCompliteHandler', () => {
+  let connection: Connection;
+  let db: TestDb;
+
+  beforeAll(async () => {
+    connection = await dbConnection();
+    db = new TestDb(connection);
+
+    const tokenIds: number[] = await db.findAllIds(Token);
+    const referralRanksRuleIds: number[] = await db.findAllIds(ReferralRanksRule);
+    const loyaltyProjectTokensEarnRuleIds: number[] = await db.findAllIds(LoyaltyProjectTokensEarnRule);
+    const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
+    const loyaltyProjectProgressIds: number[] = await db.findAllIds(LoyaltyProjectProgress);
+    const loyaltyProjectIds: number[] = await db.findAllIds(LoyaltyProject);
+    const investorIds: number[] = await db.findAllIds(Investor);
+    const tokensStorageIds: number[] = await db.findAllIds(TokensStorage);
+    const tokensStorageHistoryIds: number[] = await db.findAllIds(TokensStorageHistory);
+
+    await db.deleteByIds(LoyaltyProjectTokensEarnRule, loyaltyProjectTokensEarnRuleIds);
+    await db.deleteByIds(LoyaltyProjectProgress, loyaltyProjectProgressIds);
+    await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
+    await db.deleteByIds(ReferralInfo, referralInfoIds);
+    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(Token, tokenIds);
+    await db.deleteByIds(TokensStorage, tokensStorageIds);
+    await db.deleteByIds(TokensStorageHistory, tokensStorageHistoryIds);
+    await db.deleteByIds(ReferralRanksRule, referralRanksRuleIds);
+
+    for (const rule of loyaltyProjectTokensEarnRules) {
+      await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, rule);
+    }
+
+    for (const rule of referralRanksRules) {
+      await db.save<ReferralRanksRule>(ReferralRanksRule, rule);
+    }
+  });
+
+  afterAll(async () => {
+    await connection.close();
+  });
+
+  test('test calculateProfitTable', async () => {
+    const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
+
+    expect(rules).not.toBeNull();
+    expect(rules.length).toBe(loyaltyProjectTokensEarnRules.length);
+  });
+
+  test('test loyaltyProjectCompliteHandler sshould correctly complite loyaltyProject', async () => {
+    // Preparing test DATA
+    const savedToken = await db.save<Token>(Token, token);
+
+    const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
+    const activeLoyaltyProject = await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
+    activeLoyaltyProject.token = savedToken;
+    await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
+    await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, loyaltyProjectTokensEarnRules);
+
+    const mainInvestor = await db.save<Investor>(Investor, investors.main);
+
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(mainInvestor, activeLoyaltyProject, earnedPoints.mainInvestor),
+    );
+    const mainRefInfo = await db.save<ReferralInfo>(ReferralInfo, { investor: mainInvestor });
+
+    const a1Investor = await db.save<Investor>(Investor, investors.a1);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(a1Investor, activeLoyaltyProject, earnedPoints.a1Investor),
+    );
+    const a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: a1Investor,
+      referrer: mainRefInfo,
+      referrersGroupIds: [mainRefInfo.id],
+    });
+    const a2Investor = await db.save<Investor>(Investor, investors.a2);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(a2Investor, activeLoyaltyProject, earnedPoints.a2Investor),
+    );
+    const a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: a2Investor,
+      referrer: mainRefInfo,
+      referrersGroupIds: [mainRefInfo.id],
+    });
+    const a3Investor = await db.save<Investor>(Investor, investors.a3);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(a3Investor, activeLoyaltyProject, earnedPoints.a3Investor),
+    );
+    const a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: a3Investor,
+      referrer: mainRefInfo,
+      referrersGroupIds: [mainRefInfo.id],
+    });
+
+    const b1a1Investor = await db.save<Investor>(Investor, investors.b1a1);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b1a1Investor, activeLoyaltyProject, earnedPoints.b1a1Investor),
+    );
+    const b1a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b1a1Investor,
+      referrer: a1RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
+    });
+    const b2a1Investor = await db.save<Investor>(Investor, investors.b2a1);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b2a1Investor, activeLoyaltyProject, earnedPoints.b2a1Investor),
+    );
+    const b2a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b2a1Investor,
+      referrer: a1RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
+    });
+    const b3a1Investor = await db.save<Investor>(Investor, investors.b3a1);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b3a1Investor, activeLoyaltyProject, earnedPoints.b3a1Investor),
+    );
+    const b3a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b3a1Investor,
+      referrer: a1RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
+    });
+
+    const b1a2Investor = await db.save<Investor>(Investor, investors.b1a2);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b1a2Investor, activeLoyaltyProject, earnedPoints.b1a2Investor),
+    );
+    const b1a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b1a2Investor,
+      referrer: a2RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
+    });
+    const b2a2Investor = await db.save<Investor>(Investor, investors.b2a2);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b2a2Investor, activeLoyaltyProject, earnedPoints.b2a2Investor),
+    );
+    const b2a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b2a2Investor,
+      referrer: a2RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
+    });
+    const b3a2Investor = await db.save<Investor>(Investor, investors.b3a2);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b3a2Investor, activeLoyaltyProject, earnedPoints.b3a2Investor),
+    );
+    const b3a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b3a2Investor,
+      referrer: a2RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
+    });
+
+    const b1a3Investor = await db.save<Investor>(Investor, investors.b1a3);
+    const b1a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b1a3Investor,
+      referrer: a3RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
+    });
+    const b2a3Investor = await db.save<Investor>(Investor, investors.b2a3);
+    const b2a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b2a3Investor,
+      referrer: a3RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
+    });
+    const b3a3Investor = await db.save<Investor>(Investor, investors.b3a3);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b3a3Investor, activeLoyaltyProject, earnedPoints.b3a3Investor),
+    );
+    const b3a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+      investor: b3a3Investor,
+      referrer: a3RefInfo,
+      referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
+    });
+
+    // RUN TESTED UNIT
+    await handleCompletedLoyaltyProjects();
+
+    const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
+    expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules[2].endPlace);
+    const emptyStorages = tokenStorages.find((ts) => {
+      ts.amount === 0;
+    });
+    expect(emptyStorages).toEqual(undefined);
+    const tokenStoragesHistory: TokensStorageHistory[] = await db.findAll(TokensStorageHistory);
+    expect(tokenStoragesHistory.length).toEqual(loyaltyProjectTokensEarnRules[2].endPlace);
+
+    const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainRefInfo.id);
+
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
+
+    expect(updatedMainReferalInfo.personalVolume).toEqual(rules[0].rewardPerPlace);
+    const mainInvestorExpertedGroupVolume =
+      rules[1].numberOfPlces * rules[1].rewardPerPlace + rules[2].numberOfPlces * rules[2].rewardPerPlace;
+
+    expect(updatedMainReferalInfo.groupVolume).toEqual(mainInvestorExpertedGroupVolume);
+    // expect(res.statusCode).toBe(200);
+
+    // const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
+    // const respondedExpiredLoyaltyProject = res.body.all.find((aProject) => aProject.id === expiredLoyaltyProject.id);
+
+    // expect(respondedActiveLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(activeLoyaltyProject)));
+    // expect(respondedExpiredLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(expiredLoyaltyProject)));
+
+    // await db.deleteByIds(LoyaltyProject, [activeLoyaltyProject.id, expiredLoyaltyProject.id]);
+  });
+});

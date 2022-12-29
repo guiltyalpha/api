@@ -14,10 +14,4 @@ export class LoyaltyProjectTokensEarnRule {
 
   @Column('numeric')
   profit!: number;
-
-  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn()
-  loyaltyProject!: LoyaltyProject;
-  @Column({ nullable: false })
-  loyaltyProjectId!: number;
 }

@@ -29,6 +29,10 @@ import { Token } from './Token';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
+import { ReferralInfo } from './ReferralInfo';
+import { ReferralInfoHistory } from './ReferralInfoHistory';
+import { InvestorLevelsRule } from './InvestorLevelsRule';
+import { ReferralRanksRule } from './ReferralRanksRule';
 
 export const entities = [
   AuthToken,
@@ -62,6 +66,10 @@ export const entities = [
   LoyaltyProjectTokensEarnRule,
   Token,
   TokensStorageHistory,
+  ReferralInfo,
+  ReferralInfoHistory,
+  InvestorLevelsRule,
+  ReferralRanksRule,
 ];
 
 export {
@@ -95,4 +103,8 @@ export {
   LoyaltyProjectTokensEarnRule,
   Token,
   TokensStorageHistory,
+  ReferralInfo,
+  ReferralInfoHistory,
+  InvestorLevelsRule,
+  ReferralRanksRule,
 };

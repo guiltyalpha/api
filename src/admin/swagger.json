@@ -801,11 +801,8 @@
 					"tokensStorage": {
 						"$ref": "#/components/schemas/TokensStorage"
 					},
-					"tokensStorageHistories": {
-						"items": {
-							"$ref": "#/components/schemas/TokensStorageHistory"
-						},
-						"type": "array"
+					"referralInfo": {
+						"$ref": "#/components/schemas/ReferralInfo"
 					}
 				},
 				"required": [
@@ -819,7 +816,7 @@
 					"twitterTokens",
 					"telegramUser",
 					"tokensStorage",
-					"tokensStorageHistories"
+					"referralInfo"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1369,12 +1366,6 @@
 						},
 						"type": "array"
 					},
-					"loyaltyProjectTokensEarnRules": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
-						},
-						"type": "array"
-					},
 					"token": {
 						"$ref": "#/components/schemas/Token"
 					},
@@ -1396,7 +1387,6 @@
 					"startAt",
 					"endAt",
 					"loyaltyProjectProgresses",
-					"loyaltyProjectTokensEarnRules",
 					"tokensStorageHistories"
 				],
 				"type": "object",
@@ -1573,39 +1563,50 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyProjectTokensEarnRule": {
+			"TokensStorageHistoryTypes": {
+				"enum": [
+					"loyaltyProject",
+					"referral"
+				],
+				"type": "string"
+			},
+			"TokensStorage": {
 				"properties": {
 					"id": {
 						"type": "number",
 						"format": "double"
 					},
-					"startPlace": {
+					"amount": {
 						"type": "number",
 						"format": "double"
 					},
-					"endPlace": {
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
 						"type": "number",
 						"format": "double"
 					},
-					"profit": {
-						"type": "number",
-						"format": "double"
+					"tokensStorageHistory": {
+						"items": {
+							"$ref": "#/components/schemas/TokensStorageHistory"
+						},
+						"type": "array"
 					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
+					"token": {
+						"$ref": "#/components/schemas/Token"
 					},
-					"loyaltyProjectId": {
+					"tokenId": {
 						"type": "number",
 						"format": "double"
 					}
 				},
 				"required": [
 					"id",
-					"startPlace",
-					"endPlace",
-					"profit",
-					"loyaltyProject",
-					"loyaltyProjectId"
+					"amount",
+					"tokensStorageHistory",
+					"token",
+					"tokenId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1651,40 +1652,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"TokensStorage": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"token": {
-						"$ref": "#/components/schemas/Token"
-					},
-					"tokenId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"amount",
-					"token",
-					"tokenId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"TokensStorageHistory": {
 				"properties": {
 					"id": {
@@ -1695,10 +1662,13 @@
 						"type": "number",
 						"format": "double"
 					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
+					"type": {
+						"$ref": "#/components/schemas/TokensStorageHistoryTypes"
 					},
-					"investorId": {
+					"tokenSotrage": {
+						"$ref": "#/components/schemas/TokensStorage"
+					},
+					"tokenSotrageId": {
 						"type": "number",
 						"format": "double"
 					},
@@ -1724,6 +1694,7 @@
 				"required": [
 					"id",
 					"amount",
+					"type",
 					"token",
 					"tokenId",
 					"loyaltyProject",
@@ -1953,6 +1924,161 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ReferralInfo": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"code": {
+						"type": "string"
+					},
+					"personalVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"groupVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"availableToClaim": {
+						"type": "number",
+						"format": "double"
+					},
+					"monthlyReferralVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"referrersGroupIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"referralRankReachedVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"referrer": {
+						"$ref": "#/components/schemas/ReferralInfo"
+					},
+					"referrals": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralInfo"
+						},
+						"type": "array"
+					},
+					"referralInfoHistory": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralInfoHistory"
+						},
+						"type": "array"
+					},
+					"referralRanksRule": {
+						"$ref": "#/components/schemas/ReferralRanksRule"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"code",
+					"personalVolume",
+					"groupVolume",
+					"availableToClaim",
+					"monthlyReferralVolume",
+					"referrersGroupIds",
+					"referralRankReachedVolume",
+					"createdAt",
+					"updatedAt",
+					"referrer",
+					"referrals",
+					"referralInfoHistory",
+					"referralRanksRule",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReferralInfoHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"referralInfo": {
+						"$ref": "#/components/schemas/ReferralInfo"
+					},
+					"referralInfoId": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReferralRanksRule": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					},
+					"referralInfos": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralInfo"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"tokensFrom",
+					"profit",
+					"referralInfos"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"HeroSection": {
 				"properties": {
 					"id": {
@@ -2051,6 +2177,75 @@
 						"nullable": true
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"InvestorLevelsRule": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"number": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"number",
+					"tokensFrom",
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"InvestorLevelsRuleDto": {
+				"properties": {
+					"number": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensTo": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"number",
+					"tokensFrom",
+					"tokensTo",
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateOrReplaceInvestorLevelsRuleDto": {
+				"properties": {
+					"rules": {
+						"items": {
+							"$ref": "#/components/schemas/InvestorLevelsRuleDto"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rules"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -2724,6 +2919,48 @@
 						"nullable": true
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReferralRanksRuleDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensTo": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"name",
+					"tokensFrom",
+					"tokensTo",
+					"profit"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateOrReplaceReferralRanksRuleDto": {
+				"properties": {
+					"rules": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralRanksRuleDto"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rules"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -4086,6 +4323,48 @@
 						"nullable": true
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CalculatedRuleDto": {
+				"properties": {
+					"place": {
+						"type": "string"
+					},
+					"startPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					},
+					"numberOfPlces": {
+						"type": "number",
+						"format": "double"
+					},
+					"rewardPerPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokenAmount": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"place",
+					"startPlace",
+					"endPlace",
+					"profit",
+					"numberOfPlces",
+					"rewardPerPlace",
+					"tokenAmount"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -5517,6 +5796,82 @@
 				"parameters": []
 			}
 		},
+		"/admin/investor-levels-rules": {
+			"get": {
+				"operationId": "GetInvestorLevelsRules",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/InvestorLevelsRule"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get InvestorLevelRules",
+				"tags": [
+					"investor-levels-rules"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateOrReplaceInvestorLevelsRule",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"rules": {
+											"items": {
+												"$ref": "#/components/schemas/InvestorLevelsRule"
+											},
+											"type": "array"
+										}
+									},
+									"required": [
+										"rules"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create or Replce InvestorLevelRules",
+				"tags": [
+					"investor-levels-rules"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOrReplaceInvestorLevelsRuleDto"
+							}
+						}
+					}
+				}
+			}
+		},
 		"/admin/network": {
 			"get": {
 				"operationId": "GetNetwork",
@@ -6078,6 +6433,82 @@
 						}
 					}
 				]
+			}
+		},
+		"/admin/referral-levels-rule": {
+			"get": {
+				"operationId": "ReferralRanksRules",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/ReferralRanksRule"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get ReferralRanksRules",
+				"tags": [
+					"referral-levels-rule"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateOrReplaceReferralRanksRule",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"rules": {
+											"items": {
+												"$ref": "#/components/schemas/ReferralRanksRule"
+											},
+											"type": "array"
+										}
+									},
+									"required": [
+										"rules"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create or replace ReferralRanksRules",
+				"tags": [
+					"referral-levels-rule"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOrReplaceReferralRanksRuleDto"
+							}
+						}
+					}
+				}
 			}
 		},
 		"/admin/sale": {
@@ -7255,7 +7686,9 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {},
+									"items": {
+										"$ref": "#/components/schemas/CalculatedRuleDto"
+									},
 									"type": "array"
 								}
 							}
@@ -7293,7 +7726,9 @@
 								"schema": {
 									"properties": {
 										"rules": {
-											"items": {},
+											"items": {
+												"$ref": "#/components/schemas/CalculatedRuleDto"
+											},
 											"type": "array"
 										}
 									},
@@ -7347,7 +7782,9 @@
 								"schema": {
 									"properties": {
 										"rules": {
-											"items": {},
+											"items": {
+												"$ref": "#/components/schemas/CalculatedRuleDto"
+											},
 											"type": "array"
 										}
 									},

@@ -18,6 +18,7 @@ import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
+import { ReferralInfo } from './ReferralInfo';
 
 @Entity()
 export class Investor {
@@ -61,6 +62,6 @@ export class Investor {
   @OneToOne(() => TokensStorage, (ts) => ts.investor, { onDelete: 'CASCADE' })
   tokensStorage!: TokensStorage;
 
-  @OneToMany(() => TokensStorageHistory, (tsh) => tsh.investor)
-  tokensStorageHistories!: TokensStorageHistory[];
+  @OneToOne(() => ReferralInfo, (r) => r.investor, { onDelete: 'CASCADE' })
+  referralInfo!: ReferralInfo;
 }

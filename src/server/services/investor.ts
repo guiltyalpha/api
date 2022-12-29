@@ -1,7 +1,10 @@
 import { getRepository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 
-import { Investor } from '../../db/entity/Investor';
+import { Investor, InvestorLevelsRule, ReferralRanksRule, ReferralInfo } from '../../db/entity/';
+import { createReferralInfo } from './referral';
+import { TokensStorageHistoryTypes } from '../../shared/interfaces/index';
+import { length } from 'class-validator';
 
 export const getInvestor = async (wallet: Investor['wallet']) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
@@ -15,11 +18,13 @@ export const getInvestorOrCreate = async (wallet: Investor['wallet']) => {
   return createInvestor(wallet);
 };
 
-export const createInvestor = (wallet: Investor['wallet']) => {
+export const createInvestor = async (wallet: Investor['wallet']) => {
   const savedInvestor = new Investor();
   savedInvestor.wallet = wallet.toLowerCase();
   savedInvestor.nonce = generateNonce();
-  return getRepository(Investor).save(savedInvestor);
+  const investor = await getRepository(Investor).save(savedInvestor);
+  createReferralInfo(investor.id);
+  return investor;
 };
 
 export const updateInvestorsNonce = (investor: Investor) => {
@@ -28,3 +33,84 @@ export const updateInvestorsNonce = (investor: Investor) => {
 };
 
 const generateNonce = () => uuidv4();
+
+export const getInvestorFull = async (investorId: Investor['id']) => {
+  const investor = await getRepository(Investor)
+    .createQueryBuilder('investor')
+    .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
+    .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
+    .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
+    .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
+    .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
+    .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
+    .where(`investor.id = ${investorId}`)
+    .getOneOrFail();
+  const levels = await getRepository(InvestorLevelsRule).find();
+  const ranks = await getRepository(ReferralRanksRule).find();
+  const referals = await getRepository(ReferralInfo).find({
+    where: { referrerId: investor.referralInfo.id },
+    relations: ['referralRanksRule'],
+  });
+  const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > investor.tokensStorage.amount) - 1];
+
+  const namedLevels: InvestorLevelsRule[] = [levels[0]];
+
+  levels.forEach((level) => {
+    if (level.name == namedLevels[namedLevels.length - 1].name) {
+      namedLevels.pop();
+    }
+    namedLevels.push(level);
+  });
+
+  const alphaLoyalty = investor.tokensStorage.tokensStorageHistory
+    .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
+    .reduce((previousValue, tsh) => previousValue + tsh.amount, 0);
+
+  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory;
+
+  const response = {
+    alphaGultyIncome: {
+      totalTokens: investor.tokensStorage.amount,
+      currentLevel,
+      levels,
+      namedLevels,
+      referralIncome: investor.tokensStorage.tokensStorageHistory
+        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
+        .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
+      alphaLoyalty,
+    },
+    alphaLoyaltyIncome: {
+      alphaLoyalty,
+      totalProjects: investor.loyaltyProjectProgresses.length,
+      totalTasks: investor.loyaltyProjectProgresses.reduce(
+        (previousValue, lpp) => previousValue + lpp.completedLoyaltyTasks.length,
+        0,
+      ),
+      loyaltyProjects: investor.tokensStorage.tokensStorageHistory
+        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
+        .map((tsh) => {
+          return { amount: tsh.amount, loyaltyProjectsName: tsh.loyaltyProject.projectName };
+        }),
+    },
+    referralIncomeByMounth: {
+      avarageByMounth:
+        referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length,
+      referralIncomeByMounth,
+    },
+    availableReferralIncome: {
+      availableReferralIncome: investor.referralInfo.availableToClaim,
+      referralIncomesLastMounth: referralIncomeByMounth[referralIncomeByMounth.length - 1],
+    },
+    currentReferralRank: {
+      ranksList: ranks,
+      referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
+      currentRank: investor.referralInfo.referralRanksRule,
+    },
+    monthlyReferralVolume: {
+      monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
+      referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
+      currentProfit: investor.referralInfo.referralRanksRule.profit,
+    },
+  };
+  return response;
+};
