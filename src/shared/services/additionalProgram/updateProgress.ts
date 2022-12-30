@@ -221,10 +221,14 @@ export const updateTweetStatsAdditionalProgramData = async (
   )
     return;
   const usersStats = additionalProgramData.body.additionalProgram[key] as TweetStatsRecord;
+
+  const newUniqueUsers = newUsers.filter((userId) => !usersStats.users.includes(userId));
+
   additionalProgramData.body.additionalProgram[key] = {
-    count: usersStats.count + newUsers.length,
-    users: [...usersStats.users, ...newUsers],
+    count: usersStats.count + newUniqueUsers.length,
+    users: [...usersStats.users, ...newUniqueUsers],
   };
+
   await getRepository(LoyaltyProjectProgress)
     .save(progress)
     .catch((error) => {
