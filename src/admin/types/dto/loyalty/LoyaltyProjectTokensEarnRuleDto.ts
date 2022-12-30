@@ -5,10 +5,12 @@ export class LoyaltyProjectTokensEarnRuleDto {
 }
 
 export class CreateLoyaltyProjectTokensEarnRuleDto {
+  totalUsers!: number;
   rules!: LoyaltyProjectTokensEarnRuleDto[];
 }
 
-export class ReplaceLoyaltyProjectTokensEarnRuleDto {
+export class UpdateLoyaltyProjectTokensEarnRuleDto {
+  totalUsers!: number;
   rules!: LoyaltyProjectTokensEarnRuleDto[];
 }
 

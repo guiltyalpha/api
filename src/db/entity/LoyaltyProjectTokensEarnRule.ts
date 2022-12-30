@@ -1,17 +1,20 @@
 import { Column, JoinColumn, Entity, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
-import { LoyaltyProject } from './LoyaltyProject';
+
+import { LoyaltyProjectTokensEarnRuleBody } from '../../shared/interfaces/loyalty';
 
 @Entity()
 export class LoyaltyProjectTokensEarnRule {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('numeric')
-  startPlace!: number;
+  @Column('numeric', {
+    unique: true,
+    nullable: false,
+  })
+  totalUsers!: number;
 
-  @Column('numeric')
-  endPlace!: number;
-
-  @Column('numeric')
-  profit!: number;
+  @Column('jsonb', {
+    unique: false,
+  })
+  rules!: LoyaltyProjectTokensEarnRuleBody[];
 }

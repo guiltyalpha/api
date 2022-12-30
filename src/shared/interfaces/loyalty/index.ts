@@ -72,6 +72,12 @@ export enum SuggestionStatus {
   Rejected = 'rejected',
 }
 
+export interface LoyaltyProjectTokensEarnRuleBody {
+  startPlace: number;
+  endPlace: number;
+  profit: number;
+}
+
 export interface LoyaltyProject {
   previewImage: string;
   projectName: string;
@@ -146,7 +152,7 @@ export type PartnerTask = {
 };
 
 export type TweetStatus = {
-  id: String;
+  id: string;
   likes: number;
   reTweets: number;
 };
@@ -211,7 +217,7 @@ export interface GetLoyaltyProject {
 
 export interface LoyaltyTaskDashboard {
   id: number;
-  title: String;
+  title: string;
   points: number;
   startAt?: Date;
   endAt?: Date;

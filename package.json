@@ -20,7 +20,7 @@
     "test": "ts-node test/cleanDb.ts && NO_LOGS=true jest --runInBand",
     "test:debug": "NO_LOGS=true jest --runInBand",
     "test:endpoints": "NO_LOGS=true jest test/endpoints --runInBand",
-    "test:unit:referal": "NO_LOGS=true jest test/unit/loyaltyProjectCompliteHandler.test.ts --runInBand",
+    "test:func:referral": "NO_LOGS=true jest test/functional/loyaltyProjectCompliteHandler.test.ts --runInBand",
     "test:unit": "NO_LOGS=true jest test/unit --runInBand"
   },
   "repository": {

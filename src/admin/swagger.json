@@ -1386,6 +1386,7 @@
 					"projectDescription",
 					"startAt",
 					"endAt",
+					"tokensAmount",
 					"loyaltyProjectProgresses",
 					"tokensStorageHistories"
 				],
@@ -4326,11 +4327,8 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"CalculatedRuleDto": {
+			"LoyaltyProjectTokensEarnRuleBody": {
 				"properties": {
-					"place": {
-						"type": "string"
-					},
 					"startPlace": {
 						"type": "number",
 						"format": "double"
@@ -4342,28 +4340,37 @@
 					"profit": {
 						"type": "number",
 						"format": "double"
-					},
-					"numberOfPlces": {
-						"type": "number",
-						"format": "double"
-					},
-					"rewardPerPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"tokenAmount": {
-						"type": "number",
-						"format": "double"
 					}
 				},
 				"required": [
-					"place",
 					"startPlace",
 					"endPlace",
-					"profit",
-					"numberOfPlces",
-					"rewardPerPlace",
-					"tokenAmount"
+					"profit"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectTokensEarnRule": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"totalUsers": {
+						"type": "number",
+						"format": "double"
+					},
+					"rules": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleBody"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"totalUsers",
+					"rules"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4393,6 +4400,10 @@
 			},
 			"CreateLoyaltyProjectTokensEarnRuleDto": {
 				"properties": {
+					"totalUsers": {
+						"type": "number",
+						"format": "double"
+					},
 					"rules": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
@@ -4401,13 +4412,18 @@
 					}
 				},
 				"required": [
+					"totalUsers",
 					"rules"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ReplaceLoyaltyProjectTokensEarnRuleDto": {
+			"UpdateLoyaltyProjectTokensEarnRuleDto": {
 				"properties": {
+					"totalUsers": {
+						"type": "number",
+						"format": "double"
+					},
 					"rules": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
@@ -4416,6 +4432,7 @@
 					}
 				},
 				"required": [
+					"totalUsers",
 					"rules"
 				],
 				"type": "object",
@@ -7515,7 +7532,10 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProject"
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProject"
+									},
+									"type": "array"
 								}
 							}
 						}
@@ -7677,7 +7697,7 @@
 				]
 			}
 		},
-		"/admin/loyalty-project/{projectId}/tokens-earn-rule": {
+		"/admin/tokens-earn-rule": {
 			"get": {
 				"operationId": "GetLoyaltyProjectTokensEarnRules",
 				"responses": {
@@ -7687,7 +7707,7 @@
 							"application/json": {
 								"schema": {
 									"items": {
-										"$ref": "#/components/schemas/CalculatedRuleDto"
+										"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
 									},
 									"type": "array"
 								}
@@ -7704,20 +7724,10 @@
 						"jwt": []
 					}
 				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
+				"parameters": []
 			},
 			"post": {
-				"operationId": "CreateOrReplaceLoyaltyProjectTokensEarnRule",
+				"operationId": "CreateProjectTokensEarnRule",
 				"responses": {
 					"200": {
 						"description": "Ok",
@@ -7726,10 +7736,7 @@
 								"schema": {
 									"properties": {
 										"rules": {
-											"items": {
-												"$ref": "#/components/schemas/CalculatedRuleDto"
-											},
-											"type": "array"
+											"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
 										}
 									},
 									"required": [
@@ -7750,17 +7757,7 @@
 						"jwt": []
 					}
 				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
+				"parameters": [],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -7771,7 +7768,9 @@
 						}
 					}
 				}
-			},
+			}
+		},
+		"/admin/tokens-earn-rule/{rulesId}": {
 			"put": {
 				"operationId": "ReplaceLoyaltyProjectTokensEarnRule",
 				"responses": {
@@ -7782,10 +7781,7 @@
 								"schema": {
 									"properties": {
 										"rules": {
-											"items": {
-												"$ref": "#/components/schemas/CalculatedRuleDto"
-											},
-											"type": "array"
+											"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
 										}
 									},
 									"required": [
@@ -7797,7 +7793,7 @@
 						}
 					}
 				},
-				"description": "Replace LoyaltyProjectTokensEarnRules by projectId",
+				"description": "Replace LoyaltyProjectTokensEarnRules by rulesId",
 				"tags": [
 					"loyalty-project-tokens-earn-rule"
 				],
@@ -7809,7 +7805,7 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "projectId",
+						"name": "rulesId",
 						"required": true,
 						"schema": {
 							"format": "double",
@@ -7822,7 +7818,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/ReplaceLoyaltyProjectTokensEarnRuleDto"
+								"$ref": "#/components/schemas/UpdateLoyaltyProjectTokensEarnRuleDto"
 							}
 						}
 					}
@@ -7850,7 +7846,7 @@
 						}
 					}
 				},
-				"description": "Delete LoyaltyProjectTokensEarnRules by projectId",
+				"description": "Delete LoyaltyProjectTokensEarnRules by rulesId",
 				"tags": [
 					"loyalty-project-tokens-earn-rule"
 				],
@@ -7862,7 +7858,7 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "projectId",
+						"name": "rulesId",
 						"required": true,
 						"schema": {
 							"format": "double",

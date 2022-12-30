@@ -42,15 +42,12 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
     .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
     .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
     .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
+    .leftJoinAndSelect('referralInfo.referralRanksRule', 'referralRanksRule')
     .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
     .where(`investor.id = ${investorId}`)
     .getOneOrFail();
   const levels = await getRepository(InvestorLevelsRule).find();
   const ranks = await getRepository(ReferralRanksRule).find();
-  const referals = await getRepository(ReferralInfo).find({
-    where: { referrerId: investor.referralInfo.id },
-    relations: ['referralRanksRule'],
-  });
   const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > investor.tokensStorage.amount) - 1];
 
   const namedLevels: InvestorLevelsRule[] = [levels[0]];

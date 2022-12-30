@@ -1,7 +1,9 @@
 import 'jest';
 import { Connection } from 'typeorm';
+import request from 'supertest';
 
 import { handleCompletedLoyaltyProjects } from '../../src/shared/services/loyalty/loyaltyProjectCompliteHandler';
+import { getInvestorFull } from '../../src/server/services/investor';
 
 import {
   Investor,
@@ -13,6 +15,7 @@ import {
   Token,
   TokensStorage,
   TokensStorageHistory,
+  InvestorLevelsRule,
 } from '../../src/db/entity';
 
 import { calculateProfitTable } from '../../src/shared/services/loyalty/LoyaltyProjectTokensEarnRule';
@@ -58,6 +61,10 @@ describe('test loyaltyProjectCompliteHandler', () => {
       await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, rule);
     }
 
+    for (const rule of investorLevelsRule) {
+      await db.save<InvestorLevelsRule>(InvestorLevelsRule, rule);
+    }
+
     for (const rule of referralRanksRules) {
       await db.save<ReferralRanksRule>(ReferralRanksRule, rule);
     }
@@ -69,10 +76,10 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
   test('test calculateProfitTable', async () => {
     const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
-    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount, 10);
 
     expect(rules).not.toBeNull();
-    expect(rules.length).toBe(loyaltyProjectTokensEarnRules.length);
+    expect(rules[2].endPlace).toBe(loyaltyProjectTokensEarnRules[1].totalUsers);
   });
 
   test('test loyaltyProjectCompliteHandler sshould correctly complite loyaltyProject', async () => {
@@ -83,7 +90,6 @@ describe('test loyaltyProjectCompliteHandler', () => {
     const activeLoyaltyProject = await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
     activeLoyaltyProject.token = savedToken;
     await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
-    await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, loyaltyProjectTokensEarnRules);
 
     const mainInvestor = await db.save<Investor>(Investor, investors.main);
 
@@ -213,31 +219,25 @@ describe('test loyaltyProjectCompliteHandler', () => {
     await handleCompletedLoyaltyProjects();
 
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
-    expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules[2].endPlace);
+    expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules[1].rules[2].endPlace);
     const emptyStorages = tokenStorages.find((ts) => {
       ts.amount === 0;
     });
     expect(emptyStorages).toEqual(undefined);
     const tokenStoragesHistory: TokensStorageHistory[] = await db.findAll(TokensStorageHistory);
-    expect(tokenStoragesHistory.length).toEqual(loyaltyProjectTokensEarnRules[2].endPlace);
+    expect(tokenStoragesHistory.length).toEqual(loyaltyProjectTokensEarnRules[1].rules[2].endPlace);
 
     const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainRefInfo.id);
+    const loyaltyProjectProgress: LoyaltyProjectProgress[] = await db.findAll(LoyaltyProjectProgress);
 
-    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount, loyaltyProjectProgress.length);
 
     expect(updatedMainReferalInfo.personalVolume).toEqual(rules[0].rewardPerPlace);
     const mainInvestorExpertedGroupVolume =
       rules[1].numberOfPlces * rules[1].rewardPerPlace + rules[2].numberOfPlces * rules[2].rewardPerPlace;
 
     expect(updatedMainReferalInfo.groupVolume).toEqual(mainInvestorExpertedGroupVolume);
-    // expect(res.statusCode).toBe(200);
-
-    // const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
-    // const respondedExpiredLoyaltyProject = res.body.all.find((aProject) => aProject.id === expiredLoyaltyProject.id);
-
-    // expect(respondedActiveLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(activeLoyaltyProject)));
-    // expect(respondedExpiredLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(expiredLoyaltyProject)));
-
-    // await db.deleteByIds(LoyaltyProject, [activeLoyaltyProject.id, expiredLoyaltyProject.id]);
+    const investor = await getInvestorFull(mainInvestor.id);
+    investor;
   });
 });

@@ -2,16 +2,16 @@ import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security }
 import {
   getLoyaltyProjectTokensEarnRules,
   createLoyaltyProjectTokensEarnRule,
-  replaceLoyaltyProjectTokensEarnRule,
+  updateLoyaltyProjectTokensEarnRule,
   deleteLoyaltyProjectTokensEarnRules,
 } from '../../../services/loyalty/LoyaltyProjectTokensEarnRule';
 
 import {
   CreateLoyaltyProjectTokensEarnRuleDto,
-  ReplaceLoyaltyProjectTokensEarnRuleDto,
+  UpdateLoyaltyProjectTokensEarnRuleDto,
 } from '../../../types/dto/loyalty/LoyaltyProjectTokensEarnRuleDto';
 
-@Route('admin/loyalty-project/:projectId/tokens-earn-rule')
+@Route('admin/tokens-earn-rule')
 @Tags('loyalty-project-tokens-earn-rule')
 @Security('jwt')
 export class LoyaltyProjectTokensEarnRuleController extends Controller {
@@ -19,43 +19,42 @@ export class LoyaltyProjectTokensEarnRuleController extends Controller {
    * Get LoyaltyProjectTokensEarnRule by projectId
    */
   @Get()
-  public getLoyaltyProjectTokensEarnRules(@Path() projectId: number) {
-    return getLoyaltyProjectTokensEarnRules(projectId);
+  public getLoyaltyProjectTokensEarnRules() {
+    return getLoyaltyProjectTokensEarnRules();
   }
 
   /**
    * Create new LoyaltyProjectTokensEarnRules
    */
   @Post()
-  public async createOrReplaceLoyaltyProjectTokensEarnRule(
-    @Path() projectId: number,
+  public async createProjectTokensEarnRule(
     @Body() createLoyaltyProjectTokensEarnRulesDto: CreateLoyaltyProjectTokensEarnRuleDto,
   ) {
-    const rules = await createLoyaltyProjectTokensEarnRule(projectId, createLoyaltyProjectTokensEarnRulesDto);
+    const rules = await createLoyaltyProjectTokensEarnRule(createLoyaltyProjectTokensEarnRulesDto);
 
-    return { rules: rules };
+    return rules;
   }
 
   /**
-   * Replace LoyaltyProjectTokensEarnRules by projectId
+   * Replace LoyaltyProjectTokensEarnRules by rulesId
    */
 
-  @Put()
+  @Put('{rulesId}')
   public async ReplaceLoyaltyProjectTokensEarnRule(
-    @Path() projectId: number,
-    @Body() replaceLoyaltyProjectTokensEarnRulesDto: ReplaceLoyaltyProjectTokensEarnRuleDto,
+    @Path() rulesId: number,
+    @Body() replaceLoyaltyProjectTokensEarnRulesDto: UpdateLoyaltyProjectTokensEarnRuleDto,
   ) {
-    const rules = await replaceLoyaltyProjectTokensEarnRule(projectId, replaceLoyaltyProjectTokensEarnRulesDto);
+    const rules = await updateLoyaltyProjectTokensEarnRule(rulesId, replaceLoyaltyProjectTokensEarnRulesDto);
 
-    return { rules: rules };
+    return rules;
   }
 
   /**
-   * Delete LoyaltyProjectTokensEarnRules by projectId
+   * Delete LoyaltyProjectTokensEarnRules by rulesId
    */
-  @Delete()
-  public async deleteLoyaltyProjectTokensEarnRule(@Path() projectId: number) {
-    await deleteLoyaltyProjectTokensEarnRules(projectId);
+  @Delete('{rulesId}')
+  public async deleteLoyaltyProjectTokensEarnRule(@Path() rulesId: number) {
+    await deleteLoyaltyProjectTokensEarnRules(rulesId);
 
     return { success: true };
   }

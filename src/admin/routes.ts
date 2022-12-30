@@ -508,7 +508,7 @@ const models: TsoaRoute.Models = {
             "projectDescription": {"dataType":"string","required":true},
             "startAt": {"dataType":"datetime","required":true},
             "endAt": {"dataType":"datetime","required":true},
-            "tokensAmount": {"dataType":"double"},
+            "tokensAmount": {"dataType":"double","required":true},
             "complited": {"dataType":"boolean"},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyTask"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
@@ -1520,16 +1520,22 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CalculatedRuleDto": {
+    "LoyaltyProjectTokensEarnRuleBody": {
         "dataType": "refObject",
         "properties": {
-            "place": {"dataType":"string","required":true},
             "startPlace": {"dataType":"double","required":true},
             "endPlace": {"dataType":"double","required":true},
             "profit": {"dataType":"double","required":true},
-            "numberOfPlces": {"dataType":"double","required":true},
-            "rewardPerPlace": {"dataType":"double","required":true},
-            "tokenAmount": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyProjectTokensEarnRule": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "totalUsers": {"dataType":"double","required":true},
+            "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokensEarnRuleBody"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -1547,14 +1553,16 @@ const models: TsoaRoute.Models = {
     "CreateLoyaltyProjectTokensEarnRuleDto": {
         "dataType": "refObject",
         "properties": {
+            "totalUsers": {"dataType":"double","required":true},
             "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokensEarnRuleDto"},"required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ReplaceLoyaltyProjectTokensEarnRuleDto": {
+    "UpdateLoyaltyProjectTokensEarnRuleDto": {
         "dataType": "refObject",
         "properties": {
+            "totalUsers": {"dataType":"double","required":true},
             "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokensEarnRuleDto"},"required":true},
         },
         "additionalProperties": false,
@@ -3363,14 +3371,13 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/loyalty-project/:projectId/tokens-earn-rule',
+        app.get('/admin/tokens-earn-rule',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.getLoyaltyProjectTokensEarnRules)),
 
             function LoyaltyProjectTokensEarnRuleController_getLoyaltyProjectTokensEarnRules(request: any, response: any, next: any) {
             const args = {
-                    projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -3389,14 +3396,13 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/admin/loyalty-project/:projectId/tokens-earn-rule',
+        app.post('/admin/tokens-earn-rule',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.createOrReplaceLoyaltyProjectTokensEarnRule)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.createProjectTokensEarnRule)),
 
-            function LoyaltyProjectTokensEarnRuleController_createOrReplaceLoyaltyProjectTokensEarnRule(request: any, response: any, next: any) {
+            function LoyaltyProjectTokensEarnRuleController_createProjectTokensEarnRule(request: any, response: any, next: any) {
             const args = {
-                    projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
                     createLoyaltyProjectTokensEarnRulesDto: {"in":"body","name":"createLoyaltyProjectTokensEarnRulesDto","required":true,"ref":"CreateLoyaltyProjectTokensEarnRuleDto"},
             };
 
@@ -3409,22 +3415,22 @@ export function RegisterRoutes(app: express.Router) {
                 const controller = new LoyaltyProjectTokensEarnRuleController();
 
 
-              const promise = controller.createOrReplaceLoyaltyProjectTokensEarnRule.apply(controller, validatedArgs as any);
+              const promise = controller.createProjectTokensEarnRule.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.put('/admin/loyalty-project/:projectId/tokens-earn-rule',
+        app.put('/admin/tokens-earn-rule/:rulesId',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.ReplaceLoyaltyProjectTokensEarnRule)),
 
             function LoyaltyProjectTokensEarnRuleController_ReplaceLoyaltyProjectTokensEarnRule(request: any, response: any, next: any) {
             const args = {
-                    projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
-                    replaceLoyaltyProjectTokensEarnRulesDto: {"in":"body","name":"replaceLoyaltyProjectTokensEarnRulesDto","required":true,"ref":"ReplaceLoyaltyProjectTokensEarnRuleDto"},
+                    rulesId: {"in":"path","name":"rulesId","required":true,"dataType":"double"},
+                    replaceLoyaltyProjectTokensEarnRulesDto: {"in":"body","name":"replaceLoyaltyProjectTokensEarnRulesDto","required":true,"ref":"UpdateLoyaltyProjectTokensEarnRuleDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -3443,14 +3449,14 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.delete('/admin/loyalty-project/:projectId/tokens-earn-rule',
+        app.delete('/admin/tokens-earn-rule/:rulesId',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.deleteLoyaltyProjectTokensEarnRule)),
 
             function LoyaltyProjectTokensEarnRuleController_deleteLoyaltyProjectTokensEarnRule(request: any, response: any, next: any) {
             const args = {
-                    projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
+                    rulesId: {"in":"path","name":"rulesId","required":true,"dataType":"double"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

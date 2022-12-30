@@ -60,7 +60,7 @@ export class LoyaltyProject {
   endAt!: Date;
 
   @Column('numeric', { default: 0 })
-  tokensAmount?: number;
+  tokensAmount!: number;
 
   @Column('boolean', { default: false })
   complited?: boolean;
