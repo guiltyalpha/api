@@ -92,9 +92,11 @@ const getNewUsers = async (
   };
 
   const tweetStatsUsers = await fetchStatsUsers(type, handlerData);
-
+  console.log('tweetStatsUsers: ', tweetStatsUsers);
   const statsUsersData = await getUsersData(type, checkingTweetData);
+  console.log('statsUsersData: ', statsUsersData);
   const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id)).map(mapUsers);
+   console.log(statsUsersData);
 
   return {
     newUsers,
