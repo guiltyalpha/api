@@ -52,6 +52,7 @@ export const addTaskInQueue = (queueName: string, queueData) => {
     new SendMessageCommand({
       QueueUrl: getQueueUrl(queueName),
       MessageBody: JSON.stringify(queueData),
+      MessageGroupId: 'default-group',
     }),
   );
 };
@@ -64,7 +65,7 @@ export const getTaskFromQueue = async (queueName: string): Promise<Message[]> =>
       new ReceiveMessageCommand({
         QueueUrl: getQueueUrl(queueName),
         MessageAttributeNames: ['All'],
-        VisibilityTimeout: 5,
+        VisibilityTimeout: 0,
         WaitTimeSeconds: 0,
       }),
     );
