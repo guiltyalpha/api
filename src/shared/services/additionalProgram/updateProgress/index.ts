@@ -2,7 +2,12 @@ import { getRepository } from 'typeorm';
 import { LoyaltyProjectProgress } from '../../../../db/entity';
 import { AnalyzingData } from '../../../interfaces';
 import { tweetAnalyzerService } from '../../../twitterAnalyzer';
-import { groupProgressByWallet, isNewAdditionalProgramLogic, taskMapperForChecking } from './helpers';
+import {
+  groupProgressByWallet,
+  isNewAdditionalProgramLogic,
+  isOldAdditionalProgramLogic,
+  taskMapperForChecking,
+} from './helpers';
 import {
   getEndedAdditionalProgramLoyaltyProgress,
   getLoyaltyProjectProgressWithAdditionalProgram,
@@ -59,8 +64,8 @@ const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
 const oldHandlerProgress = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
   // handle tasks without analyze
   loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-    const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
-      (aTask) => !isNewAdditionalProgramLogic(aTask),
+    const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter((aTask) =>
+      isOldAdditionalProgramLogic(aTask),
     );
     if (tasksWithAdditionalProgram.length > 0) {
       const { updatedLoyaltyProgress, isChangedValues } = await updateOldLoyaltyProgress(

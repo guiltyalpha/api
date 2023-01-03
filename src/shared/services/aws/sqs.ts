@@ -52,7 +52,7 @@ export const addTaskInQueue = (queueName: string, queueData) => {
     new SendMessageCommand({
       QueueUrl: getQueueUrl(queueName),
       MessageBody: JSON.stringify(queueData),
-      MessageGroupId: 'default-group',
+      MessageGroupId: ENV !== 'local' ? 'default-group' : undefined,
     }),
   );
 };

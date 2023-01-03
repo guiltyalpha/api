@@ -9,6 +9,14 @@ export const isNewAdditionalProgramLogic = (aTask: CompletedLoyaltyTask) => {
       typeof aTask.body.additionalProgram.reTweets !== 'number')
   );
 };
+export const isOldAdditionalProgramLogic = (aTask: CompletedLoyaltyTask) => {
+  return (
+    aTask.body &&
+    aTask.body.additionalProgram &&
+    (typeof aTask.body.additionalProgram.likes === 'number' ||
+      typeof aTask.body.additionalProgram.reTweets === 'number')
+  );
+};
 
 export const groupProgressByWallet = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
   const progressGropedByWallet: { wallet: string; loyaltyProjectProgress: LoyaltyProjectProgress[] }[] = [];
