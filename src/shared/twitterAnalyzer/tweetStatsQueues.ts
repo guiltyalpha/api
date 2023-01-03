@@ -1,11 +1,6 @@
 import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum, UserStatsObject } from '../interfaces';
 import { logger } from '../logger';
-import {
-  getAdditionalProgramData,
-  updateLoyaltyAdditionalProgramProgress,
-  updateStructureAdditionalProgramData,
-  updateTweetStatsAdditionalProgramData,
-} from '../services/additionalProgram/updateProgress';
+
 import {
   twitterGetTweetLikesUsersService,
   twitterGetTweetQuoteReTweetsUsersService,
@@ -14,6 +9,11 @@ import {
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
 import { TweetStatsRecord } from '../interfaces/loyalty';
+import {
+  getAdditionalProgramData,
+  updateLoyaltyAdditionalProgramProgress,
+  updateTweetStatsAdditionalProgramData,
+} from '../services/additionalProgram/updateProgress/loyaltyProjectProgress';
 
 const log = logger(__filename);
 
@@ -87,14 +87,19 @@ const getNewUsers = async (
   checkingTweetData: AnalyzingData,
   handlerData: TweetAnalyzingProgress,
 ) => {
-  const mapUsers = (user) => {
-    return { id: user.id, username: user.username };
-  };
-
   const tweetStatsUsers = await fetchStatsUsers(type, handlerData);
 
   const statsUsersData = await getUsersData(type, checkingTweetData);
-  const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id)).map(mapUsers);
+  const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id));
+
+  log.info(
+    statsUsersData,
+    `OLD USERS | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
+  );
+  log.info(
+    newUsers,
+    `NEW USERS | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
+  );
 
   return {
     newUsers,
@@ -103,9 +108,6 @@ const getNewUsers = async (
 };
 
 const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: AnalyzingData) => {
-  if (checkingTweetData[type]) {
-    return checkingTweetData[type].users;
-  }
   const additionalProgramData = await getAdditionalProgramData(
     checkingTweetData.loyaltyProgressId,
     checkingTweetData.loyaltyTaskId,
@@ -119,56 +121,83 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
   return addProgramData.users;
 };
 
-const fetchStatsUsers = async (type: TweetStatsTypeEnum, jobData) => {
+const fetchStatsUsers = async (
+  type: TweetStatsTypeEnum,
+  jobData: TweetAnalyzingProgress,
+): Promise<{
+  data: UserStatsObject[];
+  paginationToken: {
+    likes?: string;
+    reTweet?: string;
+    quoteReTweet?: string;
+  };
+}> => {
   try {
     if (type === TweetStatsTypeEnum.Likes) {
-      const { data, meta } = await twitterGetTweetLikesUsersService(
-        jobData.tweetAnalyzerData.wallet,
-        jobData.onCheckingData.tweetId,
-        jobData.onCheckingData?.paginationToken?.likes,
-      );
-      return { data: data || [], paginationToken: { likes: meta?.next_token } };
+      return fetchLikesUsers(jobData);
     }
-    const reTweetsData = await twitterGetTweetReTweetsUsersService(
-      jobData.tweetAnalyzerData.wallet,
-      jobData.onCheckingData.tweetId,
-      jobData.onCheckingData?.paginationToken?.reTweet,
-    );
-    const quoteReTweetsData = await twitterGetTweetQuoteReTweetsUsersService(
-      jobData.tweetAnalyzerData.wallet,
-      jobData.onCheckingData.tweetId,
-      jobData.onCheckingData?.paginationToken?.quoteReTweet,
-    );
-    const allReTweetUsers = [...(reTweetsData.data || []), ...(quoteReTweetsData.data || [])];
-
-    return {
-      data: [...new Map(allReTweetUsers.map((item) => [item.id, item])).values()],
-      paginationToken: { reTweet: reTweetsData.meta?.next_token, quoteReTweet: quoteReTweetsData.meta?.next_token },
-    };
+    return fetchReTweetsUsers(jobData);
   } catch (error) {
-    log.error(error, `getStatsUsers | ${type} | tweetId:${jobData.onCheckingData.tweetId}`);
+    log.error(error, `getStatsUsers | ${type} | tweetId:${jobData.onCheckingData?.tweetId}`);
     return { data: [], paginationToken: {} };
   }
+};
+
+const fetchLikesUsers = async (jobData) => {
+  const { data, meta } = await twitterGetTweetLikesUsersService(
+    jobData.tweetAnalyzerData.wallet,
+    jobData.onCheckingData.tweetId,
+    jobData.onCheckingData?.paginationToken?.likes,
+  );
+  return { data: data || [], paginationToken: { likes: meta?.next_token } };
+};
+
+const fetchReTweetsUsers = async (jobData) => {
+  const reTweetsData = await twitterGetTweetReTweetsUsersService(
+    jobData.tweetAnalyzerData.wallet,
+    jobData.onCheckingData.tweetId,
+    jobData.onCheckingData?.paginationToken?.reTweet,
+  );
+  const quoteReTweetsData = await twitterGetTweetQuoteReTweetsUsersService(
+    jobData.tweetAnalyzerData.wallet,
+    jobData.onCheckingData.tweetId,
+    jobData.onCheckingData?.paginationToken?.quoteReTweet,
+  );
+  const allReTweetUsers = [...(reTweetsData.data || []), ...(quoteReTweetsData.data || [])];
+
+  return {
+    data: [...new Map(allReTweetUsers.map((item) => [item.id, item])).values()],
+    paginationToken: { reTweet: reTweetsData.meta?.next_token, quoteReTweet: quoteReTweetsData.meta?.next_token },
+  };
 };
 
 const saveNewUsersAndAddInCheckQueue = async (
   type: TweetStatsTypeEnum,
   wallet: string,
   onCheckingData: AnalyzingData,
-  newUsers,
+  newUsers: UserStatsObject[],
 ) => {
   if (newUsers && newUsers.length > 0) {
     await updateTweetStatsAdditionalProgramData(
       onCheckingData.loyaltyProgressId,
       onCheckingData.loyaltyTaskId,
       type,
-      newUsers.map((user) => user.id),
+      newUsers,
     );
 
     const { checkedUsers, uncheckedUsers } = await sortTwitterUsers(newUsers);
 
     log.info(
       `checkedUsers: ${checkedUsers.length} | uncheckedUsers: ${uncheckedUsers.length} | tweetId:${onCheckingData.tweetId} | progressId: ${onCheckingData.loyaltyProgressId}`,
+    );
+
+    log.info(
+      checkedUsers,
+      `CHECKED USERS | progressId: ${onCheckingData.loyaltyProgressId} | taskId: ${onCheckingData.loyaltyTaskId}`,
+    );
+    log.info(
+      uncheckedUsers,
+      `UNCHECKED USERS | progressId: ${onCheckingData.loyaltyProgressId} | taskId: ${onCheckingData.loyaltyTaskId}`,
     );
 
     if (uncheckedUsers.length > 0) {
