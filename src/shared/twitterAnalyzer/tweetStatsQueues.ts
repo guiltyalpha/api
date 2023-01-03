@@ -88,7 +88,7 @@ const getNewUsers = async (
   handlerData: TweetAnalyzingProgress,
 ) => {
   const tweetStatsUsers = await fetchStatsUsers(type, handlerData);
-
+  console.log('tweetStatsUsers: ', tweetStatsUsers);
   const statsUsersData = await getUsersData(type, checkingTweetData);
   const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id));
 
