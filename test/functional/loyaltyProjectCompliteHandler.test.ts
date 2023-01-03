@@ -1,6 +1,5 @@
 import 'jest';
 import { Connection } from 'typeorm';
-import request from 'supertest';
 
 import { handleCompletedLoyaltyProjects } from '../../src/shared/services/loyalty/loyaltyProjectCompliteHandler';
 import { getInvestorFull } from '../../src/server/services/investor';
@@ -25,6 +24,7 @@ import { investors } from '../assets/referral/inverstorsReferral';
 import { loyaltyProjectProgressTemplate, earnedPoints } from '../assets/referral/loyaltyProjectsProgreses';
 import { loyaltyProjectTokensEarnRules } from '../assets/referral/loyaltyProjectTokensEarnRules';
 import { referralRanksRules } from '../assets/referral/referralRanksRule';
+import { investorsLevels } from '../assets/referral/investorLevelsRule';
 import { token } from '../assets/referral/token';
 
 import { dbConnection, TestDb } from '../testDb';
@@ -46,7 +46,9 @@ describe('test loyaltyProjectCompliteHandler', () => {
     const investorIds: number[] = await db.findAllIds(Investor);
     const tokensStorageIds: number[] = await db.findAllIds(TokensStorage);
     const tokensStorageHistoryIds: number[] = await db.findAllIds(TokensStorageHistory);
+    const investorLevelsRuleIds: number[] = await db.findAllIds(InvestorLevelsRule);
 
+    await db.deleteByIds(InvestorLevelsRule, investorLevelsRuleIds);
     await db.deleteByIds(LoyaltyProjectTokensEarnRule, loyaltyProjectTokensEarnRuleIds);
     await db.deleteByIds(LoyaltyProjectProgress, loyaltyProjectProgressIds);
     await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
@@ -61,7 +63,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, rule);
     }
 
-    for (const rule of investorLevelsRule) {
+    for (const rule of investorsLevels) {
       await db.save<InvestorLevelsRule>(InvestorLevelsRule, rule);
     }
 
@@ -135,7 +137,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       LoyaltyProjectProgress,
       loyaltyProjectProgressTemplate(b1a1Investor, activeLoyaltyProject, earnedPoints.b1a1Investor),
     );
-    const b1a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b1a1Investor,
       referrer: a1RefInfo,
       referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
@@ -145,7 +147,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       LoyaltyProjectProgress,
       loyaltyProjectProgressTemplate(b2a1Investor, activeLoyaltyProject, earnedPoints.b2a1Investor),
     );
-    const b2a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b2a1Investor,
       referrer: a1RefInfo,
       referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
@@ -155,7 +157,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       LoyaltyProjectProgress,
       loyaltyProjectProgressTemplate(b3a1Investor, activeLoyaltyProject, earnedPoints.b3a1Investor),
     );
-    const b3a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b3a1Investor,
       referrer: a1RefInfo,
       referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
@@ -166,7 +168,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       LoyaltyProjectProgress,
       loyaltyProjectProgressTemplate(b1a2Investor, activeLoyaltyProject, earnedPoints.b1a2Investor),
     );
-    const b1a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b1a2Investor,
       referrer: a2RefInfo,
       referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
@@ -176,7 +178,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       LoyaltyProjectProgress,
       loyaltyProjectProgressTemplate(b2a2Investor, activeLoyaltyProject, earnedPoints.b2a2Investor),
     );
-    const b2a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b2a2Investor,
       referrer: a2RefInfo,
       referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
@@ -186,20 +188,20 @@ describe('test loyaltyProjectCompliteHandler', () => {
       LoyaltyProjectProgress,
       loyaltyProjectProgressTemplate(b3a2Investor, activeLoyaltyProject, earnedPoints.b3a2Investor),
     );
-    const b3a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b3a2Investor,
       referrer: a2RefInfo,
       referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
     });
 
     const b1a3Investor = await db.save<Investor>(Investor, investors.b1a3);
-    const b1a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b1a3Investor,
       referrer: a3RefInfo,
       referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
     });
     const b2a3Investor = await db.save<Investor>(Investor, investors.b2a3);
-    const b2a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b2a3Investor,
       referrer: a3RefInfo,
       referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
@@ -209,7 +211,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       LoyaltyProjectProgress,
       loyaltyProjectProgressTemplate(b3a3Investor, activeLoyaltyProject, earnedPoints.b3a3Investor),
     );
-    const b3a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
+    await db.save<ReferralInfo>(ReferralInfo, {
       investor: b3a3Investor,
       referrer: a3RefInfo,
       referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],

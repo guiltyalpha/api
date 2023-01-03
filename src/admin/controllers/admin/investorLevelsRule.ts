@@ -1,5 +1,5 @@
 import { Controller, Body, Get, Post, Route, Tags, Security } from 'tsoa';
-import { getLInvestorLevelsRules, createOrReplaceLInvestorLevelsRule } from '../../services/investorLevelsRule';
+import { getInvestorLevelsRules, createOrReplaceInvestorLevelsRule } from '../../services/investorLevelsRule';
 
 import { CreateOrReplaceInvestorLevelsRuleDto } from '../../types/dto/InvestorLevelsRuleDto';
 
@@ -12,7 +12,7 @@ export class InvestorLevelRuleController extends Controller {
    */
   @Get()
   public getInvestorLevelsRules() {
-    return getLInvestorLevelsRules();
+    return getInvestorLevelsRules();
   }
   /**
    * Create or Replce InvestorLevelRules
@@ -21,7 +21,7 @@ export class InvestorLevelRuleController extends Controller {
   public async createOrReplaceInvestorLevelsRule(
     @Body() createOrReplaceInvestorLevelsRuleDto: CreateOrReplaceInvestorLevelsRuleDto,
   ) {
-    const rules = await createOrReplaceLInvestorLevelsRule(createOrReplaceInvestorLevelsRuleDto);
+    const rules = await createOrReplaceInvestorLevelsRule(createOrReplaceInvestorLevelsRuleDto);
 
     return { rules: rules };
   }

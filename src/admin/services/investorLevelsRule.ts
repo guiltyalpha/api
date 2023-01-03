@@ -6,11 +6,11 @@ import { CreateOrReplaceInvestorLevelsRuleDto, InvestorLevelsRuleDto } from '../
 
 import { WrongParameterError } from '../errors';
 
-export const getLInvestorLevelsRules = async () => {
+export const getInvestorLevelsRules = async () => {
   return await getRepository(InvestorLevelsRule).find();
 };
 
-export const createOrReplaceLInvestorLevelsRule = async (createRulesDto: CreateOrReplaceInvestorLevelsRuleDto) => {
+export const createOrReplaceInvestorLevelsRule = async (createRulesDto: CreateOrReplaceInvestorLevelsRuleDto) => {
   await getRepository(InvestorLevelsRule).clear();
   validateRules(createRulesDto.rules);
   for (const rule of createRulesDto.rules) {

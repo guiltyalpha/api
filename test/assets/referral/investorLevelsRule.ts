@@ -1,15 +1,7 @@
-export const investorsLevels = {
-  main: { wallet: 'a' },
-  a1: { wallet: 'a1' },
-  a2: { wallet: 'a2' },
-  a3: { wallet: 'a3' },
-  b1a1: { wallet: 'b1a1' },
-  b2a1: { wallet: 'b2a1' },
-  b3a1: { wallet: 'b3a1' },
-  b1a2: { wallet: 'b1a2' },
-  b2a2: { wallet: 'b2a2' },
-  b3a2: { wallet: 'b3a2' },
-  b1a3: { wallet: 'b1a3' },
-  b2a3: { wallet: 'b2a3' },
-  b3a3: { wallet: 'b3a3' },
-};
+export const investorsLevels = [
+  { number: 1, tokensFrom: 0, name: 'Shiller' },
+  { number: 2, tokensFrom: 100, name: 'Shiller' },
+  { number: 3, tokensFrom: 500, name: 'Shiller' },
+  { number: 4, tokensFrom: 700, name: 'Ape' },
+  { number: 5, tokensFrom: 1000, name: 'Ape' },
+];

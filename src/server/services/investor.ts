@@ -4,7 +4,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { Investor, InvestorLevelsRule, ReferralRanksRule, ReferralInfo } from '../../db/entity/';
 import { createReferralInfo } from './referral';
 import { TokensStorageHistoryTypes } from '../../shared/interfaces/index';
-import { length } from 'class-validator';
 
 export const getInvestor = async (wallet: Investor['wallet']) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
@@ -44,6 +43,8 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
     .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
     .leftJoinAndSelect('referralInfo.referralRanksRule', 'referralRanksRule')
     .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
+    .leftJoinAndSelect('referralInfo.referrals', 'referrals')
+    .leftJoinAndSelect('referrals.referralRanksRule', 'referralsRanksRule')
     .where(`investor.id = ${investorId}`)
     .getOneOrFail();
   const levels = await getRepository(InvestorLevelsRule).find();
@@ -91,12 +92,14 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
     },
     referralIncomeByMounth: {
       avarageByMounth:
-        referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length,
+        (referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length) |
+        0,
       referralIncomeByMounth,
     },
     availableReferralIncome: {
       availableReferralIncome: investor.referralInfo.availableToClaim,
-      referralIncomesLastMounth: referralIncomeByMounth[referralIncomeByMounth.length - 1],
+      referralIncomesLastMounth:
+        referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1] : 0,
     },
     currentReferralRank: {
       ranksList: ranks,
@@ -108,6 +111,26 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
       referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
       currentProfit: investor.referralInfo.referralRanksRule.profit,
     },
+    monthlyGroupVolume: {
+      referralTotal: investor.referralInfo.referrals.length,
+      monthlyGroupTokens: investor.referralInfo.groupVolume,
+      referralsByRanks: gropByRank(investor.referralInfo.referrals),
+    },
   };
   return response;
+};
+
+const gropByRank = (referrals) => {
+  const ranks = {};
+
+  referrals.forEach(function (referral) {
+    if (referral.referralRanksRule) {
+      if (ranks[referral.referralRanksRule.name]) {
+        ranks[referral.referralRanksRule.name] += 1;
+      } else {
+        ranks[referral.referralRanksRule.name] = 1;
+      }
+    }
+  });
+  return ranks;
 };
