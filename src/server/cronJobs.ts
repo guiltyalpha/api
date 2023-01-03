@@ -20,30 +20,42 @@ const EVERY_5_SECONDS = '*/5 * * * * *';
 const { UPDATE_LOYALTY_PROGRESS_PERIOD, REMOVE_BOTOMETER_REQUEST_PERIOD } = getConfig();
 
 export const runCronJobs = () => {
-  schedule(
-    UPDATE_LOYALTY_PROGRESS_PERIOD,
-    async () =>
-      await updateAdditionalProgramProgress().catch((error) =>
-        log.error(error, 'happen error: updateAdditionalProgramProgress'),
-      ),
-  );
+  schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, () => {
+    try {
+      updateAdditionalProgramProgress();
+    } catch (error) {
+      log.error(error, 'happen error: updateAdditionalProgramProgress');
+    }
+  });
 
   if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
-    schedule(
-      EVERY_MINUTE,
-      async () =>
-        await endAdditionalProgramHandler().catch((error) =>
-          log.error(error, 'happen error: endAdditionalProgramHandler'),
-        ),
-    );
+    schedule(EVERY_MINUTE, () => {
+      try {
+        endAdditionalProgramHandler();
+      } catch (error) {
+        log.error(error, 'happen error: endAdditionalProgramHandler');
+      }
+    });
   }
-  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHT, async () =>
-    removeOldBotometerRecords().catch((error) => log.error(error, 'happen error: removeOldBotometerRecords')),
-  );
-  schedule(EVERY_12_SECONDS, async () => {
-    tweetStatsWorker().catch((error) => log.error(error, 'happen error: tweetStatsWorker'));
+  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHT, () => {
+    try {
+      removeOldBotometerRecords();
+    } catch (error) {
+      log.error(error, 'happen error: removeOldBotometerRecords');
+    }
   });
-  schedule(EVERY_5_SECONDS, async () => {
-    tweetCheckUserWorker().catch((error) => log.error(error, 'happen error: tweetCheckUserWorker'));
+  schedule(EVERY_12_SECONDS, () => {
+    try {
+      tweetStatsWorker();
+    } catch (error) {
+      log.error(error, 'happen error: tweetStatsWorker');
+    }
+  });
+  schedule(EVERY_5_SECONDS, () => {
+    try {
+      tweetCheckUserWorker();
+    } catch (error) {
+      log.error(error, 'happen error: tweetCheckUserWorker');
+    }
   });
 };

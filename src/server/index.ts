@@ -3,7 +3,6 @@ import { logger } from './../shared/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
 import { runCronJobs } from './cronJobs';
-import { addBodyInLoyaltyProgressWithOutBody } from '../shared/services/additionalProgram/addBodyInProgress';
 
 const log = logger(__filename);
 
@@ -16,8 +15,6 @@ const log = logger(__filename);
     port: config.DB_PORT,
     username: config.DB_USER,
   });
-
-  await addBodyInLoyaltyProgressWithOutBody();
 
   runCronJobs();
 

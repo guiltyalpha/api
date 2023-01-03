@@ -4,6 +4,7 @@ import { getRepository, In } from 'typeorm';
 import { CheckedTwitterUsers } from '../../db/entity';
 import { getConfig } from '../config';
 import { constants } from '../constants';
+import { UserStatsObject } from '../interfaces';
 import { logger } from '../logger';
 import {
   getUsernameByTwitterId,
@@ -64,15 +65,15 @@ export const getUserIsBotScore = async (wallet: string, twitterId: string, twitt
   return checkedTwitterUsers;
 };
 
-export const sortTwitterUsers = async (users) => {
+export const sortTwitterUsers = async (newUsers: UserStatsObject[]) => {
   const records = await getRepository(CheckedTwitterUsers).find({
     where: {
-      twitterId: In(users.map((user) => user.id)),
+      twitterId: In(newUsers.map((user) => user.id)),
     },
   });
 
   const checkedUsers = records.map((record) => record.twitterId);
-  const uncheckedUsers = users.filter((user) => !checkedUsers.includes(user.id));
+  const uncheckedUsers = newUsers.filter((user) => !checkedUsers.includes(user.id));
 
   return {
     checkedUsers: records,
