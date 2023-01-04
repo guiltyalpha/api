@@ -64,16 +64,19 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
     const uncheckedTweets = handlerData.tweetAnalyzerData.analyzingData.filter(
       (data) => !handlerData.checkedTweets.includes(data.tweetId),
     );
-    if (uncheckedTweets.length !== 0) {
-      handlerData.onCheckingData = uncheckedTweets[0];
-      await addTaskInQueue(Queues[type], handlerData);
-    }
-    return await saveNewUsersAndAddInCheckQueue(
+
+    await saveNewUsersAndAddInCheckQueue(
       type,
       handlerData.tweetAnalyzerData.wallet,
       handlerData.onCheckingData,
       newUsers,
     );
+
+    if (uncheckedTweets.length !== 0) {
+      handlerData.onCheckingData = uncheckedTweets[0];
+      await addTaskInQueue(Queues[type], handlerData);
+    }
+    return;
   }
   // get next chunk
   handlerData.onCheckingData.paginationToken = paginationToken;
@@ -100,7 +103,7 @@ const getNewUsers = async (
   );
   log.info(
     newUsers,
-    `NEW USERS | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
+    `NEW USERS: ${newUsers.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
   );
 
   return {
