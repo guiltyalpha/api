@@ -126,7 +126,7 @@ const loyaltyProjectStatisticsGenerate = (
           loyaltyProjecstData['AlphaLoyalty (new members)'] += 1;
           loyaltyProjecstData['Tasks completed (new members)'] += curentProgectLPP.completedLoyaltyTasks.length;
           loyaltyProjecstData['Points earned (new members)'] += curentProgectLPP.earnedPoints;
-        } else if (investor.loyaltyProjectProgresses.length < 1) {
+        } else if (investor.loyaltyProjectProgresses.length > 1) {
           loyaltyProjecstData['AlphaLoyalty (returning members)'] += 1;
           loyaltyProjecstData['Tasks completed (returning members)'] += curentProgectLPP.completedLoyaltyTasks.length;
           loyaltyProjecstData['Points earned (returning members)'] += curentProgectLPP.earnedPoints;
@@ -135,14 +135,14 @@ const loyaltyProjectStatisticsGenerate = (
     } else {
       if (investor.loyaltyProjectProgresses.length === 1) {
         loyaltyProjecstData['AlphaLoyalty (new members)'] += 1;
-      } else if (investor.loyaltyProjectProgresses.length < 1) {
+      } else if (investor.loyaltyProjectProgresses.length > 1) {
         loyaltyProjecstData['AlphaLoyalty (returning members)'] += 1;
       }
       investor.loyaltyProjectProgresses.forEach((lpp) => {
         if (investor.loyaltyProjectProgresses.length === 1) {
           loyaltyProjecstData['Tasks completed (new members)'] += lpp.completedLoyaltyTasks.length;
           loyaltyProjecstData['Points earned (new members)'] += lpp.earnedPoints;
-        } else if (investor.loyaltyProjectProgresses.length < 1)  {
+        } else if (investor.loyaltyProjectProgresses.length > 1) {
           loyaltyProjecstData['Tasks completed (returning members)'] += lpp.completedLoyaltyTasks.length;
           loyaltyProjecstData['Points earned (returning members)'] += lpp.earnedPoints;
         }
