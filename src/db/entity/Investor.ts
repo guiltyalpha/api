@@ -17,7 +17,6 @@ import { encrypt } from '../helpers';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
-import { TokensStorageHistory } from './TokensStorageHistory';
 import { ReferralInfo } from './ReferralInfo';
 
 @Entity()

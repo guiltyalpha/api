@@ -48,6 +48,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   LOYALTY_HANDLER_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  ALPHA_GULTY_TOKEN_SIMBOL!: string;
 }
 
 export const getConfig = (): ConfigDto => {

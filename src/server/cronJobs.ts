@@ -10,7 +10,8 @@ import { removeOldBotometerRecords } from '../shared/twitterAnalyzer/botometerRe
 import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
 
-import { handleCompletedLoyaltyProjects } from '../shared/services/loyalty/loyaltyProjectCompliteHandler';
+import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
+import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 import { getConfig } from './config';
 
 const log = logger(__filename);
@@ -63,5 +64,9 @@ export const runCronJobs = () => {
 
   schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
     handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
+  });
+
+  schedule(START_OF_THE_MOUNTH, async () => {
+    setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
   });
 };

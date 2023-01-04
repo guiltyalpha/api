@@ -4,6 +4,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { Investor, InvestorLevelsRule, ReferralRanksRule, ReferralInfo } from '../../db/entity/';
 import { createReferralInfo } from './referral';
 import { TokensStorageHistoryTypes } from '../../shared/interfaces/index';
+import { updateTokensStorage } from './tokenStorage';
+import { updateTokensHistory } from './tokenStorageHistory';
 
 export const getInvestor = async (wallet: Investor['wallet']) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
@@ -32,6 +34,16 @@ export const updateInvestorsNonce = (investor: Investor) => {
 };
 
 const generateNonce = () => uuidv4();
+
+export const getReferralTokens = async (investorId: Investor['id']) => {
+  const referralInfo = await getRepository(ReferralInfo).findOneOrFail({ where: { investorId } });
+  if (referralInfo.availableToClaim > 0) {
+    const tokenSotrage = await updateTokensStorage( investorId, referralInfo.availableToClaim);
+    await updateTokensHistory(referralInfo.availableToClaim, tokenSotrage, TokensStorageHistoryTypes.referral);
+    referralInfo.availableToClaim = 0;
+    await getRepository(ReferralInfo).save(referralInfo);
+  }
+};
 
 export const getInvestorFull = async (investorId: Investor['id']) => {
   const investor = await getRepository(Investor)
@@ -87,7 +99,9 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
       loyaltyProjects: investor.tokensStorage.tokensStorageHistory
         .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
         .map((tsh) => {
-          return { amount: tsh.amount, loyaltyProjectsName: tsh.loyaltyProject.projectName };
+          if (tsh.loyaltyProject) {
+            return { amount: tsh.amount, loyaltyProjectsName: tsh.loyaltyProject.projectName };
+          }
         }),
     },
     referralIncomeByMounth: {

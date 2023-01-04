@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyProjectTokensEarnRule } from '../../../db/entity/';
-import { CalculatedRuleDto } from '../../types/LoyaltyProjectTokensEarnRuleDto';
+import { CalculatedRuleDto } from '../../types/interfaces/loyaltyProjectTokensEarnRuleDto';
 
 export const calculateProfitTable = async (tokensAmount: number, totalUsers: number): Promise<CalculatedRuleDto[]> => {
   const response: CalculatedRuleDto[] = [];

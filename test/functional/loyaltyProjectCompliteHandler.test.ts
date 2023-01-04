@@ -1,8 +1,9 @@
 import 'jest';
 import { Connection } from 'typeorm';
 
-import { handleCompletedLoyaltyProjects } from '../../src/shared/services/loyalty/loyaltyProjectCompliteHandler';
+import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalty/loyaltyProjectCompliteHandler';
 import { getInvestorFull } from '../../src/server/services/investor';
+import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
 
 import {
   Investor,
@@ -11,13 +12,12 @@ import {
   ReferralInfo,
   LoyaltyProjectTokensEarnRule,
   ReferralRanksRule,
-  Token,
   TokensStorage,
   TokensStorageHistory,
   InvestorLevelsRule,
 } from '../../src/db/entity';
 
-import { calculateProfitTable } from '../../src/shared/services/loyalty/LoyaltyProjectTokensEarnRule';
+import { calculateProfitTable } from '../../src/server/services/loyalty/loyaltyProjectTokensEarnRule';
 
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
 import { investors } from '../assets/referral/inverstorsReferral';
@@ -25,7 +25,6 @@ import { loyaltyProjectProgressTemplate, earnedPoints } from '../assets/referral
 import { loyaltyProjectTokensEarnRules } from '../assets/referral/loyaltyProjectTokensEarnRules';
 import { referralRanksRules } from '../assets/referral/referralRanksRule';
 import { investorsLevels } from '../assets/referral/investorLevelsRule';
-import { token } from '../assets/referral/token';
 
 import { dbConnection, TestDb } from '../testDb';
 
@@ -37,7 +36,6 @@ describe('test loyaltyProjectCompliteHandler', () => {
     connection = await dbConnection();
     db = new TestDb(connection);
 
-    const tokenIds: number[] = await db.findAllIds(Token);
     const referralRanksRuleIds: number[] = await db.findAllIds(ReferralRanksRule);
     const loyaltyProjectTokensEarnRuleIds: number[] = await db.findAllIds(LoyaltyProjectTokensEarnRule);
     const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
@@ -54,7 +52,6 @@ describe('test loyaltyProjectCompliteHandler', () => {
     await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
     await db.deleteByIds(ReferralInfo, referralInfoIds);
     await db.deleteByIds(Investor, investorIds);
-    await db.deleteByIds(Token, tokenIds);
     await db.deleteByIds(TokensStorage, tokensStorageIds);
     await db.deleteByIds(TokensStorageHistory, tokensStorageHistoryIds);
     await db.deleteByIds(ReferralRanksRule, referralRanksRuleIds);
@@ -86,11 +83,9 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
   test('test loyaltyProjectCompliteHandler sshould correctly complite loyaltyProject', async () => {
     // Preparing test DATA
-    const savedToken = await db.save<Token>(Token, token);
 
     const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
     const activeLoyaltyProject = await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
-    activeLoyaltyProject.token = savedToken;
     await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
 
     const mainInvestor = await db.save<Investor>(Investor, investors.main);
@@ -239,7 +234,15 @@ describe('test loyaltyProjectCompliteHandler', () => {
       rules[1].numberOfPlces * rules[1].rewardPerPlace + rules[2].numberOfPlces * rules[2].rewardPerPlace;
 
     expect(updatedMainReferalInfo.groupVolume).toEqual(mainInvestorExpertedGroupVolume);
+
+    const updatedReferralInfos = await setTokensAvailableToClaim();
+    const updatedAvailableMainReferalInfo = updatedReferralInfos.find((ri) => ri.id === mainRefInfo.id);
+    if (updatedAvailableMainReferalInfo) {
+      expect(updatedAvailableMainReferalInfo.availableToClaim).toEqual(updatedMainReferalInfo.monthlyReferralVolume);
+      expect(updatedAvailableMainReferalInfo.monthlyReferralVolume).toEqual(0);
+      expect(updatedAvailableMainReferalInfo.groupVolume).toEqual(0);
+      expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
+    }
     const investor = await getInvestorFull(mainInvestor.id);
-    investor;
   });
 });

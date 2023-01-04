@@ -32,4 +32,5 @@ export const constants = {
   telegram: {
     getApiGetMembership: 'http://168.119.49.10:8080/getMembership',
   },
+  defaultALtoken: { symbol: 'AL', name: 'AlphaGuilty' },
 };

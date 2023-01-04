@@ -1,7 +1,6 @@
-import { Column, ManyToOne, Entity, JoinColumn, OneToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, OneToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { Investor } from './Investor';
-import { Token } from './Token';
 import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()
@@ -20,10 +19,4 @@ export class TokensStorage {
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.tokenSotrage)
   tokensStorageHistory!: TokensStorageHistory[];
-
-  @ManyToOne(() => Token, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn()
-  token!: Token;
-  @Column({ nullable: false })
-  tokenId!: number;
 }

@@ -1,21 +1,15 @@
 import { getRepository, In } from 'typeorm';
-import {
-  Investor,
-  LoyaltyProject,
-  TokensStorage,
-  TokensStorageHistory,
-  ReferralInfo,
-  Token,
-  ReferralRanksRule,
-} from '../../../db/entity';
-import { TokensStorageHistoryTypes } from '../../../shared/interfaces/index';
+import { LoyaltyProject, ReferralInfo, ReferralRanksRule } from '../../../db/entity';
 
-import { calculateProfitTable } from './LoyaltyProjectTokensEarnRule';
+import { calculateProfitTable } from './loyaltyProjectTokensEarnRule';
+import { updateTokensStorage } from '../tokenStorage';
+import { updateTokensHistory } from '../tokenStorageHistory';
+import { TokensStorageHistoryTypes } from '../../../shared/interfaces/index';
 
 export const handleCompletedLoyaltyProjects = async () => {
   await updateTokenAmount();
   await updateReferralRanks();
-  await updateMonthlyRefferalValue();
+  await updateMonthlyReferralValue();
 };
 
 const updateTokenAmount = async () => {
@@ -30,56 +24,28 @@ const updateTokenAmount = async () => {
     .getMany();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
-      if (loyaltyProject.token) {
-        const scoreBoard = loyaltyProject.loyaltyProjectProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
-        const rules = await calculateProfitTable(loyaltyProject.tokensAmount, scoreBoard.length);
-        for (const rule of rules) {
-          const loyaltyProjectProgresses = scoreBoard.filter(
-            (place, index) => index + 1 >= rule.startPlace && index + 1 <= rule.endPlace,
+      const scoreBoard = loyaltyProject.loyaltyProjectProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
+      const rules = await calculateProfitTable(loyaltyProject.tokensAmount, scoreBoard.length);
+      for (const rule of rules) {
+        const loyaltyProjectProgresses = scoreBoard.filter(
+          (place, index) => index + 1 >= rule.startPlace && index + 1 <= rule.endPlace,
+        );
+        for (const loyaltyProjectProgress of loyaltyProjectProgresses) {
+          const tokenStorage = await updateTokensStorage(loyaltyProjectProgress.investorId, rule.rewardPerPlace);
+
+          await updateTokensHistory(
+            rule.rewardPerPlace,
+            tokenStorage,
+            TokensStorageHistoryTypes.loyaltyProject,
+            loyaltyProject.id,
           );
-          for (const loyaltyProjectProgress of loyaltyProjectProgresses) {
-            const tokenStorageId = await updateTokensStorage(
-              loyaltyProject.token.id,
-              loyaltyProjectProgress.investorId,
-              rule.rewardPerPlace,
-            );
-            await updateTokensHistory(loyaltyProject, tokenStorageId, rule.rewardPerPlace);
-            await updateReferralInfo(loyaltyProjectProgress.investorId, rule.rewardPerPlace);
-          }
+          await updateReferralInfo(loyaltyProjectProgress.investorId, rule.rewardPerPlace);
         }
-        loyaltyProject.complited = true;
-        await getRepository(LoyaltyProject).save(loyaltyProject);
       }
+      loyaltyProject.complited = true;
+      await getRepository(LoyaltyProject).save(loyaltyProject);
     }
   }
-};
-
-const updateTokensStorage = async (tokenId: Token['id'], investorId: Investor['id'], tokenAmount: number) => {
-  let tokenStorage = await getRepository(TokensStorage).findOne({
-    where: { investorId: investorId, tokenId },
-  });
-
-  if (!tokenStorage) {
-    tokenStorage = new TokensStorage();
-    tokenStorage.investorId = investorId;
-    tokenStorage.tokenId = tokenId;
-    tokenStorage.amount = 0;
-  }
-  tokenStorage.amount += tokenAmount;
-  await getRepository(TokensStorage).save(tokenStorage);
-  return tokenStorage.id;
-};
-
-const updateTokensHistory = async (loyaltyProject: LoyaltyProject, tokenSotrageId: number, tokenAmount: number) => {
-  const tokenStorageHistory = new TokensStorageHistory();
-  if (loyaltyProject.token) {
-    tokenStorageHistory.tokenId = loyaltyProject.token?.id;
-  }
-  tokenStorageHistory.tokenSotrageId = tokenSotrageId;
-  tokenStorageHistory.loyaltyProjectId = loyaltyProject.id;
-  tokenStorageHistory.amount = tokenAmount;
-  tokenStorageHistory.type = TokensStorageHistoryTypes.loyaltyProject;
-  await getRepository(TokensStorageHistory).save(tokenStorageHistory);
 };
 
 const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
@@ -144,7 +110,7 @@ const updateReferralRanks = async () => {
   }
 };
 
-const updateMonthlyRefferalValue = async () => {
+const updateMonthlyReferralValue = async () => {
   let monthlyRefferalVolume = 0;
   const referralInfos = await getRepository(ReferralInfo).find({ relations: ['referrals', 'referralRanksRule'] });
   for (const referralInfo of referralInfos) {

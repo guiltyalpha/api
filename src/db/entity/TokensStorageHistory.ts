@@ -1,7 +1,7 @@
 import { Column, ManyToOne, Entity, JoinColumn, PrimaryGeneratedColumn, CreateDateColumn } from 'typeorm';
 
 import { TokensStorage } from './TokensStorage';
-import { Token } from './Token';
+// import { Token } from './Token';
 import { LoyaltyProject } from './LoyaltyProject';
 import { TokensStorageHistoryTypes } from '../../shared/interfaces/index';
 
@@ -22,17 +22,11 @@ export class TokensStorageHistory {
   @Column({ nullable: false })
   tokenSotrageId?: number;
 
-  @ManyToOne(() => Token, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  token!: Token;
-  @Column({ nullable: false })
-  tokenId!: number;
-
-  @ManyToOne(() => LoyaltyProject, { onDelete: 'CASCADE' })
-  @JoinColumn()
-  loyaltyProject!: LoyaltyProject;
-  @Column()
-  loyaltyProjectId!: number;
+  loyaltyProject?: LoyaltyProject;
+  @Column({ nullable: true })
+  loyaltyProjectId?: number;
 
   @CreateDateColumn()
   createdAt!: Date;

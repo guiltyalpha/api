@@ -25,7 +25,6 @@ import { DiscordToken } from './DiscordTokens';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
-import { Token } from './Token';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
@@ -64,7 +63,6 @@ export const entities = [
   TelegramUser,
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
-  Token,
   TokensStorageHistory,
   ReferralInfo,
   ReferralInfoHistory,
@@ -101,7 +99,6 @@ export {
   TelegramUser,
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
-  Token,
   TokensStorageHistory,
   ReferralInfo,
   ReferralInfoHistory,

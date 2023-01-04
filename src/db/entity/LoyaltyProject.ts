@@ -3,7 +3,6 @@ import { Media } from './interfaces/media';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
-import { Token } from './Token';
 import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()
@@ -70,9 +69,6 @@ export class LoyaltyProject {
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
-
-  @ManyToOne(() => Token, (t) => t.loyaltyProjects)
-  token?: Token;
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
   tokensStorageHistories!: TokensStorageHistory[];
