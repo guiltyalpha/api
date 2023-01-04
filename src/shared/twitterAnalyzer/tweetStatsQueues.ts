@@ -46,10 +46,14 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
       return handlerData.onCheckingData;
     })();
 
-  const { newUsers, paginationToken } = await getNewUsers(type, checkingTweetData, handlerData);
+  const { newUsers, paginationToken } = await getNewUsers(
+    type,
+    handlerData.tweetAnalyzerData.wallet,
+    checkingTweetData,
+  );
 
   log.info(
-    `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${handlerData.onCheckingData.loyaltyProgressId}`,
+    `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${checkingTweetData.loyaltyProgressId}`,
   );
   try {
     await removeTaskFromQueue(Queues[type], receiptHandle);
@@ -59,18 +63,13 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
 
   if (newUsers.length <= 50) {
     // if get all tweet likes
-    handlerData.checkedTweets.push(handlerData.onCheckingData.tweetId);
+    handlerData.checkedTweets.push(checkingTweetData.tweetId);
 
     const uncheckedTweets = handlerData.tweetAnalyzerData.analyzingData.filter(
       (data) => !handlerData.checkedTweets.includes(data.tweetId),
     );
 
-    await saveNewUsersAndAddInCheckQueue(
-      type,
-      handlerData.tweetAnalyzerData.wallet,
-      handlerData.onCheckingData,
-      newUsers,
-    );
+    await saveNewUsersAndAddInCheckQueue(type, handlerData.tweetAnalyzerData.wallet, checkingTweetData, newUsers);
 
     if (uncheckedTweets.length !== 0) {
       handlerData.onCheckingData = uncheckedTweets[0];
@@ -89,21 +88,22 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   );
 };
 
-const getNewUsers = async (
-  type: TweetStatsTypeEnum,
-  checkingTweetData: AnalyzingData,
-  handlerData: TweetAnalyzingProgress,
-) => {
-  const tweetStatsUsers = await fetchStatsUsers(type, handlerData);
+const getNewUsers = async (type: TweetStatsTypeEnum, wallet: string, checkingTweetData: AnalyzingData) => {
+  const tweetStatsUsers = await fetchStatsUsers(
+    type,
+    wallet,
+    checkingTweetData.tweetId,
+    checkingTweetData.paginationToken,
+  );
   const statsUsersData = await getUsersData(type, checkingTweetData);
   const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id));
 
   log.info(
-    `OLD USERS: ${statsUsersData.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
+    `${type} | OLD USERS: ${statsUsersData.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
   );
   log.info(
     newUsers,
-    `NEW USERS: ${newUsers.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
+    `${type} | NEW USERS: ${newUsers.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
   );
 
   return {
@@ -128,7 +128,9 @@ const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: Analyzi
 
 const fetchStatsUsers = async (
   type: TweetStatsTypeEnum,
-  jobData: TweetAnalyzingProgress,
+  wallet: string,
+  tweetId: string,
+  paginationToken?: any,
 ): Promise<{
   data: UserStatsObject[];
   paginationToken: {
@@ -139,34 +141,26 @@ const fetchStatsUsers = async (
 }> => {
   try {
     if (type === TweetStatsTypeEnum.Likes) {
-      return fetchLikesUsers(jobData);
+      return fetchLikesUsers(wallet, tweetId, paginationToken);
     }
-    return fetchReTweetsUsers(jobData);
+    return fetchReTweetsUsers(wallet, tweetId, paginationToken);
   } catch (error) {
-    log.error(error, `getStatsUsers | ${type} | tweetId:${jobData.onCheckingData?.tweetId}`);
+    log.error(error, `getStatsUsers | ${type} | tweetId:${tweetId}`);
     return { data: [], paginationToken: {} };
   }
 };
 
-const fetchLikesUsers = async (jobData) => {
-  const { data, meta } = await twitterGetTweetLikesUsersService(
-    jobData.tweetAnalyzerData.wallet,
-    jobData.onCheckingData.tweetId,
-    jobData.onCheckingData?.paginationToken?.likes,
-  );
+const fetchLikesUsers = async (wallet: string, tweetId: string, paginationToken?: any) => {
+  const { data, meta } = await twitterGetTweetLikesUsersService(wallet, tweetId, paginationToken?.likes);
   return { data: data || [], paginationToken: { likes: meta?.next_token } };
 };
 
-const fetchReTweetsUsers = async (jobData) => {
-  const reTweetsData = await twitterGetTweetReTweetsUsersService(
-    jobData.tweetAnalyzerData.wallet,
-    jobData.onCheckingData.tweetId,
-    jobData.onCheckingData?.paginationToken?.reTweet,
-  );
+const fetchReTweetsUsers = async (wallet: string, tweetId: string, paginationToken?: any) => {
+  const reTweetsData = await twitterGetTweetReTweetsUsersService(wallet, tweetId, paginationToken?.reTweet);
   const quoteReTweetsData = await twitterGetTweetQuoteReTweetsUsersService(
-    jobData.tweetAnalyzerData.wallet,
-    jobData.onCheckingData.tweetId,
-    jobData.onCheckingData?.paginationToken?.quoteReTweet,
+    wallet,
+    tweetId,
+    paginationToken?.quoteReTweet,
   );
   const allReTweetUsers = [...(reTweetsData.data || []), ...(quoteReTweetsData.data || [])];
 

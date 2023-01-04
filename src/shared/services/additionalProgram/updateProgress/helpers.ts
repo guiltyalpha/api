@@ -42,8 +42,6 @@ export const taskMapperForChecking = (loyaltyProgressId: number, loyaltyTaskId: 
     loyaltyProgressId,
     loyaltyTaskId,
     tweetId: additionalProgram.tweetId,
-    likes: additionalProgram.likes,
-    reTweets: additionalProgram.reTweets,
   };
 };
 
