@@ -51,7 +51,11 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   log.info(
     `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${handlerData.onCheckingData.loyaltyProgressId}`,
   );
-  await removeTaskFromQueue(Queues[type], receiptHandle);
+  try {
+    await removeTaskFromQueue(Queues[type], receiptHandle);
+  } catch (error) {
+    log.error(error, `removeTaskFromQueue: ${Queues[type]}`);
+  }
 
   if (newUsers.length <= 50) {
     // if get all tweet likes
