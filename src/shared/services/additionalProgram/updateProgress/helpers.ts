@@ -63,3 +63,8 @@ export const calculateTaskOldAdditionalPoints = (
     : 0;
   return loyaltyTaskPoints + totalLikes + totalReTweets;
 };
+
+export const isActiveAdditionalProgram = (aTask: CompletedLoyaltyTask) => {
+  if (!aTask.body || !aTask.body.additionalProgram) return false;
+  return new Date(aTask.body.additionalProgram.additionalProgramEndAt) > new Date();
+};

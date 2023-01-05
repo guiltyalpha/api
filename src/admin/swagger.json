@@ -6539,6 +6539,26 @@
 				]
 			}
 		},
+		"/admin/loyalty-progress/purge": {
+			"get": {
+				"operationId": "PurgeLoyaltyProgresses",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "purge progresses",
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-project": {
 			"get": {
 				"operationId": "GetLoyaltyProjects",

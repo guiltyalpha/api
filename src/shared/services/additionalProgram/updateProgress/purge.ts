@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProjectProgress } from '../../../../db/entity';
-import { isNewAdditionalProgramLogic } from './helpers';
+import { isActiveAdditionalProgram, isNewAdditionalProgramLogic } from './helpers';
 import { getLoyaltyProjectProgressWithAdditionalProgram } from './loyaltyProjectProgress';
 
 export const isTimeForPurge = () => {
@@ -18,7 +18,7 @@ export const purgeAdditionalProgramStatsUsers = async (loyaltyProjectProgress?: 
     loyaltyProjectProgress.map(async (lpp) => {
       let totalEarnedPoints = 0;
       lpp.completedLoyaltyTasks
-        .filter((aTask) => isNewAdditionalProgramLogic(aTask))
+        .filter((aTask) => isActiveAdditionalProgram(aTask) && isNewAdditionalProgramLogic(aTask))
         .forEach((task) => {
           if (!task.body.additionalProgram) return;
 
