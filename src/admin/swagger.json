@@ -4140,10 +4140,6 @@
 					"linkTitle": {
 						"type": "string"
 					},
-					"tokenId": {
-						"type": "number",
-						"format": "double"
-					},
 					"tokensAmount": {
 						"type": "number",
 						"format": "double"
@@ -4219,10 +4215,6 @@
 					"previewImage": {
 						"type": "string",
 						"nullable": true
-					},
-					"tokenId": {
-						"type": "number",
-						"format": "double"
 					},
 					"tokensAmount": {
 						"type": "number",

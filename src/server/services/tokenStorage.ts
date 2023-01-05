@@ -15,3 +15,10 @@ export const updateTokensStorage = async (investorId: Investor['id'], tokenAmoun
   tokenStorage = await getRepository(TokensStorage).save(tokenStorage);
   return tokenStorage;
 };
+
+export const createTokensStorage = async (investorId: Investor['id']) => {
+  const tokenStorage = new TokensStorage();
+  tokenStorage.investorId = investorId;
+  tokenStorage.amount = 0;
+  return tokenStorage;
+};

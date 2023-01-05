@@ -1,10 +1,10 @@
 import { getRepository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 
-import { Investor, InvestorLevelsRule, ReferralRanksRule, ReferralInfo } from '../../db/entity/';
+import { Investor, InvestorLevelsRule, ReferralRanksRule, ReferralInfo, TokensStorageHistory } from '../../db/entity/';
 import { createReferralInfo } from './referral';
 import { TokensStorageHistoryTypes } from '../../shared/interfaces/index';
-import { updateTokensStorage } from './tokenStorage';
+import { updateTokensStorage, createTokensStorage } from './tokenStorage';
 import { updateTokensHistory } from './tokenStorageHistory';
 
 export const getInvestor = async (wallet: Investor['wallet']) => {
@@ -20,11 +20,13 @@ export const getInvestorOrCreate = async (wallet: Investor['wallet']) => {
 };
 
 export const createInvestor = async (wallet: Investor['wallet']) => {
+  // TODO Need merge with authorization
   const savedInvestor = new Investor();
   savedInvestor.wallet = wallet.toLowerCase();
   savedInvestor.nonce = generateNonce();
   const investor = await getRepository(Investor).save(savedInvestor);
-  createReferralInfo(investor.id);
+  await createReferralInfo(investor.id);
+  await createTokensStorage(investor.id);
   return investor;
 };
 
@@ -35,14 +37,34 @@ export const updateInvestorsNonce = (investor: Investor) => {
 
 const generateNonce = () => uuidv4();
 
-export const getReferralTokens = async (investorId: Investor['id']) => {
+export const claimReferralTokens = async (investorId: Investor['id']) => {
+  // TODO Need merge with authorization
   const referralInfo = await getRepository(ReferralInfo).findOneOrFail({ where: { investorId } });
+  const tokenSotrage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
   if (referralInfo.availableToClaim > 0) {
-    const tokenSotrage = await updateTokensStorage( investorId, referralInfo.availableToClaim);
-    await updateTokensHistory(referralInfo.availableToClaim, tokenSotrage, TokensStorageHistoryTypes.referral);
+    await updateTokensHistory(referralInfo.availableToClaim, tokenSotrage.id, TokensStorageHistoryTypes.referral);
     referralInfo.availableToClaim = 0;
     await getRepository(ReferralInfo).save(referralInfo);
   }
+  const investor = await getRepository(Investor).findOneOrFail({ where: { id: investorId } });
+  const tokensStorageHistory = await getRepository(TokensStorageHistory).find({
+    where: { tokenSotrageId: tokenSotrage.id },
+  });
+  const levels = await getRepository(InvestorLevelsRule).find();
+  const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > tokenSotrage.amount) - 1];
+  const response = {
+    alphaGultyIncome: {
+      totalTokens: investor.tokensStorage.amount,
+      currentLevel,
+      referralIncome: tokensStorageHistory
+        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
+        .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
+    },
+    availableReferralIncome: {
+      availableToClaim: 0,
+    },
+  };
+  return response;
 };
 
 export const getInvestorFull = async (investorId: Investor['id']) => {
@@ -111,7 +133,7 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
       referralIncomeByMounth,
     },
     availableReferralIncome: {
-      availableReferralIncome: investor.referralInfo.availableToClaim,
+      availableToClaim: investor.referralInfo.availableToClaim,
       referralIncomesLastMounth:
         referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1] : 0,
     },

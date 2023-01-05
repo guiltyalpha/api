@@ -16,11 +16,9 @@ const updateTokenAmount = async () => {
   const loyaltyProjects = await getRepository(LoyaltyProject)
     .createQueryBuilder('loyaltyProject')
     .where('loyaltyProject.endAt <= now()')
-    .andWhere('loyaltyProject.tokenId is not null')
     .andWhere('loyaltyProject.tokensAmount > 0')
     .andWhere('loyaltyProject.complited = :complited', { complited: false })
     .leftJoinAndSelect('loyaltyProject.loyaltyProjectProgresses', 'lpp')
-    .leftJoinAndSelect('loyaltyProject.token', 't')
     .getMany();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
@@ -35,7 +33,7 @@ const updateTokenAmount = async () => {
 
           await updateTokensHistory(
             rule.rewardPerPlace,
-            tokenStorage,
+            tokenStorage.id,
             TokensStorageHistoryTypes.loyaltyProject,
             loyaltyProject.id,
           );

@@ -4,12 +4,12 @@ import { TokensStorageHistoryTypes } from '../../shared/interfaces/index';
 
 export const updateTokensHistory = async (
   tokenAmount: number,
-  tokenSotrage: TokensStorage,
+  tokenSotrageId: TokensStorage['id'],
   type: TokensStorageHistoryTypes,
   loyaltyProjectId?: LoyaltyProject['id'],
 ) => {
   const tokenStorageHistory = new TokensStorageHistory();
-  tokenStorageHistory.tokenSotrageId = tokenSotrage.id;
+  tokenStorageHistory.tokenSotrageId = tokenSotrageId;
   if (loyaltyProjectId) {
     tokenStorageHistory.loyaltyProjectId = loyaltyProjectId;
   }
