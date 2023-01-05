@@ -10,6 +10,7 @@ export class LoyaltyProgressController extends Controller {
    */
   @Get('/purge')
   public async purgeLoyaltyProgresses() {
-    return purgeAdditionalProgramStatsUsers();
+    await purgeAdditionalProgramStatsUsers();
+    return { success: true };
   }
 }
