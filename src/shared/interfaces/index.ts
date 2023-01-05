@@ -191,8 +191,6 @@ export interface AnalyzingData {
   loyaltyProgressId: number;
   loyaltyTaskId: number;
   tweetId: string;
-  likes: UserSavedStats;
-  reTweets: UserSavedStats;
   paginationToken?: {
     likes?: string;
     reTweet?: string;
@@ -216,10 +214,7 @@ export interface TweetCheckUserValue {
   loyaltyProgressId: number;
   loyaltyTaskId: number;
   type: TweetStatsTypeEnum;
-  uncheckedUsers: {
-    id: string;
-    username: string;
-  }[];
+  uncheckedUsers: UserStatsObject[];
 }
 
 export enum TweetStatsTypeEnum {
