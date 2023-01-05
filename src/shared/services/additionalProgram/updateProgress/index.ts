@@ -4,6 +4,7 @@ import { AnalyzingData } from '../../../interfaces';
 import { tweetAnalyzerService } from '../../../twitterAnalyzer';
 import {
   groupProgressByWallet,
+  isActiveAdditionalProgram,
   isNewAdditionalProgramLogic,
   isOldAdditionalProgramLogic,
   taskMapperForChecking,
@@ -47,7 +48,7 @@ const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
     progressByWallet.loyaltyProjectProgress.forEach((lpp) => {
       analyzingData.push(
         ...lpp.completedLoyaltyTasks
-          .filter((aTask) => isNewAdditionalProgramLogic(aTask))
+          .filter((aTask) => isActiveAdditionalProgram(aTask) && isNewAdditionalProgramLogic(aTask))
           .map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
       );
     });
@@ -64,8 +65,8 @@ const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
 const oldHandlerProgress = (loyaltyProjectProgress: LoyaltyProjectProgress[]) => {
   // handle tasks without analyze
   loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-    const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter((aTask) =>
-      isOldAdditionalProgramLogic(aTask),
+    const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
+      (aTask) => isActiveAdditionalProgram(aTask) && isOldAdditionalProgramLogic(aTask),
     );
     if (tasksWithAdditionalProgram.length > 0) {
       const { updatedLoyaltyProgress, isChangedValues } = await updateOldLoyaltyProgress(
