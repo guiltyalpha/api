@@ -81,11 +81,17 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
     .leftJoinAndSelect('referrals.referralRanksRule', 'referralsRanksRule')
     .where(`investor.id = ${investorId}`)
     .getOneOrFail();
-  const levels = await getRepository(InvestorLevelsRule).find();
-  const ranks = await getRepository(ReferralRanksRule).find();
+  const levels = (await getRepository(InvestorLevelsRule).find()).map((level) => {
+    return { tokensFrom: level.tokensFrom, name: level.name, number: level.number };
+  });
+  const nextRanks = (await getRepository(ReferralRanksRule).find())
+    .map((rank) => {
+      return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
+    })
+    .filter((rank) => rank.tokensFrom >= investor.referralInfo.referralRanksRule.tokensFrom);
   const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > investor.tokensStorage.amount) - 1];
 
-  const namedLevels: InvestorLevelsRule[] = [levels[0]];
+  const namedLevels = [levels[0]];
 
   levels.forEach((level) => {
     if (level.name == namedLevels[namedLevels.length - 1].name) {
@@ -98,7 +104,11 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
     .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
     .reduce((previousValue, tsh) => previousValue + tsh.amount, 0);
 
-  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory;
+  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
+    return { amount: item.amount, createdAt: item.createdAt };
+  });
+
+  const gropByRanks = gropByRank(investor.referralInfo.referrals);
 
   const response = {
     alphaGultyIncome: {
@@ -138,19 +148,18 @@ export const getInvestorFull = async (investorId: Investor['id']) => {
         referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1] : 0,
     },
     currentReferralRank: {
-      ranksList: ranks,
+      nextRanks,
       referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
       currentRank: investor.referralInfo.referralRanksRule,
+      volumeForNextRank: nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume,
     },
     monthlyReferralVolume: {
       monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
-      referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
       currentProfit: investor.referralInfo.referralRanksRule.profit,
-    },
-    monthlyGroupVolume: {
+      monthlyGroupVolume: investor.referralInfo.groupVolume,
       referralTotal: investor.referralInfo.referrals.length,
-      monthlyGroupTokens: investor.referralInfo.groupVolume,
-      referralsByRanks: gropByRank(investor.referralInfo.referrals),
+      ranksTotal: Object.keys(gropByRanks).length,
+      referralsByRanks: gropByRanks,
     },
   };
   return response;
@@ -162,9 +171,13 @@ const gropByRank = (referrals) => {
   referrals.forEach(function (referral) {
     if (referral.referralRanksRule) {
       if (ranks[referral.referralRanksRule.name]) {
-        ranks[referral.referralRanksRule.name] += 1;
+        ranks[referral.referralRanksRule.name].total += 1;
+        ranks[referral.referralRanksRule.name].gropVolume += referral.groupVolume + referral.personalVolum;
       } else {
-        ranks[referral.referralRanksRule.name] = 1;
+        ranks[referral.referralRanksRule.name] = {
+          total: 1,
+          gropVolume: referral.groupVolume + referral.personalVolume,
+        };
       }
     }
   });

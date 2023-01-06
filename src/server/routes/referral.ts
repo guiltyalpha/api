@@ -1,6 +1,4 @@
 import { Router } from 'express';
-import { getRepository } from 'typeorm';
-import { Investor } from '../../db/entity/Investor';
 
 import { addReferral, getReferralInfo, getReferralInfobyCode } from '../services/referral';
 
@@ -15,7 +13,7 @@ referral.post('/referral/:code', async (req, res, next) => {
 
     const investorRefInfo = await getReferralInfo(investorId);
 
-    if (investorRefInfo.referrer) throw new Error('already have referrer');
+    if (investorRefInfo.referrer || investorRefInfo.referrals) throw new Error('already have referrer');
 
     const referrerRefInfo = await getReferralInfobyCode(code);
     if (!referrerRefInfo) throw new Error('wrong code');

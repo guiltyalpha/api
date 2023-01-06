@@ -1,4 +1,4 @@
-import { getRepository, In } from 'typeorm';
+import { getRepository } from 'typeorm';
 
 import { Investor } from '../../db/entity/Investor';
 import { ReferralInfo } from '../../db/entity/ReferralInfo';
@@ -28,4 +28,3 @@ export const getReferralInfo = async (investorId: Investor['id']): Promise<Refer
 export const getReferralInfobyCode = (code: ReferralInfo['code']) => {
   return getRepository(ReferralInfo).findOne({ where: { code } });
 };
-
