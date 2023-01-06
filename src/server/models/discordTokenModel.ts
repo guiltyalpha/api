@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
-import { DiscordToken } from '../../../../db/entity';
-import { discordApiService } from './discordApiService';
+import { DiscordToken } from '../../db/entity';
+import { discordApiService } from '../services/socials/discordApiService';
 
 interface CreateDiscordToken {
   investorId: number;
@@ -12,7 +12,7 @@ interface CreateDiscordToken {
   expiredIn: number;
 }
 
-class DiscordTokenService {
+class DiscordTokenModel {
   getByDiscordId(discordId: string) {
     return getRepository(DiscordToken).findOne({ where: { discordId } });
   }
@@ -69,4 +69,4 @@ class DiscordTokenService {
   }
 }
 
-export const discordTokenService = new DiscordTokenService();
+export const discordTokenModel = new DiscordTokenModel();

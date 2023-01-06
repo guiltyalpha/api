@@ -1,14 +1,14 @@
-import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../interfaces';
-import { logger } from '../logger';
+import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../../types/interfaces';
+import { logger } from '../../../shared/logger';
 import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
   updateTweetStatsAdditionalProgramData,
-} from '../services/loyalty/additionalProgram/updateProgress';
-import { twitterApiService } from '../services/socials/twitter';
-import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
+} from '../loyalty/additionalProgram/updateProgress';
+import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
-import { TweetStatsRecord } from '../interfaces/loyalty';
+import { TweetStatsRecord } from '../../types/interfaces/loyalty';
+import { twitterApiService } from '../socials/twitter/twitterApiService';
 
 const log = logger(__filename);
 

@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
-import { TelegramUser } from '../../../../db/entity';
+import { TelegramUser } from '../../db/entity';
 
-class TelegramUserService {
+class TelegramUserModel {
   async store(telegramId: string, username: string, investorId: number) {
     const savedTelegramTokenUser = await this.getByInvestorId(investorId);
     if (savedTelegramTokenUser) return;
@@ -37,4 +37,4 @@ class TelegramUserService {
   }
 }
 
-export const telegramUserService = new TelegramUserService();
+export const telegramUserModel = new TelegramUserModel();

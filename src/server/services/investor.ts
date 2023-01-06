@@ -1,9 +1,9 @@
 import { isAddress } from 'web3-utils';
+import { discordTokenModel } from '../models/discordTokenModel';
 
-import { discordTokenService } from '../../shared/services/socials/discord';
-import { telegramUserService } from '../../shared/services/socials/telegram';
-import { twitterTokenService } from '../../shared/services/socials/twitter';
 import { investorModel } from '../models/investorModel';
+import { telegramUserModel } from '../models/telegramUserModel';
+import { twitterTokenModel } from '../models/twitterTokenModel';
 import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
@@ -48,12 +48,12 @@ const transferOldProgress = async (oldInvestorId: number, newInvestorId: number)
   await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
 
   // remove old tokens
-  const twitterToken = await twitterTokenService.getByInvestorId(oldInvestorId);
-  if (twitterToken) await twitterTokenService.delete(twitterToken);
+  const twitterToken = await twitterTokenModel.getByInvestorId(oldInvestorId);
+  if (twitterToken) await twitterTokenModel.delete(twitterToken);
 
-  const discordToken = await discordTokenService.getByInvestorId(oldInvestorId);
-  if (discordToken) await discordTokenService.delete(discordToken);
+  const discordToken = await discordTokenModel.getByInvestorId(oldInvestorId);
+  if (discordToken) await discordTokenModel.delete(discordToken);
 
-  const telegramUser = await telegramUserService.getByInvestorId(oldInvestorId);
-  if (telegramUser) await telegramUserService.delete(telegramUser);
+  const telegramUser = await telegramUserModel.getByInvestorId(oldInvestorId);
+  if (telegramUser) await telegramUserModel.delete(telegramUser);
 };

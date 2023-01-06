@@ -19,7 +19,7 @@ import {
   HeroSectionData,
   ProjectStatus,
   WhitelistForProject,
-} from '../../shared/interfaces';
+} from '../types/interfaces';
 
 import { getConfig } from '../config';
 
@@ -195,8 +195,8 @@ export const saveFulfilledAllocationForSale = async (
   if (!isTokenCorrect) throw new Error('Token is wrong');
 
   const saleRepository = getRepository(Sale);
-  const sale = await saleRepository.findOneOrFail({ where: { id }, relations: ['project']  });
-  if ( saveFulfilledAllocationDto.fulfilledAllocation) {
+  const sale = await saleRepository.findOneOrFail({ where: { id }, relations: ['project'] });
+  if (saveFulfilledAllocationDto.fulfilledAllocation) {
     sale.fulfilledAllocation = saveFulfilledAllocationDto.fulfilledAllocation;
   } else {
     const chain = await getChain(sale.project.network);

@@ -1,4 +1,4 @@
-import { Project } from '../../db/entity/Project';
+import { Project } from '../../../db/entity/Project';
 
 export interface TwitterTokenObject {
   twitterId: string;

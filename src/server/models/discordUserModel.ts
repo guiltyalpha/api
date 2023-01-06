@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { DiscordUser } from '../../../../db/entity';
+import { DiscordUser } from '../../db/entity';
 
 interface CreateDiscordUser {
   investorId: number;
@@ -8,7 +8,7 @@ interface CreateDiscordUser {
   discordUsername: string;
 }
 
-class DiscordUserService {
+class DiscordUserModel {
   getByDiscordId(discordId: string) {
     return getRepository(DiscordUser).findOne({ where: { discordId } });
   }
@@ -19,4 +19,4 @@ class DiscordUserService {
   }
 }
 
-export const discordUserService = new DiscordUserService();
+export const discordUserModel = new DiscordUserModel();

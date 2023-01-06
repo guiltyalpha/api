@@ -7,10 +7,10 @@ import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
-import { LoyaltyTaskType } from '../../../../../shared/interfaces/loyalty';
-import { LoyaltyTask } from '../../../../../db/entity';
-import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
+import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;

@@ -1,8 +1,9 @@
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { loyaltyProjectProgressService } from '../../../shared/services/loyalty/loyaltyProgramProgressService';
+import { loyaltyProjectProgressModel } from '../../models/loyaltyProgramProgressModel';
+import { twitterTokenModel } from '../../models/twitterTokenModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
-import { twitterApiService, twitterTokenService } from './../../../shared/services/socials/twitter';
+import { twitterApiService } from '../socials/twitter/twitterApiService';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -11,12 +12,12 @@ export const twitterGetLoginUrlService = () => {
 export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterEntryDto, investorId: number) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterOauthDto);
 
-  const existedTwitterToken = await twitterTokenService.getByInvestorId(investorId);
+  const existedTwitterToken = await twitterTokenModel.getByInvestorId(investorId);
 
   if (!existedTwitterToken) {
-    const accountUsed = await twitterTokenService.isAccountUsed(twitterOathData.results.user_id);
+    const accountUsed = await twitterTokenModel.isAccountUsed(twitterOathData.results.user_id);
     if (accountUsed) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
-    await twitterTokenService.create({
+    await twitterTokenModel.create({
       investorId,
       twitterId: twitterOathData.results.user_id,
       twitterUsername: twitterOathData.results.screen_name,
@@ -32,15 +33,15 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
 };
 
 export const twitterDisconnectUserService = async (investorId: number) => {
-  const twitterToken = await twitterTokenService.getByInvestorId(investorId);
+  const twitterToken = await twitterTokenModel.getByInvestorId(investorId);
   if (!twitterToken) throw new Error('User does not have twitter token');
 
-  const loyaltyProgresses = await loyaltyProjectProgressService.getByInvestorId(investorId);
+  const loyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(investorId);
 
   loyaltyProgresses.map(async (progress) => {
     const { updatedProgress, isChanged } = await undoneActiveTasksWithAdditionalProgram(progress);
-    if (isChanged) await loyaltyProjectProgressService.update(updatedProgress);
+    if (isChanged) await loyaltyProjectProgressModel.update(updatedProgress);
   });
 
-  await twitterTokenService.delete(twitterToken);
+  await twitterTokenModel.delete(twitterToken);
 };

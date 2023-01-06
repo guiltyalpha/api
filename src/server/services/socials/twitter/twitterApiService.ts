@@ -1,9 +1,9 @@
-import { constants } from '../../../constants';
-import { twitterTokenService } from './twitterTokenService';
+import { constants } from '../../../../shared/constants';
+import { twitterTokenModel } from '../../../models/twitterTokenModel';
 import { twitterApiRequests } from './twitterApiRequests';
-import { logger } from '../../../logger';
+import { logger } from '../../../../shared/logger';
 import axios from 'axios';
-import { getConfig } from '../../../config';
+import { getConfig } from '../../../../shared/config';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN } = getConfig();
@@ -24,9 +24,7 @@ class TwitterApiService {
   }
 
   async fetchFollowersUsername(investorId: number) {
-    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenService.getCredentials(
-      investorId,
-    );
+    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchFollowersUsername(
         oauthAccessToken,
@@ -43,9 +41,7 @@ class TwitterApiService {
   }
 
   async fetchFollowingIds(investorId: number) {
-    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenService.getCredentials(
-      investorId,
-    );
+    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchFollowersIds(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result.ids;
@@ -56,9 +52,7 @@ class TwitterApiService {
   }
 
   async fetchMentions(investorId: number) {
-    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenService.getCredentials(
-      investorId,
-    );
+    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result
@@ -78,7 +72,7 @@ class TwitterApiService {
   }
 
   async fetchReTweets(investorId: number, tweetId: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchReTweets(oauthAccessToken, oauthAccessTokenSecret, tweetId);
       return result.map((aRecord) => aRecord.user.id_str);
@@ -89,7 +83,7 @@ class TwitterApiService {
   }
 
   async fetchQuotReTweets(investorId: number, tweetId: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, tweetId);
       return result
@@ -108,7 +102,7 @@ class TwitterApiService {
 
   async fetchListOfTweetStatus(investorId: number, tweetsId: string[]) {
     try {
-      const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+      const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
       const { errors, data } = await twitterApiRequests.fetchTweetLookup(
         oauthAccessToken,
         oauthAccessTokenSecret,
@@ -134,7 +128,7 @@ class TwitterApiService {
   }
 
   async fetchTweetLikeUsers(investorId: number, tweetId: string, paginationToken?: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchTweetLikesUsers(
         oauthAccessToken,
@@ -150,7 +144,7 @@ class TwitterApiService {
   }
 
   async fetchTweetReTweetUsers(investorId: number, tweetId: string, paginationToken?: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchTweetReTweetUsers(
         oauthAccessToken,
@@ -166,7 +160,7 @@ class TwitterApiService {
   }
 
   async fetchTweetQuoteReTweetUsers(investorId: number, tweetId: string, paginationToken?: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchTweetQuoteReTweetUsers(
         oauthAccessToken,
@@ -210,7 +204,7 @@ class TwitterApiService {
   }
 
   async fetchUserTimeline(investorId: number, userId: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
     try {
       const resultTimeline = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, userId);
       return resultTimeline;
@@ -221,7 +215,7 @@ class TwitterApiService {
   }
 
   async fetchMentionsByQSearch(investorId: number, accountName: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenService.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchTweetSearch(oauthAccessToken, oauthAccessTokenSecret, accountName);
       return result.statuses;

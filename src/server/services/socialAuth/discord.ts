@@ -1,6 +1,7 @@
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { discordApiService, discordTokenService } from '../../../shared/services/socials/discord';
+import { discordTokenModel } from '../../models/discordTokenModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
+import { discordApiService } from '../socials/discordApiService';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
@@ -9,12 +10,12 @@ export const discordLoginService = () => {
 export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto, investorId: number) => {
   const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordOauthDto.code);
 
-  const existedDiscordToken = await discordTokenService.getByInvestorId(investorId);
+  const existedDiscordToken = await discordTokenModel.getByInvestorId(investorId);
 
   if (!existedDiscordToken) {
-    const accountUsed = await discordTokenService.isAccountUsed(discordOathData.discordId);
+    const accountUsed = await discordTokenModel.isAccountUsed(discordOathData.discordId);
     if (accountUsed) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
-    await discordTokenService.create({
+    await discordTokenModel.create({
       investorId,
       discordId: discordOathData.discordId,
       discordUsername: discordOathData.discordUsername,
@@ -31,8 +32,8 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
 };
 
 export const discordDisconnectUserService = async (investorId: number) => {
-  const discordTokens = await discordTokenService.getByInvestorId(investorId);
+  const discordTokens = await discordTokenModel.getByInvestorId(investorId);
   if (!discordTokens) throw new Error('User does not have discord data');
 
-  await discordTokenService.delete(discordTokens);
+  await discordTokenModel.delete(discordTokens);
 };

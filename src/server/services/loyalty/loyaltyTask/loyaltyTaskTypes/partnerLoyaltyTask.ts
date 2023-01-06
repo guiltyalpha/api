@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProjectProgress, LoyaltyTask } from '../../../../../db/entity';
-import { PartnerTask } from '../../../../../shared/interfaces/loyalty';
-import { PartnerLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
+import { PartnerTask } from '../../../../types/interfaces/loyalty';
+import { PartnerLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
 export const isPartnerLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;

@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { GoogleUser } from '../../../../db/entity';
+import { GoogleUser } from '../../db/entity';
 
 interface CreateGoogleUserDto {
   googleId: string;
@@ -9,7 +9,7 @@ interface CreateGoogleUserDto {
   investorId: number;
 }
 
-class GoogleUserService {
+class GoogleUserModel {
   getByGoogleId(googleId: string) {
     return getRepository(GoogleUser).findOne({ googleId });
   }
@@ -20,4 +20,4 @@ class GoogleUserService {
   }
 }
 
-export const googleUserService = new GoogleUserService();
+export const googleUserModel = new GoogleUserModel();

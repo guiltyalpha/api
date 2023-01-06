@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { TwitterToken } from '../../../../db/entity';
+import { TwitterToken } from '../../db/entity';
 
 interface CreateTwitterToken {
   twitterId: string;
@@ -9,7 +9,7 @@ interface CreateTwitterToken {
   oauthAccessTokenSecret: string;
 }
 
-class TwitterTokenService {
+class TwitterTokenModel {
   getByTwitterId(twitterId: string) {
     return getRepository(TwitterToken).findOne({ where: { twitterId } });
   }
@@ -47,4 +47,4 @@ class TwitterTokenService {
     return !!token;
   }
 }
-export const twitterTokenService = new TwitterTokenService();
+export const twitterTokenModel = new TwitterTokenModel();

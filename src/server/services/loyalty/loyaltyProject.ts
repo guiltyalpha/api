@@ -8,15 +8,15 @@ import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '.
 
 import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
 
-import {
-  GetLoyaltyProjects,
-  GetLoyaltyProject,
-  LoyaltyTaskStatus,
-  CommonLoyaltyTaskType,
-  LoyaltyTaskDashboard,
-  LoyaltyTaskType,
-} from '../../../shared/interfaces/loyalty';
 import { getConfig } from '../../config';
+import {
+  CommonLoyaltyTaskType,
+  GetLoyaltyProject,
+  GetLoyaltyProjects,
+  LoyaltyTaskDashboard,
+  LoyaltyTaskStatus,
+  LoyaltyTaskType,
+} from '../../types/interfaces/loyalty';
 const log = logger(__filename);
 
 const { S3_BUCKET } = getConfig();

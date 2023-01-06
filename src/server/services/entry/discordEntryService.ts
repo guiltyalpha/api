@@ -1,27 +1,29 @@
+import { discordTokenModel } from '../../models/discordTokenModel';
+import { discordUserModel } from '../../models/discordUserModel';
 import { investorModel } from '../../models/investorModel';
-import { discordApiService, discordTokenService, discordUserService } from '../../../shared/services/socials/discord';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
+import { discordApiService } from '../socials/discordApiService';
 import { generateEntryResponse } from './jwt';
 
 export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordEntryDto.code);
 
-  const existedDiscordUser = await discordUserService.getByDiscordId(discordOathData.discordId);
+  const existedDiscordUser = await discordUserModel.getByDiscordId(discordOathData.discordId);
   if (existedDiscordUser) {
     return generateEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
   }
 
   const investor = await investorModel.create();
 
-  const discordUser = await discordUserService.create({
+  const discordUser = await discordUserModel.create({
     investorId: investor.id,
     discordId: discordOathData.discordId,
     discordUsername: discordOathData.discordUsername,
   });
 
-  const accountUsed = await discordTokenService.isAccountUsed(discordOathData.discordId);
+  const accountUsed = await discordTokenModel.isAccountUsed(discordOathData.discordId);
   if (!accountUsed) {
-    await discordTokenService.create({
+    await discordTokenModel.create({
       investorId: investor.id,
       discordId: discordOathData.discordId,
       discordUsername: discordOathData.discordUsername,

@@ -1,7 +1,7 @@
 import { OAuth } from 'oauth';
 
-import { getConfig } from '../../../config';
-import { constants } from '../../../constants';
+import { getConfig } from '../../../../shared/config';
+import { constants } from '../../../../shared/constants';
 
 const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET } = getConfig();
 

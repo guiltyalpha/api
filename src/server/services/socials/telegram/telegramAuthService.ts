@@ -1,11 +1,8 @@
 import { HmacSHA256, SHA256 } from 'crypto-js';
 
-import { getConfig } from '../../../config';
-import { logger } from '../../../logger';
+import { getConfig } from '../../../../shared/config';
 
 const { TELEGRAM_BOT_NAME, TELEGRAM_BOT_ID, TELEGRAM_BOT_TOKEN } = getConfig();
-
-const log = logger(__filename);
 
 class TelegramAuthService {
   getUrl() {

@@ -1,11 +1,11 @@
 import { URLSearchParams } from 'url';
 import axios from 'axios';
 
-import { constants } from '../../../constants';
-import { logger } from '../../../logger';
-import { getConfig } from '../../../config';
-import { SocialAuthError } from '../../../errors/SocialAuthError';
-import { discordTokenService } from './discordTokenService';
+import { constants } from '../../../shared/constants';
+import { logger } from '../../../shared/logger';
+import { getConfig } from '../../../shared/config';
+import { SocialAuthError } from '../../../shared/errors/SocialAuthError';
+import { discordTokenModel } from '../../models/discordTokenModel';
 
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
   getConfig();
@@ -96,7 +96,7 @@ class DiscordApiService {
 
   async fetchGuilds(investorId: number): Promise<DiscordGuilds[]> {
     try {
-      const bearer = await discordTokenService.getBearerToken(investorId);
+      const bearer = await discordTokenModel.getBearerToken(investorId);
 
       const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me/guilds', {
         headers: {
@@ -113,7 +113,7 @@ class DiscordApiService {
 
   async fetchGuildRoles(investorId: number, guildId: string): Promise<string[]> {
     try {
-      const bearer = await discordTokenService.getBearerToken(investorId);
+      const bearer = await discordTokenModel.getBearerToken(investorId);
       const { data } = await axios.get(constants.discord.getApiUrl + `users/@me/guilds/${guildId}/member`, {
         headers: {
           Authorization: bearer,

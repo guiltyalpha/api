@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
-import { LoyaltyProjectProgress } from '../../../db/entity';
+import { LoyaltyProjectProgress } from '../../db/entity';
 
-class LoyaltyProjectProgressService {
+class LoyaltyProjectProgressModel {
   getByInvestorId(investorId: number) {
     return getRepository(LoyaltyProjectProgress).find({
       where: {
@@ -15,4 +15,4 @@ class LoyaltyProjectProgressService {
   }
 }
 
-export const loyaltyProjectProgressService = new LoyaltyProjectProgressService();
+export const loyaltyProjectProgressModel = new LoyaltyProjectProgressModel();

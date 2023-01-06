@@ -1,11 +1,11 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import { getRepository, In } from 'typeorm';
 
-import { CheckedTwitterUsers } from '../../db/entity';
-import { getConfig } from '../config';
-import { constants } from '../constants';
-import { logger } from '../logger';
-import { twitterApiService } from '../services/socials/twitter';
+import { CheckedTwitterUsers } from '../../../db/entity';
+import { getConfig } from '../../../shared/config';
+import { constants } from '../../../shared/constants';
+import { logger } from '../../../shared/logger';
+import { twitterApiService } from '../socials/twitter/twitterApiService';
 import { collectBotometerRequest } from './botometerRequestCounter';
 
 const log = logger(__filename);

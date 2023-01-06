@@ -3,8 +3,8 @@ import { getRepository } from 'typeorm';
 import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { decryptData } from '../../../shared/crypto';
-import { twitterTokenService } from '../../../shared/services/socials/twitter';
-import { discordTokenService } from '../../../shared/services/socials/discord';
+import { twitterTokenModel } from '../../../server/models/twitterTokenModel';
+import { discordTokenModel } from '../../../server/models/discordTokenModel';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
@@ -20,8 +20,8 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
       }
     });
 
-    const twitterToken = await twitterTokenService.getByInvestorId(progress.investorId);
-    const discordToken = await discordTokenService.getByInvestorId(progress.investorId);
+    const twitterToken = await twitterTokenModel.getByInvestorId(progress.investorId);
+    const discordToken = await discordTokenModel.getByInvestorId(progress.investorId);
 
     const encodedWallet = (progress.investor.wallet || 'empty').split(':').length > 1;
     const investorData = {

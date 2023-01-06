@@ -1,11 +1,11 @@
-import { EntryTypesEnum } from '../../../shared/interfaces/entry';
-import { discordApiService } from '../../../shared/services/socials/discord';
-import { googleApiService } from '../../../shared/services/socials/google';
-import { twitterApiService } from '../../../shared/services/socials/twitter';
+import { EntryTypesEnum } from '../../types/dto/entry';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
+import { discordApiService } from '../socials/discordApiService';
+import { googleApiService } from '../socials/googleApiService';
+import { twitterApiService } from '../socials/twitter/twitterApiService';
 import { discordEntryService } from './discordEntryService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';

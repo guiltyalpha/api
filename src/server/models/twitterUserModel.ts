@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { TwitterUser } from '../../../../db/entity';
+import { TwitterUser } from '../../db/entity';
 
 interface CreateTwitterUser {
   twitterId: string;
@@ -8,7 +8,7 @@ interface CreateTwitterUser {
   investorId: number;
 }
 
-class TwitterUserService {
+class TwitterUserModel {
   getByTwitterId(twitterId: string) {
     return getRepository(TwitterUser).findOne({ where: { twitterId } });
   }
@@ -18,4 +18,4 @@ class TwitterUserService {
     return getRepository(TwitterUser).save(twitterUser);
   }
 }
-export const twitterUserService = new TwitterUserService();
+export const twitterUserModel = new TwitterUserModel();
