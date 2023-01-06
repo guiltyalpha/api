@@ -1,9 +1,10 @@
-import { investorModel } from '../../models/investorModel';
-import { twitterTokenModel } from '../../models/twitterTokenModel';
+import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { twitterUserModel } from '../../models/twitterUserModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import { twitterApiService } from '../socials/twitter/twitterApiService';
+import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { generateEntryResponse } from './jwt';
+import { createInvestor } from '../investor';
+import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
 
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterEntryDto);
@@ -13,7 +14,11 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     return generateEntryResponse(existedTwitterUser.investorId, existedTwitterUser.twitterUsername);
   }
 
-  const investor = await investorModel.create();
+  const isTwitterAccountUsed = await twitterTokenModel.getByTwitterId(twitterOathData.results.user_id);
+  if (isTwitterAccountUsed)
+    throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
+
+  const investor = await createInvestor();
   const twitterUser = await twitterUserModel.create({
     investorId: investor.id,
     twitterId: twitterOathData.results.user_id,

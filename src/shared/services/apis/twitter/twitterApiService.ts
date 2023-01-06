@@ -1,9 +1,9 @@
-import { constants } from '../../../../shared/constants';
-import { twitterTokenModel } from '../../../models/twitterTokenModel';
+import { constants } from '../../../constants';
+import { twitterTokenModel } from '../../../../db/models/twitterTokenModel';
 import { twitterApiRequests } from './twitterApiRequests';
-import { logger } from '../../../../shared/logger';
+import { logger } from '../../../logger';
 import axios from 'axios';
-import { getConfig } from '../../../../shared/config';
+import { getConfig } from '../../../config';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN } = getConfig();
@@ -83,9 +83,9 @@ class TwitterApiService {
   }
 
   async fetchQuotReTweets(investorId: number, tweetId: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret } = await twitterTokenModel.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
-      const result = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, tweetId);
+      const result = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result
         .filter((aRecord) => !!aRecord.quoted_status_id_str && aRecord.quoted_status_id_str === tweetId)
         .map((aRecord) => {

@@ -1,10 +1,10 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { twitterTokenModel } from '../../../../models/twitterTokenModel';
+import { twitterTokenModel } from '../../../../../db/models/twitterTokenModel';
 import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
-} from '../../../../types/interfaces/loyalty/tasks';
-import { twitterApiService } from '../../../socials/twitter/twitterApiService';
+} from '../../../../../shared/types/interfaces/loyalty/tasks';
+import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
 
 export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody;

@@ -1,11 +1,15 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { AdditionalProgram, AdditionalProgramProgress, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import {
+  AdditionalProgram,
+  AdditionalProgramProgress,
+  LoyaltyTaskType,
+} from '../../../../shared/types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../shared/types/interfaces/loyalty/tasks';
 import { addTaskInQueue, Queues } from '../../../../shared/services/aws/sqs';
-import { twitterApiService } from '../../socials/twitter/twitterApiService';
+import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 
 export const startAdditionalProgram = async (
   loyaltyTask: LoyaltyTask,

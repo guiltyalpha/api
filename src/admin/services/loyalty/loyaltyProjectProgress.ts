@@ -1,10 +1,8 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
-import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { decryptData } from '../../../shared/crypto';
-import { twitterTokenModel } from '../../../server/models/twitterTokenModel';
-import { discordTokenModel } from '../../../server/models/discordTokenModel';
+import { twitterTokenModel, discordTokenModel } from '../../../db/models';
+import { LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];

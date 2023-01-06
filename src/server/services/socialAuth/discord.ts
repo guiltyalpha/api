@@ -1,7 +1,7 @@
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { discordTokenModel } from '../../models/discordTokenModel';
+import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
-import { discordApiService } from '../socials/discordApiService';
+import { discordApiService } from '../../../shared/services/apis/discordApiService';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();

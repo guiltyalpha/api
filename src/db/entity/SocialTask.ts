@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { SocialMedia } from '../../server/types/interfaces';
+import { SocialMedia } from '../../shared/types/interfaces';
 import { Project } from './Project';
 
 @Entity()

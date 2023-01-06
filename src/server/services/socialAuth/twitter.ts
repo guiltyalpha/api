@@ -1,9 +1,9 @@
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
 import { loyaltyProjectProgressModel } from '../../models/loyaltyProgramProgressModel';
-import { twitterTokenModel } from '../../models/twitterTokenModel';
+import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
-import { twitterApiService } from '../socials/twitter/twitterApiService';
+import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();

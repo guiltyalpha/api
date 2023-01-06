@@ -1,4 +1,4 @@
-import { LoyaltyTaskType, PartnerTask } from '../../../../../server/types/interfaces/loyalty';
+import { LoyaltyTaskType, PartnerTask } from '../../../../../shared/types/interfaces/loyalty';
 
 export abstract class CreatingLoyaltyTaskDto {
   title!: string;

@@ -16,7 +16,7 @@ import {
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
-} from '../../types/interfaces/loyalty';
+} from '../../../shared/types/interfaces/loyalty';
 const log = logger(__filename);
 
 const { S3_BUCKET } = getConfig();

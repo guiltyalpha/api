@@ -1,19 +1,21 @@
+import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
-import { discordTokenModel } from '../models/discordTokenModel';
 
 import { Investor } from '../../db/entity/';
 import { TokensStorageHistoryTypes } from '../../server/types/interfaces';
 import { updateTokensStorage } from './tokenStorage';
+import { discordTokenModel } from '../../db/models/discordTokenModel';
 import { investorModel } from '../models/investorModel';
 import { referralInfoModel } from '../models/referralInfoModel';
 import { telegramUserModel } from '../models/telegramUserModel';
-import { twitterTokenModel } from '../models/twitterTokenModel';
 import { tokensStorageHistoryModel } from '../models/tokensStorageHistoryModel';
 import { investorLevelsRuleModel } from '../models/investorLevelsRuleModel';
 import { referralRanksRuleModel } from '../models/referralRanksRuleModel';
 
+import { twitterTokenModel } from '../../db/models';
 import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
-import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
+import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
+import { tokensStorageModel } from '../models/tokensStorageModel';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investorData = await investorModel.getByInvestorForResponse(investorId);
@@ -51,7 +53,22 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
   await investorModel.update(updatedInvestor);
 };
 
+export const createInvestor = async () => {
+  const username = await generateUniqueRandomUsername();
+  const investor = await investorModel.create({ username });
+  await referralInfoModel.create(investor.id);
+  await tokensStorageModel.create(investor.id);
+  return investor;
+};
+
+export const deleteInvestor = async (investorId: number) => {
+  const investor = await investorModel.getByInvestorIdOrFail(investorId);
+  await unDoneUnlimitedLoyaltyProgress(investor.id);
+  await investorModel.delete(investor);
+};
+
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {
+  await unDoneUnlimitedLoyaltyProgress(oldInvestorId);
   await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
 
   // remove old tokens
@@ -64,19 +81,6 @@ const transferOldProgress = async (oldInvestorId: number, newInvestorId: number)
   const telegramUser = await telegramUserModel.getByInvestorId(oldInvestorId);
   if (telegramUser) await telegramUserModel.delete(telegramUser);
 };
-
-// const generateNonce = () => uuidv4();
-
-// export const createInvestor = async (wallet: Investor['wallet']) => {
-//   // TODO Need merge with authorization
-//   const savedInvestor = new Investor();
-//   savedInvestor.wallet = wallet.toLowerCase();
-//   savedInvestor.nonce = generateNonce();
-//   const investor = await getRepository(Investor).save(savedInvestor);
-//   await createReferralInfo(investor.id);
-//   await createTokensStorage(investor.id);
-//   return investor;
-// };
 
 export const claimReferralTokens = async (investorId: Investor['id']) => {
   // TODO Need merge with authorization
@@ -215,4 +219,25 @@ const gropByRank = (referrals) => {
     }
   });
   return ranks;
+};
+
+const generateUniqueRandomUsername = async () => {
+  let isGenerated = false;
+  let name: string;
+  do {
+    const numberDictionary = NumberDictionary.generate({ min: 10, max: 9999 });
+    name = uniqueNamesGenerator({
+      dictionaries: [adjectives, starWars, numberDictionary],
+      separator: '_',
+    });
+    const uniqueName = await isUsernameUnique(name);
+    if (uniqueName) isGenerated = true;
+  } while (!isGenerated);
+
+  return name;
+};
+
+const isUsernameUnique = async (username: string) => {
+  const record = await investorModel.getByUsername(username);
+  return !record;
 };

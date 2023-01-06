@@ -2,7 +2,13 @@ import { Router } from 'express';
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 
 import { authMiddleware } from '../middlewares/authValidating';
-import { getInvestorInfo, updateInvestor, getInvestorReferralInfo, claimReferralTokens } from '../services/investor';
+import {
+  getInvestorInfo,
+  updateInvestor,
+  getInvestorReferralInfo,
+  claimReferralTokens,
+  deleteInvestor,
+} from '../services/investor';
 import { UpdateInvestorDto } from '../types/dto/InvestorDto';
 
 export const investor = Router();
@@ -35,4 +41,9 @@ investor.put('/claim-referral-tokens', authMiddleware, async (req, res, next) =>
   } catch (err) {
     next(err);
   }
+});
+
+investor.delete('/investor', authMiddleware, async (req, res) => {
+  await deleteInvestor(req['investorId']);
+  res.send({ success: true });
 });

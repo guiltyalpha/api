@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyTask, LoyaltyProjectProgress, Suggestion } from '../../../../../db/entity';
 import { bodyValidator } from '../../../../../shared/helpers/bodyValidator';
-import { MultipleSuggestionLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { MultipleSuggestionLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 
 export const isMultipleSuggestionLoyaltyTask = async (

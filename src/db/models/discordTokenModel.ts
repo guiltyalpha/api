@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
-import { DiscordToken } from '../../db/entity';
-import { discordApiService } from '../services/socials/discordApiService';
+import { DiscordToken } from '../entity';
+import { discordApiService } from '../../shared/services/apis/discordApiService';
 
 interface CreateDiscordToken {
   investorId: number;

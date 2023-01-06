@@ -1,7 +1,7 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import { telegramUserModel } from '../../../../models/telegramUserModel';
-import { JoinTelegramLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
-import { telegramApiService } from '../../../socials/telegram/telegramApiService';
+import { JoinTelegramLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
+import { telegramApiService } from '../../../../../shared/services/apis/telegram/telegramApiService';
 
 export const isJoinTelegramLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as JoinTelegramLoyaltyTaskBody;

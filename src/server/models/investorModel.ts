@@ -1,11 +1,14 @@
 import { getRepository } from 'typeorm';
-import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 
 import { Investor } from '../../db/entity';
 
 export const getInvestor = async (wallet: string) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
 };
+
+interface CreateInvestorData {
+  username: string;
+}
 
 class InvestorModel {
   getByWallet(wallet: string) {
@@ -40,9 +43,13 @@ class InvestorModel {
       .getOneOrFail();
   }
 
-  async create() {
-    const randomUserName = await this.generateUniqueRandomUsername();
-    return getRepository(Investor).save({ username: randomUserName });
+  getByUsername(username: string) {
+    return getRepository(Investor).findOne({ where: { username } });
+  }
+
+  async create(createInvestorData: CreateInvestorData) {
+    const investor = getRepository(Investor).create(createInvestorData);
+    return getRepository(Investor).save(investor);
   }
 
   update(investor: Investor) {
@@ -56,25 +63,8 @@ class InvestorModel {
     return getRepository(Investor).save({ wallet });
   }
 
-  private async generateUniqueRandomUsername() {
-    let isGenerated = false;
-    let name: string;
-    do {
-      const numberDictionary = NumberDictionary.generate({ min: 10, max: 9999 });
-      name = uniqueNamesGenerator({
-        dictionaries: [adjectives, starWars, numberDictionary],
-        separator: '_',
-      });
-      const uniqueName = await this.isUsernameUnique(name);
-      if (uniqueName) isGenerated = true;
-    } while (!isGenerated);
-
-    return name;
-  }
-
-  private async isUsernameUnique(username: string) {
-    const record = await getRepository(Investor).findOne({ where: { username } });
-    return !record;
+  delete(investor: Investor) {
+    return getRepository(Investor).remove(investor);
   }
 }
 
