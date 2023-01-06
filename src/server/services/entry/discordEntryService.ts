@@ -4,6 +4,7 @@ import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../../../shared/services/apis/discordApiService';
 import { generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
+import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
 
 export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordEntryDto.code);
@@ -12,6 +13,9 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   if (existedDiscordUser) {
     return generateEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
   }
+
+  const isDiscordAccountUsed = await discordTokenModel.getByDiscordId(discordOathData.discordId);
+  if (isDiscordAccountUsed) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
 
   const investor = await createInvestor();
 
