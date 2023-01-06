@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { getManager, getRepository } from 'typeorm';
 import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../../db/entity';
 import { TweetStatsTypeEnum, UserStatsObject } from '../../../interfaces';
 import { AdditionalLoyaltyTaskBody, AdditionalProgramProgress, TweetStatsRecord } from '../../../interfaces/loyalty';
@@ -34,12 +34,12 @@ export const getEndedAdditionalProgramLoyaltyProgress = () => {
       `exists (
         select *
         from (
-          select value -> 'body' -> 'additionalProgram' ->> 'additionalProgramEndAt' as DATE
-          from loyalty_project_progress, jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
+          select to_date(value -> 'body' -> 'additionalProgram' ->> 'additionalProgramEndAt', 'YYYY-MM-DD') as DATE
+          from jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
           where value -> 'body' -> 'additionalProgram' -> 'additionalProgramEndAt' is not null
         ) t
-        where to_date(t.date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') > now() and to_date(t.date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') < now() + interval '1 minute'
-  )`,
+        where t.date = now()::date
+      )`,
     )
     .leftJoinAndSelect('loyalty_project_progress.investor', 'investor')
     .leftJoinAndSelect('loyalty_project_progress.loyaltyProject', 'loyaltyProject')
