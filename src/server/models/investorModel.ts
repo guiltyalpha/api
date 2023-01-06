@@ -40,6 +40,10 @@ class InvestorModel {
     return getRepository(Investor).save({ wallet });
   }
 
+  delete(investor: Investor) {
+    return getRepository(Investor).remove(investor);
+  }
+
   private async generateUniqueRandomUsername() {
     let isGenerated = false;
     let name: string;

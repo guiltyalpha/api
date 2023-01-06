@@ -5,7 +5,7 @@ import { investorModel } from '../models/investorModel';
 import { telegramUserModel } from '../models/telegramUserModel';
 import { twitterTokenModel } from '../models/twitterTokenModel';
 import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
-import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
+import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investorData = await investorModel.getByInvestorForResponse(investorId);
@@ -44,7 +44,14 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
   await investorModel.update(updatedInvestor);
 };
 
+export const deleteInvestor = async (investorId: number) => {
+  const investor = await investorModel.getByInvestorIdOrFail(investorId);
+  await unDoneUnlimitedLoyaltyProgress(investor.id);
+  await investorModel.delete(investor);
+};
+
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {
+  await unDoneUnlimitedLoyaltyProgress(oldInvestorId);
   await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
 
   // remove old tokens

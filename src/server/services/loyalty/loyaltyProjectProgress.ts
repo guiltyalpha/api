@@ -5,7 +5,6 @@ import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask, Suggestion } from '../../../db/entity';
 import {
   AdditionalLoyaltyTaskBody,
-  AdditionalProgram,
   CompletedLoyaltyTask,
   CompletedLoyaltyTasks,
   LoyaltyTaskType,
@@ -55,11 +54,19 @@ export const transferOldLoyaltyProgress = async (oldInvestorId: number, newInves
     await loyaltyProjectProgressModel.update(progress);
   });
 };
+export const unDoneUnlimitedLoyaltyProgress = async (oldInvestorId: number) => {
+  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestorId);
+
+  oldLoyaltyProgresses.map(async (progress) => {
+    const { updatedProgress } = await undoneActiveTasksWithAdditionalProgram(progress);
+    await loyaltyProjectProgressModel.update(updatedProgress);
+  });
+};
 
 export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyProjectProgress) => {
   let isChanged = false;
   const progressWithTasksForUndone = progress.completedLoyaltyTasks.filter(
-    (clt) => clt.body.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
+    (clt) => clt.body?.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
   );
 
   if (progressWithTasksForUndone.length > 0) {
