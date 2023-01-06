@@ -1,4 +1,4 @@
-import { DashboardProject, DashboardSale } from '../../../shared/interfaces';
+import { DashboardProject, DashboardSale } from '../../types/interfaces';
 
 export interface DashboardAllocations {
   active: DashboardSale[];

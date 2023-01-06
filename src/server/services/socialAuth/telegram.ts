@@ -1,6 +1,6 @@
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { telegramUserService } from '../../../shared/services/socials/telegram';
-import { telegramAuthService } from '../../../shared/services/socials/telegram/telegramAuthService';
+import { telegramUserModel } from '../../models/telegramUserModel';
+import { telegramAuthService } from '../../../shared/services/apis/telegram/telegramAuthService';
 
 export const telegramLoginService = () => {
   return telegramAuthService.getUrl();
@@ -9,10 +9,10 @@ export const telegramLoginService = () => {
 export const telegramAccessTokenService = async (telegramData: any, investorId: number) => {
   if (!telegramAuthService.isValid(telegramData)) throw new Error('parameters is not valid');
 
-  const accountUsed = await telegramUserService.isAccountUsed(telegramData.id);
+  const accountUsed = await telegramUserModel.isAccountUsed(telegramData.id);
   if (accountUsed) throw new SocialConnectionError('Account already in use', getUsername(telegramData));
 
-  await telegramUserService.store(telegramData.id, getUsername(telegramData), investorId);
+  await telegramUserModel.store(telegramData.id, getUsername(telegramData), investorId);
   return {
     username: getUsername(telegramData),
     id: telegramData.id,
@@ -20,10 +20,10 @@ export const telegramAccessTokenService = async (telegramData: any, investorId: 
 };
 
 export const telegramDisconnectUserService = async (investorId: number) => {
-  const telegramUser = await telegramUserService.getByInvestorId(investorId);
+  const telegramUser = await telegramUserModel.getByInvestorId(investorId);
   if (!telegramUser) throw new Error('User does not have telegram data');
 
-  await telegramUserService.delete(telegramUser);
+  await telegramUserModel.delete(telegramUser);
 };
 
 const getUsername = (telegramData) => {

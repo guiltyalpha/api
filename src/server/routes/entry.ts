@@ -1,8 +1,8 @@
 import { Router } from 'express';
 
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
-import { EntryTypesEnum } from '../../shared/interfaces/entry';
 import { checkEntryAction, getEntryUrl } from '../services/entry';
+import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';

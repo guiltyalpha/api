@@ -5,17 +5,16 @@ import { logger } from '../../../shared/logger';
 import { LoyaltyProject, LoyaltyProjectProgress, Investor, LoyaltyTask, Suggestion } from '../../../db/entity';
 import {
   AdditionalLoyaltyTaskBody,
-  AdditionalProgram,
   CompletedLoyaltyTask,
   CompletedLoyaltyTasks,
   LoyaltyTaskType,
   SuggestionStatus,
-} from '../../../shared/interfaces/loyalty';
+} from '../../../shared/types/interfaces/loyalty';
 import { encryptData } from '../../../shared/crypto';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
-import { startAdditionalProgram } from '../../../shared/services/loyalty/additionalProgram/start';
-import { loyaltyProjectProgressService } from '../../../shared/services/loyalty/loyaltyProgramProgressService';
-import { calculateTaskOldAdditionalPoints } from '../../../shared/services/loyalty/additionalProgram/updateProgress';
+import { startAdditionalProgram } from './additionalProgram/start';
+import { loyaltyProjectProgressModel } from '../../models/loyaltyProgramProgressModel';
+import { calculateTaskOldAdditionalPoints } from './additionalProgram/updateProgress';
 
 const log = logger(__filename);
 
@@ -47,19 +46,27 @@ export const updateLoyaltyProjectProgress = async (
 };
 
 export const transferOldLoyaltyProgress = async (oldInvestorId: number, newInvestorId: number) => {
-  const oldLoyaltyProgresses = await loyaltyProjectProgressService.getByInvestorId(oldInvestorId);
+  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestorId);
 
   oldLoyaltyProgresses.map(async (progress) => {
     const { updatedProgress } = await undoneActiveTasksWithAdditionalProgram(progress);
     updatedProgress.investorId = newInvestorId;
-    await loyaltyProjectProgressService.update(progress);
+    await loyaltyProjectProgressModel.update(progress);
+  });
+};
+export const unDoneUnlimitedLoyaltyProgress = async (oldInvestorId: number) => {
+  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestorId);
+
+  oldLoyaltyProgresses.map(async (progress) => {
+    const { updatedProgress } = await undoneActiveTasksWithAdditionalProgram(progress);
+    await loyaltyProjectProgressModel.update(updatedProgress);
   });
 };
 
 export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyProjectProgress) => {
   let isChanged = false;
   const progressWithTasksForUndone = progress.completedLoyaltyTasks.filter(
-    (clt) => clt.body.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
+    (clt) => clt.body?.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
   );
 
   if (progressWithTasksForUndone.length > 0) {
