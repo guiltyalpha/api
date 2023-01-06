@@ -1,6 +1,6 @@
-import { Column, JoinColumn, Entity, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-import { LoyaltyProjectTokensEarnRuleBody } from '../../shared/interfaces/loyalty';
+import { LoyaltyProjectTokensEarnRuleBody } from './interfaces/loyaltyProjectTokensEarnRuleBody';
 
 @Entity()
 export class LoyaltyProjectTokensEarnRule {

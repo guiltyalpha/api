@@ -18,11 +18,11 @@ import { partners } from './partner';
 import { event } from './event';
 import { loyaltyEvent } from './loyaltyEvent';
 import { socials } from './socialAuth';
-import { auth } from './auth';
-import { loyalty } from './loyalty';
+import { loyaltyTasks } from './loyalty/tasks';
 import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
 import { referral } from './referral';
+import { entry } from './entry';
 import { investor } from './investor';
 
 const log = logger(__filename);
@@ -74,10 +74,10 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
-api.use(auth);
+api.use(entry);
+api.use(investor);
 api.use(project);
 api.use(partners);
-api.use(loyalty);
 api.use(email);
 api.use(abiFunctions);
 api.use(dashboard);
@@ -85,8 +85,9 @@ api.use(network);
 api.use(whitelist);
 api.use(event);
 api.use(loyaltyEvent);
-api.use(socials);
+api.use(loyaltyTasks);
 api.use(loyaltyProject);
 api.use(referral);
 api.use(investor);
+api.use(socials);
 api.use(errorRequestHandler);

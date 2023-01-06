@@ -1,10 +1,9 @@
-import { getRepository } from 'typeorm';
-import { LoyaltyProjectTokensEarnRule } from '../../../db/entity/';
 import { CalculatedRuleDto } from '../../types/interfaces/loyaltyProjectTokensEarnRuleDto';
+import { loyaltyProjectTokensEarnRuleModel } from '../../models/loyaltyProjectTokensEarnRuleModel';
 
 export const calculateProfitTable = async (tokensAmount: number, totalUsers: number): Promise<CalculatedRuleDto[]> => {
   const response: CalculatedRuleDto[] = [];
-  const rules = await getRepository(LoyaltyProjectTokensEarnRule).find({ order: { totalUsers: 'ASC' } });
+  const rules = await loyaltyProjectTokensEarnRuleModel.getAll();
   let ruleTable = rules.find((rule) => {
     rule.totalUsers >= totalUsers;
   });

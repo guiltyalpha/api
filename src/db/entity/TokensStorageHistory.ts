@@ -3,7 +3,7 @@ import { Column, ManyToOne, Entity, JoinColumn, PrimaryGeneratedColumn, CreateDa
 import { TokensStorage } from './TokensStorage';
 // import { Token } from './Token';
 import { LoyaltyProject } from './LoyaltyProject';
-import { TokensStorageHistoryTypes } from '../../shared/interfaces/index';
+import { TokensStorageHistoryTypes } from '../../server/types/interfaces';
 
 @Entity()
 export class TokensStorageHistory {

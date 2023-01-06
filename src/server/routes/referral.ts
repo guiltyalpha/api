@@ -1,24 +1,24 @@
 import { Router } from 'express';
 
-import { addReferral, getReferralInfo, getReferralInfobyCode } from '../services/referral';
+import { referralInfoModel } from '../models/referralInfoModel';
+import { authMiddleware } from '../middlewares/authValidating';
 
 export const referral = Router();
 
-referral.post('/referral/:code', async (req, res, next) => {
+referral.post('/referral/:code', authMiddleware, async (req, res, next) => {
   try {
     const code = req.params.code;
-    const investorId = 6; // TODO CHANGE ON AUTH USER
 
     if (!code) throw new Error('no code');
 
-    const investorRefInfo = await getReferralInfo(investorId);
+    const investorRefInfo = await referralInfoModel.getByInvestorId(req['investorId']);
 
     if (investorRefInfo.referrer || investorRefInfo.referrals) throw new Error('already have referrer');
 
-    const referrerRefInfo = await getReferralInfobyCode(code);
+    const referrerRefInfo = await referralInfoModel.getbyCode(code);
     if (!referrerRefInfo) throw new Error('wrong code');
 
-    await addReferral(referrerRefInfo, investorRefInfo);
+    await referralInfoModel.addReferral(referrerRefInfo, investorRefInfo);
 
     res.send({ success: true });
   } catch (error) {

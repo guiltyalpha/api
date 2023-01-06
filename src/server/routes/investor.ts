@@ -1,20 +1,36 @@
-import express from 'express';
-import { getInvestorFull, claimReferralTokens } from '../services/investor';
+import { Router } from 'express';
+import { bodyValidator } from '../../shared/helpers/bodyValidator';
 
-export const investor = express.Router();
+import { authMiddleware } from '../middlewares/authValidating';
+import { getInvestorInfo, updateInvestor, getInvestorReferralInfo, claimReferralTokens } from '../services/investor';
+import { UpdateInvestorDto } from '../types/dto/InvestorDto';
 
-investor.get('/investor', async (req, res, next) => {
+export const investor = Router();
+
+investor.get('/investor', authMiddleware, async (req, res) => {
+  const result = await getInvestorInfo(req['investorId']);
+  res.send(result);
+});
+
+investor.put('/investor', authMiddleware, async (req, res) => {
+  const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
+
+  await updateInvestor(req['investorId'], validatedInvestorDtoData);
+  res.send({ success: true });
+});
+
+investor.get('/investor-referral', authMiddleware, async (req, res, next) => {
   try {
-    const investor = await getInvestorFull(6);
+    const investor = await getInvestorReferralInfo(req['investorId']);
     res.send(investor);
   } catch (err) {
     next(err);
   }
 });
 
-investor.put('/claim-referral-tokens', async (req, res, next) => {
+investor.put('/claim-referral-tokens', authMiddleware, async (req, res, next) => {
   try {
-    const response = await claimReferralTokens(6);
+    const response = await claimReferralTokens(req['investorId']);
     res.send(response);
   } catch (err) {
     next(err);

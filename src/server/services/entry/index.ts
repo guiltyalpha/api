@@ -1,0 +1,42 @@
+import { EntryTypesEnum } from '../../types/dto/entry';
+import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
+import { EntryDto } from '../../types/dto/entry/entryDto';
+import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
+import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
+import { discordApiService } from '../socials/discordApiService';
+import { googleApiService } from '../socials/googleApiService';
+import { twitterApiService } from '../socials/twitter/twitterApiService';
+import { discordEntryService } from './discordEntryService';
+import { googleEntryService } from './googleEntryService';
+import { twitterEntryService } from './twitterEntryService';
+
+export const getEntryUrl = async (entryType: EntryTypesEnum) => {
+  switch (entryType) {
+    case EntryTypesEnum.Twitter:
+      return twitterApiService.fetchAuthUrl();
+
+    case EntryTypesEnum.Discord:
+      return discordApiService.getAuthUrl();
+
+    case EntryTypesEnum.Google:
+      return googleApiService.getAuthUrl();
+    default:
+      throw new Error(`entryType: ${entryType} is not implemented`);
+  }
+};
+
+export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
+  switch (entryType) {
+    case EntryTypesEnum.Twitter:
+      return twitterEntryService(entryBodyDto as TwitterEntryDto);
+
+    case EntryTypesEnum.Discord:
+      return discordEntryService(entryBodyDto as DiscordEntryDto);
+
+    case EntryTypesEnum.Google:
+      return googleEntryService(entryBodyDto as GoogleEntryDto);
+
+    default:
+      throw new Error(`entryType: ${entryType} is not implemented`);
+  }
+};

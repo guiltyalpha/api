@@ -1,25 +1,22 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProjectProgress, LoyaltyTask } from '../../../../../db/entity';
-import { PartnerTask } from '../../../../../shared/interfaces/loyalty';
-import { PartnerLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
+import { PartnerTask } from '../../../../types/interfaces/loyalty';
+import { PartnerLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
-export const isPartnerLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
+export const isPartnerLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
 
-  const result = await isCompletedPartnerTasks(wallet, loyaltyTaskBody.partnerTask);
+  const result = await isCompletedPartnerTasks(investorId, loyaltyTaskBody.partnerTask);
   return result;
 };
 
-const isCompletedPartnerTasks = async (wallet: string, partnerTask: PartnerTask) => {
+const isCompletedPartnerTasks = async (investorId: number, partnerTask: PartnerTask) => {
   const loyaltyProgress = await getRepository(LoyaltyProjectProgress).findOne({
     where: {
       loyaltyProjectId: partnerTask.projectId,
-      investor: {
-        wallet,
-      },
+      investorId,
     },
-    relations: ['investor'],
   });
 
   return (loyaltyProgress?.completedLoyaltyTasks.length || 0) >= partnerTask.tasksCount;

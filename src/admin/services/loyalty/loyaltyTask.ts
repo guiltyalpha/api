@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
-import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../shared/interfaces/loyalty';
-import { getTwitterIdByUsername } from '../../../shared/services/socials/twitter';
+import { twitterApiService } from '../../../server/services/socials/twitter/twitterApiService';
+import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../server/types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
@@ -123,11 +123,11 @@ export const createLoyaltyTask = async (
   if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
 
   if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
-    createTaskDto.mentionUserId = await getTwitterIdByUsername(createTaskDto.mentionUserName);
+    createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
   }
 
   if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
-    createTaskDto.userId = await getTwitterIdByUsername(createTaskDto.username);
+    createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
   }
 
   if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
@@ -154,11 +154,11 @@ export const updateLoyaltyTask = async (
     !updateTaskDto.mentionUserId &&
     updateTaskDto.mentionUserName
   ) {
-    updateTaskDto.mentionUserId = await getTwitterIdByUsername(updateTaskDto.mentionUserName);
+    updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.mentionUserName);
   }
 
   if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
-    updateTaskDto.userId = await getTwitterIdByUsername(updateTaskDto.username);
+    updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
   }
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
     throw new WrongParameterError(`body doesn't have required fields with this type`);

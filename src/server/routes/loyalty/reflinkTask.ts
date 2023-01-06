@@ -7,7 +7,7 @@ import { updateLoyaltyProjectProgress } from '../../services/loyalty/loyaltyProj
 import { decryptRefLink } from '../../services/crypto';
 import { Investor, LoyaltyTask } from '../../../db/entity';
 import { getConfig } from '../../config';
-import { ReferralLinkLoyaltyTaskBody } from '../../../shared/interfaces/loyalty/tasks';
+import { ReferralLinkLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 
 const config = getConfig();
 
@@ -28,7 +28,7 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
     const investor = await getRepository(Investor).findOne({ where: { id: investorId } });
     if (!investor) return res.redirect(redirectLink);
 
-    const success = await completeLoyaltyTask(investor.wallet, loyaltyTaskId, req.body);
+    const success = await completeLoyaltyTask(investor.id, loyaltyTaskId, req.body);
     if (success.status) {
       const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail(loyaltyTaskId);
       const loyaltyTaskBody = loyaltyTask.body as ReferralLinkLoyaltyTaskBody;

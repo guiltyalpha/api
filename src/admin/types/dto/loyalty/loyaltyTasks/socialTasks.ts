@@ -1,4 +1,4 @@
-import { AdditionalProgram, LoyaltyTaskType } from '../../../../../shared/interfaces/loyalty';
+import { AdditionalProgram, LoyaltyTaskType } from '../../../../../server/types/interfaces/loyalty';
 import { CreatingLoyaltyTaskDto, UpdatingLoyaltyTaskDto } from './loyaltyTask';
 
 // FollowTwitter ------- START

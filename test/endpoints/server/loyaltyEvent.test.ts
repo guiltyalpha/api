@@ -27,5 +27,5 @@ describe('test server network endpoint', () => {
     const res = await request(server).get(`/api/loyalty-event`);
     expect(res.statusCode).toBe(200);
     expect(res.body.title).toBe(loyaltyEventBody.title);
-  }, 100_000);
+  });
 });

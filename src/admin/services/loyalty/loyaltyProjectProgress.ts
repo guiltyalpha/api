@@ -2,32 +2,32 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
-import { TwitterToken } from '../../../db/entity/TwitterTokens';
-import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
+import { twitterTokenModel } from '../../../server/models/twitterTokenModel';
+import { discordTokenModel } from '../../../server/models/discordTokenModel';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
-  const progrsses = await getRepository(LoyaltyProjectProgress).find({
+  const progresses = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId: id },
     relations: ['investor'],
   });
-  for (const progrss of progrsses) {
-    const seggestionTasks: any[] = [];
-    progrss.completedLoyaltyTasks.forEach((task) => {
+  for (const progress of progresses) {
+    const suggestionTasks: any[] = [];
+    progress.completedLoyaltyTasks.forEach((task) => {
       if (task.body && task.body.email) {
-        seggestionTasks.push({ Email: decryptData(task.body.email), description: task.body.description });
+        suggestionTasks.push({ Email: decryptData(task.body.email), description: task.body.description });
       }
     });
 
-    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
-    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId } });
+    const twitterToken = await twitterTokenModel.getByInvestorId(progress.investorId);
+    const discordToken = await discordTokenModel.getByInvestorId(progress.investorId);
 
-    const encodedWallet = progrss.investor.wallet.split(':').length > 1;
+    const encodedWallet = (progress.investor.wallet || 'empty').split(':').length > 1;
     const investorData = {
-      Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
-      seggestionTasks,
-      'Points earned': progrss.earnedPoints,
+      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
+      suggestionTasks: suggestionTasks,
+      'Points earned': progress.earnedPoints,
     };
 
     if (twitterToken) {

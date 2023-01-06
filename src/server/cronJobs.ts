@@ -4,12 +4,10 @@ import { logger } from '../shared/logger';
 import {
   endAdditionalProgramHandler,
   updateAdditionalProgramProgress,
-} from '../shared/services/additionalProgram/updateProgress';
-
-import { removeOldBotometerRecords } from '../shared/twitterAnalyzer/botometerRequestCounter';
-import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
-import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
-
+} from './services/loyalty/additionalProgram/updateProgress';
+import { removeOldBotometerRecords } from './services/twitterAnalyzer/botometerRequestCounter';
+import { tweetCheckUserWorker } from './services/twitterAnalyzer/tweetCheckUserQueue';
+import { tweetStatsWorker } from './services/twitterAnalyzer/tweetStatsQueues';
 import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 import { getConfig } from './config';

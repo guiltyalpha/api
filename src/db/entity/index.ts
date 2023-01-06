@@ -20,8 +20,8 @@ import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
-import { TwitterToken } from './TwitterTokens';
-import { DiscordToken } from './DiscordTokens';
+import { TwitterUser } from './TwitterUser';
+import { DiscordUser } from './DiscordUser';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
@@ -32,6 +32,9 @@ import { ReferralInfo } from './ReferralInfo';
 import { ReferralInfoHistory } from './ReferralInfoHistory';
 import { InvestorLevelsRule } from './InvestorLevelsRule';
 import { ReferralRanksRule } from './ReferralRanksRule';
+import { TwitterToken } from './TwitterTokens';
+import { DiscordToken } from './DiscordTokens';
+import { GoogleUser } from './GoogleUser';
 
 export const entities = [
   AuthToken,
@@ -57,7 +60,9 @@ export const entities = [
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterUser,
   TwitterToken,
+  DiscordUser,
   DiscordToken,
   CheckedTwitterUsers,
   TelegramUser,
@@ -68,6 +73,7 @@ export const entities = [
   ReferralInfoHistory,
   InvestorLevelsRule,
   ReferralRanksRule,
+  GoogleUser,
 ];
 
 export {
@@ -92,7 +98,9 @@ export {
   AnalyticsEvent,
   BrowserData,
   PersonalData,
+  TwitterUser,
   TwitterToken,
+  DiscordUser,
   DiscordToken,
   Event,
   CheckedTwitterUsers,
@@ -104,4 +112,5 @@ export {
   ReferralInfoHistory,
   InvestorLevelsRule,
   ReferralRanksRule,
+  GoogleUser,
 };

@@ -1,24 +1,17 @@
 import { getRepository } from 'typeorm';
 import { Investor, TokensStorage } from '../../db/entity';
+import { tokensStorageModel } from '../models/tokensStorageModel';
 
 export const updateTokensStorage = async (investorId: Investor['id'], tokenAmount: number) => {
   let tokenStorage = await getRepository(TokensStorage).findOne({
     where: { investorId: investorId },
   });
+  tokensStorageModel.getByInvestorId(investorId);
 
   if (!tokenStorage) {
-    tokenStorage = new TokensStorage();
-    tokenStorage.investorId = investorId;
-    tokenStorage.amount = 0;
+    tokenStorage = tokensStorageModel.create(investorId);
   }
   tokenStorage.amount += tokenAmount;
-  tokenStorage = await getRepository(TokensStorage).save(tokenStorage);
-  return tokenStorage;
-};
-
-export const createTokensStorage = async (investorId: Investor['id']) => {
-  const tokenStorage = new TokensStorage();
-  tokenStorage.investorId = investorId;
-  tokenStorage.amount = 0;
+  tokenStorage = await tokensStorageModel.update(tokenStorage);
   return tokenStorage;
 };
