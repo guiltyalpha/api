@@ -5,7 +5,7 @@ import { CheckedTwitterUsers } from '../../../db/entity';
 import { getConfig } from '../../../shared/config';
 import { constants } from '../../../shared/constants';
 import { logger } from '../../../shared/logger';
-import { twitterApiService } from '../socials/twitter/twitterApiService';
+import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { collectBotometerRequest } from './botometerRequestCounter';
 
 const log = logger(__filename);

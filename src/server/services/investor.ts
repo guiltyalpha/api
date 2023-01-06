@@ -1,9 +1,9 @@
 import { isAddress } from 'web3-utils';
-import { discordTokenModel } from '../models/discordTokenModel';
+import { discordTokenModel } from '../../db/models/discordTokenModel';
 
 import { investorModel } from '../models/investorModel';
 import { telegramUserModel } from '../models/telegramUserModel';
-import { twitterTokenModel } from '../models/twitterTokenModel';
+import { twitterTokenModel } from '../../db/models/twitterTokenModel';
 import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 

@@ -11,13 +11,13 @@ import {
   LoyaltyTaskBody,
   LoyaltyTaskType,
   SuggestionStatus,
-} from '../../../types/interfaces/loyalty';
+} from '../../../../shared/types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../shared/types/interfaces/loyalty/tasks';
 import { getConfig } from '../../../config';
 import { calculateTaskOldAdditionalPoints } from '../additionalProgram/updateProgress';
 

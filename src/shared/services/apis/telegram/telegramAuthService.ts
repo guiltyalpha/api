@@ -1,6 +1,6 @@
 import { HmacSHA256, SHA256 } from 'crypto-js';
 
-import { getConfig } from '../../../../shared/config';
+import { getConfig } from '../../../config';
 
 const { TELEGRAM_BOT_NAME, TELEGRAM_BOT_ID, TELEGRAM_BOT_TOKEN } = getConfig();
 

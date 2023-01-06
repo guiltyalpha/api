@@ -1,8 +1,8 @@
-import { discordTokenModel } from '../../models/discordTokenModel';
+import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { discordUserModel } from '../../models/discordUserModel';
 import { investorModel } from '../../models/investorModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
-import { discordApiService } from '../socials/discordApiService';
+import { discordApiService } from '../../../shared/services/apis/discordApiService';
 import { generateEntryResponse } from './jwt';
 
 export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {

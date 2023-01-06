@@ -7,8 +7,8 @@ import {
   AdditionalProgramProgress,
   CompletedLoyaltyTask,
   TweetStatsRecord,
-} from '../../../types/interfaces/loyalty';
-import { twitterApiService } from '../../socials/twitter/twitterApiService';
+} from '../../../../shared/types/interfaces/loyalty';
+import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { tweetAnalyzerService } from '../../twitterAnalyzer';
 
 export const updateAdditionalProgramProgress = async () => {

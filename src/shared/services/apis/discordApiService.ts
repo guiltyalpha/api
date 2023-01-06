@@ -1,11 +1,11 @@
 import { URLSearchParams } from 'url';
 import axios from 'axios';
 
-import { constants } from '../../../shared/constants';
-import { logger } from '../../../shared/logger';
-import { getConfig } from '../../../shared/config';
-import { SocialAuthError } from '../../../shared/errors/SocialAuthError';
-import { discordTokenModel } from '../../models/discordTokenModel';
+import { constants } from '../../constants';
+import { logger } from '../../logger';
+import { getConfig } from '../../config';
+import { SocialAuthError } from '../../errors/SocialAuthError';
+import { discordTokenModel } from '../../../db/models/discordTokenModel';
 
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
   getConfig();

@@ -9,7 +9,7 @@ import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
 import { LoyaltyTask } from '../../../../../db/entity';
-import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../../shared/types/interfaces/loyalty';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {

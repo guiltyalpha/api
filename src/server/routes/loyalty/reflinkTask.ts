@@ -7,7 +7,7 @@ import { updateLoyaltyProjectProgress } from '../../services/loyalty/loyaltyProj
 import { decryptRefLink } from '../../services/crypto';
 import { Investor, LoyaltyTask } from '../../../db/entity';
 import { getConfig } from '../../config';
-import { ReferralLinkLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
+import { ReferralLinkLoyaltyTaskBody } from '../../../shared/types/interfaces/loyalty/tasks';
 
 const config = getConfig();
 

@@ -9,7 +9,7 @@ import {
   CompletedLoyaltyTasks,
   LoyaltyTaskType,
   SuggestionStatus,
-} from '../../types/interfaces/loyalty';
+} from '../../../shared/types/interfaces/loyalty';
 import { encryptData } from '../../../shared/crypto';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 import { startAdditionalProgram } from './additionalProgram/start';

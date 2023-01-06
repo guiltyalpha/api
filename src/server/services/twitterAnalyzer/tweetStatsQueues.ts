@@ -7,8 +7,8 @@ import {
 } from '../loyalty/additionalProgram/updateProgress';
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
-import { TweetStatsRecord } from '../../types/interfaces/loyalty';
-import { twitterApiService } from '../socials/twitter/twitterApiService';
+import { TweetStatsRecord } from '../../../shared/types/interfaces/loyalty';
+import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 
 const log = logger(__filename);
 

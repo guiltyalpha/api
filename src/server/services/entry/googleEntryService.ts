@@ -1,7 +1,7 @@
 import { googleUserModel } from '../../models/googleUserModel';
 import { investorModel } from '../../models/investorModel';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
-import { googleApiService } from '../socials/googleApiService';
+import { googleApiService } from '../../../shared/services/apis/googleApiService';
 import { generateEntryResponse } from './jwt';
 
 export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {

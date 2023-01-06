@@ -1,8 +1,8 @@
 import { investorModel } from '../../models/investorModel';
-import { twitterTokenModel } from '../../models/twitterTokenModel';
+import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { twitterUserModel } from '../../models/twitterUserModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import { twitterApiService } from '../socials/twitter/twitterApiService';
+import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { generateEntryResponse } from './jwt';
 
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {

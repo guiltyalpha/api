@@ -1,9 +1,9 @@
-import { constants } from '../../../../shared/constants';
-import { twitterTokenModel } from '../../../models/twitterTokenModel';
+import { constants } from '../../../constants';
+import { twitterTokenModel } from '../../../../db/models/twitterTokenModel';
 import { twitterApiRequests } from './twitterApiRequests';
-import { logger } from '../../../../shared/logger';
+import { logger } from '../../../logger';
 import axios from 'axios';
-import { getConfig } from '../../../../shared/config';
+import { getConfig } from '../../../config';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN } = getConfig();
