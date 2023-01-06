@@ -1,6 +1,5 @@
 import { getRepository } from 'typeorm';
 import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../../db/entity';
-import { AnalyzingData } from '../../../types/interfaces';
 import {
   AdditionalLoyaltyTaskBody,
   AdditionalProgram,
@@ -10,6 +9,7 @@ import {
 } from '../../../../shared/types/interfaces/loyalty';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { tweetAnalyzerService } from '../../twitterAnalyzer';
+import { AnalyzingData } from '../../../../shared/types/interfaces';
 
 export const updateAdditionalProgramProgress = async () => {
   if (isTimeForPurge()) {

@@ -1,4 +1,3 @@
-import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../../types/interfaces';
 import { logger } from '../../../shared/logger';
 import {
   getAdditionalProgramData,
@@ -9,6 +8,7 @@ import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '.
 import { sortTwitterUsers } from './botometer';
 import { TweetStatsRecord } from '../../../shared/types/interfaces/loyalty';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum } from '../../../shared/types/interfaces';
 
 const log = logger(__filename);
 

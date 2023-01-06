@@ -2,7 +2,7 @@ import { getUserIsBotScore } from './botometer';
 import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
 import { updateLoyaltyAdditionalProgramProgress } from '../loyalty/additionalProgram/updateProgress';
 import { logger } from '../../../shared/logger';
-import { TweetCheckUserValue } from '../../types/interfaces';
+import { TweetCheckUserValue } from '../../../shared/types/interfaces';
 
 const log = logger(__filename);
 
