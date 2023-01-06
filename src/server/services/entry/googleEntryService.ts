@@ -1,4 +1,4 @@
-import { investorService } from '../../../shared/services/investorService';
+import { investorModel } from '../../models/investorModel';
 import { googleApiService, googleUserService } from '../../../shared/services/socials/google';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { generateEntryResponse } from './jwt';
@@ -10,7 +10,7 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
     return generateEntryResponse(existedGoogleUser.investorId, existedGoogleUser.googleUsername);
   }
 
-  const investor = await investorService.create();
+  const investor = await investorModel.create();
 
   const googleUser = await googleUserService.create({
     investorId: investor.id,

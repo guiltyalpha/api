@@ -1,4 +1,4 @@
-import { investorService } from '../../../shared/services/investorService';
+import { investorModel } from '../../models/investorModel';
 import { discordApiService, discordTokenService, discordUserService } from '../../../shared/services/socials/discord';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { generateEntryResponse } from './jwt';
@@ -11,7 +11,7 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     return generateEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
   }
 
-  const investor = await investorService.create();
+  const investor = await investorModel.create();
 
   const discordUser = await discordUserService.create({
     investorId: investor.id,

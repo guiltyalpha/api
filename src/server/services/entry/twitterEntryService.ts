@@ -1,4 +1,4 @@
-import { investorService } from '../../../shared/services/investorService';
+import { investorModel } from '../../models/investorModel';
 import { twitterApiService, twitterTokenService, twitterUserService } from '../../../shared/services/socials/twitter';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { generateEntryResponse } from './jwt';
@@ -11,7 +11,7 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     return generateEntryResponse(existedTwitterUser.investorId, existedTwitterUser.twitterUsername);
   }
 
-  const investor = await investorService.create();
+  const investor = await investorModel.create();
   const twitterUser = await twitterUserService.create({
     investorId: investor.id,
     twitterId: twitterOathData.results.user_id,

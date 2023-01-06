@@ -1,14 +1,14 @@
 import { isAddress } from 'web3-utils';
 
-import { investorService } from '../../shared/services/investorService';
 import { discordTokenService } from '../../shared/services/socials/discord';
 import { telegramUserService } from '../../shared/services/socials/telegram';
 import { twitterTokenService } from '../../shared/services/socials/twitter';
+import { investorModel } from '../models/investorModel';
 import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
-  const investorData = await investorService.getByInvestorForResponse(investorId);
+  const investorData = await investorModel.getByInvestorForResponse(investorId);
 
   return {
     wallet: investorData.wallet || null,
@@ -23,17 +23,17 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 };
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
-  const investor = await investorService.getByInvestorIdOrFail(investorId);
+  const investor = await investorModel.getByInvestorIdOrFail(investorId);
 
   if (updatedInvestorDto.wallet) {
     if (!isAddress(updatedInvestorDto.wallet)) throw new Error(`wallet: ${updatedInvestorDto.wallet} is wrong`);
 
     if (!investor.wallet) {
       // try to find old investor with same wallet
-      const oldInvestor = await investorService.getByWallet(updatedInvestorDto.wallet);
+      const oldInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
       if (oldInvestor) {
         oldInvestor.wallet = null;
-        await investorService.update(oldInvestor);
+        await investorModel.update(oldInvestor);
         await transferOldProgress(oldInvestor.id, investorId);
       }
     }
@@ -41,7 +41,7 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
   const updatedInvestor = { ...investor, ...updatedInvestorDto };
 
-  await investorService.update(updatedInvestor);
+  await investorModel.update(updatedInvestor);
 };
 
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {

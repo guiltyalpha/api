@@ -6,12 +6,12 @@ import { getDashboardAllocatedSales } from './allocations';
 import { getDashboardApplicationsProjects } from './applications';
 import { UpdateClaimedAllocationDto } from '../../types/dto/UpdateClaimedAllocationDto';
 import { updateClaimedAllocation } from './claimedAllocation';
-import { investorService } from '../../../shared/services/investorService';
+import { investorModel } from '../../models/investorModel';
 
 const log = logger(__filename);
 
 export const getDashboardAllocations = async (network: Project['network'], wallet: string) => {
-  const investor = await investorService.getByWallet(wallet);
+  const investor = await investorModel.getByWallet(wallet);
 
   if (!investor) return { active: [], finished: [], list: [] };
 
@@ -19,7 +19,7 @@ export const getDashboardAllocations = async (network: Project['network'], walle
 };
 
 export const getDashboardApplications = async (wallet: string) => {
-  const investor = await investorService.getByWallet(wallet);
+  const investor = await investorModel.getByWallet(wallet);
 
   if (!investor) return { list: [] };
 
@@ -37,7 +37,7 @@ export const dashboardUpdateClaimedAllocation = async (updateClaimedAllocationDt
     },
     'updateClaimedAllocation',
   );
-  const investor = await investorService.getByWallet(updateClaimedAllocationDto.wallet);
+  const investor = await investorModel.getByWallet(updateClaimedAllocationDto.wallet);
 
   if (!investor) return;
 

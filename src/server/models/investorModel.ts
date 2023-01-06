@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { adjectives, animals, colors, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 
 import { Investor } from '../../db/entity';
 
@@ -7,7 +7,7 @@ export const getInvestor = async (wallet: string) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
 };
 
-class InvestorService {
+class InvestorModel {
   getByWallet(wallet: string) {
     return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
   }
@@ -62,4 +62,4 @@ class InvestorService {
   }
 }
 
-export const investorService = new InvestorService();
+export const investorModel = new InvestorModel();
