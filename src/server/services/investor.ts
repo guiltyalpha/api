@@ -1,3 +1,4 @@
+import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 
 import { discordTokenModel } from '../../db/models/discordTokenModel';
@@ -44,6 +45,11 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
   await investorModel.update(updatedInvestor);
 };
 
+export const createInvestor = async () => {
+  const username = await generateUniqueRandomUsername();
+  return investorModel.create({ username });
+};
+
 export const deleteInvestor = async (investorId: number) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);
   await unDoneUnlimitedLoyaltyProgress(investor.id);
@@ -63,4 +69,25 @@ const transferOldProgress = async (oldInvestorId: number, newInvestorId: number)
 
   const telegramUser = await telegramUserModel.getByInvestorId(oldInvestorId);
   if (telegramUser) await telegramUserModel.delete(telegramUser);
+};
+
+const generateUniqueRandomUsername = async () => {
+  let isGenerated = false;
+  let name: string;
+  do {
+    const numberDictionary = NumberDictionary.generate({ min: 10, max: 9999 });
+    name = uniqueNamesGenerator({
+      dictionaries: [adjectives, starWars, numberDictionary],
+      separator: '_',
+    });
+    const uniqueName = await isUsernameUnique(name);
+    if (uniqueName) isGenerated = true;
+  } while (!isGenerated);
+
+  return name;
+};
+
+const isUsernameUnique = async (username: string) => {
+  const record = await investorModel.getByUsername(username);
+  return !record;
 };

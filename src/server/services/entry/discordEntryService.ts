@@ -1,9 +1,9 @@
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { discordUserModel } from '../../models/discordUserModel';
-import { investorModel } from '../../models/investorModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../../../shared/services/apis/discordApiService';
 import { generateEntryResponse } from './jwt';
+import { createInvestor } from '../investor';
 
 export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordEntryDto.code);
@@ -13,7 +13,7 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     return generateEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
   }
 
-  const investor = await investorModel.create();
+  const investor = await createInvestor();
 
   const discordUser = await discordUserModel.create({
     investorId: investor.id,
