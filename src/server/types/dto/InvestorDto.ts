@@ -19,6 +19,7 @@ export class UpdateInvestorDto {
 }
 
 export interface ResponseInvestorDto {
+  newUser: boolean;
   wallet: string | null;
   username: string;
   referralCode: string | null;
@@ -27,4 +28,69 @@ export interface ResponseInvestorDto {
     discord: string | null;
     telegram: string | null;
   };
+  referralInfo: {
+    code: string;
+    alphaGultyIncome: {
+      totalTokens: number;
+      currentLevel: Level;
+      levels: Level[];
+      namedLevels: Level[];
+      referralIncome: number;
+      alphaLoyalty: number;
+    };
+    alphaLoyaltyIncome: {
+      alphaLoyalty: number;
+      totalProjects: number;
+      totalTasks: number;
+      loyaltyProjects: LoyaltyProjects[];
+    };
+    referralIncomeByMounth: {
+      avarageByMounth: number;
+      referralIncomeByMounth: ReferralInfoHistory[];
+    };
+    availableReferralIncome: {
+      availableToClaim: number;
+      referralIncomesLastMounth: number;
+    };
+    currentReferralRank: {
+      currentRank: ReferralRanksRule;
+      nextRanks: ReferralRanksRule[];
+      referralRankReachedVolume: number;
+      volumeForNextRank: number;
+    };
+    monthlyReferralVolume: {
+      monthlyReferralVolume: number;
+      referralTotal: number;
+      ranksTotal: number;
+      currentProfit: number;
+      monthlyGroupVolume: number;
+      referralsByRanks: ReferralByRanksRule;
+    };
+  };
+}
+
+interface Level {
+  number: number;
+  tokensFrom: number;
+  name: string;
+}
+
+interface LoyaltyProjects {
+  amount: number;
+  loyaltyProjectsName: string;
+}
+
+interface ReferralInfoHistory {
+  amount: number;
+  createdAt: Date;
+}
+
+export interface ReferralRanksRule {
+  profit: number;
+  tokensFrom: number;
+  name: string;
+}
+
+export interface ReferralByRanksRule {
+  [key: string]: { total: number; gropVolume: number };
 }
