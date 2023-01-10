@@ -10,11 +10,6 @@ export class UpdateInvestorDto {
   @Expose()
   @IsString()
   @IsOptional()
-  referralCode?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
   username?: string;
 }
 
