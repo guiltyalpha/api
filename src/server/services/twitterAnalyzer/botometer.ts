@@ -6,6 +6,7 @@ import { getConfig } from '../../../shared/config';
 import { constants } from '../../../shared/constants';
 import { logger } from '../../../shared/logger';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { UserStatsObject } from '../../../shared/types/interfaces';
 import { collectBotometerRequest } from './botometerRequestCounter';
 
 const log = logger(__filename);
@@ -60,15 +61,15 @@ export const getUserIsBotScore = async (investorId: number, twitterId: string, t
   return checkedTwitterUsers;
 };
 
-export const sortTwitterUsers = async (users) => {
+export const sortTwitterUsers = async (newUsers: UserStatsObject[]) => {
   const records = await getRepository(CheckedTwitterUsers).find({
     where: {
-      twitterId: In(users.map((user) => user.id)),
+      twitterId: In(newUsers.map((user) => user.id)),
     },
   });
 
   const checkedUsers = records.map((record) => record.twitterId);
-  const uncheckedUsers = users.filter((user) => !checkedUsers.includes(user.id));
+  const uncheckedUsers = newUsers.filter((user) => !checkedUsers.includes(user.id));
 
   return {
     checkedUsers: records,

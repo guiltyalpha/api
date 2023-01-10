@@ -26,8 +26,6 @@ export interface AnalyzingData {
   loyaltyProgressId: number;
   loyaltyTaskId: number;
   tweetId: string;
-  likes: UserSavedStats;
-  reTweets: UserSavedStats;
   paginationToken?: {
     likes?: string;
     reTweet?: string;

@@ -12,14 +12,14 @@ import {
   LoyaltyTaskType,
   SuggestionStatus,
 } from '../../../../shared/types/interfaces/loyalty';
+import { getConfig } from '../../../config';
 import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../../shared/types/interfaces/loyalty/tasks';
-import { getConfig } from '../../../config';
-import { calculateTaskOldAdditionalPoints } from '../additionalProgram/updateProgress';
+import { calculateTaskOldAdditionalPoints } from '../additionalProgram/updateProgress/helpers';
 
 const config = getConfig();
 
