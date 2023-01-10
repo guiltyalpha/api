@@ -66,5 +66,8 @@ export const calculateTaskOldAdditionalPoints = (
 
 export const isActiveAdditionalProgram = (aTask: CompletedLoyaltyTask) => {
   if (!aTask.body || !aTask.body.additionalProgram) return false;
-  return new Date(aTask.body.additionalProgram.additionalProgramEndAt) > new Date();
+  const now = new Date();
+  now.setSeconds(0);
+  now.setMilliseconds(0);
+  return new Date(String(aTask.body.additionalProgram?.additionalProgramEndAt).slice(0, -1)) >= now;
 };
