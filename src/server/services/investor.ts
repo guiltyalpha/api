@@ -6,7 +6,6 @@ import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'un
 import { isAddress } from 'web3-utils';
 
 import { Investor } from '../../db/entity/';
-import { TokensStorageHistoryTypes } from '../../server/types/interfaces';
 import { updateTokensStorage } from './tokenStorage';
 import { discordTokenModel } from '../../db/models/discordTokenModel';
 import { investorModel } from '../models/investorModel';
@@ -26,6 +25,7 @@ import {
 import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 import { tokensStorageModel } from '../models/tokensStorageModel';
 import { BadRequestError } from '../../shared/errors/BadRequestError';
+import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);

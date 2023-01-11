@@ -69,3 +69,8 @@ export interface UserSavedStats {
   count: number;
   users: string[];
 }
+
+export enum TokensStorageHistoryTypes {
+  loyaltyProject = 'loyaltyProject',
+  referral = 'referral',
+}

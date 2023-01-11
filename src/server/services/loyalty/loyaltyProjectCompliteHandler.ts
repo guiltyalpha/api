@@ -1,11 +1,11 @@
 import { calculateProfitTable } from './loyaltyProjectTokensEarnRule';
 import { updateTokensStorage } from '../tokenStorage';
-import { TokensStorageHistoryTypes } from '../../types/interfaces';
 
 import { tokensStorageHistoryModel } from '../../models/tokensStorageHistoryModel';
 import { referralInfoModel } from '../../models/referralInfoModel';
 import { loyaltyProjectModel } from '../../models/loyaltyProjectModel';
 import { referralRanksRuleModel } from '../../models/referralRanksRuleModel';
+import { TokensStorageHistoryTypes } from '../../../shared/types/interfaces';
 
 export const handleCompletedLoyaltyProjects = async () => {
   await updateTokenAmount();
