@@ -25,6 +25,7 @@ import {
 } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 import { tokensStorageModel } from '../models/tokensStorageModel';
+import { BadRequestError } from '../../shared/errors/BadRequestError';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -44,6 +45,11 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);
+
+  if (updatedInvestorDto.username) {
+    const usernameIsUnique = await isUsernameUnique(updatedInvestorDto.username);
+    if (!usernameIsUnique) throw new BadRequestError(1000, 'Email already exist');
+  }
 
   if (updatedInvestorDto.wallet) {
     if (!isAddress(updatedInvestorDto.wallet)) throw new Error(`wallet: ${updatedInvestorDto.wallet} is wrong`);
