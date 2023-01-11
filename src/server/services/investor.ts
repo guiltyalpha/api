@@ -140,7 +140,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
 
   const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > investor.tokensStorage.amount) - 1];
 
-  const nextRanks = await defineNextRanks(investor.referralInfo.referralRanksRule.tokensFrom);
+  const nextRanks = await defineNextRanks(investor.referralInfo.referralRanksRule?.tokensFrom);
 
   const gropByRanks = gropByRank(investor.referralInfo.referrals);
 
@@ -211,7 +211,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     },
     monthlyReferralVolume: {
       monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
-      currentProfit: investor.referralInfo.referralRanksRule.profit,
+      currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
       monthlyGroupVolume: investor.referralInfo.groupVolume,
       referralTotal: investor.referralInfo.referrals.length,
       ranksTotal: Object.keys(gropByRanks).length,
@@ -253,14 +253,12 @@ const defineCurrentRank = (referralRanksRule) => {
   return currentRank;
 };
 
-const defineNextRanks = async (tokensFrom) => {
+const defineNextRanks = async (tokensFrom?: any) => {
   let nextRanks = [] as ReferralRanksRule[];
-  nextRanks = (await referralRanksRuleModel.getAll())
-    .map((rank) => {
-      return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
-    })
-    .filter((rank) => rank.tokensFrom >= tokensFrom);
-  return nextRanks;
+  nextRanks = (await referralRanksRuleModel.getAll()).map((rank) => {
+    return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
+  });
+  return tokensFrom ? nextRanks.filter((rank) => rank.tokensFrom >= tokensFrom) : nextRanks;
 };
 
 const generateUniqueRandomUsername = async () => {

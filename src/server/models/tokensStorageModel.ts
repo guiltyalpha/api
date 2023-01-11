@@ -16,7 +16,7 @@ class TokensStorageModel {
     const tokenStorage = new TokensStorage();
     tokenStorage.investorId = investorId;
     tokenStorage.amount = 0;
-    return tokenStorage;
+    return getRepository(TokensStorage).save(tokenStorage);
   }
 }
 
