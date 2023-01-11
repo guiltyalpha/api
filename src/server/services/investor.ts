@@ -1,30 +1,55 @@
+import { getConfig } from '../config';
+
+const { NEW_USER_DAYES_RANGE } = getConfig();
+
 import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 
+import { Investor } from '../../db/entity/';
+import { TokensStorageHistoryTypes } from '../../server/types/interfaces';
+import { updateTokensStorage } from './tokenStorage';
 import { discordTokenModel } from '../../db/models/discordTokenModel';
 import { investorModel } from '../models/investorModel';
+import { referralInfoModel } from '../models/referralInfoModel';
 import { telegramUserModel } from '../models/telegramUserModel';
+import { tokensStorageHistoryModel } from '../models/tokensStorageHistoryModel';
+import { investorLevelsRuleModel } from '../models/investorLevelsRuleModel';
+import { referralRanksRuleModel } from '../models/referralRanksRuleModel';
+
 import { twitterTokenModel } from '../../db/models';
-import { ResponseInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
+import {
+  ResponseInvestorDto,
+  UpdateInvestorDto,
+  ReferralRanksRule,
+  ReferralByRanksRule,
+} from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
+import { tokensStorageModel } from '../models/tokensStorageModel';
+import { BadRequestError } from '../../shared/errors/BadRequestError';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
-  const investorData = await investorModel.getByInvestorForResponse(investorId);
-
+  const investor = await investorModel.getFullInvestor(investorId);
+  const referralInfo = await investorReferralInfoResponce(investor);
   return {
-    wallet: investorData.wallet || null,
-    username: investorData.username || `default_${investorData.id}`, // imposable for new users
-    referralCode: null,
+    newInvestor: isNewInvestor(investor.createdAt),
+    referralInfo: referralInfo,
+    wallet: investor.wallet || null,
+    username: investor.username || `default_${investor.id}`, // imposable for new users
     connectedAccounts: {
-      twitter: investorData.twitterTokens?.twitterUsername || null,
-      discord: investorData.discordTokens?.discordUsername || null,
-      telegram: investorData.telegramUser?.telegramUsername || null,
+      twitter: investor.twitterTokens?.twitterUsername || null,
+      discord: investor.discordTokens?.discordUsername || null,
+      telegram: investor.telegramUser?.telegramUsername || null,
     },
   };
 };
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);
+
+  if (updatedInvestorDto.username) {
+    const usernameIsUnique = await isUsernameUnique(updatedInvestorDto.username);
+    if (!usernameIsUnique) throw new BadRequestError(1000, 'Email already exist');
+  }
 
   if (updatedInvestorDto.wallet) {
     if (!isAddress(updatedInvestorDto.wallet)) throw new Error(`wallet: ${updatedInvestorDto.wallet} is wrong`);
@@ -47,7 +72,10 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
 export const createInvestor = async () => {
   const username = await generateUniqueRandomUsername();
-  return investorModel.create({ username });
+  const investor = await investorModel.create({ username });
+  await referralInfoModel.create(investor.id);
+  await tokensStorageModel.create(investor.id);
+  return investor;
 };
 
 export const deleteInvestor = async (investorId: number) => {
@@ -71,6 +99,168 @@ const transferOldProgress = async (oldInvestorId: number, newInvestorId: number)
   if (telegramUser) await telegramUserModel.delete(telegramUser);
 };
 
+export const claimReferralTokens = async (investorId: Investor['id']) => {
+  // TODO Need merge with authorization
+  const referralInfo = await referralInfoModel.getByInvestorId(investorId);
+  const tokenSotrage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
+
+  if (referralInfo.availableToClaim > 0) {
+    await tokensStorageHistoryModel.updateTokensHistory(
+      referralInfo.availableToClaim,
+      tokenSotrage.id,
+      TokensStorageHistoryTypes.referral,
+    );
+    referralInfo.availableToClaim = 0;
+    await referralInfoModel.update(referralInfo);
+  }
+  const investor = await investorModel.getByInvestorIdOrFail(investorId);
+  const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenSotrage.id);
+
+  const levels = await investorLevelsRuleModel.getAll();
+  const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > tokenSotrage.amount) - 1];
+  const response = {
+    alphaGultyIncome: {
+      totalTokens: investor.tokensStorage.amount,
+      currentLevel,
+      referralIncome: tokensStorageHistory
+        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
+        .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
+    },
+    availableReferralIncome: {
+      availableToClaim: 0,
+    },
+  };
+  return response;
+};
+
+const investorReferralInfoResponce = async (investor: Investor) => {
+  const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
+    return { tokensFrom: level.tokensFrom, name: level.name, number: level.number };
+  });
+
+  const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > investor.tokensStorage.amount) - 1];
+
+  const nextRanks = await defineNextRanks(investor.referralInfo.referralRanksRule?.tokensFrom);
+
+  const gropByRanks = gropByRank(investor.referralInfo.referrals);
+
+  const namedLevels = [levels[0]];
+
+  levels.forEach((level) => {
+    if (level.name == namedLevels[namedLevels.length - 1].name) {
+      namedLevels.pop();
+    }
+    namedLevels.push(level);
+  });
+
+  const alphaLoyalty = investor.tokensStorage.tokensStorageHistory
+    .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
+    .reduce((previousValue, tsh) => previousValue + tsh.amount, 0);
+
+  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
+    return { amount: item.amount, createdAt: item.createdAt };
+  });
+
+  const loyaltyProjects = investor.tokensStorage.tokensStorageHistory
+    .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
+    .map((tsh) => {
+      let loyaltyProjectsName = '';
+      if (tsh.loyaltyProject) {
+        loyaltyProjectsName = tsh.loyaltyProject.projectName;
+      }
+      return { amount: tsh.amount, loyaltyProjectsName };
+    });
+
+  const response = {
+    code: investor.referralInfo.code,
+    alphaGultyIncome: {
+      totalTokens: investor.tokensStorage.amount,
+      currentLevel,
+      levels,
+      namedLevels,
+      referralIncome: investor.tokensStorage.tokensStorageHistory
+        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
+        .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
+      alphaLoyalty,
+    },
+    alphaLoyaltyIncome: {
+      alphaLoyalty,
+      totalProjects: investor.loyaltyProjectProgresses.length,
+      totalTasks: investor.loyaltyProjectProgresses.reduce(
+        (previousValue, lpp) => previousValue + lpp.completedLoyaltyTasks.length,
+        0,
+      ),
+      loyaltyProjects: loyaltyProjects,
+    },
+    referralIncomeByMounth: {
+      avarageByMounth:
+        (referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length) |
+        0,
+      referralIncomeByMounth,
+    },
+    availableReferralIncome: {
+      availableToClaim: investor.referralInfo.availableToClaim,
+      referralIncomesLastMounth:
+        referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1].amount : 0,
+    },
+    currentReferralRank: {
+      nextRanks,
+      referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
+      currentRank: defineCurrentRank(investor.referralInfo.referralRanksRule),
+      volumeForNextRank: nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume,
+    },
+    monthlyReferralVolume: {
+      monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
+      currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
+      monthlyGroupVolume: investor.referralInfo.groupVolume,
+      referralTotal: investor.referralInfo.referrals.length,
+      ranksTotal: Object.keys(gropByRanks).length,
+      referralsByRanks: gropByRank(investor.referralInfo.referrals),
+    },
+  };
+  return response;
+};
+
+const gropByRank = (referrals) => {
+  const ranks: ReferralByRanksRule = {} as ReferralByRanksRule;
+
+  referrals.forEach(function (referral) {
+    if (referral.referralRanksRule) {
+      if (ranks[referral.referralRanksRule.name]) {
+        ranks[referral.referralRanksRule.name].total += 1;
+        ranks[referral.referralRanksRule.name].gropVolume += referral.groupVolume + referral.personalVolum;
+      } else {
+        ranks[referral.referralRanksRule.name] = {
+          total: 1,
+          gropVolume: referral.groupVolume + referral.personalVolume,
+        };
+      }
+    }
+  });
+  return ranks;
+};
+
+const defineCurrentRank = (referralRanksRule) => {
+  let currentRank = {} as ReferralRanksRule;
+
+  if (referralRanksRule) {
+    currentRank = {
+      tokensFrom: referralRanksRule.tokensFrom,
+      name: referralRanksRule.name,
+      profit: referralRanksRule.profit,
+    };
+  }
+  return currentRank;
+};
+
+const defineNextRanks = async (tokensFrom?: any) => {
+  let nextRanks = [] as ReferralRanksRule[];
+  nextRanks = (await referralRanksRuleModel.getAll()).map((rank) => {
+    return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
+  });
+  return tokensFrom ? nextRanks.filter((rank) => rank.tokensFrom >= tokensFrom) : nextRanks;
+};
+
 const generateUniqueRandomUsername = async () => {
   let isGenerated = false;
   let name: string;
@@ -90,4 +280,15 @@ const generateUniqueRandomUsername = async () => {
 const isUsernameUnique = async (username: string) => {
   const record = await investorModel.getByUsername(username);
   return !record;
+};
+
+const isNewInvestor = (createdAt: Date) => {
+  const investorCreated = new Date(createdAt);
+  const oldIvestorDate = new Date(
+    investorCreated.getFullYear(),
+    investorCreated.getMonth(),
+    investorCreated.getDate() + NEW_USER_DAYES_RANGE,
+  );
+  const today = new Date();
+  return today < oldIvestorDate;
 };

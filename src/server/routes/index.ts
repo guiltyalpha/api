@@ -21,6 +21,7 @@ import { socials } from './socialAuth';
 import { loyaltyTasks } from './loyalty/tasks';
 import { reflinkLoyaltyTask } from './loyalty/reflinkTask';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
+import { referral } from './referral';
 import { entry } from './entry';
 import { investor } from './investor';
 
@@ -86,5 +87,7 @@ api.use(event);
 api.use(loyaltyEvent);
 api.use(loyaltyTasks);
 api.use(loyaltyProject);
+api.use(referral);
+api.use(investor);
 api.use(socials);
 api.use(errorRequestHandler);

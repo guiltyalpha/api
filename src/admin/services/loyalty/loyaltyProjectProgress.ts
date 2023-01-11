@@ -11,7 +11,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     relations: ['investor'],
   });
   for (const progress of progresses) {
-    let suggestionTasks: any[] = [];
+    const suggestionTasks: any[] = [];
     progress.completedLoyaltyTasks.forEach((task) => {
       if (task.body && task.body.email) {
         suggestionTasks.push({ Email: decryptData(task.body.email), description: task.body.description });

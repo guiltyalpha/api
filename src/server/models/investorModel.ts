@@ -18,13 +18,23 @@ class InvestorModel {
     return getRepository(Investor).findOneOrFail(investorId);
   }
 
-  getByInvestorForResponse(investorId: number) {
-    return getRepository(Investor).findOneOrFail({
-      where: {
-        id: investorId,
-      },
-      relations: ['twitterTokens', 'discordTokens', 'telegramUser'],
-    });
+  getFullInvestor(investorId: number) {
+    return getRepository(Investor)
+      .createQueryBuilder('investor')
+      .leftJoinAndSelect('investor.twitterTokens', 'twitterTokens')
+      .leftJoinAndSelect('investor.discordTokens', 'discordTokens')
+      .leftJoinAndSelect('investor.telegramUser', 'telegramUser')
+      .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
+      .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
+      .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
+      .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
+      .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
+      .leftJoinAndSelect('referralInfo.referralRanksRule', 'referralRanksRule')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
+      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
+      .leftJoinAndSelect('referrals.referralRanksRule', 'referralsRanksRule')
+      .where(`investor.id = ${investorId}`)
+      .getOneOrFail();
   }
 
   getByUsername(username: string) {

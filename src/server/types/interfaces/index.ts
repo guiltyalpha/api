@@ -35,6 +35,10 @@ export enum ProjectStatus {
   NotFunded = 'Not Funded',
   Participated = 'Participated',
 }
+export enum TokensStorageHistoryTypes {
+  loyaltyProject = 'loyaltyProject',
+  referral = 'referral',
+}
 
 export interface GetProjectStatus {
   id: number;

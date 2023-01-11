@@ -43,6 +43,16 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  LOYALTY_HANDLER_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  NEW_USER_DAYES_RANGE!: number;
 }
 
 export const getConfig = (): ConfigDto => {

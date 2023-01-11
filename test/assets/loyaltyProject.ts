@@ -71,6 +71,8 @@ const baseInfo = {
   ],
   shortDescription: 'string',
   previewImage: 'string',
+  complited: false,
+  tokensAmount: 1000,
 };
 
 const getDates = (type: AssetLoyaltyProjectType) => {

@@ -20,6 +20,7 @@
     "test": "ts-node test/cleanDb.ts && NO_LOGS=true jest --runInBand",
     "test:debug": "NO_LOGS=true jest --runInBand",
     "test:endpoints": "NO_LOGS=true jest test/endpoints --runInBand",
+    "test:func:referral": "NO_LOGS=true jest test/functional/loyaltyProjectCompliteHandler.test.ts --runInBand",
     "test:endpoints:analytics": "NO_LOGS=true jest test/endpoints/analytics/analytics.test.ts --runInBand",
     "test:unit": "NO_LOGS=true jest test/unit --runInBand"
   },
@@ -64,6 +65,7 @@
     "@aws-sdk/client-sqs": "^3.222.0",
     "@types/crypto-js": "^4.1.1",
     "@types/node-cron": "^3.0.4",
+    "@typescript-eslint/eslint-plugin": "^5.46.0",
     "aws-sdk": "^2.1073.0",
     "axios": "^0.26.0",
     "body-parser": "^1.19.1",
