@@ -34,7 +34,6 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     username: investor.username || `default_${investor.id}`, // imposable for new users
-    referralCode: null,
     connectedAccounts: {
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,

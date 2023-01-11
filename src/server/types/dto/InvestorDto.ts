@@ -22,7 +22,6 @@ export interface ResponseInvestorDto {
   newInvestor: boolean;
   wallet: string | null;
   username: string;
-  referralCode: string | null;
   connectedAccounts: {
     twitter: string | null;
     discord: string | null;
