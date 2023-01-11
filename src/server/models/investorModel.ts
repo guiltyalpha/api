@@ -18,18 +18,12 @@ class InvestorModel {
     return getRepository(Investor).findOneOrFail(investorId);
   }
 
-  getByInvestorForResponse(investorId: number) {
-    return getRepository(Investor).findOneOrFail({
-      where: {
-        id: investorId,
-      },
-      relations: ['twitterTokens', 'discordTokens', 'telegramUser'],
-    });
-  }
-
   getFullInvestor(investorId: number) {
     return getRepository(Investor)
       .createQueryBuilder('investor')
+      .leftJoinAndSelect('investor.twitterTokens', 'twitterTokens')
+      .leftJoinAndSelect('investor.discordTokens', 'discordTokens')
+      .leftJoinAndSelect('investor.telegramUser', 'telegramUser')
       .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')

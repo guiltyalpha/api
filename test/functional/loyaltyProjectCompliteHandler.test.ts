@@ -2,7 +2,7 @@ import 'jest';
 import { Connection } from 'typeorm';
 
 import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalty/loyaltyProjectCompliteHandler';
-import { getInvestorFull } from '../../src/server/services/investor';
+import { getInvestorInfo } from '../../src/server/services/investor';
 import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
 
 import {
@@ -243,6 +243,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       expect(updatedAvailableMainReferalInfo.groupVolume).toEqual(0);
       expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
     }
-    const investor = await getInvestorFull(mainInvestor.id);
+    const investor = await getInvestorInfo(mainInvestor.id);
+    investor
   });
 });
