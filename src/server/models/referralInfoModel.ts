@@ -1,0 +1,52 @@
+import { getRepository, In } from 'typeorm';
+import { ReferralInfo } from '../../db/entity';
+import { generateUniqCode } from '../../shared/crypto';
+
+class ReferralInfoModel {
+  getAll() {
+    return getRepository(ReferralInfo).find({ relations: ['referrals', 'referralRanksRule'] });
+  }
+
+  getWithGroupVolume() {
+    return getRepository(ReferralInfo).createQueryBuilder('ri').where('ri.groupVolume > 0').getMany();
+  }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(ReferralInfo).findOneOrFail({
+      where: { investorId },
+      relations: ['referrer'],
+    });
+  }
+
+  getByReferrersIds(referrersGroupIds) {
+    return getRepository(ReferralInfo).find({
+      where: { id: In(referrersGroupIds) },
+    });
+  }
+
+  getbyCode = (code: ReferralInfo['code']) => {
+    return getRepository(ReferralInfo).findOne({ where: { code } });
+  };
+
+  create(investorId: number) {
+    const referralInfo = new ReferralInfo();
+    referralInfo.code = generateUniqCode(7);
+    referralInfo.investorId = investorId;
+    return getRepository(ReferralInfo).save(referralInfo);
+  }
+
+  addReferral(referrer: ReferralInfo, referral: ReferralInfo) {
+    referral.referrer = referrer;
+
+    referral.referrersGroupIds = referrer.referrersGroupIds;
+    referral.referrersGroupIds.push(referrer.id);
+
+    return getRepository(ReferralInfo).save(referral);
+  }
+
+  update(referralInfo: ReferralInfo) {
+    return getRepository(ReferralInfo).save(referralInfo);
+  }
+}
+
+export const referralInfoModel = new ReferralInfoModel();

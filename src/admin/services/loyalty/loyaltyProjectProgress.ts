@@ -1,13 +1,12 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
-import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
-import { TwitterToken } from '../../../db/entity/TwitterTokens';
-import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
+import { twitterTokenModel, discordTokenModel } from '../../../db/models';
+import { LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
+
   const progrsses = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId: id },
     relations: ['investor', 'suggestions'],
@@ -28,6 +27,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
       Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
       seggestionTasks,
       'Points earned': progrss.earnedPoints,
+
     };
 
     if (twitterToken) {
@@ -42,6 +42,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   }
 
   investors.sort((a, b) => b['Points earned'] - a['Points earned']);
+
   investors = investors.map((item, index) => {
     return { 'Scoreboard place': index + 1, ...item };
   });

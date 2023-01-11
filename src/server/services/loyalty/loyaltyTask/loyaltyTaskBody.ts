@@ -1,11 +1,9 @@
+import crypto from 'crypto';
 import { getRepository } from 'typeorm';
 
-import {
-  MultipleSuggestionLoyaltyTaskBody,
-  PartnerLoyaltyTaskBody,
-} from './../../../../shared/interfaces/loyalty/tasks';
 import { LoyaltyTask, Suggestion } from '../../../../db/entity';
 import { decryptData } from '../../../../shared/crypto';
+import { encryptRefLink } from '../../crypto';
 import {
   AdditionalProgram,
   AdditionalProgramProgress,
@@ -13,14 +11,15 @@ import {
   LoyaltyTaskBody,
   LoyaltyTaskType,
   SuggestionStatus,
-} from '../../../../shared/interfaces/loyalty';
-import { encryptRefLink } from '../../crypto';
+} from '../../../../shared/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import {
   MentionTwitterLoyaltyTaskBody,
+  MultipleSuggestionLoyaltyTaskBody,
+  PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../../shared/interfaces/loyalty/tasks';
-import { calculateTaskOldAdditionalPoints } from '../../../../shared/services/additionalProgram/updateProgress';
+} from '../../../../shared/types/interfaces/loyalty/tasks';
+import { calculateTaskOldAdditionalPoints } from '../additionalProgram/updateProgress/helpers';
 
 const config = getConfig();
 
@@ -193,7 +192,7 @@ const referralLinkTaskBody = (
     description: loyaltyTask.body.description,
     redirectLink:
       `${config.APP_HOST}reflink/` +
-      encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+      encryptRefLink(`${loyaltyTask.id}:${investorId}:${parseInt(crypto.randomBytes(4).toString('hex'), 16)}`),
   };
 };
 

@@ -39,7 +39,7 @@ const sqsConfig = () => {
       };
 };
 
-console.log(sqsConfig());
+log.info(sqsConfig(), 'SQS config');
 
 const sqsClient = new SQSClient(sqsConfig());
 
@@ -64,8 +64,6 @@ export const getTaskFromQueue = async (queueName: string): Promise<Message[]> =>
       new ReceiveMessageCommand({
         QueueUrl: getQueueUrl(queueName),
         MessageAttributeNames: ['All'],
-        VisibilityTimeout: 5,
-        WaitTimeSeconds: 0,
       }),
     );
     return response.Messages || [];

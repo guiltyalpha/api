@@ -1,21 +1,14 @@
-import { getRepository } from 'typeorm';
 import { LoyaltyTask } from '../../../../../db/entity';
-import { TelegramUser } from '../../../../../db/entity/TelegramUser';
-import { JoinTelegramLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
-import { checkJoined } from '../../../../../shared/services/socials/telegram';
+import { telegramUserModel } from '../../../../models/telegramUserModel';
+import { JoinTelegramLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
+import { telegramApiService } from '../../../../../shared/services/apis/telegram/telegramApiService';
 
-export const isJoinTelegramLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
+export const isJoinTelegramLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as JoinTelegramLoyaltyTaskBody;
 
-  const telegramUser = await getRepository(TelegramUser).findOne({
-    where: {
-      investor: {
-        wallet,
-      },
-    },
-    relations: ['investor'],
-  });
+  const telegramUser = await telegramUserModel.getByInvestorId(investorId);
   if (!telegramUser) return false;
-  const isUserJoined = await checkJoined(telegramUser.telegramId, loyaltyTaskBody.chatId);
+
+  const isUserJoined = await telegramApiService.checkJoined(telegramUser.telegramId, loyaltyTaskBody.chatId);
   return isUserJoined;
 };
