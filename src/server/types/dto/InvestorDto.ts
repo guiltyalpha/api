@@ -19,7 +19,7 @@ export class UpdateInvestorDto {
 }
 
 export interface ResponseInvestorDto {
-  newUser: boolean;
+  newInvestor: boolean;
   wallet: string | null;
   username: string;
   referralCode: string | null;

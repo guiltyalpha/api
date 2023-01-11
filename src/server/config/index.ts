@@ -52,7 +52,7 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsOptional()
-  ALPHA_GULTY_TOKEN_SIMBOL!: string;
+  NEW_USER_DAYES_RANGE!: number;
 }
 
 export const getConfig = (): ConfigDto => {

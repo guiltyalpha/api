@@ -1,3 +1,7 @@
+import { getConfig } from '../config';
+
+const { NEW_USER_DAYES_RANGE } = getConfig();
+
 import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 
@@ -23,18 +27,18 @@ import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './lo
 import { tokensStorageModel } from '../models/tokensStorageModel';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
-  const investorData = await investorModel.getByInvestorForResponse(investorId);
-  const referralInfo = await getInvestorReferralInfo(investorId);
+  const investor = await investorModel.getFullInvestor(investorId);
+  const referralInfo = await investorReferralInfoResponce(investor);
   return {
-    newUser: false, // TODO ADD NEW USER DEFINING
+    newInvestor: isNewInvestor(investor.createdAt),
     referralInfo: referralInfo,
-    wallet: investorData.wallet || null,
-    username: investorData.username || `default_${investorData.id}`, // imposable for new users
+    wallet: investor.wallet || null,
+    username: investor.username || `default_${investor.id}`, // imposable for new users
     referralCode: null,
     connectedAccounts: {
-      twitter: investorData.twitterTokens?.twitterUsername || null,
-      discord: investorData.discordTokens?.discordUsername || null,
-      telegram: investorData.telegramUser?.telegramUsername || null,
+      twitter: investor.twitterTokens?.twitterUsername || null,
+      discord: investor.discordTokens?.discordUsername || null,
+      telegram: investor.telegramUser?.telegramUsername || null,
     },
   };
 };
@@ -124,8 +128,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
   return response;
 };
 
-export const getInvestorReferralInfo = async (investorId: Investor['id']) => {
-  const investor = await investorModel.getByInvestorIdOrFail(investorId);
+const investorReferralInfoResponce = async (investor: Investor) => {
   const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
     return { tokensFrom: level.tokensFrom, name: level.name, number: level.number };
   });
@@ -274,4 +277,15 @@ const generateUniqueRandomUsername = async () => {
 const isUsernameUnique = async (username: string) => {
   const record = await investorModel.getByUsername(username);
   return !record;
+};
+
+const isNewInvestor = (createdAt: Date) => {
+  const investorCreated = new Date(createdAt);
+  const oldIvestorDate = new Date(
+    investorCreated.getFullYear(),
+    investorCreated.getMonth(),
+    investorCreated.getDate() + NEW_USER_DAYES_RANGE,
+  );
+  const today = new Date();
+  return today < oldIvestorDate;
 };
