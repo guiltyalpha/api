@@ -15,14 +15,18 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   for (const progrss of progrsses) {
     const seggestionTasks: any[] = [];
     progrss.suggestions.forEach((task) => {
-      if (task.email) {
-        seggestionTasks.push({ Email: decryptData(task.email), description: task.description });
-      }
+      console.log(task);
+      const encodedEmail = progrss.investor.wallet.split(':').length > 1;
+      seggestionTasks.push({
+        Email: encodedEmail ? decryptData(task.email) : task.email,
+        description: task.description,
+      });
     });
 
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId } });
 
+    console.log(progrss.investor);
     const encodedWallet = progrss.investor.wallet.split(':').length > 1;
     const investorData = {
       Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
