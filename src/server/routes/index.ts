@@ -24,6 +24,7 @@ import { loyaltyProject } from './loyalty/loyaltyProjects';
 import { referral } from './referral';
 import { entry } from './entry';
 import { investor } from './investor';
+import { twoFactorAuth } from './2fa';
 
 const log = logger(__filename);
 
@@ -90,4 +91,5 @@ api.use(loyaltyProject);
 api.use(referral);
 api.use(investor);
 api.use(socials);
+api.use(twoFactorAuth);
 api.use(errorRequestHandler);

@@ -21,6 +21,8 @@ import { DiscordUser } from './DiscordUser';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
+import { TwoFactorAuth } from './TwoFactorAuth';
+import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 
 @Entity()
 export class Investor {
@@ -78,6 +80,13 @@ export class Investor {
 
   @OneToOne(() => ReferralInfo, (r) => r.investor, { onDelete: 'CASCADE' })
   referralInfo!: ReferralInfo;
+
   @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
   googleUser!: GoogleUser;
+
+  @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
+  twoFactorAuth!: TwoFactorAuth;
+
+  @OneToMany(() => TwoFactorCodeSendHistory, (tfa) => tfa.investor)
+  twoFactorCodeSendHistory!: TwoFactorCodeSendHistory[];
 }

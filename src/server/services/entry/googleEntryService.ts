@@ -1,13 +1,18 @@
 import { googleUserModel } from '../../models/googleUserModel';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { googleApiService } from '../../../shared/services/apis/googleApiService';
-import { generateEntryResponse } from './jwt';
+import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
+import { generateAndSendCode } from '../2fa';
 
 export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
   const existedGoogleUser = await googleUserModel.getByGoogleId(googleOauthData.id);
   if (existedGoogleUser) {
+    if (existedGoogleUser.investor.twoFactorAuth?.confirmed) {
+      await generateAndSendCode(existedGoogleUser.investorId);
+      return generate2FAEntryResponse(existedGoogleUser.investorId, existedGoogleUser.googleUsername);
+    }
     return generateEntryResponse(existedGoogleUser.investorId, existedGoogleUser.googleUsername);
   }
 

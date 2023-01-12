@@ -11,7 +11,10 @@ interface CreateGoogleUserDto {
 
 class GoogleUserModel {
   getByGoogleId(googleId: string) {
-    return getRepository(GoogleUser).findOne({ googleId });
+    return getRepository(GoogleUser).findOne({
+      where: { googleId },
+      relations: ['investor', 'investor.twoFactorAuth'],
+    });
   }
 
   create(createGoogleUserData: CreateGoogleUserDto) {
