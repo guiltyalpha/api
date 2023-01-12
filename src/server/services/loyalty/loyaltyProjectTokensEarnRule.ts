@@ -4,9 +4,7 @@ import { loyaltyProjectTokensEarnRuleModel } from '../../models/loyaltyProjectTo
 export const calculateProfitTable = async (tokensAmount: number, totalUsers: number): Promise<CalculatedRuleDto[]> => {
   const response: CalculatedRuleDto[] = [];
   const rules = await loyaltyProjectTokensEarnRuleModel.getAll();
-  let ruleTable = rules.find((rule) => {
-    rule.totalUsers >= totalUsers;
-  });
+  let ruleTable = rules.find((rule) => rule.totalUsers >= totalUsers);
 
   ruleTable = ruleTable ? ruleTable : rules[rules.length - 1];
 
