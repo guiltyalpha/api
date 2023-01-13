@@ -1,23 +1,21 @@
-import { getRepository } from 'typeorm';
-
-import { InvestorLevelsRule } from '../../db/entity/';
+import { investorLevelsRuleModel } from '../../db/models/investorLevelsRuleModel';
 
 import { CreateOrReplaceInvestorLevelsRuleDto, InvestorLevelsRuleDto } from '../types/dto/InvestorLevelsRuleDto';
 
 import { WrongParameterError } from '../errors';
 
 export const getInvestorLevelsRules = async () => {
-  return await getRepository(InvestorLevelsRule).find();
+  return await investorLevelsRuleModel.getAll();
 };
 
 export const createOrReplaceInvestorLevelsRule = async (createRulesDto: CreateOrReplaceInvestorLevelsRuleDto) => {
-  await getRepository(InvestorLevelsRule).clear();
+  await investorLevelsRuleModel.removeAll();
   validateRules(createRulesDto.rules);
   for (const rule of createRulesDto.rules) {
-    await getRepository(InvestorLevelsRule).insert(rule);
+    await investorLevelsRuleModel.insert(rule);
   }
 
-  return await getRepository(InvestorLevelsRule).find();
+  return await investorLevelsRuleModel.getAll();
 };
 
 const validateRules = async (rules: InvestorLevelsRuleDto[]) => {

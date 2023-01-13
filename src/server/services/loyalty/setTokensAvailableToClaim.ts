@@ -1,4 +1,4 @@
-import { referralInfoModel } from '../../models/referralInfoModel';
+import { referralInfoModel } from '../../../db/models/referralInfoModel';
 
 export const setTokensAvailableToClaim = async () => {
   const referralInfos = await referralInfoModel.getWithGroupVolume();
