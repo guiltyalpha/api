@@ -5,6 +5,8 @@ import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalt
 import { getInvestorInfo } from '../../src/server/services/investor';
 import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
 
+import { createOrReplaceReferralRanksRule } from '../../src/admin/services/referralRanksRule';
+
 import {
   Investor,
   LoyaltyProject,
@@ -243,7 +245,8 @@ describe('test loyaltyProjectCompliteHandler', () => {
       expect(updatedAvailableMainReferalInfo.groupVolume).toEqual(0);
       expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
     }
-    const investor = await getInvestorInfo(mainInvestor.id);
-    investor
+
+    const investor3 = await getInvestorInfo(mainInvestor.id);
+    investor3;
   });
 });

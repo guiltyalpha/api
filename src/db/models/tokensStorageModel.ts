@@ -2,9 +2,9 @@ import { getRepository } from 'typeorm';
 import { TokensStorage } from '../../db/entity';
 
 class TokensStorageModel {
-  getByInvestorId(tokenSotrageId: number) {
+  getByInvestorId(investorId: number) {
     return getRepository(TokensStorage).findOne({
-      where: { tokenSotrageId },
+      where: { investorId },
     });
   }
 
