@@ -34,6 +34,10 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     newInvestor: isNewInvestor(investor.createdAt),
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
+    security: {
+      twoFactorAuth: !!investor.twoFactorAuth,
+      phoneNumber: investor.twoFactorAuth?.phoneNumber || null,
+    },
     username: investor.username || `default_${investor.id}`, // imposable for new users
     connectedAccounts: {
       twitter: investor.twitterTokens?.twitterUsername || null,

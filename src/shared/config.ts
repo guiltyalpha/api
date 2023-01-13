@@ -256,6 +256,21 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   GOOGLE_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_SID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_AUTH_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_VERIFY_SERVICE!: string;
 }
 
 interface MergedConfig extends MainConfigDto {}

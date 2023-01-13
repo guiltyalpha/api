@@ -26,6 +26,7 @@ class InvestorModel {
       .leftJoinAndSelect('investor.telegramUser', 'telegramUser')
       .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
+      .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
       .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
       .leftJoinAndSelect('investor.referralInfo', 'referralInfo')

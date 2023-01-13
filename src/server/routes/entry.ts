@@ -1,13 +1,27 @@
 import { Router } from 'express';
 
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
+import { auth2FAMiddleware } from '../middlewares/authValidating';
+import { confirmLogin, sendVerificationCode } from '../services/2fa';
 import { checkEntryAction, getEntryUrl } from '../services/entry';
+import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
 
 export const entry = Router();
+
+entry.post('/entry/2fa', auth2FAMiddleware, async (req, res) => {
+  const validatedConfirm2FADtoData = await bodyValidator(Confirm2FADto, req.body);
+
+  const result = await confirmLogin(req['investorId'] as number, validatedConfirm2FADtoData.code);
+  res.send(result);
+});
+entry.post('/entry/2fa/retry', auth2FAMiddleware, async (req, res) => {
+  await sendVerificationCode(req['investorId'] as number);
+  res.send({ success: true });
+});
 
 entry.get('/entry/:entryType', async (req, res) => {
   if (
