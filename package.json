@@ -90,6 +90,7 @@
     "reflect-metadata": "^0.1.10",
     "swagger-ui-express": "^4.4.0",
     "tsoa": "^4.1.0",
+    "twilio": "^3.84.1",
     "typeorm": "^0.2.41",
     "unique-names-generator": "^4.7.1",
     "web3": "^1.8.0"

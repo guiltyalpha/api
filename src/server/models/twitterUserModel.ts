@@ -10,7 +10,10 @@ interface CreateTwitterUser {
 
 class TwitterUserModel {
   getByTwitterId(twitterId: string) {
-    return getRepository(TwitterUser).findOne({ where: { twitterId } });
+    return getRepository(TwitterUser).findOne({
+      where: { twitterId },
+      relations: ['investor', 'investor.twoFactorAuth'],
+    });
   }
 
   create(createTwitterUserData: CreateTwitterUser) {

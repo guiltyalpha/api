@@ -35,6 +35,8 @@ import { ReferralRanksRule } from './ReferralRanksRule';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
+import { TwoFactorAuth } from './TwoFactorAuth';
+import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 
 export const entities = [
   AuthToken,
@@ -74,6 +76,8 @@ export const entities = [
   InvestorLevelsRule,
   ReferralRanksRule,
   GoogleUser,
+  TwoFactorAuth,
+  TwoFactorCodeSendHistory,
 ];
 
 export {
@@ -113,4 +117,6 @@ export {
   InvestorLevelsRule,
   ReferralRanksRule,
   GoogleUser,
+  TwoFactorAuth,
+  TwoFactorCodeSendHistory,
 };
