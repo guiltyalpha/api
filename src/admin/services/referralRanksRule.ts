@@ -1,23 +1,23 @@
-import { getRepository } from 'typeorm';
-
-import { ReferralRanksRule } from '../../db/entity/';
+import { referralRanksRuleModel } from '../../db/models/referralRanksRuleModel';
 
 import { CreateOrReplaceReferralRanksRuleDto, ReferralRanksRuleDto } from '../types/dto/ReferralRanksRuleDto';
+
+import { updateReferralRanks } from '../../shared/services/referral/updateReferralRanks';
 
 import { WrongParameterError } from '../errors';
 
 export const getReferralRanksRules = async () => {
-  return await getRepository(ReferralRanksRule).find();
+  return await referralRanksRuleModel.getAll();
 };
 
 export const createOrReplaceReferralRanksRule = async (createRulesDto: CreateOrReplaceReferralRanksRuleDto) => {
-  await getRepository(ReferralRanksRule).clear();
+  await referralRanksRuleModel.removeAll();
   validateRules(createRulesDto.rules);
   for (const rule of createRulesDto.rules) {
-    await getRepository(ReferralRanksRule).insert(rule);
+    await referralRanksRuleModel.insert(rule);
   }
-
-  return await getRepository(ReferralRanksRule).find();
+  await updateReferralRanks();
+  return await referralRanksRuleModel.getAll();
 };
 
 const validateRules = async (rules: ReferralRanksRuleDto[]) => {

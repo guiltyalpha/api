@@ -28,7 +28,7 @@ export interface ResponseInvestorDto {
       totalTokens: number;
       currentLevel: Level;
       levels: Level[];
-      namedLevels: Level[];
+      namedLevels: NamedLevel[];
       referralIncome: number;
       alphaLoyalty: number;
     };
@@ -58,7 +58,7 @@ export interface ResponseInvestorDto {
       ranksTotal: number;
       currentProfit: number;
       monthlyGroupVolume: number;
-      referralsByRanks: ReferralByRanksRule;
+      referralsByRanks: ReferralByRanksRule[];
     };
   };
 }
@@ -67,6 +67,12 @@ interface Level {
   number: number;
   tokensFrom: number;
   name: string;
+}
+
+interface NamedLevel {
+  tokensFrom: number;
+  name: string;
+  place: string;
 }
 
 interface LoyaltyProjects {
@@ -86,5 +92,7 @@ export interface ReferralRanksRule {
 }
 
 export interface ReferralByRanksRule {
-  [key: string]: { total: number; gropVolume: number };
+  name: string;
+  total: number;
+  gropVolume: number;
 }

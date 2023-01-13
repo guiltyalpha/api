@@ -245,15 +245,8 @@ describe('test loyaltyProjectCompliteHandler', () => {
       expect(updatedAvailableMainReferalInfo.groupVolume).toEqual(0);
       expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
     }
-    const investor = await getInvestorInfo(mainInvestor.id);
-    const ranksRules = {
-      rules: [
-        { name: 'A', tokensFrom: 1, profit: 5 },
-        { name: 'B', tokensFrom: 101, profit: 10 },
-        { name: 'C', tokensFrom: 301, profit: 15 },
-      ],
-    };
-    await createOrReplaceReferralRanksRule(ranksRules);
-    investor;
+
+    const investor3 = await getInvestorInfo(mainInvestor.id);
+    investor3;
   });
 });
