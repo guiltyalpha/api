@@ -14,9 +14,11 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   for (const progrss of progrsses) {
     const seggestionTasks: any[] = [];
     progrss.suggestions.forEach((task) => {
-      if (task.email) {
-        seggestionTasks.push({ Email: decryptData(task.email), description: task.description });
-      }
+      const encodedEmail = progrss.investor.wallet.split(':').length > 1;
+      seggestionTasks.push({
+        Email: encodedEmail ? decryptData(task.email) : task.email,
+        description: task.description,
+      });
     });
 
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
@@ -27,7 +29,6 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
       Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
       seggestionTasks,
       'Points earned': progrss.earnedPoints,
-
     };
 
     if (twitterToken) {
