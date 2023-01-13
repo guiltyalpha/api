@@ -5,8 +5,6 @@ import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalt
 import { getInvestorInfo } from '../../src/server/services/investor';
 import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
 
-import { createOrReplaceReferralRanksRule } from '../../src/admin/services/referralRanksRule';
-
 import {
   Investor,
   LoyaltyProject,

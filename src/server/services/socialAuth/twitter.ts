@@ -1,5 +1,5 @@
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { loyaltyProjectProgressModel } from '../../models/loyaltyProgramProgressModel';
+import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
 import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';

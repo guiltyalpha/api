@@ -1,4 +1,4 @@
-import { getRepository, In } from 'typeorm';
+import { getRepository } from 'typeorm';
 import { ReferralRanksRule } from '../../db/entity';
 
 class ReferralRanksRuleModel {
