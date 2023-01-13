@@ -3,7 +3,7 @@ import { getRepository } from 'typeorm';
 
 import { Investor, Participation, Project } from '../../../db/entity';
 import { getPrecision } from '../../../shared/getPrecision';
-import { DashboardSale } from '../../../shared/interfaces';
+import { DashboardSale } from '../../types/interfaces';
 import { generateS3Path } from '../generateS3Path';
 import { isSaleWithoutVesting } from './helpers';
 import { getParticipationsInNetwork } from './participation';

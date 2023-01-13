@@ -1,8 +1,6 @@
 import { Controller, Path, Get, Route, Tags, Security } from 'tsoa';
 
-import {
-  getLoyaltyProjectProgresses,
-} from '../../../services/loyalty/loyaltyProjectProgress';
+import { getLoyaltyProjectProgresses } from '../../../services/loyalty/loyaltyProjectProgress';
 
 @Route('admin/loyalty-project-progresses')
 @Tags('loyalty-project')

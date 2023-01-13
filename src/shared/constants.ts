@@ -32,4 +32,11 @@ export const constants = {
   telegram: {
     getApiGetMembership: 'http://168.119.49.10:8080/getMembership',
   },
+  defaultALtoken: { symbol: 'AL', name: 'AlphaGuilty' },
+  google: {
+    authScope: ['https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/userinfo.email'],
+    getApiUserInfo: 'https://www.googleapis.com/oauth2/v1/userinfo',
+    rootUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+    fetchToken: 'https://oauth2.googleapis.com/token',
+  },
 };

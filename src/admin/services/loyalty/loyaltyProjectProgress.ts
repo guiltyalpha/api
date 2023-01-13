@@ -1,13 +1,12 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
-import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
-import { TwitterToken } from '../../../db/entity/TwitterTokens';
-import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
+import { twitterTokenModel, discordTokenModel } from '../../../db/models';
+import { LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
+
   const progrsses = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId: id },
     relations: ['investor', 'suggestions'],
@@ -15,7 +14,6 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   for (const progrss of progrsses) {
     const seggestionTasks: any[] = [];
     progrss.suggestions.forEach((task) => {
-      console.log(task);
       const encodedEmail = progrss.investor.wallet.split(':').length > 1;
       seggestionTasks.push({
         Email: encodedEmail ? decryptData(task.email) : task.email,
@@ -26,7 +24,6 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId } });
 
-    console.log(progrss.investor);
     const encodedWallet = progrss.investor.wallet.split(':').length > 1;
     const investorData = {
       Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
@@ -46,6 +43,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   }
 
   investors.sort((a, b) => b['Points earned'] - a['Points earned']);
+
   investors = investors.map((item, index) => {
     return { 'Scoreboard place': index + 1, ...item };
   });

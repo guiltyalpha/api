@@ -19,11 +19,15 @@ import { HeroSectionController } from './controllers/admin/heroSection';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { ImageController } from './controllers/admin/image';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { InvestorLevelRuleController } from './controllers/admin/investorLevelsRule';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { NetworkController } from './controllers/admin/network';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { PartnerController } from './controllers/admin/partners';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { ProjectController } from './controllers/admin/project';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { ReferralRanksRuleController } from './controllers/admin/referralRanksRule';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { SaleController } from './controllers/admin/sale';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -33,11 +37,11 @@ import { SocialTaskController } from './controllers/admin/socialTask';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltyEventsController } from './controllers/admin/loyalty/loyaltyEvent';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { LoyaltyProgressController } from './controllers/admin/loyalty/loyaltyProgress';
-// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltyProjectController } from './controllers/admin/loyalty/loyaltyProject';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltyProjectProgressesController } from './controllers/admin/loyalty/loyaltyProjectProgress';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { LoyaltyProjectTokensEarnRuleController } from './controllers/admin/loyalty/LoyaltyProjectTokensEarnRule';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltySuggestionController } from './controllers/admin/loyalty/loyaltySuggestion';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -284,8 +288,8 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
-            "wallet": {"dataType":"string","required":true},
-            "nonce": {"dataType":"string","required":true},
+            "wallet": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "updatedAt": {"dataType":"datetime","required":true},
             "candidate": {"dataType":"array","array":{"dataType":"refObject","ref":"Candidate"}},
@@ -293,7 +297,13 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"},"required":true},
             "twitterTokens": {"ref":"TwitterToken","required":true},
+            "twitterUser": {"ref":"TwitterUser","required":true},
+            "discordUser": {"ref":"DiscordUser","required":true},
+            "discordTokens": {"ref":"DiscordToken","required":true},
             "telegramUser": {"ref":"TelegramUser","required":true},
+            "tokensStorage": {"ref":"TokensStorage","required":true},
+            "referralInfo": {"ref":"ReferralInfo","required":true},
+            "googleUser": {"ref":"GoogleUser","required":true},
         },
         "additionalProperties": false,
     },
@@ -500,8 +510,11 @@ const models: TsoaRoute.Models = {
             "projectDescription": {"dataType":"string","required":true},
             "startAt": {"dataType":"datetime","required":true},
             "endAt": {"dataType":"datetime","required":true},
+            "tokensAmount": {"dataType":"double","required":true},
+            "complited": {"dataType":"boolean"},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyTask"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
+            "tokensStorageHistories": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -562,6 +575,38 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TokensStorageHistoryTypes": {
+        "dataType": "refEnum",
+        "enums": ["loyaltyProject","referral"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TokensStorageHistory": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "amount": {"dataType":"double","required":true},
+            "type": {"ref":"TokensStorageHistoryTypes","required":true},
+            "tokenSotrage": {"ref":"TokensStorage"},
+            "tokenSotrageId": {"dataType":"double"},
+            "loyaltyProject": {"ref":"LoyaltyProject"},
+            "loyaltyProjectId": {"dataType":"double"},
+            "createdAt": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TokensStorage": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "amount": {"dataType":"double","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+            "tokensStorageHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TweetStatsRecord": {
         "dataType": "refAlias",
         "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"users":{"dataType":"array","array":{"dataType":"string"},"required":true},"count":{"dataType":"double","required":true}},"validators":{}},
@@ -602,8 +647,51 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "twitterId": {"dataType":"string","required":true},
+            "twitterUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "oauthAccessToken": {"dataType":"string","required":true},
             "oauthAccessTokenSecret": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwitterUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "twitterId": {"dataType":"string","required":true},
+            "twitterUsername": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DiscordUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "discordId": {"dataType":"string","required":true},
+            "discordUsername": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DiscordToken": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "discordId": {"dataType":"string","required":true},
+            "discordUsername": {"dataType":"string","required":true},
+            "accessToken": {"dataType":"string","required":true},
+            "refreshToken": {"dataType":"string","required":true},
+            "expiredIn": {"dataType":"double","required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
@@ -616,8 +704,70 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "telegramId": {"dataType":"string","required":true},
+            "telegramUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ReferralInfo": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "code": {"dataType":"string","required":true},
+            "personalVolume": {"dataType":"double","required":true},
+            "groupVolume": {"dataType":"double","required":true},
+            "availableToClaim": {"dataType":"double","required":true},
+            "monthlyReferralVolume": {"dataType":"double","required":true},
+            "referrersGroupIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "referralRankReachedVolume": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "updatedAt": {"dataType":"datetime","required":true},
+            "referrer": {"ref":"ReferralInfo","required":true},
+            "referrals": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfo"},"required":true},
+            "referralInfoHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfoHistory"},"required":true},
+            "referralRanksRule": {"ref":"ReferralRanksRule","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ReferralInfoHistory": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "amount": {"dataType":"double","required":true},
+            "referralInfo": {"ref":"ReferralInfo"},
+            "referralInfoId": {"dataType":"double"},
+            "createdAt": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ReferralRanksRule": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "name": {"dataType":"string","required":true},
+            "tokensFrom": {"dataType":"double","required":true},
+            "profit": {"dataType":"double","required":true},
+            "referralInfos": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfo"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "GoogleUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "googleId": {"dataType":"string","required":true},
+            "googleUsername": {"dataType":"string","required":true},
+            "email": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -657,6 +807,36 @@ const models: TsoaRoute.Models = {
             "priorityNumber": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
             "projectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "InvestorLevelsRule": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "number": {"dataType":"double","required":true},
+            "tokensFrom": {"dataType":"double","required":true},
+            "name": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "InvestorLevelsRuleDto": {
+        "dataType": "refObject",
+        "properties": {
+            "number": {"dataType":"double","required":true},
+            "tokensFrom": {"dataType":"double","required":true},
+            "tokensTo": {"dataType":"double","required":true},
+            "name": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateOrReplaceInvestorLevelsRuleDto": {
+        "dataType": "refObject",
+        "properties": {
+            "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"InvestorLevelsRuleDto"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -852,6 +1032,25 @@ const models: TsoaRoute.Models = {
             "whitelistProjectInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "whitelistBasicInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "socialTasks": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"CreateSocialTaskDto"}},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ReferralRanksRuleDto": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "tokensFrom": {"dataType":"double","required":true},
+            "tokensTo": {"dataType":"double","required":true},
+            "profit": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateOrReplaceReferralRanksRuleDto": {
+        "dataType": "refObject",
+        "properties": {
+            "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralRanksRuleDto"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -1319,6 +1518,7 @@ const models: TsoaRoute.Models = {
             "shortDescription": {"dataType":"string","required":true},
             "previewImage": {"dataType":"string","required":true},
             "linkTitle": {"dataType":"string","required":true},
+            "tokensAmount": {"dataType":"double"},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refAlias","ref":"CreateLoyaltyTaskDto"}},
         },
         "additionalProperties": false,
@@ -1336,7 +1536,56 @@ const models: TsoaRoute.Models = {
             "media": {"dataType":"union","subSchemas":[{"ref":"MediaDto"},{"dataType":"array","array":{"dataType":"refObject","ref":"MediaDto"}},{"dataType":"enum","enums":[null]}]},
             "shortDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "previewImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "tokensAmount": {"dataType":"double"},
             "linkTitle": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyProjectTokensEarnRuleBody": {
+        "dataType": "refObject",
+        "properties": {
+            "startPlace": {"dataType":"double","required":true},
+            "endPlace": {"dataType":"double","required":true},
+            "profit": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyProjectTokensEarnRule": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "totalUsers": {"dataType":"double","required":true},
+            "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokensEarnRuleBody"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyProjectTokensEarnRuleDto": {
+        "dataType": "refObject",
+        "properties": {
+            "startPlace": {"dataType":"double","required":true},
+            "endPlace": {"dataType":"double","required":true},
+            "profit": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateLoyaltyProjectTokensEarnRuleDto": {
+        "dataType": "refObject",
+        "properties": {
+            "totalUsers": {"dataType":"double","required":true},
+            "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokensEarnRuleDto"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateLoyaltyProjectTokensEarnRuleDto": {
+        "dataType": "refObject",
+        "properties": {
+            "totalUsers": {"dataType":"double","required":true},
+            "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokensEarnRuleDto"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -2022,6 +2271,57 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/investor-levels-rules',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(InvestorLevelRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(InvestorLevelRuleController.prototype.getInvestorLevelsRules)),
+
+            function InvestorLevelRuleController_getInvestorLevelsRules(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new InvestorLevelRuleController();
+
+
+              const promise = controller.getInvestorLevelsRules.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/investor-levels-rules',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(InvestorLevelRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(InvestorLevelRuleController.prototype.createOrReplaceInvestorLevelsRule)),
+
+            function InvestorLevelRuleController_createOrReplaceInvestorLevelsRule(request: any, response: any, next: any) {
+            const args = {
+                    createOrReplaceInvestorLevelsRuleDto: {"in":"body","name":"createOrReplaceInvestorLevelsRuleDto","required":true,"ref":"CreateOrReplaceInvestorLevelsRuleDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new InvestorLevelRuleController();
+
+
+              const promise = controller.createOrReplaceInvestorLevelsRule.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.get('/admin/network',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(NetworkController)),
@@ -2355,6 +2655,57 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getWhitelistedCandidates.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/referral-levels-rule',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController.prototype.ReferralRanksRules)),
+
+            function ReferralRanksRuleController_ReferralRanksRules(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new ReferralRanksRuleController();
+
+
+              const promise = controller.ReferralRanksRules.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/referral-levels-rule',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController.prototype.createOrReplaceReferralRanksRule)),
+
+            function ReferralRanksRuleController_createOrReplaceReferralRanksRule(request: any, response: any, next: any) {
+            const args = {
+                    createOrReplaceReferralRanksRuleDto: {"in":"body","name":"createOrReplaceReferralRanksRuleDto","required":true,"ref":"CreateOrReplaceReferralRanksRuleDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new ReferralRanksRuleController();
+
+
+              const promise = controller.createOrReplaceReferralRanksRule.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
@@ -2782,31 +3133,6 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/loyalty-progress/purge',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyProgressController)),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyProgressController.prototype.purgeLoyaltyProgresses)),
-
-            function LoyaltyProgressController_purgeLoyaltyProgresses(request: any, response: any, next: any) {
-            const args = {
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new LoyaltyProgressController();
-
-
-              const promise = controller.purgeLoyaltyProgresses.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.get('/admin/loyalty-project',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController)),
@@ -2957,6 +3283,110 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getProjectById.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/tokens-earn-rule',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.getLoyaltyProjectTokensEarnRules)),
+
+            function LoyaltyProjectTokensEarnRuleController_getLoyaltyProjectTokensEarnRules(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectTokensEarnRuleController();
+
+
+              const promise = controller.getLoyaltyProjectTokensEarnRules.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/tokens-earn-rule',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.createProjectTokensEarnRule)),
+
+            function LoyaltyProjectTokensEarnRuleController_createProjectTokensEarnRule(request: any, response: any, next: any) {
+            const args = {
+                    createLoyaltyProjectTokensEarnRulesDto: {"in":"body","name":"createLoyaltyProjectTokensEarnRulesDto","required":true,"ref":"CreateLoyaltyProjectTokensEarnRuleDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectTokensEarnRuleController();
+
+
+              const promise = controller.createProjectTokensEarnRule.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.put('/admin/tokens-earn-rule/:rulesId',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.ReplaceLoyaltyProjectTokensEarnRule)),
+
+            function LoyaltyProjectTokensEarnRuleController_ReplaceLoyaltyProjectTokensEarnRule(request: any, response: any, next: any) {
+            const args = {
+                    rulesId: {"in":"path","name":"rulesId","required":true,"dataType":"double"},
+                    replaceLoyaltyProjectTokensEarnRulesDto: {"in":"body","name":"replaceLoyaltyProjectTokensEarnRulesDto","required":true,"ref":"UpdateLoyaltyProjectTokensEarnRuleDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectTokensEarnRuleController();
+
+
+              const promise = controller.ReplaceLoyaltyProjectTokensEarnRule.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.delete('/admin/tokens-earn-rule/:rulesId',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectTokensEarnRuleController.prototype.deleteLoyaltyProjectTokensEarnRule)),
+
+            function LoyaltyProjectTokensEarnRuleController_deleteLoyaltyProjectTokensEarnRule(request: any, response: any, next: any) {
+            const args = {
+                    rulesId: {"in":"path","name":"rulesId","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectTokensEarnRuleController();
+
+
+              const promise = controller.deleteLoyaltyProjectTokensEarnRule.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

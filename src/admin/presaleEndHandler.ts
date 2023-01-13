@@ -45,6 +45,8 @@ export const handleFinishedSale = async (saleId: number) => {
           investor = await getRepository(Investor).save(newInvestor);
         }
 
+        if (!investor.wallet) return;
+
         const participationAlreadyExist = await getRepository(Participation).findOne({
           where: { saleId, investorId: investor.id },
         });

@@ -5,8 +5,8 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { updateLoyaltyProjectProgress } from '../loyaltyProjectProgress';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 
-export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, requestBody) => {
-  const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
+export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody) => {
+  const investor = await getRepository(Investor).findOneOrFail(investorId);
   const result = {
     status: false,
     body: {},
@@ -17,7 +17,7 @@ export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number,
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) return result;
 
-  result.status = await isTaskCompleted(wallet, loyaltyTask, requestBody);
+  result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
 
   if (result.status) {
     const loyaltyProjectProgress = await updateLoyaltyProjectProgress(investor, loyaltyTask, requestBody);

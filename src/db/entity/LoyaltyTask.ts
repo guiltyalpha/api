@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
-import { LoyaltyTaskType, LoyaltyTaskBody } from '../../shared/interfaces/loyalty';
+import { LoyaltyTaskType, LoyaltyTaskBody } from '../../shared/types/interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 import { Suggestion } from './Suggestion';
 

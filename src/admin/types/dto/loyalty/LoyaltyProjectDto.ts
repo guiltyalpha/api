@@ -12,6 +12,7 @@ export class CreateLoyaltyProjectDto {
   shortDescription!: string;
   previewImage!: string;
   linkTitle!: string;
+  tokensAmount?: number;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
 }
 
@@ -26,6 +27,6 @@ export class UpdateLoyaltyProjectDto {
   media?: MediaDto | MediaDto[] | null;
   shortDescription?: string | null;
   previewImage?: string | null;
-
+  tokensAmount?: number;
   linkTitle?: string | null;
 }
