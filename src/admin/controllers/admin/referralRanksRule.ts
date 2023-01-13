@@ -1,10 +1,10 @@
 import { Controller, Body, Get, Post, Route, Tags, Security } from 'tsoa';
-import { getReferralRanksRules, createOrReplaceLReferralRanksRule } from '../../services/referralRanksRule';
+import { getReferralRanksRules, createOrReplaceReferralRanksRule } from '../../services/referralRanksRule';
 
 import { CreateOrReplaceReferralRanksRuleDto } from '../../types/dto/ReferralRanksRuleDto';
 
-@Route('admin/referral-levels-rule')
-@Tags('referral-levels-rule')
+@Route('admin/referral-ranks-rule')
+@Tags('referral-ranks-rule')
 @Security('jwt')
 export class ReferralRanksRuleController extends Controller {
   /**
@@ -22,7 +22,7 @@ export class ReferralRanksRuleController extends Controller {
   public async createOrReplaceReferralRanksRule(
     @Body() createOrReplaceReferralRanksRuleDto: CreateOrReplaceReferralRanksRuleDto,
   ) {
-    const rules = await createOrReplaceLReferralRanksRule(createOrReplaceReferralRanksRuleDto);
+    const rules = await createOrReplaceReferralRanksRule(createOrReplaceReferralRanksRuleDto);
     return { rules: rules };
   }
 }

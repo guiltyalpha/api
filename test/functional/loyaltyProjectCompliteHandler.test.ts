@@ -5,6 +5,8 @@ import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalt
 import { getInvestorInfo } from '../../src/server/services/investor';
 import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
 
+import { createOrReplaceReferralRanksRule } from '../../src/admin/services/referralRanksRule';
+
 import {
   Investor,
   LoyaltyProject,
@@ -244,6 +246,14 @@ describe('test loyaltyProjectCompliteHandler', () => {
       expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
     }
     const investor = await getInvestorInfo(mainInvestor.id);
-    investor
+    const ranksRules = {
+      rules: [
+        { name: 'A', tokensFrom: 1, profit: 5 },
+        { name: 'B', tokensFrom: 101, profit: 10 },
+        { name: 'C', tokensFrom: 301, profit: 15 },
+      ],
+    };
+    await createOrReplaceReferralRanksRule(ranksRules);
+    investor;
   });
 });

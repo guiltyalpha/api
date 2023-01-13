@@ -10,7 +10,7 @@ export const getReferralRanksRules = async () => {
   return await getRepository(ReferralRanksRule).find();
 };
 
-export const createOrReplaceLReferralRanksRule = async (createRulesDto: CreateOrReplaceReferralRanksRuleDto) => {
+export const createOrReplaceReferralRanksRule = async (createRulesDto: CreateOrReplaceReferralRanksRuleDto) => {
   await getRepository(ReferralRanksRule).clear();
   validateRules(createRulesDto.rules);
   for (const rule of createRulesDto.rules) {

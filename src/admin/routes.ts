@@ -2661,7 +2661,7 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/referral-levels-rule',
+        app.get('/admin/referral-ranks-rule',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController)),
             ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController.prototype.ReferralRanksRules)),
@@ -2686,7 +2686,7 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/admin/referral-levels-rule',
+        app.post('/admin/referral-ranks-rule',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController)),
             ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController.prototype.createOrReplaceReferralRanksRule)),
