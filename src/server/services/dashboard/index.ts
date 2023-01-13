@@ -6,7 +6,7 @@ import { getDashboardAllocatedSales } from './allocations';
 import { getDashboardApplicationsProjects } from './applications';
 import { UpdateClaimedAllocationDto } from '../../types/dto/UpdateClaimedAllocationDto';
 import { updateClaimedAllocation } from './claimedAllocation';
-import { investorModel } from '../../models/investorModel';
+import { investorModel } from '../../../db/models/investorModel';
 
 const log = logger(__filename);
 
