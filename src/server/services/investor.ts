@@ -27,7 +27,6 @@ import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './lo
 
 import { BadRequestError } from '../../shared/errors/BadRequestError';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
-import { Level } from 'pino';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
