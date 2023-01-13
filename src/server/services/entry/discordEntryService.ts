@@ -5,7 +5,7 @@ import { discordApiService } from '../../../shared/services/apis/discordApiServi
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { generateAndSendCode } from '../2fa';
+import { sendVerificationCode } from '../2fa';
 
 export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordEntryDto.code);
@@ -13,7 +13,7 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   const existedDiscordUser = await discordUserModel.getByDiscordId(discordOathData.discordId);
   if (existedDiscordUser) {
     if (existedDiscordUser.investor.twoFactorAuth?.confirmed) {
-      await generateAndSendCode(existedDiscordUser.investorId);
+      await sendVerificationCode(existedDiscordUser.investorId);
       return generate2FAEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
     }
     return generateEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);

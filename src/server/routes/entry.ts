@@ -15,7 +15,7 @@ export const entry = Router();
 entry.post('/entry/2fa', auth2FAMiddleware, async (req, res) => {
   const validatedConfirm2FADtoData = await bodyValidator(Confirm2FADto, req.body);
 
-  const result = await confirmLogin(req['investorId'] as number, Number(validatedConfirm2FADtoData.code));
+  const result = await confirmLogin(req['investorId'] as number, validatedConfirm2FADtoData.code);
   res.send(result);
 });
 

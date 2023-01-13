@@ -8,9 +8,6 @@ export class TwoFactorAuth {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('numeric', { nullable: true })
-  code!: number | null;
-
   @Column('boolean', { default: false })
   confirmed!: boolean;
 
@@ -18,9 +15,6 @@ export class TwoFactorAuth {
     transformer: encrypt,
   })
   phoneNumber!: string;
-
-  @Column({ type: 'timestamp' })
-  generatedAt!: Date;
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()

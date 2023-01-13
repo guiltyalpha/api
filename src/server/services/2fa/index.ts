@@ -1,44 +1,41 @@
-import { BadRequestError } from '../../../shared/errors/BadRequestError';
+import { AuthenticationError } from '../../../shared/errors';
+import { RateLimitError } from '../../../shared/errors/RateLimitError';
 import { generateEntryResponse } from '../entry/jwt';
-import {
-  confirm2FALogin,
-  confirm2FARecord,
-  generateUniqueCode,
-  getRecordByCode,
-  getRecordByInvestorAndCode,
-  isValidatedCode,
-  saveCode,
-  saveRecord,
-} from './2faCode';
+import { confirm2FARecord, getTwoFactorRecordByInvestorId, saveTwoFactorRecord } from './2faCode';
 import { isLimitUsed } from './2faSmsLimits';
-import { sendSmsToInvestor } from './2faSmsSending';
+import { codeValidating, sendCodeToInvestor } from './2faValidating';
 
 export const connect2FA = async (investorId: number, phoneNumber: string) => {
-  const code = await generateUniqueCode();
-  await saveRecord(investorId, code, phoneNumber);
-  await sendSmsToInvestor(investorId, code);
+  await saveTwoFactorRecord(investorId, phoneNumber);
+  await sendCodeToInvestor(investorId, phoneNumber);
 };
 
-export const confirm2FA = async (investorId: number, code: number) => {
-  const record = await getRecordByCode(code);
-  if (!isValidatedCode(record)) throw new BadRequestError(1001, 'Code is not correct');
+export const confirmConnect2FA = async (investorId: number, code: string) => {
+  const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
+  if (!twoFactorRecord) throw new AuthenticationError('record not found');
 
-  await confirm2FARecord(investorId);
+  const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
+  if (isCodeValid) return await confirm2FARecord(investorId);
+
+  throw new AuthenticationError('code is not valid');
 };
 
-export const confirmLogin = async (investorId: number, code: number) => {
-  const record = await getRecordByInvestorAndCode(investorId, code);
-  if (!record || !isValidatedCode(record)) throw new BadRequestError(1001, 'Code is not correct');
+export const confirmLogin = async (investorId: number, code: string) => {
+  const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
+  if (!twoFactorRecord) throw new AuthenticationError('record not found');
 
-  await confirm2FALogin(record.investorId);
-  return generateEntryResponse(record.investorId);
+  const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
+  if (isCodeValid) return generateEntryResponse(twoFactorRecord.investorId);
+
+  throw new AuthenticationError('code is not valid');
 };
 
-export const generateAndSendCode = async (investorId: number) => {
+export const sendVerificationCode = async (investorId: number) => {
   const isUsedLimit = await isLimitUsed(investorId);
-  if (isUsedLimit) throw new Error('Limit sms is used');
+  if (isUsedLimit) throw new RateLimitError('Limit sms is used');
 
-  const code = await generateUniqueCode();
-  await saveCode(investorId, code);
-  await sendSmsToInvestor(investorId, code);
+  const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
+  if (!twoFactorRecord) throw new AuthenticationError('record not found');
+
+  await sendCodeToInvestor(investorId, twoFactorRecord.phoneNumber);
 };
