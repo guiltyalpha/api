@@ -1,5 +1,6 @@
 import { AuthenticationError } from '../../../shared/errors';
 import { RateLimitError } from '../../../shared/errors/RateLimitError';
+import { investor } from '../../routes/investor';
 import { generateEntryResponse } from '../entry/jwt';
 import { confirm2FARecord, getTwoFactorRecordByInvestorId, saveTwoFactorRecord } from './2faCode';
 import { isLimitUsed } from './2faSmsLimits';
