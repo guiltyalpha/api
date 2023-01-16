@@ -1,8 +1,12 @@
 import { AuthenticationError } from '../../../shared/errors';
 import { RateLimitError } from '../../../shared/errors/RateLimitError';
-import { investor } from '../../routes/investor';
 import { generateEntryResponse } from '../entry/jwt';
-import { confirm2FARecord, getTwoFactorRecordByInvestorId, saveTwoFactorRecord } from './2faCode';
+import {
+  confirm2FARecord,
+  confirmDisconnect2FARecord,
+  getTwoFactorRecordByInvestorId,
+  saveTwoFactorRecord,
+} from './2faCode';
 import { isLimitUsed } from './2faSmsLimits';
 import { codeValidating, sendCodeToInvestor } from './2faValidating';
 
@@ -16,9 +20,15 @@ export const confirmConnect2FA = async (investorId: number, code: string) => {
   if (!twoFactorRecord) throw new AuthenticationError('record not found');
 
   const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
-  if (isCodeValid) return await confirm2FARecord(investorId);
 
-  throw new AuthenticationError('code is not valid');
+  if (!isCodeValid) {
+    throw new AuthenticationError('code is not valid');
+  }
+
+  await confirm2FARecord(investorId);
+  return {
+    phoneNumber: twoFactorRecord.phoneNumber,
+  };
 };
 
 export const confirmLogin = async (investorId: number, code: string) => {
@@ -39,4 +49,14 @@ export const sendVerificationCode = async (investorId: number) => {
   if (!twoFactorRecord) throw new AuthenticationError('record not found');
 
   await sendCodeToInvestor(investorId, twoFactorRecord.phoneNumber);
+};
+
+export const confirmDisconnect2FA = async (investorId: number, code: string) => {
+  const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
+  if (!twoFactorRecord) throw new AuthenticationError('record not found');
+
+  const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
+  if (isCodeValid) return await confirmDisconnect2FARecord(investorId);
+
+  throw new AuthenticationError('code is not valid');
 };

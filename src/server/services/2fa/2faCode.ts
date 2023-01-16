@@ -14,3 +14,7 @@ export const getTwoFactorRecordByInvestorId = async (investorId: number) => {
 export const confirm2FARecord = (investorId: number) => {
   return twoFactorAuthModel.confirm(investorId);
 };
+
+export const confirmDisconnect2FARecord = (investorId: number) => {
+  return twoFactorAuthModel.confirmDisconnect(investorId);
+};

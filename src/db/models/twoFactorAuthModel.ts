@@ -27,6 +27,12 @@ class TwoFactorAuthModel {
     record.confirmed = true;
     return getRepository(TwoFactorAuth).save(record);
   }
+  async confirmDisconnect(investorId: number) {
+    const record = await this.findByInvestorId(investorId);
+    if (!record) throw new Error('record by investorId not found');
+
+    return getRepository(TwoFactorAuth).remove(record);
+  }
 }
 
 export const twoFactorAuthModel = new TwoFactorAuthModel();
