@@ -1,4 +1,5 @@
 import { AuthenticationError } from '../../../shared/errors';
+import { BadRequestError } from '../../../shared/errors/BadRequestError';
 import { RateLimitError } from '../../../shared/errors/RateLimitError';
 import { phoneHider } from '../../helpers/phoneHider';
 import { generateEntryResponse } from '../entry/jwt';
@@ -23,7 +24,7 @@ export const confirmConnect2FA = async (investorId: number, code: string) => {
   const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
 
   if (!isCodeValid) {
-    throw new AuthenticationError('code is not valid');
+    throw new BadRequestError(1001, 'code is not valid');
   }
 
   await confirm2FARecord(investorId);

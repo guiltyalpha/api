@@ -1,4 +1,3 @@
-import { twoFactorAuthModel } from '../../../db/models/twoFactorAuthModel';
 import { twoFactorCodeSendHistoryModel } from '../../../db/models/twoFactorCodeSendHistoryModel';
 import { logger } from '../../../shared/logger';
 import { twilioApiService } from '../../../shared/services/apis/twilioApiService';

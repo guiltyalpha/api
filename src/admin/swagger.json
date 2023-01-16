@@ -817,6 +817,15 @@
 					},
 					"googleUser": {
 						"$ref": "#/components/schemas/GoogleUser"
+					},
+					"twoFactorAuth": {
+						"$ref": "#/components/schemas/TwoFactorAuth"
+					},
+					"twoFactorCodeSendHistory": {
+						"items": {
+							"$ref": "#/components/schemas/TwoFactorCodeSendHistory"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -834,7 +843,9 @@
 					"telegramUser",
 					"tokensStorage",
 					"referralInfo",
-					"googleUser"
+					"googleUser",
+					"twoFactorAuth",
+					"twoFactorCodeSendHistory"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2199,6 +2210,63 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"TwoFactorAuth": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"confirmed": {
+						"type": "boolean"
+					},
+					"phoneNumber": {
+						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"confirmed",
+					"phoneNumber",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwoFactorCodeSendHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"HeroSection": {
 				"properties": {
 					"id": {
@@ -3051,10 +3119,6 @@
 						"type": "number",
 						"format": "double"
 					},
-					"tokensTo": {
-						"type": "number",
-						"format": "double"
-					},
 					"profit": {
 						"type": "number",
 						"format": "double"
@@ -3063,7 +3127,6 @@
 				"required": [
 					"name",
 					"tokensFrom",
-					"tokensTo",
 					"profit"
 				],
 				"type": "object",

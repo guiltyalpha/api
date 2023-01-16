@@ -304,6 +304,8 @@ const models: TsoaRoute.Models = {
             "tokensStorage": {"ref":"TokensStorage","required":true},
             "referralInfo": {"ref":"ReferralInfo","required":true},
             "googleUser": {"ref":"GoogleUser","required":true},
+            "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
+            "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -772,6 +774,29 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwoFactorAuth": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "confirmed": {"dataType":"boolean","required":true},
+            "phoneNumber": {"dataType":"string","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwoFactorCodeSendHistory": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "HeroSection": {
         "dataType": "refObject",
         "properties": {
@@ -1041,7 +1066,6 @@ const models: TsoaRoute.Models = {
         "properties": {
             "name": {"dataType":"string","required":true},
             "tokensFrom": {"dataType":"double","required":true},
-            "tokensTo": {"dataType":"double","required":true},
             "profit": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
