@@ -50,7 +50,6 @@ class ConfigDto extends MainConfigDto {
   LOYALTY_HANDLER_PERIOD!: string;
 
   @Expose()
-  @IsString()
   @IsOptional()
   NEW_USER_DAYES_RANGE!: number;
 }

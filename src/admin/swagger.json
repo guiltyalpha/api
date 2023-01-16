@@ -6536,7 +6536,7 @@
 				]
 			}
 		},
-		"/admin/referral-levels-rule": {
+		"/admin/referral-ranks-rule": {
 			"get": {
 				"operationId": "ReferralRanksRules",
 				"responses": {
@@ -6556,7 +6556,7 @@
 				},
 				"description": "Get ReferralRanksRules",
 				"tags": [
-					"referral-levels-rule"
+					"referral-ranks-rule"
 				],
 				"security": [
 					{
@@ -6592,7 +6592,7 @@
 				},
 				"description": "Create or replace ReferralRanksRules",
 				"tags": [
-					"referral-levels-rule"
+					"referral-ranks-rule"
 				],
 				"security": [
 					{

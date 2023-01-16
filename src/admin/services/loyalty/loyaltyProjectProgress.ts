@@ -1,27 +1,29 @@
 import { getRepository } from 'typeorm';
 
 import { decryptData } from '../../../shared/crypto';
-import { twitterTokenModel, discordTokenModel } from '../../../db/models';
-import { LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
+import { DiscordToken, LoyaltyProject, LoyaltyProjectProgress, TwitterToken } from '../../../db/entity';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
+
   const progresses = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId: id },
-    relations: ['investor'],
+    relations: ['investor', 'suggestions'],
   });
   for (const progress of progresses) {
     const suggestionTasks: any[] = [];
-    progress.completedLoyaltyTasks.forEach((task) => {
-      if (task.body && task.body.email) {
-        suggestionTasks.push({ Email: decryptData(task.body.email), description: task.body.description });
-      }
+    progress.suggestions.forEach((task) => {
+      const encodedEmail = !!progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
+      suggestionTasks.push({
+        Email: encodedEmail ? decryptData(task.email) : task.email,
+        description: task.description,
+      });
     });
 
-    const twitterToken = await twitterTokenModel.getByInvestorId(progress.investorId);
-    const discordToken = await discordTokenModel.getByInvestorId(progress.investorId);
+    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
+    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
-    const encodedWallet = (progress.investor.wallet || 'empty').split(':').length > 1;
+    const encodedWallet = !!progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
     const investorData = {
       Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
       suggestionTasks: suggestionTasks,
@@ -39,7 +41,8 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     investors.push(investorData);
   }
 
-  investors.sort((a, b) => a['Points earned'] - b['Points earned']);
+  investors.sort((a, b) => b['Points earned'] - a['Points earned']);
+
   investors = investors.map((item, index) => {
     return { 'Scoreboard place': index + 1, ...item };
   });

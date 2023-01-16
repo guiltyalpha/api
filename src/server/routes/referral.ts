@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { referralInfoModel } from '../models/referralInfoModel';
+import { referralInfoModel } from '../../db/models/referralInfoModel';
 import { authMiddleware } from '../middlewares/authValidating';
 
 export const referral = Router();
