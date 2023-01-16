@@ -26,6 +26,7 @@ import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './lo
 import { tokensStorageModel } from '../models/tokensStorageModel';
 import { BadRequestError } from '../../shared/errors/BadRequestError';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
+import { phoneHider } from '../helpers/phoneHider';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -35,8 +36,8 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     security: {
-      twoFactorAuth: !!investor.twoFactorAuth,
-      phoneNumber: investor.twoFactorAuth?.phoneNumber || null,
+      twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
+      phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
     },
     username: investor.username || `default_${investor.id}`, // imposable for new users
     connectedAccounts: {

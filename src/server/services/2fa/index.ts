@@ -1,5 +1,6 @@
 import { AuthenticationError } from '../../../shared/errors';
 import { RateLimitError } from '../../../shared/errors/RateLimitError';
+import { phoneHider } from '../../helpers/phoneHider';
 import { generateEntryResponse } from '../entry/jwt';
 import {
   confirm2FARecord,
@@ -27,7 +28,7 @@ export const confirmConnect2FA = async (investorId: number, code: string) => {
 
   await confirm2FARecord(investorId);
   return {
-    phoneNumber: twoFactorRecord.phoneNumber,
+    phoneNumber: phoneHider(twoFactorRecord.phoneNumber),
   };
 };
 
