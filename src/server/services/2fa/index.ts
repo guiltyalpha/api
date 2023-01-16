@@ -13,13 +13,24 @@ import { isLimitUsed } from './2faSmsLimits';
 import { codeValidating, sendCodeToInvestor } from './2faValidating';
 
 export const connect2FA = async (investorId: number, phoneNumber: string) => {
-  await saveTwoFactorRecord(investorId, phoneNumber);
+  const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
+  if (twoFactorRecord && twoFactorRecord.confirmed)
+    throw new BadRequestError(1002, 'two factor auth already connected');
+
+  if (!twoFactorRecord) await saveTwoFactorRecord(investorId, phoneNumber);
+
+  const isUsedLimit = await isLimitUsed(investorId);
+  if (isUsedLimit) throw new RateLimitError('Limit sms is used');
+
   await sendCodeToInvestor(investorId, phoneNumber);
 };
 
 export const confirmConnect2FA = async (investorId: number, code: string) => {
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (!twoFactorRecord) throw new AuthenticationError('record not found');
+
+  if (twoFactorRecord && twoFactorRecord.confirmed)
+    throw new BadRequestError(1002, 'two factor auth already connected');
 
   const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
 
