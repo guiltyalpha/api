@@ -5,6 +5,7 @@ export const setTokensAvailableToClaim = async () => {
 
   return await Promise.all(
     referralInfos.map(async (referralInfo) => {
+      // TODO: Remove Referal Rank
       referralInfo.availableToClaim = referralInfo.monthlyReferralVolume;
       referralInfo.groupVolume = 0;
       referralInfo.personalVolume = 0;
