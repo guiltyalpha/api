@@ -39,6 +39,12 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   if (!body || !receiptHandle) return;
   const handlerData = JSON.parse(body) as TweetAnalyzingProgress;
 
+  try {
+    await removeTaskFromQueue(Queues[type], receiptHandle);
+  } catch (error) {
+    log.error(error, `removeTaskFromQueue: ${Queues[type]}`);
+  }
+
   const checkingTweetData =
     handlerData.onCheckingData ||
     (() => {
@@ -55,11 +61,6 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   log.info(
     `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${checkingTweetData.loyaltyProgressId}`,
   );
-  try {
-    await removeTaskFromQueue(Queues[type], receiptHandle);
-  } catch (error) {
-    log.error(error, `removeTaskFromQueue: ${Queues[type]}`);
-  }
 
   if (newUsers.length <= 50) {
     // if get all tweet likes
@@ -141,9 +142,9 @@ const fetchStatsUsers = async (
 }> => {
   try {
     if (type === TweetStatsTypeEnum.Likes) {
-      return fetchLikesUsers(wallet, tweetId, paginationToken);
+      return await fetchLikesUsers(wallet, tweetId, paginationToken);
     }
-    return fetchReTweetsUsers(wallet, tweetId, paginationToken);
+    return await fetchReTweetsUsers(wallet, tweetId, paginationToken);
   } catch (error) {
     log.error(error, `getStatsUsers | ${type} | tweetId:${tweetId}`);
     return { data: [], paginationToken: {} };
