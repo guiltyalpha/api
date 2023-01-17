@@ -1,9 +1,12 @@
 import { twoFactorCodeSendHistoryModel } from '../../../db/models/twoFactorCodeSendHistoryModel';
 import { constants } from '../../config/constants';
 
-export const isLimitUsed = async (investorId: number) => {
-  const requestsToday = await twoFactorCodeSendHistoryModel.countByInvestorId(investorId);
-  return requestsToday > constants.smsRequestsLimit;
+export const getLimitInfo = async (investorId: number) => {
+  const requestsToday = await twoFactorCodeSendHistoryModel.getByInvestorId(investorId);
+  return {
+    isLimitUsed: requestsToday.length > constants.smsRequestsLimit,
+    isRetryLimitUsed: new Date(requestsToday[0].createdAt) > new Date(new Date().getTime() - 120_000),
+  };
 };
 
 export const isAvailableTimeToSend = async (investorId: number) => {
