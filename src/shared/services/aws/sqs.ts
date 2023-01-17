@@ -56,21 +56,47 @@ export const addTaskInQueue = (queueName: string, queueData) => {
   );
 };
 
-export const getTaskFromQueue = async (queueName: string): Promise<Message[]> => {
+export const getAllTasksFromQueue = async (queueName: string): Promise<Message[]> => {
   try {
     if (NO_TWEET_ANALYZE) return [];
 
-    const response = await sqsClient.send(
-      new ReceiveMessageCommand({
-        QueueUrl: getQueueUrl(queueName),
-        MessageAttributeNames: ['All'],
-      }),
-    );
-    return response.Messages || [];
+    const allMessages: Message[] = [];
+
+    let isHandled = false;
+    let requestCount = 0;
+
+    do {
+      try {
+        const { Messages } = await getTaskFromQueue(queueName);
+        requestCount++;
+        if (requestCount === 100) {
+          isHandled = true;
+          log.error('Made 100 requests to queue !!!');
+        }
+        if (Messages && Messages.length > 0) allMessages.push(...Messages);
+        if (!Messages || Messages.length === 0) isHandled = true;
+      } catch (error) {
+        log.error(error, 'getTaskFromQueue SQS ERROR');
+        isHandled = true;
+      }
+    } while (isHandled);
+
+    log.info(`queueName: ${queueName}, received ${allMessages.length} messages`);
+
+    return allMessages;
   } catch (error) {
     log.error(error, 'getTaskFromQueue SQS ERROR');
     return [];
   }
+};
+
+const getTaskFromQueue = async (queueName: string) => {
+  return sqsClient.send(
+    new ReceiveMessageCommand({
+      QueueUrl: getQueueUrl(queueName),
+      MessageAttributeNames: ['All'],
+    }),
+  );
 };
 
 export const removeTaskFromQueue = async (queueName: string, receiptHandle: string) => {
