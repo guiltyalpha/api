@@ -79,7 +79,7 @@ export const getAllTasksFromQueue = async (queueName: string): Promise<Message[]
         log.error(error, 'getTaskFromQueue SQS ERROR');
         isHandled = true;
       }
-    } while (isHandled);
+    } while (!isHandled);
 
     log.info(`queueName: ${queueName}, received ${allMessages.length} messages`);
 
