@@ -817,6 +817,15 @@
 					},
 					"googleUser": {
 						"$ref": "#/components/schemas/GoogleUser"
+					},
+					"twoFactorAuth": {
+						"$ref": "#/components/schemas/TwoFactorAuth"
+					},
+					"twoFactorCodeSendHistory": {
+						"items": {
+							"$ref": "#/components/schemas/TwoFactorCodeSendHistory"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -834,7 +843,9 @@
 					"telegramUser",
 					"tokensStorage",
 					"referralInfo",
-					"googleUser"
+					"googleUser",
+					"twoFactorAuth",
+					"twoFactorCodeSendHistory"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2199,6 +2210,63 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"TwoFactorAuth": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"confirmed": {
+						"type": "boolean"
+					},
+					"phoneNumber": {
+						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"confirmed",
+					"phoneNumber",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwoFactorCodeSendHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"HeroSection": {
 				"properties": {
 					"id": {
@@ -3051,10 +3119,6 @@
 						"type": "number",
 						"format": "double"
 					},
-					"tokensTo": {
-						"type": "number",
-						"format": "double"
-					},
 					"profit": {
 						"type": "number",
 						"format": "double"
@@ -3063,7 +3127,6 @@
 				"required": [
 					"name",
 					"tokensFrom",
-					"tokensTo",
 					"profit"
 				],
 				"type": "object",
@@ -4411,8 +4474,12 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyProjectTokensEarnRuleBody": {
+			"LoyaltyProjectTokensEarnRule": {
 				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
 					"startPlace": {
 						"type": "number",
 						"format": "double"
@@ -4427,34 +4494,10 @@
 					}
 				},
 				"required": [
+					"id",
 					"startPlace",
 					"endPlace",
 					"profit"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProjectTokensEarnRule": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"totalUsers": {
-						"type": "number",
-						"format": "double"
-					},
-					"rules": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleBody"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"totalUsers",
-					"rules"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4482,12 +4525,8 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"CreateLoyaltyProjectTokensEarnRuleDto": {
+			"CreateOrReplaceProjectTokensEarnRule": {
 				"properties": {
-					"totalUsers": {
-						"type": "number",
-						"format": "double"
-					},
 					"rules": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
@@ -4496,27 +4535,6 @@
 					}
 				},
 				"required": [
-					"totalUsers",
-					"rules"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateLoyaltyProjectTokensEarnRuleDto": {
-				"properties": {
-					"totalUsers": {
-						"type": "number",
-						"format": "double"
-					},
-					"rules": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"totalUsers",
 					"rules"
 				],
 				"type": "object",
@@ -7639,14 +7657,17 @@
 				"parameters": []
 			},
 			"post": {
-				"operationId": "CreateProjectTokensEarnRule",
+				"operationId": "CreateOrReplaceProjectTokensEarnRule",
 				"responses": {
 					"200": {
 						"description": "Ok",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
+									},
+									"type": "array"
 								}
 							}
 						}
@@ -7667,7 +7688,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateLoyaltyProjectTokensEarnRuleDto"
+								"$ref": "#/components/schemas/CreateOrReplaceProjectTokensEarnRule"
 							}
 						}
 					}
@@ -7675,51 +7696,6 @@
 			}
 		},
 		"/admin/tokens-earn-rule/{rulesId}": {
-			"put": {
-				"operationId": "ReplaceLoyaltyProjectTokensEarnRule",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
-								}
-							}
-						}
-					}
-				},
-				"description": "Replace LoyaltyProjectTokensEarnRules by rulesId",
-				"tags": [
-					"loyalty-project-tokens-earn-rule"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "rulesId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateLoyaltyProjectTokensEarnRuleDto"
-							}
-						}
-					}
-				}
-			},
 			"delete": {
 				"operationId": "DeleteLoyaltyProjectTokensEarnRule",
 				"responses": {
