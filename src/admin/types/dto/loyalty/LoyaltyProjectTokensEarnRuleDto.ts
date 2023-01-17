@@ -4,13 +4,11 @@ export class LoyaltyProjectTokensEarnRuleDto {
   profit!: number;
 }
 
-export class CreateLoyaltyProjectTokensEarnRuleDto {
-  totalUsers!: number;
+export class CreateOrReplaceProjectTokensEarnRule {
   rules!: LoyaltyProjectTokensEarnRuleDto[];
 }
 
 export class UpdateLoyaltyProjectTokensEarnRuleDto {
-  totalUsers!: number;
   rules!: LoyaltyProjectTokensEarnRuleDto[];
 }
 

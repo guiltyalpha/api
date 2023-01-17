@@ -10,7 +10,9 @@ export const phoneHider = (phoneNumber: string) => {
   return String('+' + pn.countryCode + significant.replace(middlePartOfNumber, '*'.repeat(middlePartOfNumber.length)));
 };
 
+
 export const phoneEndHider = (phoneNumber: string) => {
   const firstPartOfNumber = phoneNumber.substring(0, phoneNumber.length - 4);
   return phoneNumber.replace(firstPartOfNumber, '*'.repeat(firstPartOfNumber.length));
 };
+

@@ -1,15 +1,11 @@
 import { CalculatedRuleDto } from '../../types/interfaces/loyaltyProjectTokensEarnRuleDto';
 import { loyaltyProjectTokensEarnRuleModel } from '../../../db/models/loyaltyProjectTokensEarnRuleModel';
 
-export const calculateProfitTable = async (tokensAmount: number, totalUsers: number): Promise<CalculatedRuleDto[]> => {
+export const calculateProfitTable = async (tokensAmount: number): Promise<CalculatedRuleDto[]> => {
   const response: CalculatedRuleDto[] = [];
   const rules = await loyaltyProjectTokensEarnRuleModel.getAll();
-  let ruleTable = rules.find((rule) => rule.totalUsers >= totalUsers);
-
-  ruleTable = ruleTable ? ruleTable : rules[rules.length - 1];
-
-  if (ruleTable) {
-    ruleTable.rules.forEach((rule) => {
+  if (rules) {
+    rules.forEach((rule) => {
       let place;
       if (rule.startPlace === rule.endPlace) {
         place = `${rule.startPlace}`;

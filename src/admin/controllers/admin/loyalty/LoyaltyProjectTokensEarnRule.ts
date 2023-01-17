@@ -1,15 +1,11 @@
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
+import { Controller, Path, Body, Get, Post, Delete, Route, Tags, Security } from 'tsoa';
 import {
   getLoyaltyProjectTokensEarnRules,
-  createLoyaltyProjectTokensEarnRule,
-  updateLoyaltyProjectTokensEarnRule,
+  createOrReplaceProjectTokensEarnRule,
   deleteLoyaltyProjectTokensEarnRules,
 } from '../../../services/loyalty/LoyaltyProjectTokensEarnRule';
 
-import {
-  CreateLoyaltyProjectTokensEarnRuleDto,
-  UpdateLoyaltyProjectTokensEarnRuleDto,
-} from '../../../types/dto/loyalty/LoyaltyProjectTokensEarnRuleDto';
+import { CreateOrReplaceProjectTokensEarnRule } from '../../../types/dto/loyalty/LoyaltyProjectTokensEarnRuleDto';
 
 @Route('admin/tokens-earn-rule')
 @Tags('loyalty-project-tokens-earn-rule')
@@ -27,24 +23,10 @@ export class LoyaltyProjectTokensEarnRuleController extends Controller {
    * Create new LoyaltyProjectTokensEarnRules
    */
   @Post()
-  public async createProjectTokensEarnRule(
-    @Body() createLoyaltyProjectTokensEarnRulesDto: CreateLoyaltyProjectTokensEarnRuleDto,
+  public async createOrReplaceProjectTokensEarnRule(
+    @Body() createLoyaltyProjectTokensEarnRulesDto: CreateOrReplaceProjectTokensEarnRule,
   ) {
-    const rules = await createLoyaltyProjectTokensEarnRule(createLoyaltyProjectTokensEarnRulesDto);
-
-    return rules;
-  }
-
-  /**
-   * Replace LoyaltyProjectTokensEarnRules by rulesId
-   */
-
-  @Put('{rulesId}')
-  public async ReplaceLoyaltyProjectTokensEarnRule(
-    @Path() rulesId: number,
-    @Body() replaceLoyaltyProjectTokensEarnRulesDto: UpdateLoyaltyProjectTokensEarnRuleDto,
-  ) {
-    const rules = await updateLoyaltyProjectTokensEarnRule(rulesId, replaceLoyaltyProjectTokensEarnRulesDto);
+    const rules = await createOrReplaceProjectTokensEarnRule(createLoyaltyProjectTokensEarnRulesDto);
 
     return rules;
   }
