@@ -1,8 +1,7 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { Media } from './interfaces/media';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
-import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
 import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()

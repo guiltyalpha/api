@@ -19,7 +19,7 @@ const updateTokenAmount = async () => {
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
       const scoreBoard = loyaltyProject.loyaltyProjectProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
-      const rules = await calculateProfitTable(loyaltyProject.tokensAmount, scoreBoard.length);
+      const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
       for (const rule of rules) {
         const loyaltyProjectProgresses = scoreBoard.filter(
           (place, index) => index + 1 >= rule.startPlace && index + 1 <= rule.endPlace,
