@@ -9,7 +9,7 @@ import {
   getTwoFactorRecordByInvestorId,
   saveTwoFactorRecord,
 } from './2faCode';
-import { isLimitUsed } from './2faSmsLimits';
+import { getLimitInfo } from './2faSmsLimits';
 import { codeValidating, sendCodeToInvestor } from './2faValidating';
 
 export const connect2FA = async (investorId: number, phoneNumber: string) => {
@@ -19,8 +19,8 @@ export const connect2FA = async (investorId: number, phoneNumber: string) => {
 
   if (!twoFactorRecord) await saveTwoFactorRecord(investorId, phoneNumber);
 
-  const isUsedLimit = await isLimitUsed(investorId);
-  if (isUsedLimit) throw new RateLimitError('Limit sms is used');
+  const { isLimitUsed } = await getLimitInfo(investorId);
+  if (isLimitUsed) throw new RateLimitError('Limit sms is used');
 
   await sendCodeToInvestor(investorId, phoneNumber);
 };
@@ -55,8 +55,19 @@ export const confirmLogin = async (investorId: number, code: string) => {
 };
 
 export const sendVerificationCode = async (investorId: number) => {
-  const isUsedLimit = await isLimitUsed(investorId);
-  if (isUsedLimit) throw new RateLimitError('Limit sms is used');
+  const { isLimitUsed } = await getLimitInfo(investorId);
+  if (isLimitUsed) throw new RateLimitError('Limit sms is used');
+
+  const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
+  if (!twoFactorRecord) throw new AuthenticationError('record not found');
+
+  await sendCodeToInvestor(investorId, twoFactorRecord.phoneNumber);
+};
+
+export const retrySendVerificationCode = async (investorId: number) => {
+  const { isLimitUsed, isRetryLimitUsed } = await getLimitInfo(investorId);
+  if (isLimitUsed) throw new RateLimitError('Limit sms is used');
+  if (isRetryLimitUsed) throw new BadRequestError(1002, 'Retry send code limit');
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (!twoFactorRecord) throw new AuthenticationError('record not found');

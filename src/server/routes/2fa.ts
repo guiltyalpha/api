@@ -2,7 +2,13 @@ import express from 'express';
 
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { authMiddleware } from '../middlewares/authValidating';
-import { confirmConnect2FA, confirmDisconnect2FA, connect2FA, sendVerificationCode } from '../services/2fa';
+import {
+  confirmConnect2FA,
+  confirmDisconnect2FA,
+  connect2FA,
+  retrySendVerificationCode,
+  sendVerificationCode,
+} from '../services/2fa';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { Connect2FADto } from '../types/dto/2fa/Connect2FADto';
 
@@ -27,9 +33,10 @@ twoFactorAuth.post('/2fa/connect/confirm', authMiddleware, async (req, res, next
     next(err);
   }
 });
-twoFactorAuth.post('/2fa/resend', authMiddleware, async (req, res, next) => {
+
+twoFactorAuth.post('/2fa/retry', authMiddleware, async (req, res, next) => {
   try {
-    await sendVerificationCode(req['investorId']);
+    await retrySendVerificationCode(req['investorId']);
     res.send({ success: true });
   } catch (err) {
     next(err);
