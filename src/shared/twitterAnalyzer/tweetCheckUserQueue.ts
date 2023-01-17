@@ -1,5 +1,5 @@
 import { getUserIsBotScore } from './botometer';
-import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
+import { addTaskInQueue, getAllTasksFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { logger } from '../logger';
 import { TweetCheckUserValue } from '../interfaces';
 import { updateLoyaltyAdditionalProgramProgress } from '../services/additionalProgram/updateProgress/loyaltyProjectProgress';
@@ -8,7 +8,7 @@ const log = logger(__filename);
 
 export const tweetCheckUserWorker = async () => {
   try {
-    const checkMessages = await getTaskFromQueue(Queues.checkUser);
+    const checkMessages = await getAllTasksFromQueue(Queues.checkUser);
     checkMessages.forEach((message) => {
       tweetCheckUserHandler(message.ReceiptHandle, message.Body);
     });
