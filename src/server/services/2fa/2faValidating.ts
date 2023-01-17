@@ -1,4 +1,3 @@
-import { twoFactorAuthModel } from '../../../db/models/twoFactorAuthModel';
 import { twoFactorCodeSendHistoryModel } from '../../../db/models/twoFactorCodeSendHistoryModel';
 import { logger } from '../../../shared/logger';
 import { twilioApiService } from '../../../shared/services/apis/twilioApiService';
@@ -11,6 +10,7 @@ export const sendCodeToInvestor = async (investorId: number, phoneNumber: string
     await twilioApiService.sendCode(phoneNumber);
   } catch (error) {
     log.error(error, 'When try to send verify sms twilio');
+    return;
   }
   await twoFactorCodeSendHistoryModel.save(investorId);
 };

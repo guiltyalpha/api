@@ -5,7 +5,6 @@ import { twitterApiService } from '../../../shared/services/apis/twitter/twitter
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { sendVerificationCode } from '../2fa';
 
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterEntryDto);
@@ -13,8 +12,11 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   const existedTwitterUser = await twitterUserModel.getByTwitterId(twitterOathData.results.user_id);
   if (existedTwitterUser) {
     if (existedTwitterUser.investor.twoFactorAuth?.confirmed) {
-      await sendVerificationCode(existedTwitterUser.investorId);
-      return generate2FAEntryResponse(existedTwitterUser.investorId, existedTwitterUser.twitterUsername);
+      return generate2FAEntryResponse(
+        existedTwitterUser.investorId,
+        existedTwitterUser.twitterUsername,
+        existedTwitterUser.investor.twoFactorAuth.phoneNumber,
+      );
     }
     return generateEntryResponse(existedTwitterUser.investorId, existedTwitterUser.twitterUsername);
   }

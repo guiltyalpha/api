@@ -8,7 +8,7 @@ class TwoFactorCodeSendHistoryModel {
     return getRepository(TwoFactorCodeSendHistory).save(record);
   }
 
-  countByInvestorId(investorId: number) {
+  getByInvestorId(investorId: number) {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
     const end = new Date();
@@ -17,7 +17,8 @@ class TwoFactorCodeSendHistoryModel {
       .createQueryBuilder('q')
       .where(`q.createdAt BETWEEN '${start.toUTCString()}' AND '${end.toUTCString()}'`)
       .andWhere(`q.investorId = ${investorId}`)
-      .getCount();
+      .orderBy('q.createdAt', 'DESC')
+      .getMany();
   }
 
   getLastRequest(investorId: number) {
