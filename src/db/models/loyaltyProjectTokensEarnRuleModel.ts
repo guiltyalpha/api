@@ -3,7 +3,19 @@ import { LoyaltyProjectTokensEarnRule } from '../../db/entity';
 
 class LoyaltyProjectTokensEarnRuleModel {
   getAll() {
-    return getRepository(LoyaltyProjectTokensEarnRule).find({ order: { totalUsers: 'ASC' } });
+    return getRepository(LoyaltyProjectTokensEarnRule).find({ order: { startPlace: 'ASC' } });
+  }
+
+  insert(rule) {
+    return getRepository(LoyaltyProjectTokensEarnRule).insert(rule);
+  }
+
+  removeAll() {
+    return getRepository(LoyaltyProjectTokensEarnRule).clear();
+  }
+
+  remove(id) {
+    return getRepository(LoyaltyProjectTokensEarnRule).delete({ id });
   }
 }
 

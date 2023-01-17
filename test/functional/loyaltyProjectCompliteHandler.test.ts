@@ -56,7 +56,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
     await db.deleteByIds(TokensStorageHistory, tokensStorageHistoryIds);
     await db.deleteByIds(ReferralRanksRule, referralRanksRuleIds);
 
-    for (const rule of loyaltyProjectTokensEarnRules) {
+    for (const rule of loyaltyProjectTokensEarnRules.rules) {
       await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, rule);
     }
 
@@ -75,10 +75,9 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
   test('test calculateProfitTable', async () => {
     const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
-    const rules = await calculateProfitTable(loyaltyProject.tokensAmount, 10);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
 
     expect(rules).not.toBeNull();
-    expect(rules[2].endPlace).toBe(loyaltyProjectTokensEarnRules[1].totalUsers);
   });
 
   test('test loyaltyProjectCompliteHandler sshould correctly complite loyaltyProject', async () => {
@@ -216,18 +215,17 @@ describe('test loyaltyProjectCompliteHandler', () => {
     await handleCompletedLoyaltyProjects();
 
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
-    expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules[1].rules[2].endPlace);
+    expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
     const emptyStorages = tokenStorages.find((ts) => {
       ts.amount === 0;
     });
     expect(emptyStorages).toEqual(undefined);
     const tokenStoragesHistory: TokensStorageHistory[] = await db.findAll(TokensStorageHistory);
-    expect(tokenStoragesHistory.length).toEqual(loyaltyProjectTokensEarnRules[1].rules[2].endPlace);
+    expect(tokenStoragesHistory.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
 
     const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainRefInfo.id);
-    const loyaltyProjectProgress: LoyaltyProjectProgress[] = await db.findAll(LoyaltyProjectProgress);
 
-    const rules = await calculateProfitTable(loyaltyProject.tokensAmount, loyaltyProjectProgress.length);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
 
     expect(updatedMainReferalInfo.personalVolume).toEqual(rules[0].rewardPerPlace);
     const mainInvestorExpertedGroupVolume =
