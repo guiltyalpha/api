@@ -11,7 +11,11 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   if (existedGoogleUser) {
     if (existedGoogleUser.investor.twoFactorAuth?.confirmed) {
       await sendVerificationCode(existedGoogleUser.investorId);
-      return generate2FAEntryResponse(existedGoogleUser.investorId, existedGoogleUser.googleUsername);
+      return generate2FAEntryResponse(
+        existedGoogleUser.investorId,
+        existedGoogleUser.googleUsername,
+        existedGoogleUser.investor.twoFactorAuth.phoneNumber,
+      );
     }
     return generateEntryResponse(existedGoogleUser.investorId, existedGoogleUser.googleUsername);
   }

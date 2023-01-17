@@ -14,7 +14,11 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   if (existedDiscordUser) {
     if (existedDiscordUser.investor.twoFactorAuth?.confirmed) {
       await sendVerificationCode(existedDiscordUser.investorId);
-      return generate2FAEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
+      return generate2FAEntryResponse(
+        existedDiscordUser.investorId,
+        existedDiscordUser.discordUsername,
+        existedDiscordUser.investor.twoFactorAuth.phoneNumber,
+      );
     }
     return generateEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
   }
