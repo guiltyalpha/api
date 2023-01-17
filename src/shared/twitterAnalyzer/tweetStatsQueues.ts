@@ -6,7 +6,7 @@ import {
   twitterGetTweetQuoteReTweetsUsersService,
   twitterGetTweetReTweetsUsersService,
 } from '../services/socials/twitter';
-import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
+import { addTaskInQueue, getAllTasksFromQueue, Queues, removeTaskFromQueue } from '../services/aws/sqs';
 import { sortTwitterUsers } from './botometer';
 import { TweetStatsRecord } from '../interfaces/loyalty';
 import {
@@ -20,8 +20,8 @@ const log = logger(__filename);
 export const tweetStatsWorker = async () => {
   try {
     const [likesMessages, reTweetsMessages] = await Promise.all([
-      getTaskFromQueue(Queues.likes),
-      getTaskFromQueue(Queues.reTweets),
+      getAllTasksFromQueue(Queues.likes),
+      getAllTasksFromQueue(Queues.reTweets),
     ]);
 
     likesMessages.forEach((message) => {
