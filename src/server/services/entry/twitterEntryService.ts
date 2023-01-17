@@ -14,7 +14,11 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   if (existedTwitterUser) {
     if (existedTwitterUser.investor.twoFactorAuth?.confirmed) {
       await sendVerificationCode(existedTwitterUser.investorId);
-      return generate2FAEntryResponse(existedTwitterUser.investorId, existedTwitterUser.twitterUsername);
+      return generate2FAEntryResponse(
+        existedTwitterUser.investorId,
+        existedTwitterUser.twitterUsername,
+        existedTwitterUser.investor.twoFactorAuth.phoneNumber,
+      );
     }
     return generateEntryResponse(existedTwitterUser.investorId, existedTwitterUser.twitterUsername);
   }
