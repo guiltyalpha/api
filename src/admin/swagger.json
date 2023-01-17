@@ -4474,8 +4474,12 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyProjectTokensEarnRuleBody": {
+			"LoyaltyProjectTokensEarnRule": {
 				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
 					"startPlace": {
 						"type": "number",
 						"format": "double"
@@ -4490,34 +4494,10 @@
 					}
 				},
 				"required": [
+					"id",
 					"startPlace",
 					"endPlace",
 					"profit"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProjectTokensEarnRule": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"totalUsers": {
-						"type": "number",
-						"format": "double"
-					},
-					"rules": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleBody"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"totalUsers",
-					"rules"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4545,12 +4525,8 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"CreateLoyaltyProjectTokensEarnRuleDto": {
+			"CreateOrReplaceProjectTokensEarnRule": {
 				"properties": {
-					"totalUsers": {
-						"type": "number",
-						"format": "double"
-					},
 					"rules": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
@@ -4559,27 +4535,6 @@
 					}
 				},
 				"required": [
-					"totalUsers",
-					"rules"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateLoyaltyProjectTokensEarnRuleDto": {
-				"properties": {
-					"totalUsers": {
-						"type": "number",
-						"format": "double"
-					},
-					"rules": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"totalUsers",
 					"rules"
 				],
 				"type": "object",
@@ -7702,14 +7657,17 @@
 				"parameters": []
 			},
 			"post": {
-				"operationId": "CreateProjectTokensEarnRule",
+				"operationId": "CreateOrReplaceProjectTokensEarnRule",
 				"responses": {
 					"200": {
 						"description": "Ok",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
+									},
+									"type": "array"
 								}
 							}
 						}
@@ -7730,7 +7688,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateLoyaltyProjectTokensEarnRuleDto"
+								"$ref": "#/components/schemas/CreateOrReplaceProjectTokensEarnRule"
 							}
 						}
 					}
@@ -7738,51 +7696,6 @@
 			}
 		},
 		"/admin/tokens-earn-rule/{rulesId}": {
-			"put": {
-				"operationId": "ReplaceLoyaltyProjectTokensEarnRule",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
-								}
-							}
-						}
-					}
-				},
-				"description": "Replace LoyaltyProjectTokensEarnRules by rulesId",
-				"tags": [
-					"loyalty-project-tokens-earn-rule"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "rulesId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateLoyaltyProjectTokensEarnRuleDto"
-							}
-						}
-					}
-				}
-			},
 			"delete": {
 				"operationId": "DeleteLoyaltyProjectTokensEarnRule",
 				"responses": {
