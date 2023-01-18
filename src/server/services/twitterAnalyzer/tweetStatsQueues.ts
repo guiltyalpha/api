@@ -1,6 +1,6 @@
 import { logger } from '../../../shared/logger';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
+import { addTaskInQueue, getAllTasksFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
 import {
   AnalyzingData,
   TweetAnalyzingProgress,
@@ -8,6 +8,7 @@ import {
   UserStatsObject,
 } from '../../../shared/types/interfaces';
 import { TweetStatsRecord } from '../../../shared/types/interfaces/loyalty';
+
 import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
@@ -20,8 +21,8 @@ const log = logger(__filename);
 export const tweetStatsWorker = async () => {
   try {
     const [likesMessages, reTweetsMessages] = await Promise.all([
-      getTaskFromQueue(Queues.likes),
-      getTaskFromQueue(Queues.reTweets),
+      getAllTasksFromQueue(Queues.likes),
+      getAllTasksFromQueue(Queues.reTweets),
     ]);
 
     likesMessages.forEach((message) => {
@@ -39,6 +40,12 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   if (!body || !receiptHandle) return;
   const handlerData = JSON.parse(body) as TweetAnalyzingProgress;
 
+  try {
+    await removeTaskFromQueue(Queues[type], receiptHandle);
+  } catch (error) {
+    log.error(error, `removeTaskFromQueue: ${Queues[type]}`);
+  }
+
   const checkingTweetData =
     handlerData.onCheckingData ||
     (() => {
@@ -55,11 +62,6 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   log.info(
     `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${checkingTweetData.loyaltyProgressId}`,
   );
-  try {
-    await removeTaskFromQueue(Queues[type], receiptHandle);
-  } catch (error) {
-    log.error(error, `removeTaskFromQueue: ${Queues[type]}`);
-  }
 
   if (newUsers.length <= 50) {
     // if get all tweet likes
@@ -141,9 +143,9 @@ const fetchStatsUsers = async (
 }> => {
   try {
     if (type === TweetStatsTypeEnum.Likes) {
-      return fetchLikesUsers(investorId, tweetId, paginationToken);
+      return await fetchLikesUsers(investorId, tweetId, paginationToken);
     }
-    return fetchReTweetsUsers(investorId, tweetId, paginationToken);
+    return await fetchReTweetsUsers(investorId, tweetId, paginationToken);
   } catch (error) {
     log.error(error, `getStatsUsers | ${type} | tweetId:${tweetId}`);
     return { data: [], paginationToken: {} };

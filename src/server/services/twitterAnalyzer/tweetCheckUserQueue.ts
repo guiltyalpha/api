@@ -1,14 +1,14 @@
-import { getUserIsBotScore } from './botometer';
-import { addTaskInQueue, getTaskFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
 import { logger } from '../../../shared/logger';
+import { addTaskInQueue, getAllTasksFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
 import { TweetCheckUserValue } from '../../../shared/types/interfaces';
 import { updateLoyaltyAdditionalProgramProgress } from '../loyalty/additionalProgram/updateProgress/loyaltyProjectProgress';
+import { getUserIsBotScore } from './botometer';
 
 const log = logger(__filename);
 
 export const tweetCheckUserWorker = async () => {
   try {
-    const checkMessages = await getTaskFromQueue(Queues.checkUser);
+    const checkMessages = await getAllTasksFromQueue(Queues.checkUser);
     checkMessages.forEach((message) => {
       tweetCheckUserHandler(message.ReceiptHandle, message.Body);
     });
