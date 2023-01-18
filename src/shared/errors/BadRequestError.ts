@@ -23,6 +23,14 @@ export const BadRequestTypes = {
     errorCode: 1005,
     message: '2fa record not found',
   },
+  UserHasTwoFactorAuth: {
+    errorCode: 1006,
+    message: 'user has 2fa',
+  },
+  UserHasNotTwoFactorAuth: {
+    errorCode: 1007,
+    message: 'user has not 2fa',
+  },
 };
 
 export class BadRequestError extends Error {

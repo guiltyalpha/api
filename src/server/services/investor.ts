@@ -28,6 +28,7 @@ import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './lo
 import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { phoneHider } from '../helpers/phoneHider';
+import { confirmingVerificationCode } from './2fa';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -85,8 +86,17 @@ export const createInvestor = async () => {
 };
 
 export const deleteInvestor = async (investorId: number) => {
-  const investor = await investorModel.getByInvestorIdOrFail(investorId);
-  await unDoneUnlimitedLoyaltyProgress(investor.id);
+  const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
+  if (investor.twoFactorAuth?.confirmed) throw new BadRequestError(BadRequestTypes.UserHasTwoFactorAuth);
+  await investorModel.delete(investor);
+};
+
+export const deleteInvestorWith2FA = async (investorId: number, code: string) => {
+  const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
+  if (!investor.twoFactorAuth?.confirmed) throw new BadRequestError(BadRequestTypes.UserHasNotTwoFactorAuth);
+
+  const isCodeValid = await confirmingVerificationCode(investorId, code);
+  if (!isCodeValid) throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
   await investorModel.delete(investor);
 };
 
