@@ -34,7 +34,7 @@ export const confirmConnect2FA = async (investorId: number, code: string) => {
   const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
 
   if (!isCodeValid) {
-    throw new BadRequestError(BadRequestTypes.CodeAlreadyExist);
+    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
   }
 
   await confirm2FARecord(investorId);

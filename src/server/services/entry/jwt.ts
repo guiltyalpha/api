@@ -1,4 +1,4 @@
-import { sign } from 'jsonwebtoken';
+import { sign, verify } from 'jsonwebtoken';
 
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
@@ -8,16 +8,35 @@ const { APP_SECRET } = getConfig();
 
 export const generateEntryResponse = (investorId: number, entryUsername?: string) => {
   return {
-    accessToken: sign({ investorId }, APP_SECRET, { expiresIn: constants.jwt.expiresIn }),
+    accessToken: sign({ investorId }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn }),
+    refreshToken: sign({ investorId }, APP_SECRET + 'refresh', { expiresIn: constants.jwt.refreshExpiresIn }),
     entryUsername,
   };
 };
 
 export const generate2FAEntryResponse = (investorId: number, entryUsername: string, phoneNumber: string) => {
   return {
-    accessToken: sign({ investorId }, APP_SECRET + '2fa', { expiresIn: constants.jwt.expiresIn }),
+    accessToken: sign({ investorId }, APP_SECRET + '2fa', { expiresIn: constants.jwt.accessExpiresIn }),
     entryUsername,
     twoFactorAuth: true,
     phoneNumber: phoneEndHider(phoneNumber),
   };
+};
+
+export const generateAccessTokenResponse = (investorId: number) => {
+  return {
+    accessToken: sign({ investorId }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn }),
+  };
+};
+
+export const verifyRefreshToken = (refreshToken: string) => {
+  return verify(refreshToken, APP_SECRET + 'refresh') as { investorId: number };
+};
+
+export const verify2FAAccessToken = (accessToken: string) => {
+  return verify(accessToken, APP_SECRET + '2fa') as { investorId: number };
+};
+
+export const verifyAccessToken = (accessToken: string) => {
+  return verify(accessToken, APP_SECRET) as { investorId: number };
 };

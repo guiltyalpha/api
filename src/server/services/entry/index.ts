@@ -9,6 +9,10 @@ import { twitterApiService } from '../../../shared/services/apis/twitter/twitter
 import { discordEntryService } from './discordEntryService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
+import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
+import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
+import { investorModel } from '../../../db/models/investorModel';
+import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -38,5 +42,18 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
+  }
+};
+
+export const entryRefreshToken = async (data: RefreshEntryDto) => {
+  try {
+    const { investorId } = verifyRefreshToken(data.refreshToken);
+
+    const investor = await investorModel.getByInvestorId(investorId);
+    if (!investor) throw new BadRequestError(BadRequestTypes.WrongRefreshToken);
+
+    return generateAccessTokenResponse(investorId);
+  } catch (error) {
+    throw new BadRequestError(BadRequestTypes.WrongRefreshToken);
   }
 };

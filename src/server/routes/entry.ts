@@ -3,11 +3,12 @@ import { Router } from 'express';
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { auth2FAMiddleware } from '../middlewares/authValidating';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
-import { checkEntryAction, getEntryUrl } from '../services/entry';
+import { checkEntryAction, entryRefreshToken, getEntryUrl } from '../services/entry';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
+import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
 
 export const entry = Router();
@@ -36,6 +37,17 @@ entry.post('/entry/2fa/retry', auth2FAMiddleware, async (req, res, next) => {
   try {
     await retrySendVerificationCode(req['investorId'] as number);
     res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/refresh-token', async (req, res, next) => {
+  try {
+    const validatedConfirm2FADtoData = await bodyValidator(RefreshEntryDto, req.body);
+
+    const result = await entryRefreshToken(validatedConfirm2FADtoData);
+    res.send(result);
   } catch (error) {
     next(error);
   }
