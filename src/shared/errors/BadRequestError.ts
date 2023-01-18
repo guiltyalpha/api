@@ -3,10 +3,6 @@ export const BadRequestTypes = {
     errorCode: 1000,
     message: 'Email already exist',
   },
-  CodeAlreadyExist: {
-    errorCode: 1001,
-    message: 'code is not valid',
-  },
   TwoFactorAuthAlreadyConnected: {
     errorCode: 1002,
     message: 'two factor auth already connected',
@@ -34,6 +30,10 @@ export const BadRequestTypes = {
   WrongDeleteToken: {
     errorCode: 1008,
     message: 'wrong delete token',
+  },
+  WrongRefreshToken: {
+    errorCode: 1009,
+    message: 'wrong refresh token',
   },
 };
 
