@@ -1,11 +1,30 @@
+export const BadRequestTypes = {
+  EmailAlreadyExist: {
+    errorCode: 1000,
+    message: 'Email already exist',
+  },
+  CodeAlreadyExist: {
+    errorCode: 1000,
+    message: 'code is not valid',
+  },
+  TwoFactorAuthAlreadyConnected: {
+    errorCode: 1002,
+    message: 'two factor auth already connected',
+  },
+  RetrySendCodeLimit: {
+    errorCode: 1003,
+    message: 'Retry send code limit',
+  },
+};
+
 export class BadRequestError extends Error {
   body: {
     errorCode: number;
   };
-  constructor(errorCode: number, message: string) {
-    super(message);
+  constructor(errorType: { errorCode: number; message: string }) {
+    super(errorType.message);
     this.body = {
-      errorCode,
+      errorCode: errorType.errorCode,
     };
     // because we are extending a built-in class
     Object.setPrototypeOf(this, BadRequestError.prototype);
