@@ -17,6 +17,14 @@ class InvestorModel {
   getByInvestorIdOrFail(investorId: number) {
     return getRepository(Investor).findOneOrFail(investorId);
   }
+  getByInvestorIdOrFailWithRelations(investorId: number, relations: string[]) {
+    return getRepository(Investor).findOneOrFail({
+      where: {
+        id: investorId,
+      },
+      relations,
+    });
+  }
 
   getFullInvestor(investorId: number) {
     return getRepository(Investor)
