@@ -8,10 +8,10 @@ import {
   updateInvestor,
   claimReferralTokens,
   deleteInvestor,
-  deleteInvestorWith2FA,
+  deletingInvestorWith2FA,
 } from '../services/investor';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
-import { UpdateInvestorDto } from '../types/dto/InvestorDto';
+import { DeleteInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 
 export const investor = Router();
 
@@ -46,14 +46,15 @@ investor.put('/claim-referral-tokens', authMiddleware, async (req, res, next) =>
 
 investor.delete('/investor', authMiddleware, async (req, res, next) => {
   try {
-    await deleteInvestor(req['investorId']);
+    const validatedInvestorDtoData = await bodyValidator(DeleteInvestorDto, req.body);
+    await deleteInvestor(req['investorId'], validatedInvestorDtoData.deleteToken);
     res.send({ success: true });
   } catch (error) {
     next(error);
   }
 });
 
-investor.delete('/investor/2fa/code', authMiddleware, async (req, res, next) => {
+investor.post('/investor/2fa/removing-code', authMiddleware, async (req, res, next) => {
   try {
     await sendVerificationCode(req['investorId'] as number);
     res.send({ success: true });
@@ -62,11 +63,11 @@ investor.delete('/investor/2fa/code', authMiddleware, async (req, res, next) => 
   }
 });
 
-investor.delete('/investor/2fa/confirm', authMiddleware, async (req, res, next) => {
+investor.post('/investor/2fa/removing-confirm', authMiddleware, async (req, res, next) => {
   try {
     const validatedInvestorDtoData = await bodyValidator(Confirm2FADto, req.body);
-    await deleteInvestorWith2FA(req['investorId'] as number, validatedInvestorDtoData.code);
-    res.send({ success: true });
+    const response = await deletingInvestorWith2FA(req['investorId'] as number, validatedInvestorDtoData.code);
+    res.send(response);
   } catch (error) {
     next(error);
   }
