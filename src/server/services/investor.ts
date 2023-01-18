@@ -61,7 +61,7 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
   if (updatedInvestorDto.wallet) {
     if (!isAddress(updatedInvestorDto.wallet)) throw new Error(`wallet: ${updatedInvestorDto.wallet} is wrong`);
-
+    updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
     if (!investor.wallet) {
       // try to find old investor with same wallet
       const oldInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
