@@ -29,6 +29,7 @@ import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequest
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { phoneHider } from '../helpers/phoneHider';
 import { confirmingVerificationCode } from './2fa';
+import { sign, verify } from 'jsonwebtoken';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -85,19 +86,36 @@ export const createInvestor = async () => {
   return investor;
 };
 
-export const deleteInvestor = async (investorId: number) => {
+export const deleteInvestor = async (investorId: number, deleteToken: string | undefined) => {
   const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
-  if (investor.twoFactorAuth?.confirmed) throw new BadRequestError(BadRequestTypes.UserHasTwoFactorAuth);
+  if (investor.twoFactorAuth?.confirmed) {
+    if (!deleteToken) {
+      throw new BadRequestError(BadRequestTypes.UserHasTwoFactorAuth);
+    }
+    try {
+      const { investorId: decryptedInvestorId } = verify(
+        deleteToken,
+        `remove_${investor.twoFactorAuth.phoneNumber}`,
+      ) as {
+        investorId: number;
+      };
+      if (decryptedInvestorId !== investor.id) throw new BadRequestError(BadRequestTypes.WrongDeleteToken);
+    } catch (error) {
+      throw new BadRequestError(BadRequestTypes.WrongDeleteToken);
+    }
+  }
   await investorModel.delete(investor);
 };
 
-export const deleteInvestorWith2FA = async (investorId: number, code: string) => {
+export const deletingInvestorWith2FA = async (investorId: number, code: string) => {
   const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
   if (!investor.twoFactorAuth?.confirmed) throw new BadRequestError(BadRequestTypes.UserHasNotTwoFactorAuth);
 
   const isCodeValid = await confirmingVerificationCode(investorId, code);
   if (!isCodeValid) throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
-  await investorModel.delete(investor);
+  return {
+    deleteToken: sign({ investorId }, `remove_${investor.twoFactorAuth.phoneNumber}`, { expiresIn: '60m' }),
+  };
 };
 
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {

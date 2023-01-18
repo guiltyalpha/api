@@ -31,6 +31,10 @@ export const BadRequestTypes = {
     errorCode: 1007,
     message: 'user has not 2fa',
   },
+  WrongDeleteToken: {
+    errorCode: 1008,
+    message: 'wrong delete token',
+  },
 };
 
 export class BadRequestError extends Error {
