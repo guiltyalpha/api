@@ -25,7 +25,7 @@ import {
 } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
-import { BadRequestError } from '../../shared/errors/BadRequestError';
+import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { phoneHider } from '../helpers/phoneHider';
 
@@ -54,7 +54,7 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
   if (updatedInvestorDto.username) {
     const usernameIsUnique = await isUsernameUnique(updatedInvestorDto.username);
-    if (!usernameIsUnique) throw new BadRequestError(1000, 'Email already exist');
+    if (!usernameIsUnique) throw new BadRequestError(BadRequestTypes.EmailAlreadyExist);
   }
 
   if (updatedInvestorDto.wallet) {

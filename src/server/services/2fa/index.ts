@@ -1,5 +1,5 @@
 import { AuthenticationError } from '../../../shared/errors';
-import { BadRequestError } from '../../../shared/errors/BadRequestError';
+import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { RateLimitError } from '../../../shared/errors/RateLimitError';
 import { phoneHider } from '../../helpers/phoneHider';
 import { generateEntryResponse } from '../entry/jwt';
@@ -15,7 +15,7 @@ import { codeValidating, sendCodeToInvestor } from './2faValidating';
 export const connect2FA = async (investorId: number, phoneNumber: string) => {
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (twoFactorRecord && twoFactorRecord.confirmed)
-    throw new BadRequestError(1002, 'two factor auth already connected');
+    throw new BadRequestError(BadRequestTypes.TwoFactorAuthAlreadyConnected);
 
   if (!twoFactorRecord) await saveTwoFactorRecord(investorId, phoneNumber);
 
@@ -30,12 +30,12 @@ export const confirmConnect2FA = async (investorId: number, code: string) => {
   if (!twoFactorRecord) throw new AuthenticationError('record not found');
 
   if (twoFactorRecord && twoFactorRecord.confirmed)
-    throw new BadRequestError(1002, 'two factor auth already connected');
+    throw new BadRequestError(BadRequestTypes.TwoFactorAuthAlreadyConnected);
 
   const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
 
   if (!isCodeValid) {
-    throw new BadRequestError(1001, 'code is not valid');
+    throw new BadRequestError(BadRequestTypes.CodeAlreadyExist);
   }
 
   await confirm2FARecord(investorId);
@@ -67,7 +67,7 @@ export const sendVerificationCode = async (investorId: number) => {
 export const retrySendVerificationCode = async (investorId: number) => {
   const { isLimitUsed, isRetryLimitUsed } = await getLimitInfo(investorId);
   if (isLimitUsed) throw new RateLimitError('Limit sms is used');
-  if (isRetryLimitUsed) throw new BadRequestError(1002, 'Retry send code limit');
+  if (isRetryLimitUsed) throw new BadRequestError(BadRequestTypes.RetrySendCodeLimit);
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (!twoFactorRecord) throw new AuthenticationError('record not found');
