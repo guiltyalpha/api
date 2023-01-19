@@ -3,6 +3,10 @@ export const BadRequestTypes = {
     errorCode: 1000,
     message: 'Email already exist',
   },
+  CodeIsNotValid: {
+    errorCode: 1001,
+    message: 'code is not valid',
+  },
   TwoFactorAuthAlreadyConnected: {
     errorCode: 1002,
     message: 'two factor auth already connected',
@@ -10,10 +14,6 @@ export const BadRequestTypes = {
   RetrySendCodeLimit: {
     errorCode: 1003,
     message: 'Retry send code limit',
-  },
-  CodeIsNotValid: {
-    errorCode: 1004,
-    message: 'code is not valid',
   },
   TwoFactorRecordNotFound: {
     errorCode: 1005,
