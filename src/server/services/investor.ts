@@ -189,6 +189,8 @@ const investorReferralInfoResponce = async (investor: Investor) => {
 
   const loyaltyProjects = investor.tokensStorage.tokensStorageHistory
     .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 3)
     .map((tsh) => {
       let loyaltyProjectsName = '';
       if (tsh.loyaltyProject) {
