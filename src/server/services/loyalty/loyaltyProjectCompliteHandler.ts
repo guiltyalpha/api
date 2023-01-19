@@ -44,12 +44,12 @@ const updateTokenAmount = async () => {
 
 const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
   const referralInfo = await referralInfoModel.getByInvestorId(investorId);
-  referralInfo.personalVolume += tokenAmount;
+  referralInfo.personalVolume = parseFloat((referralInfo.personalVolume + tokenAmount).toFixed(2));
   await referralInfoModel.update(referralInfo);
   if (referralInfo.referrersGroupIds.length > 0) {
     const referrersGroup = await referralInfoModel.getByReferrersIds(referralInfo.referrersGroupIds);
     for (const referrer of referrersGroup) {
-      referrer.groupVolume += tokenAmount;
+      referrer.groupVolume += parseFloat((referralInfo.groupVolume + tokenAmount).toFixed(2));
       await referralInfoModel.update(referrer);
     }
   }
