@@ -31,7 +31,7 @@ const validateRules = (createLoyaltyProjectTokensEarnRule: CreateOrReplaceProjec
   let sumProfit = 0;
   createLoyaltyProjectTokensEarnRule.rules.forEach((rule) => {
     sumProfit += rule.profit;
-    if (rule.startPlace < rule.endPlace)
+    if (rule.startPlace > rule.endPlace)
       throw new WrongParameterError(`endPlace (${rule.endPlace}) cant be less then startPlace(${rule.startPlace})`);
   }, 0);
   if (sumProfit < 100) throw new WrongParameterError(`The total profit should be - 100`);
