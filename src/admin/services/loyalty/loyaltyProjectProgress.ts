@@ -13,7 +13,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   for (const progress of progresses) {
     const suggestionTasks: any[] = [];
     progress.suggestions.forEach((task) => {
-      const encodedEmail = !!progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
+      const encodedEmail = progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
       suggestionTasks.push({
         Email: encodedEmail ? decryptData(task.email) : task.email,
         description: task.description,
@@ -23,7 +23,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
-    const encodedWallet = !!progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
+    const encodedWallet = progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
     const investorData = {
       Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
       suggestionTasks: suggestionTasks,

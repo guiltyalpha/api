@@ -12,6 +12,12 @@ export class UpdateInvestorDto {
   @IsOptional()
   username?: string;
 }
+export class DeleteInvestorDto {
+  @Expose()
+  @IsString()
+  @IsOptional()
+  deleteToken?: string;
+}
 
 export interface ResponseInvestorDto {
   newInvestor: boolean;

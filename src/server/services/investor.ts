@@ -25,9 +25,11 @@ import {
 } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
-import { BadRequestError } from '../../shared/errors/BadRequestError';
+import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { phoneHider } from '../helpers/phoneHider';
+import { confirmingVerificationCode } from './2fa';
+import { sign, verify } from 'jsonwebtoken';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -54,12 +56,12 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
   if (updatedInvestorDto.username) {
     const usernameIsUnique = await isUsernameUnique(updatedInvestorDto.username);
-    if (!usernameIsUnique) throw new BadRequestError(1000, 'Email already exist');
+    if (!usernameIsUnique) throw new BadRequestError(BadRequestTypes.EmailAlreadyExist);
   }
 
   if (updatedInvestorDto.wallet) {
     if (!isAddress(updatedInvestorDto.wallet)) throw new Error(`wallet: ${updatedInvestorDto.wallet} is wrong`);
-
+    updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
     if (!investor.wallet) {
       // try to find old investor with same wallet
       const oldInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
@@ -84,10 +86,36 @@ export const createInvestor = async () => {
   return investor;
 };
 
-export const deleteInvestor = async (investorId: number) => {
-  const investor = await investorModel.getByInvestorIdOrFail(investorId);
-  await unDoneUnlimitedLoyaltyProgress(investor.id);
+export const deleteInvestor = async (investorId: number, deleteToken: string | undefined) => {
+  const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
+  if (investor.twoFactorAuth?.confirmed) {
+    if (!deleteToken) {
+      throw new BadRequestError(BadRequestTypes.UserHasTwoFactorAuth);
+    }
+    try {
+      const { investorId: decryptedInvestorId } = verify(
+        deleteToken,
+        `remove_${investor.twoFactorAuth.phoneNumber}`,
+      ) as {
+        investorId: number;
+      };
+      if (decryptedInvestorId !== investor.id) throw new BadRequestError(BadRequestTypes.WrongDeleteToken);
+    } catch (error) {
+      throw new BadRequestError(BadRequestTypes.WrongDeleteToken);
+    }
+  }
   await investorModel.delete(investor);
+};
+
+export const deletingInvestorWith2FA = async (investorId: number, code: string) => {
+  const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
+  if (!investor.twoFactorAuth?.confirmed) throw new BadRequestError(BadRequestTypes.UserHasNotTwoFactorAuth);
+
+  const isCodeValid = await confirmingVerificationCode(investorId, code);
+  if (!isCodeValid) throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+  return {
+    deleteToken: sign({ investorId }, `remove_${investor.twoFactorAuth.phoneNumber}`, { expiresIn: '60m' }),
+  };
 };
 
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {

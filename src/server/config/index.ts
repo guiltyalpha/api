@@ -52,6 +52,11 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsOptional()
   NEW_USER_DAYES_RANGE!: number;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  TWILIO_TEST_NUMBERS!: string;
 }
 
 export const getConfig = (): ConfigDto => {
