@@ -80,9 +80,7 @@ export interface LoyaltyProject {
   endAt: Date | null;
   linkTitle: string | null;
   projectDescription?: string;
-  media?: Media[];
   backgroundImage: string | null;
-  avatar: string | null;
   bucket: string;
   tasks: {
     total: number;
@@ -93,21 +91,6 @@ export interface LoyaltyProject {
     earned: number;
     available: number;
   };
-}
-
-interface Media {
-  discord?: string | null;
-  telegram?: string | null;
-  instagram?: string | null;
-  twitter?: string | null;
-  whitepaper?: string | null;
-  projectSite?: string | null;
-  facebook?: string | null;
-  reddit?: string | null;
-  youtube?: string | null;
-  medium?: string | null;
-  github?: string | null;
-  linkedin?: string | null;
 }
 
 export type AdditionalProgram = {
@@ -190,9 +173,7 @@ export interface GetLoyaltyProject {
   projectName: string;
   shortDescription: string;
   projectDescription?: string;
-  media: Media[];
   backgroundImage: string | null;
-  avatar: string | null;
   startAt: Date | null;
   endAt: Date | null;
   linkTitle: string | null;

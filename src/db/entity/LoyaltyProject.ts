@@ -33,17 +33,7 @@ export class LoyaltyProject {
   @Column('varchar', {
     unique: false,
   })
-  avatar?: string | null;
-
-  @Column('varchar', {
-    unique: false,
-  })
   previewImage!: string;
-
-  @Column('jsonb', {
-    unique: false,
-  })
-  media!: Media | Media[];
 
   @Column('varchar', {
     unique: false,

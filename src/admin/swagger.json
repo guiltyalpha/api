@@ -1345,25 +1345,8 @@
 						"type": "string",
 						"nullable": true
 					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
 					"previewImage": {
 						"type": "string"
-					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/Media"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/Media"
-								},
-								"type": "array"
-							}
-						]
 					},
 					"projectDescription": {
 						"type": "string"
@@ -1408,7 +1391,6 @@
 					"shortDescription",
 					"projectName",
 					"previewImage",
-					"media",
 					"projectDescription",
 					"startAt",
 					"endAt",
@@ -4360,23 +4342,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/MediaDto"
-								},
-								"type": "array"
-							}
-						]
-					},
 					"shortDescription": {
 						"type": "string"
 					},
@@ -4403,8 +4368,6 @@
 					"startAt",
 					"endAt",
 					"backgroundImage",
-					"avatar",
-					"media",
 					"shortDescription",
 					"previewImage",
 					"linkTitle"
@@ -4434,24 +4397,6 @@
 					},
 					"backgroundImage": {
 						"type": "string",
-						"nullable": true
-					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/MediaDto"
-								},
-								"type": "array"
-							}
-						],
 						"nullable": true
 					},
 					"shortDescription": {
