@@ -7,9 +7,7 @@ import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dt
 
 const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
-  project.avatar = data.avatar;
   project.backgroundImage = data.backgroundImage;
-  project.media = data.media;
   project.projectDescription = data.projectDescription;
   project.projectName = data.projectName;
   project.shortDescription = data.shortDescription;
