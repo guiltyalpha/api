@@ -24,8 +24,8 @@ export const calculateProfitTable = async (tokensAmount: number): Promise<Calcul
         endPlace: rule.endPlace,
       };
       if (tokensAmount) {
-        calculatedRule.tokenAmount = parseInt((tokensAmount * (rule.profit / 100)).toFixed(2));
-        calculatedRule.rewardPerPlace = parseInt((calculatedRule.tokenAmount / numberOfPlces).toFixed(2));
+        calculatedRule.tokenAmount = parseFloat((tokensAmount * (rule.profit / 100)).toFixed(2));
+        calculatedRule.rewardPerPlace = parseFloat((calculatedRule.tokenAmount / numberOfPlces).toFixed(2));
       }
       response.push(calculatedRule);
     });
