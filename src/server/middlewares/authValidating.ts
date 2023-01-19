@@ -5,16 +5,12 @@ export const authMiddleware = async (req, res, next) => {
   const token = req.headers.authorization?.split(' ')[1];
 
   if (!token) next(new Error('wrong token'));
-  try {
-    const { investorId } = verifyAccessToken(token);
+  const { investorId } = verifyAccessToken(token);
 
-    if (!investorId) next(new Error('wrong token'));
-    const investor = await investorModel.getByInvestorId(investorId);
-    if (!investor) next(new Error('wrong token'));
-    req.investorId = investorId;
-  } catch (error) {
-    console.log(error);
-  }
+  if (!investorId) next(new Error('wrong token'));
+  const investor = await investorModel.getByInvestorId(investorId);
+  if (!investor) next(new Error('wrong token'));
+  req.investorId = investorId;
 
   next();
 };
