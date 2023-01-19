@@ -1,7 +1,7 @@
 export const constants = {
   jwt: {
-    accessExpiresIn: '5m',
-    refreshExpiresIn: '10m',
+    accessExpiresIn: '1h',
+    refreshExpiresIn: '7d',
   },
   reflinkAlgorithm: 'aes-256-cbc',
   smsRequestsLimit: 10,
