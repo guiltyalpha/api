@@ -261,7 +261,9 @@ const gropByRank = (referrals) => {
 
       if (rankIndex > 0) {
         ranks[rankIndex].total += 1;
-        ranks[rankIndex].gropVolume += referral.groupVolume + referral.personalVolum;
+        ranks[rankIndex].gropVolume = Number(
+          (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolum).toFixed(2),
+        );
       } else {
         ranks.push({
           name: referral.referralRanksRule.name,
