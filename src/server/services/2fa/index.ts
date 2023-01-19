@@ -73,8 +73,7 @@ export const retrySendVerificationCode = async (investorId: number) => {
   if (isRetryLimitUsed) throw new BadRequestError(BadRequestTypes.RetrySendCodeLimit);
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
-  if (!twoFactorRecord || !twoFactorRecord.confirmed)
-    throw new BadRequestError(BadRequestTypes.TwoFactorRecordNotFound);
+  if (!twoFactorRecord) throw new BadRequestError(BadRequestTypes.TwoFactorRecordNotFound);
 
   await sendCodeToInvestor(investorId, twoFactorRecord.phoneNumber);
 };
