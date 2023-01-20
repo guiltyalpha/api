@@ -5,6 +5,7 @@ import { twitterApiService } from '../../../shared/services/apis/twitter/twitter
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
+import { EntryFlowEnum } from '../../types/interfaces';
 
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterEntryDto);
@@ -18,7 +19,11 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
         existedTwitterUser.investor.twoFactorAuth.phoneNumber,
       );
     }
-    return generateEntryResponse(existedTwitterUser.investorId, existedTwitterUser.twitterUsername);
+    return generateEntryResponse(
+      existedTwitterUser.investorId,
+      EntryFlowEnum.Login,
+      existedTwitterUser.twitterUsername,
+    );
   }
 
   const isTwitterAccountUsed = await twitterTokenModel.getByTwitterId(twitterOathData.results.user_id);
@@ -43,5 +48,5 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     });
   }
 
-  return generateEntryResponse(twitterUser.investorId, twitterUser.twitterUsername);
+  return generateEntryResponse(twitterUser.investorId, EntryFlowEnum.Create, twitterUser.twitterUsername);
 };

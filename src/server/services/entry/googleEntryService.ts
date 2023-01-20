@@ -3,6 +3,7 @@ import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { googleApiService } from '../../../shared/services/apis/googleApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
+import { EntryFlowEnum } from '../../types/interfaces';
 
 export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
@@ -15,7 +16,7 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
         existedGoogleUser.investor.twoFactorAuth.phoneNumber,
       );
     }
-    return generateEntryResponse(existedGoogleUser.investorId, existedGoogleUser.googleUsername);
+    return generateEntryResponse(existedGoogleUser.investorId, EntryFlowEnum.Login, existedGoogleUser.googleUsername);
   }
 
   const investor = await createInvestor();
@@ -27,5 +28,5 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
     email: googleOauthData.email,
   });
 
-  return generateEntryResponse(googleUser.investorId, googleUser.googleUsername);
+  return generateEntryResponse(googleUser.investorId, EntryFlowEnum.Create, googleUser.googleUsername);
 };

@@ -163,3 +163,8 @@ export interface GetEvent {
   isBanner: boolean;
   bucket: string;
 }
+
+export enum EntryFlowEnum {
+  Create = 'create',
+  Login = 'login',
+}
