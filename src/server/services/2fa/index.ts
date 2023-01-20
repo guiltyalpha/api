@@ -1,6 +1,7 @@
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { RateLimitError } from '../../../shared/errors/RateLimitError';
 import { phoneHider } from '../../helpers/phoneHider';
+import { EntryFlowEnum } from '../../types/interfaces';
 import { generateEntryResponse } from '../entry/jwt';
 import {
   confirm2FARecord,
@@ -45,7 +46,7 @@ export const confirmConnect2FA = async (investorId: number, code: string) => {
 
 export const confirmLogin = async (investorId: number, code: string) => {
   const isCodeValid = await confirmingVerificationCode(investorId, code);
-  if (isCodeValid) return generateEntryResponse(investorId);
+  if (isCodeValid) return generateEntryResponse(investorId, EntryFlowEnum.Login);
 
   throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
 };

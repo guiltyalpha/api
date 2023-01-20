@@ -3,13 +3,15 @@ import { sign, verify } from 'jsonwebtoken';
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
 import { phoneEndHider } from '../../helpers/phoneHider';
+import { EntryFlowEnum } from '../../types/interfaces';
 
 const { APP_SECRET } = getConfig();
 
-export const generateEntryResponse = (investorId: number, entryUsername?: string) => {
+export const generateEntryResponse = (investorId: number, flow: EntryFlowEnum, entryUsername?: string) => {
   return {
     accessToken: sign({ investorId }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn }),
     refreshToken: sign({ investorId }, APP_SECRET + 'refresh', { expiresIn: constants.jwt.refreshExpiresIn }),
+    flow,
     entryUsername,
   };
 };

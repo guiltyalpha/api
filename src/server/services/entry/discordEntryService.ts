@@ -5,6 +5,7 @@ import { discordApiService } from '../../../shared/services/apis/discordApiServi
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
+import { EntryFlowEnum } from '../../types/interfaces';
 
 export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
   const discordOathData = await discordApiService.fetchAccessTokenAndUser(discordEntryDto.code);
@@ -18,7 +19,11 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
         existedDiscordUser.investor.twoFactorAuth.phoneNumber,
       );
     }
-    return generateEntryResponse(existedDiscordUser.investorId, existedDiscordUser.discordUsername);
+    return generateEntryResponse(
+      existedDiscordUser.investorId,
+      EntryFlowEnum.Login,
+      existedDiscordUser.discordUsername,
+    );
   }
 
   const isDiscordAccountUsed = await discordTokenModel.getByDiscordId(discordOathData.discordId);
@@ -44,5 +49,5 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     });
   }
 
-  return generateEntryResponse(discordUser.investorId, discordUser.discordUsername);
+  return generateEntryResponse(discordUser.investorId, EntryFlowEnum.Create, discordUser.discordUsername);
 };
