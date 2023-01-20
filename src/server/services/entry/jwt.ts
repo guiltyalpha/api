@@ -18,9 +18,10 @@ export const generateEntryResponse = (investorId: number, flow: EntryFlowEnum, e
 
 export const generate2FAEntryResponse = (investorId: number, entryUsername: string, phoneNumber: string) => {
   return {
-    accessToken: sign({ investorId }, APP_SECRET + '2fa', { expiresIn: constants.jwt.accessExpiresIn }),
+    twoFactorAuthToken: sign({ investorId }, APP_SECRET + '2fa', { expiresIn: constants.jwt.accessExpiresIn }),
     entryUsername,
     twoFactorAuth: true,
+    flow: EntryFlowEnum.Login,
     phoneNumber: phoneEndHider(phoneNumber),
   };
 };

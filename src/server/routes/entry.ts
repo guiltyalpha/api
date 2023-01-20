@@ -1,10 +1,11 @@
 import { Router } from 'express';
 
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
-import { auth2FAMiddleware } from '../middlewares/authValidating';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
 import { checkEntryAction, entryRefreshToken, getEntryUrl } from '../services/entry';
+import { verify2FAAccessToken } from '../services/entry/jwt';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
+import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
@@ -13,29 +14,36 @@ import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
 
 export const entry = Router();
 
-entry.post('/entry/2fa/login', auth2FAMiddleware, async (req, res, next) => {
+entry.post('/entry/2fa/login', async (req, res, next) => {
   try {
-    await sendVerificationCode(req['investorId'] as number);
+    const validatedLogin2FADtoData = await bodyValidator(Login2FADto, req.body);
+    const { investorId } = verify2FAAccessToken(validatedLogin2FADtoData.twoFactorAuthToken);
+    if (!investorId) throw new Error('wrong token');
+    await sendVerificationCode(investorId);
     res.send({ success: true });
   } catch (error) {
     next(error);
   }
 });
 
-entry.post('/entry/2fa/confirm', auth2FAMiddleware, async (req, res, next) => {
+entry.post('/entry/2fa/confirm', async (req, res, next) => {
   try {
     const validatedConfirm2FADtoData = await bodyValidator(Confirm2FADto, req.body);
-
-    const result = await confirmLogin(req['investorId'] as number, validatedConfirm2FADtoData.code);
+    const { investorId } = verify2FAAccessToken(validatedConfirm2FADtoData.twoFactorAuthToken);
+    if (!investorId) throw new Error('wrong token');
+    const result = await confirmLogin(investorId, validatedConfirm2FADtoData.code);
     res.send(result);
   } catch (error) {
     next(error);
   }
 });
 
-entry.post('/entry/2fa/retry', auth2FAMiddleware, async (req, res, next) => {
+entry.post('/entry/2fa/retry', async (req, res, next) => {
   try {
-    await retrySendVerificationCode(req['investorId'] as number);
+    const validatedLogin2FADtoData = await bodyValidator(Login2FADto, req.body);
+    const { investorId } = verify2FAAccessToken(validatedLogin2FADtoData.twoFactorAuthToken);
+    if (!investorId) throw new Error('wrong token');
+    await retrySendVerificationCode(investorId);
     res.send({ success: true });
   } catch (error) {
     next(error);
