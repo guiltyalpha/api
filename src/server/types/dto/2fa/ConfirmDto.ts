@@ -6,8 +6,4 @@ export class Confirm2FADto {
   @Length(6)
   @IsString()
   code!: string;
-
-  @Expose()
-  @IsString()
-  twoFactorAuthToken!: string;
 }
