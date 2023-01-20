@@ -19,7 +19,8 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
 
     const referrerRefInfo = await referralInfoModel.getbyCode(validatedAddReferralDtoData.code);
     if (!referrerRefInfo) throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
-
+    if (referrerRefInfo.investorId === Number(req['investorId']))
+      throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
     await referralInfoModel.addReferral(referrerRefInfo, investorRefInfo);
 
     res.send({ success: true });
