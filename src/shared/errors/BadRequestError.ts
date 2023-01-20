@@ -35,6 +35,14 @@ export const BadRequestTypes = {
     errorCode: 1009,
     message: 'wrong refresh token',
   },
+  AlreadyHaveReferrer: {
+    errorCode: 1010,
+    message: 'already have referrer',
+  },
+  WrongReferrerCode: {
+    errorCode: 1011,
+    message: 'wrong referrer code',
+  },
 };
 
 export class BadRequestError extends Error {

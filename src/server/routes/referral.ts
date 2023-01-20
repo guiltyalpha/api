@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import { referralInfoModel } from '../../db/models/referralInfoModel';
+import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { authMiddleware } from '../middlewares/authValidating';
 import { AddReferralDto } from '../types/dto/ReferralDto';
@@ -13,10 +14,11 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
 
     const investorRefInfo = await referralInfoModel.getByInvestorId(req['investorId']);
 
-    if (investorRefInfo.referrer || investorRefInfo.referrals) throw new Error('already have referrer');
+    if (investorRefInfo.referrer || investorRefInfo.referrals)
+      throw new BadRequestError(BadRequestTypes.AlreadyHaveReferrer);
 
     const referrerRefInfo = await referralInfoModel.getbyCode(validatedAddReferralDtoData.code);
-    if (!referrerRefInfo) throw new Error('wrong code');
+    if (!referrerRefInfo) throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
 
     await referralInfoModel.addReferral(referrerRefInfo, investorRefInfo);
 
