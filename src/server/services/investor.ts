@@ -34,8 +34,11 @@ import { sign, verify } from 'jsonwebtoken';
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
   const referralInfo = await investorReferralInfoResponce(investor);
+
+  const investorHasNotReferrals = !(await isHasReferrals(investor.id));
+
   return {
-    newInvestor: isNewInvestor(investor.createdAt),
+    isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     security: {
@@ -318,15 +321,16 @@ const isUsernameUnique = async (username: string) => {
   return !record;
 };
 
-const isNewInvestor = (createdAt: Date) => {
+const isNewReferralInvestor = (createdAt: Date) => {
   const investorCreated = new Date(createdAt);
-  const oldIvestorDate = new Date(
-    investorCreated.getFullYear(),
-    investorCreated.getMonth(),
-    investorCreated.getDate() + NEW_USER_DAYES_RANGE,
-  );
+  const oldInvestorDate = new Date(investorCreated.getTime() - (NEW_USER_DAYES_RANGE || 7) * 24 * 60 * 1000);
   const today = new Date();
-  return today > oldIvestorDate;
+  return today > oldInvestorDate;
+};
+
+const isHasReferrals = async (investorId: number) => {
+  const referrals = await referralInfoModel.getByInvestorId(investorId);
+  return referrals.referrals?.length || 0 > 0;
 };
 
 const getNamedLevels = (levels) => {

@@ -17,6 +17,12 @@ class ReferralInfoModel {
       relations: ['referrer'],
     });
   }
+  countByInvestorId(investorId: number) {
+    return getRepository(ReferralInfo).count({
+      where: { investorId },
+      relations: ['referrer'],
+    });
+  }
 
   getByReferrersIds(referrersGroupIds) {
     return getRepository(ReferralInfo).find({
