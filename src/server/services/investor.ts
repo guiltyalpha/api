@@ -330,7 +330,8 @@ const isNewReferralInvestor = (createdAt: Date) => {
 
 const isHasReferrals = async (investorId: number) => {
   const referrals = await referralInfoModel.getByInvestorId(investorId);
-  return referrals.referrals?.length || 0 > 0;
+  if (!referrals.referrals) return false;
+  return referrals.referrals.length > 0;
 };
 
 const getNamedLevels = (levels) => {
