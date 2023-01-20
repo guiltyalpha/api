@@ -5,6 +5,7 @@ import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '.
 import { checkEntryAction, entryRefreshToken, getEntryUrl } from '../services/entry';
 import { verify2FAAccessToken } from '../services/entry/jwt';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
+import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
 import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
@@ -28,7 +29,7 @@ entry.post('/entry/2fa/login', async (req, res, next) => {
 
 entry.post('/entry/2fa/confirm', async (req, res, next) => {
   try {
-    const validatedConfirm2FADtoData = await bodyValidator(Confirm2FADto, req.body);
+    const validatedConfirm2FADtoData = await bodyValidator(LoginConfirm2FADto, req.body);
     const { investorId } = verify2FAAccessToken(validatedConfirm2FADtoData.twoFactorAuthToken);
     if (!investorId) throw new Error('wrong token');
     const result = await confirmLogin(investorId, validatedConfirm2FADtoData.code);
