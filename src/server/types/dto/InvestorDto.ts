@@ -20,7 +20,7 @@ export class DeleteInvestorDto {
 }
 
 export interface ResponseInvestorDto {
-  newInvestor: boolean;
+  isAbilityToBeReferrer: boolean;
   wallet: string | null;
   username: string;
   security: {

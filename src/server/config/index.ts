@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, validate, IsString, IsOptional } from 'class-validator';
+import { IsInt, IsNotEmpty, validate, IsString, IsOptional, IsNumber } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 import { MainConfigDto } from '../../shared/config';
@@ -50,6 +50,7 @@ class ConfigDto extends MainConfigDto {
   LOYALTY_HANDLER_PERIOD!: string;
 
   @Expose()
+  @IsNumber()
   @IsOptional()
   NEW_USER_DAYES_RANGE!: number;
 
