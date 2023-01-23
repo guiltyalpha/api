@@ -87,9 +87,8 @@ export const twitterGetMentionsService = async (
 ): Promise<
   {
     tweetId: string;
-    mentionTwitterUserIds: string[];
-    mentionTwitterUserNames: string[];
     mentionedAt: string;
+    mentionTwitterUserIds: string[];
   }[]
 > => {
   const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
@@ -98,19 +97,18 @@ export const twitterGetMentionsService = async (
     throw new Error('Error twitter api  get user timeline');
   });
   return result
-    .filter((aTweet) => aTweet.entities.user_mentions.length > 0)
+    .filter((aTweet) => aTweet.entities.user_mentions.length > 0 && !aTweet.retweeted)
     .map((aTweet) => {
       return {
         tweetId: aTweet.id_str,
         mentionedAt: aTweet.created_at,
         mentionTwitterUserIds: aTweet.entities.user_mentions.map((anUser) => anUser.id_str),
-        mentionTwitterUserNames: aTweet.entities.user_mentions.map((anUser) => anUser.screen_name),
       };
     });
 };
 
 export const twitterGetReTweetsService = async (wallet: string, tweetId: string): Promise<Array<string>> => {
-  const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterGetTokenObject(wallet);
+  const { oauthAccessToken, oauthAccessTokenSecret } = await twitterGetTokenObject(wallet);
   const resultRetweets = await twitterAPIGetReTweets(oauthAccessToken, oauthAccessTokenSecret, tweetId).catch(
     (error) => {
       log.error(error, 'Error twitter api get Re Tweeters');

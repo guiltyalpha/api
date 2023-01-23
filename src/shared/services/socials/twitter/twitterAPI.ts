@@ -102,8 +102,6 @@ export const twitterAPIGetUserTimeline = (
   {
     id_str: string;
     created_at: string;
-    in_reply_to_user_id_str: string;
-    in_reply_to_screen_name: string;
     quoted_status_id_str: string;
     entities: {
       user_mentions: {
@@ -112,6 +110,8 @@ export const twitterAPIGetUserTimeline = (
       }[];
     };
     user: { id_str: string };
+    retweeted: boolean;
+    in_reply_to_user_id_str: string;
   }[]
 > =>
   new Promise((resolve, reject) => {
