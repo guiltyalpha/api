@@ -24,13 +24,13 @@ export const tweetStatsWorker = async () => {
       getAllTasksFromQueue(Queues.reTweets),
     ]);
     log.info('Start handle likes tasks');
-    await Promise.allSettled(
+    await Promise.all(
       likesMessages.map((message) => {
         tweetStatsHandler(TweetStatsTypeEnum.Likes, message.ReceiptHandle, message.Body);
       }),
     );
     log.info('Stop likes and Start handle reTweets tasks');
-    await Promise.allSettled(
+    await Promise.all(
       reTweetsMessages.map((message) => {
         tweetStatsHandler(TweetStatsTypeEnum.ReTweets, message.ReceiptHandle, message.Body);
       }),
