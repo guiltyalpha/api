@@ -43,6 +43,10 @@ export const BadRequestTypes = {
     errorCode: 1011,
     message: 'wrong referrer code',
   },
+  ExpiredReferrerAddingPeriod: {
+    errorCode: 1012,
+    message: 'expired referrer period',
+  },
 };
 
 export class BadRequestError extends Error {

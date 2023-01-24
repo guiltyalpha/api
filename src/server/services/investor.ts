@@ -321,7 +321,7 @@ const isUsernameUnique = async (username: string) => {
   return !record;
 };
 
-const isNewReferralInvestor = (createdAt: Date) => {
+export const isNewReferralInvestor = (createdAt: Date) => {
   const investorCreated = new Date(createdAt);
   // const oldInvestorDate = new Date(investorCreated.getTime() - (NEW_USER_DAYES_RANGE || 7) * 24 * 60 * 1000);
   const oldInvestorDate = new Date(investorCreated.getTime() - 30 * 60 * 1000);
