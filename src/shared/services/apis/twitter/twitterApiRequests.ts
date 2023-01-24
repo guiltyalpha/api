@@ -111,8 +111,6 @@ class TwitterApiRequests {
     {
       id_str: string;
       created_at: string;
-      in_reply_to_user_id_str: string;
-      in_reply_to_screen_name: string;
       quoted_status_id_str: string;
       entities: {
         user_mentions: {
@@ -121,6 +119,8 @@ class TwitterApiRequests {
         }[];
       };
       user: { id_str: string };
+      retweeted: boolean;
+      in_reply_to_user_id_str: string;
     }[]
   > {
     return new Promise((resolve, reject) => {
