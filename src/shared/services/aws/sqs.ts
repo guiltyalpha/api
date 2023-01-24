@@ -71,7 +71,7 @@ export const getAllTasksFromQueue = async (queueName: string): Promise<Message[]
         requestCount++;
         if (requestCount === 100) {
           isHandled = true;
-          log.error('Made 100 requests to queue !!!');
+          log.info('Made 100 requests to queue !!!');
         }
         if (Messages && Messages.length > 0) allMessages.push(...Messages);
         if (!Messages || Messages.length === 0) isHandled = true;
@@ -81,7 +81,7 @@ export const getAllTasksFromQueue = async (queueName: string): Promise<Message[]
       }
     } while (!isHandled);
 
-    log.info(`queueName: ${queueName}, received ${allMessages.length} messages`);
+    if (allMessages.length > 0) log.info(`queueName: ${queueName}, received ${allMessages.length} messages`);
 
     return allMessages;
   } catch (error) {
@@ -95,6 +95,7 @@ const getTaskFromQueue = async (queueName: string) => {
     new ReceiveMessageCommand({
       QueueUrl: getQueueUrl(queueName),
       MessageAttributeNames: ['All'],
+      MaxNumberOfMessages: 10,
     }),
   );
 };

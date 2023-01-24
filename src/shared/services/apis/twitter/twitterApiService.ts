@@ -56,13 +56,12 @@ class TwitterApiService {
     try {
       const result = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result
-        .filter((aTweet) => aTweet.entities.user_mentions.length > 0)
+        .filter((aTweet) => aTweet.entities.user_mentions.length > 0 && !aTweet.retweeted)
         .map((aTweet) => {
           return {
             tweetId: aTweet.id_str,
             mentionedAt: aTweet.created_at,
             mentionTwitterUserIds: aTweet.entities.user_mentions.map((anUser) => anUser.id_str),
-            mentionTwitterUserNames: aTweet.entities.user_mentions.map((anUser) => anUser.screen_name),
           };
         });
     } catch (error) {
