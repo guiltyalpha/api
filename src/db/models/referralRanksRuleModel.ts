@@ -7,7 +7,7 @@ class ReferralRanksRuleModel {
   }
 
   removeAll() {
-    return getRepository(ReferralRanksRule).clear();
+    return getRepository(ReferralRanksRule).delete({});
   }
 
   insert(rule) {
