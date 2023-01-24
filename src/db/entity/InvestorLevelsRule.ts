@@ -13,4 +13,7 @@ export class InvestorLevelsRule {
 
   @Column('varchar')
   name!: string;
+
+  @Column('varchar')
+  avatar!: string;
 }

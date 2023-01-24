@@ -2366,13 +2366,17 @@
 					},
 					"name": {
 						"type": "string"
+					},
+					"avatar": {
+						"type": "string"
 					}
 				},
 				"required": [
 					"id",
 					"number",
 					"tokensFrom",
-					"name"
+					"name",
+					"avatar"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2387,19 +2391,18 @@
 						"type": "number",
 						"format": "double"
 					},
-					"tokensTo": {
-						"type": "number",
-						"format": "double"
-					},
 					"name": {
+						"type": "string"
+					},
+					"avatar": {
 						"type": "string"
 					}
 				},
 				"required": [
 					"number",
 					"tokensFrom",
-					"tokensTo",
-					"name"
+					"name",
+					"avatar"
 				],
 				"type": "object",
 				"additionalProperties": false

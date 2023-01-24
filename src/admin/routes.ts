@@ -841,6 +841,7 @@ const models: TsoaRoute.Models = {
             "number": {"dataType":"double","required":true},
             "tokensFrom": {"dataType":"double","required":true},
             "name": {"dataType":"string","required":true},
+            "avatar": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
@@ -850,8 +851,8 @@ const models: TsoaRoute.Models = {
         "properties": {
             "number": {"dataType":"double","required":true},
             "tokensFrom": {"dataType":"double","required":true},
-            "tokensTo": {"dataType":"double","required":true},
             "name": {"dataType":"string","required":true},
+            "avatar": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
