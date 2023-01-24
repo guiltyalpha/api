@@ -23,13 +23,17 @@ export const tweetStatsWorker = async () => {
       getAllTasksFromQueue(Queues.likes),
       getAllTasksFromQueue(Queues.reTweets),
     ]);
-
-    likesMessages.forEach((message) => {
-      tweetStatsHandler(TweetStatsTypeEnum.Likes, message.ReceiptHandle, message.Body);
-    });
-    reTweetsMessages.forEach((message) => {
-      tweetStatsHandler(TweetStatsTypeEnum.ReTweets, message.ReceiptHandle, message.Body);
-    });
+    log.info('Start handle likes tasks');
+    await Promise.allSettled(
+      likesMessages.map((message) => tweetStatsHandler(TweetStatsTypeEnum.Likes, message.ReceiptHandle, message.Body)),
+    );
+    log.info('Stop likes and Start handle reTweets tasks');
+    await Promise.allSettled(
+      reTweetsMessages.map((message) =>
+        tweetStatsHandler(TweetStatsTypeEnum.ReTweets, message.ReceiptHandle, message.Body),
+      ),
+    );
+    log.info('Stop handle reTweets tasks');
   } catch (error) {
     log.error(error, 'Error with tweetStatsWorker');
   }
@@ -81,12 +85,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   // get next chunk
   handlerData.onCheckingData.paginationToken = paginationToken;
   await addTaskInQueue(Queues[type], handlerData);
-  await saveNewUsersAndAddInCheckQueue(
-    type,
-    handlerData.tweetAnalyzerData.wallet,
-    handlerData.onCheckingData,
-    newUsers,
-  );
+  await saveNewUsersAndAddInCheckQueue(type, handlerData.tweetAnalyzerData.wallet, checkingTweetData, newUsers);
 };
 
 const getNewUsers = async (type: TweetStatsTypeEnum, wallet: string, checkingTweetData: AnalyzingData) => {
