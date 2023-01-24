@@ -322,8 +322,9 @@ const isUsernameUnique = async (username: string) => {
 };
 
 export const isNewReferralInvestor = (createdAt: Date) => {
-  // const investorCreated = new Date(investorCreated.getTime() + (NEW_USER_DAYES_RANGE || 7) * 24 * 60 * 1000);
-  const investorCreatedWithDelay = new Date(new Date(createdAt).getTime() + 30 * 60 * 1000);
+  const investorCreatedWithDelay = new Date(
+    new Date(createdAt).getTime() + (NEW_USER_DAYES_RANGE || 7) * 24 * 60 * 1000,
+  );
   const today = new Date();
   return investorCreatedWithDelay > today;
 };
