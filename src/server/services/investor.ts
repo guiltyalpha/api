@@ -63,17 +63,18 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
   }
 
   if (updatedInvestorDto.wallet) {
-    if (!isAddress(updatedInvestorDto.wallet)) throw new Error(`wallet: ${updatedInvestorDto.wallet} is wrong`);
-    updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
-    if (!investor.wallet) {
-      // try to find old investor with same wallet
-      const oldInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
-      if (oldInvestor) {
-        oldInvestor.wallet = null;
-        await investorModel.update(oldInvestor);
-        await transferOldProgress(oldInvestor.id, investorId);
-      }
+    if (!isAddress(updatedInvestorDto.wallet)) throw new BadRequestError(BadRequestTypes.WrongWallet);
+
+    const storedInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
+    if (investor.username && storedInvestor?.username) throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
+
+    if (investor.username && !investor.wallet && storedInvestor && !storedInvestor.username) {
+      storedInvestor.wallet = null;
+      await investorModel.update(storedInvestor);
+      await transferOldProgress(storedInvestor.id, investorId);
     }
+
+    updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
   }
 
   const updatedInvestor = { ...investor, ...updatedInvestorDto };

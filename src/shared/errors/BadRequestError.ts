@@ -47,6 +47,14 @@ export const BadRequestTypes = {
     errorCode: 1012,
     message: 'expired referrer period',
   },
+  WrongWallet: {
+    errorCode: 1013,
+    message: 'wrong wallet',
+  },
+  WalletAlreadyUsed: {
+    errorCode: 1014,
+    message: 'wallet already used',
+  },
 };
 
 export class BadRequestError extends Error {
