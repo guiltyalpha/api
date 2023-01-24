@@ -5,7 +5,7 @@ export class UpdateInvestorDto {
   @Expose()
   @IsString()
   @IsOptional()
-  wallet?: string;
+  wallet?: string | null;
 
   @Expose()
   @IsString()
