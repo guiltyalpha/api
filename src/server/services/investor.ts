@@ -173,7 +173,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
 
 const investorReferralInfoResponce = async (investor: Investor) => {
   const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
-    return { tokensFrom: level.tokensFrom, name: level.name, number: level.number };
+    return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
   });
 
   const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > investor.tokensStorage.amount) - 1];

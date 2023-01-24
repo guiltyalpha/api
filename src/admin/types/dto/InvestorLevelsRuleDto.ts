@@ -1,8 +1,8 @@
 export class InvestorLevelsRuleDto {
   number!: number;
   tokensFrom!: number;
-  tokensTo!: number;
   name!: string;
+  avatar!: string;
 }
 
 export class CreateOrReplaceInvestorLevelsRuleDto {
