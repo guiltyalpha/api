@@ -29,9 +29,11 @@ export const getLoyaltyProjectsScoreboard = async (
     response.scoreboard.push({
       id: aProgressRecord.id,
       place: index + 1,
-      wallet: aProgressRecord.investor.wallet
-        ? walletShortener(aProgressRecord.investor.wallet)
-        : aProgressRecord.investor.username || `default_${aProgressRecord.investor.id}`,
+      wallet:
+        aProgressRecord.investor.username ||
+        (aProgressRecord.investor.wallet
+          ? walletShortener(aProgressRecord.investor.wallet)
+          : `default_${aProgressRecord.investor.id}`),
       earnedPoints: aProgressRecord.earnedPoints,
       projectTasksCount: getProjectTasksCount(loyaltyProject),
       completedProjectTasksCount: getCompletedTasksCount(aProgressRecord),
