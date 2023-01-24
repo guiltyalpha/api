@@ -10,7 +10,10 @@ interface CreateDiscordUser {
 
 class DiscordUserModel {
   getByDiscordId(discordId: string) {
-    return getRepository(DiscordUser).findOne({ where: { discordId } });
+    return getRepository(DiscordUser).findOne({
+      where: { discordId },
+      relations: ['investor', 'investor.twoFactorAuth'],
+    });
   }
 
   create(createDiscordUserData: CreateDiscordUser) {
