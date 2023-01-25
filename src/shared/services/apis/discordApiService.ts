@@ -28,7 +28,7 @@ class DiscordApiService {
       return data;
     } catch (error) {
       log.error(error.response?.data, 'Error discord api get userInfo');
-      throw new Error('Error twitter api get userInfo');
+      throw new Error('Error discord api get userInfo');
     }
   }
 
