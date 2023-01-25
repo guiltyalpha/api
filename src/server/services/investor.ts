@@ -161,7 +161,7 @@ const moveOrRemoveDiscordOldToken = async (oldInvestorId: number, newInvestorId:
       return;
     }
 
-    const username = await discordApiService.fetchUserInfo(oldDiscordToken.discordId);
+    const username = await discordApiService.fetchUserInfo(oldDiscordToken.accessToken);
     oldDiscordToken.investorId = newInvestorId;
     oldDiscordToken.discordUsername = username;
 
