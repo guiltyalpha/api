@@ -18,7 +18,7 @@ interface DiscordGuilds {
 }
 
 class DiscordApiService {
-  async getUserInfo(token: string) {
+  async fetchUserInfo(token: string) {
     try {
       const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me', {
         headers: {
@@ -55,7 +55,7 @@ class DiscordApiService {
         },
       });
 
-      const user = await this.getUserInfo(data.access_token);
+      const user = await this.fetchUserInfo(data.access_token);
       return {
         discordId: user.id,
         discordUsername: user.username,

@@ -49,17 +49,8 @@ export const transferOldLoyaltyProgress = async (oldInvestorId: number, newInves
   const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestorId);
 
   oldLoyaltyProgresses.map(async (progress) => {
-    const { updatedProgress } = await undoneActiveTasksWithAdditionalProgram(progress);
-    updatedProgress.investorId = newInvestorId;
+    progress.investorId = newInvestorId;
     await loyaltyProjectProgressModel.update(progress);
-  });
-};
-export const unDoneUnlimitedLoyaltyProgress = async (oldInvestorId: number) => {
-  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestorId);
-
-  oldLoyaltyProgresses.map(async (progress) => {
-    const { updatedProgress } = await undoneActiveTasksWithAdditionalProgram(progress);
-    await loyaltyProjectProgressModel.update(updatedProgress);
   });
 };
 
