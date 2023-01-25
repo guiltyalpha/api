@@ -3,7 +3,19 @@ import { ReferralRanksRule } from '../../db/entity';
 
 class ReferralRanksRuleModel {
   getAll() {
-    return getRepository(ReferralRanksRule).find();
+    return getRepository(ReferralRanksRule).find({
+      order: {
+        tokensFrom: 'ASC',
+      },
+    });
+  }
+
+  getInitRank() {
+    return getRepository(ReferralRanksRule).findOne({
+      where: {
+        tokensFrom: 0,
+      },
+    });
   }
 
   removeAll() {

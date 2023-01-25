@@ -1,11 +1,14 @@
-import { referralInfoModel } from '../../../db/models/referralInfoModel';
+import { referralInfoModel, referralRanksRuleModel } from '../../../db/models';
 
 export const setTokensAvailableToClaim = async () => {
-  const referralInfos = await referralInfoModel.getWithGroupVolume();
+  const referralInfos = await referralInfoModel.getWithPersonalGroupVolume();
+  const initRank = await referralRanksRuleModel.getInitRank();
 
   return await Promise.all(
     referralInfos.map(async (referralInfo) => {
-      // TODO: Remove Referal Rank
+      if (initRank) {
+        referralInfo.referralRanksRule = initRank;
+      }
       referralInfo.availableToClaim = referralInfo.monthlyReferralVolume;
       referralInfo.groupVolume = 0;
       referralInfo.personalVolume = 0;
