@@ -13,8 +13,11 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
   const existedDiscordToken = await discordTokenModel.getByInvestorId(investorId);
 
   if (!existedDiscordToken) {
-    const accountUsed = await discordTokenModel.isAccountUsed(discordOathData.discordId);
-    if (accountUsed) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
+    const isDiscordAccountUsed = await discordTokenModel.getAllByDiscordId(discordOathData.discordId);
+
+    const newAccount = isDiscordAccountUsed.find((acc) => acc.investor?.username); // old users don't have a username
+    if (newAccount) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
+
     await discordTokenModel.create({
       investorId,
       discordId: discordOathData.discordId,

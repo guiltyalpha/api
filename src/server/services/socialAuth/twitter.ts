@@ -15,8 +15,11 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
   const existedTwitterToken = await twitterTokenModel.getByInvestorId(investorId);
 
   if (!existedTwitterToken) {
-    const accountUsed = await twitterTokenModel.isAccountUsed(twitterOathData.results.user_id);
-    if (accountUsed) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
+    const isTwitterAccountUsed = await twitterTokenModel.getAllByTwitterId(twitterOathData.results.user_id);
+
+    const newAccount = isTwitterAccountUsed.find((acc) => acc.investor?.username); // old users don't have a username
+    if (newAccount) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
+
     await twitterTokenModel.create({
       investorId,
       twitterId: twitterOathData.results.user_id,
