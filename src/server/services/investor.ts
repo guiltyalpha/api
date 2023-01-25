@@ -161,11 +161,11 @@ const moveOrRemoveDiscordOldToken = async (oldInvestorId: number, newInvestorId:
       return;
     }
 
-    const username = await discordApiService.fetchUserInfo(oldDiscordToken.accessToken);
+    const { username } = await discordApiService.fetchUserInfo(oldDiscordToken.accessToken);
     oldDiscordToken.investorId = newInvestorId;
     oldDiscordToken.discordUsername = username;
 
-    await discordTokenModel.update(oldDiscordToken);
+    await discordTokenModel.updateById(oldDiscordToken, newInvestorId);
   }
 };
 
