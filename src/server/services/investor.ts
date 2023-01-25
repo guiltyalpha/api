@@ -7,14 +7,16 @@ import { isAddress } from 'web3-utils';
 
 import { Investor } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
-import { discordTokenModel } from '../../db/models/discordTokenModel';
-import { investorModel } from '../../db/models/investorModel';
-import { referralInfoModel } from '../../db/models/referralInfoModel';
 import { telegramUserModel } from '../models/telegramUserModel';
-import { tokensStorageHistoryModel } from '../../db/models/tokensStorageHistoryModel';
-import { investorLevelsRuleModel } from '../../db/models/investorLevelsRuleModel';
-import { referralRanksRuleModel } from '../../db/models/referralRanksRuleModel';
-import { tokensStorageModel } from '../../db/models/tokensStorageModel';
+import {
+  discordTokenModel,
+  referralInfoModel,
+  referralRanksRuleModel,
+  investorModel,
+  tokensStorageHistoryModel,
+  investorLevelsRuleModel,
+  tokensStorageModel,
+} from '../../db/models/';
 
 import { twitterTokenModel } from '../../db/models';
 import {
@@ -85,7 +87,8 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 export const createInvestor = async () => {
   const username = await generateUniqueRandomUsername();
   const investor = await investorModel.create({ username });
-  await referralInfoModel.create(investor.id);
+  const initRank = await referralRanksRuleModel.getInitRank();
+  await referralInfoModel.create(investor.id, initRank);
   await tokensStorageModel.create(investor.id);
   return investor;
 };
@@ -138,7 +141,6 @@ const transferOldProgress = async (oldInvestorId: number, newInvestorId: number)
 };
 
 export const claimReferralTokens = async (investorId: Investor['id']) => {
-  // TODO Need merge with authorization
   const referralInfo = await referralInfoModel.getByInvestorId(investorId);
   const tokenSotrage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
 

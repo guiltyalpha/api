@@ -60,7 +60,7 @@ export class ReferralInfo {
   referralInfoHistory!: ReferralInfoHistory[];
 
   @ManyToOne(() => ReferralRanksRule, (rrr) => rrr.referralInfos)
-  referralRanksRule!: ReferralRanksRule;
+  referralRanksRule?: ReferralRanksRule;
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
