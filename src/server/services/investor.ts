@@ -73,7 +73,7 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     if (investor.username && !investor.wallet && storedInvestor && !storedInvestor.username) {
       storedInvestor.wallet = null;
       await investorModel.update(storedInvestor);
-      await transferOldProgress(storedInvestor.id, investorId);
+      await transferOldProgress(storedInvestor, investor);
     }
 
     updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
@@ -124,19 +124,19 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
   };
 };
 
-const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {
-  await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
+const transferOldProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
+  await transferOldLoyaltyProgress(oldInvestor, newInvestor);
 
   // move or remove old tokens
-  await moveOrRemoveTwitterOldToken(oldInvestorId, newInvestorId);
-  await moveOrRemoveDiscordOldToken(oldInvestorId, newInvestorId);
-  await moveOrRemoveTelegramOldToken(oldInvestorId, newInvestorId);
+  await moveOrRemoveTwitterOldToken(oldInvestor, newInvestor);
+  await moveOrRemoveDiscordOldToken(oldInvestor, newInvestor);
+  await moveOrRemoveTelegramOldToken(oldInvestor, newInvestor);
 };
 
-const moveOrRemoveTwitterOldToken = async (oldInvestorId: number, newInvestorId: number) => {
-  const oldTwitterToken = await twitterTokenModel.getByInvestorId(oldInvestorId);
+const moveOrRemoveTwitterOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
+  const oldTwitterToken = await twitterTokenModel.getByInvestorId(oldInvestor.id);
   if (oldTwitterToken) {
-    const thisInvestorTwitterToken = await twitterTokenModel.getByInvestorId(newInvestorId);
+    const thisInvestorTwitterToken = await twitterTokenModel.getByInvestorId(newInvestor.id);
 
     if (thisInvestorTwitterToken) {
       await twitterTokenModel.delete(oldTwitterToken);
@@ -144,17 +144,17 @@ const moveOrRemoveTwitterOldToken = async (oldInvestorId: number, newInvestorId:
     }
 
     const username = await twitterApiService.fetchUsernameByTwitterId(oldTwitterToken.twitterId);
-    oldTwitterToken.investorId = newInvestorId;
+    oldTwitterToken.investor = newInvestor;
     oldTwitterToken.twitterUsername = username;
 
     await twitterTokenModel.update(oldTwitterToken);
   }
 };
 
-const moveOrRemoveDiscordOldToken = async (oldInvestorId: number, newInvestorId: number) => {
-  const oldDiscordToken = await discordTokenModel.getByInvestorId(oldInvestorId);
+const moveOrRemoveDiscordOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
+  const oldDiscordToken = await discordTokenModel.getByInvestorId(oldInvestor.id);
   if (oldDiscordToken) {
-    const thisInvestorDiscordToken = await discordTokenModel.getByInvestorId(newInvestorId);
+    const thisInvestorDiscordToken = await discordTokenModel.getByInvestorId(newInvestor.id);
 
     if (thisInvestorDiscordToken) {
       await discordTokenModel.delete(oldDiscordToken);
@@ -162,24 +162,24 @@ const moveOrRemoveDiscordOldToken = async (oldInvestorId: number, newInvestorId:
     }
 
     const { username } = await discordApiService.fetchUserInfo(oldDiscordToken.accessToken);
-    oldDiscordToken.investorId = newInvestorId;
+    oldDiscordToken.investor = newInvestor;
     oldDiscordToken.discordUsername = username;
 
-    await discordTokenModel.updateById(oldDiscordToken, newInvestorId);
+    await discordTokenModel.update(oldDiscordToken);
   }
 };
 
-const moveOrRemoveTelegramOldToken = async (oldInvestorId: number, newInvestorId: number) => {
-  const oldTelegramToken = await telegramUserModel.getByInvestorId(oldInvestorId);
+const moveOrRemoveTelegramOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
+  const oldTelegramToken = await telegramUserModel.getByInvestorId(oldInvestor.id);
   if (oldTelegramToken) {
-    const thisInvestorTelegramToken = await telegramUserModel.getByInvestorId(newInvestorId);
+    const thisInvestorTelegramToken = await telegramUserModel.getByInvestorId(newInvestor.id);
 
     if (thisInvestorTelegramToken) {
       await telegramUserModel.delete(oldTelegramToken);
       return;
     }
 
-    oldTelegramToken.investorId = newInvestorId;
+    oldTelegramToken.investor = newInvestor;
 
     await telegramUserModel.update(oldTelegramToken);
   }

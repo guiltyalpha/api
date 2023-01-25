@@ -41,10 +41,6 @@ class DiscordTokenModel {
     return getRepository(DiscordToken).save(discordToken);
   }
 
-  updateById(discordToken: DiscordToken, id: number) {
-    return getRepository(DiscordToken).update(id, discordToken);
-  }
-
   delete(discordToken: DiscordToken) {
     return getRepository(DiscordToken).remove(discordToken);
   }
