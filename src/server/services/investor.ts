@@ -346,7 +346,8 @@ const defineNextRanks = (allRanks: ReferralRanksRule[], tokensFrom?: any) => {
   nextRanks = allRanks.map((rank) => {
     return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
   });
-  return tokensFrom ? nextRanks.filter((rank) => rank.tokensFrom > tokensFrom) : nextRanks;
+  nextRanks = tokensFrom ? nextRanks.filter((rank) => rank.tokensFrom > tokensFrom) : nextRanks;
+  return nextRanks.slice(0, 3);
 };
 
 const generateUniqueRandomUsername = async () => {
