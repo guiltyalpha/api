@@ -1,5 +1,5 @@
 import { getRepository, In } from 'typeorm';
-import { ReferralInfo } from '../../db/entity';
+import { ReferralInfo, ReferralRanksRule } from '../../db/entity';
 import { generateUniqCode } from '../../shared/crypto';
 
 class ReferralInfoModel {
@@ -7,8 +7,12 @@ class ReferralInfoModel {
     return getRepository(ReferralInfo).find({ relations: ['referrals', 'referralRanksRule'] });
   }
 
-  getWithGroupVolume() {
-    return getRepository(ReferralInfo).createQueryBuilder('ri').where('ri.groupVolume > 0').getMany();
+  getWithPersonalGroupVolume() {
+    return getRepository(ReferralInfo)
+      .createQueryBuilder('ri')
+      .where('ri.groupVolume > 0 OR ri.personalVolume > 0 OR ri.monthlyReferralVolume > 0')
+      .leftJoinAndSelect('ri.referralRanksRule', 'referralRanksRule')
+      .getMany();
   }
 
   getByInvestorId(investorId: number) {
@@ -34,10 +38,13 @@ class ReferralInfoModel {
     return getRepository(ReferralInfo).findOne({ where: { code } });
   };
 
-  create(investorId: number) {
+  create(investorId: number, initRank?: ReferralRanksRule) {
     const referralInfo = new ReferralInfo();
     referralInfo.code = generateUniqCode(7);
     referralInfo.investorId = investorId;
+    if (initRank) {
+      referralInfo.referralRanksRule = initRank;
+    }
     return getRepository(ReferralInfo).save(referralInfo);
   }
 
