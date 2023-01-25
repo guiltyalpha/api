@@ -3,7 +3,11 @@ import { InvestorLevelsRule } from '../../db/entity';
 
 class InvestorLevelsRuleModel {
   getAll() {
-    return getRepository(InvestorLevelsRule).find();
+    return getRepository(InvestorLevelsRule).find({
+      order: {
+        number: 'ASC',
+      },
+    });
   }
 
   removeAll() {
