@@ -26,8 +26,11 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     );
   }
 
-  const isDiscordAccountUsed = await discordTokenModel.getByDiscordId(discordOathData.discordId);
-  if (isDiscordAccountUsed) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
+  const isDiscordAccountUsed = await discordTokenModel.getAllByDiscordId(discordOathData.discordId);
+  if (isDiscordAccountUsed) {
+    const newAccount = isDiscordAccountUsed.find((acc) => acc.investor?.username);
+    if (newAccount) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
+  }
 
   const investor = await createInvestor();
 
@@ -37,17 +40,14 @@ export const discordEntryService = async (discordEntryDto: DiscordEntryDto) => {
     discordUsername: discordOathData.discordUsername,
   });
 
-  const accountUsed = await discordTokenModel.isAccountUsed(discordOathData.discordId);
-  if (!accountUsed) {
-    await discordTokenModel.create({
-      investorId: investor.id,
-      discordId: discordOathData.discordId,
-      discordUsername: discordOathData.discordUsername,
-      accessToken: discordOathData.accessToken,
-      refreshToken: discordOathData.refreshToken,
-      expiredIn: discordOathData.expiredIn,
-    });
-  }
+  await discordTokenModel.create({
+    investorId: investor.id,
+    discordId: discordOathData.discordId,
+    discordUsername: discordOathData.discordUsername,
+    accessToken: discordOathData.accessToken,
+    refreshToken: discordOathData.refreshToken,
+    expiredIn: discordOathData.expiredIn,
+  });
 
   return generateEntryResponse(discordUser.investorId, EntryFlowEnum.Create, discordUser.discordUsername);
 };

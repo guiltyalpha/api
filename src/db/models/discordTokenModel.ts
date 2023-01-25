@@ -13,8 +13,8 @@ interface CreateDiscordToken {
 }
 
 class DiscordTokenModel {
-  getByDiscordId(discordId: string) {
-    return getRepository(DiscordToken).findOne({ where: { discordId } });
+  getAllByDiscordId(discordId: string) {
+    return getRepository(DiscordToken).find({ where: { discordId }, relations: ['investor'] });
   }
 
   getByInvestorId(investorId: number) {
@@ -43,11 +43,6 @@ class DiscordTokenModel {
 
   delete(discordToken: DiscordToken) {
     return getRepository(DiscordToken).remove(discordToken);
-  }
-
-  async isAccountUsed(discordId: string) {
-    const account = await this.getByDiscordId(discordId);
-    return !!account;
   }
 
   private isAccessTokenValid(discordTokenData: DiscordToken) {

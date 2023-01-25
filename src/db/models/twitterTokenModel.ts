@@ -10,8 +10,8 @@ interface CreateTwitterToken {
 }
 
 class TwitterTokenModel {
-  getByTwitterId(twitterId: string) {
-    return getRepository(TwitterToken).findOne({ where: { twitterId } });
+  getAllByTwitterId(twitterId: string) {
+    return getRepository(TwitterToken).find({ where: { twitterId }, relations: ['investor'] });
   }
   getByInvestorId(investorId: number) {
     return getRepository(TwitterToken).findOne({ where: { investorId } });
@@ -40,11 +40,6 @@ class TwitterTokenModel {
       oauthAccessTokenSecret: twitterTokenData.oauthAccessTokenSecret,
       twitterId: twitterTokenData.twitterId,
     };
-  }
-
-  async isAccountUsed(twitterId: string) {
-    const token = await this.getByTwitterId(twitterId);
-    return !!token;
   }
 }
 export const twitterTokenModel = new TwitterTokenModel();

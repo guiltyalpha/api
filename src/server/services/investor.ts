@@ -23,13 +23,15 @@ import {
   ReferralRanksRule,
   ReferralByRanksRule,
 } from '../types/dto/InvestorDto';
-import { transferOldLoyaltyProgress, unDoneUnlimitedLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
+import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
 import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { phoneHider } from '../helpers/phoneHider';
 import { confirmingVerificationCode } from './2fa';
 import { sign, verify } from 'jsonwebtoken';
+import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
+import { discordApiService } from '../../shared/services/apis/discordApiService';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -123,18 +125,64 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
 };
 
 const transferOldProgress = async (oldInvestorId: number, newInvestorId: number) => {
-  await unDoneUnlimitedLoyaltyProgress(oldInvestorId);
   await transferOldLoyaltyProgress(oldInvestorId, newInvestorId);
 
-  // remove old tokens
-  const twitterToken = await twitterTokenModel.getByInvestorId(oldInvestorId);
-  if (twitterToken) await twitterTokenModel.delete(twitterToken);
+  // move or remove old tokens
+  await moveOrRemoveTwitterOldToken(oldInvestorId, newInvestorId);
+  await moveOrRemoveDiscordOldToken(oldInvestorId, newInvestorId);
+  await moveOrRemoveTelegramOldToken(oldInvestorId, newInvestorId);
+};
 
-  const discordToken = await discordTokenModel.getByInvestorId(oldInvestorId);
-  if (discordToken) await discordTokenModel.delete(discordToken);
+const moveOrRemoveTwitterOldToken = async (oldInvestorId: number, newInvestorId: number) => {
+  const oldTwitterToken = await twitterTokenModel.getByInvestorId(oldInvestorId);
+  if (oldTwitterToken) {
+    const thisInvestorTwitterToken = await twitterTokenModel.getByInvestorId(newInvestorId);
 
-  const telegramUser = await telegramUserModel.getByInvestorId(oldInvestorId);
-  if (telegramUser) await telegramUserModel.delete(telegramUser);
+    if (thisInvestorTwitterToken) {
+      await twitterTokenModel.delete(oldTwitterToken);
+      return;
+    }
+
+    const username = await twitterApiService.fetchUsernameByTwitterId(oldTwitterToken.twitterId);
+    oldTwitterToken.investorId = newInvestorId;
+    oldTwitterToken.twitterUsername = username;
+
+    await twitterTokenModel.update(oldTwitterToken);
+  }
+};
+
+const moveOrRemoveDiscordOldToken = async (oldInvestorId: number, newInvestorId: number) => {
+  const oldDiscordToken = await discordTokenModel.getByInvestorId(oldInvestorId);
+  if (oldDiscordToken) {
+    const thisInvestorDiscordToken = await discordTokenModel.getByInvestorId(newInvestorId);
+
+    if (thisInvestorDiscordToken) {
+      await discordTokenModel.delete(oldDiscordToken);
+      return;
+    }
+
+    const username = await discordApiService.fetchUserInfo(oldDiscordToken.discordId);
+    oldDiscordToken.investorId = newInvestorId;
+    oldDiscordToken.discordUsername = username;
+
+    await discordTokenModel.update(oldDiscordToken);
+  }
+};
+
+const moveOrRemoveTelegramOldToken = async (oldInvestorId: number, newInvestorId: number) => {
+  const oldTelegramToken = await telegramUserModel.getByInvestorId(oldInvestorId);
+  if (oldTelegramToken) {
+    const thisInvestorTelegramToken = await telegramUserModel.getByInvestorId(newInvestorId);
+
+    if (thisInvestorTelegramToken) {
+      await telegramUserModel.delete(oldTelegramToken);
+      return;
+    }
+
+    oldTelegramToken.investorId = newInvestorId;
+
+    await telegramUserModel.update(oldTelegramToken);
+  }
 };
 
 export const claimReferralTokens = async (investorId: Investor['id']) => {

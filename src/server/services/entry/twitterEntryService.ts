@@ -26,9 +26,12 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     );
   }
 
-  const isTwitterAccountUsed = await twitterTokenModel.getByTwitterId(twitterOathData.results.user_id);
-  if (isTwitterAccountUsed)
-    throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
+  const isTwitterAccountUsed = await twitterTokenModel.getAllByTwitterId(twitterOathData.results.user_id);
+  if (isTwitterAccountUsed.length > 0) {
+    // error only for new users
+    const newAccount = isTwitterAccountUsed.find((acc) => acc.investor?.username); // old users don't have a username
+    if (newAccount) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
+  }
 
   const investor = await createInvestor();
   const twitterUser = await twitterUserModel.create({
@@ -37,16 +40,13 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     twitterUsername: twitterOathData.results.screen_name,
   });
 
-  const accountUsed = await twitterTokenModel.isAccountUsed(twitterOathData.results.user_id);
-  if (!accountUsed) {
-    await twitterTokenModel.create({
-      investorId: investor.id,
-      twitterId: twitterOathData.results.user_id,
-      twitterUsername: twitterOathData.results.screen_name,
-      oauthAccessToken: twitterOathData.oauthAccessToken,
-      oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
-    });
-  }
+  await twitterTokenModel.create({
+    investorId: investor.id,
+    twitterId: twitterOathData.results.user_id,
+    twitterUsername: twitterOathData.results.screen_name,
+    oauthAccessToken: twitterOathData.oauthAccessToken,
+    oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
+  });
 
   return generateEntryResponse(twitterUser.investorId, EntryFlowEnum.Create, twitterUser.twitterUsername);
 };

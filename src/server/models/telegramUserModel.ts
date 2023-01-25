@@ -15,6 +15,10 @@ class TelegramUserModel {
     });
   }
 
+  update(telegramUser: TelegramUser) {
+    return getRepository(TelegramUser).save(telegramUser);
+  }
+
   delete(telegramUser: TelegramUser) {
     return getRepository(TelegramUser).remove(telegramUser);
   }
