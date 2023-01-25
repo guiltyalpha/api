@@ -45,11 +45,11 @@ export const updateLoyaltyProjectProgress = async (
   return updatedLoyaltyProgress;
 };
 
-export const transferOldLoyaltyProgress = async (oldInvestorId: number, newInvestorId: number) => {
-  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestorId);
+export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
+  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestor.id);
 
   oldLoyaltyProgresses.map(async (progress) => {
-    progress.investorId = newInvestorId;
+    progress.investor = newInvestor;
     await loyaltyProjectProgressModel.update(progress);
   });
 };
