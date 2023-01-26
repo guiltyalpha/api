@@ -393,6 +393,7 @@ const getNamedLevels = (levels) => {
       name: levels[0].name,
       tokensFrom: levels[0].tokensFrom,
       place: `${levels[0].number}`,
+      avatar: levels[0].avatar,
     },
   ];
 
@@ -409,6 +410,7 @@ const getNamedLevels = (levels) => {
         name: level.name,
         tokensFrom: level.tokensFrom,
         place: `${level.number}`,
+        avatar: level.avatar,
       });
     }
   });
