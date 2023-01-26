@@ -73,6 +73,7 @@ export const runCronJobs = () => {
   );
 
   schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
+    log.info('start handleCompletedLoyaltyProjects');
     handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
   });
 
