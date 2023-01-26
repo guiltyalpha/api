@@ -9,9 +9,11 @@ import { TokensStorageHistoryTypes } from '../../../shared/types/interfaces';
 import { updateReferralRanks } from '../../../shared/services/referral/updateReferralRanks';
 
 export const handleCompletedLoyaltyProjects = async () => {
-  await updateTokenAmount();
-  await updateReferralRanks();
-  await updateMonthlyReferralValue();
+  const activeProjects = await updateTokenAmount();
+  if (activeProjects.length > 0) {
+    await updateReferralRanks();
+    await updateMonthlyReferralValue();
+  }
 };
 
 const updateTokenAmount = async () => {
@@ -40,6 +42,7 @@ const updateTokenAmount = async () => {
       await loyaltyProjectModel.update(loyaltyProject);
     }
   }
+  return loyaltyProjects;
 };
 
 const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
@@ -58,36 +61,20 @@ const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
 };
 
 const updateMonthlyReferralValue = async () => {
-  console.log('RUN updateMonthlyReferralValu');
   let monthlyRefferalVolume = 0;
   const referralInfos = await referralInfoModel.getAll();
   for (const referralInfo of referralInfos) {
     if (referralInfo.referralRanksRule) {
       const mainProfit = referralInfo.referralRanksRule.profit;
-      console.log('mainProfit: ', mainProfit);
       for (const referral of referralInfo.referrals) {
-        console.log('referral.id: ', referral.id);
-        console.log('referral.personalVolume: ', referral.personalVolume);
-        console.log('(referral.personalVolume / 100): ', referral.personalVolume / 100);
-        console.log(
-          'Number((monthlyRefferalVolume + (referral.personalVolume / 100) * mainProfit).toFixed(2),)',
-          Number((monthlyRefferalVolume + (referral.personalVolume / 100) * mainProfit).toFixed(2)),
-        );
         monthlyRefferalVolume = Number(
           (monthlyRefferalVolume + (referral.personalVolume / 100) * mainProfit).toFixed(2),
         );
-        console.log('monthlyRefferalVolume1: ', monthlyRefferalVolume);
         if (referral.referralRanksRule) {
           const subProfit = mainProfit - referral.referralRanksRule.profit;
-
-          console.log('mainProfit: ', mainProfit);
-          console.log('subProfit: ', subProfit);
-
           monthlyRefferalVolume = Number((monthlyRefferalVolume + (referral.groupVolume / 100) * subProfit).toFixed(2));
-          console.log('monthlyRefferalVolume2: ', monthlyRefferalVolume);
         }
         referralInfo.monthlyReferralVolume = Number(monthlyRefferalVolume.toFixed(2));
-        console.log('referralInfo.monthlyReferralVolume: ', referralInfo.monthlyReferralVolume);
       }
       await referralInfoModel.update(referralInfo);
     }
