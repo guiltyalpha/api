@@ -55,6 +55,10 @@ export const BadRequestTypes = {
     errorCode: 1014,
     message: 'wallet already used',
   },
+  AlreadyHaveReferrals: {
+    errorCode: 1015,
+    message: 'Added referral already have referrals',
+  },
 };
 
 export class BadRequestError extends Error {
