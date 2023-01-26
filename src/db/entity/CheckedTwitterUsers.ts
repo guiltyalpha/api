@@ -1,4 +1,5 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 
 @Entity()
 export class CheckedTwitterUsers {
@@ -15,4 +16,7 @@ export class CheckedTwitterUsers {
 
   @CreateDateColumn()
   createdAt!: Date;
+
+  @OneToMany(() => CheckedTwitterUsersStatsHistory, (s) => s.checkedTwitterUsers)
+  checkedTwitterUsersStatsHistory?: CheckedTwitterUsersStatsHistory[];
 }

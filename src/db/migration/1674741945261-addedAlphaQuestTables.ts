@@ -1,0 +1,46 @@
+import {MigrationInterface, QueryRunner} from "typeorm";
+
+export class addedAlphaQuestTables1674741945261 implements MigrationInterface {
+    name = 'addedAlphaQuestTables1674741945261'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TABLE "quest_completed_twitter_tasks" ("id" SERIAL NOT NULL, "tweetId" character varying NOT NULL, "completedAt" TIMESTAMP NOT NULL, "unlimitedEarnedPoints" numeric, "unlimitedEndAt" TIMESTAMP, "questProgressId" integer NOT NULL, "loyaltyTaskId" integer NOT NULL, CONSTRAINT "PK_fa57f96f4310fca5820de593010" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "quest_progress" ("id" SERIAL NOT NULL, "earnedPoints" numeric NOT NULL DEFAULT '0', "loyaltyProjectId" integer NOT NULL, "investorId" integer NOT NULL, "updatedDate" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_00270f6acd4a18f1c6ae6aa216a" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "quest_completed_fulfilled_tasks" ("id" SERIAL NOT NULL, "answer" character varying NOT NULL, "completedAt" TIMESTAMP NOT NULL, "questProgressId" integer NOT NULL, "loyaltyTaskId" integer NOT NULL, CONSTRAINT "PK_041248c40c59d756672858d7614" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."checked_twitter_users_stats_history_type_enum" AS ENUM('likes', 'reTweets')`);
+        await queryRunner.query(`CREATE TABLE "checked_twitter_users_stats_history" ("id" SERIAL NOT NULL, "type" "public"."checked_twitter_users_stats_history_type_enum" NOT NULL, "points" numeric NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "checkedTwitterUsersId" integer NOT NULL, CONSTRAINT "PK_05f4082186b5c30093e9b944ae1" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`ALTER TABLE "loyalty_project" DROP COLUMN "avatar"`);
+        await queryRunner.query(`ALTER TABLE "loyalty_project" DROP COLUMN "media"`);
+        await queryRunner.query(`ALTER TABLE "investor" DROP COLUMN "nonce"`);
+        await queryRunner.query(`ALTER TABLE "suggestion" ADD "questProgressId" integer`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_twitter_tasks" ADD CONSTRAINT "FK_ed240b7c5a1fec9d967435e5b5d" FOREIGN KEY ("questProgressId") REFERENCES "quest_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_twitter_tasks" ADD CONSTRAINT "FK_eadd287112246f688d8e801495c" FOREIGN KEY ("loyaltyTaskId") REFERENCES "loyalty_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_6081a5e3fd23bbca0cb5128f874" FOREIGN KEY ("questProgressId") REFERENCES "quest_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD CONSTRAINT "FK_b498ad2ae7e413d0c244915f322" FOREIGN KEY ("loyaltyProjectId") REFERENCES "loyalty_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD CONSTRAINT "FK_a9cde202498df98cba9f65cf789" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" ADD CONSTRAINT "FK_94045f6bead2f26f51e78d15d4d" FOREIGN KEY ("questProgressId") REFERENCES "quest_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" ADD CONSTRAINT "FK_d8694642249b20038ad156ce655" FOREIGN KEY ("loyaltyTaskId") REFERENCES "loyalty_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "checked_twitter_users_stats_history" ADD CONSTRAINT "FK_99941bfb2657af8ba19441e9852" FOREIGN KEY ("checkedTwitterUsersId") REFERENCES "checked_twitter_users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "checked_twitter_users_stats_history" DROP CONSTRAINT "FK_99941bfb2657af8ba19441e9852"`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" DROP CONSTRAINT "FK_d8694642249b20038ad156ce655"`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" DROP CONSTRAINT "FK_94045f6bead2f26f51e78d15d4d"`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" DROP CONSTRAINT "FK_a9cde202498df98cba9f65cf789"`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" DROP CONSTRAINT "FK_b498ad2ae7e413d0c244915f322"`);
+        await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_6081a5e3fd23bbca0cb5128f874"`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_twitter_tasks" DROP CONSTRAINT "FK_eadd287112246f688d8e801495c"`);
+        await queryRunner.query(`ALTER TABLE "quest_completed_twitter_tasks" DROP CONSTRAINT "FK_ed240b7c5a1fec9d967435e5b5d"`);
+        await queryRunner.query(`ALTER TABLE "suggestion" DROP COLUMN "questProgressId"`);
+        await queryRunner.query(`ALTER TABLE "investor" ADD "nonce" character varying`);
+        await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "media" character varying`);
+        await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "avatar" character varying`);
+        await queryRunner.query(`DROP TABLE "checked_twitter_users_stats_history"`);
+        await queryRunner.query(`DROP TYPE "public"."checked_twitter_users_stats_history_type_enum"`);
+        await queryRunner.query(`DROP TABLE "quest_completed_fulfilled_tasks"`);
+        await queryRunner.query(`DROP TABLE "quest_progress"`);
+        await queryRunner.query(`DROP TABLE "quest_completed_twitter_tasks"`);
+    }
+
+}
