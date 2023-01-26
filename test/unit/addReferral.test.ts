@@ -71,7 +71,7 @@ describe('test referralAdding', () => {
     expect(checkeda3ReferralInfo.referrersGroupIds[2]).toEqual(a2InvestorData.referralInfo.id);
   });
 
-    test('should returm error to adding referral with oen tree', async () => {
+  test('should not add referral with own tree', async () => {
     const mainInvestorData = await createInvestor(investors.main);
 
     const a1InvestorData = await createInvestor(investors.a1);
@@ -81,6 +81,13 @@ describe('test referralAdding', () => {
     await referralInfoModel.addReferral(a1InvestorData.referralInfo, a2InvestorData.referralInfo);
     await referralInfoModel.addReferral(a2InvestorData.referralInfo, a3InvestorData.referralInfo);
 
-    await referralInfoModel.addReferral(mainInvestorData.referralInfo, a1InvestorData.referralInfo);
+    const uppdateda1ReferralInfo: ReferralInfo = await db.findOneById(ReferralInfo, a1InvestorData.referralInfo.id, [
+      'referrals',
+    ]);
+
+    await referralInfoModel.addReferral(mainInvestorData.referralInfo, uppdateda1ReferralInfo);
+
+    const checkeda1ReferralInfo: ReferralInfo = await db.findOneById(ReferralInfo, a1InvestorData.referralInfo.id);
+    expect(checkeda1ReferralInfo.referrersGroupIds.length).toEqual(0);
   });
 });
