@@ -74,7 +74,7 @@ const updateMonthlyReferralValue = async () => {
           const subProfit = mainProfit - referral.referralRanksRule.profit;
           monthlyRefferalVolume = Number((monthlyRefferalVolume + (referral.groupVolume / 100) * subProfit).toFixed(2));
         }
-        referralInfo.monthlyReferralVolume = Number(monthlyRefferalVolume.toFixed(2));
+        referralInfo.monthlyReferralVolume += Number(monthlyRefferalVolume.toFixed(2));
       }
       await referralInfoModel.update(referralInfo);
     }
