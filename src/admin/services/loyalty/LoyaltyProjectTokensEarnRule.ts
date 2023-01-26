@@ -1,5 +1,5 @@
 import { LoyaltyProjectTokensEarnRule } from '../../../db/entity/';
-import { loyaltyProjectTokensEarnRuleModel } from '../../../db/models';
+import { loyaltyProjectTokensEarnRuleModel } from '../../../db/models/loyaltyProjectTokensEarnRuleModel';
 
 import { WrongParameterError } from '../../errors';
 import { CreateOrReplaceProjectTokensEarnRule } from '../../types/dto/loyalty/LoyaltyProjectTokensEarnRuleDto';

@@ -727,7 +727,7 @@ const models: TsoaRoute.Models = {
             "referrer": {"ref":"ReferralInfo","required":true},
             "referrals": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfo"},"required":true},
             "referralInfoHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfoHistory"},"required":true},
-            "referralRanksRule": {"ref":"ReferralRanksRule","required":true},
+            "referralRanksRule": {"ref":"ReferralRanksRule"},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
         },
