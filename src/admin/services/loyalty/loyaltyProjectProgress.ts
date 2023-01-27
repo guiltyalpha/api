@@ -138,6 +138,10 @@ const calculateUnlimitedTaskStats = async (unlimitedTask: AdditionalProgramProgr
 
 export const purgeUnlimitedProgressByProjectId = async (loyaltyProjectId: number) => {
   const progresses = await getLoyaltyProjectProgressWithAdditionalProgram();
+  console.log(`found progresses for purge: ${progresses.length}`);
   const filteredProgress = progresses.filter((progress) => progress.loyaltyProjectId === loyaltyProjectId);
+  console.log(`filtered ${filteredProgress.length}`);
   await purgeAdditionalProgramStatsUsers(filteredProgress);
+  console.log(`purged`);
+  return { success: true };
 };
