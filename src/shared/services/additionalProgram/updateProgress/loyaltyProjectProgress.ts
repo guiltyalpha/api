@@ -1,4 +1,4 @@
-import { getManager, getRepository } from 'typeorm';
+import { getRepository } from 'typeorm';
 import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../../db/entity';
 import { TweetStatsTypeEnum, UserStatsObject } from '../../../interfaces';
 import { AdditionalLoyaltyTaskBody, AdditionalProgramProgress, TweetStatsRecord } from '../../../interfaces/loyalty';

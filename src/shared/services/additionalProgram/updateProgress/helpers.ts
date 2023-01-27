@@ -46,7 +46,7 @@ export const taskMapperForChecking = (loyaltyProgressId: number, loyaltyTaskId: 
 };
 
 export const getPointsPerActivity = (points: number, cap: number) => {
-  if (cap > 0.85) return 0;
+  if (cap > 0.8) return 0;
   return Number((points - points * cap).toFixed(3));
 };
 
