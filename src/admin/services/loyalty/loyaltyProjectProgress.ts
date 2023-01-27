@@ -8,6 +8,8 @@ import { decryptData } from '../../../shared/crypto';
 import { AdditionalProgramProgress } from '../../../shared/interfaces/loyalty';
 import { CheckedTwitterUsers } from '../../../db/entity';
 import { convertToCSV } from '../../../shared/helpers/objectToCsv';
+import { purgeAdditionalProgramStatsUsers } from '../../../shared/services/additionalProgram/updateProgress/purge';
+import { getLoyaltyProjectProgressWithAdditionalProgram } from '../../../shared/services/additionalProgram/updateProgress/loyaltyProjectProgress';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
@@ -132,4 +134,10 @@ const calculateUnlimitedTaskStats = async (unlimitedTask: AdditionalProgramProgr
       }),
     ),
   };
+};
+
+export const purgeUnlimitedProgressByProjectId = async (loyaltyProjectId: number) => {
+  const progresses = await getLoyaltyProjectProgressWithAdditionalProgram();
+  const filteredProgress = progresses.filter((progress) => progress.loyaltyProjectId === loyaltyProjectId);
+  await purgeAdditionalProgramStatsUsers(filteredProgress);
 };

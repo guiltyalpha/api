@@ -6853,6 +6853,36 @@
 				]
 			}
 		},
+		"/admin/loyalty-project-progresses/{projectId}/unlimited-purge": {
+			"post": {
+				"operationId": "PurgeUnlimitedUserStatsProjectById",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "purge unlimited stats progress by project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
 		"/admin/loyalty-suggestion": {
 			"get": {
 				"operationId": "GetLoyaltySuggestions",
