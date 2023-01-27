@@ -2989,6 +2989,32 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/loyalty-project-progresses/:projectId/unlimited-purge',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.purgeUnlimitedUserStatsProjectById)),
+
+            function LoyaltyProjectProgressesController_purgeUnlimitedUserStatsProjectById(request: any, response: any, next: any) {
+            const args = {
+                    projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectProgressesController();
+
+
+              const promise = controller.purgeUnlimitedUserStatsProjectById.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.get('/admin/loyalty-suggestion',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltySuggestionController)),

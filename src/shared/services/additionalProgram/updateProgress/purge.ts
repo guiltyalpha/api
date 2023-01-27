@@ -11,8 +11,9 @@ export const isTimeForPurge = () => {
   return [12, 0].includes(hoursNow) && minNow === 0;
 };
 
-export const purgeAdditionalProgramStatsUsers = async () => {
-  const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
+export const purgeAdditionalProgramStatsUsers = async (loyaltyProjectProgress?: LoyaltyProjectProgress[]) => {
+  if (!loyaltyProjectProgress || loyaltyProjectProgress.length === 0)
+    loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
 
   await Promise.all(
     loyaltyProjectProgress.map(async (lpp) => {
