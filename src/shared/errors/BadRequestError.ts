@@ -64,11 +64,13 @@ export const BadRequestTypes = {
 export class BadRequestError extends Error {
   body: {
     errorCode: number;
+    message: string;
   };
   constructor(errorType: { errorCode: number; message: string }) {
     super(errorType.message);
     this.body = {
       errorCode: errorType.errorCode,
+      message: errorType.message,
     };
     // because we are extending a built-in class
     Object.setPrototypeOf(this, BadRequestError.prototype);

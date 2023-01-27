@@ -20,7 +20,7 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
 
     if (investorRefInfo.referrer) throw new BadRequestError(BadRequestTypes.AlreadyHaveReferrer);
 
-    if (investorRefInfo.referrals) throw new BadRequestError(BadRequestTypes.AlreadyHaveReferrals);
+    if (investorRefInfo.referrals.length > 0) throw new BadRequestError(BadRequestTypes.AlreadyHaveReferrals);
 
     const referrerRefInfo = await referralInfoModel.getbyCode(validatedAddReferralDtoData.code);
     if (!referrerRefInfo) throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
