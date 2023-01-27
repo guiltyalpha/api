@@ -3,7 +3,7 @@ import { Controller, Path, Get, Route, Tags, Security, Post } from 'tsoa';
 import {
   getLoyaltyProjectProgresses,
   getUnlimitedUserStatsByProjectId,
-  purgeUnlimitedProgressByProjectId,
+  purgeUnlimitedProgress,
 } from '../../../services/loyalty/loyaltyProjectProgress';
 
 @Route('admin/loyalty-project-progresses')
@@ -27,8 +27,8 @@ export class LoyaltyProjectProgressesController extends Controller {
   /**
    * purge unlimited stats progress by project
    */
-  @Post('{projectId}/unlimited-purge')
-  public purgeUnlimitedUserStatsProjectById(@Path() projectId: number) {
-    return purgeUnlimitedProgressByProjectId(projectId);
+  @Post('/purge')
+  public purgeUnlimitedUserStats() {
+    return purgeUnlimitedProgress();
   }
 }
