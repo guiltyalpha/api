@@ -6853,9 +6853,9 @@
 				]
 			}
 		},
-		"/admin/loyalty-project-progresses/{projectId}/unlimited-purge": {
+		"/admin/loyalty-project-progresses/purge": {
 			"post": {
-				"operationId": "PurgeUnlimitedUserStatsProjectById",
+				"operationId": "PurgeUnlimitedUserStats",
 				"responses": {
 					"200": {
 						"description": "Ok",
@@ -6885,17 +6885,7 @@
 						"jwt": []
 					}
 				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
+				"parameters": []
 			}
 		},
 		"/admin/loyalty-suggestion": {
