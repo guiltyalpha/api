@@ -62,6 +62,9 @@ export const getUnlimitedUserStatsByProjectId = async (loyaltyProjectId: number)
   const progresses = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId },
     relations: ['investor'],
+    order: {
+      earnedPoints: 'DESC',
+    },
     take: 10,
   });
 
