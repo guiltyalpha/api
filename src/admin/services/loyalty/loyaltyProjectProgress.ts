@@ -1,10 +1,13 @@
-import { getRepository } from 'typeorm';
+import { getRepository, In } from 'typeorm';
 
 import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
+import { AdditionalProgramProgress } from '../../../shared/interfaces/loyalty';
+import { CheckedTwitterUsers } from '../../../db/entity';
+import { convertToCSV } from '../../../shared/helpers/objectToCsv';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
@@ -53,4 +56,76 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   });
 
   return investors;
+};
+
+export const getUnlimitedUserStatsByProjectId = async (loyaltyProjectId: number) => {
+  const progresses = await getRepository(LoyaltyProjectProgress).find({
+    where: { loyaltyProjectId },
+    relations: ['investor'],
+    take: 10,
+  });
+
+  const response: any = [];
+
+  for (const progress of progresses) {
+    const unlimitedTasks = progress.completedLoyaltyTasks
+      .filter((clt) => clt.body.additionalProgram)
+      .map((clt) => clt.body.additionalProgram);
+
+    const unlimitedTasksStats = await Promise.allSettled(
+      unlimitedTasks.map((unlimitedTask) =>
+        unlimitedTask ? calculateUnlimitedTaskStats(unlimitedTask) : Promise.resolve(),
+      ),
+    );
+    const result = {
+      wallet: progress.investor.wallet,
+      unlimitedTasksStats,
+    };
+    response.push(result);
+  }
+
+  return response;
+};
+
+const calculateUnlimitedTaskStats = async (unlimitedTask: AdditionalProgramProgress) => {
+  if (typeof unlimitedTask.likes === 'number') return {};
+  const likeUsers = unlimitedTask.likes?.users || [];
+  const reTweetUsers = unlimitedTask.likes?.users || [];
+  const botometerStatsLikes = await getRepository(CheckedTwitterUsers).find({
+    where: {
+      twitterId: In(likeUsers),
+    },
+    order: {
+      score: 'ASC',
+    },
+  });
+  const botometerStatsReTweets = await getRepository(CheckedTwitterUsers).find({
+    where: {
+      twitterId: In(reTweetUsers),
+    },
+    order: {
+      score: 'ASC',
+    },
+  });
+
+  return {
+    botometerStatsLikes: convertToCSV(
+      botometerStatsLikes.map((stat) => {
+        return {
+          twitterId: stat.twitterId,
+          score: stat.score,
+          checkedAt: stat.createdAt.toISOString(),
+        };
+      }),
+    ),
+    botometerStatsReTweets: convertToCSV(
+      botometerStatsReTweets.map((stat) => {
+        return {
+          twitterId: stat.twitterId,
+          score: stat.score,
+          checkedAt: stat.createdAt.toISOString(),
+        };
+      }),
+    ),
+  };
 };

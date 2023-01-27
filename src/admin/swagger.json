@@ -6818,6 +6818,41 @@
 				]
 			}
 		},
+		"/admin/loyalty-project-progresses/{projectId}/unlimited-stats": {
+			"get": {
+				"operationId": "GetUnlimitedUserStatsProjectById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"description": "Get progress info by project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
 		"/admin/loyalty-suggestion": {
 			"get": {
 				"operationId": "GetLoyaltySuggestions",
