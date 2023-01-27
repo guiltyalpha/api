@@ -81,6 +81,7 @@ export const getUnlimitedUserStatsByProjectId = async (loyaltyProjectId: number)
       ),
     );
     const result = {
+      investorId: progress.investorId,
       wallet: progress.investor.wallet,
       unlimitedTasksStats,
     };
