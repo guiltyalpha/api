@@ -20,6 +20,7 @@ import {
 } from '../../src/db/entity';
 
 import { calculateProfitTable } from '../../src/server/services/loyalty/loyaltyProjectTokensEarnRule';
+import { claimReferralTokens } from '../../src/server/services/investor';
 
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
 import { investors } from '../assets/referral/inverstorsReferral';
@@ -203,5 +204,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       expect(updatedAvailableMainReferalInfo.groupVolume).toEqual(0);
       expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
     }
+
+    claimReferralTokens(mainInvestorData.investor.id);
   });
 });
