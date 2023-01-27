@@ -201,14 +201,13 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
     referralInfo.availableToClaim = 0;
     await referralInfoModel.update(referralInfo);
   }
-  const investor = await investorModel.getByInvestorIdOrFail(investorId);
   const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenSotrage.id);
 
   const levels = await investorLevelsRuleModel.getAll();
   const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > tokenSotrage.amount) - 1];
   const response = {
     alphaGultyIncome: {
-      totalTokens: investor.tokensStorage.amount,
+      totalTokens: tokenSotrage.amount,
       currentLevel,
       referralIncome: tokensStorageHistory
         .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
