@@ -3,7 +3,7 @@ import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 
 @Entity()
-export class QuestCompletedTwitterTasks {
+export class QuestCompletedTwitterUnlimitedTasks {
   @PrimaryGeneratedColumn()
   id!: number;
 

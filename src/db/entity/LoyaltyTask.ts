@@ -3,7 +3,7 @@ import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColum
 import { LoyaltyTaskType, LoyaltyTaskBody } from '../../shared/types/interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
-import { QuestCompletedTwitterTasks } from './QuestCompletedTwitterTasks';
+import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { Suggestion } from './Suggestion';
 
 @Entity()
@@ -47,6 +47,6 @@ export class LoyaltyTask {
   @OneToMany(() => QuestCompletedFulfilledTasks, (s) => s.questProgress)
   questCompletedFulfilledTasks?: QuestCompletedFulfilledTasks[];
 
-  @OneToMany(() => QuestCompletedTwitterTasks, (s) => s.questProgress)
-  questCompletedTwitterTasks?: QuestCompletedTwitterTasks[];
+  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
+  questCompletedTwitterTasks?: QuestCompletedTwitterUnlimitedTasks[];
 }
