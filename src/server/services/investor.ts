@@ -204,11 +204,11 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
   const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenSotrage.id);
 
   const levels = await investorLevelsRuleModel.getAll();
-  const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > tokenSotrage.amount) - 1];
+
   const response = {
     alphaGultyIncome: {
       totalTokens: tokenSotrage.amount,
-      currentLevel,
+      currentLevel: defineCurrentLevel(levels, tokenSotrage.amount),
       referralIncome: tokensStorageHistory
         .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
         .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
@@ -225,7 +225,6 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
   });
 
-  const currentLevel = levels[levels.findIndex((level) => level.tokensFrom > investor.tokensStorage.amount) - 1];
   const allRanks = await referralRanksRuleModel.getAll();
 
   const nextRanks = defineNextRanks(allRanks, investor.referralInfo.referralRanksRule?.tokensFrom);
@@ -256,7 +255,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     code: investor.referralInfo.code,
     alphaGultyIncome: {
       totalTokens: investor.tokensStorage.amount,
-      currentLevel,
+      currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
       levels,
       namedLevels: getNamedLevels(levels),
       referralIncome: investor.tokensStorage.tokensStorageHistory
@@ -414,4 +413,8 @@ const getNamedLevels = (levels) => {
     }
   });
   return namedLevels;
+};
+
+const defineCurrentLevel = (levels, tokenAmount: number) => {
+  return levels[levels.findIndex((level) => level.tokensFrom > tokenAmount) - 1] || levels[levels.length - 1];
 };
