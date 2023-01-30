@@ -227,7 +227,9 @@ const investorReferralInfoResponce = async (investor: Investor) => {
 
   const allRanks = await referralRanksRuleModel.getAll();
 
-  const nextRanks = defineNextRanks(allRanks, investor.referralInfo.referralRanksRule?.tokensFrom);
+  const currentRule = investor.referralInfo.referralRanksRule ? investor.referralInfo.referralRanksRule : allRanks[0];
+
+  const nextRanks = defineNextRanks(allRanks, currentRule.tokensFrom);
 
   const gropByRanks = gropByRank(investor.referralInfo.referrals);
 
@@ -287,7 +289,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
       nextRanks,
       allRanks,
       referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
-      currentRank: defineCurrentRank(investor.referralInfo.referralRanksRule),
+      currentRank: formatCurrentRank(currentRule),
       volumeForNextRank: nextRanks[0] ? nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume : 0,
     },
     monthlyReferralVolume: {
@@ -328,16 +330,13 @@ const gropByRank = (referrals) => {
   return ranks;
 };
 
-const defineCurrentRank = (referralRanksRule) => {
-  let currentRank = {} as ReferralRanksRule;
+const formatCurrentRank = (referralRanksRule: ReferralRanksRule) => {
+  const currentRank = {
+    tokensFrom: referralRanksRule.tokensFrom,
+    name: referralRanksRule.name,
+    profit: referralRanksRule.profit,
+  };
 
-  if (referralRanksRule) {
-    currentRank = {
-      tokensFrom: referralRanksRule.tokensFrom,
-      name: referralRanksRule.name,
-      profit: referralRanksRule.profit,
-    };
-  }
   return currentRank;
 };
 
@@ -346,7 +345,10 @@ const defineNextRanks = (allRanks: ReferralRanksRule[], tokensFrom?: any) => {
   nextRanks = allRanks.map((rank) => {
     return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
   });
-  nextRanks = tokensFrom ? nextRanks.filter((rank) => rank.tokensFrom > tokensFrom) : nextRanks;
+  if (!tokensFrom) {
+    tokensFrom = 0;
+  }
+  nextRanks = nextRanks.filter((rank) => rank.tokensFrom > tokensFrom);
   return nextRanks.slice(0, 3);
 };
 
