@@ -4,14 +4,8 @@ import { validate } from 'class-validator';
 import { logger } from '../../shared/logger';
 import { RequestAnalyticsEventDto } from '../types/dto/AnalyticsEventDto';
 import { PesonalDataIdsDto } from '../types/dto/GeneratePersonalDataDto';
-<<<<<<< HEAD:src/analytics/routes/analytics.ts
-import { LoginDto } from '../types/dto/LoginDto';
-import { constants } from '../constants';
-import { AuthenticationError, OriginError } from '../../shared/errors';
-=======
 import { OriginError } from '../../shared/errors';
 import { authMiddleware } from '../middlewares/authValidating';
->>>>>>> feature/CNLP-736-statistics:src/analytics/routes/events.ts
 import { getConfig } from '../config';
 
 import { setEvent } from './../services/event';
