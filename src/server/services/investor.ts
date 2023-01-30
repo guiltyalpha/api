@@ -5,7 +5,7 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 
-import { Investor } from '../../db/entity/';
+import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
 import { telegramUserModel } from '../models/telegramUserModel';
 import {
@@ -39,7 +39,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
   const investor = await investorModel.getFullInvestor(investorId);
   const referralInfo = await investorReferralInfoResponce(investor);
 
-  const investorHasNotReferrals = !(await isHasReferrals(investor.id));
+  const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
@@ -379,10 +379,8 @@ export const isNewReferralInvestor = (createdAt: Date) => {
   return investorCreatedWithDelay > today;
 };
 
-const isHasReferrals = async (investorId: number) => {
-  const referrals = await referralInfoModel.getByInvestorId(investorId);
-  if (!referrals.referrals) return false;
-  return referrals.referrals.length > 0;
+const isHasNoReferralsOrReferrer = (referralInfo: ReferralInfo) => {
+  return referralInfo.referrals.length === 0 && !referralInfo.referrer;
 };
 
 const getNamedLevels = (levels) => {
