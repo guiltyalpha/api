@@ -49,7 +49,7 @@ class ReferralInfoModel {
   }
 
   addReferral(referrer: ReferralInfo, referral: ReferralInfo) {
-    if (!referral.referrals) {
+    if (referral.referrals.length === 0) {
       referral.referrer = referrer;
 
       referral.referrersGroupIds = referrer.referrersGroupIds;
