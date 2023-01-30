@@ -412,6 +412,9 @@ const getNamedLevels = (levels) => {
       });
     }
   });
+  namedLevels[namedLevels.length - 1].place = `${namedLevels[namedLevels.length - 1].place}-${
+    levels[levels.length - 1].number
+  }`;
   return namedLevels;
 };
 
