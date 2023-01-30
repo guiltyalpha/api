@@ -2,7 +2,7 @@ import express from 'express';
 import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import { LoginDto } from '../types/dto/LoginDto';
-import { constants } from '../config/constants';
+import { constants } from '../constants';
 import { generateToken } from './../../shared/services/generateToken';
 
 export const auth = express.Router();
