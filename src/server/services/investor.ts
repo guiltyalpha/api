@@ -305,34 +305,19 @@ const investorReferralInfoResponce = async (investor: Investor) => {
   return response;
 };
 
-const gropByRank = (referrals) => {
+const gropByRank = (referrals: ReferralInfo[]) => {
   const ranks: ReferralByRanksRule[] = [];
   referrals.forEach(function (referral) {
     if (referral.referralRanksRule) {
       const rankIndex = ranks.findIndex((rank) => {
-        return rank.name == referral.referralRanksRule.name;
+        return rank.name == referral.referralRanksRule?.name;
       });
-      console.log('rankIndex: ', rankIndex);
-      console.log('ranks[rankIndex]: ', ranks[rankIndex]);
       if (rankIndex > -1) {
-        console.log(
-          'ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolum: ',
-          ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolum,
-        );
-
-        console.log(
-          'Number((ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolum).toFixed(2): ',
-          Number((ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolum).toFixed(2)),
-        );
         ranks[rankIndex].total += 1;
         ranks[rankIndex].gropVolume = Number(
-          (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolum).toFixed(2),
+          (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolume).toFixed(2),
         );
       } else {
-        console.log(
-          'gropVolume: (referral.groupVolume + referral.personalVolume): ',
-          referral.groupVolume + referral.personalVolume,
-        );
         ranks.push({
           name: referral.referralRanksRule.name,
           total: 1,
