@@ -29,7 +29,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
         });
       }
     });
-
+    console.log(seggestionTasks);
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId } });
 
