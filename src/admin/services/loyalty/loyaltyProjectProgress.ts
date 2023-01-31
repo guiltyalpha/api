@@ -1,6 +1,6 @@
 import { getRepository, In } from 'typeorm';
 
-import { LoyaltyProjectProgress } from '../../../db/entity/LoyaltyProjectProgress';
+import { LoyaltyProjectProgress, Suggestion } from '../../../db/entity';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
@@ -14,11 +14,14 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
   const progrsses = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId: id },
-    relations: ['investor', 'suggestions'],
+    relations: ['investor'],
   });
   for (const progress of progrsses) {
     const seggestionTasks: any[] = [];
-    progress.suggestions.forEach((task) => {
+    const suggestions = await getRepository(Suggestion).find({
+      where: { loyaltyProjectProgressId: progress.id },
+    });
+    suggestions.forEach((task) => {
       console.log(progress.id);
       console.log(task.loyaltyProjectProgressId);
       console.log(task.loyaltyProjectProgressId == progress.id);
