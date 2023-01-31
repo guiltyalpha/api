@@ -23,11 +23,13 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
-    const encodedWallet = progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
+    const encodedWallet = progrss.investor.wallet.split(':').length > 1;
     const investorData = {
-      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
-      suggestionTasks: suggestionTasks,
-      'Points earned': progress.earnedPoints,
+      id: progrss.investor.id,
+      Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
+      seggestionTasks,
+      'Points earned': progrss.earnedPoints,
+
     };
 
     if (twitterToken) {
