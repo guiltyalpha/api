@@ -21,7 +21,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     const seggestionTasks: any[] = [];
     progrss.suggestions.forEach((task) => {
       console.log(task);
-        const encodedEmail = task.email.length > 1;
+        const encodedEmail = task.email.split(':').length > 1;
         seggestionTasks.push({
           Email: encodedEmail ? decryptData(task.email) : task.email,
           description: task.description,
