@@ -9,7 +9,6 @@ import { AdditionalProgramProgress } from '../../../shared/interfaces/loyalty';
 import { CheckedTwitterUsers } from '../../../db/entity';
 import { convertToCSV } from '../../../shared/helpers/objectToCsv';
 import { purgeAdditionalProgramStatsUsers } from '../../../shared/services/additionalProgram/updateProgress/purge';
-import { getLoyaltyProjectProgressWithAdditionalProgram } from '../../../shared/services/additionalProgram/updateProgress/loyaltyProjectProgress';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
@@ -17,26 +16,29 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     where: { loyaltyProjectId: id },
     relations: ['investor', 'suggestions'],
   });
-  for (const progrss of progrsses) {
+  for (const progress of progrsses) {
     const seggestionTasks: any[] = [];
-    progrss.suggestions.forEach((task) => {
-      console.log(task);
-        const encodedEmail = task.email.length > 1;
+    progress.suggestions.forEach((task) => {
+      console.log(progress.id);
+      console.log(task.loyaltyProjectProgressId);
+      console.log(task.loyaltyProjectProgressId == progress.id);
+      if (task.loyaltyProjectProgressId == progress.id) {
         seggestionTasks.push({
-          Email: encodedEmail ? decryptData(task.email) : task.email,
+          Email: task.email,
           description: task.description,
         });
+      }
     });
     console.log(seggestionTasks);
-    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
-    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId } });
+    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
+    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
-    const encodedWallet = progrss.investor.wallet.split(':').length > 1;
+    const encodedWallet = progress.investor.wallet.split(':').length > 1;
     const investorData = {
-      id: progrss.investor.id,
-      Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
+      id: progress.investor.id,
+      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
       seggestionTasks,
-      'Points earned': progrss.earnedPoints,
+      'Points earned': progress.earnedPoints,
     };
 
     if (twitterToken) {
