@@ -12,26 +12,26 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     where: { loyaltyProjectId: id },
     relations: ['investor', 'suggestions'],
   });
-  for (const progrss of progrsses) {
+  for (const progress of progrsses) {
     const seggestionTasks: any[] = [];
-    progrss.suggestions.forEach((task) => {
+    progress.suggestions.forEach((task) => {
       console.log(task);
-      const encodedEmail = progrss.investor.wallet.split(':').length > 1;
+      const encodedEmail = task.email.split(':').length > 1;
       seggestionTasks.push({
         Email: encodedEmail ? decryptData(task.email) : task.email,
         description: task.description,
       });
     });
+    console.log(seggestionTasks);
+    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
+    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
-    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
-    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId } });
-
-    const encodedWallet = progrss.investor.wallet.split(':').length > 1;
+    const encodedWallet = progress.investor.wallet.split(':').length > 1;
     const investorData = {
-      id: progrss.investor.id,
-      Wallet: encodedWallet ? decryptData(progrss.investor.wallet) : progrss.investor.wallet,
+      id: progress.investor.id,
+      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
       seggestionTasks,
-      'Points earned': progrss.earnedPoints,
+      'Points earned': progress.earnedPoints,
     };
 
     if (twitterToken) {
