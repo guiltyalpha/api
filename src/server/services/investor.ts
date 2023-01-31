@@ -231,6 +231,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
 
   const nextRanks = defineNextRanks(allRanks, currentRule.tokensFrom);
 
+  console.log('investor.referralInfo.id: ', investor.referralInfo.id);
   const gropByRanks = gropByRank(investor.referralInfo.referrals);
 
   const alphaLoyalty = investor.tokensStorage.tokensStorageHistory
@@ -298,7 +299,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
       monthlyGroupVolume: investor.referralInfo.groupVolume,
       referralTotal: investor.referralInfo.referrals.length,
       ranksTotal: Object.keys(gropByRanks).length,
-      referralsByRanks: gropByRank(investor.referralInfo.referrals),
+      referralsByRanks: gropByRanks,
     },
   };
   return response;
@@ -306,13 +307,14 @@ const investorReferralInfoResponce = async (investor: Investor) => {
 
 const gropByRank = (referrals) => {
   const ranks: ReferralByRanksRule[] = [];
-
+  console.log(referrals);
   referrals.forEach(function (referral) {
+    console.log('referral.referralRanksRule', referral.referralRanksRule)
     if (referral.referralRanksRule) {
       const rankIndex = ranks.findIndex((rank) => {
         return rank.name == referral.referralRanksRule.name;
       });
-
+      console.log(rankIndex)
       if (rankIndex > 0) {
         ranks[rankIndex].total += 1;
         ranks[rankIndex].gropVolume = Number(
@@ -325,8 +327,10 @@ const gropByRank = (referrals) => {
           gropVolume: referral.groupVolume + referral.personalVolume,
         });
       }
+      console.log('ranks', ranks);
     }
   });
+  console.log('ALL RANKS', ranks);
   return ranks;
 };
 
