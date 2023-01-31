@@ -19,6 +19,9 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   for (const progress of progrsses) {
     const seggestionTasks: any[] = [];
     progress.suggestions.forEach((task) => {
+      console.log(progress.id);
+      console.log(task.loyaltyProjectProgressId);
+      console.log(task.loyaltyProjectProgressId == progress.id);
       if (task.loyaltyProjectProgressId == progress.id) {
         seggestionTasks.push({
           Email: task.email,
