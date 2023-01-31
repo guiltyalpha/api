@@ -22,14 +22,14 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     progrss.suggestions.forEach((task) => {
       console.log(task);
       if (task.loyaltyProjectProgressId === progrss.id) {
-        const encodedEmail = progrss.investor.wallet.split(':').length > 1;
+        const encodedEmail = task.email.length > 1;
         seggestionTasks.push({
           Email: encodedEmail ? decryptData(task.email) : task.email,
           description: task.description,
         });
       }
     });
-
+    console.log(seggestionTasks);
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progrss.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progrss.investorId } });
 
