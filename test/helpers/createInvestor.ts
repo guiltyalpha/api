@@ -7,5 +7,6 @@ export const createInvestor = async (investorData) => {
   const db = new TestDb(connection);
   const investor = await db.save<Investor>(Investor, investorData);
   const referralInfo = await db.save<ReferralInfo>(ReferralInfo, { investor });
+  referralInfo.referrals = [];
   return { investor, referralInfo };
 };
