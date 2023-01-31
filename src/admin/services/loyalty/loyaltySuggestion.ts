@@ -1,10 +1,10 @@
 import { getRepository, In } from 'typeorm';
 
 import { Suggestion, LoyaltyProjectProgress } from '../../../db/entity';
-import { SuggestionStatus } from '../../../shared/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
-import { MultipleSuggestionLoyaltyTaskBody } from '../../../shared/interfaces/loyalty/tasks';
+import { SuggestionStatus } from '../../../shared/types/interfaces/loyalty';
+import { MultipleSuggestionLoyaltyTaskBody } from '../../../shared/types/interfaces/loyalty/tasks';
 import { convertToCSV } from '../../../shared/helpers/objectToCsv';
 
 export const getLoyaltySuggestions = async () => {

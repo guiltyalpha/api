@@ -23,7 +23,6 @@ export async function dbConnection(database = 'test') {
 
   return connection;
 }
-
 export async function dbClear(connection, entity: any, key = 'id', ids: number[] | string[]) {
   const isEntityExist = entities.includes(entity);
   if (!isEntityExist) throw new Error();
@@ -64,10 +63,21 @@ export class TestDb {
     return records as T[];
   }
 
-  async findOneById<T>(Entity, id): Promise<T> {
-    const record = await this.connection.getRepository(Entity).findOne({
-      id,
-    });
+  async findAllIds<T>(Entity): Promise<number[]> {
+    const records: any[] = await this.connection.getRepository(Entity).find();
+
+    return records.map((i) => {
+      return i.id;
+    }) as number[];
+  }
+
+  async findOneById<T>(Entity, id, relations?): Promise<T> {
+    const queryParams: any = { where: { id } };
+
+    if (relations) {
+      queryParams.relations = relations;
+    }
+    const record = await this.connection.getRepository(Entity).findOne(queryParams);
 
     return record as T;
   }
@@ -81,8 +91,15 @@ export class TestDb {
   deleteById(Entity, id) {
     return this.connection.getRepository(Entity).delete(id);
   }
-  
+
   deleteByIds(Entity, ids: number[]) {
     return this.connection.getRepository(Entity).delete({ id: In(ids) });
+  }
+
+  dbClearAll(Entity: any) {
+    const isEntityExist = entities.includes(Entity);
+    if (!isEntityExist) throw new Error();
+
+    return this.connection.getRepository(Entity).clear();
   }
 }

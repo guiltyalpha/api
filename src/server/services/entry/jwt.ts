@@ -1,0 +1,45 @@
+import { sign, verify } from 'jsonwebtoken';
+
+import { getConfig } from '../../config';
+import { constants } from '../../config/constants';
+import { phoneEndHider } from '../../helpers/phoneHider';
+import { EntryFlowEnum } from '../../types/interfaces';
+
+const { APP_SECRET } = getConfig();
+
+export const generateEntryResponse = (investorId: number, flow: EntryFlowEnum, entryUsername?: string) => {
+  return {
+    accessToken: sign({ investorId }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn }),
+    refreshToken: sign({ investorId }, APP_SECRET + 'refresh', { expiresIn: constants.jwt.refreshExpiresIn }),
+    flow,
+    entryUsername,
+  };
+};
+
+export const generate2FAEntryResponse = (investorId: number, entryUsername: string, phoneNumber: string) => {
+  return {
+    twoFactorAuthToken: sign({ investorId }, APP_SECRET + '2fa', { expiresIn: constants.jwt.accessExpiresIn }),
+    entryUsername,
+    twoFactorAuth: true,
+    flow: EntryFlowEnum.Login,
+    phoneNumber: phoneEndHider(phoneNumber),
+  };
+};
+
+export const generateAccessTokenResponse = (investorId: number) => {
+  return {
+    accessToken: sign({ investorId }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn }),
+  };
+};
+
+export const verifyRefreshToken = (refreshToken: string) => {
+  return verify(refreshToken, APP_SECRET + 'refresh') as { investorId: number };
+};
+
+export const verify2FAAccessToken = (accessToken: string) => {
+  return verify(accessToken, APP_SECRET + '2fa') as { investorId: number };
+};
+
+export const verifyAccessToken = (accessToken: string) => {
+  return verify(accessToken, APP_SECRET) as { investorId: number };
+};

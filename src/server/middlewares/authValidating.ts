@@ -1,18 +1,16 @@
-import { verify } from 'jsonwebtoken';
+import { investorModel } from '../../db/models/investorModel';
+import { verifyAccessToken } from '../services/entry/jwt';
 
-import { getConfig } from '../config';
-
-const { APP_SECRET } = getConfig();
-
-export const authMiddleware = (req, res, next) => {
+export const authMiddleware = async (req, res, next) => {
   const token = req.headers.authorization?.split(' ')[1];
 
-  if (token) {
-    const { wallet } = verify(token, APP_SECRET) as { wallet: string };
+  if (!token) next(new Error('wrong token'));
+  const { investorId } = verifyAccessToken(token);
 
-    if (!wallet) next(new Error('wrong token'));
-    req.wallet = wallet;
-  }
+  if (!investorId) next(new Error('wrong token'));
+  const investor = await investorModel.getByInvestorId(investorId);
+  if (!investor) next(new Error('wrong token'));
+  req.investorId = investorId;
 
   next();
 };
