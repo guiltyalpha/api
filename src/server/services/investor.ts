@@ -313,6 +313,9 @@ const gropByRank = (referrals: ReferralInfo[]) => {
         return rank.name == referral.referralRanksRule?.name;
       });
       if (rankIndex > -1) {
+        console.log('ranks[rankIndex].gropVolume', ranks[rankIndex].gropVolume)
+        console.log('referral.groupVolume', referral.groupVolume)
+        console.log('referral.personalVolume', referral.personalVolume)
         ranks[rankIndex].total += 1;
         ranks[rankIndex].gropVolume = Number(
           (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolume).toFixed(2),
@@ -325,7 +328,9 @@ const gropByRank = (referrals: ReferralInfo[]) => {
         });
       }
     }
+       console.log('ranks', ranks)
   });
+
   return ranks;
 };
 
