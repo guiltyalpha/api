@@ -307,15 +307,12 @@ const investorReferralInfoResponce = async (investor: Investor) => {
 
 const gropByRank = (referrals) => {
   const ranks: ReferralByRanksRule[] = [];
-  console.log(referrals);
   referrals.forEach(function (referral) {
-    console.log('referral.referralRanksRule', referral.referralRanksRule)
     if (referral.referralRanksRule) {
       const rankIndex = ranks.findIndex((rank) => {
         return rank.name == referral.referralRanksRule.name;
       });
-      console.log(rankIndex)
-      if (rankIndex > 0) {
+      if (rankIndex > -1) {
         ranks[rankIndex].total += 1;
         ranks[rankIndex].gropVolume = Number(
           (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolum).toFixed(2),
@@ -327,10 +324,8 @@ const gropByRank = (referrals) => {
           gropVolume: referral.groupVolume + referral.personalVolume,
         });
       }
-      console.log('ranks', ranks);
     }
   });
-  console.log('ALL RANKS', ranks);
   return ranks;
 };
 
