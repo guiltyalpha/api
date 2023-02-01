@@ -13,6 +13,11 @@ class LoyaltyProjectProgressModel {
   update(loyaltyProgresses: LoyaltyProjectProgress) {
     return getRepository(LoyaltyProjectProgress).save(loyaltyProgresses);
   }
+
+  async removeByInvestorId(investorId: number) {
+    const progresses = await this.getByInvestorId(investorId);
+    if (progresses.length > 0) await getRepository(LoyaltyProjectProgress).remove(progresses);
+  }
 }
 
 export const loyaltyProjectProgressModel = new LoyaltyProjectProgressModel();

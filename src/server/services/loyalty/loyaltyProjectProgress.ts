@@ -46,6 +46,9 @@ export const updateLoyaltyProjectProgress = async (
 };
 
 export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
+  // remove current investor progress
+  await loyaltyProjectProgressModel.removeByInvestorId(newInvestor.id);
+
   const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestor.id);
 
   oldLoyaltyProgresses.map(async (progress) => {
