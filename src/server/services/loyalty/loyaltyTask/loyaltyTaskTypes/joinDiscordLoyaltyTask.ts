@@ -1,11 +1,11 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { JoinDiscordLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
-import { discordGetGuildsService } from '../../../../../shared/services/socials/discord';
+import { JoinDiscordLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
+import { discordApiService } from '../../../../../shared/services/apis/discordApiService';
 
-export const isJoinDiscordLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
+export const isJoinDiscordLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as JoinDiscordLoyaltyTaskBody;
 
-  const usersGuilds = await discordGetGuildsService(wallet);
+  const usersGuilds = await discordApiService.fetchGuilds(investorId);
 
   const isUserJoined = !!usersGuilds.find((aGuild) => aGuild.id === loyaltyTaskBody.serverId);
 

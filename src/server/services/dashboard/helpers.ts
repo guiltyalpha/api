@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { Candidate, Participation, Project } from '../../../db/entity';
 import { VestingItem } from '../../../db/entity/Sale';
-import { ProjectStatus } from '../../../shared/interfaces';
+import { ProjectStatus } from '../../types/interfaces';
 
 export const isSaleWithoutVesting = (vesting: VestingItem[]) => {
   return vesting.filter((vestingRecord) => vestingRecord.claimDate === 0).length !== 0;

@@ -2,7 +2,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Generated,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -12,10 +11,18 @@ import {
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
-import { TwitterToken } from './TwitterTokens';
+import { TwitterUser } from './TwitterUser';
 import { encrypt } from '../helpers';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
+import { TokensStorage } from './TokensStorage';
+import { ReferralInfo } from './ReferralInfo';
+import { DiscordUser } from './DiscordUser';
+import { TwitterToken } from './TwitterTokens';
+import { DiscordToken } from './DiscordTokens';
+import { GoogleUser } from './GoogleUser';
+import { TwoFactorAuth } from './TwoFactorAuth';
+import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 
 @Entity()
 export class Investor {
@@ -25,12 +32,15 @@ export class Investor {
   @Column('varchar', {
     unique: true,
     transformer: encrypt,
+    nullable: true,
   })
-  wallet!: string;
+  wallet!: string | null;
 
-  @Column()
-  @Generated('uuid')
-  nonce!: string;
+  @Column('varchar', {
+    unique: true,
+    nullable: true,
+  })
+  username!: string | null;
 
   @CreateDateColumn()
   createdAt!: Date;
@@ -53,6 +63,30 @@ export class Investor {
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
 
+  @OneToOne(() => TwitterUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
+  twitterUser!: TwitterUser;
+
+  @OneToOne(() => DiscordUser, (du) => du.investor, { onDelete: 'CASCADE' })
+  discordUser!: DiscordUser;
+
+  @OneToOne(() => DiscordToken, (dt) => dt.investor, { onDelete: 'CASCADE' })
+  discordTokens!: DiscordToken;
+
   @OneToOne(() => TelegramUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
   telegramUser!: TelegramUser;
+
+  @OneToOne(() => TokensStorage, (ts) => ts.investor, { onDelete: 'CASCADE' })
+  tokensStorage!: TokensStorage;
+
+  @OneToOne(() => ReferralInfo, (r) => r.investor, { onDelete: 'CASCADE' })
+  referralInfo!: ReferralInfo;
+
+  @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
+  googleUser!: GoogleUser;
+
+  @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
+  twoFactorAuth!: TwoFactorAuth;
+
+  @OneToMany(() => TwoFactorCodeSendHistory, (tfa) => tfa.investor)
+  twoFactorCodeSendHistory!: TwoFactorCodeSendHistory[];
 }

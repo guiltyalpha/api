@@ -7,11 +7,10 @@ export class CreateLoyaltyProjectDto {
   startAt!: Date;
   endAt!: Date;
   backgroundImage!: string | null;
-  avatar!: string | null;
-  media!: MediaDto | MediaDto[];
   shortDescription!: string;
   previewImage!: string;
   linkTitle!: string;
+  tokensAmount?: number;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
 }
 
@@ -22,10 +21,8 @@ export class UpdateLoyaltyProjectDto {
   endAt?: Date | null;
 
   backgroundImage?: string | null;
-  avatar?: string | null;
-  media?: MediaDto | MediaDto[] | null;
   shortDescription?: string | null;
   previewImage?: string | null;
-
+  tokensAmount?: number;
   linkTitle?: string | null;
 }
