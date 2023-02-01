@@ -23,6 +23,15 @@ class SuggestionsModel {
       },
     });
   }
+
+  getByQuestProgressIdAndLoyaltyTaskId(questProgressId: number, loyaltyTaskId: number) {
+    return getRepository(Suggestion).findOne({
+      where: {
+        questProgressId,
+        loyaltyTaskId,
+      },
+    });
+  }
 }
 
 export const suggestionsModel = new SuggestionsModel();

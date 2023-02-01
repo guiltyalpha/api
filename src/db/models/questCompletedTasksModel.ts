@@ -14,6 +14,15 @@ class QuestCompletedTasksModel {
     });
     return getRepository(QuestCompletedTasks).save(questCompletedTask);
   }
+
+  getByQuestProgressIdAndLoyaltyTaskId(questProgressId: number, loyaltyTaskId: number) {
+    return getRepository(QuestCompletedTasks).findOne({
+      where: {
+        questProgressId,
+        loyaltyTaskId,
+      },
+    });
+  }
 }
 
 export const questCompletedTasksModel = new QuestCompletedTasksModel();

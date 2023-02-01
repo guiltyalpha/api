@@ -2,8 +2,8 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress, Investor } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
-import { updateLoyaltyProjectProgress } from '../loyaltyProjectProgress';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
+import { saveQuestProgress } from '../questProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -20,8 +20,8 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
   result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
 
   if (result.status) {
-    const loyaltyProjectProgress = await updateLoyaltyProjectProgress(investor, loyaltyTask, requestBody);
-    result.body = await getTasksBody(loyaltyTask, investor.id, loyaltyProjectProgress);
+    await saveQuestProgress(investor, loyaltyTask, requestBody);
+    // result.body = await getTasksBody(loyaltyTask, investor.id, loyaltyProjectProgress);
   }
   return result;
 };

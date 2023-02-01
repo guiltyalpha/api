@@ -1,35 +1,16 @@
-import { Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
-import { questCompletedFulfilledTasksModel } from '../../../db/models/questCompletedFulfilledTasksModel';
-import { questCompletedTasksModel } from '../../../db/models/questCompletedTasksModel';
-import { questCompletedTwitterUnlimitedTasksModel } from '../../../db/models/questCompletedTwitterUnlimitedTasksModel';
-import { questProgressModel } from '../../../db/models/questProgressModel';
-import { suggestionsModel } from '../../../db/models/suggestionsModel';
-import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
+import { LoyaltyTask, QuestProgress } from '../../../../db/entity';
+import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCompletedFulfilledTasksModel';
+import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
+import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { suggestionsModel } from '../../../../db/models/suggestionsModel';
+import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import {
   firstTweetStatsCheck,
   getAdditionalProgramEnd,
   getTwitterIdForCompletedTask,
-} from './loyaltyTask/unlimitedFeature';
+} from '../loyaltyTask/unlimitedFeature';
 
-export const saveQuestProgress = async (investor: Investor, loyaltyTask: LoyaltyTask, requestBody: any) => {
-  const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
-  await scoringTask(questProgress, loyaltyTask, requestBody);
-
-  questProgress.earnedPoints += loyaltyTask.points;
-
-  await questProgressModel.update(questProgress);
-};
-
-const getQuestProgress = async (investorId: number, loyaltyProjectId: number) => {
-  let questProgress = await questProgressModel.getByInvestorIdAndProjectId(investorId, loyaltyProjectId);
-
-  if (questProgress) return questProgress;
-
-  questProgress = await questProgressModel.create({ investorId, loyaltyProjectId });
-  return questProgress;
-};
-
-const scoringTask = (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+export const scoringTask = (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
       return scoringFulfilledQuestTask(questProgress, loyaltyTask, requestBody);

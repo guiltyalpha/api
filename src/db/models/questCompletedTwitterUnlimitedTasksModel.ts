@@ -17,6 +17,15 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
     return getRepository(QuestCompletedTwitterUnlimitedTasks).save(questCompletedTwitterUnlimitedTasks);
   }
+
+  getByQuestProgressIdAndLoyaltyTaskId(questProgressId: number, loyaltyTaskId: number) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
+      where: {
+        questProgressId,
+        loyaltyTaskId,
+      },
+    });
+  }
 }
 
 export const questCompletedTwitterUnlimitedTasksModel = new QuestCompletedTwitterUnlimitedTasksModel();
