@@ -2,17 +2,16 @@ import * as correlator from 'correlation-id';
 
 import { Project } from '../../../db/entity';
 import { logger } from '../../../shared/logger';
-import { getInvestor } from '../investor';
 import { getDashboardAllocatedSales } from './allocations';
 import { getDashboardApplicationsProjects } from './applications';
-import { DashboardAllocations } from './types';
 import { UpdateClaimedAllocationDto } from '../../types/dto/UpdateClaimedAllocationDto';
 import { updateClaimedAllocation } from './claimedAllocation';
+import { investorModel } from '../../../db/models/investorModel';
 
 const log = logger(__filename);
 
 export const getDashboardAllocations = async (network: Project['network'], wallet: string) => {
-  const investor = await getInvestor(wallet);
+  const investor = await investorModel.getByWallet(wallet);
 
   if (!investor) return { active: [], finished: [], list: [] };
 
@@ -20,27 +19,27 @@ export const getDashboardAllocations = async (network: Project['network'], walle
 };
 
 export const getDashboardApplications = async (wallet: string) => {
-  const investor = await getInvestor(wallet);
+  const investor = await investorModel.getByWallet(wallet);
 
   if (!investor) return { list: [] };
 
   return getDashboardApplicationsProjects(investor);
 };
 
-export const dashboardUpdateClaimedAllocation = async (UpdateClaimedAllocationDto: UpdateClaimedAllocationDto) => {
+export const dashboardUpdateClaimedAllocation = async (updateClaimedAllocationDto: UpdateClaimedAllocationDto) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'updateClaimedAllocation' });
   $log.trace(
     {
       props: {
-        wallet: UpdateClaimedAllocationDto.wallet,
-        saleId: UpdateClaimedAllocationDto.saleId,
+        wallet: updateClaimedAllocationDto.wallet,
+        saleId: updateClaimedAllocationDto.saleId,
       },
     },
     'updateClaimedAllocation',
   );
-  const investor = await getInvestor(UpdateClaimedAllocationDto.wallet);
+  const investor = await investorModel.getByWallet(updateClaimedAllocationDto.wallet);
 
   if (!investor) return;
 
-  updateClaimedAllocation(investor.id, UpdateClaimedAllocationDto.saleId, UpdateClaimedAllocationDto.wallet);
+  updateClaimedAllocation(investor.id, updateClaimedAllocationDto.saleId, updateClaimedAllocationDto.wallet);
 };

@@ -26,3 +26,11 @@ export const decryptData = (data) => {
   decrypted = Buffer.concat([decrypted, decipher.final()]);
   return decrypted.toString();
 };
+
+export const generateUniqCode = (len) => {
+  return crypto
+    .randomBytes(Math.ceil(len / 2))
+    .toString('hex')
+    .slice(0, len)
+    .toUpperCase();
+};

@@ -4,20 +4,25 @@ import { logger } from '../shared/logger';
 import {
   endAdditionalProgramHandler,
   updateAdditionalProgramProgress,
-} from '../shared/services/additionalProgram/updateProgress';
-import { removeOldBotometerRecords } from '../shared/twitterAnalyzer/botometerRequestCounter';
-import { tweetCheckUserWorker } from '../shared/twitterAnalyzer/tweetCheckUserQueue';
-import { tweetStatsWorker } from '../shared/twitterAnalyzer/tweetStatsQueues';
+} from './services/loyalty/additionalProgram/updateProgress';
+import { removeOldBotometerRecords } from './services/twitterAnalyzer/botometerRequestCounter';
+import { tweetCheckUserWorker } from './services/twitterAnalyzer/tweetCheckUserQueue';
+import { tweetStatsWorker } from './services/twitterAnalyzer/tweetStatsQueues';
+import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
+import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 import { getConfig } from './config';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
 const ON_MIDNIGHT = '0 0 * * *';
+const START_OF_THE_MOUNTH = '0 0 1 * *';
 
 const EVERY_12_SECONDS = '*/12 * * * * *';
 const EVERY_5_SECONDS = '*/5 * * * * *';
 
-const { UPDATE_LOYALTY_PROGRESS_PERIOD, REMOVE_BOTOMETER_REQUEST_PERIOD } = getConfig();
+const EVERY_5_MINUTE = '*/5 * * * *';
+
+const { UPDATE_LOYALTY_PROGRESS_PERIOD, REMOVE_BOTOMETER_REQUEST_PERIOD, LOYALTY_HANDLER_PERIOD } = getConfig();
 
 export const runCronJobs = () => {
   schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
@@ -57,5 +62,22 @@ export const runCronJobs = () => {
     } catch (error) {
       log.error(error, 'happen error: tweetCheckUserWorker');
     }
+  });
+
+  schedule(
+    UPDATE_LOYALTY_PROGRESS_PERIOD,
+    async () =>
+      await updateAdditionalProgramProgress().catch((error) =>
+        log.error(error, 'happen error: updateAdditionalProgramProgress'),
+      ),
+  );
+
+  schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
+    log.info('start handleCompletedLoyaltyProjects');
+    handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
+  });
+
+  schedule(START_OF_THE_MOUNTH, async () => {
+    setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
   });
 };
