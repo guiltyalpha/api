@@ -46,7 +46,7 @@ describe('test admin loyalty project endpoints', () => {
         createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
       ),
     );
-    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+    //await db.deleteById(LoyaltyTask, loyaltyTask.id);
   });
 
   test('update Fulfilled to VisitLink LoyaltyTask', async () => {
