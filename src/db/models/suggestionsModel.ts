@@ -14,6 +14,15 @@ class SuggestionsModel {
     const suggestion = getRepository(Suggestion).create(createSuggestion);
     return getRepository(Suggestion).save(suggestion);
   }
+
+  countByInvestorAndTaskId(investorId: number, loyaltyTaskId: number) {
+    return getRepository(Suggestion).count({
+      where: {
+        loyaltyTaskId,
+        investorId,
+      },
+    });
+  }
 }
 
 export const suggestionsModel = new SuggestionsModel();
