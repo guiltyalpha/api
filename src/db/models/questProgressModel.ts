@@ -15,6 +15,15 @@ class QuestProgressModel {
       },
     });
   }
+  getByInvestorIdAndProjectIdWithRelations(investorId: number, loyaltyProjectId: number, relations: string[]) {
+    return getRepository(QuestProgress).findOne({
+      where: {
+        investorId,
+        loyaltyProjectId,
+      },
+      relations,
+    });
+  }
 
   create(createQuestProgress: CreateQuestProgress) {
     const questProgress = getRepository(QuestProgress).create(createQuestProgress);

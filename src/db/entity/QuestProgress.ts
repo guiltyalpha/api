@@ -2,7 +2,8 @@ import { Column, JoinColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDa
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
 import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
-import { QuestCompletedTwitterTasks } from './QuestCompletedTwitterTasks';
+import { QuestCompletedTasks } from './QuestCompletedTasks';
+import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { Suggestion } from './Suggestion';
 
 @Entity()
@@ -34,9 +35,12 @@ export class QuestProgress {
   @OneToMany(() => Suggestion, (s) => s.investor)
   suggestions?: Suggestion[];
 
+  @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
+  questCompletedTasks?: QuestCompletedTasks[];
+
   @OneToMany(() => QuestCompletedFulfilledTasks, (s) => s.questProgress)
   questCompletedFulfilledTasks?: QuestCompletedFulfilledTasks[];
 
-  @OneToMany(() => QuestCompletedTwitterTasks, (s) => s.questProgress)
-  questCompletedTwitterTasks?: QuestCompletedTwitterTasks[];
+  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
+  questCompletedTwitterUnlimitedTasks?: QuestCompletedTwitterUnlimitedTasks[];
 }
