@@ -10,6 +10,9 @@ export class DiscordToken {
   @Column('varchar')
   discordId!: string;
 
+  @Column('varchar', { nullable: true })
+  discordUsername!: string;
+
   @Column('varchar')
   accessToken!: string;
 

@@ -241,6 +241,36 @@ export class MainConfigDto {
   @IsInt()
   @IsNotEmpty()
   BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_SID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_AUTH_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_VERIFY_SERVICE!: string;
 }
 
 interface MergedConfig extends MainConfigDto {}

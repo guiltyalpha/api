@@ -7,9 +7,7 @@ import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dt
 
 const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
-  project.avatar = data.avatar;
   project.backgroundImage = data.backgroundImage;
-  project.media = data.media;
   project.projectDescription = data.projectDescription;
   project.projectName = data.projectName;
   project.shortDescription = data.shortDescription;
@@ -26,7 +24,7 @@ export const getLoyaltyProjects = async () => {
 };
 
 export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
-  return getRepository(LoyaltyProject).findOne({ where: { id }, relations: ['loyaltyTasks'] });
+  return getRepository(LoyaltyProject).find({ where: { id }, relations: ['loyaltyTasks'] });
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
