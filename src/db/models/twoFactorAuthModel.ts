@@ -21,6 +21,10 @@ class TwoFactorAuthModel {
     return getRepository(TwoFactorAuth).save(record);
   }
 
+  updateSaving(record: TwoFactorAuth) {
+    return getRepository(TwoFactorAuth).save(record);
+  }
+
   async confirm(investorId: number) {
     const record = await this.findByInvestorId(investorId);
     if (!record) throw new Error('record by investorId not found');
