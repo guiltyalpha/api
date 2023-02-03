@@ -17,7 +17,7 @@ export const connect2FA = async (investorId: number, phoneNumber: string) => {
   if (twoFactorRecord && twoFactorRecord.confirmed)
     throw new BadRequestError(BadRequestTypes.TwoFactorAuthAlreadyConnected);
 
-  if (!twoFactorRecord) await saveTwoFactorRecord(investorId, phoneNumber);
+  await saveTwoFactorRecord(investorId, phoneNumber);
 
   const { isLimitUsed } = await getLimitInfo(investorId);
   if (isLimitUsed) throw new RateLimitError('Limit sms is used');
