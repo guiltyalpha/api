@@ -1,5 +1,5 @@
-import { CalculatedRuleDto } from '../../types/interfaces/loyaltyProjectTokensEarnRuleDto';
-import { loyaltyProjectTokensEarnRuleModel } from '../../../db/models/loyaltyProjectTokensEarnRuleModel';
+import { CalculatedRuleDto } from '../types/interfaces/loyaltyProjectTokensEarnRuleDto';
+import { loyaltyProjectTokensEarnRuleModel } from '../../db/models/loyaltyProjectTokensEarnRuleModel';
 
 export const calculateProfitTable = async (tokensAmount: number): Promise<CalculatedRuleDto[]> => {
   const response: CalculatedRuleDto[] = [];

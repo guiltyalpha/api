@@ -5,7 +5,9 @@ import { getConfig } from './config';
 import { removeOldBotometerRecords } from './services/twitterAnalyzer/botometerRequestCounter';
 import { tweetCheckUserWorker } from './services/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from './services/twitterAnalyzer/tweetStatsQueues';
-import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './services/updateProgress';
+import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './services/loyalty/updateProgress';
+import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
+import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
@@ -59,12 +61,12 @@ export const runCronJobs = () => {
     }
   });
 
-  // schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
-  //   log.info('start handleCompletedLoyaltyProjects');
-  //   handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
-  // });
+  schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
+    log.info('start handleCompletedLoyaltyProjects');
+    handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
+  });
 
-  // schedule(START_OF_THE_MOUNTH, async () => {
-  //   setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
-  // });
+  schedule(START_OF_THE_MOUNTH, async () => {
+    setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
+  });
 };

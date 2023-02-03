@@ -1,5 +1,5 @@
-import { calculateProfitTable } from './loyaltyProjectTokensEarnRule';
-import { updateTokensStorage } from '../tokenStorage';
+import { calculateProfitTable } from '../../../shared/services/loyaltyProjectTokensEarnRule';
+import { updateTokensStorage } from '../../../shared/services/tokenStorage';
 
 import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
 import { referralInfoModel } from '../../../db/models/referralInfoModel';

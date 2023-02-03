@@ -12,7 +12,7 @@ import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
   updateTweetStatsAdditionalProgramData,
-} from '../updateProgress/loyaltyProjectProgress';
+} from '../loyalty/updateProgress/loyaltyProjectProgress';
 
 import { sortTwitterUsers } from './botometer';
 
@@ -24,17 +24,14 @@ export const tweetStatsWorker = async () => {
       getAllTasksFromQueue(Queues.likes),
       getAllTasksFromQueue(Queues.reTweets),
     ]);
-    log.info('Start handle likes tasks');
     await Promise.allSettled(
       likesMessages.map((message) => tweetStatsHandler(TweetStatsTypeEnum.Likes, message.ReceiptHandle, message.Body)),
     );
-    log.info('Stop likes and Start handle reTweets tasks');
     await Promise.allSettled(
       reTweetsMessages.map((message) =>
         tweetStatsHandler(TweetStatsTypeEnum.ReTweets, message.ReceiptHandle, message.Body),
       ),
     );
-    log.info('Stop handle reTweets tasks');
   } catch (error) {
     log.error(error, 'Error with tweetStatsWorker');
   }
@@ -103,14 +100,6 @@ const getNewUsers = async (type: TweetStatsTypeEnum, investorId: number, checkin
   );
   const statsUsersData = await getUsersData(type, checkingTweetData);
   const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id));
-
-  log.info(
-    `${type} | OLD USERS: ${statsUsersData.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
-  );
-  log.info(
-    newUsers,
-    `${type} | NEW USERS: ${newUsers.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
-  );
 
   return {
     newUsers,
@@ -194,15 +183,6 @@ const saveNewUsersAndAddInCheckQueue = async (
 
     log.info(
       `checkedUsers: ${checkedUsers.length} | uncheckedUsers: ${uncheckedUsers.length} | tweetId:${onCheckingData.tweetId} | progressId: ${onCheckingData.loyaltyProgressId}`,
-    );
-
-    log.info(
-      checkedUsers,
-      `CHECKED USERS | progressId: ${onCheckingData.loyaltyProgressId} | taskId: ${onCheckingData.loyaltyTaskId}`,
-    );
-    log.info(
-      uncheckedUsers,
-      `UNCHECKED USERS | progressId: ${onCheckingData.loyaltyProgressId} | taskId: ${onCheckingData.loyaltyTaskId}`,
     );
 
     if (uncheckedUsers.length > 0) {

@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
-import { LoyaltyProjectProgress } from '../../../db/entity';
-import { AnalyzingData } from '../../../shared/types/interfaces';
-import { tweetAnalyzerService } from '../twitterAnalyzer';
+import { LoyaltyProjectProgress } from '../../../../db/entity';
+import { AnalyzingData } from '../../../../shared/types/interfaces';
+import { tweetAnalyzerService } from '../../twitterAnalyzer';
 
 import {
   groupProgressByInvestor,

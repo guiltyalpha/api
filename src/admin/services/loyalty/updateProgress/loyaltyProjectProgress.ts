@@ -1,13 +1,13 @@
 import { getRepository } from 'typeorm';
 
-import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../db/entity';
-import { logger } from '../../../shared/logger';
-import { TweetStatsTypeEnum, UserStatsObject } from '../../../shared/types/interfaces';
+import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../../db/entity';
+import { logger } from '../../../../shared/logger';
+import { TweetStatsTypeEnum, UserStatsObject } from '../../../../shared/types/interfaces';
 import {
   AdditionalLoyaltyTaskBody,
   AdditionalProgramProgress,
   TweetStatsRecord,
-} from '../../../shared/types/interfaces/loyalty';
+} from '../../../../shared/types/interfaces/loyalty';
 
 import { getPointsPerActivity } from './helpers';
 
@@ -106,7 +106,6 @@ export const updateLoyaltyAdditionalProgramProgress = async (
   if (!additionalProgram) return;
 
   log.info(
-    checkedUsers,
     `Save points in progress | loyaltyProgressId: ${loyaltyProgressId} | loyaltyTaskId: ${loyaltyTaskId} | type: ${type}`,
   );
 

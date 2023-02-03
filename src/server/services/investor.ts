@@ -6,7 +6,7 @@ import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'un
 import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
-import { updateTokensStorage } from './tokenStorage';
+import { updateTokensStorage } from '../../shared/services/tokenStorage';
 import { telegramUserModel } from '../models/telegramUserModel';
 import {
   discordTokenModel,
@@ -313,9 +313,9 @@ const gropByRank = (referrals: ReferralInfo[]) => {
         return rank.name == referral.referralRanksRule?.name;
       });
       if (rankIndex > -1) {
-        console.log('ranks[rankIndex].gropVolume', ranks[rankIndex].gropVolume)
-        console.log('referral.groupVolume', referral.groupVolume)
-        console.log('referral.personalVolume', referral.personalVolume)
+        console.log('ranks[rankIndex].gropVolume', ranks[rankIndex].gropVolume);
+        console.log('referral.groupVolume', referral.groupVolume);
+        console.log('referral.personalVolume', referral.personalVolume);
         ranks[rankIndex].total += 1;
         ranks[rankIndex].gropVolume = Number(
           (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolume).toFixed(2),
@@ -328,7 +328,7 @@ const gropByRank = (referrals: ReferralInfo[]) => {
         });
       }
     }
-       console.log('ranks', ranks)
+    console.log('ranks', ranks);
   });
 
   return ranks;
