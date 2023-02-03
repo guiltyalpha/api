@@ -41,10 +41,15 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
+  console.log(investor.createdAt);
+  console.log(new Date(investor.createdAt).getTime());
+
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
+    investorCreatingTime: new Date(investor.createdAt).getTime(),
+    activeQuests: investor.loyaltyProjectProgresses.length,
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
@@ -313,9 +318,9 @@ const gropByRank = (referrals: ReferralInfo[]) => {
         return rank.name == referral.referralRanksRule?.name;
       });
       if (rankIndex > -1) {
-        console.log('ranks[rankIndex].gropVolume', ranks[rankIndex].gropVolume)
-        console.log('referral.groupVolume', referral.groupVolume)
-        console.log('referral.personalVolume', referral.personalVolume)
+        console.log('ranks[rankIndex].gropVolume', ranks[rankIndex].gropVolume);
+        console.log('referral.groupVolume', referral.groupVolume);
+        console.log('referral.personalVolume', referral.personalVolume);
         ranks[rankIndex].total += 1;
         ranks[rankIndex].gropVolume = Number(
           (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolume).toFixed(2),
@@ -328,7 +333,7 @@ const gropByRank = (referrals: ReferralInfo[]) => {
         });
       }
     }
-       console.log('ranks', ranks)
+    console.log('ranks', ranks);
   });
 
   return ranks;
