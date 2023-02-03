@@ -1,32 +1,48 @@
 import { getRepository } from 'typeorm';
 
+import { LoyaltyProjectProgress, Suggestion } from '../../../db/entity';
+import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
+import { TwitterToken } from '../../../db/entity/TwitterTokens';
+import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
-import { DiscordToken, LoyaltyProject, LoyaltyProjectProgress, TwitterToken } from '../../../db/entity';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
 
   const progresses = await getRepository(LoyaltyProjectProgress).find({
     where: { loyaltyProjectId: id },
-    relations: ['investor', 'suggestions'],
+    relations: ['investor'],
   });
+
   for (const progress of progresses) {
     const suggestionTasks: any[] = [];
-    progress.suggestions.forEach((task) => {
-      const encodedEmail = progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
-      suggestionTasks.push({
-        Email: encodedEmail ? decryptData(task.email) : task.email,
-        description: task.description,
-      });
+    const suggestions = await getRepository(Suggestion).find({
+      where: { loyaltyProjectProgressId: progress.id },
     });
-
+    suggestions.forEach((task) => {
+      console.log(progress.id);
+      console.log(task.loyaltyProjectProgressId);
+      console.log(task.loyaltyProjectProgressId == progress.id);
+      if (task.loyaltyProjectProgressId == progress.id) {
+        suggestionTasks.push({
+          Email: task.email,
+          description: task.description,
+        });
+      }
+    });
+    console.log(suggestionTasks);
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
-    const encodedWallet = progress.investor.wallet ? progress.investor.wallet.split(':').length > 1 : false;
+    let encodedWallet;
+    if (progress.investor.wallet) {
+      encodedWallet = progress.investor.wallet.split(':').length > 1;
+    }
+
     const investorData = {
+      id: progress.investor.id,
       Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
-      suggestionTasks: suggestionTasks,
+      suggestionTasks,
       'Points earned': progress.earnedPoints,
     };
 

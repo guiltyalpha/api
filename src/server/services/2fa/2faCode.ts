@@ -1,10 +1,14 @@
 import { twoFactorAuthModel } from '../../../db/models/twoFactorAuthModel';
 
 export const saveTwoFactorRecord = async (investorId: number, phoneNumber: string) => {
-  return twoFactorAuthModel.save({
-    investorId,
-    phoneNumber,
-  });
+  const record = await twoFactorAuthModel.findByInvestorId(investorId);
+  if (!record)
+    return twoFactorAuthModel.save({
+      investorId,
+      phoneNumber,
+    });
+  record.phoneNumber = phoneNumber;
+  return twoFactorAuthModel.updateSaving(record);
 };
 
 export const getTwoFactorRecordByInvestorId = async (investorId: number) => {
