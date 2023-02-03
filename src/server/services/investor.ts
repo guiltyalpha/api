@@ -41,9 +41,6 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
-  console.log(investor.createdAt);
-  console.log(new Date(investor.createdAt).getTime());
-
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
     referralInfo: referralInfo,
