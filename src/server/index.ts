@@ -2,7 +2,6 @@ import { getConfig } from './config';
 import { logger } from './../shared/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
-import { runCronJobs } from './cronJobs';
 
 const log = logger(__filename);
 
@@ -15,8 +14,6 @@ const log = logger(__filename);
     port: config.DB_PORT,
     username: config.DB_USER,
   });
-
-  runCronJobs();
 
   const httpServer = server.listen(config.APP_PORT); //for websocket connection
 
