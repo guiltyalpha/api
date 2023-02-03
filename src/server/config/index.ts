@@ -35,21 +35,6 @@ class ConfigDto extends MainConfigDto {
   REFLINK_ENCRYPTION_KEY!: string;
 
   @Expose()
-  @IsString()
-  @IsNotEmpty()
-  UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  LOYALTY_HANDLER_PERIOD!: string;
-
-  @Expose()
   @IsNumber()
   @IsOptional()
   NEW_USER_DAYES_RANGE!: number;

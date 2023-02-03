@@ -1,6 +1,6 @@
-import { LoyaltyProjectProgress } from '../../../../../db/entity';
-import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
-import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask } from '../../../../../shared/types/interfaces/loyalty';
+import { LoyaltyProjectProgress } from '../../../db/entity';
+import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask } from '../../../shared/types/interfaces/loyalty';
 import { calculateTaskOldAdditionalPoints } from './helpers';
 
 export const updateOldLoyaltyProgress = async (

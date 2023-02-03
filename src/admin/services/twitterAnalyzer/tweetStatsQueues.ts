@@ -8,12 +8,12 @@ import {
   UserStatsObject,
 } from '../../../shared/types/interfaces';
 import { TweetStatsRecord } from '../../../shared/types/interfaces/loyalty';
-
 import {
   getAdditionalProgramData,
   updateLoyaltyAdditionalProgramProgress,
   updateTweetStatsAdditionalProgramData,
-} from '../loyalty/additionalProgram/updateProgress/loyaltyProjectProgress';
+} from '../updateProgress/loyaltyProjectProgress';
+
 import { sortTwitterUsers } from './botometer';
 
 const log = logger(__filename);

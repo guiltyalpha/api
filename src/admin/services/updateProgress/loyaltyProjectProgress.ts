@@ -1,12 +1,14 @@
 import { getRepository } from 'typeorm';
-import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../../../db/entity';
-import { logger } from '../../../../../shared/logger';
-import { TweetStatsTypeEnum, UserStatsObject } from '../../../../../shared/types/interfaces';
+
+import { CheckedTwitterUsers, LoyaltyProjectProgress, LoyaltyTask } from '../../../db/entity';
+import { logger } from '../../../shared/logger';
+import { TweetStatsTypeEnum, UserStatsObject } from '../../../shared/types/interfaces';
 import {
   AdditionalLoyaltyTaskBody,
   AdditionalProgramProgress,
   TweetStatsRecord,
-} from '../../../../../shared/types/interfaces/loyalty';
+} from '../../../shared/types/interfaces/loyalty';
+
 import { getPointsPerActivity } from './helpers';
 
 const log = logger(__filename);

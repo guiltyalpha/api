@@ -1,16 +1,11 @@
 import { schedule } from 'node-cron';
 
 import { logger } from '../shared/logger';
-import {
-  endAdditionalProgramHandler,
-  updateAdditionalProgramProgress,
-} from './services/loyalty/additionalProgram/updateProgress';
+import { getConfig } from './config';
 import { removeOldBotometerRecords } from './services/twitterAnalyzer/botometerRequestCounter';
 import { tweetCheckUserWorker } from './services/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from './services/twitterAnalyzer/tweetStatsQueues';
-import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
-import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
-import { getConfig } from './config';
+import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './services/updateProgress';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
@@ -64,20 +59,12 @@ export const runCronJobs = () => {
     }
   });
 
-  schedule(
-    UPDATE_LOYALTY_PROGRESS_PERIOD,
-    async () =>
-      await updateAdditionalProgramProgress().catch((error) =>
-        log.error(error, 'happen error: updateAdditionalProgramProgress'),
-      ),
-  );
+  // schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
+  //   log.info('start handleCompletedLoyaltyProjects');
+  //   handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
+  // });
 
-  schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
-    log.info('start handleCompletedLoyaltyProjects');
-    handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
-  });
-
-  schedule(START_OF_THE_MOUNTH, async () => {
-    setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
-  });
+  // schedule(START_OF_THE_MOUNTH, async () => {
+  //   setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
+  // });
 };

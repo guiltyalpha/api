@@ -1,5 +1,5 @@
-import { LoyaltyProjectProgress } from '../../../../../db/entity';
-import { AdditionalProgram, CompletedLoyaltyTask } from '../../../../../shared/types/interfaces/loyalty';
+import { LoyaltyProjectProgress } from '../../../db/entity';
+import { AdditionalProgram, CompletedLoyaltyTask } from '../../../shared/types/interfaces/loyalty';
 
 export const isNewAdditionalProgramLogic = (aTask: CompletedLoyaltyTask) => {
   return (

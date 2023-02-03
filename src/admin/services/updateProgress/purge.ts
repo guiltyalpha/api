@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
+import { LoyaltyProjectProgress } from '../../../db/entity';
 
-import { LoyaltyProjectProgress } from '../../../../../db/entity';
 import { isActiveAdditionalProgram, isNewAdditionalProgramLogic } from './helpers';
 import { getLoyaltyProjectProgressWithAdditionalProgram } from './loyaltyProjectProgress';
 
