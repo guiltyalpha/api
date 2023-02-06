@@ -14,6 +14,13 @@ const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
+  if (data.claimingStartAt) {
+    project.claimingStartAt = data.claimingStartAt;
+  }
+
+  if (data.claimingEndAt) {
+    project.claimingEndAt = data.claimingEndAt;
+  }
 
   if (project.verificationIcon) {
     project.verificationIcon = data.verificationIcon;

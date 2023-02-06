@@ -32,6 +32,12 @@ export class LoyaltyProject {
   @Column('timestamp', { nullable: true })
   endAt!: Date;
 
+  @Column('timestamp', { nullable: true })
+  claimingStartAt!: Date;
+
+  @Column('timestamp', { nullable: true })
+  claimingEndAt!: Date;
+
   @Column('varchar', {
     unique: false,
   })

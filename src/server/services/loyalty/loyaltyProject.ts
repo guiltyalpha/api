@@ -12,7 +12,6 @@ import { getConfig } from '../../config';
 import {
   CommonLoyaltyTaskType,
   GetLoyaltyProject,
-  GetLoyaltyProjects,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
@@ -21,7 +20,7 @@ const log = logger(__filename);
 
 const { S3_BUCKET } = getConfig();
 
-export const getLoyaltyProjects = async (): Promise<GetLoyaltyProjects> => {
+export const getLoyaltyProjects = async (): Promise<GetLoyaltyProject[]> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
@@ -32,9 +31,7 @@ export const getLoyaltyProjects = async (): Promise<GetLoyaltyProjects> => {
   const response: GetLoyaltyProject[] = [];
 
   loyaltyProjects.forEach((loyaltyProject) => {
-    const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
-
-    const dashboardProject = getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks);
+    const dashboardProject = getBaseProjectInfo(loyaltyProject);
 
     response.push(dashboardProject);
   });
@@ -75,7 +72,7 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
   }
 };
 
-function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: LoyaltyTask[]) {
+function getBaseProjectInfo(loyaltyProject: LoyaltyProject) {
   return {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
@@ -86,6 +83,8 @@ function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: 
     verificationIcon: loyaltyProject.verificationIcon,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
+    claimingStartAt: loyaltyProject.claimingStartAt,
+    claimingEndAt: loyaltyProject.claimingEndAt,
     media: loyaltyProject.media,
     rewards: {
       ag: loyaltyProject.tokensAmount,

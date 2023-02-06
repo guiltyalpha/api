@@ -160,30 +160,25 @@ export enum LoyaltyTaskStatus {
   MultipleDone = 'multipleDone',
 }
 
-export interface GetLoyaltyProjects {
-  participated: LoyaltyProject[];
-  all: LoyaltyProject[];
-  taskTypes: string[];
-}
+// export interface GetLoyaltyProjects {
+//   participated: LoyaltyProject[];
+//   all: LoyaltyProject[];
+//   taskTypes: string[];
+// }
 
 export interface GetLoyaltyProject {
   id: number;
+  linkTitle: string | null;
   bucket: string;
-  previewImage: string;
   projectName: string;
-  shortDescription: string;
-  projectDescription?: string;
-  backgroundImage: string | null;
+  projectDescription: string;
+  logo: string | null;
+  verificationIcon: boolean;
   startAt: Date | null;
   endAt: Date | null;
-  linkTitle: string | null;
-  loyaltyTasks?: LoyaltyTaskDashboard[];
   rewards: {
-    ag_: number;
-    earned: number;
-    available?: number;
+    ag: number;
   };
-  taskTypes: string[];
 }
 
 export interface LoyaltyTaskDashboard {

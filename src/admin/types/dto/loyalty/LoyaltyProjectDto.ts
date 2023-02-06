@@ -7,10 +7,10 @@ export class CreateLoyaltyProjectDto {
   logo?: string | null;
   startAt!: Date;
   endAt!: Date;
+  claimingStartAt?: Date;
+  claimingEndAt?: Date;
   verificationIcon!: boolean;
-  // backgroundImage!: string | null;
   shortDescription!: string;
-  // previewImage!: string;
   linkTitle!: string;
   tokensAmount?: number;
   media?: MediaDto | null;
@@ -22,10 +22,10 @@ export class UpdateLoyaltyProjectDto {
   projectDescription?: string | null;
   startAt?: Date | null;
   endAt?: Date | null;
+  claimingStartAt?: Date;
+  claimingEndAt?: Date;
   verificationIcon?: boolean;
-  // backgroundImage?: string | null;
   shortDescription?: string | null;
-  // previewImage?: string | null;
   tokensAmount?: number;
   linkTitle?: string | null;
   media?: MediaDto | null;
