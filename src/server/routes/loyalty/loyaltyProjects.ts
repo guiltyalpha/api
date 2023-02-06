@@ -11,8 +11,7 @@ const { APP_SECRET } = getConfig();
 
 loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
-    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProjects = await getLoyaltyProjects(investorId);
+    const loyaltyProjects = await getLoyaltyProjects();
     res.send(loyaltyProjects);
   } catch (err) {
     next(err);

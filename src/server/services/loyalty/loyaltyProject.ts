@@ -21,7 +21,7 @@ const log = logger(__filename);
 
 const { S3_BUCKET } = getConfig();
 
-export const getLoyaltyProjects = async (investorId: number | undefined): Promise<GetLoyaltyProjects> => {
+export const getLoyaltyProjects = async (): Promise<GetLoyaltyProjects> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
@@ -29,38 +29,14 @@ export const getLoyaltyProjects = async (investorId: number | undefined): Promis
     relations: ['loyaltyTasks'],
   });
 
-  const investor = await getRepository(Investor).findOne({
-    where: { id: investorId },
-    relations: ['loyaltyProjectProgresses'],
-  });
-
-  const response: GetLoyaltyProjects = {
-    participated: [],
-    all: [],
-    taskTypes: [],
-  };
+  const response: GetLoyaltyProject[] = [];
 
   loyaltyProjects.forEach((loyaltyProject) => {
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
-    const taskTypes = getTasksTypes(actualLoyaltyTasks);
-    response.taskTypes = [...new Set([...response.taskTypes, ...taskTypes])];
+    const dashboardProject = getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks);
 
-    const loyaltyProjectProgress = investor?.loyaltyProjectProgresses.find(
-      (lpp) => lpp.loyaltyProjectId === loyaltyProject.id,
-    );
-
-    const dashboardProject = {
-      ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
-      tasks: calculateProjectTasksCount(actualLoyaltyTasks, loyaltyProjectProgress),
-      points: calculateProjectPointsCount(loyaltyProject, actualLoyaltyTasks, loyaltyProjectProgress),
-    };
-
-    if (loyaltyProjectProgress) {
-      response.participated.push(dashboardProject);
-    } else {
-      response.all.push(dashboardProject);
-    }
+    response.push(dashboardProject);
   });
   return response;
 };
@@ -114,7 +90,6 @@ function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: 
     rewards: {
       ag: loyaltyProject.tokensAmount,
     },
-    taskTypes: getTasksTypes(actualLoyaltyTasks),
   };
 }
 

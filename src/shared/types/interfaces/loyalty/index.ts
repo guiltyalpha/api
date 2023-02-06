@@ -178,12 +178,8 @@ export interface GetLoyaltyProject {
   endAt: Date | null;
   linkTitle: string | null;
   loyaltyTasks?: LoyaltyTaskDashboard[];
-  tasks: {
-    total: number;
-    done: number;
-  };
-  points: {
-    total: number;
+  rewards: {
+    ag_: number;
     earned: number;
     available?: number;
   };
