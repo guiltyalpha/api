@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyTask, LoyaltyProject, LoyaltyProjectProgress, Investor } from '../../../../db/entity';
+import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { saveQuestProgress } from '../questProgress';
@@ -20,8 +20,8 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
   result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
 
   if (result.status) {
-    await saveQuestProgress(investor, loyaltyTask, requestBody);
-    // result.body = await getTasksBody(loyaltyTask, investor.id, loyaltyProjectProgress);
+    const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
+    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor);
   }
   return result;
 };
@@ -57,13 +57,10 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 
 export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
-  investorId?: number,
-  loyaltyProjectProgress?: LoyaltyProjectProgress,
+  investorId: number | undefined,
+  questProgressByInvestor: QuestProgress | undefined,
 ) => {
-  const completedTaskData = loyaltyProjectProgress?.completedLoyaltyTasks.find(
-    (clt) => clt.loyaltyTaskId === loyaltyTask.id,
-  );
-  return loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investorId);
+  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
 };
 
 export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {

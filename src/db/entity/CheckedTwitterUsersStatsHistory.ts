@@ -2,6 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 
 import { TweetStatsTypeEnum } from '../../shared/types/interfaces';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
+import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 
 @Entity()
 export class CheckedTwitterUsersStatsHistory {
@@ -24,4 +25,10 @@ export class CheckedTwitterUsersStatsHistory {
   checkedTwitterUsers!: CheckedTwitterUsers;
   @Column({ nullable: false })
   checkedTwitterUsersId!: number;
+
+  @ManyToOne(() => QuestCompletedTwitterUnlimitedTasks, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  questCompletedTwitterUnlimitedTasks!: QuestCompletedTwitterUnlimitedTasks;
+  @Column({ nullable: false })
+  questCompletedTwitterUnlimitedTasksId!: number;
 }

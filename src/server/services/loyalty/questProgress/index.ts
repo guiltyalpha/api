@@ -14,6 +14,14 @@ export const saveQuestProgress = async (investor: Investor, loyaltyTask: Loyalty
   questProgress.earnedPoints += loyaltyTask.points;
 
   await questProgressModel.update(questProgress);
+
+  return await questProgressModel.getByInvestorIdAndProjectIdWithRelations(investor.id, loyaltyTask.loyaltyProjectId, [
+    'questCompletedTasks',
+    'questCompletedFulfilledTasks',
+    'suggestions',
+    'questCompletedTwitterUnlimitedTasks',
+    'questCompletedTwitterUnlimitedTasks.checkedTwitterUsersStatsHistory',
+  ]);
 };
 
 const getQuestProgress = async (investorId: number, loyaltyProjectId: number) => {

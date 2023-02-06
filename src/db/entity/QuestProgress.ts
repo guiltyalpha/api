@@ -32,7 +32,7 @@ export class QuestProgress {
   @UpdateDateColumn()
   updatedDate!: Date;
 
-  @OneToMany(() => Suggestion, (s) => s.investor)
+  @OneToMany(() => Suggestion, (s) => s.questProgress)
   suggestions?: Suggestion[];
 
   @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)

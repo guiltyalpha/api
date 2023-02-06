@@ -1,4 +1,5 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 
@@ -35,4 +36,7 @@ export class QuestCompletedTwitterUnlimitedTasks {
   loyaltyTask!: LoyaltyTask;
   @Column({ nullable: false })
   loyaltyTaskId!: number;
+
+  @OneToMany(() => CheckedTwitterUsersStatsHistory, (s) => s.questCompletedTwitterUnlimitedTasks)
+  checkedTwitterUsersStatsHistory?: CheckedTwitterUsersStatsHistory[];
 }

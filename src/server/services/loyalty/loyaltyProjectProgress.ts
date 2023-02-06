@@ -1,7 +1,11 @@
 import { getRepository, In } from 'typeorm';
 
-import { LoyaltyProjectProgress, Investor, LoyaltyTask } from '../../../db/entity';
-import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask } from '../../../shared/types/interfaces/loyalty';
+import { LoyaltyProjectProgress, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
+import {
+  AdditionalLoyaltyTaskBody,
+  CompletedLoyaltyTask,
+  LoyaltyTaskType,
+} from '../../../shared/types/interfaces/loyalty';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from './additionalProgram/updateProgress/helpers';
 
@@ -31,6 +35,35 @@ export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyPr
   }
 
   return { updatedProgress: progress, isChanged };
+};
+
+export const getCompletedTaskFromQuestProgress = (
+  loyaltyTask: LoyaltyTask,
+  questProgressByInvestor: QuestProgress | undefined,
+) => {
+  if (!questProgressByInvestor) return undefined;
+
+  switch (loyaltyTask.type) {
+    case LoyaltyTaskType.Fulfilled:
+      return questProgressByInvestor.questCompletedFulfilledTasks?.find(
+        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
+      );
+    case LoyaltyTaskType.Email:
+    case LoyaltyTaskType.Suggestion:
+      return questProgressByInvestor.suggestions?.find((aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id);
+
+    case LoyaltyTaskType.MultipleSuggestion:
+      return questProgressByInvestor.suggestions?.filter((aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id);
+
+    case LoyaltyTaskType.MentionTwitter:
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
+      return questProgressByInvestor.questCompletedTwitterUnlimitedTasks?.find(
+        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
+      );
+
+    default:
+      return questProgressByInvestor.questCompletedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
+  }
 };
 
 const calculateAdditionalProgramTaskPoints = async (progressForUndone: CompletedLoyaltyTask[]) => {

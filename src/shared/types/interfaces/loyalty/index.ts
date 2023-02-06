@@ -89,7 +89,6 @@ export interface LoyaltyProject {
   points: {
     total: number;
     earned: number;
-    available: number;
   };
 }
 
@@ -102,8 +101,8 @@ export type AdditionalProgramProgress = {
   earnedPoints?: number;
   tweetId: string;
   additionalProgramEndAt: Date;
-  likes?: number | TweetStatsRecord;
-  reTweets?: number | TweetStatsRecord;
+  likes?: TweetStatsRecord;
+  reTweets?: TweetStatsRecord;
 };
 
 export type TweetStatsRecord = {
@@ -185,7 +184,6 @@ export interface GetLoyaltyProject {
   points: {
     total: number;
     earned: number;
-    available?: number;
   };
   taskTypes: string[];
 }

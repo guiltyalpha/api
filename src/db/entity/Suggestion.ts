@@ -47,7 +47,7 @@ export class Suggestion {
 
   @ManyToOne(() => QuestProgress, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  questProgress?: LoyaltyProjectProgress;
+  questProgress?: QuestProgress;
   @Column({ nullable: true })
   questProgressId!: number;
 

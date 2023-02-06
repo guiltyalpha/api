@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { QuestCompletedFulfilledTasks, QuestCompletedTasks } from '../entity';
+import { QuestCompletedFulfilledTasks } from '../entity';
 
 interface CreateQuestCompletedFulfilledTasksData {
   loyaltyTaskId: number;
@@ -13,11 +13,11 @@ class QuestCompletedFulfilledTasksModel {
       ...createQuestCompletedFulfilledTask,
       completedAt: new Date(),
     });
-    return getRepository(QuestCompletedTasks).save(questCompletedFulfilledTask);
+    return getRepository(QuestCompletedFulfilledTasks).save(questCompletedFulfilledTask);
   }
 
   getByQuestProgressIdAndLoyaltyTaskId(questProgressId: number, loyaltyTaskId: number) {
-    return getRepository(QuestCompletedTasks).findOne({
+    return getRepository(QuestCompletedFulfilledTasks).findOne({
       where: {
         questProgressId,
         loyaltyTaskId,

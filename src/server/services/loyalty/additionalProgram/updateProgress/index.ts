@@ -7,14 +7,12 @@ import {
   groupProgressByInvestor,
   isActiveAdditionalProgram,
   isNewAdditionalProgramLogic,
-  isOldAdditionalProgramLogic,
   taskMapperForChecking,
 } from './helpers';
 import {
   getEndedAdditionalProgramLoyaltyProgress,
   getLoyaltyProjectProgressWithAdditionalProgram,
 } from './loyaltyProjectProgress';
-import { updateOldLoyaltyProgress } from './oldProgressLogic';
 import { isTimeForPurge, purgeAdditionalProgramStatsUsers } from './purge';
 
 export const updateAdditionalProgramProgress = async () => {
@@ -25,8 +23,8 @@ export const updateAdditionalProgramProgress = async () => {
   const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
   handleProgresses(loyaltyProjectProgress);
 
-  // handle tasks without analyze
-  oldHandlerProgress(loyaltyProjectProgress);
+  // // handle tasks without analyze
+  // oldHandlerProgress(loyaltyProjectProgress);
 };
 
 export const endAdditionalProgramHandler = async () => {
@@ -108,20 +106,20 @@ const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[], isPu
 
 const oldHandlerProgress = (loyaltyProjectProgress: LoyaltyProjectProgress[], isPurged?: boolean) => {
   // handle tasks without analyze
-  loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-    const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
-      (aTask) =>
-        (isPurged && isOldAdditionalProgramLogic(aTask)) ||
-        (isActiveAdditionalProgram(aTask) && isOldAdditionalProgramLogic(aTask)),
-    );
-    if (tasksWithAdditionalProgram.length > 0) {
-      const { updatedLoyaltyProgress, isChangedValues } = await updateOldLoyaltyProgress(
-        loyaltyProgress,
-        tasksWithAdditionalProgram,
-      );
-      if (isChangedValues) {
-        await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
-      }
-    }
-  });
+  // loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
+  //   const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
+  //     (aTask) =>
+  //       (isPurged && isOldAdditionalProgramLogic(aTask)) ||
+  //       (isActiveAdditionalProgram(aTask) && isOldAdditionalProgramLogic(aTask)),
+  //   );
+  //   if (tasksWithAdditionalProgram.length > 0) {
+  //     const { updatedLoyaltyProgress, isChangedValues } = await updateOldLoyaltyProgress(
+  //       loyaltyProgress,
+  //       tasksWithAdditionalProgram,
+  //     );
+  //     if (isChangedValues) {
+  //       await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
+  //     }
+  //   }
+  // });
 };
