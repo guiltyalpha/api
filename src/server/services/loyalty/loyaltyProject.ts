@@ -39,7 +39,6 @@ export const getLoyaltyProjects = async (investorId: number | undefined): Promis
         'questCompletedFulfilledTasks',
         'suggestions',
         'questCompletedTwitterUnlimitedTasks',
-        'questCompletedTwitterUnlimitedTasks.checkedTwitterUsersStatsHistory',
       ])
     : [];
 
@@ -96,13 +95,7 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      [
-        'questCompletedTasks',
-        'questCompletedFulfilledTasks',
-        'suggestions',
-        'questCompletedTwitterUnlimitedTasks',
-        'questCompletedTwitterUnlimitedTasks.checkedTwitterUsersStatsHistory',
-      ],
+      ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
     );
 
     const response: GetLoyaltyProject = {

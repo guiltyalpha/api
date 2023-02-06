@@ -193,24 +193,11 @@ const getAdditionalProgramBodyResponse = (
 ) => {
   if (!taskAdditionalProgram || !completedTask) return false;
 
-  const likeStats =
-    completedTask.checkedTwitterUsersStatsHistory?.filter((stat) => stat.type === TweetStatsTypeEnum.Likes) || [];
-
-  const likeEarned = likeStats.reduce((val, stat) => {
-    return val + stat.points;
-  }, 0);
-
-  const reTweetStats =
-    completedTask.checkedTwitterUsersStatsHistory?.filter((stat) => stat.type === TweetStatsTypeEnum.ReTweets) || [];
-  const reTweetEarned = reTweetStats.reduce((val, stat) => {
-    return val + stat.points;
-  }, 0);
-
   return {
     additionalProgramEndAt: completedTask.unlimitedEndAt,
-    likes: likeStats.length,
-    reTweets: reTweetStats.length,
-    totalEarned: Math.round(taskPoints + likeEarned + reTweetEarned),
+    likes: completedTask.unlimitedLikesCount,
+    reTweets: completedTask.unlimitedReTweetsCount,
+    totalEarned: completedTask.unlimitedEarnedPoints,
     individualDuration: !!taskAdditionalProgram.individualDuration,
   };
 };

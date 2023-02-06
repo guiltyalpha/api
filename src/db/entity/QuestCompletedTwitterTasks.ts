@@ -22,6 +22,18 @@ export class QuestCompletedTwitterUnlimitedTasks {
   })
   unlimitedEarnedPoints!: number | null;
 
+  @Column('numeric', {
+    unique: false,
+    nullable: true,
+  })
+  unlimitedLikesCount!: number | null;
+
+  @Column('numeric', {
+    unique: false,
+    nullable: true,
+  })
+  unlimitedReTweetsCount!: number | null;
+
   @Column('timestamp', { nullable: true })
   unlimitedEndAt!: Date | null;
 

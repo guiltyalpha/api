@@ -97,6 +97,8 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
     loyaltyTaskId: loyaltyTask.id,
     tweetId,
     unlimitedEarnedPoints,
+    unlimitedLikesCount: 0,
+    unlimitedReTweetsCount: 0,
     unlimitedEndAt,
   });
 };
