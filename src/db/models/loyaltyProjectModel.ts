@@ -12,8 +12,24 @@ class LoyaltyProjectModel {
       .getMany();
   }
 
-  update(loyaltyProject: LoyaltyProject) {
+  getById(id: number) {
+    return getRepository(LoyaltyProject).findOne({
+      id,
+    });
+  }
+
+  create(loyaltyProject: LoyaltyProject) {
     return getRepository(LoyaltyProject).save(loyaltyProject);
+  }
+
+  update(loyaltyProject: LoyaltyProject) {
+    return getRepository(LoyaltyProject).insert(loyaltyProject);
+  }
+
+  delete(id: number) {
+    return getRepository(LoyaltyProject).delete({
+      id,
+    });
   }
 }
 

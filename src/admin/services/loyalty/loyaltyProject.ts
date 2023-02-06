@@ -1,20 +1,23 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
+import { loyaltyProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 
 const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
-  project.backgroundImage = data.backgroundImage;
+  project.logo = data.logo;
   project.projectDescription = data.projectDescription;
   project.projectName = data.projectName;
-  project.shortDescription = data.shortDescription;
-  project.previewImage = data.previewImage;
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
+
+  if (project.verificationIcon) {
+    project.verificationIcon = data.verificationIcon;
+  }
 
   return project;
 };
@@ -29,7 +32,7 @@ export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const loyaltyProject = dataToLoyaltyProject(data);
-  const savedProject = await getRepository(LoyaltyProject).save(loyaltyProject);
+  const savedProject = await loyaltyProjectModel.create(loyaltyProject);
   if (data?.loyaltyTasks && data?.loyaltyTasks.length > 0) {
     data.loyaltyTasks.forEach((taskData) => {
       createLoyaltyTask(savedProject.id, taskData);
@@ -40,24 +43,18 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
 };
 
 export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {
-  const loyaltyProjectRepository = getRepository(LoyaltyProject);
-  const loyaltyProject = await loyaltyProjectRepository.findOne({
-    id,
-  });
+  const loyaltyProject = await loyaltyProjectModel.getById(id);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
-  await loyaltyProjectRepository.save(updatedProject);
+  await loyaltyProjectModel.update(updatedProject);
 };
 
 export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {
-  const projectRepository = getRepository(LoyaltyProject);
-  const loyaltyProject = await projectRepository.findOne({
-    where: { id },
-  });
+  const loyaltyProject = await loyaltyProjectModel.getById(id);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  return projectRepository.delete({ id });
+  return loyaltyProjectModel.delete(id);
 };

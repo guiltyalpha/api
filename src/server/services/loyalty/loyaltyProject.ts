@@ -104,13 +104,16 @@ function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: 
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     bucket: S3_BUCKET,
-    previewImage: generateS3Path(loyaltyProject.previewImage),
     projectName: loyaltyProject.projectName,
-    shortDescription: loyaltyProject.shortDescription,
     projectDescription: loyaltyProject.projectDescription,
-    backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
+    logo: loyaltyProject.logo ? generateS3Path(loyaltyProject.logo) : null,
+    verificationIcon: loyaltyProject.verificationIcon,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
+    media: loyaltyProject.media,
+    rewards: {
+      ag: loyaltyProject.tokensAmount,
+    },
     taskTypes: getTasksTypes(actualLoyaltyTasks),
   };
 }

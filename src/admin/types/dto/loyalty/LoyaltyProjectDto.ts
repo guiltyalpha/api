@@ -4,13 +4,16 @@ import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 export class CreateLoyaltyProjectDto {
   projectName!: string;
   projectDescription!: string;
+  logo?: string | null;
   startAt!: Date;
   endAt!: Date;
-  backgroundImage!: string | null;
+  verificationIcon!: boolean;
+  // backgroundImage!: string | null;
   shortDescription!: string;
-  previewImage!: string;
+  // previewImage!: string;
   linkTitle!: string;
   tokensAmount?: number;
+  media?: MediaDto | null;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
 }
 
@@ -19,10 +22,11 @@ export class UpdateLoyaltyProjectDto {
   projectDescription?: string | null;
   startAt?: Date | null;
   endAt?: Date | null;
-
-  backgroundImage?: string | null;
+  verificationIcon?: boolean;
+  // backgroundImage?: string | null;
   shortDescription?: string | null;
-  previewImage?: string | null;
+  // previewImage?: string | null;
   tokensAmount?: number;
   linkTitle?: string | null;
+  media?: MediaDto | null;
 }

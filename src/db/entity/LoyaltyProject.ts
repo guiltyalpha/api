@@ -18,22 +18,7 @@ export class LoyaltyProject {
   @Column('varchar', {
     unique: false,
   })
-  shortDescription!: string;
-
-  @Column('varchar', {
-    unique: false,
-  })
   projectName!: string;
-
-  @Column('varchar', {
-    unique: false,
-  })
-  backgroundImage?: string | null;
-
-  @Column('varchar', {
-    unique: false,
-  })
-  previewImage!: string;
 
   @Column('varchar', {
     unique: false,
@@ -46,6 +31,19 @@ export class LoyaltyProject {
 
   @Column('timestamp', { nullable: true })
   endAt!: Date;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  logo?: string | null;
+
+  @Column('boolean', { default: true })
+  verificationIcon!: boolean;
+
+  @Column('jsonb', {
+    unique: false,
+  })
+  media?: Media;
 
   @Column('numeric', { default: 0 })
   tokensAmount!: number;
