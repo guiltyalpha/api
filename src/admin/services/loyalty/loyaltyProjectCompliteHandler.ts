@@ -51,9 +51,7 @@ const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
   if (referralInfo.referrersGroupIds.length > 0) {
     const referrersGroup = await referralInfoModel.getByReferrersIds(referralInfo.referrersGroupIds);
     for (const referrer of referrersGroup) {
-      referrer.groupVolume = Number(
-        (referrer.groupVolume + parseFloat((referralInfo.groupVolume + tokenAmount).toFixed(2))).toFixed(2),
-      );
+      referrer.groupVolume = parseFloat((referrer.groupVolume + tokenAmount).toFixed(2));
       await referralInfoModel.update(referrer);
     }
   }
@@ -71,7 +69,11 @@ const updateMonthlyReferralValue = async () => {
         );
         if (referral.referralRanksRule) {
           const subProfit = mainProfit - referral.referralRanksRule.profit;
-          monthlyRefferalVolume = Number((monthlyRefferalVolume + (referral.groupVolume / 100) * subProfit).toFixed(2));
+          if (subProfit > 0) {
+            monthlyRefferalVolume = Number(
+              (monthlyRefferalVolume + (referral.groupVolume / 100) * subProfit).toFixed(2),
+            );
+          }
         }
         referralInfo.monthlyReferralVolume += Number(monthlyRefferalVolume.toFixed(2));
       }
