@@ -71,10 +71,13 @@ export class TestDb {
     }) as number[];
   }
 
-  async findOneById<T>(Entity, id): Promise<T> {
-    const record = await this.connection.getRepository(Entity).findOne({
-      id,
-    });
+  async findOneById<T>(Entity, id, relations?): Promise<T> {
+    const queryParams: any = { where: { id } };
+
+    if (relations) {
+      queryParams.relations = relations;
+    }
+    const record = await this.connection.getRepository(Entity).findOne(queryParams);
 
     return record as T;
   }

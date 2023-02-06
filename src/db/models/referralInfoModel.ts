@@ -18,7 +18,7 @@ class ReferralInfoModel {
   getByInvestorId(investorId: number) {
     return getRepository(ReferralInfo).findOneOrFail({
       where: { investorId },
-      relations: ['referrer'],
+      relations: ['referrer', 'referrals'],
     });
   }
   countByInvestorId(investorId: number) {
@@ -49,10 +49,12 @@ class ReferralInfoModel {
   }
 
   addReferral(referrer: ReferralInfo, referral: ReferralInfo) {
-    referral.referrer = referrer;
+    if (referral.referrals.length === 0) {
+      referral.referrer = referrer;
 
-    referral.referrersGroupIds = referrer.referrersGroupIds;
-    referral.referrersGroupIds.push(referrer.id);
+      referral.referrersGroupIds = referrer.referrersGroupIds;
+      referral.referrersGroupIds.push(referrer.id);
+    }
 
     return getRepository(ReferralInfo).save(referral);
   }

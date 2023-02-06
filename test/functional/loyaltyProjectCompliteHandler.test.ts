@@ -2,8 +2,11 @@ import 'jest';
 import { Connection } from 'typeorm';
 
 import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalty/loyaltyProjectCompliteHandler';
-import { getInvestorInfo } from '../../src/server/services/investor';
 import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
+import { getInvestorInfo } from '../../src/server/services/investor';
+import { referralInfoModel } from '../../src/db/models/referralInfoModel';
+
+import { createInvestor } from '../helpers/createInvestor';
 
 import {
   Investor,
@@ -18,6 +21,7 @@ import {
 } from '../../src/db/entity';
 
 import { calculateProfitTable } from '../../src/server/services/loyalty/loyaltyProjectTokensEarnRule';
+import { claimReferralTokens } from '../../src/server/services/investor';
 
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
 import { investors } from '../assets/referral/inverstorsReferral';
@@ -87,132 +91,93 @@ describe('test loyaltyProjectCompliteHandler', () => {
     const activeLoyaltyProject = await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
     await db.save<LoyaltyProject>(LoyaltyProject, loyaltyProject);
 
-    const mainInvestor = await db.save<Investor>(Investor, investors.main);
+    const mainInvestorData = await createInvestor(investors.main);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(mainInvestorData.investor, activeLoyaltyProject, earnedPoints.mainInvestor),
+    );
 
+    const a1InvestorData = await createInvestor(investors.a1);
     await db.save<LoyaltyProjectProgress>(
       LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(mainInvestor, activeLoyaltyProject, earnedPoints.mainInvestor),
+      loyaltyProjectProgressTemplate(a1InvestorData.investor, activeLoyaltyProject, earnedPoints.a1Investor),
     );
-    const mainRefInfo = await db.save<ReferralInfo>(ReferralInfo, { investor: mainInvestor });
+    await referralInfoModel.addReferral(mainInvestorData.referralInfo, a1InvestorData.referralInfo);
 
-    const a1Investor = await db.save<Investor>(Investor, investors.a1);
+    const a2InvestorData = await createInvestor(investors.a2);
     await db.save<LoyaltyProjectProgress>(
       LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(a1Investor, activeLoyaltyProject, earnedPoints.a1Investor),
+      loyaltyProjectProgressTemplate(a2InvestorData.investor, activeLoyaltyProject, earnedPoints.a2Investor),
     );
-    const a1RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
-      investor: a1Investor,
-      referrer: mainRefInfo,
-      referrersGroupIds: [mainRefInfo.id],
-    });
-    const a2Investor = await db.save<Investor>(Investor, investors.a2);
-    await db.save<LoyaltyProjectProgress>(
-      LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(a2Investor, activeLoyaltyProject, earnedPoints.a2Investor),
-    );
-    const a2RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
-      investor: a2Investor,
-      referrer: mainRefInfo,
-      referrersGroupIds: [mainRefInfo.id],
-    });
-    const a3Investor = await db.save<Investor>(Investor, investors.a3);
-    await db.save<LoyaltyProjectProgress>(
-      LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(a3Investor, activeLoyaltyProject, earnedPoints.a3Investor),
-    );
-    const a3RefInfo = await db.save<ReferralInfo>(ReferralInfo, {
-      investor: a3Investor,
-      referrer: mainRefInfo,
-      referrersGroupIds: [mainRefInfo.id],
-    });
+    await referralInfoModel.addReferral(mainInvestorData.referralInfo, a2InvestorData.referralInfo);
 
-    const b1a1Investor = await db.save<Investor>(Investor, investors.b1a1);
+    const a3InvestorData = await createInvestor(investors.a3);
     await db.save<LoyaltyProjectProgress>(
       LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(b1a1Investor, activeLoyaltyProject, earnedPoints.b1a1Investor),
+      loyaltyProjectProgressTemplate(a3InvestorData.investor, activeLoyaltyProject, earnedPoints.a3Investor),
     );
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b1a1Investor,
-      referrer: a1RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
-    });
-    const b2a1Investor = await db.save<Investor>(Investor, investors.b2a1);
-    await db.save<LoyaltyProjectProgress>(
-      LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(b2a1Investor, activeLoyaltyProject, earnedPoints.b2a1Investor),
-    );
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b2a1Investor,
-      referrer: a1RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
-    });
-    const b3a1Investor = await db.save<Investor>(Investor, investors.b3a1);
-    await db.save<LoyaltyProjectProgress>(
-      LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(b3a1Investor, activeLoyaltyProject, earnedPoints.b3a1Investor),
-    );
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b3a1Investor,
-      referrer: a1RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a1RefInfo.id],
-    });
+    await referralInfoModel.addReferral(mainInvestorData.referralInfo, a3InvestorData.referralInfo);
 
-    const b1a2Investor = await db.save<Investor>(Investor, investors.b1a2);
+    const b1a1InvestorData = await createInvestor(investors.b1a1);
     await db.save<LoyaltyProjectProgress>(
       LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(b1a2Investor, activeLoyaltyProject, earnedPoints.b1a2Investor),
+      loyaltyProjectProgressTemplate(b1a1InvestorData.investor, activeLoyaltyProject, earnedPoints.b1a1Investor),
     );
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b1a2Investor,
-      referrer: a2RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
-    });
-    const b2a2Investor = await db.save<Investor>(Investor, investors.b2a2);
-    await db.save<LoyaltyProjectProgress>(
-      LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(b2a2Investor, activeLoyaltyProject, earnedPoints.b2a2Investor),
-    );
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b2a2Investor,
-      referrer: a2RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
-    });
-    const b3a2Investor = await db.save<Investor>(Investor, investors.b3a2);
-    await db.save<LoyaltyProjectProgress>(
-      LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(b3a2Investor, activeLoyaltyProject, earnedPoints.b3a2Investor),
-    );
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b3a2Investor,
-      referrer: a2RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a2RefInfo.id],
-    });
+    await referralInfoModel.addReferral(a1InvestorData.referralInfo, b1a1InvestorData.referralInfo);
 
-    const b1a3Investor = await db.save<Investor>(Investor, investors.b1a3);
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b1a3Investor,
-      referrer: a3RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
-    });
-    const b2a3Investor = await db.save<Investor>(Investor, investors.b2a3);
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b2a3Investor,
-      referrer: a3RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
-    });
-    const b3a3Investor = await db.save<Investor>(Investor, investors.b3a3);
+    const b2a1InvestorData = await createInvestor(investors.b2a1);
     await db.save<LoyaltyProjectProgress>(
       LoyaltyProjectProgress,
-      loyaltyProjectProgressTemplate(b3a3Investor, activeLoyaltyProject, earnedPoints.b3a3Investor),
+      loyaltyProjectProgressTemplate(b2a1InvestorData.investor, activeLoyaltyProject, earnedPoints.b2a1Investor),
     );
-    await db.save<ReferralInfo>(ReferralInfo, {
-      investor: b3a3Investor,
-      referrer: a3RefInfo,
-      referrersGroupIds: [mainRefInfo.id, a3RefInfo.id],
-    });
+    await referralInfoModel.addReferral(a1InvestorData.referralInfo, b2a1InvestorData.referralInfo);
+
+    const b3a1InvestorData = await createInvestor(investors.b3a1);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b3a1InvestorData.investor, activeLoyaltyProject, earnedPoints.b3a1Investor),
+    );
+    await referralInfoModel.addReferral(a1InvestorData.referralInfo, b3a1InvestorData.referralInfo);
+
+    const b1a2InvestorData = await createInvestor(investors.b1a2);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b1a2InvestorData.investor, activeLoyaltyProject, earnedPoints.b1a2Investor),
+    );
+    await referralInfoModel.addReferral(a2InvestorData.referralInfo, b1a2InvestorData.referralInfo);
+
+    const b2a2InvestorData = await createInvestor(investors.b2a2);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b2a2InvestorData.investor, activeLoyaltyProject, earnedPoints.b2a2Investor),
+    );
+    await referralInfoModel.addReferral(a2InvestorData.referralInfo, b2a2InvestorData.referralInfo);
+
+    const b3a2InvestorData = await createInvestor(investors.b3a2);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b3a2InvestorData.investor, activeLoyaltyProject, earnedPoints.b3a2Investor),
+    );
+    await referralInfoModel.addReferral(a3InvestorData.referralInfo, b3a2InvestorData.referralInfo);
+
+    const b1a3InvestorData = await createInvestor(investors.b1a3);
+    await referralInfoModel.addReferral(a3InvestorData.referralInfo, b1a3InvestorData.referralInfo);
+
+    const b2a3InvestorData = await createInvestor(investors.b2a3);
+    await referralInfoModel.addReferral(a3InvestorData.referralInfo, b2a3InvestorData.referralInfo);
+
+    const b3a3InvestorData = await createInvestor(investors.b3a3);
+    await db.save<LoyaltyProjectProgress>(
+      LoyaltyProjectProgress,
+      loyaltyProjectProgressTemplate(b3a3InvestorData.investor, activeLoyaltyProject, earnedPoints.b3a3Investor),
+    );
+    await referralInfoModel.addReferral(a3InvestorData.referralInfo, b3a3InvestorData.referralInfo);
 
     // RUN TESTED UNIT
     await handleCompletedLoyaltyProjects();
+
+    const investor = await getInvestorInfo(mainInvestorData.investor.id)
+    investor
 
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
     expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
@@ -223,7 +188,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
     const tokenStoragesHistory: TokensStorageHistory[] = await db.findAll(TokensStorageHistory);
     expect(tokenStoragesHistory.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
 
-    const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainRefInfo.id);
+    const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainInvestorData.referralInfo.id);
 
     const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
 
@@ -234,7 +199,9 @@ describe('test loyaltyProjectCompliteHandler', () => {
     expect(updatedMainReferalInfo.groupVolume).toEqual(mainInvestorExpertedGroupVolume);
 
     const updatedReferralInfos = await setTokensAvailableToClaim();
-    const updatedAvailableMainReferalInfo = updatedReferralInfos.find((ri) => ri.id === mainRefInfo.id);
+    const updatedAvailableMainReferalInfo = updatedReferralInfos.find(
+      (ri) => ri.id === mainInvestorData.referralInfo.id,
+    );
     if (updatedAvailableMainReferalInfo) {
       expect(updatedAvailableMainReferalInfo.availableToClaim).toEqual(updatedMainReferalInfo.monthlyReferralVolume);
       expect(updatedAvailableMainReferalInfo.monthlyReferralVolume).toEqual(0);
@@ -242,7 +209,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
       expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
     }
 
-    const investor3 = await getInvestorInfo(mainInvestor.id);
-    investor3;
+    claimReferralTokens(mainInvestorData.investor.id);
+   
   });
 });

@@ -1,5 +1,5 @@
-import { calculateProfitTable } from './loyaltyProjectTokensEarnRule';
-import { updateTokensStorage } from '../tokenStorage';
+import { calculateProfitTable } from '../../../shared/services/loyaltyProjectTokensEarnRule';
+import { updateTokensStorage } from '../../../shared/services/tokenStorage';
 
 import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
 import { referralInfoModel } from '../../../db/models/referralInfoModel';
@@ -9,9 +9,11 @@ import { TokensStorageHistoryTypes } from '../../../shared/types/interfaces';
 import { updateReferralRanks } from '../../../shared/services/referral/updateReferralRanks';
 
 export const handleCompletedLoyaltyProjects = async () => {
-  await updateTokenAmount();
-  await updateReferralRanks();
-  await updateMonthlyReferralValue();
+  const activeProjects = await updateTokenAmount();
+  if (activeProjects.length > 0) {
+    await updateReferralRanks();
+    await updateMonthlyReferralValue();
+  }
 };
 
 const updateTokenAmount = async () => {
@@ -40,6 +42,7 @@ const updateTokenAmount = async () => {
       await loyaltyProjectModel.update(loyaltyProject);
     }
   }
+  return loyaltyProjects;
 };
 
 const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
@@ -71,7 +74,7 @@ const updateMonthlyReferralValue = async () => {
           const subProfit = mainProfit - referral.referralRanksRule.profit;
           monthlyRefferalVolume = Number((monthlyRefferalVolume + (referral.groupVolume / 100) * subProfit).toFixed(2));
         }
-        referralInfo.monthlyReferralVolume = Number(monthlyRefferalVolume.toFixed(2));
+        referralInfo.monthlyReferralVolume += Number(monthlyRefferalVolume.toFixed(2));
       }
       await referralInfoModel.update(referralInfo);
     }

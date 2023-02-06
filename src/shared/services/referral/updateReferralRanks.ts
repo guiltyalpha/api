@@ -5,12 +5,14 @@ export const updateReferralRanks = async () => {
   const referralRules = await referralRanksRuleModel.getAll();
   const referralInfos = await referralInfoModel.getAll();
   for (const referralInfo of referralInfos) {
-    const sortedReferrals = referralInfo.referrals.sort((a, b) => {
-      return a.groupVolume - b.groupVolume;
-    });
-    const referralData = sortedReferrals.map((r) => {
-      return { fullVolume: r.groupVolume + r.personalVolume };
-    });
+    const referralData = referralInfo.referrals
+      .map((r) => {
+        return { fullVolume: r.groupVolume + r.personalVolume };
+      })
+      .sort((a, b) => {
+        return b.fullVolume - a.fullVolume;
+      });
+
     for (const rule of referralRules) {
       let referralRankVolume = 0;
       let rankVolum = rule.tokensFrom;

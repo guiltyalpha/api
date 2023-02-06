@@ -55,16 +55,22 @@ export const BadRequestTypes = {
     errorCode: 1014,
     message: 'wallet already used',
   },
+  AlreadyHaveReferrals: {
+    errorCode: 1015,
+    message: 'Added referral already have referrals',
+  },
 };
 
 export class BadRequestError extends Error {
   body: {
     errorCode: number;
+    message: string;
   };
   constructor(errorType: { errorCode: number; message: string }) {
     super(errorType.message);
     this.body = {
       errorCode: errorType.errorCode,
+      message: errorType.message,
     };
     // because we are extending a built-in class
     Object.setPrototypeOf(this, BadRequestError.prototype);

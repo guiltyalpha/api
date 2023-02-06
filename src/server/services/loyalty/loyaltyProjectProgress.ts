@@ -7,9 +7,12 @@ import {
   LoyaltyTaskType,
 } from '../../../shared/types/interfaces/loyalty';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
-import { calculateTaskOldAdditionalPoints } from './additionalProgram/updateProgress/helpers';
+import { calculateTaskOldAdditionalPoints } from '../../../shared/helpers/oldAdditionalProgramHelper';
 
 export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
+  // remove current investor progress
+  await loyaltyProjectProgressModel.removeByInvestorId(newInvestor.id);
+
   const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestor.id);
 
   oldLoyaltyProgresses.map(async (progress) => {

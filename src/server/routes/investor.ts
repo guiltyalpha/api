@@ -37,6 +37,7 @@ investor.put('/investor', authMiddleware, async (req, res, next) => {
 
 investor.put('/claim-referral-tokens', authMiddleware, async (req, res, next) => {
   try {
+    console.log(`req['investorId']`, req['investorId'])
     const response = await claimReferralTokens(req['investorId']);
     res.send(response);
   } catch (err) {

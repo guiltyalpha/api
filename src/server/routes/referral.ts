@@ -18,8 +18,9 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
     if (!isNewReferralInvestor(investorRefInfo.createdAt))
       throw new BadRequestError(BadRequestTypes.ExpiredReferrerAddingPeriod);
 
-    if (investorRefInfo.referrer || investorRefInfo.referrals)
-      throw new BadRequestError(BadRequestTypes.AlreadyHaveReferrer);
+    if (investorRefInfo.referrer) throw new BadRequestError(BadRequestTypes.AlreadyHaveReferrer);
+
+    if (investorRefInfo.referrals.length > 0) throw new BadRequestError(BadRequestTypes.AlreadyHaveReferrals);
 
     const referrerRefInfo = await referralInfoModel.getbyCode(validatedAddReferralDtoData.code);
     if (!referrerRefInfo) throw new BadRequestError(BadRequestTypes.WrongReferrerCode);

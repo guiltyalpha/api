@@ -22,6 +22,21 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   PRIVATE_KEY_TOKEN_HOLDER_FOR_TEST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  LOYALTY_HANDLER_PERIOD!: string;
 }
 
 export const getConfig = (): ConfigDto => {

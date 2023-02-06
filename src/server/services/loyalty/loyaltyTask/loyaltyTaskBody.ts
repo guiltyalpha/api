@@ -23,7 +23,6 @@ import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../../shared/types/interfaces/loyalty/tasks';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
-import { TweetStatsTypeEnum } from '../../../../shared/types/interfaces';
 
 const config = getConfig();
 
@@ -151,11 +150,7 @@ const mentionTwitterTaskBody = (
       description: loyaltyTaskBody.description,
       completedAt: completedTask.completedAt,
       mentionUserName: loyaltyTaskBody.mentionUserName,
-      additionalProgram: getAdditionalProgramBodyResponse(
-        loyaltyTask.points,
-        loyaltyTaskBody.additionalProgram,
-        completedTask,
-      ),
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
     };
   return {
     description: loyaltyTaskBody.description,
@@ -173,11 +168,7 @@ const reTweetQuoteTwitterTaskBody = (
       tweetId: loyaltyTaskBody.tweetId,
       description: loyaltyTask.body.description,
       completedAt: completedTask.completedAt,
-      additionalProgram: getAdditionalProgramBodyResponse(
-        loyaltyTask.points,
-        loyaltyTaskBody.additionalProgram,
-        completedTask,
-      ),
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
     };
   return {
     tweetId: loyaltyTaskBody.tweetId,
@@ -187,7 +178,6 @@ const reTweetQuoteTwitterTaskBody = (
 };
 
 const getAdditionalProgramBodyResponse = (
-  taskPoints: number,
   taskAdditionalProgram: AdditionalProgram | null,
   completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
 ) => {

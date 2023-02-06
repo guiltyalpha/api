@@ -45,6 +45,7 @@ class InvestorModel {
       .leftJoinAndSelect('referralInfo.referralRanksRule', 'referralRanksRule')
       .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .leftJoinAndSelect('referralInfo.referrals', 'referrals')
+      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
       .leftJoinAndSelect('referrals.referralRanksRule', 'referralsRanksRule')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();

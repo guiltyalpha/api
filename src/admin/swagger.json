@@ -1448,6 +1448,18 @@
 							"$ref": "#/components/schemas/Suggestion"
 						},
 						"type": "array"
+					},
+					"questCompletedFulfilledTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedTwitterTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1551,6 +1563,13 @@
 						"type": "number",
 						"format": "double"
 					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1567,7 +1586,304 @@
 					"loyaltyTaskId",
 					"loyaltyProjectProgress",
 					"loyaltyProjectProgressId",
+					"questProgressId",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
+					},
+					"questCompletedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedFulfilledTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"updatedDate"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"completedAt",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedFulfilledTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"answer": {
+						"type": "string"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"answer",
+					"completedAt",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TweetStatsTypeEnum": {
+				"enum": [
+					"likes",
+					"reTweets"
+				],
+				"type": "string"
+			},
+			"CheckedTwitterUsersStatsHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TweetStatsTypeEnum"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"checkedTwitterUsers": {
+						"$ref": "#/components/schemas/CheckedTwitterUsers"
+					},
+					"checkedTwitterUsersId": {
+						"type": "number",
+						"format": "double"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+					},
+					"questCompletedTwitterUnlimitedTasksId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"points",
+					"createdAt",
+					"checkedTwitterUsers",
+					"checkedTwitterUsersId",
+					"questCompletedTwitterUnlimitedTasks",
+					"questCompletedTwitterUnlimitedTasksId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CheckedTwitterUsers": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"twitterId": {
+						"type": "string"
+					},
+					"score": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"checkedTwitterUsersStatsHistory": {
+						"items": {
+							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"twitterId",
+					"score",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedTwitterUnlimitedTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"unlimitedEarnedPoints": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"unlimitedLikesCount": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"unlimitedReTweetsCount": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"unlimitedEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"checkedTwitterUsersStatsHistory": {
+						"items": {
+							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"tweetId",
+					"completedAt",
+					"unlimitedEarnedPoints",
+					"unlimitedLikesCount",
+					"unlimitedReTweetsCount",
+					"unlimitedEndAt",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1674,26 +1990,10 @@
 			"AdditionalProgramProgress": {
 				"properties": {
 					"reTweets": {
-						"anyOf": [
-							{
-								"type": "number",
-								"format": "double"
-							},
-							{
-								"$ref": "#/components/schemas/TweetStatsRecord"
-							}
-						]
+						"$ref": "#/components/schemas/TweetStatsRecord"
 					},
 					"likes": {
-						"anyOf": [
-							{
-								"type": "number",
-								"format": "double"
-							},
-							{
-								"$ref": "#/components/schemas/TweetStatsRecord"
-							}
-						]
+						"$ref": "#/components/schemas/TweetStatsRecord"
 					},
 					"additionalProgramEndAt": {
 						"type": "string",

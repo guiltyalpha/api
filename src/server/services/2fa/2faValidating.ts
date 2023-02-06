@@ -5,7 +5,7 @@ import { getConfig } from '../../config';
 
 const { TWILIO_TEST_NUMBERS } = getConfig();
 
-const testNumbers = TWILIO_TEST_NUMBERS.split(',');
+const testNumbers = (TWILIO_TEST_NUMBERS || '').split(',');
 
 const log = logger(__filename);
 
