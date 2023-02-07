@@ -4,6 +4,7 @@ import { logger } from './../shared/logger';
 import { validateABI } from '../shared/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
 import { admin } from './app';
+import { runCronJobs } from './cronJobs';
 
 const log = logger(__filename);
 
@@ -19,6 +20,8 @@ const initAdmin = async () => {
     port: config.DB_PORT,
     username: config.DB_USER,
   });
+
+  runCronJobs();
 
   const httpServer = admin.listen(config.ADMIN_PORT); //for websocket connection
 

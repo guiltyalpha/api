@@ -1,5 +1,5 @@
-import { calculateProfitTable } from './loyaltyProjectTokensEarnRule';
-import { updateTokensStorage } from '../tokenStorage';
+import { calculateProfitTable } from '../../../shared/services/loyaltyProjectTokensEarnRule';
+import { updateTokensStorage } from '../../../shared/services/tokenStorage';
 
 import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
 import { referralInfoModel } from '../../../db/models/referralInfoModel';
@@ -52,9 +52,7 @@ const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
   if (referralInfo.referrersGroupIds.length > 0) {
     const referrersGroup = await referralInfoModel.getByReferrersIds(referralInfo.referrersGroupIds);
     for (const referrer of referrersGroup) {
-      referrer.groupVolume = Number(
-        (referrer.groupVolume + parseFloat((referralInfo.groupVolume + tokenAmount).toFixed(2))).toFixed(2),
-      );
+      referrer.groupVolume = parseFloat((referrer.groupVolume + tokenAmount).toFixed(2));
       await referralInfoModel.update(referrer);
     }
   }

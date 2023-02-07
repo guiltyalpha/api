@@ -1,5 +1,5 @@
-import { LoyaltyProjectProgress } from '../../../../../db/entity';
-import { AdditionalProgram, CompletedLoyaltyTask } from '../../../../../shared/types/interfaces/loyalty';
+import { LoyaltyProjectProgress } from '../../../../db/entity';
+import { AdditionalProgram, CompletedLoyaltyTask } from '../../../../shared/types/interfaces/loyalty';
 
 export const isNewAdditionalProgramLogic = (aTask: CompletedLoyaltyTask) => {
   return (
@@ -48,20 +48,6 @@ export const taskMapperForChecking = (loyaltyProgressId: number, loyaltyTaskId: 
 export const getPointsPerActivity = (points: number, cap: number) => {
   if (cap > 0.8) return 0;
   return Number((points - points * cap).toFixed(3));
-};
-
-export const calculateTaskOldAdditionalPoints = (
-  loyaltyTaskPoints: number,
-  additionalProgramData: AdditionalProgram,
-  additionalProgramResults,
-) => {
-  const totalLikes = additionalProgramData.pointsPerLike
-    ? additionalProgramData.pointsPerLike * additionalProgramResults.likes
-    : 0;
-  const totalReTweets = additionalProgramData.pointsPerReTweet
-    ? additionalProgramData.pointsPerReTweet * additionalProgramResults.reTweets
-    : 0;
-  return loyaltyTaskPoints + totalLikes + totalReTweets;
 };
 
 export const isActiveAdditionalProgram = (aTask: CompletedLoyaltyTask) => {
