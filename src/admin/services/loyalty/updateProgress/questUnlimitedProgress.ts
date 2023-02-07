@@ -15,11 +15,6 @@ const activityTypes = {
   reTweets: 'pointsPerReTweet',
 };
 
-export const getQuestUnlimitedProgresses = async () => {
-  const activeQuests = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
-  return groupProgressByInvestor(activeQuests);
-};
-
 export const storeInProgressQuestUnlimitedStats = async (
   questCompletedUnlimitedTaskId: number,
   loyaltyTaskId: number,
@@ -104,7 +99,7 @@ export const storeInProgressUsersCountQuestUnlimitedStats = async (
   await questCompletedTwitterUnlimitedTasksModel.update(questUnlimitedProgress);
 };
 
-const groupProgressByInvestor = (
+export const groupProgressByInvestor = (
   aQuestProgress: QuestCompletedTwitterUnlimitedTasks[],
 ): {
   investorId: number;

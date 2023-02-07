@@ -49,6 +49,15 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
   }
 
+  getEnded() {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).find({
+      where: {
+        unlimitedEndAt: Raw((alias) => `${alias} > NOW() - interval '1 minute'`),
+      },
+      relations: ['loyaltyTask'],
+    });
+  }
+
   async getByQuestProgressIdAndLoyaltyTaskIdAndType(
     questCompletedUnlimitedTaskId: number,
     loyaltyTaskId: number,

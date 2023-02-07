@@ -1,3 +1,4 @@
+import { QuestCompletedTwitterUnlimitedTasks } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
@@ -9,10 +10,11 @@ export const isTimeForPurge = () => {
   return [12, 0].includes(hoursNow) && minNow === 0;
 };
 
-export const purgeAdditionalProgramStatsUsers = async () => {
-  const activeCompletedTwitterQuests = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+export const purgeAdditionalProgramStatsUsers = async (
+  questCompletedTwitterUnlimitedTasks: QuestCompletedTwitterUnlimitedTasks[],
+) => {
   await Promise.all(
-    activeCompletedTwitterQuests.map(async (aCompletedTwitterQuestTask) => {
+    questCompletedTwitterUnlimitedTasks.map(async (aCompletedTwitterQuestTask) => {
       if (!aCompletedTwitterQuestTask.unlimitedEarnedPoints) return;
 
       const pointsDifferent = Number(
