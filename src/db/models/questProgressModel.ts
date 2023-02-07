@@ -33,6 +33,15 @@ class QuestProgressModel {
     });
   }
 
+  getByQuestProgressId(questProgressId: number) {
+    return getRepository(QuestProgress).find({
+      where: {
+        id: questProgressId,
+      },
+      relations: [],
+    });
+  }
+
   create(createQuestProgress: CreateQuestProgress) {
     const questProgress = getRepository(QuestProgress).create(createQuestProgress);
     return getRepository(QuestProgress).save(questProgress);

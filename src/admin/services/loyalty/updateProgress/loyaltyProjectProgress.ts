@@ -13,26 +13,6 @@ import { getPointsPerActivity } from './helpers';
 
 const log = logger(__filename);
 
-export const getLoyaltyProjectProgressWithAdditionalProgram = () => {
-  return getRepository(LoyaltyProjectProgress)
-    .createQueryBuilder('loyalty_project_progress')
-    .where(
-      `exists (
-        select *
-        from (
-          select value -> 'body' -> 'additionalProgram' ->> 'additionalProgramEndAt' as DATE
-          from loyalty_project_progress, jsonb_array_elements(loyalty_project_progress."completedLoyaltyTasks")
-          where value -> 'body' -> 'additionalProgram' -> 'additionalProgramEndAt' is not null
-        ) t
-        where to_date(t.date, 'YYYY-MM-DD"T"HH24:MI:SS"Z"') > now()
-  )`,
-    )
-    .leftJoinAndSelect('loyalty_project_progress.investor', 'investor')
-    .leftJoinAndSelect('loyalty_project_progress.loyaltyProject', 'loyaltyProject')
-    .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
-    .getMany();
-};
-
 export const getEndedAdditionalProgramLoyaltyProgress = () => {
   return getRepository(LoyaltyProjectProgress)
     .createQueryBuilder('loyalty_project_progress')
@@ -51,12 +31,6 @@ export const getEndedAdditionalProgramLoyaltyProgress = () => {
     .leftJoinAndSelect('loyalty_project_progress.loyaltyProject', 'loyaltyProject')
     .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
     .getMany();
-};
-
-export const getAdditionalProgramData = async (loyaltyProgramProgressId: number, loyaltyTaskId: number) => {
-  const progress = await getRepository(LoyaltyProjectProgress).findOne(loyaltyProgramProgressId);
-  const additionalProgramData = progress?.completedLoyaltyTasks.find((clt) => clt.loyaltyTaskId === loyaltyTaskId);
-  return additionalProgramData?.body.additionalProgram;
 };
 
 export const updateTweetStatsAdditionalProgramData = async (

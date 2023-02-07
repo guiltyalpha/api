@@ -23,7 +23,7 @@ export enum SocialMedia {
 }
 
 export interface AnalyzingData {
-  loyaltyProgressId: number;
+  questProgressId: number;
   loyaltyTaskId: number;
   tweetId: string;
   paginationToken?: {

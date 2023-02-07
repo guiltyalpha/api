@@ -1,30 +1,18 @@
 import { getRepository } from 'typeorm';
-import { LoyaltyProjectProgress } from '../../../../db/entity';
-import { AnalyzingData } from '../../../../shared/types/interfaces';
-import { tweetAnalyzerService } from '../../twitterAnalyzer';
 
-import {
-  groupProgressByInvestor,
-  isActiveAdditionalProgram,
-  isNewAdditionalProgramLogic,
-  taskMapperForChecking,
-} from './helpers';
-import {
-  getEndedAdditionalProgramLoyaltyProgress,
-  getLoyaltyProjectProgressWithAdditionalProgram,
-} from './loyaltyProjectProgress';
+import { LoyaltyProjectProgress } from '../../../../db/entity';
+import { tweetAnalyzerService } from '../../twitterAnalyzer';
+import { getEndedAdditionalProgramLoyaltyProgress } from './loyaltyProjectProgress';
 import { isTimeForPurge, purgeAdditionalProgramStatsUsers } from './purge';
+import { getQuestUnlimitedProgresses } from './questUnlimitedProgress';
 
 export const updateAdditionalProgramProgress = async () => {
   if (isTimeForPurge()) {
     await purgeAdditionalProgramStatsUsers();
   }
 
-  const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
-  handleProgresses(loyaltyProjectProgress);
-
-  // // handle tasks without analyze
-  // oldHandlerProgress(loyaltyProjectProgress);
+  const progressesGropedByInvestor = await getQuestUnlimitedProgresses();
+  tweetAnalyzerService(progressesGropedByInvestor);
 };
 
 export const endAdditionalProgramHandler = async () => {
@@ -76,50 +64,4 @@ export const endAdditionalProgramHandler = async () => {
       }
     }),
   );
-};
-
-const handleProgresses = (loyaltyProjectProgress: LoyaltyProjectProgress[], isPurged?: boolean) => {
-  const progressGropedByInvestor = groupProgressByInvestor(loyaltyProjectProgress);
-
-  progressGropedByInvestor.forEach((progressByInvestor) => {
-    const analyzingData: AnalyzingData[] = [];
-    progressByInvestor.loyaltyProjectProgress.forEach((lpp) => {
-      analyzingData.push(
-        ...lpp.completedLoyaltyTasks
-          .filter(
-            (aTask) =>
-              (isPurged && isNewAdditionalProgramLogic(aTask)) ||
-              (isActiveAdditionalProgram(aTask) && isNewAdditionalProgramLogic(aTask)),
-          )
-          .map((aTask) => taskMapperForChecking(lpp.id, aTask.loyaltyTaskId, aTask.body.additionalProgram)),
-      );
-    });
-
-    if (analyzingData.length > 0) {
-      tweetAnalyzerService({
-        investorId: progressByInvestor.investorId,
-        analyzingData,
-      });
-    }
-  });
-};
-
-const oldHandlerProgress = (loyaltyProjectProgress: LoyaltyProjectProgress[], isPurged?: boolean) => {
-  // handle tasks without analyze
-  // loyaltyProjectProgress.forEach(async (loyaltyProgress) => {
-  //   const tasksWithAdditionalProgram = loyaltyProgress.completedLoyaltyTasks.filter(
-  //     (aTask) =>
-  //       (isPurged && isOldAdditionalProgramLogic(aTask)) ||
-  //       (isActiveAdditionalProgram(aTask) && isOldAdditionalProgramLogic(aTask)),
-  //   );
-  //   if (tasksWithAdditionalProgram.length > 0) {
-  //     const { updatedLoyaltyProgress, isChangedValues } = await updateOldLoyaltyProgress(
-  //       loyaltyProgress,
-  //       tasksWithAdditionalProgram,
-  //     );
-  //     if (isChangedValues) {
-  //       await getRepository(LoyaltyProjectProgress).save(updatedLoyaltyProgress);
-  //     }
-  //   }
-  // });
 };

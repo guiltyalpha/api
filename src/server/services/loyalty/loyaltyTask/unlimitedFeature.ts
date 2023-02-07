@@ -1,7 +1,6 @@
 import { LoyaltyTask } from '../../../../db/entity';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { addTaskInQueue, Queues } from '../../../../shared/services/aws/sqs';
-import { TweetAnalyzerDto } from '../../../../shared/types/interfaces';
 import { AdditionalProgram, LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
@@ -46,13 +45,13 @@ export const firstTweetStatsCheck = async (
   loyaltyTask: LoyaltyTask,
   additionalProgram: AdditionalProgram,
   investorId: number,
-  loyaltyProgressId: number,
+  questProgressId: number,
 ) => {
   const tweetAnalyzerData = {
     investorId,
     analyzingData: [
       {
-        loyaltyProgressId,
+        questProgressId,
         loyaltyTaskId: loyaltyTask.id,
         tweetId,
       },

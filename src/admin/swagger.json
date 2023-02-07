@@ -826,6 +826,12 @@
 							"$ref": "#/components/schemas/TwoFactorCodeSendHistory"
 						},
 						"type": "array"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -845,7 +851,8 @@
 					"referralInfo",
 					"googleUser",
 					"twoFactorAuth",
-					"twoFactorCodeSendHistory"
+					"twoFactorCodeSendHistory",
+					"questCompletedTwitterUnlimitedTasks"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1796,7 +1803,8 @@
 					},
 					"score": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"nullable": true
 					},
 					"createdAt": {
 						"type": "string",
@@ -1865,6 +1873,13 @@
 						"type": "number",
 						"format": "double"
 					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"checkedTwitterUsersStatsHistory": {
 						"items": {
 							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
@@ -1883,7 +1898,9 @@
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
-					"loyaltyTaskId"
+					"loyaltyTaskId",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false
