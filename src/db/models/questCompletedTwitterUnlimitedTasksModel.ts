@@ -6,6 +6,7 @@ interface CreateQuestCompletedTwitterUnlimitedTasks {
   loyaltyTaskId: number;
   questProgressId: number;
   tweetId: string;
+  investorId: number;
   unlimitedEarnedPoints: number | null;
   unlimitedLikesCount: number | null;
   unlimitedReTweetsCount: number | null;
@@ -24,7 +25,16 @@ class QuestCompletedTwitterUnlimitedTasksModel {
   getByQuestProgressIdAndLoyaltyTaskId(questProgressId: number, loyaltyTaskId: number) {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
       where: {
-        questProgressId,
+        questProgressId: questProgressId,
+        loyaltyTaskId,
+      },
+    });
+  }
+
+  getByQuestCompletedUnlimitedTaskIdAndLoyaltyTaskId(questCompletedTwitterTaskId: number, loyaltyTaskId: number) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
+      where: {
+        id: questCompletedTwitterTaskId,
         loyaltyTaskId,
       },
     });
@@ -38,21 +48,25 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
   }
 
-  getByQuestProgressIdAndLoyaltyTaskIdAndType(
-    questProgressId: number,
+  async getByQuestProgressIdAndLoyaltyTaskIdAndType(
+    questCompletedUnlimitedTaskId: number,
     loyaltyTaskId: number,
     type: TweetStatsTypeEnum,
   ) {
-    return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
+    const record = await getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
       where: {
         loyaltyTaskId,
-        questProgressId,
-        checkedTwitterUsersStatsHistory: {
-          type,
-        },
+        id: questCompletedUnlimitedTaskId,
       },
       relations: ['checkedTwitterUsersStatsHistory', 'checkedTwitterUsersStatsHistory.checkedTwitterUsers'],
     });
+
+    if (!record) return undefined;
+
+    record.checkedTwitterUsersStatsHistory =
+      record?.checkedTwitterUsersStatsHistory?.filter((historyRecord) => historyRecord.type === type) || [];
+
+    return record;
   }
 
   update(questCompletedTwitterUnlimitedTasks: QuestCompletedTwitterUnlimitedTasks) {

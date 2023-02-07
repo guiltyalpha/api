@@ -96,6 +96,7 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
     questProgressId: questProgress.id,
     loyaltyTaskId: loyaltyTask.id,
     tweetId,
+    investorId: questProgress.investorId,
     unlimitedEarnedPoints,
     unlimitedLikesCount: 0,
     unlimitedReTweetsCount: 0,

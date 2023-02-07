@@ -6,11 +6,7 @@ class CheckedTwitterUsersModel {
   async create(createCheckedTwitterUsers: string[]) {
     const createdCheckedTwitterUsers = await Promise.all(
       createCheckedTwitterUsers.map(async (aTwitterUserId) => {
-        const thisUserRecord = await getRepository(CheckedTwitterUsers).findOne({
-          where: {
-            twitterId: aTwitterUserId,
-          },
-        });
+        const thisUserRecord = await this.getByTwitterId(aTwitterUserId);
 
         if (thisUserRecord) return thisUserRecord;
 
@@ -22,6 +18,14 @@ class CheckedTwitterUsersModel {
     );
 
     return createdCheckedTwitterUsers;
+  }
+
+  getByTwitterId(twitterId: string) {
+    return getRepository(CheckedTwitterUsers).findOne({
+      where: {
+        twitterId,
+      },
+    });
   }
 
   getCheckedUsers(users: string[]) {

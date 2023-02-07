@@ -2,6 +2,7 @@ import { CheckedTwitterUsers, QuestCompletedTwitterUnlimitedTasks } from '../../
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { questProgressModel } from '../../../../db/models/questProgressModel';
 import { logger } from '../../../../shared/logger';
 import { AnalyzingData, TweetStatsTypeEnum } from '../../../../shared/types/interfaces';
 import { AdditionalLoyaltyTaskBody } from '../../../../shared/types/interfaces/loyalty';
@@ -20,7 +21,7 @@ export const getQuestUnlimitedProgresses = async () => {
 };
 
 export const storeInProgressQuestUnlimitedStats = async (
-  questProgressId: number,
+  questCompletedUnlimitedTaskId: number,
   loyaltyTaskId: number,
   type: TweetStatsTypeEnum,
   checkedTwitterUsersList: CheckedTwitterUsers[],
@@ -31,13 +32,13 @@ export const storeInProgressQuestUnlimitedStats = async (
   if (!additionalProgram) return;
 
   log.info(
-    `Save points in progress | loyaltyProgressId: ${questProgressId} | loyaltyTaskId: ${loyaltyTaskId} | type: ${type}`,
+    `Save points in progress | questCompletedUnlimitedTaskId: ${questCompletedUnlimitedTaskId} | loyaltyTaskId: ${loyaltyTaskId} | type: ${type}`,
   );
 
   const activityType = activityTypes[type];
 
   const newEarnedPoints = checkedTwitterUsersList.reduce((prevVal, user) => {
-    return Number(prevVal + getPointsPerActivity(additionalProgram[activityType] || 0, user.score || 0).toFixed(3));
+    return Number(prevVal + getPointsPerActivity(additionalProgram[activityType] || 0, user.score || 1).toFixed(3));
   }, 0);
 
   await checkedTwitterUsersStatsHistoryModel.create(
@@ -48,24 +49,33 @@ export const storeInProgressQuestUnlimitedStats = async (
           getPointsPerActivity(additionalProgram[activityType] || 0, aCheckedTwitterUser.score || 0).toFixed(3),
         ),
         checkedTwitterUsers: aCheckedTwitterUser,
-        questCompletedTwitterUnlimitedTasksId: questProgressId,
+        questCompletedTwitterUnlimitedTasksId: questCompletedUnlimitedTaskId,
       };
     }),
   );
 
-  const questProgress = await questCompletedTwitterUnlimitedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
-    questProgressId,
-    loyaltyTaskId,
+  const questUnlimitedProgress =
+    await questCompletedTwitterUnlimitedTasksModel.getByQuestCompletedUnlimitedTaskIdAndLoyaltyTaskId(
+      questCompletedUnlimitedTaskId,
+      loyaltyTaskId,
+    );
+
+  if (!questUnlimitedProgress || !questUnlimitedProgress.unlimitedEarnedPoints) return;
+
+  questUnlimitedProgress.unlimitedEarnedPoints = Number(
+    (questUnlimitedProgress.unlimitedEarnedPoints + newEarnedPoints).toFixed(3),
   );
+  await questCompletedTwitterUnlimitedTasksModel.update(questUnlimitedProgress);
 
-  if (!questProgress || !questProgress.unlimitedEarnedPoints) return;
-
-  questProgress.unlimitedEarnedPoints = Number((questProgress.unlimitedEarnedPoints + newEarnedPoints).toFixed(3));
-  await questCompletedTwitterUnlimitedTasksModel.update(questProgress);
+  // save in total progress
+  const questProgress = await questProgressModel.getByQuestProgressId(questUnlimitedProgress.questProgressId);
+  if (!questProgress) return;
+  questProgress.earnedPoints = Number((questProgress.earnedPoints + newEarnedPoints).toFixed(3));
+  await questProgressModel.update(questProgress);
 };
 
 export const storeInProgressUsersCountQuestUnlimitedStats = async (
-  questProgressId: number,
+  questCompletedUnlimitedTaskId: number,
   loyaltyTaskId: number,
   type: TweetStatsTypeEnum,
   usersCount: number,
@@ -77,15 +87,16 @@ export const storeInProgressUsersCountQuestUnlimitedStats = async (
 
   const activityCountKey = activityCountKeys[type];
 
-  const questProgress = await questCompletedTwitterUnlimitedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
-    questProgressId,
-    loyaltyTaskId,
-  );
+  const questUnlimitedProgress =
+    await questCompletedTwitterUnlimitedTasksModel.getByQuestCompletedUnlimitedTaskIdAndLoyaltyTaskId(
+      questCompletedUnlimitedTaskId,
+      loyaltyTaskId,
+    );
 
-  if (!questProgress || !questProgress[activityCountKey]) return;
+  if (!questUnlimitedProgress || questUnlimitedProgress[activityCountKey] === undefined) return;
 
-  questProgress[activityCountKey] += usersCount;
-  await questCompletedTwitterUnlimitedTasksModel.update(questProgress);
+  questUnlimitedProgress[activityCountKey] += usersCount;
+  await questCompletedTwitterUnlimitedTasksModel.update(questUnlimitedProgress);
 };
 
 const groupProgressByInvestor = (
@@ -100,7 +111,7 @@ const groupProgressByInvestor = (
     const isInGropedList = progressGropedByInvestor.find((pgi) => pgi.investorId === aQuestProgress.investorId);
     if (isInGropedList) {
       isInGropedList.analyzingData.push({
-        questProgressId: aQuestProgress.id,
+        questCompletedUnlimitedTaskId: aQuestProgress.id,
         loyaltyTaskId: aQuestProgress.loyaltyTaskId,
         tweetId: aQuestProgress.tweetId,
       });
@@ -111,7 +122,7 @@ const groupProgressByInvestor = (
       investorId: aQuestProgress.investorId,
       analyzingData: [
         {
-          questProgressId: aQuestProgress.id,
+          questCompletedUnlimitedTaskId: aQuestProgress.id,
           loyaltyTaskId: aQuestProgress.loyaltyTaskId,
           tweetId: aQuestProgress.tweetId,
         },

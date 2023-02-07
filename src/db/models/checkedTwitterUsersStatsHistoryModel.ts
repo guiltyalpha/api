@@ -11,11 +11,30 @@ interface CreateCheckedTwitterUsersStatsHistory {
 }
 
 class CheckedTwitterUsersStatsHistoryModel {
-  create(createTwitterStatsHistoryList: CreateCheckedTwitterUsersStatsHistory[]) {
-    const checkedTwitterUsersStatsHistoryList = createTwitterStatsHistoryList.map((aCreatingData) =>
-      getRepository(CheckedTwitterUsersStatsHistory).create(aCreatingData),
+  async create(createTwitterStatsHistoryList: CreateCheckedTwitterUsersStatsHistory[]) {
+    await Promise.all(
+      createTwitterStatsHistoryList.map(async (aTwitterStatRecord) => {
+        let record = await this.getByQuestCompletedTwitterUnlimitedTasksIdAndCheckedTwitterUserId(
+          aTwitterStatRecord.questCompletedTwitterUnlimitedTasksId,
+          aTwitterStatRecord.checkedTwitterUsers.id,
+        );
+        if (!record) record = getRepository(CheckedTwitterUsersStatsHistory).create(aTwitterStatRecord);
+        record.points = aTwitterStatRecord.points;
+        await getRepository(CheckedTwitterUsersStatsHistory).save(record);
+      }),
     );
-    return getRepository(CheckedTwitterUsersStatsHistory).save(checkedTwitterUsersStatsHistoryList);
+  }
+
+  getByQuestCompletedTwitterUnlimitedTasksIdAndCheckedTwitterUserId(
+    questCompletedTwitterUnlimitedTasksId: number,
+    checkedTwitterUsersId: number,
+  ) {
+    return getRepository(CheckedTwitterUsersStatsHistory).findOne({
+      where: {
+        checkedTwitterUsersId,
+        questCompletedTwitterUnlimitedTasksId,
+      },
+    });
   }
 }
 

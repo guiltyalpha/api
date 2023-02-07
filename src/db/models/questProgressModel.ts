@@ -34,11 +34,10 @@ class QuestProgressModel {
   }
 
   getByQuestProgressId(questProgressId: number) {
-    return getRepository(QuestProgress).find({
+    return getRepository(QuestProgress).findOne({
       where: {
         id: questProgressId,
       },
-      relations: [],
     });
   }
 

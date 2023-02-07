@@ -5,7 +5,7 @@ import { getConfig } from './config';
 import { removeOldBotometerRecords } from './services/twitterAnalyzer/botometerRequestCounter';
 import { tweetCheckUserWorker } from './services/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from './services/twitterAnalyzer/tweetStatsQueues';
-import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './services/loyalty/updateProgress';
+import { updateAdditionalProgramProgress } from './services/loyalty/updateProgress';
 import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 
@@ -33,7 +33,7 @@ export const runCronJobs = () => {
   if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
     schedule(EVERY_MINUTE, async () => {
       try {
-        await endAdditionalProgramHandler();
+        // await endAdditionalProgramHandler();
       } catch (error) {
         log.error(error, 'happen error: endAdditionalProgramHandler');
       }

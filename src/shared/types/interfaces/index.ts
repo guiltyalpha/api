@@ -23,7 +23,7 @@ export enum SocialMedia {
 }
 
 export interface AnalyzingData {
-  questProgressId: number;
+  questCompletedUnlimitedTaskId: number;
   loyaltyTaskId: number;
   tweetId: string;
   paginationToken?: {
@@ -46,7 +46,7 @@ export interface TweetAnalyzingProgress {
 
 export interface TweetCheckUserValue {
   investorId: number;
-  loyaltyProgressId: number;
+  questCompletedUnlimitedTaskId: number;
   loyaltyTaskId: number;
   type: TweetStatsTypeEnum;
   uncheckedUsers: {

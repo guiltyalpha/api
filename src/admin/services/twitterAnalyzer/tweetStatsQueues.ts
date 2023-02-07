@@ -61,7 +61,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   );
 
   log.info(
-    `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${checkingTweetData.questProgressId}`,
+    `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | questCompletedUnlimitedTaskId: ${checkingTweetData.questCompletedUnlimitedTaskId}`,
   );
 
   if (newUsers.length <= 50) {
@@ -109,14 +109,14 @@ const getNewUsers = async (type: TweetStatsTypeEnum, investorId: number, checkin
 
 const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: AnalyzingData) => {
   const completedQuestTask = await questCompletedTwitterUnlimitedTasksModel.getByQuestProgressIdAndLoyaltyTaskIdAndType(
-    checkingTweetData.questProgressId,
+    checkingTweetData.questCompletedUnlimitedTaskId,
     checkingTweetData.loyaltyTaskId,
     type,
   );
 
   if (!completedQuestTask)
     throw new Error(
-      `when getting completedQuestTwitterUnlimitedTask: questProgressId ${checkingTweetData.questProgressId} | loyaltyTaskId: ${checkingTweetData.loyaltyTaskId}`,
+      `when getting completedQuestTwitterUnlimitedTask: questCompletedUnlimitedTaskId ${checkingTweetData.questCompletedUnlimitedTaskId} | loyaltyTaskId: ${checkingTweetData.loyaltyTaskId}`,
     );
   return (
     completedQuestTask.checkedTwitterUsersStatsHistory?.map((record) => record.checkedTwitterUsers.twitterId) || []
@@ -176,7 +176,7 @@ const saveNewUsersAndAddInCheckQueue = async (
   if (!newUsers || newUsers.length === 0) return;
 
   await storeInProgressUsersCountQuestUnlimitedStats(
-    onCheckingData.questProgressId,
+    onCheckingData.questCompletedUnlimitedTaskId,
     onCheckingData.loyaltyTaskId,
     type,
     newUsers.length,
@@ -189,7 +189,7 @@ const saveNewUsersAndAddInCheckQueue = async (
   const checkedUsersWithScore = checkedTwitterUsers.filter((aTwitterUser) => aTwitterUser.score !== null);
   if (checkedUsersWithScore.length > 0) {
     await storeInProgressQuestUnlimitedStats(
-      onCheckingData.questProgressId,
+      onCheckingData.questCompletedUnlimitedTaskId,
       onCheckingData.loyaltyTaskId,
       type,
       checkedUsersWithScore,
@@ -199,25 +199,29 @@ const saveNewUsersAndAddInCheckQueue = async (
   const usersForSaveAndAnalyze = newTwitterUsersList.filter((aTwitterUser) => !checkedUsersList.includes(aTwitterUser));
 
   if (usersForSaveAndAnalyze.length > 0) {
-    const creatingNewCheckedTwitterUsers = await checkedTwitterUsersModel.create(usersForSaveAndAnalyze);
+    try {
+      const creatingNewCheckedTwitterUsers = await checkedTwitterUsersModel.create(usersForSaveAndAnalyze);
 
-    checkedTwitterUsersStatsHistoryModel.create(
-      creatingNewCheckedTwitterUsers.map((checkedTwitterUsers) => {
-        return {
-          type,
-          points: 0,
-          checkedTwitterUsers,
-          questCompletedTwitterUnlimitedTasksId: onCheckingData.questProgressId,
-        };
-      }),
-    );
+      await checkedTwitterUsersStatsHistoryModel.create(
+        creatingNewCheckedTwitterUsers.map((checkedTwitterUsers) => {
+          return {
+            type,
+            points: 0,
+            checkedTwitterUsers,
+            questCompletedTwitterUnlimitedTasksId: onCheckingData.questCompletedUnlimitedTaskId,
+          };
+        }),
+      );
 
-    await addTaskInQueue(Queues.checkUser, {
-      investorId,
-      type,
-      loyaltyProgressId: onCheckingData.questProgressId,
-      loyaltyTaskId: onCheckingData.loyaltyTaskId,
-      uncheckedUsers: newUsers.filter((anUser) => usersForSaveAndAnalyze.includes(anUser.id)),
-    });
+      await addTaskInQueue(Queues.checkUser, {
+        investorId,
+        type,
+        questCompletedUnlimitedTaskId: onCheckingData.questCompletedUnlimitedTaskId,
+        loyaltyTaskId: onCheckingData.loyaltyTaskId,
+        uncheckedUsers: newUsers.filter((anUser) => usersForSaveAndAnalyze.includes(anUser.id)),
+      });
+    } catch (error) {
+      console.log(error);
+    }
   }
 };
