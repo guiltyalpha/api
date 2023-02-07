@@ -1,8 +1,6 @@
-import { getRepository } from 'typeorm';
-import { LoyaltyProjectProgress } from '../../../../db/entity';
-
-// import { isActiveAdditionalProgram, isNewAdditionalProgramLogic } from './helpers';
-// import { getLoyaltyProjectProgressWithAdditionalProgram } from './loyaltyProjectProgress';
+import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
+import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { questProgressModel } from '../../../../db/models/questProgressModel';
 
 export const isTimeForPurge = () => {
   const NOW = new Date();
@@ -12,28 +10,28 @@ export const isTimeForPurge = () => {
 };
 
 export const purgeAdditionalProgramStatsUsers = async () => {
-  // const loyaltyProjectProgress = await getLoyaltyProjectProgressWithAdditionalProgram();
-  // await Promise.all(
-  //   loyaltyProjectProgress.map(async (lpp) => {
-  //     let totalEarnedPoints = 0;
-  //     lpp.completedLoyaltyTasks
-  //       .filter((aTask) => isActiveAdditionalProgram(aTask) && isNewAdditionalProgramLogic(aTask))
-  //       .forEach((task) => {
-  //         if (!task.body.additionalProgram) return;
-  //         const loyaltyTask = lpp.loyaltyProject.loyaltyTasks?.find(
-  //           (loyaltyTask) => loyaltyTask.id === task.loyaltyTaskId,
-  //         );
-  //         if (!loyaltyTask) return;
-  //         totalEarnedPoints += task.body.additionalProgram?.earnedPoints
-  //           ? task.body.additionalProgram?.earnedPoints - loyaltyTask.points
-  //           : 0;
-  //         totalEarnedPoints = Number(totalEarnedPoints.toFixed(3));
-  //         task.body.additionalProgram.earnedPoints = loyaltyTask.points;
-  //         task.body.additionalProgram.likes = { count: 0, users: [] };
-  //         task.body.additionalProgram.reTweets = { count: 0, users: [] };
-  //       });
-  //     lpp.earnedPoints = Number((lpp.earnedPoints - totalEarnedPoints).toFixed(3));
-  //     await getRepository(LoyaltyProjectProgress).save(lpp);
-  //   }),
-  // );
+  const activeCompletedTwitterQuests = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+  await Promise.all(
+    activeCompletedTwitterQuests.map(async (aCompletedTwitterQuestTask) => {
+      if (!aCompletedTwitterQuestTask.unlimitedEarnedPoints) return;
+
+      const pointsDifferent = Number(
+        (aCompletedTwitterQuestTask.unlimitedEarnedPoints - aCompletedTwitterQuestTask.loyaltyTask.points).toFixed(3),
+      );
+
+      aCompletedTwitterQuestTask.unlimitedEarnedPoints = aCompletedTwitterQuestTask.loyaltyTask.points;
+      aCompletedTwitterQuestTask.unlimitedLikesCount = 0;
+      aCompletedTwitterQuestTask.unlimitedReTweetsCount = 0;
+
+      await questCompletedTwitterUnlimitedTasksModel.update(aCompletedTwitterQuestTask);
+
+      await checkedTwitterUsersStatsHistoryModel.purgeByQuestCompletedUnlimitedTasksId(aCompletedTwitterQuestTask.id);
+
+      const questProgress = await questProgressModel.getByQuestProgressId(aCompletedTwitterQuestTask.questProgressId);
+      if (!questProgress) return;
+
+      questProgress.earnedPoints = Number((questProgress.earnedPoints - pointsDifferent).toFixed(3));
+      await questProgressModel.update(questProgress);
+    }),
+  );
 };

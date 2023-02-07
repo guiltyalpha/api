@@ -39,6 +39,16 @@ class CheckedTwitterUsersStatsHistoryModel {
       },
     });
   }
+
+  async purgeByQuestCompletedUnlimitedTasksId(questCompletedTwitterUnlimitedTasksId: number) {
+    const records = await getRepository(CheckedTwitterUsersStatsHistory).find({
+      where: {
+        questCompletedTwitterUnlimitedTasksId,
+      },
+    });
+
+    await getRepository(CheckedTwitterUsersStatsHistory).remove(records);
+  }
 }
 
 export const checkedTwitterUsersStatsHistoryModel = new CheckedTwitterUsersStatsHistoryModel();

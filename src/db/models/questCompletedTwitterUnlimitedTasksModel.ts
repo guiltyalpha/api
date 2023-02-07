@@ -45,6 +45,7 @@ class QuestCompletedTwitterUnlimitedTasksModel {
       where: {
         unlimitedEndAt: Raw((alias) => `${alias} > NOW()`),
       },
+      relations: ['loyaltyTask'],
     });
   }
 
