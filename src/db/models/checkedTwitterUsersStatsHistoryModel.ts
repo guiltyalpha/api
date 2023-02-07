@@ -14,9 +14,10 @@ class CheckedTwitterUsersStatsHistoryModel {
   async create(createTwitterStatsHistoryList: CreateCheckedTwitterUsersStatsHistory[]) {
     await Promise.all(
       createTwitterStatsHistoryList.map(async (aTwitterStatRecord) => {
-        let record = await this.getByQuestCompletedTwitterUnlimitedTasksIdAndCheckedTwitterUserId(
+        let record = await this.getByQuestCompletedTasksIdAndRecordTwitterIdAndType(
           aTwitterStatRecord.questCompletedTwitterUnlimitedTasksId,
           aTwitterStatRecord.checkedTwitterUsers.id,
+          aTwitterStatRecord.type,
         );
         if (!record) record = getRepository(CheckedTwitterUsersStatsHistory).create(aTwitterStatRecord);
         record.points = aTwitterStatRecord.points;
@@ -25,14 +26,16 @@ class CheckedTwitterUsersStatsHistoryModel {
     );
   }
 
-  getByQuestCompletedTwitterUnlimitedTasksIdAndCheckedTwitterUserId(
+  getByQuestCompletedTasksIdAndRecordTwitterIdAndType(
     questCompletedTwitterUnlimitedTasksId: number,
     checkedTwitterUsersId: number,
+    type: TweetStatsTypeEnum,
   ) {
     return getRepository(CheckedTwitterUsersStatsHistory).findOne({
       where: {
         checkedTwitterUsersId,
         questCompletedTwitterUnlimitedTasksId,
+        type,
       },
     });
   }

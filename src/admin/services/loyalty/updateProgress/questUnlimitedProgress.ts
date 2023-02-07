@@ -31,14 +31,13 @@ export const storeInProgressQuestUnlimitedStats = async (
   const { additionalProgram } = loyaltyTask.body as AdditionalLoyaltyTaskBody;
   if (!additionalProgram) return;
 
-  log.info(
-    `Save points in progress | questCompletedUnlimitedTaskId: ${questCompletedUnlimitedTaskId} | loyaltyTaskId: ${loyaltyTaskId} | type: ${type}`,
-  );
-
   const activityType = activityTypes[type];
 
   const newEarnedPoints = checkedTwitterUsersList.reduce((prevVal, user) => {
-    return Number(prevVal + getPointsPerActivity(additionalProgram[activityType] || 0, user.score || 1).toFixed(3));
+    const pointsPerActivity = Number(
+      getPointsPerActivity(additionalProgram[activityType] || 0, user.score || 1).toFixed(3),
+    );
+    return Number((prevVal + pointsPerActivity).toFixed(3));
   }, 0);
 
   await checkedTwitterUsersStatsHistoryModel.create(
@@ -54,24 +53,30 @@ export const storeInProgressQuestUnlimitedStats = async (
     }),
   );
 
-  const questUnlimitedProgress =
-    await questCompletedTwitterUnlimitedTasksModel.getByQuestCompletedUnlimitedTaskIdAndLoyaltyTaskId(
-      questCompletedUnlimitedTaskId,
-      loyaltyTaskId,
+  if (newEarnedPoints > 0) {
+    log.info(
+      `Save points:${newEarnedPoints}  in progress | questCompletedUnlimitedTaskId: ${questCompletedUnlimitedTaskId} | loyaltyTaskId: ${loyaltyTaskId} | type: ${type}`,
     );
 
-  if (!questUnlimitedProgress || !questUnlimitedProgress.unlimitedEarnedPoints) return;
+    const questUnlimitedProgress =
+      await questCompletedTwitterUnlimitedTasksModel.getByQuestCompletedUnlimitedTaskIdAndLoyaltyTaskId(
+        questCompletedUnlimitedTaskId,
+        loyaltyTaskId,
+      );
 
-  questUnlimitedProgress.unlimitedEarnedPoints = Number(
-    (questUnlimitedProgress.unlimitedEarnedPoints + newEarnedPoints).toFixed(3),
-  );
-  await questCompletedTwitterUnlimitedTasksModel.update(questUnlimitedProgress);
+    if (!questUnlimitedProgress || !questUnlimitedProgress.unlimitedEarnedPoints) return;
 
-  // save in total progress
-  const questProgress = await questProgressModel.getByQuestProgressId(questUnlimitedProgress.questProgressId);
-  if (!questProgress) return;
-  questProgress.earnedPoints = Number((questProgress.earnedPoints + newEarnedPoints).toFixed(3));
-  await questProgressModel.update(questProgress);
+    questUnlimitedProgress.unlimitedEarnedPoints = Number(
+      (questUnlimitedProgress.unlimitedEarnedPoints + newEarnedPoints).toFixed(3),
+    );
+    await questCompletedTwitterUnlimitedTasksModel.update(questUnlimitedProgress);
+
+    // save in total progress
+    const questProgress = await questProgressModel.getByQuestProgressId(questUnlimitedProgress.questProgressId);
+    if (!questProgress) return;
+    questProgress.earnedPoints = Number((questProgress.earnedPoints + newEarnedPoints).toFixed(3));
+    await questProgressModel.update(questProgress);
+  }
 };
 
 export const storeInProgressUsersCountQuestUnlimitedStats = async (
