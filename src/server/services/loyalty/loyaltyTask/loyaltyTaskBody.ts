@@ -19,7 +19,7 @@ import {
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../../shared/types/interfaces/loyalty/tasks';
-import { calculateTaskOldAdditionalPoints } from '../additionalProgram/updateProgress/helpers';
+import { calculateTaskOldAdditionalPoints } from '../../../../shared/helpers/oldAdditionalProgramHelper';
 
 const config = getConfig();
 

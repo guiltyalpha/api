@@ -6,7 +6,7 @@ import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'un
 import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
-import { updateTokensStorage } from './tokenStorage';
+import { updateTokensStorage } from '../../shared/services/tokenStorage';
 import { telegramUserModel } from '../models/telegramUserModel';
 import {
   discordTokenModel,

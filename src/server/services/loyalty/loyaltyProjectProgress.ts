@@ -14,7 +14,7 @@ import { encryptData } from '../../../shared/crypto';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 import { startAdditionalProgram } from './additionalProgram/start';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
-import { calculateTaskOldAdditionalPoints } from './additionalProgram/updateProgress/helpers';
+import { calculateTaskOldAdditionalPoints } from '../../../shared/helpers/oldAdditionalProgramHelper';
 
 const log = logger(__filename);
 
