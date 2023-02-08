@@ -7873,6 +7873,26 @@
 				"parameters": []
 			}
 		},
+		"/admin/loyalty-project-progresses/remove-duplicates": {
+			"post": {
+				"operationId": "RemoveDuplicates",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Transfer progresses",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-project-progresses/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
