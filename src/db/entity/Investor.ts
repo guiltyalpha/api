@@ -23,6 +23,7 @@ import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
+import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 
 @Entity()
 export class Investor {
@@ -89,4 +90,7 @@ export class Investor {
 
   @OneToMany(() => TwoFactorCodeSendHistory, (tfa) => tfa.investor)
   twoFactorCodeSendHistory!: TwoFactorCodeSendHistory[];
+
+  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (tfa) => tfa.investor)
+  questCompletedTwitterUnlimitedTasks!: QuestCompletedTwitterUnlimitedTasks[];
 }

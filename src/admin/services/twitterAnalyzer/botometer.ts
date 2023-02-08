@@ -2,6 +2,7 @@ import axios, { AxiosRequestConfig } from 'axios';
 import { getRepository, In } from 'typeorm';
 
 import { CheckedTwitterUsers } from '../../../db/entity';
+import { checkedTwitterUsersModel } from '../../../db/models/checkedTwitterUsersModel';
 import { getConfig } from '../../../shared/config';
 import { constants } from '../../../shared/constants';
 import { logger } from '../../../shared/logger';
@@ -38,8 +39,8 @@ const checkUserInBotometer = async (mentions, timeline, user): Promise<number> =
 };
 
 export const getUserIsBotScore = async (investorId: number, twitterId: string, twitterUsername: string | undefined) => {
-  const checkedStats = await getRepository(CheckedTwitterUsers).findOne({ where: { twitterId } });
-  if (checkedStats) return checkedStats;
+  let checkedTwitterUsers = await checkedTwitterUsersModel.getByTwitterId(twitterId);
+  if (checkedTwitterUsers && checkedTwitterUsers.score !== null) return checkedTwitterUsers;
 
   if (!twitterUsername) {
     twitterUsername = await twitterApiService.fetchUsernameByTwitterId(twitterId);
@@ -53,11 +54,12 @@ export const getUserIsBotScore = async (investorId: number, twitterId: string, t
     screen_name: twitterUsername,
   });
 
-  const checkedTwitterUsers = new CheckedTwitterUsers();
-  checkedTwitterUsers.twitterId = twitterId;
+  // it is impossible but let it be
+  if (!checkedTwitterUsers) [checkedTwitterUsers] = await checkedTwitterUsersModel.create([twitterId]);
+
   checkedTwitterUsers.score = Number(checkedUserCap.toFixed(3));
 
-  await getRepository(CheckedTwitterUsers).save(checkedTwitterUsers);
+  await checkedTwitterUsersModel.update(checkedTwitterUsers);
   return checkedTwitterUsers;
 };
 

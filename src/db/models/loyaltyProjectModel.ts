@@ -15,6 +15,18 @@ class LoyaltyProjectModel {
   update(loyaltyProject: LoyaltyProject) {
     return getRepository(LoyaltyProject).save(loyaltyProject);
   }
+
+  getByTitleWithLoyaltyTasks(linkTitle: string) {
+    return getRepository(LoyaltyProject).findOneOrFail({
+      where: { linkTitle },
+      relations: ['loyaltyTasks'],
+    });
+  }
+  getAllWithLoyaltyTasks() {
+    return getRepository(LoyaltyProject).find({
+      relations: ['loyaltyTasks'],
+    });
+  }
 }
 
 export const loyaltyProjectModel = new LoyaltyProjectModel();
