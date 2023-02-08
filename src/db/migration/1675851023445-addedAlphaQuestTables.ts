@@ -1,7 +1,7 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class addedAlphaQuestTables1675850490300 implements MigrationInterface {
-    name = 'addedAlphaQuestTables1675850490300'
+export class addedAlphaQuestTables1675851023445 implements MigrationInterface {
+    name = 'addedAlphaQuestTables1675851023445'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TABLE "quest_completed_tasks" ("id" SERIAL NOT NULL, "completedAt" TIMESTAMP NOT NULL, "questProgressId" integer NOT NULL, "loyaltyTaskId" integer NOT NULL, CONSTRAINT "PK_d25878780f12ba35ea729f728b1" PRIMARY KEY ("id"))`);
@@ -10,7 +10,6 @@ export class addedAlphaQuestTables1675850490300 implements MigrationInterface {
         await queryRunner.query(`CREATE TABLE "quest_completed_twitter_unlimited_tasks" ("id" SERIAL NOT NULL, "tweetId" character varying NOT NULL, "completedAt" TIMESTAMP NOT NULL, "unlimitedEarnedPoints" numeric, "unlimitedLikesCount" numeric, "unlimitedReTweetsCount" numeric, "unlimitedEndAt" TIMESTAMP, "questProgressId" integer NOT NULL, "loyaltyTaskId" integer NOT NULL, "investorId" integer NOT NULL, CONSTRAINT "PK_42f7b47b411b5f5ab3a8214a1fc" PRIMARY KEY ("id"))`);
         await queryRunner.query(`CREATE TABLE "quest_progress" ("id" SERIAL NOT NULL, "earnedPoints" numeric NOT NULL DEFAULT '0', "loyaltyProjectId" integer NOT NULL, "investorId" integer NOT NULL, "updatedDate" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_00270f6acd4a18f1c6ae6aa216a" PRIMARY KEY ("id"))`);
         await queryRunner.query(`CREATE TABLE "quest_completed_fulfilled_tasks" ("id" SERIAL NOT NULL, "answer" character varying NOT NULL, "completedAt" TIMESTAMP NOT NULL, "questProgressId" integer NOT NULL, "loyaltyTaskId" integer NOT NULL, CONSTRAINT "PK_041248c40c59d756672858d7614" PRIMARY KEY ("id"))`);
-        await queryRunner.query(`ALTER TABLE "investor" DROP COLUMN "nonce"`);
         await queryRunner.query(`ALTER TABLE "suggestion" ADD "questProgressId" integer`);
         await queryRunner.query(`ALTER TABLE "checked_twitter_users" ADD CONSTRAINT "UQ_2977ceb68f8ac143081af11cb06" UNIQUE ("twitterId")`);
         await queryRunner.query(`ALTER TABLE "checked_twitter_users" ALTER COLUMN "score" DROP NOT NULL`);
@@ -44,7 +43,6 @@ export class addedAlphaQuestTables1675850490300 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "checked_twitter_users" ALTER COLUMN "score" SET NOT NULL`);
         await queryRunner.query(`ALTER TABLE "checked_twitter_users" DROP CONSTRAINT "UQ_2977ceb68f8ac143081af11cb06"`);
         await queryRunner.query(`ALTER TABLE "suggestion" DROP COLUMN "questProgressId"`);
-        await queryRunner.query(`ALTER TABLE "investor" ADD "nonce" character varying`);
         await queryRunner.query(`DROP TABLE "quest_completed_fulfilled_tasks"`);
         await queryRunner.query(`DROP TABLE "quest_progress"`);
         await queryRunner.query(`DROP TABLE "quest_completed_twitter_unlimited_tasks"`);
