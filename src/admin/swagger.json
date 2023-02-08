@@ -7853,6 +7853,53 @@
 				]
 			}
 		},
+		"/admin/loyalty-project-progresses/test": {
+			"get": {
+				"operationId": "Test",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					}
+				},
+				"description": "Transfer progresses",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/admin/loyalty-project-progresses/transfer": {
+			"post": {
+				"operationId": "TransferProgresses",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Transfer progresses",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-project-progresses/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",

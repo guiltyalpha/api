@@ -78,10 +78,14 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
 
   let unlimitedEarnedPoints: null | number = null;
   let unlimitedEndAt: null | Date = null;
+  let unlimitedLikesCount: null | number = null;
+  let unlimitedReTweetsCount: null | number = null;
 
   if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
     unlimitedEarnedPoints = loyaltyTask.points;
     unlimitedEndAt = getAdditionalProgramEnd(loyaltyTask, loyaltyTask.body.additionalProgram);
+    unlimitedLikesCount = 0;
+    unlimitedReTweetsCount = 0;
 
     await firstTweetStatsCheck(
       tweetId,
@@ -98,8 +102,8 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
     tweetId,
     investorId: questProgress.investorId,
     unlimitedEarnedPoints,
-    unlimitedLikesCount: 0,
-    unlimitedReTweetsCount: 0,
+    unlimitedLikesCount,
+    unlimitedReTweetsCount,
     unlimitedEndAt,
   });
 };

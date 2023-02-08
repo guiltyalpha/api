@@ -11,13 +11,14 @@ interface CreateQuestCompletedTwitterUnlimitedTasks {
   unlimitedLikesCount: number | null;
   unlimitedReTweetsCount: number | null;
   unlimitedEndAt: Date | null;
+  completedAt?: Date;
 }
 
 class QuestCompletedTwitterUnlimitedTasksModel {
   create(createQuestCompletedTwitterUnlimitedTasks: CreateQuestCompletedTwitterUnlimitedTasks) {
     const questCompletedTwitterUnlimitedTasks = getRepository(QuestCompletedTwitterUnlimitedTasks).create({
       ...createQuestCompletedTwitterUnlimitedTasks,
-      completedAt: new Date(),
+      completedAt: createQuestCompletedTwitterUnlimitedTasks.completedAt || new Date(),
     });
     return getRepository(QuestCompletedTwitterUnlimitedTasks).save(questCompletedTwitterUnlimitedTasks);
   }

@@ -5,13 +5,14 @@ interface CreateQuestCompletedFulfilledTasksData {
   loyaltyTaskId: number;
   questProgressId: number;
   answer: string;
+  completedAt?: Date;
 }
 
 class QuestCompletedFulfilledTasksModel {
   create(createQuestCompletedFulfilledTask: CreateQuestCompletedFulfilledTasksData) {
     const questCompletedFulfilledTask = getRepository(QuestCompletedFulfilledTasks).create({
       ...createQuestCompletedFulfilledTask,
-      completedAt: new Date(),
+      completedAt: createQuestCompletedFulfilledTask.completedAt || new Date(),
     });
     return getRepository(QuestCompletedFulfilledTasks).save(questCompletedFulfilledTask);
   }
