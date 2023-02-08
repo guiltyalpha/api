@@ -2,11 +2,15 @@ import {
   CreateFulfilledLoyaltyTaskDto,
   CreatePartnerLoyaltyTaskDto,
   CreateReferralLinkLoyaltyTaskDto,
+  CreateSignUpLoyaltyTaskDto,
   CreateVisitLinkLoyaltyTaskDto,
+  CreateWatchVideoLoyaltyTaskDto,
   UpdateFulfilledLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,
   UpdateReferralLinkLoyaltyTaskDto,
+  UpdateSignUpLoyaltyTaskDto,
   UpdateVisitLinkLoyaltyTaskDto,
+  UpdateWatchVideoLoyaltyTaskDto,
 } from './loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
@@ -56,7 +60,9 @@ export type CreateLoyaltyTaskDto =
   | CreateRoleDiscordLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
   | CreatePartnerLoyaltyTaskDto
-  | CreateJoinTelegramLoyaltyTaskDto;
+  | CreateJoinTelegramLoyaltyTaskDto
+  | CreateSignUpLoyaltyTaskDto
+  | CreateWatchVideoLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
@@ -75,4 +81,6 @@ export type UpdateLoyaltyTaskDto =
   | UpdateRoleDiscordLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
   | UpdatePartnerLoyaltyTaskDto
-  | UpdateJoinTelegramLoyaltyTaskDto;
+  | UpdateJoinTelegramLoyaltyTaskDto
+  | UpdateSignUpLoyaltyTaskDto
+  | UpdateWatchVideoLoyaltyTaskDto;

@@ -86,3 +86,13 @@ export interface JoinTelegramLoyaltyTaskBody {
   chatId: string;
   inviteLink: string;
 }
+
+export interface SignUpLoyaltyTaskBody {
+  description: string;
+  isOnboardingTask: boolean;
+}
+
+export interface WatchVideoLoyaltyTaskBody {
+  videoLink: string;
+  isOnboardingTask: boolean;
+}

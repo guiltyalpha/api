@@ -55,7 +55,6 @@ export class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   description?: string | null;
 }
 // ReferralLink --------- END
-
 // Partner ------- START
 export class CreatePartnerLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Partner;
@@ -69,3 +68,31 @@ export class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   partnerTask?: PartnerTask;
 }
 // Partner --------- END
+
+// SignUp ------- START
+export class CreateSignUpLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.SignUp;
+  description!: string;
+  isOnboardingTask!: boolean;
+}
+
+export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.SignUp;
+  description?: string | null;
+  isOnboardingTask?: boolean;
+}
+// SignUp --------- END
+
+// WatchVideo ------- START
+export class CreateWatchVideoLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.WatchVideo;
+  videoLink!: string;
+  isOnboardingTask!: boolean;
+}
+
+export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.WatchVideo;
+  videoLink?: string;
+  isOnboardingTask?: boolean;
+}
+// WatchVideo --------- END

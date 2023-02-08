@@ -15,6 +15,8 @@ import {
   SuggestionLoyaltyTaskBody,
   TweetTwitterLoyaltyTaskBody,
   VisitLinkLoyaltyTaskBody,
+  SignUpLoyaltyTaskBody,
+  WatchVideoLoyaltyTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -35,6 +37,8 @@ export enum LoyaltyTaskType {
   RoleDiscord = 'roleDiscord',
   Partner = 'partner',
   JoinTelegram = 'joinTelegram',
+  SignUp = 'signUp',
+  WatchVideo = 'watchVideo',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -44,6 +48,7 @@ enum CommonLoyaltyTaskTypeEnum {
   Suggestions = 'Suggestions',
   SocialInteraction = 'Social interaction',
   Partner = 'Partner',
+  Onboarding = 'Onboarding',
 }
 
 export const CommonLoyaltyTaskType = {
@@ -64,6 +69,8 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.JoinTelegram]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
+  [LoyaltyTaskType.SignUp]: CommonLoyaltyTaskTypeEnum.Onboarding,
+  [LoyaltyTaskType.WatchVideo]: CommonLoyaltyTaskTypeEnum.Onboarding,
 };
 
 export enum SuggestionStatus {
@@ -240,4 +247,6 @@ export type LoyaltyTaskBody =
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody
   | PartnerLoyaltyTaskBody
-  | JoinTelegramLoyaltyTaskBody;
+  | JoinTelegramLoyaltyTaskBody
+  | SignUpLoyaltyTaskBody
+  | WatchVideoLoyaltyTaskBody;

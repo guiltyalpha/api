@@ -112,6 +112,16 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chatId: data.chatId,
         inviteLink: data.inviteLink,
       };
+    case LoyaltyTaskType.SignUp:
+      return {
+        description: data.description,
+        isOnboardingTask: data.isOnboardingTask,
+      };
+    case LoyaltyTaskType.WatchVideo:
+      return {
+        videoLink: data.videoLink,
+        isOnboardingTask: data.isOnboardingTask,
+      };
   }
 };
 
