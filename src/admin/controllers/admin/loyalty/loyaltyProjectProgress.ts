@@ -11,13 +11,6 @@ export class LoyaltyProjectProgressesController extends Controller {
   /**
    * Transfer progresses
    */
-  @Get('/test')
-  public test() {
-    return encryptData('test@test.com');
-  }
-  /**
-   * Transfer progresses
-   */
   @Post('/transfer')
   public transferProgresses() {
     return transferProgresses();
