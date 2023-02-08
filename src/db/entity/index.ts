@@ -25,6 +25,7 @@ import { DiscordToken } from './DiscordTokens';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
+import { Localization } from "./Localization";
 
 export const entities = [
   AuthToken,
@@ -47,6 +48,7 @@ export const entities = [
   LoyaltyProject,
   LoyaltyProjectProgress,
   LoyaltyTask,
+  Localization,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
@@ -75,6 +77,7 @@ export {
   LoyaltyProject,
   LoyaltyProjectProgress,
   LoyaltyTask,
+  Localization,
   AnalyticsEvent,
   BrowserData,
   PersonalData,

@@ -28,6 +28,7 @@ export const loyaltyTaskBodyMapper = async (
   loyaltyTask: LoyaltyTask,
   completedTaskData: CompletedLoyaltyTask | undefined,
   investorId?: number,
+  localization?: string,
 ) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:

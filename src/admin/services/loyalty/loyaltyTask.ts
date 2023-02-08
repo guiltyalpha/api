@@ -6,7 +6,6 @@ import { getTwitterIdByUsername } from '../../../shared/services/socials/twitter
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
-import { saveLocalization } from "../localization";
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.title = data.title;
@@ -40,6 +39,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         answers: data.answers,
+        languages: data.languages,
       };
     case LoyaltyTaskType.FollowTwitter:
       return {
@@ -139,8 +139,6 @@ export const createLoyaltyTask = async (
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
 
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
-  const localization = CreateLocalization
-  await saveLocalization()
 
   return savedLoyaltyProject.id;
 };

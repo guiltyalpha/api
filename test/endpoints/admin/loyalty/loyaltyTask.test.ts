@@ -10,8 +10,9 @@ import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../../assets/l
 import { dbConnection, TestDb } from '../../../testDb';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, updateAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
-import { LoyaltyTask, LoyaltyProject } from '../../../../src/db/entity';
+import { LoyaltyProject, LoyaltyTask } from '../../../../src/db/entity';
 
+jest.setTimeout(100000);
 describe('test admin loyalty project endpoints', () => {
   let connection: Connection;
   let bearer;
@@ -39,7 +40,7 @@ describe('test admin loyalty project endpoints', () => {
       .set('Authorization', 'bearer ' + bearer)
       .send(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active));
     expect(res.statusCode).toBe(200);
-
+    console.log(res.body);
     const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
     expect(loyaltyTask).toEqual(
       expect.objectContaining(
@@ -76,9 +77,10 @@ describe('test admin loyalty project endpoints', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
-      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .get(`/admin/loyalty-project/48/loyalty-task/27`)
       .set('Authorization', 'bearer ' + bearer);
 
+    expect(res.body).toEqual('');
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual(
       expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active)),

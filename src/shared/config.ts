@@ -241,9 +241,14 @@ export class MainConfigDto {
   @IsInt()
   @IsNotEmpty()
   BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_TRANSLATE_PROJECT_ID!: string;
 }
 
-interface MergedConfig extends MainConfigDto {}
+type MergedConfig = MainConfigDto;
 
 let mergedConfig: MergedConfig;
 

@@ -1,55 +1,63 @@
 import { getRepository } from 'typeorm';
-import { Localization } from '../../db/entity/Localization';
-// @ts-ignore
-import { v3 } from '@google-cloud/translate';
+import { Localization } from '../../db/entity';
+import { TranslationServiceClient } from '@google-cloud/translate';
 import { logger } from '../../shared/logger';
+import { getConfig } from '../config';
+import { create } from 'domain';
+import { CreateLocalizationDto } from '../types/dto/LozalizationDto';
 
 const log = logger(__filename);
 
-interface CreateLocalization {
-  objKey: string;
-  body: string;
-  sourceLanguage: string;
-  objId: string;
-}
-
-export const getLocalization = async (objKey, language: string) => {
-  return await getRepository(Localization).findOneOrFail({
-    where: {
-      objKey: objKey,
-      lang: language,
-    },
-  });
+const loyaltyTaskMapping = (loyaltyTask: Localization, data: CreateLocalizationDto, text: string) => {
+  loyaltyTask.body = text || null;
+  loyaltyTask.lang = data.language;
+  loyaltyTask.loyaltyTaskId = data.taskId;
+  loyaltyTask.objKey = 'wer';
+  return loyaltyTask;
 };
 
-// export const saveLocalization = async (localizationData: CreateLocalization) => {
-//   await translate(localizationData.body, localizationData.targetLanguages).then((data) => {
-//     for (let i = 0; i < data; i++) {
-//       localizationData.body = await translation[0].promise();
-//       await getRepository(Localization).save(localizationData);
-//     };
-//   });
-//
-// };
+const dataToLocalization = (localization: CreateLocalizationDto, description: string) => {
+  return loyaltyTaskMapping(new Localization(), localization, description);
+};
 
-export const saveLocalization = async (localizationData: CreateLocalization, targetLanguages: string[]) => {
-  const translationClient = new v3.TranslationServiceClient();
-  return await translationClient
-    .batchTranslateText({
-      parent: localizationData.body,
-      targetLanguageCodes: targetLanguages,
-      sourceLanguageCode: localizationData.sourceLanguage || 'english',
-      outputConfig: {},
-      inputConfigs: [],
-    })
-    .then(async (data) => {
-      if (data == undefined) {
-        throw new Error(JSON.stringify('unable to translate '));
+export const saveLocalization = async (
+  createLocalization: CreateLocalizationDto,
+  targetLanguages: string[] | undefined,
+) => {
+  if (typeof createLocalization.body === 'string') {
+    for (const language in targetLanguages) {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      const body = await getTranslation(createLocalization.body!, targetLanguages[language]).then((data) => {
+        if (data != null || data != undefined) {
+          return data;
+        } else {
+          return 'unable to translate';
+        }
+      });
+      createLocalization.language = targetLanguages[language];
+      const localization = dataToLocalization(createLocalization, body);
+      await getRepository(Localization).save(localization);
+    }
+  }
+};
+
+export const getTranslation = async (body: string, targetLanguage: string) => {
+  const config = getConfig();
+  const projectId = config.GOOGLE_TRANSLATE_PROJECT_ID;
+  const location = 'global';
+  const translationClient = new TranslationServiceClient();
+  const request = {
+    parent: `projects/${projectId}/locations/${location}`,
+    contents: [body],
+    mimeType: 'text/plain', // mime types: text/plain, text/html
+    sourceLanguageCode: 'en',
+    targetLanguageCode: targetLanguage,
+  };
+  return await translationClient.translateText(request).then(async (data) => {
+    if (data != null || data != undefined) {
+      if (data[0].translations != null || data[0].translations != undefined) {
+        return data[0].translations[0].translatedText;
       }
-      for (const record in data) {
-        localizationData.body = record;
-        await getRepository(Localization).save(localizationData);
-      }
-    })
-    .catch((error) => log.error(error, 'ERROR'));
+    }
+  });
 };

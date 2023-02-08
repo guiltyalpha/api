@@ -67,6 +67,7 @@ export const getLoyaltyProjects = async (wallet: Investor['wallet']): Promise<Ge
 export const getLoyaltyProject = async (
   linkTitle: LoyaltyProject['linkTitle'],
   wallet: Investor['wallet'] | undefined,
+  language?: string,
 ) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
@@ -91,7 +92,7 @@ export const getLoyaltyProject = async (
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
       tasks: calculateProjectTasksCount(actualLoyaltyTasks, loyaltyProjectProgress),
       points: calculateProjectPointsCount(loyaltyProject, actualLoyaltyTasks, loyaltyProjectProgress),
-      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress),
+      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress, language),
     };
 
     return response;
@@ -112,7 +113,7 @@ function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: 
     projectDescription: loyaltyProject.projectDescription,
     backgroundImage: loyaltyProject.backgroundImage ? generateS3Path(loyaltyProject.backgroundImage) : null,
     avatar: loyaltyProject.avatar ? generateS3Path(loyaltyProject.avatar) : null,
-    media: !!loyaltyProject.media
+    media: loyaltyProject.media
       ? Array.isArray(loyaltyProject.media)
         ? loyaltyProject.media
         : [loyaltyProject.media]
@@ -149,6 +150,7 @@ async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   investorId?: number,
   loyaltyProjectProgress?: LoyaltyProjectProgress,
+  language?: string,
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
@@ -159,7 +161,7 @@ async function mappingLoyaltyTasks(
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
-        body: await getTasksBody(aTask, investorId, loyaltyProjectProgress),
+        body: await getTasksBody(aTask, investorId, language, loyaltyProjectProgress),
         status: getStatus(aTask, loyaltyProjectProgress),
       };
     }),

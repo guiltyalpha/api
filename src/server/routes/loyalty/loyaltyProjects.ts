@@ -17,10 +17,10 @@ loyaltyProject.get('/loyalty-projects', authMiddleware, async (req, res, next) =
 loyaltyProject.get('/loyalty-project/:link', authMiddleware, async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-
+    const language = req.header('language');
     if (!projectLinkTitle) throw new Error('no link');
 
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, req['wallet']);
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, req['wallet'], language);
 
     res.send(loyaltyProject);
   } catch (err) {
