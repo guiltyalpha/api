@@ -72,6 +72,8 @@ export enum SuggestionStatus {
   Rejected = 'rejected',
 }
 
+LoyaltyProjectStatuses
+
 export interface LoyaltyProject {
   previewImage: string;
   projectName: string;
@@ -160,11 +162,42 @@ export enum LoyaltyTaskStatus {
   MultipleDone = 'multipleDone',
 }
 
-// export interface GetLoyaltyProjects {
-//   participated: LoyaltyProject[];
-//   all: LoyaltyProject[];
-//   taskTypes: string[];
-// }
+export enum LoyaltyProjectStatuses {
+  Soon = 'Soon',
+  Done = 'Done',
+  Expired = 'Expired',
+  Participating = 'Participating',
+  Active = 'Active',
+}
+
+export interface GetLoyaltyProjectShort {
+  linkTitle: string;
+  projectName: string;
+  partnerProjects: PartnerProject[];
+  status: LoyaltyProjectStatuses;
+  rewards: Rewards;
+  startAt: Date | null;
+  endAt: Date | null;
+}
+
+export interface Rewards {
+  aq?: number;
+  token?: Token;
+  nft?: string;
+  wl?: boolean;
+}
+
+export interface Token {
+  total: number;
+  symbol: string;
+  logo: string;
+}
+
+export interface PartnerProject {
+  logo?: string | null | undefined;
+  verificationIcon: boolean;
+  name: string;
+}
 
 export interface GetLoyaltyProject {
   id: number;

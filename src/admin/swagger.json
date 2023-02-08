@@ -1335,17 +1335,7 @@
 					"linkTitle": {
 						"type": "string"
 					},
-					"shortDescription": {
-						"type": "string"
-					},
 					"projectName": {
-						"type": "string"
-					},
-					"backgroundImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"previewImage": {
 						"type": "string"
 					},
 					"projectDescription": {
@@ -1356,6 +1346,14 @@
 						"format": "date-time"
 					},
 					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"claimingStartAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"claimingEndAt": {
 						"type": "string",
 						"format": "date-time"
 					},
@@ -1383,20 +1381,27 @@
 							"$ref": "#/components/schemas/TokensStorageHistory"
 						},
 						"type": "array"
+					},
+					"partnerProjects": {
+						"items": {
+							"$ref": "#/components/schemas/PartnerProject"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"id",
 					"linkTitle",
-					"shortDescription",
 					"projectName",
-					"previewImage",
 					"projectDescription",
 					"startAt",
 					"endAt",
+					"claimingStartAt",
+					"claimingEndAt",
 					"tokensAmount",
 					"loyaltyProjectProgresses",
-					"tokensStorageHistories"
+					"tokensStorageHistories",
+					"partnerProjects"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1648,6 +1653,52 @@
 					"id",
 					"amount",
 					"tokensStorageHistory"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"PartnerProject": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string",
+						"nullable": true
+					},
+					"verificationIcon": {
+						"type": "boolean"
+					},
+					"media": {
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/Media"
+							},
+							{
+								"items": {
+									"$ref": "#/components/schemas/Media"
+								},
+								"type": "array"
+							}
+						]
+					},
+					"loyaltyProjects": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProject"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"verificationIcon",
+					"media",
+					"loyaltyProjects"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4340,14 +4391,15 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"backgroundImage": {
+					"claimingStartAt": {
 						"type": "string",
-						"nullable": true
+						"format": "date-time"
+					},
+					"claimingEndAt": {
+						"type": "string",
+						"format": "date-time"
 					},
 					"shortDescription": {
-						"type": "string"
-					},
-					"previewImage": {
 						"type": "string"
 					},
 					"linkTitle": {
@@ -4362,6 +4414,13 @@
 							"$ref": "#/components/schemas/CreateLoyaltyTaskDto"
 						},
 						"type": "array"
+					},
+					"partnerIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -4369,10 +4428,9 @@
 					"projectDescription",
 					"startAt",
 					"endAt",
-					"backgroundImage",
 					"shortDescription",
-					"previewImage",
-					"linkTitle"
+					"linkTitle",
+					"partnerIds"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4397,15 +4455,15 @@
 						"format": "date-time",
 						"nullable": true
 					},
-					"backgroundImage": {
+					"claimingStartAt": {
 						"type": "string",
-						"nullable": true
+						"format": "date-time"
+					},
+					"claimingEndAt": {
+						"type": "string",
+						"format": "date-time"
 					},
 					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
-					"previewImage": {
 						"type": "string",
 						"nullable": true
 					},
@@ -4416,6 +4474,13 @@
 					"linkTitle": {
 						"type": "string",
 						"nullable": true
+					},
+					"partnerIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
 					}
 				},
 				"type": "object",
@@ -5200,6 +5265,34 @@
 						"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
 					}
 				]
+			},
+			"CreateUpdatePartnerProjectDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string",
+						"nullable": true
+					},
+					"verificationIcon": {
+						"type": "boolean"
+					},
+					"media": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/MediaDto"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"name",
+					"verificationIcon"
+				],
+				"type": "object",
+				"additionalProperties": false
 			}
 		},
 		"securitySchemes": {
@@ -9447,6 +9540,212 @@
 					{
 						"in": "path",
 						"name": "loyaltyTaskId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/partner-project": {
+			"get": {
+				"operationId": "GetPartnerProjects",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/PartnerProject"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"partner-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreatePartnerProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new project",
+				"tags": [
+					"partner-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateUpdatePartnerProjectDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/partner-project/{projectId}": {
+			"get": {
+				"operationId": "GetProjectById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PartnerProject"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get project by projectId",
+				"tags": [
+					"partner-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"put": {
+				"operationId": "UpdatePartnerProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update project by projectId",
+				"tags": [
+					"partner-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateUpdatePartnerProjectDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeletePartnerProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete project by projectId",
+				"tags": [
+					"partner-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
 						"required": true,
 						"schema": {
 							"format": "double",

@@ -18,6 +18,12 @@ class LoyaltyProjectModel {
     });
   }
 
+  getAll() {
+    return getRepository(LoyaltyProject).find({
+      relations: ['loyaltyTasks', 'partnerProjects'],
+    });
+  }
+
   create(loyaltyProject: LoyaltyProject) {
     return getRepository(LoyaltyProject).save(loyaltyProject);
   }

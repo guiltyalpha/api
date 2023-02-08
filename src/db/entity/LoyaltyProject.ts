@@ -1,8 +1,8 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { Media } from './interfaces/media';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 import { TokensStorageHistory } from './TokensStorageHistory';
+import { PartnerProject } from './PartnerProject';
 
 @Entity()
 export class LoyaltyProject {
@@ -18,7 +18,22 @@ export class LoyaltyProject {
   @Column('varchar', {
     unique: false,
   })
+  shortDescription!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
   projectName!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  backgroundImage?: string | null;
+
+  @Column('varchar', {
+    unique: false,
+  })
+  previewImage!: string;
 
   @Column('varchar', {
     unique: false,
@@ -38,19 +53,6 @@ export class LoyaltyProject {
   @Column('timestamp', { nullable: true })
   claimingEndAt!: Date;
 
-  @Column('varchar', {
-    unique: false,
-  })
-  logo?: string | null;
-
-  @Column('boolean', { default: true })
-  verificationIcon!: boolean;
-
-  @Column('jsonb', {
-    unique: false,
-  })
-  media?: Media;
-
   @Column('numeric', { default: 0 })
   tokensAmount!: number;
 
@@ -65,4 +67,8 @@ export class LoyaltyProject {
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
   tokensStorageHistories!: TokensStorageHistory[];
+
+  @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.loyaltyProjects)
+  @JoinTable()
+  partnerProjects!: PartnerProject[];
 }

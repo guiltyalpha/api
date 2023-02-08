@@ -14,8 +14,11 @@ class InvestorModel {
   getByWallet(wallet: string) {
     return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
   }
-  getByInvestorId(investorId: number) {
-    return getRepository(Investor).findOne(investorId);
+  getByInvestorId(investorId?: number) {
+    return getRepository(Investor).findOne({
+      where: { id: investorId },
+      relations: ['loyaltyProjectProgresses'],
+    });
   }
 
   getByInvestorIdOrFail(investorId: number) {

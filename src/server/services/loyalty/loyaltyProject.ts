@@ -5,30 +5,30 @@ import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
 import { LoyaltyProject, Investor, LoyaltyProjectProgress, LoyaltyTask } from '../../../db/entity';
+import { loyaltyProjectModel, investorModel } from '../../../db/models';
 
 import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
 
 import { getConfig } from '../../config';
 import {
   CommonLoyaltyTaskType,
+  GetLoyaltyProjectShort,
   GetLoyaltyProject,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
+  LoyaltyProjectStatuses,
   LoyaltyTaskType,
+  PartnerProject,
 } from '../../../shared/types/interfaces/loyalty';
 const log = logger(__filename);
 
-const { S3_BUCKET } = getConfig();
-
-export const getLoyaltyProjects = async (): Promise<GetLoyaltyProject[]> => {
+export const getLoyaltyProjects = async (investorId: number | undefined): Promise<GetLoyaltyProjectShort[]> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
-  const loyaltyProjects = await getRepository(LoyaltyProject).find({
-    relations: ['loyaltyTasks'],
-  });
+  const loyaltyProjects = await loyaltyProjectModel.getAll();
 
-  const response: GetLoyaltyProject[] = [];
+  const response: GetLoyaltyProjectShort[] = [];
 
   loyaltyProjects.forEach((loyaltyProject) => {
     const dashboardProject = getBaseProjectInfo(loyaltyProject);
@@ -62,7 +62,7 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
       tasks: calculateProjectTasksCount(actualLoyaltyTasks, loyaltyProjectProgress),
       points: calculateProjectPointsCount(loyaltyProject, actualLoyaltyTasks, loyaltyProjectProgress),
-      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProjectProgress),
+      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, loyaltyProject),
     };
 
     return response;
@@ -73,23 +73,40 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
 };
 
 function getBaseProjectInfo(loyaltyProject: LoyaltyProject) {
-  return {
-    id: loyaltyProject.id,
+  const partnerProjects: PartnerProject[] = [];
+
+  loyaltyProject.partnerProjects.forEach((partnerProject) => {
+    partnerProjects.push({
+      logo: generateS3Path(partnerProject.logo),
+      verificationIcon: partnerProject.verificationIcon,
+      name: partnerProject.name,
+    });
+  });
+
+  const project = {
     linkTitle: loyaltyProject.linkTitle,
-    bucket: S3_BUCKET,
-    projectName: loyaltyProject.projectName,
-    projectDescription: loyaltyProject.projectDescription,
-    logo: loyaltyProject.logo ? generateS3Path(loyaltyProject.logo) : null,
-    verificationIcon: loyaltyProject.verificationIcon,
+    name: loyaltyProject.projectName,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
-    claimingStartAt: loyaltyProject.claimingStartAt,
-    claimingEndAt: loyaltyProject.claimingEndAt,
-    media: loyaltyProject.media,
+    status: '',
     rewards: {
-      ag: loyaltyProject.tokensAmount,
+      aq: loyaltyProject.tokensAmount,
     },
+    partnerProjects: partnerProjects,
   };
+
+  return project;
+}
+
+function defineProjectStatus(
+ loyaltyProject: LoyaltyProject
+): LoyaltyProjectStatuses {
+  const now = new Date(Date.now());
+  let status: LoyaltyProjectStatuses;
+  if (loyaltyProject.startAt == null || loyaltyProject.startAt > now) {
+    status = LoyaltyProjectStatuses.Soon;
+  } else if
+  return status;
 }
 
 function calculateProjectTasksCount(
@@ -117,7 +134,7 @@ function calculateProjectPointsCount(
 async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   investorId?: number,
-  loyaltyProjectProgress?: LoyaltyProjectProgress,
+  loyaltyProjectProgress: L
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {

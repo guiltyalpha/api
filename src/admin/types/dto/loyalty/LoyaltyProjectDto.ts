@@ -1,20 +1,17 @@
-import { MediaDto } from '../MediaDto';
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 
 export class CreateLoyaltyProjectDto {
   projectName!: string;
   projectDescription!: string;
-  logo?: string | null;
   startAt!: Date;
   endAt!: Date;
   claimingStartAt?: Date;
   claimingEndAt?: Date;
-  verificationIcon!: boolean;
   shortDescription!: string;
   linkTitle!: string;
   tokensAmount?: number;
-  media?: MediaDto | null;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
+  partnerIds!: number[];
 }
 
 export class UpdateLoyaltyProjectDto {
@@ -24,9 +21,8 @@ export class UpdateLoyaltyProjectDto {
   endAt?: Date | null;
   claimingStartAt?: Date;
   claimingEndAt?: Date;
-  verificationIcon?: boolean;
   shortDescription?: string | null;
   tokensAmount?: number;
   linkTitle?: string | null;
-  media?: MediaDto | null;
+  partnerIds?: number[];
 }

@@ -22,6 +22,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   PRIVATE_KEY_TOKEN_HOLDER_FOR_TEST!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  DEFAULT_PARTNER_PROJECT_LOGO!: string;
 }
 
 export const getConfig = (): ConfigDto => {

@@ -37,6 +37,7 @@ import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
+import { PartnerProject } from './PartnerProject';
 
 export const entities = [
   AuthToken,
@@ -78,6 +79,7 @@ export const entities = [
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  PartnerProject,
 ];
 
 export {
@@ -119,4 +121,5 @@ export {
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  PartnerProject,
 };
