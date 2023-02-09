@@ -1,5 +1,4 @@
 import { Controller, Path, Get, Route, Tags, Security, Post } from 'tsoa';
-import { encryptData } from '../../../../shared/crypto';
 
 import { getLoyaltyProjectProgresses } from '../../../services/loyalty/loyaltyProjectProgress';
 import { removeDuplicates, transferProgresses } from '../../../services/loyalty/transferProgresses';
