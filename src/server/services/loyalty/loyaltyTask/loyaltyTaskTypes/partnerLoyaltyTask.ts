@@ -1,6 +1,5 @@
-import { getRepository } from 'typeorm';
-
-import { LoyaltyProjectProgress, LoyaltyTask } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { questProgressModel } from '../../../../../db/models/questProgressModel';
 import { PartnerTask } from '../../../../../shared/types/interfaces/loyalty';
 import { PartnerLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
 
@@ -12,12 +11,21 @@ export const isPartnerLoyaltyTask = async (investorId: number, loyaltyTask: Loya
 };
 
 const isCompletedPartnerTasks = async (investorId: number, partnerTask: PartnerTask) => {
-  const loyaltyProgress = await getRepository(LoyaltyProjectProgress).findOne({
-    where: {
-      loyaltyProjectId: partnerTask.projectId,
-      investorId,
-    },
-  });
+  const questProgress = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
+    investorId,
+    partnerTask.projectId,
+    ['questCompletedTasks', 'questCompletedFulfilledTasks', 'questCompletedTwitterUnlimitedTasks', 'suggestions'],
+  );
 
-  return (loyaltyProgress?.completedLoyaltyTasks.length || 0) >= partnerTask.tasksCount;
+  const uniqueSuggestionTasks = [
+    ...new Map((questProgress?.suggestions || []).map((item) => [item.loyaltyTaskId, item])).values(),
+  ];
+
+  const countOfCompletedTasks =
+    (questProgress?.questCompletedTasks?.length || 0) +
+    (questProgress?.questCompletedFulfilledTasks?.length || 0) +
+    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0) +
+    uniqueSuggestionTasks.length;
+
+  return countOfCompletedTasks >= partnerTask.tasksCount;
 };
