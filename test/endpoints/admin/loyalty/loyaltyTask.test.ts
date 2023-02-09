@@ -39,6 +39,7 @@ describe('test admin loyalty project endpoints', () => {
       .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
       .set('Authorization', 'bearer ' + bearer)
       .send(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active));
+    console.log(res.body);
     expect(res.statusCode).toBe(200);
     console.log(res.body);
     const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);

@@ -22,6 +22,11 @@ export class LoyaltyProject {
   @Column('varchar', {
     unique: false,
   })
+  localizationId!: string;
+
+  @Column('varchar', {
+    unique: false,
+  })
   projectName!: string;
 
   @Column('varchar', {

@@ -11,8 +11,7 @@ const log = logger(__filename);
 const loyaltyTaskMapping = (loyaltyTask: Localization, data: CreateLocalizationDto, text: string) => {
   loyaltyTask.body = text || null;
   loyaltyTask.lang = data.language;
-  loyaltyTask.loyaltyTaskId = data.taskId;
-  loyaltyTask.objKey = 'wer';
+  loyaltyTask.objId = data.objId;
   return loyaltyTask;
 };
 
@@ -45,7 +44,13 @@ export const getTranslation = async (body: string, targetLanguage: string) => {
   const config = getConfig();
   const projectId = config.GOOGLE_TRANSLATE_PROJECT_ID;
   const location = 'global';
-  const translationClient = new TranslationServiceClient();
+  const translationClient = new TranslationServiceClient({
+    client_id: config.GOOGLE_TRANSLATION_CLIENT_ID,
+    client_secret: config.GOOGLE_TRANSLATION_CLIENT_SECRET,
+    quota_project_id: projectId,
+    refresh_token: config.GOOGLE_TRANSLATION_REFRESH_TOKEN,
+    type: 'authorized_user',
+  });
   const request = {
     parent: `projects/${projectId}/locations/${location}`,
     contents: [body],

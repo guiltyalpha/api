@@ -12,6 +12,7 @@ export class CreateLoyaltyProjectDto {
   shortDescription!: string;
   previewImage!: string;
   linkTitle!: string;
+  languages!: Array<string>;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
 }
 

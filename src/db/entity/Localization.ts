@@ -1,17 +1,9 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { LoyaltyProject } from './LoyaltyProject';
-import { LoyaltyTask } from './LoyaltyTask';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class Localization {
   @PrimaryGeneratedColumn()
   id!: number;
-
-  @Column('varchar', {
-    unique: false,
-    nullable: true,
-  })
-  objKey!: string;
 
   @Column('varchar', {
     unique: false,
@@ -24,11 +16,8 @@ export class Localization {
   })
   lang!: string;
 
-  @ManyToOne(() => LoyaltyTask, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn()
-  loyaltyTask!: LoyaltyTask;
   @Column({ nullable: false })
-  loyaltyTaskId!: number;
+  objId!: string;
 
   @CreateDateColumn()
   createdAt!: Date;

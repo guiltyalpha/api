@@ -14,6 +14,9 @@ import { admin } from '../../../../src/admin/app';
 import { generateToken } from '../../../../src/shared/services/generateToken';
 import { loginCredentials } from '../../../assets/login';
 import { constants } from '../../../../src/admin/config/constants';
+import { saveLocalization } from '../../../../src/admin/services/localization';
+import { plainToClass } from 'class-transformer';
+import { CreateLocalizationDto } from '../../../../src/admin/types/dto/LozalizationDto';
 
 jest.setTimeout(100000);
 
@@ -41,7 +44,11 @@ describe('test server loyalty projects endpoint', () => {
       LoyaltyProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
-
+    const localization = plainToClass(CreateLocalizationDto, {
+      objId: activeLoyaltyProject.localizationId,
+      body: activeLoyaltyProject.projectDescription,
+    });
+    await saveLocalization(localization, ['de', 'ru']);
     const res = await request(admin)
       .post(`/admin/loyalty-project/${activeLoyaltyProject.id}/loyalty-task`)
       .set('Authorization', 'bearer ' + adminBearer)

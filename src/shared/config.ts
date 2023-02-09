@@ -246,6 +246,21 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   GOOGLE_TRANSLATE_PROJECT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_TRANSLATION_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_TRANSLATION_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_TRANSLATION_REFRESH_TOKEN!: string;
 }
 
 type MergedConfig = MainConfigDto;

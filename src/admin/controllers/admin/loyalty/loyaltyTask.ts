@@ -38,10 +38,15 @@ export class LoyaltyTaskController extends Controller {
    */
   @Post()
   public async createLoyaltyTask(@Path() projectId: number, @Body() createTaskDto: CreateLoyaltyTaskDto) {
-    const taskId = await createLoyaltyTask(projectId, createTaskDto);
-    const localization = plainToClass(CreateLocalizationDto, { taskId: taskId, body: createTaskDto.description });
-    await saveLocalization(localization, createTaskDto.languages);
-    return { id: taskId };
+    const task = await createLoyaltyTask(projectId, createTaskDto);
+    if (task.localizationId != null) {
+      const localization = plainToClass(CreateLocalizationDto, {
+        objId: task.localizationId,
+        body: createTaskDto.description,
+      });
+      await saveLocalization(localization, createTaskDto.languages);
+    }
+    return { id: task.taskId };
   }
 
   /**

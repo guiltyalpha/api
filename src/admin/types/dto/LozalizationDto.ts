@@ -1,5 +1,5 @@
 export class CreateLocalizationDto {
   body: string | null | undefined;
-  taskId!: number;
+  objId!: string;
   language!: string;
 }
