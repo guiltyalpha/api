@@ -150,6 +150,7 @@ const mentionTwitterTaskBody = (
       description: loyaltyTaskBody.description,
       completedAt: completedTask.completedAt,
       mentionUserName: loyaltyTaskBody.mentionUserName,
+      taskCompletedTweetId: completedTask.tweetId,
       additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
     };
   return {
@@ -168,6 +169,7 @@ const reTweetQuoteTwitterTaskBody = (
       tweetId: loyaltyTaskBody.tweetId,
       description: loyaltyTask.body.description,
       completedAt: completedTask.completedAt,
+      taskCompletedTweetId: completedTask.tweetId,
       additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
     };
   return {
