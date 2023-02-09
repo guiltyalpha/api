@@ -2,7 +2,7 @@ import { getConfig } from '../config';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
-import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
@@ -364,7 +364,7 @@ const generateUniqueRandomUsername = async () => {
   do {
     const numberDictionary = NumberDictionary.generate({ min: 10, max: 9999 });
     name = uniqueNamesGenerator({
-      dictionaries: [adjectives, starWars, numberDictionary],
+      dictionaries: [starWars, numberDictionary],
       separator: '_',
     });
     const uniqueName = await isUsernameUnique(name);
