@@ -506,6 +506,7 @@ const models: TsoaRoute.Models = {
     "WatchVideoLoyaltyTaskBody": {
         "dataType": "refObject",
         "properties": {
+            "description": {"dataType":"enum","enums":[null]},
             "videoLink": {"dataType":"string","required":true},
             "isOnboardingTask": {"dataType":"boolean","required":true},
         },

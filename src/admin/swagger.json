@@ -1301,6 +1301,13 @@
 			},
 			"WatchVideoLoyaltyTaskBody": {
 				"properties": {
+					"description": {
+						"type": "number",
+						"enum": [
+							null
+						],
+						"nullable": true
+					},
 					"videoLink": {
 						"type": "string"
 					},
@@ -9126,6 +9133,13 @@
 													},
 													"videoLink": {
 														"type": "string"
+													},
+													"description": {
+														"type": "number",
+														"enum": [
+															null
+														],
+														"nullable": true
 													}
 												},
 												"required": [
@@ -10031,6 +10045,13 @@
 												},
 												"videoLink": {
 													"type": "string"
+												},
+												"description": {
+													"type": "number",
+													"enum": [
+														null
+													],
+													"nullable": true
 												}
 											},
 											"required": [

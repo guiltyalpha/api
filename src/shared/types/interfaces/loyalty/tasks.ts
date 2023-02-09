@@ -93,7 +93,7 @@ export interface SignUpLoyaltyTaskBody {
 }
 
 export interface WatchVideoLoyaltyTaskBody {
-  description: null;
+  description?: null;
   videoLink: string;
   isOnboardingTask: boolean;
 }
