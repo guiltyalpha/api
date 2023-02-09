@@ -1,6 +1,5 @@
-import { getRepository } from 'typeorm';
-
-import { LoyaltyTask, LoyaltyProjectProgress, Suggestion } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { suggestionsModel } from '../../../../../db/models/suggestionsModel';
 import { bodyValidator } from '../../../../../shared/helpers/bodyValidator';
 import { MultipleSuggestionLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
@@ -12,18 +11,8 @@ export const isMultipleSuggestionLoyaltyTask = async (
 ) => {
   await bodyValidator(CompletedSuggestionLoyaltyTaskDto, requestedBody);
 
-  const suggestions = await getRepository(Suggestion).find({
-    where: {
-      loyaltyTaskId: loyaltyTask.id,
-      investorId,
-    },
-  });
+  const suggestionsCount = await suggestionsModel.countByInvestorAndTaskId(investorId, loyaltyTask.id);
 
   const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-
-  if (suggestions.length >= loyaltyTaskBody.attempts) {
-    return false;
-  }
-
-  return true;
+  return suggestionsCount < loyaltyTaskBody.attempts;
 };

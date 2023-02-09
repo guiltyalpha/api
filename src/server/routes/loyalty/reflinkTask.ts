@@ -3,11 +3,11 @@ import { getRepository } from 'typeorm';
 import * as path from 'path';
 
 import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
-import { updateLoyaltyProjectProgress } from '../../services/loyalty/loyaltyProjectProgress';
 import { decryptRefLink } from '../../services/crypto';
 import { Investor, LoyaltyTask } from '../../../db/entity';
 import { getConfig } from '../../config';
 import { ReferralLinkLoyaltyTaskBody } from '../../../shared/types/interfaces/loyalty/tasks';
+import { saveQuestProgress } from '../../services/loyalty/questProgress';
 
 const config = getConfig();
 
@@ -32,7 +32,7 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
     if (success.status) {
       const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail(loyaltyTaskId);
       const loyaltyTaskBody = loyaltyTask.body as ReferralLinkLoyaltyTaskBody;
-      updateLoyaltyProjectProgress(investor, loyaltyTask, { redirectLink: path.join(config.APP_HOST, req.url) });
+      saveQuestProgress(investor, loyaltyTask, { redirectLink: path.join(config.APP_HOST, req.url) });
       redirectLink = loyaltyTaskBody.redirectLink;
     }
 

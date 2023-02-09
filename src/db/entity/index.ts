@@ -37,6 +37,11 @@ import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
+import { QuestProgress } from './QuestProgress';
+import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
+import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
+import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
+import { QuestCompletedTasks } from './QuestCompletedTasks';
 
 export const entities = [
   AuthToken,
@@ -78,6 +83,11 @@ export const entities = [
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  QuestProgress,
+  QuestCompletedFulfilledTasks,
+  QuestCompletedTwitterUnlimitedTasks,
+  QuestCompletedTasks,
+  CheckedTwitterUsersStatsHistory,
 ];
 
 export {
@@ -119,4 +129,9 @@ export {
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  QuestProgress,
+  QuestCompletedFulfilledTasks,
+  QuestCompletedTwitterUnlimitedTasks,
+  QuestCompletedTasks,
+  CheckedTwitterUsersStatsHistory,
 };
