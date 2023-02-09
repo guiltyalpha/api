@@ -74,3 +74,11 @@ export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
     }) || []
   );
 };
+
+export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
+  if ('isOnboardingTask' in loyaltyTask.body) {
+    return loyaltyTask.body.isOnboardingTask;
+  }
+
+  return false;
+};

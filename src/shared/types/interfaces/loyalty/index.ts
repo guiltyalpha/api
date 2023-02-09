@@ -183,7 +183,8 @@ export interface GetLoyaltyProject {
   startAt: Date | null;
   endAt: Date | null;
   linkTitle: string | null;
-  loyaltyTasks?: LoyaltyTaskDashboard[];
+  loyaltyTasks: LoyaltyTaskDashboard[];
+  onboardingTasks: LoyaltyTaskDashboard[];
   tasks: {
     total: number;
     done: number;
@@ -202,6 +203,7 @@ export interface LoyaltyTaskDashboard {
   startAt?: Date;
   endAt?: Date;
   type: LoyaltyTaskType;
+  isOnboardingTask: boolean;
   body: any;
   status: LoyaltyTaskStatus;
 }

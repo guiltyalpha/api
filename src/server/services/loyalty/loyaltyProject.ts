@@ -1,12 +1,10 @@
-import { getRepository } from 'typeorm';
-
 import { logger } from '../../../shared/logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
-import { LoyaltyProject, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
+import { LoyaltyProject, LoyaltyTask, QuestProgress } from '../../../db/entity';
 
-import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
+import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 
 import { getConfig } from '../../config';
 import {
@@ -90,6 +88,11 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       return {
         ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
+        points: {
+          total: calculateTotalPoints(actualLoyaltyTasks),
+          earned: Math.round(0),
+        },
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -98,6 +101,9 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
     );
 
+    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, questProgressByInvestor);
+    const onboardingTasks = loyaltyTasks.filter((task) => task.isOnboardingTask);
+
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
       tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
@@ -105,7 +111,8 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
         total: calculateTotalPoints(actualLoyaltyTasks),
         earned: Math.round(questProgressByInvestor?.earnedPoints || 0),
       },
-      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, questProgressByInvestor),
+      loyaltyTasks,
+      onboardingTasks,
     };
 
     return response;
@@ -162,6 +169,7 @@ async function mappingLoyaltyTasks(
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
+        isOnboardingTask: isOnboardingTask(aTask),
         body: await getTasksBody(aTask, investorId, questProgressByInvestor),
         status: getStatus(aTask, questProgressByInvestor),
       };
