@@ -45,6 +45,8 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
+    investorCreatingTime: new Date(investor.createdAt).getTime(),
+    activeQuests: investor.loyaltyProjectProgresses.length,
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
