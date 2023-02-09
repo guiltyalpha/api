@@ -170,7 +170,7 @@ const transferTwitterUnlimitedQuestTask = async (
     const questCompletedUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.create({
       questProgressId: questProgress.id,
       loyaltyTaskId: loyaltyTask.id,
-      tweetId: completedAdditionalData.tweetId,
+      tweetId: completedAdditionalData.tweetId || 'undefined',
       investorId: questProgress.investorId,
       unlimitedEarnedPoints: completedAdditionalData.earnedPoints || loyaltyTask.points,
       unlimitedLikesCount: completedAdditionalData.likes?.count || 0,
