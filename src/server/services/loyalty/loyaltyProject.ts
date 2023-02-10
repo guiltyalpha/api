@@ -102,7 +102,6 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
     );
 
     const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, questProgressByInvestor);
-    const onboardingTasks = loyaltyTasks.filter((task) => task.isOnboardingTask);
 
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
@@ -112,7 +111,6 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
         earned: Math.round(questProgressByInvestor?.earnedPoints || 0),
       },
       loyaltyTasks,
-      onboardingTasks,
     };
 
     return response;
@@ -155,7 +153,7 @@ function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProg
   };
 }
 
-async function mappingLoyaltyTasks(
+export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,

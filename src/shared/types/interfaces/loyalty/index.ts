@@ -184,7 +184,6 @@ export interface GetLoyaltyProject {
   endAt: Date | null;
   linkTitle: string | null;
   loyaltyTasks: LoyaltyTaskDashboard[];
-  onboardingTasks: LoyaltyTaskDashboard[];
   tasks: {
     total: number;
     done: number;
