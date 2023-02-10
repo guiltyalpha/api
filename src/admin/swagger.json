@@ -1385,6 +1385,12 @@
 						},
 						"type": "array"
 					},
+					"questProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/QuestProgress"
+						},
+						"type": "array"
+					},
 					"tokensStorageHistories": {
 						"items": {
 							"$ref": "#/components/schemas/TokensStorageHistory"
@@ -1403,6 +1409,7 @@
 					"endAt",
 					"tokensAmount",
 					"loyaltyProjectProgresses",
+					"questProgresses",
 					"tokensStorageHistories"
 				],
 				"type": "object",
@@ -7851,46 +7858,6 @@
 						}
 					}
 				]
-			}
-		},
-		"/admin/loyalty-project-progresses/transfer": {
-			"post": {
-				"operationId": "TransferProgresses",
-				"responses": {
-					"204": {
-						"description": "No content"
-					}
-				},
-				"description": "Transfer progresses",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
-		"/admin/loyalty-project-progresses/remove-duplicates": {
-			"post": {
-				"operationId": "RemoveDuplicates",
-				"responses": {
-					"204": {
-						"description": "No content"
-					}
-				},
-				"description": "Transfer progresses",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
 			}
 		},
 		"/admin/loyalty-project-progresses/{projectId}": {

@@ -19,14 +19,14 @@ const updateTokenAmount = async () => {
   const loyaltyProjects = await loyaltyProjectModel.getActive();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
-      const scoreBoard = loyaltyProject.loyaltyProjectProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
+      const scoreBoard = loyaltyProject.questProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
       const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
       for (const rule of rules) {
-        const loyaltyProjectProgresses = scoreBoard.filter(
+        const questProgresses = scoreBoard.filter(
           (place, index) => index + 1 >= rule.startPlace && index + 1 <= rule.endPlace,
         );
-        for (const loyaltyProjectProgress of loyaltyProjectProgresses) {
-          const tokenStorage = await updateTokensStorage(loyaltyProjectProgress.investorId, rule.rewardPerPlace);
+        for (const questProgress of questProgresses) {
+          const tokenStorage = await updateTokensStorage(questProgress.investorId, rule.rewardPerPlace);
 
           await tokensStorageHistoryModel.updateTokensHistory(
             rule.rewardPerPlace,
@@ -34,7 +34,7 @@ const updateTokenAmount = async () => {
             TokensStorageHistoryTypes.loyaltyProject,
             loyaltyProject.id,
           );
-          await updateReferralInfo(loyaltyProjectProgress.investorId, rule.rewardPerPlace);
+          await updateReferralInfo(questProgress.investorId, rule.rewardPerPlace);
         }
       }
       loyaltyProject.complited = true;

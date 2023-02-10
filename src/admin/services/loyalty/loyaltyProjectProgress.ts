@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyProjectProgress, Suggestion } from '../../../db/entity';
+import { QuestProgress, Suggestion } from '../../../db/entity';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
@@ -9,7 +9,7 @@ import { decryptData } from '../../../shared/crypto';
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
 
-  const progresses = await getRepository(LoyaltyProjectProgress).find({
+  const progresses = await getRepository(QuestProgress).find({
     where: { loyaltyProjectId: id },
     relations: ['investor'],
   });
