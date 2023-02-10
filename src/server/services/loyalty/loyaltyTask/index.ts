@@ -6,7 +6,7 @@ import { updateLoyaltyProjectProgress } from '../loyaltyProjectProgress';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 
-export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, requestBody) => {
+export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number, requestBody, language?: string) => {
   const investor = await getRepository(Investor).findOneOrFail({ where: { wallet } });
   const result = {
     status: false,
@@ -22,7 +22,7 @@ export const completeLoyaltyTask = async (wallet: string, loyaltyTaskId: number,
 
   if (result.status) {
     const loyaltyProjectProgress = await updateLoyaltyProjectProgress(investor, loyaltyTask, requestBody);
-    result.body = await getTasksBody(loyaltyTask, investor.id, 'es', loyaltyProjectProgress);
+    result.body = await getTasksBody(loyaltyTask, investor.id, language, loyaltyProjectProgress);
   }
   return result;
 };
@@ -65,7 +65,7 @@ export const getTasksBody = async (
   const completedTaskData = loyaltyProjectProgress?.completedLoyaltyTasks.find(
     (clt) => clt.loyaltyTaskId === loyaltyTask.id,
   );
-  if (language != 'en') {
+  if (language != 'en' && language != undefined) {
     loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language);
   }
   return loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investorId);

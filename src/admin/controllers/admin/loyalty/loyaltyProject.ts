@@ -30,6 +30,32 @@ export class LoyaltyProjectController extends Controller {
     return getLoyaltyProject(projectId);
   }
 
+  @Get()
+  public async localizeProjects(@Path() languages: Array<string>, password: string) {
+    if (password === 'wkjehrw23') {
+      const loyaltyProjects = await getLoyaltyProjects();
+      for (const project of loyaltyProjects) {
+        project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+        const projectLocalization = plainToClass(CreateLocalizationDto, {
+          objId: project.localizationId,
+          body: project.projectDescription,
+        });
+        await saveLocalization(projectLocalization, languages);
+        if (project.loyaltyTasks != undefined) {
+          if (project.loyaltyTasks.length > 0) {
+            for (const task of project.loyaltyTasks) {
+              task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+              const taskLocalization = plainToClass(CreateLocalizationDto, {
+                objId: task.localizationId,
+                body: task.body.description,
+              });
+              await saveLocalization(taskLocalization, languages);
+            }
+          }
+        }
+      }
+    }
+  }
   /**
    * Create new project
    */
