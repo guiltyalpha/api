@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, validate, IsString, IsOptional } from 'class-validator';
+import { IsInt, IsNotEmpty, validate, IsString, IsOptional, IsNumber } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 import { MainConfigDto } from '../../shared/config';
@@ -35,14 +35,14 @@ class ConfigDto extends MainConfigDto {
   REFLINK_ENCRYPTION_KEY!: string;
 
   @Expose()
-  @IsString()
-  @IsNotEmpty()
-  UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
+  @IsNumber()
+  @IsOptional()
+  NEW_USER_DAYES_RANGE!: number;
 
   @Expose()
   @IsString()
   @IsOptional()
-  REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
+  TWILIO_TEST_NUMBERS!: string;
 }
 
 export const getConfig = (): ConfigDto => {

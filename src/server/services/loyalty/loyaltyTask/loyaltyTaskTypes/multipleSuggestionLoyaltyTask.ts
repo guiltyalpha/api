@@ -1,26 +1,18 @@
-import { getRepository } from 'typeorm';
-
-import { LoyaltyTask, LoyaltyProjectProgress, Suggestion } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { suggestionsModel } from '../../../../../db/models/suggestionsModel';
 import { bodyValidator } from '../../../../../shared/helpers/bodyValidator';
-import { MultipleSuggestionLoyaltyTaskBody } from '../../../../../shared/interfaces/loyalty/tasks';
+import { MultipleSuggestionLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 
-export const isMultipleSuggestionLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, requestedBody: any) => {
+export const isMultipleSuggestionLoyaltyTask = async (
+  investorId: number,
+  loyaltyTask: LoyaltyTask,
+  requestedBody: any,
+) => {
   await bodyValidator(CompletedSuggestionLoyaltyTaskDto, requestedBody);
 
-  const suggestions = await getRepository(Suggestion).find({
-    where: {
-      loyaltyTaskId: loyaltyTask.id,
-      investor: { wallet },
-    },
-    relations: ['investor'],
-  });
+  const suggestionsCount = await suggestionsModel.countByInvestorAndTaskId(investorId, loyaltyTask.id);
 
   const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-
-  if (suggestions.length >= loyaltyTaskBody.attempts) {
-    return false;
-  }
-
-  return true;
+  return suggestionsCount < loyaltyTaskBody.attempts;
 };

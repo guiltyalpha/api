@@ -34,10 +34,8 @@ export const frontendLoyaltyTask = (
     tasks,
     points,
     taskTypes,
-    avatar: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.avatar}`,
     backgroundImage: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.backgroundImage}`,
     bucket: 'cnlp-public-dev',
-    media: loyaltyProject.media,
     previewImage: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.previewImage}`,
     projectDescription: loyaltyProject.projectDescription,
     shortDescription: loyaltyProject.shortDescription,
@@ -72,6 +70,8 @@ const baseInfo = {
   ],
   shortDescription: 'string',
   previewImage: 'string',
+  complited: false,
+  tokensAmount: 1000,
 };
 
 const getDates = (type: AssetLoyaltyProjectType) => {

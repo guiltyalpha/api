@@ -1,63 +1,66 @@
-import { getRepository } from 'typeorm';
+import crypto from 'crypto';
 
 import {
-  MultipleSuggestionLoyaltyTaskBody,
-  PartnerLoyaltyTaskBody,
-} from './../../../../shared/interfaces/loyalty/tasks';
-import { LoyaltyTask, Suggestion } from '../../../../db/entity';
-import { decryptData } from '../../../../shared/crypto';
+  LoyaltyTask,
+  QuestCompletedFulfilledTasks,
+  QuestCompletedTasks,
+  QuestCompletedTwitterUnlimitedTasks,
+  QuestProgress,
+  Suggestion,
+} from '../../../../db/entity';
+import { encryptRefLink } from '../../crypto';
 import {
   AdditionalProgram,
-  AdditionalProgramProgress,
-  CompletedLoyaltyTask,
   LoyaltyTaskBody,
   LoyaltyTaskType,
   SuggestionStatus,
-} from '../../../../shared/interfaces/loyalty';
-import { encryptRefLink } from '../../crypto';
+} from '../../../../shared/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import {
   MentionTwitterLoyaltyTaskBody,
+  MultipleSuggestionLoyaltyTaskBody,
+  PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../../shared/interfaces/loyalty/tasks';
-import { calculateTaskOldAdditionalPoints } from '../../../../shared/services/additionalProgram/updateProgress/helpers';
+} from '../../../../shared/types/interfaces/loyalty/tasks';
+import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 
 const config = getConfig();
 
 export const loyaltyTaskBodyMapper = async (
   loyaltyTask: LoyaltyTask,
-  completedTaskData: CompletedLoyaltyTask | undefined,
-  investorId?: number,
-  localization?: string,
+  investorId: number | undefined,
+  questProgressByInvestor: QuestProgress | undefined,
 ) => {
+  const completedTask = getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
+
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      return fulfilledTaskBody(loyaltyTask.body, completedTaskData);
+      return fulfilledTaskBody(loyaltyTask.body, completedTask as QuestCompletedFulfilledTasks);
     case LoyaltyTaskType.Suggestion:
-      return suggestionTaskBody(loyaltyTask.body, completedTaskData, investorId);
+      return suggestionTaskBody(loyaltyTask.body, completedTask as Suggestion);
     case LoyaltyTaskType.MultipleSuggestion:
-      return multipleSuggestionTaskBody(loyaltyTask, completedTaskData, investorId);
+      return multipleSuggestionTaskBody(loyaltyTask, completedTask as Suggestion[]);
     case LoyaltyTaskType.Email:
-      return emailTaskBody(loyaltyTask.body, completedTaskData, investorId);
+      return emailTaskBody(loyaltyTask.body, completedTask as Suggestion);
     case LoyaltyTaskType.ReferralLink:
-      return referralLinkTaskBody(loyaltyTask, investorId, completedTaskData);
+      return referralLinkTaskBody(loyaltyTask, investorId, completedTask as QuestCompletedTasks);
     case LoyaltyTaskType.MentionTwitter:
-      return mentionTwitterTaskBody(loyaltyTask, completedTaskData);
+      return mentionTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTaskData);
+      return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
     case LoyaltyTaskType.Partner:
-      return partnerTaskBody(loyaltyTask, completedTaskData);
+      return partnerTaskBody(loyaltyTask, completedTask as QuestCompletedTasks);
     default:
-      return defaultTaskBody(loyaltyTask.body, completedTaskData);
+      return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
   }
 };
 
-const fulfilledTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask) => {
-  if (completedTaskData)
+const fulfilledTaskBody = (body: LoyaltyTaskBody, completedTask: QuestCompletedFulfilledTasks | undefined) => {
+  if (completedTask)
     return {
       description: body.description,
-      answer: completedTaskData.body.answer,
-      completedAt: completedTaskData.completedAt,
+      answer: completedTask.answer,
+      completedAt: completedTask.completedAt,
     };
 
   return {
@@ -65,35 +68,8 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, completedTaskData?: CompletedL
   };
 };
 
-const suggestionTaskBody = async (
-  body: LoyaltyTaskBody,
-  completedTaskData?: CompletedLoyaltyTask,
-  investorId?: number,
-) => {
-  if (!completedTaskData) {
-    return {
-      description: body.description,
-    };
-  }
-
-  // for old cases
-  if (completedTaskData.body.suggestion) {
-    return {
-      description: body.description,
-      suggestionDescription: completedTaskData.body.suggestion?.description,
-      email: decryptData(completedTaskData.body.suggestion?.email),
-      completedAt: completedTaskData.completedAt,
-    };
-  }
-
-  const suggestion = await getRepository(Suggestion).findOne({
-    where: {
-      loyaltyTaskId: completedTaskData.loyaltyTaskId,
-      investorId,
-    },
-  });
-
-  if (!suggestion) {
+const suggestionTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggestion | undefined) => {
+  if (!completedTask) {
     return {
       description: body.description,
     };
@@ -101,30 +77,19 @@ const suggestionTaskBody = async (
 
   return {
     description: body.description,
-    email: suggestion.email,
-    suggestionDescription: suggestion.description,
-    completedAt: completedTaskData.completedAt,
+    email: completedTask.email,
+    suggestionDescription: completedTask.description,
+    completedAt: completedTask.createdAt,
   };
 };
 
-const multipleSuggestionTaskBody = async (
-  loyaltyTask: LoyaltyTask,
-  completedTaskData?: CompletedLoyaltyTask,
-  investorId?: number,
-) => {
+const multipleSuggestionTaskBody = async (loyaltyTask: LoyaltyTask, suggestions: Suggestion[] | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-  if (!completedTaskData)
+  if (!suggestions)
     return {
       attempts: loyaltyTaskBody.attempts,
       description: loyaltyTaskBody.description,
     };
-
-  const suggestions = await getRepository(Suggestion).find({
-    where: {
-      loyaltyTaskId: completedTaskData.loyaltyTaskId,
-      investorId,
-    },
-  });
 
   const confirmedList = suggestions.filter((aSuggestion) => aSuggestion.status === SuggestionStatus.Confirmed);
 
@@ -142,30 +107,8 @@ const multipleSuggestionTaskBody = async (
   };
 };
 
-const emailTaskBody = async (body: LoyaltyTaskBody, completedTaskData?: CompletedLoyaltyTask, investorId?: number) => {
-  if (!completedTaskData) {
-    return {
-      description: body.description,
-    };
-  }
-
-  // for old cases
-  if (completedTaskData.body.suggestion) {
-    return {
-      description: body.description,
-      email: decryptData(completedTaskData.body.suggestion?.email),
-      completedAt: completedTaskData.completedAt,
-    };
-  }
-
-  const suggestion = await getRepository(Suggestion).findOne({
-    where: {
-      loyaltyTaskId: completedTaskData.loyaltyTaskId,
-      investorId,
-    },
-  });
-
-  if (!suggestion) {
+const emailTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggestion | undefined) => {
+  if (!completedTask) {
     return {
       description: body.description,
     };
@@ -173,43 +116,42 @@ const emailTaskBody = async (body: LoyaltyTaskBody, completedTaskData?: Complete
 
   return {
     description: body.description,
-    email: suggestion.email,
-    completedAt: completedTaskData.completedAt,
+    email: completedTask.email,
+    completedAt: completedTask.createdAt,
   };
 };
 
 const referralLinkTaskBody = (
   loyaltyTask: LoyaltyTask,
-  investorId?: number,
-  completedTaskData?: CompletedLoyaltyTask,
+  investorId: number | undefined,
+  completedTask: QuestCompletedTasks | undefined,
 ) => {
-  if (completedTaskData)
+  if (completedTask)
     return {
       description: loyaltyTask.body.description,
-      completedAt: completedTaskData.completedAt,
-      redirectLink: completedTaskData.body?.redirectLink,
+      completedAt: completedTask.completedAt,
     };
 
   return {
     description: loyaltyTask.body.description,
     redirectLink:
       `${config.APP_HOST}reflink/` +
-      encryptRefLink(`${loyaltyTask.id}:${investorId}:${Math.floor(Math.random() * 1000)}`),
+      encryptRefLink(`${loyaltyTask.id}:${investorId}:${parseInt(crypto.randomBytes(4).toString('hex'), 16)}`),
   };
 };
 
-const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+const mentionTwitterTaskBody = (
+  loyaltyTask: LoyaltyTask,
+  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
+) => {
   const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
-  if (completedTaskData)
+  if (completedTask)
     return {
       description: loyaltyTaskBody.description,
-      completedAt: completedTaskData.completedAt,
+      completedAt: completedTask.completedAt,
       mentionUserName: loyaltyTaskBody.mentionUserName,
-      additionalProgram: getAdditionalProgramBodyResponse(
-        loyaltyTask,
-        loyaltyTaskBody.additionalProgram,
-        completedTaskData.body?.additionalProgram,
-      ),
+      taskCompletedTweetId: completedTask.tweetId,
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
     };
   return {
     description: loyaltyTaskBody.description,
@@ -217,18 +159,18 @@ const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: Co
     mentionUserName: loyaltyTaskBody.mentionUserName,
   };
 };
-const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+const reTweetQuoteTwitterTaskBody = (
+  loyaltyTask: LoyaltyTask,
+  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
+) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
-  if (completedTaskData)
+  if (completedTask)
     return {
       tweetId: loyaltyTaskBody.tweetId,
       description: loyaltyTask.body.description,
-      completedAt: completedTaskData.completedAt,
-      additionalProgram: getAdditionalProgramBodyResponse(
-        loyaltyTask,
-        loyaltyTaskBody.additionalProgram,
-        completedTaskData.body?.additionalProgram,
-      ),
+      completedAt: completedTask.completedAt,
+      taskCompletedTweetId: completedTask.tweetId,
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
     };
   return {
     tweetId: loyaltyTaskBody.tweetId,
@@ -238,39 +180,26 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData
 };
 
 const getAdditionalProgramBodyResponse = (
-  loyaltyTask: LoyaltyTask,
   taskAdditionalProgram: AdditionalProgram | null,
-  progressAdditionalProgram: AdditionalProgramProgress | undefined,
+  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
 ) => {
-  if (!taskAdditionalProgram || !progressAdditionalProgram) return false;
-
-  if (typeof progressAdditionalProgram.likes === 'number' || typeof progressAdditionalProgram.reTweets === 'number') {
-    return {
-      ...progressAdditionalProgram,
-      totalEarned: calculateTaskOldAdditionalPoints(
-        loyaltyTask.points,
-        taskAdditionalProgram,
-        progressAdditionalProgram,
-      ),
-      individualDuration: !!taskAdditionalProgram.individualDuration,
-    };
-  }
+  if (!taskAdditionalProgram || !completedTask) return false;
 
   return {
-    additionalProgramEndAt: progressAdditionalProgram.additionalProgramEndAt,
-    likes: progressAdditionalProgram.likes?.count || 0,
-    reTweets: progressAdditionalProgram.reTweets?.count || 0,
-    totalEarned: Math.round(progressAdditionalProgram.earnedPoints || 0),
+    additionalProgramEndAt: completedTask.unlimitedEndAt,
+    likes: completedTask.unlimitedLikesCount,
+    reTweets: completedTask.unlimitedReTweetsCount,
+    totalEarned: completedTask.unlimitedEarnedPoints,
     individualDuration: !!taskAdditionalProgram.individualDuration,
   };
 };
 
-const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: CompletedLoyaltyTask) => {
+const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompletedTasks | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
-  if (completedTaskData)
+  if (completedTask)
     return {
       description: loyaltyTaskBody.description,
-      completedAt: completedTaskData.completedAt,
+      completedAt: completedTask.completedAt,
     };
   return {
     description: loyaltyTaskBody.description,
@@ -278,11 +207,11 @@ const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTaskData?: Completed
   };
 };
 
-const defaultTaskBody = (body, completedTaskData?: CompletedLoyaltyTask) => {
-  if (completedTaskData)
+const defaultTaskBody = (body, completedTask: QuestCompletedTasks | undefined) => {
+  if (completedTask)
     return {
       ...body,
-      completedAt: completedTaskData.completedAt,
+      completedAt: completedTask.completedAt,
     };
   return body;
 };

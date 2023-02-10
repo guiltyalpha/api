@@ -10,6 +10,9 @@ export class TwitterToken {
   @Column('varchar')
   twitterId!: string;
 
+  @Column('varchar', { nullable: true })
+  twitterUsername!: string | null;
+
   @Column('varchar')
   oauthAccessToken!: string;
 

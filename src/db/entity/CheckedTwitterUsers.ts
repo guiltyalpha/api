@@ -1,18 +1,25 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 
 @Entity()
 export class CheckedTwitterUsers {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('varchar')
+  @Column('varchar', {
+    unique: true,
+  })
   twitterId!: string;
 
   @Column('numeric', {
     unique: false,
+    nullable: true,
   })
-  score!: number;
+  score!: number | null;
 
   @CreateDateColumn()
   createdAt!: Date;
+
+  @OneToMany(() => CheckedTwitterUsersStatsHistory, (s) => s.checkedTwitterUsers)
+  checkedTwitterUsersStatsHistory?: CheckedTwitterUsersStatsHistory[];
 }

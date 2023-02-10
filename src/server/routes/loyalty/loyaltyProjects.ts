@@ -1,26 +1,32 @@
-import express from 'express';
-import { authMiddleware } from '../../middlewares/authValidating';
+import { Router } from 'express';
+
+import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
+import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 
-export const loyaltyProject = express.Router();
+export const loyaltyProject = Router();
 
-loyaltyProject.get('/loyalty-projects', authMiddleware, async (req, res, next) => {
+const { APP_SECRET } = getConfig();
+
+loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
-    const events = await getLoyaltyProjects(req['wallet']);
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const events = await getLoyaltyProjects(investorId);
     res.send(events);
   } catch (err) {
     next(err);
   }
 });
 
-loyaltyProject.get('/loyalty-project/:link', authMiddleware, async (req, res, next) => {
+loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
     const language = req.header('language');
     if (!projectLinkTitle) throw new Error('no link');
 
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, req['wallet'], language);
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language);
 
     res.send(loyaltyProject);
   } catch (err) {
@@ -28,13 +34,14 @@ loyaltyProject.get('/loyalty-project/:link', authMiddleware, async (req, res, ne
   }
 });
 
-loyaltyProject.get('/loyalty-project/:link/scoreboard', authMiddleware, async (req, res, next) => {
+loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
 
     if (!projectLinkTitle) throw new Error('no link');
 
-    const loyaltyProjectsScoreboard = await getLoyaltyProjectsScoreboard(projectLinkTitle, req['wallet']);
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const loyaltyProjectsScoreboard = await getLoyaltyProjectsScoreboard(projectLinkTitle, investorId);
 
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {

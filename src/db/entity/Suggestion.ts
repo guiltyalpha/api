@@ -1,10 +1,11 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { SuggestionStatus } from '../../shared/interfaces/loyalty';
+import { SuggestionStatus } from '../../shared/types/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
 import { Investor } from './Investor';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
+import { QuestProgress } from './QuestProgress';
 
 @Entity()
 export class Suggestion {
@@ -43,6 +44,12 @@ export class Suggestion {
   loyaltyProjectProgress!: LoyaltyProjectProgress;
   @Column({ nullable: true })
   loyaltyProjectProgressId!: number;
+
+  @ManyToOne(() => QuestProgress, { nullable: true, onDelete: 'CASCADE' })
+  @JoinColumn()
+  questProgress?: QuestProgress;
+  @Column({ nullable: true })
+  questProgressId!: number;
 
   @CreateDateColumn()
   createdAt!: Date;

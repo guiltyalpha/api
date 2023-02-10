@@ -6,7 +6,9 @@ import * as correlator from 'correlation-id';
 import { logger } from '../../shared/logger';
 
 import { errorHandler } from './errorHandler';
-import { analytics } from './analytics';
+import { events } from './events';
+import { loyalty } from './loyalty';
+import { auth } from './auth';
 
 const log = logger(__filename);
 
@@ -36,7 +38,9 @@ router.use((req, res, next) => {
   });
 });
 
-router.use('/api', api);
-
-api.use(analytics);
+api.use(events);
+api.use(loyalty);
+api.use(auth);
 api.use(errorHandler);
+
+router.use('/api', api);

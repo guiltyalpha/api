@@ -250,7 +250,17 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  GOOGLE_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   GOOGLE_TRANSLATION_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_SECRET!: string;
 
   @Expose()
   @IsString()
@@ -260,7 +270,23 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  GOOGLE_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   GOOGLE_TRANSLATION_REFRESH_TOKEN!: string;
+  TWILIO_SID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_AUTH_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_VERIFY_SERVICE!: string;
 }
 
 type MergedConfig = MainConfigDto;

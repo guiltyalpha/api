@@ -20,6 +20,8 @@
     "test": "ts-node test/cleanDb.ts && NO_LOGS=true jest --runInBand",
     "test:debug": "NO_LOGS=true jest --runInBand",
     "test:endpoints": "NO_LOGS=true jest test/endpoints --runInBand",
+    "test:unit:referral": "NO_LOGS=true jest test/unit/addReferral.test.ts --runInBand",
+    "test:func:referral": "NO_LOGS=true jest test/functional/loyaltyProjectCompliteHandler.test.ts --runInBand",
     "test:endpoints:analytics": "NO_LOGS=true jest test/endpoints/analytics/analytics.test.ts --runInBand",
     "test:unit": "NO_LOGS=true jest test/unit --runInBand"
   },
@@ -65,7 +67,8 @@
     "@aws-sdk/client-sqs": "^3.222.0",
     "@types/crypto-js": "^4.1.1",
     "@types/node-cron": "^3.0.4",
-    "@typescript-eslint/eslint-plugin": "^5.50.0",
+    "awesome-phonenumber": "^4.3.0",
+    "@typescript-eslint/eslint-plugin": "^5.45.0",
     "aws-sdk": "^2.1073.0",
     "axios": "^0.26.0",
     "body-parser": "^1.19.1",
@@ -79,8 +82,10 @@
     "currency.js": "^2.0.4",
     "dotenv": "^10.0.0",
     "express": "^4.17.2",
+    "express-async-errors": "^3.1.1",
     "json-2-csv": "^3.17.2",
     "jsonwebtoken": "^9.0.0",
+    "luxon": "^3.1.1",
     "nanoid": "^3.3.4",
     "node-cron": "^3.0.2",
     "oauth": "^0.10.0",
@@ -89,7 +94,9 @@
     "reflect-metadata": "^0.1.10",
     "swagger-ui-express": "^4.4.0",
     "tsoa": "^4.1.0",
+    "twilio": "^3.84.1",
     "typeorm": "^0.2.41",
+    "unique-names-generator": "^4.7.1",
     "web3": "^1.8.0"
   }
 }

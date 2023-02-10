@@ -755,10 +755,12 @@
 						"format": "double"
 					},
 					"wallet": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
-					"nonce": {
-						"type": "string"
+					"username": {
+						"type": "string",
+						"nullable": true
 					},
 					"createdAt": {
 						"type": "string",
@@ -795,20 +797,62 @@
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
 					},
+					"twitterUser": {
+						"$ref": "#/components/schemas/TwitterUser"
+					},
+					"discordUser": {
+						"$ref": "#/components/schemas/DiscordUser"
+					},
+					"discordTokens": {
+						"$ref": "#/components/schemas/DiscordToken"
+					},
 					"telegramUser": {
 						"$ref": "#/components/schemas/TelegramUser"
+					},
+					"tokensStorage": {
+						"$ref": "#/components/schemas/TokensStorage"
+					},
+					"referralInfo": {
+						"$ref": "#/components/schemas/ReferralInfo"
+					},
+					"googleUser": {
+						"$ref": "#/components/schemas/GoogleUser"
+					},
+					"twoFactorAuth": {
+						"$ref": "#/components/schemas/TwoFactorAuth"
+					},
+					"twoFactorCodeSendHistory": {
+						"items": {
+							"$ref": "#/components/schemas/TwoFactorCodeSendHistory"
+						},
+						"type": "array"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"id",
 					"wallet",
-					"nonce",
+					"username",
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
 					"suggestions",
 					"twitterTokens",
-					"telegramUser"
+					"twitterUser",
+					"discordUser",
+					"discordTokens",
+					"telegramUser",
+					"tokensStorage",
+					"referralInfo",
+					"googleUser",
+					"twoFactorAuth",
+					"twoFactorCodeSendHistory",
+					"questCompletedTwitterUnlimitedTasks"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1308,25 +1352,8 @@
 						"type": "string",
 						"nullable": true
 					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
 					"previewImage": {
 						"type": "string"
-					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/Media"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/Media"
-								},
-								"type": "array"
-							}
-						]
 					},
 					"projectDescription": {
 						"type": "string"
@@ -1339,6 +1366,13 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"tokensAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"complited": {
+						"type": "boolean"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -1350,6 +1384,12 @@
 							"$ref": "#/components/schemas/LoyaltyProjectProgress"
 						},
 						"type": "array"
+					},
+					"tokensStorageHistories": {
+						"items": {
+							"$ref": "#/components/schemas/TokensStorageHistory"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1358,11 +1398,12 @@
 					"shortDescription",
 					"projectName",
 					"previewImage",
-					"media",
 					"projectDescription",
 					"startAt",
 					"endAt",
-					"loyaltyProjectProgresses"
+					"tokensAmount",
+					"loyaltyProjectProgresses",
+					"tokensStorageHistories"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1412,6 +1453,18 @@
 					"suggestions": {
 						"items": {
 							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
+					},
+					"questCompletedFulfilledTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedTwitterTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
 						},
 						"type": "array"
 					}
@@ -1517,6 +1570,13 @@
 						"type": "number",
 						"format": "double"
 					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1533,7 +1593,394 @@
 					"loyaltyTaskId",
 					"loyaltyProjectProgress",
 					"loyaltyProjectProgressId",
+					"questProgressId",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
+					},
+					"questCompletedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedFulfilledTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"updatedDate"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"completedAt",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedFulfilledTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"answer": {
+						"type": "string"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"answer",
+					"completedAt",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TweetStatsTypeEnum": {
+				"enum": [
+					"likes",
+					"reTweets"
+				],
+				"type": "string"
+			},
+			"CheckedTwitterUsersStatsHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TweetStatsTypeEnum"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"checkedTwitterUsers": {
+						"$ref": "#/components/schemas/CheckedTwitterUsers"
+					},
+					"checkedTwitterUsersId": {
+						"type": "number",
+						"format": "double"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+					},
+					"questCompletedTwitterUnlimitedTasksId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"points",
+					"createdAt",
+					"checkedTwitterUsers",
+					"checkedTwitterUsersId",
+					"questCompletedTwitterUnlimitedTasks",
+					"questCompletedTwitterUnlimitedTasksId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CheckedTwitterUsers": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"twitterId": {
+						"type": "string"
+					},
+					"score": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"checkedTwitterUsersStatsHistory": {
+						"items": {
+							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"twitterId",
+					"score",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedTwitterUnlimitedTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"unlimitedEarnedPoints": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"unlimitedLikesCount": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"unlimitedReTweetsCount": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"unlimitedEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"checkedTwitterUsersStatsHistory": {
+						"items": {
+							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"tweetId",
+					"completedAt",
+					"unlimitedEarnedPoints",
+					"unlimitedLikesCount",
+					"unlimitedReTweetsCount",
+					"unlimitedEndAt",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TokensStorageHistoryTypes": {
+				"enum": [
+					"loyaltyProject",
+					"referral"
+				],
+				"type": "string"
+			},
+			"TokensStorageHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TokensStorageHistoryTypes"
+					},
+					"tokenSotrage": {
+						"$ref": "#/components/schemas/TokensStorage"
+					},
+					"tokenSotrageId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"type",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TokensStorage": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensStorageHistory": {
+						"items": {
+							"$ref": "#/components/schemas/TokensStorageHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"tokensStorageHistory"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1560,26 +2007,10 @@
 			"AdditionalProgramProgress": {
 				"properties": {
 					"reTweets": {
-						"anyOf": [
-							{
-								"type": "number",
-								"format": "double"
-							},
-							{
-								"$ref": "#/components/schemas/TweetStatsRecord"
-							}
-						]
+						"$ref": "#/components/schemas/TweetStatsRecord"
 					},
 					"likes": {
-						"anyOf": [
-							{
-								"type": "number",
-								"format": "double"
-							},
-							{
-								"$ref": "#/components/schemas/TweetStatsRecord"
-							}
-						]
+						"$ref": "#/components/schemas/TweetStatsRecord"
 					},
 					"additionalProgramEndAt": {
 						"type": "string",
@@ -1706,6 +2137,10 @@
 					"twitterId": {
 						"type": "string"
 					},
+					"twitterUsername": {
+						"type": "string",
+						"nullable": true
+					},
 					"oauthAccessToken": {
 						"type": "string"
 					},
@@ -1727,8 +2162,125 @@
 				"required": [
 					"id",
 					"twitterId",
+					"twitterUsername",
 					"oauthAccessToken",
 					"oauthAccessTokenSecret",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwitterUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"twitterId": {
+						"type": "string"
+					},
+					"twitterUsername": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"twitterId",
+					"twitterUsername",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DiscordUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"discordId": {
+						"type": "string"
+					},
+					"discordUsername": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"discordId",
+					"discordUsername",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DiscordToken": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"discordId": {
+						"type": "string"
+					},
+					"discordUsername": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"refreshToken": {
+						"type": "string"
+					},
+					"expiredIn": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"discordId",
+					"discordUsername",
+					"accessToken",
+					"refreshToken",
+					"expiredIn",
 					"createdAt"
 				],
 				"type": "object",
@@ -1743,6 +2295,10 @@
 					"telegramId": {
 						"type": "string"
 					},
+					"telegramUsername": {
+						"type": "string",
+						"nullable": true
+					},
 					"investor": {
 						"$ref": "#/components/schemas/Investor"
 					},
@@ -1753,7 +2309,258 @@
 				},
 				"required": [
 					"id",
-					"telegramId"
+					"telegramId",
+					"telegramUsername"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReferralInfo": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"code": {
+						"type": "string"
+					},
+					"personalVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"groupVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"availableToClaim": {
+						"type": "number",
+						"format": "double"
+					},
+					"monthlyReferralVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"referrersGroupIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"referralRankReachedVolume": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"referrer": {
+						"$ref": "#/components/schemas/ReferralInfo"
+					},
+					"referrals": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralInfo"
+						},
+						"type": "array"
+					},
+					"referralInfoHistory": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralInfoHistory"
+						},
+						"type": "array"
+					},
+					"referralRanksRule": {
+						"$ref": "#/components/schemas/ReferralRanksRule"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"code",
+					"personalVolume",
+					"groupVolume",
+					"availableToClaim",
+					"monthlyReferralVolume",
+					"referrersGroupIds",
+					"referralRankReachedVolume",
+					"createdAt",
+					"updatedAt",
+					"referrer",
+					"referrals",
+					"referralInfoHistory",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReferralInfoHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"referralInfo": {
+						"$ref": "#/components/schemas/ReferralInfo"
+					},
+					"referralInfoId": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReferralRanksRule": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					},
+					"referralInfos": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralInfo"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"tokensFrom",
+					"profit",
+					"referralInfos"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"GoogleUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"googleId": {
+						"type": "string"
+					},
+					"googleUsername": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"googleId",
+					"googleUsername",
+					"email",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwoFactorAuth": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"confirmed": {
+						"type": "boolean"
+					},
+					"phoneNumber": {
+						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"confirmed",
+					"phoneNumber",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwoFactorCodeSendHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"createdAt",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1856,6 +2663,78 @@
 						"nullable": true
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"InvestorLevelsRule": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"number": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"avatar": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"number",
+					"tokensFrom",
+					"name",
+					"avatar"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"InvestorLevelsRuleDto": {
+				"properties": {
+					"number": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"avatar": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"number",
+					"tokensFrom",
+					"name",
+					"avatar"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateOrReplaceInvestorLevelsRuleDto": {
+				"properties": {
+					"rules": {
+						"items": {
+							"$ref": "#/components/schemas/InvestorLevelsRuleDto"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rules"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -2529,6 +3408,43 @@
 						"nullable": true
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReferralRanksRuleDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"name",
+					"tokensFrom",
+					"profit"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateOrReplaceReferralRanksRuleDto": {
+				"properties": {
+					"rules": {
+						"items": {
+							"$ref": "#/components/schemas/ReferralRanksRuleDto"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rules"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -3773,23 +4689,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/MediaDto"
-								},
-								"type": "array"
-							}
-						]
-					},
 					"shortDescription": {
 						"type": "string"
 					},
@@ -3798,6 +4697,10 @@
 					},
 					"linkTitle": {
 						"type": "string"
+					},
+					"tokensAmount": {
+						"type": "number",
+						"format": "double"
 					},
 					"loyaltyTasks": {
 						"items": {
@@ -3812,8 +4715,6 @@
 					"startAt",
 					"endAt",
 					"backgroundImage",
-					"avatar",
-					"media",
 					"shortDescription",
 					"previewImage",
 					"linkTitle"
@@ -3845,24 +4746,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/MediaDto"
-								},
-								"type": "array"
-							}
-						],
-						"nullable": true
-					},
 					"shortDescription": {
 						"type": "string",
 						"nullable": true
@@ -3871,11 +4754,81 @@
 						"type": "string",
 						"nullable": true
 					},
+					"tokensAmount": {
+						"type": "number",
+						"format": "double"
+					},
 					"linkTitle": {
 						"type": "string",
 						"nullable": true
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectTokensEarnRule": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"startPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"startPlace",
+					"endPlace",
+					"profit"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectTokensEarnRuleDto": {
+				"properties": {
+					"startPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"profit": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"startPlace",
+					"endPlace",
+					"profit"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateOrReplaceProjectTokensEarnRule": {
+				"properties": {
+					"rules": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rules"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -5290,6 +6243,82 @@
 				"parameters": []
 			}
 		},
+		"/admin/investor-levels-rules": {
+			"get": {
+				"operationId": "GetInvestorLevelsRules",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/InvestorLevelsRule"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get InvestorLevelRules",
+				"tags": [
+					"investor-levels-rules"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateOrReplaceInvestorLevelsRule",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"rules": {
+											"items": {
+												"$ref": "#/components/schemas/InvestorLevelsRule"
+											},
+											"type": "array"
+										}
+									},
+									"required": [
+										"rules"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create or Replce InvestorLevelRules",
+				"tags": [
+					"investor-levels-rules"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOrReplaceInvestorLevelsRuleDto"
+							}
+						}
+					}
+				}
+			}
+		},
 		"/admin/network": {
 			"get": {
 				"operationId": "GetNetwork",
@@ -5851,6 +6880,82 @@
 						}
 					}
 				]
+			}
+		},
+		"/admin/referral-ranks-rule": {
+			"get": {
+				"operationId": "ReferralRanksRules",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/ReferralRanksRule"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get ReferralRanksRules",
+				"tags": [
+					"referral-ranks-rule"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateOrReplaceReferralRanksRule",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"rules": {
+											"items": {
+												"$ref": "#/components/schemas/ReferralRanksRule"
+											},
+											"type": "array"
+										}
+									},
+									"required": [
+										"rules"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create or replace ReferralRanksRules",
+				"tags": [
+					"referral-ranks-rule"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOrReplaceReferralRanksRuleDto"
+							}
+						}
+					}
+				}
 			}
 		},
 		"/admin/sale": {
@@ -6603,41 +7708,6 @@
 				]
 			}
 		},
-		"/admin/loyalty-progress/purge": {
-			"get": {
-				"operationId": "PurgeLoyaltyProgresses",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "purge progresses",
-				"tags": [
-					"loyalty-task"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
 		"/admin/loyalty-project": {
 			"get": {
 				"operationId": "GetLoyaltyProjects",
@@ -6720,7 +7790,10 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProject"
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProject"
+									},
+									"type": "array"
 								}
 							}
 						}
@@ -6844,6 +7917,46 @@
 				]
 			}
 		},
+		"/admin/loyalty-project-progresses/transfer": {
+			"post": {
+				"operationId": "TransferProgresses",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Transfer progresses",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/admin/loyalty-project-progresses/remove-duplicates": {
+			"post": {
+				"operationId": "RemoveDuplicates",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Transfer progresses",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-project-progresses/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
@@ -6882,44 +7995,77 @@
 				]
 			}
 		},
-		"/admin/loyalty-project-progresses/{projectId}/unlimited-stats": {
+		"/admin/tokens-earn-rule": {
 			"get": {
-				"operationId": "GetUnlimitedUserStatsProjectById",
+				"operationId": "GetLoyaltyProjectTokensEarnRules",
 				"responses": {
 					"200": {
 						"description": "Ok",
 						"content": {
 							"application/json": {
-								"schema": {}
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
+									},
+									"type": "array"
+								}
 							}
 						}
 					}
 				},
-				"description": "Get progress info by project",
+				"description": "Get LoyaltyProjectTokensEarnRule by projectId",
 				"tags": [
-					"loyalty-project"
+					"loyalty-project-tokens-earn-rule"
 				],
 				"security": [
 					{
 						"jwt": []
 					}
 				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateOrReplaceProjectTokensEarnRule",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
+									},
+									"type": "array"
+								}
+							}
 						}
 					}
-				]
+				},
+				"description": "Create new LoyaltyProjectTokensEarnRules",
+				"tags": [
+					"loyalty-project-tokens-earn-rule"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateOrReplaceProjectTokensEarnRule"
+							}
+						}
+					}
+				}
 			}
 		},
-		"/admin/loyalty-project-progresses/purge": {
-			"post": {
-				"operationId": "PurgeUnlimitedUserStats",
+		"/admin/tokens-earn-rule/{rulesId}": {
+			"delete": {
+				"operationId": "DeleteLoyaltyProjectTokensEarnRule",
 				"responses": {
 					"200": {
 						"description": "Ok",
@@ -6940,16 +8086,26 @@
 						}
 					}
 				},
-				"description": "purge unlimited stats progress by project",
+				"description": "Delete LoyaltyProjectTokensEarnRules by rulesId",
 				"tags": [
-					"loyalty-project"
+					"loyalty-project-tokens-earn-rule"
 				],
 				"security": [
 					{
 						"jwt": []
 					}
 				],
-				"parameters": []
+				"parameters": [
+					{
+						"in": "path",
+						"name": "rulesId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
 			}
 		},
 		"/admin/loyalty-suggestion": {
