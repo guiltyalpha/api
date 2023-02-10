@@ -1,12 +1,9 @@
 import { getRepository } from 'typeorm';
-import { Localization } from '../../db/entity';
 import { TranslationServiceClient } from '@google-cloud/translate';
-import { logger } from '../../shared/logger';
-import { getConfig } from '../config';
-import { create } from 'domain';
-import { CreateLocalizationDto } from '../types/dto/LozalizationDto';
 
-const log = logger(__filename);
+import { Localization } from '../../db/entity';
+import { getConfig } from '../config';
+import { CreateLocalizationDto } from '../types/dto/LozalizationDto';
 
 const loyaltyTaskMapping = (loyaltyTask: Localization, data: CreateLocalizationDto, text: string) => {
   loyaltyTask.body = text || null;

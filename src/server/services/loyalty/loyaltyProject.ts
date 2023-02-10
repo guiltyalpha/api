@@ -79,7 +79,7 @@ export const getLoyaltyProjects = async (investorId: number | undefined): Promis
 export const getLoyaltyProject = async (
   linkTitle: LoyaltyProject['linkTitle'],
   investorId: number | undefined,
-  language?: string,
+  language: string | undefined,
 ) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');

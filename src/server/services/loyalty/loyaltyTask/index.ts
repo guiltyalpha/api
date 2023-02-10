@@ -62,13 +62,9 @@ export const getTasksBody = async (
   questProgressByInvestor: QuestProgress | undefined,
   language?: string,
 ) => {
-  // const completedTaskData = loyaltyProjectProgress?.completedLoyaltyTasks.find(
-  //   (clt) => clt.loyaltyTaskId === loyaltyTask.id,
-  // );
-  // if (language != 'en') {
-  //   loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language);
-  // }
-  // return loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investorId);
+  if (language != 'en') {
+    loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language);
+  }
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
 };
 

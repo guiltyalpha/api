@@ -260,6 +260,11 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  GOOGLE_TRANSLATION_REFRESH_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   GOOGLE_CLIENT_SECRET!: string;
 
   @Expose()
@@ -275,7 +280,6 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  GOOGLE_TRANSLATION_REFRESH_TOKEN!: string;
   TWILIO_SID!: string;
 
   @Expose()
