@@ -23,7 +23,7 @@ export class PartnerProject {
   @Column('jsonb', {
     unique: false,
   })
-  media!: Media | Media[];
+  media!: Media[];
 
   @ManyToMany(() => LoyaltyProject, (loyaltyProject) => loyaltyProject.partnerProjects)
   loyaltyProjects!: LoyaltyProject[];

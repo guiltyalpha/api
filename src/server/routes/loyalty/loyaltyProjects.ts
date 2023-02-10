@@ -2,7 +2,8 @@ import { Router } from 'express';
 
 import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
 import { getConfig } from '../../config';
-import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
+// import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
+import { getLoyaltyProjects } from '../../services/loyalty/loyaltyProject';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 
 export const loyaltyProject = Router();
@@ -11,27 +12,28 @@ const { APP_SECRET } = getConfig();
 
 loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
-    const loyaltyProjects = await getLoyaltyProjects();
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const loyaltyProjects = await getLoyaltyProjects(investorId);
     res.send(loyaltyProjects);
   } catch (err) {
     next(err);
   }
 });
 
-loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
-  try {
-    const projectLinkTitle = req.params.link;
+// loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
+//   try {
+//     const projectLinkTitle = req.params.link;
 
-    if (!projectLinkTitle) throw new Error('no link');
+//     if (!projectLinkTitle) throw new Error('no link');
 
-    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId);
+//     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+//     const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId);
 
-    res.send(loyaltyProject);
-  } catch (err) {
-    next(err);
-  }
-});
+//     res.send(loyaltyProject);
+//   } catch (err) {
+//     next(err);
+//   }
+// });
 
 loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) => {
   try {

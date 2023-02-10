@@ -1,3 +1,6 @@
+import { checkedTwitterUsersModel } from '../../../db/models/checkedTwitterUsersModel';
+import { checkedTwitterUsersStatsHistoryModel } from '../../../db/models/checkedTwitterUsersStatsHistoryModel';
+import { questCompletedTwitterUnlimitedTasksModel } from '../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { logger } from '../../../shared/logger';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { addTaskInQueue, getAllTasksFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
@@ -7,14 +10,11 @@ import {
   TweetStatsTypeEnum,
   UserStatsObject,
 } from '../../../shared/types/interfaces';
-import { TweetStatsRecord } from '../../../shared/types/interfaces/loyalty';
 
 import {
-  getAdditionalProgramData,
-  updateLoyaltyAdditionalProgramProgress,
-  updateTweetStatsAdditionalProgramData,
-} from '../loyalty/additionalProgram/updateProgress/loyaltyProjectProgress';
-import { sortTwitterUsers } from './botometer';
+  storeInProgressQuestUnlimitedStats,
+  storeInProgressUsersCountQuestUnlimitedStats,
+} from '../loyalty/updateProgress/questUnlimitedProgress';
 
 const log = logger(__filename);
 
@@ -24,17 +24,14 @@ export const tweetStatsWorker = async () => {
       getAllTasksFromQueue(Queues.likes),
       getAllTasksFromQueue(Queues.reTweets),
     ]);
-    log.info('Start handle likes tasks');
     await Promise.allSettled(
       likesMessages.map((message) => tweetStatsHandler(TweetStatsTypeEnum.Likes, message.ReceiptHandle, message.Body)),
     );
-    log.info('Stop likes and Start handle reTweets tasks');
     await Promise.allSettled(
       reTweetsMessages.map((message) =>
         tweetStatsHandler(TweetStatsTypeEnum.ReTweets, message.ReceiptHandle, message.Body),
       ),
     );
-    log.info('Stop handle reTweets tasks');
   } catch (error) {
     log.error(error, 'Error with tweetStatsWorker');
   }
@@ -64,7 +61,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   );
 
   log.info(
-    `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | progressId: ${checkingTweetData.loyaltyProgressId}`,
+    `${type}| found new ${newUsers.length} users | tweetId:${checkingTweetData.tweetId} | questCompletedUnlimitedTaskId: ${checkingTweetData.questCompletedUnlimitedTaskId}`,
   );
 
   if (newUsers.length <= 50) {
@@ -104,14 +101,6 @@ const getNewUsers = async (type: TweetStatsTypeEnum, investorId: number, checkin
   const statsUsersData = await getUsersData(type, checkingTweetData);
   const newUsers = tweetStatsUsers.data.filter((user) => !statsUsersData.includes(user.id));
 
-  log.info(
-    `${type} | OLD USERS: ${statsUsersData.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
-  );
-  log.info(
-    newUsers,
-    `${type} | NEW USERS: ${newUsers.length} | progressId: ${checkingTweetData.loyaltyProgressId} | taskId: ${checkingTweetData.loyaltyTaskId}`,
-  );
-
   return {
     newUsers,
     paginationToken: tweetStatsUsers.paginationToken,
@@ -119,17 +108,19 @@ const getNewUsers = async (type: TweetStatsTypeEnum, investorId: number, checkin
 };
 
 const getUsersData = async (type: TweetStatsTypeEnum, checkingTweetData: AnalyzingData) => {
-  const additionalProgramData = await getAdditionalProgramData(
-    checkingTweetData.loyaltyProgressId,
+  const completedQuestTask = await questCompletedTwitterUnlimitedTasksModel.getByQuestProgressIdAndLoyaltyTaskIdAndType(
+    checkingTweetData.questCompletedUnlimitedTaskId,
     checkingTweetData.loyaltyTaskId,
+    type,
   );
 
-  if (!additionalProgramData || !additionalProgramData[type])
+  if (!completedQuestTask)
     throw new Error(
-      `getUsersData, additionalProgramData[type] no exist: ${type} | loyaltyProgressId: ${checkingTweetData.loyaltyProgressId}`,
+      `when getting completedQuestTwitterUnlimitedTask: questCompletedUnlimitedTaskId ${checkingTweetData.questCompletedUnlimitedTaskId} | loyaltyTaskId: ${checkingTweetData.loyaltyTaskId}`,
     );
-  const addProgramData = additionalProgramData[type] as TweetStatsRecord;
-  return addProgramData.users;
+  return (
+    completedQuestTask.checkedTwitterUsersStatsHistory?.map((record) => record.checkedTwitterUsers.twitterId) || []
+  );
 };
 
 const fetchStatsUsers = async (
@@ -182,47 +173,55 @@ const saveNewUsersAndAddInCheckQueue = async (
   onCheckingData: AnalyzingData,
   newUsers: UserStatsObject[],
 ) => {
-  if (newUsers && newUsers.length > 0) {
-    await updateTweetStatsAdditionalProgramData(
-      onCheckingData.loyaltyProgressId,
+  if (!newUsers || newUsers.length === 0) return;
+
+  await storeInProgressUsersCountQuestUnlimitedStats(
+    onCheckingData.questCompletedUnlimitedTaskId,
+    onCheckingData.loyaltyTaskId,
+    type,
+    newUsers.length,
+  );
+
+  const newTwitterUsersList = newUsers.map((user) => user.id);
+  const checkedTwitterUsers = await checkedTwitterUsersModel.getCheckedUsers(newTwitterUsersList);
+  const checkedUsersList = checkedTwitterUsers.map((aTwitterUser) => aTwitterUser.twitterId);
+
+  const checkedUsersWithScore = checkedTwitterUsers.filter((aTwitterUser) => aTwitterUser.score !== null);
+  if (checkedUsersWithScore.length > 0) {
+    await storeInProgressQuestUnlimitedStats(
+      onCheckingData.questCompletedUnlimitedTaskId,
       onCheckingData.loyaltyTaskId,
       type,
-      newUsers,
+      checkedUsersWithScore,
     );
+  }
 
-    const { checkedUsers, uncheckedUsers } = await sortTwitterUsers(newUsers);
+  const usersForSaveAndAnalyze = newTwitterUsersList.filter((aTwitterUser) => !checkedUsersList.includes(aTwitterUser));
 
-    log.info(
-      `checkedUsers: ${checkedUsers.length} | uncheckedUsers: ${uncheckedUsers.length} | tweetId:${onCheckingData.tweetId} | progressId: ${onCheckingData.loyaltyProgressId}`,
-    );
+  if (usersForSaveAndAnalyze.length > 0) {
+    try {
+      const creatingNewCheckedTwitterUsers = await checkedTwitterUsersModel.create(usersForSaveAndAnalyze);
 
-    log.info(
-      checkedUsers,
-      `CHECKED USERS | progressId: ${onCheckingData.loyaltyProgressId} | taskId: ${onCheckingData.loyaltyTaskId}`,
-    );
-    log.info(
-      uncheckedUsers,
-      `UNCHECKED USERS | progressId: ${onCheckingData.loyaltyProgressId} | taskId: ${onCheckingData.loyaltyTaskId}`,
-    );
+      await checkedTwitterUsersStatsHistoryModel.create(
+        creatingNewCheckedTwitterUsers.map((checkedTwitterUsers) => {
+          return {
+            type,
+            points: 0,
+            checkedTwitterUsers,
+            questCompletedTwitterUnlimitedTasksId: onCheckingData.questCompletedUnlimitedTaskId,
+          };
+        }),
+      );
 
-    if (uncheckedUsers.length > 0) {
       await addTaskInQueue(Queues.checkUser, {
         investorId,
         type,
-        loyaltyProgressId: onCheckingData.loyaltyProgressId,
+        questCompletedUnlimitedTaskId: onCheckingData.questCompletedUnlimitedTaskId,
         loyaltyTaskId: onCheckingData.loyaltyTaskId,
-        uncheckedUsers,
+        uncheckedUsers: newUsers.filter((anUser) => usersForSaveAndAnalyze.includes(anUser.id)),
       });
-    }
-
-    if (checkedUsers.length > 0) {
-      // update additionalProgram loyalty progress
-      await updateLoyaltyAdditionalProgramProgress(
-        onCheckingData.loyaltyProgressId,
-        onCheckingData.loyaltyTaskId,
-        checkedUsers,
-        type,
-      );
+    } catch (error) {
+      console.log(error);
     }
   }
 };

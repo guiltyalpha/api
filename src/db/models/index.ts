@@ -8,3 +8,4 @@ export { investorLevelsRuleModel } from './investorLevelsRuleModel';
 export { tokensStorageModel } from './tokensStorageModel';
 export { loyaltyProjectModel } from './loyaltyProjectModel';
 export { partnerProjectModel } from './partnerProjectModel';
+export { questProgressModel } from './questProgressModel';

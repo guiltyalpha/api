@@ -308,6 +308,7 @@ const models: TsoaRoute.Models = {
             "googleUser": {"ref":"GoogleUser","required":true},
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
+            "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -539,6 +540,8 @@ const models: TsoaRoute.Models = {
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"double","required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"},"required":true},
+            "questCompletedFulfilledTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedFulfilledTasks"}},
+            "questCompletedTwitterTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"}},
         },
         "additionalProperties": false,
     },
@@ -572,7 +575,107 @@ const models: TsoaRoute.Models = {
             "loyaltyTaskId": {"dataType":"double","required":true},
             "loyaltyProjectProgress": {"ref":"LoyaltyProjectProgress","required":true},
             "loyaltyProjectProgressId": {"dataType":"double","required":true},
+            "questProgress": {"ref":"QuestProgress"},
+            "questProgressId": {"dataType":"double","required":true},
             "createdAt": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestProgress": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "earnedPoints": {"dataType":"double","required":true},
+            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
+            "loyaltyProjectId": {"dataType":"double","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+            "updatedDate": {"dataType":"datetime","required":true},
+            "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"}},
+            "questCompletedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTasks"}},
+            "questCompletedFulfilledTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedFulfilledTasks"}},
+            "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"}},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestCompletedTasks": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "completedAt": {"dataType":"datetime","required":true},
+            "questProgress": {"ref":"QuestProgress","required":true},
+            "questProgressId": {"dataType":"double","required":true},
+            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
+            "loyaltyTaskId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestCompletedFulfilledTasks": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "answer": {"dataType":"string","required":true},
+            "completedAt": {"dataType":"datetime","required":true},
+            "questProgress": {"ref":"QuestProgress","required":true},
+            "questProgressId": {"dataType":"double","required":true},
+            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
+            "loyaltyTaskId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TweetStatsTypeEnum": {
+        "dataType": "refEnum",
+        "enums": ["likes","reTweets"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CheckedTwitterUsersStatsHistory": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "type": {"ref":"TweetStatsTypeEnum","required":true},
+            "points": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "checkedTwitterUsers": {"ref":"CheckedTwitterUsers","required":true},
+            "checkedTwitterUsersId": {"dataType":"double","required":true},
+            "questCompletedTwitterUnlimitedTasks": {"ref":"QuestCompletedTwitterUnlimitedTasks","required":true},
+            "questCompletedTwitterUnlimitedTasksId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CheckedTwitterUsers": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "twitterId": {"dataType":"string","required":true},
+            "score": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "checkedTwitterUsersStatsHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"CheckedTwitterUsersStatsHistory"}},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestCompletedTwitterUnlimitedTasks": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "tweetId": {"dataType":"string","required":true},
+            "completedAt": {"dataType":"datetime","required":true},
+            "unlimitedEarnedPoints": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "unlimitedLikesCount": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "unlimitedReTweetsCount": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "unlimitedEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
+            "questProgress": {"ref":"QuestProgress","required":true},
+            "questProgressId": {"dataType":"double","required":true},
+            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
+            "loyaltyTaskId": {"dataType":"double","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+            "checkedTwitterUsersStatsHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"CheckedTwitterUsersStatsHistory"}},
         },
         "additionalProperties": false,
     },
@@ -629,7 +732,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "AdditionalProgramProgress": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"reTweets":{"dataType":"union","subSchemas":[{"dataType":"double"},{"ref":"TweetStatsRecord"}]},"likes":{"dataType":"union","subSchemas":[{"dataType":"double"},{"ref":"TweetStatsRecord"}]},"additionalProgramEndAt":{"dataType":"datetime","required":true},"tweetId":{"dataType":"string","required":true},"earnedPoints":{"dataType":"double"}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"reTweets":{"ref":"TweetStatsRecord"},"likes":{"ref":"TweetStatsRecord"},"additionalProgramEndAt":{"dataType":"datetime","required":true},"tweetId":{"dataType":"string","required":true},"earnedPoints":{"dataType":"double"}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "SuggestionProgress": {
@@ -3285,6 +3388,56 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.deleteLoyaltyProject.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/loyalty-project-progresses/transfer',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.transferProgresses)),
+
+            function LoyaltyProjectProgressesController_transferProgresses(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectProgressesController();
+
+
+              const promise = controller.transferProgresses.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/loyalty-project-progresses/remove-duplicates',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.removeDuplicates)),
+
+            function LoyaltyProjectProgressesController_removeDuplicates(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectProgressesController();
+
+
+              const promise = controller.removeDuplicates.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

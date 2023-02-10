@@ -20,7 +20,7 @@ class LoyaltyProjectModel {
 
   getAll() {
     return getRepository(LoyaltyProject).find({
-      relations: ['loyaltyTasks', 'partnerProjects'],
+      relations: ['partnerProjects'],
     });
   }
 
@@ -35,6 +35,19 @@ class LoyaltyProjectModel {
   delete(id: number) {
     return getRepository(LoyaltyProject).delete({
       id,
+    });
+  }
+
+  getByTitleWithLoyaltyTasks(linkTitle: string) {
+    return getRepository(LoyaltyProject).findOneOrFail({
+      where: { linkTitle },
+      relations: ['loyaltyTasks', 'partnerProjects'],
+    });
+  }
+
+  getAllWithLoyaltyTasks() {
+    return getRepository(LoyaltyProject).find({
+      relations: ['loyaltyTasks', 'partnerProjects'],
     });
   }
 }

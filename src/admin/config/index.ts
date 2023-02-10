@@ -27,6 +27,21 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   DEFAULT_PARTNER_PROJECT_LOGO!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  LOYALTY_HANDLER_PERIOD!: string;
 }
 
 export const getConfig = (): ConfigDto => {

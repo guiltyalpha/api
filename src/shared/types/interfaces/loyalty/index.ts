@@ -46,6 +46,21 @@ enum CommonLoyaltyTaskTypeEnum {
   Partner = 'Partner',
 }
 
+interface Media {
+  discord?: string | null;
+  telegram?: string | null;
+  instagram?: string | null;
+  twitter?: string | null;
+  whitepaper?: string | null;
+  projectSite?: string | null;
+  facebook?: string | null;
+  reddit?: string | null;
+  youtube?: string | null;
+  medium?: string | null;
+  github?: string | null;
+  linkedin?: string | null;
+}
+
 export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
   [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
@@ -72,8 +87,6 @@ export enum SuggestionStatus {
   Rejected = 'rejected',
 }
 
-LoyaltyProjectStatuses
-
 export interface LoyaltyProject {
   previewImage: string;
   projectName: string;
@@ -91,7 +104,6 @@ export interface LoyaltyProject {
   points: {
     total: number;
     earned: number;
-    available: number;
   };
 }
 
@@ -104,8 +116,8 @@ export type AdditionalProgramProgress = {
   earnedPoints?: number;
   tweetId: string;
   additionalProgramEndAt: Date;
-  likes?: number | TweetStatsRecord;
-  reTweets?: number | TweetStatsRecord;
+  likes?: TweetStatsRecord;
+  reTweets?: TweetStatsRecord;
 };
 
 export type TweetStatsRecord = {
@@ -172,7 +184,7 @@ export enum LoyaltyProjectStatuses {
 
 export interface GetLoyaltyProjectShort {
   linkTitle: string;
-  projectName: string;
+  name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
   rewards: Rewards;
@@ -181,9 +193,9 @@ export interface GetLoyaltyProjectShort {
 }
 
 export interface Rewards {
-  aq?: number;
-  token?: Token;
-  nft?: string;
+  aq?: number | null;
+  token?: Token | null;
+  nft?: string | null;
   wl?: boolean;
 }
 
@@ -197,21 +209,30 @@ export interface PartnerProject {
   logo?: string | null | undefined;
   verificationIcon: boolean;
   name: string;
+  media: Media[];
 }
 
 export interface GetLoyaltyProject {
-  id: number;
-  linkTitle: string | null;
-  bucket: string;
-  projectName: string;
-  projectDescription: string;
-  logo: string | null;
-  verificationIcon: boolean;
+  linkTitle: string;
+  name: string;
+  partnerProjects: PartnerProject[];
+  status: LoyaltyProjectStatuses;
+  rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
-  rewards: {
-    ag: number;
+  claimingStartAt: Date | null;
+  claimingEndAt: Date | null;
+  projectDescription: string;
+  loyaltyTasks?: LoyaltyTaskDashboard[];
+  tasks: {
+    total: number;
+    done: number;
   };
+  // points: {
+  //   total: number;
+  //   earned: number;
+  // };
+  // taskTypes: string[];
 }
 
 export interface LoyaltyTaskDashboard {

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class createPartnerProject1675782814134 implements MigrationInterface {
-  name = 'createPartnerProject1675782814134';
+export class createPartnerProject1675951366955 implements MigrationInterface {
+  name = 'createPartnerProject1675951366955';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
@@ -18,6 +18,9 @@ export class createPartnerProject1675782814134 implements MigrationInterface {
     );
     await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "claimingStartAt" TIMESTAMP`);
     await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "claimingEndAt" TIMESTAMP`);
+    await queryRunner.query(`ALTER TABLE "loyalty_project" ALTER COLUMN "shortDescription" SET NOT NULL`);
+    await queryRunner.query(`ALTER TABLE "loyalty_project" ALTER COLUMN "backgroundImage" SET NOT NULL`);
+    await queryRunner.query(`ALTER TABLE "loyalty_project" ALTER COLUMN "previewImage" SET NOT NULL`);
     await queryRunner.query(
       `ALTER TABLE "loyalty_project_partner_projects_partner_project" ADD CONSTRAINT "FK_a1fbaa68759174f3508beb6de9c" FOREIGN KEY ("loyaltyProjectId") REFERENCES "loyalty_project"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
     );
@@ -33,11 +36,11 @@ export class createPartnerProject1675782814134 implements MigrationInterface {
     await queryRunner.query(
       `ALTER TABLE "loyalty_project_partner_projects_partner_project" DROP CONSTRAINT "FK_a1fbaa68759174f3508beb6de9c"`,
     );
+    await queryRunner.query(`ALTER TABLE "loyalty_project" ALTER COLUMN "previewImage" DROP NOT NULL`);
+    await queryRunner.query(`ALTER TABLE "loyalty_project" ALTER COLUMN "backgroundImage" DROP NOT NULL`);
+    await queryRunner.query(`ALTER TABLE "loyalty_project" ALTER COLUMN "shortDescription" DROP NOT NULL`);
     await queryRunner.query(`ALTER TABLE "loyalty_project" DROP COLUMN "claimingEndAt"`);
     await queryRunner.query(`ALTER TABLE "loyalty_project" DROP COLUMN "claimingStartAt"`);
-    await queryRunner.query(
-      `ALTER TABLE "loyalty_project" ADD "localizationObjId" uuid NOT NULL DEFAULT uuid_generate_v4()`,
-    );
     await queryRunner.query(`DROP INDEX "public"."IDX_a0b434f05d512bf60c8ebaa631"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_a1fbaa68759174f3508beb6de9"`);
     await queryRunner.query(`DROP TABLE "loyalty_project_partner_projects_partner_project"`);
