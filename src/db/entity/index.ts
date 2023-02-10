@@ -43,6 +43,9 @@ import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
+import { Reward } from './Reward';
+import { Token } from './Token';
+import { TokenAmountReward } from './TokenAmountReward';
 
 export const entities = [
   AuthToken,
@@ -90,6 +93,9 @@ export const entities = [
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  Token,
+  Reward,
+  TokenAmountReward,
 ];
 
 export {
@@ -137,4 +143,7 @@ export {
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  Token,
+  Reward,
+  TokenAmountReward,
 };

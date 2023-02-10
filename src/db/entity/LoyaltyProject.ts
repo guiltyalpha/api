@@ -3,6 +3,7 @@ import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
+import { Reward } from './Reward';
 
 @Entity()
 export class LoyaltyProject {
@@ -71,4 +72,7 @@ export class LoyaltyProject {
   @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.loyaltyProjects)
   @JoinTable()
   partnerProjects!: PartnerProject[];
+
+  @OneToMany(() => Reward, (r) => r.loyaltyProject)
+  rewards!: Reward[];
 }
