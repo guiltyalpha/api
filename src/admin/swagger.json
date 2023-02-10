@@ -1308,7 +1308,7 @@
 						],
 						"nullable": true
 					},
-					"videoLink": {
+					"videoId": {
 						"type": "string"
 					},
 					"isOnboardingTask": {
@@ -1316,7 +1316,7 @@
 					}
 				},
 				"required": [
-					"videoLink",
+					"videoId",
 					"isOnboardingTask"
 				],
 				"type": "object",
@@ -4706,7 +4706,7 @@
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
 					},
-					"videoLink": {
+					"videoId": {
 						"type": "string"
 					},
 					"isOnboardingTask": {
@@ -4717,7 +4717,7 @@
 					"title",
 					"points",
 					"type",
-					"videoLink",
+					"videoId",
 					"isOnboardingTask"
 				],
 				"type": "object",
@@ -5665,7 +5665,7 @@
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
 					},
-					"videoLink": {
+					"videoId": {
 						"type": "string"
 					},
 					"isOnboardingTask": {
@@ -9131,7 +9131,7 @@
 													"isOnboardingTask": {
 														"type": "boolean"
 													},
-													"videoLink": {
+													"videoId": {
 														"type": "string"
 													},
 													"description": {
@@ -9150,7 +9150,7 @@
 													"title",
 													"id",
 													"isOnboardingTask",
-													"videoLink"
+													"videoId"
 												],
 												"type": "object"
 											}
@@ -10043,7 +10043,7 @@
 												"isOnboardingTask": {
 													"type": "boolean"
 												},
-												"videoLink": {
+												"videoId": {
 													"type": "string"
 												},
 												"description": {
@@ -10062,7 +10062,7 @@
 												"title",
 												"id",
 												"isOnboardingTask",
-												"videoLink"
+												"videoId"
 											],
 											"type": "object"
 										}

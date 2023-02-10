@@ -86,13 +86,13 @@ export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 // WatchVideo ------- START
 export class CreateWatchVideoLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.WatchVideo;
-  videoLink!: string;
+  videoId!: string;
   isOnboardingTask!: boolean;
 }
 
 export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.WatchVideo;
-  videoLink?: string;
+  videoId?: string;
   isOnboardingTask?: boolean;
 }
 // WatchVideo --------- END
