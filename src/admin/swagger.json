@@ -913,11 +913,18 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"description",
-					"answers"
+					"answers",
+					"languages"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1301,6 +1308,9 @@
 					"shortDescription": {
 						"type": "string"
 					},
+					"localizationId": {
+						"type": "string"
+					},
 					"projectName": {
 						"type": "string"
 					},
@@ -1356,6 +1366,7 @@
 					"id",
 					"linkTitle",
 					"shortDescription",
+					"localizationId",
 					"projectName",
 					"previewImage",
 					"media",
@@ -1387,6 +1398,9 @@
 					"points": {
 						"type": "number",
 						"format": "double"
+					},
+					"localizationId": {
+						"type": "string"
 					},
 					"startAt": {
 						"type": "string",
@@ -1420,6 +1434,7 @@
 					"id",
 					"title",
 					"points",
+					"localizationId",
 					"type",
 					"body",
 					"loyaltyProject",
@@ -2882,6 +2897,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -2896,20 +2917,13 @@
 					"description": {
 						"type": "string",
 						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"link",
-					"languages"
+					"link"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2933,6 +2947,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -2979,6 +2999,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -2989,12 +3015,6 @@
 					},
 					"description": {
 						"type": "string"
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
 					},
 					"answers": {
 						"items": {
@@ -3008,7 +3028,6 @@
 					"points",
 					"type",
 					"description",
-					"languages",
 					"answers"
 				],
 				"type": "object",
@@ -3034,6 +3053,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3045,12 +3070,6 @@
 					"redirectLink": {
 						"type": "string"
 					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
 					"description": {
 						"type": "string",
 						"nullable": true
@@ -3060,8 +3079,7 @@
 					"title",
 					"points",
 					"type",
-					"redirectLink",
-					"languages"
+					"redirectLink"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3085,6 +3103,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -3134,6 +3158,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -3192,6 +3222,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3237,6 +3273,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3281,6 +3323,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -3335,6 +3383,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3380,6 +3434,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3420,6 +3480,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -3472,6 +3538,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3521,6 +3593,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -3576,6 +3654,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3617,6 +3701,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3629,12 +3719,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
 					"partnerTask": {
 						"$ref": "#/components/schemas/PartnerTask"
 					}
@@ -3643,7 +3727,6 @@
 					"title",
 					"points",
 					"type",
-					"languages",
 					"partnerTask"
 				],
 				"type": "object",
@@ -3668,6 +3751,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -3799,6 +3888,12 @@
 					"linkTitle": {
 						"type": "string"
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/CreateLoyaltyTaskDto"
@@ -3816,7 +3911,8 @@
 					"media",
 					"shortDescription",
 					"previewImage",
-					"linkTitle"
+					"linkTitle",
+					"languages"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3929,17 +4025,8 @@
 					"description": {
 						"type": "string",
 						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
 					}
 				},
-				"required": [
-					"languages"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -4006,12 +4093,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
 					"answers": {
 						"items": {
 							"type": "string"
@@ -4020,9 +4101,6 @@
 						"nullable": true
 					}
 				},
-				"required": [
-					"languages"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -4054,20 +4132,11 @@
 						"type": "string",
 						"nullable": true
 					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
 					"description": {
 						"type": "string",
 						"nullable": true
 					}
 				},
-				"required": [
-					"languages"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -4520,19 +4589,10 @@
 						"type": "string",
 						"nullable": true
 					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
 					"partnerTask": {
 						"$ref": "#/components/schemas/PartnerTask"
 					}
 				},
-				"required": [
-					"languages"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -6844,6 +6904,48 @@
 				]
 			}
 		},
+		"/admin/loyalty-project/localize/{password}": {
+			"post": {
+				"operationId": "LocalizeProjects",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Create localization og existing projects",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "password",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": {
+									"type": "string"
+								},
+								"type": "array"
+							}
+						}
+					}
+				}
+			}
+		},
 		"/admin/loyalty-project-progresses/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
@@ -7093,6 +7195,12 @@
 														"type": "number",
 														"format": "double"
 													},
+													"languages": {
+														"items": {
+															"type": "string"
+														},
+														"type": "array"
+													},
 													"answers": {
 														"items": {
 															"type": "string"
@@ -7110,6 +7218,7 @@
 													"points",
 													"title",
 													"id",
+													"languages",
 													"answers",
 													"description"
 												],
@@ -7912,6 +8021,12 @@
 													"type": "number",
 													"format": "double"
 												},
+												"languages": {
+													"items": {
+														"type": "string"
+													},
+													"type": "array"
+												},
 												"answers": {
 													"items": {
 														"type": "string"
@@ -7929,6 +8044,7 @@
 												"points",
 												"title",
 												"id",
+												"languages",
 												"answers",
 												"description"
 											],

@@ -333,6 +333,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "description": {"dataType":"string","required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -492,6 +493,7 @@ const models: TsoaRoute.Models = {
             "id": {"dataType":"double","required":true},
             "linkTitle": {"dataType":"string","required":true},
             "shortDescription": {"dataType":"string","required":true},
+            "localizationId": {"dataType":"string","required":true},
             "projectName": {"dataType":"string","required":true},
             "backgroundImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "avatar": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
@@ -517,6 +519,7 @@ const models: TsoaRoute.Models = {
             "id": {"dataType":"double","required":true},
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
+            "localizationId": {"dataType":"string","required":true},
             "startAt": {"dataType":"datetime"},
             "endAt": {"dataType":"datetime"},
             "type": {"ref":"LoyaltyTaskType","required":true},
@@ -982,11 +985,11 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.VisitLink","required":true},
             "link": {"dataType":"string","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -1002,6 +1005,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Medium","required":true},
             "link": {"dataType":"string","required":true},
@@ -1021,10 +1025,10 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Fulfilled","required":true},
             "description": {"dataType":"string","required":true},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },
         "additionalProperties": false,
@@ -1041,10 +1045,10 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.ReferralLink","required":true},
             "redirectLink": {"dataType":"string","required":true},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
@@ -1061,6 +1065,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.FollowTwitter","required":true},
             "username": {"dataType":"string","required":true},
@@ -1081,6 +1086,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.MentionTwitter","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
@@ -1102,6 +1108,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.TweetTwitter","required":true},
             "tweetText": {"dataType":"string","required":true},
@@ -1121,6 +1128,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.ReTweetTwitter","required":true},
             "tweetId": {"dataType":"string","required":true},
@@ -1140,6 +1148,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.ReTweetQuoteTwitter","required":true},
             "tweetId": {"dataType":"string","required":true},
@@ -1160,6 +1169,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.CheckSpaceTwitter","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
@@ -1179,6 +1189,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Suggestion","required":true},
             "description": {"dataType":"string","required":true},
@@ -1197,6 +1208,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.MultipleSuggestion","required":true},
             "description": {"dataType":"string","required":true},
@@ -1217,6 +1229,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.JoinDiscord","required":true},
             "serverId": {"dataType":"string","required":true,"validators":{"minLength":{"value":1}}},
@@ -1237,6 +1250,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.RoleDiscord","required":true},
             "serverId": {"dataType":"string","required":true,"validators":{"minLength":{"value":1}}},
@@ -1258,6 +1272,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Email","required":true},
             "description": {"dataType":"string","required":true},
@@ -1276,10 +1291,10 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Partner","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "partnerTask": {"ref":"PartnerTask","required":true},
         },
         "additionalProperties": false,
@@ -1296,6 +1311,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "points": {"dataType":"double","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.JoinTelegram","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
@@ -1323,6 +1339,7 @@ const models: TsoaRoute.Models = {
             "shortDescription": {"dataType":"string","required":true},
             "previewImage": {"dataType":"string","required":true},
             "linkTitle": {"dataType":"string","required":true},
+            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refAlias","ref":"CreateLoyaltyTaskDto"}},
         },
         "additionalProperties": false,
@@ -1364,7 +1381,6 @@ const models: TsoaRoute.Models = {
             "type": {"ref":"LoyaltyTaskType.VisitLink"},
             "link": {"dataType":"string"},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -1392,7 +1408,6 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Fulfilled"},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "answers": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"string"}},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
@@ -1407,7 +1422,6 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.ReferralLink"},
             "redirectLink": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
@@ -1582,7 +1596,6 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.Partner"},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "partnerTask": {"ref":"PartnerTask"},
         },
         "additionalProperties": false,
@@ -2860,6 +2873,33 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getProjectById.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/loyalty-project/localize/:password',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController.prototype.localizeProjects)),
+
+            function LoyaltyProjectController_localizeProjects(request: any, response: any, next: any) {
+            const args = {
+                    languages: {"in":"body","name":"languages","required":true,"dataType":"array","array":{"dataType":"string"}},
+                    password: {"in":"path","name":"password","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectController();
+
+
+              const promise = controller.localizeProjects.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

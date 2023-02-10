@@ -30,8 +30,11 @@ export class LoyaltyProjectController extends Controller {
     return getLoyaltyProject(projectId);
   }
 
-  @Get()
-  public async localizeProjects(@Path() languages: Array<string>, password: string) {
+  /**
+   * Create localization og existing projects
+   */
+  @Post('localize/{password}')
+  public async localizeProjects(@Body() languages: Array<string>, @Path() password: string) {
     if (password === 'wkjehrw23') {
       const loyaltyProjects = await getLoyaltyProjects();
       for (const project of loyaltyProjects) {
