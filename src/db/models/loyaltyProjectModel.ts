@@ -8,7 +8,7 @@ class LoyaltyProjectModel {
       .where('loyaltyProject.endAt <= now()')
       .andWhere('loyaltyProject.tokensAmount > 0')
       .andWhere('loyaltyProject.complited = :complited', { complited: false })
-      .leftJoinAndSelect('loyaltyProject.loyaltyProjectProgresses', 'lpp')
+      .leftJoinAndSelect('loyaltyProject.questProgresses', 'qp')
       .getMany();
   }
 
