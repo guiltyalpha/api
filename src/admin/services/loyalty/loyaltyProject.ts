@@ -29,14 +29,10 @@ export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const loyaltyProject = dataToLoyaltyProject(data);
+  loyaltyProject.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
   const savedProject = await getRepository(LoyaltyProject).save(loyaltyProject);
-  if (data?.loyaltyTasks && data?.loyaltyTasks.length > 0) {
-    data.loyaltyTasks.forEach((taskData) => {
-      createLoyaltyTask(savedProject.id, taskData);
-    });
-  }
 
-  return savedProject.id;
+  return { projectId: savedProject.id, localizationId: savedProject.localizationId };
 };
 
 export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {

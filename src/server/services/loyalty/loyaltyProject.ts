@@ -76,7 +76,11 @@ export const getLoyaltyProjects = async (investorId: number | undefined): Promis
   return response;
 };
 
-export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number | undefined) => {
+export const getLoyaltyProject = async (
+  linkTitle: LoyaltyProject['linkTitle'],
+  investorId: number | undefined,
+  language: string | undefined,
+) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
@@ -90,6 +94,11 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       return {
         ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
+        points: {
+          total: calculateTotalPoints(actualLoyaltyTasks),
+          earned: Math.round(0),
+        },
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -105,7 +114,7 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
         total: calculateTotalPoints(actualLoyaltyTasks),
         earned: Math.round(questProgressByInvestor?.earnedPoints || 0),
       },
-      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, questProgressByInvestor),
+      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language),
     };
 
     return response;
@@ -155,8 +164,9 @@ export function calculateCountOfCompletedTasks(questProgress: QuestProgress | un
 
 async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
-  investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,
+  investorId?: number,
+  language?: string,
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
@@ -167,7 +177,7 @@ async function mappingLoyaltyTasks(
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
-        body: await getTasksBody(aTask, investorId, questProgressByInvestor),
+        body: await getTasksBody(aTask, investorId, questProgressByInvestor, language),
         status: getStatus(aTask, questProgressByInvestor),
       };
     }),

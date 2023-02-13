@@ -9,6 +9,10 @@ import {
 } from '../../../services/loyalty/loyaltyProject';
 
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
+import { plainToClass } from 'class-transformer';
+import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
+import { saveLocalization } from '../../../services/localization';
+import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -27,13 +31,54 @@ export class LoyaltyProjectController extends Controller {
   }
 
   /**
+   * Create localization og existing projects
+   */
+  @Post('localize/')
+  public async localizeProjects(@Body() languages: Array<string>) {
+    const loyaltyProjects = await getLoyaltyProjects();
+    for (const project of loyaltyProjects) {
+      project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+      const projectLocalization = plainToClass(CreateLocalizationDto, {
+        objId: project.localizationId,
+        body: project.projectDescription,
+      });
+      await saveLocalization(projectLocalization, languages);
+      if (project.loyaltyTasks != undefined) {
+        if (project.loyaltyTasks.length > 0) {
+          for (const task of project.loyaltyTasks) {
+            task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+            const taskLocalization = plainToClass(CreateLocalizationDto, {
+              objId: task.localizationId,
+              body: task.body.description,
+            });
+            await saveLocalization(taskLocalization, languages);
+          }
+        }
+      }
+    }
+  }
+  /**
    * Create new project
    */
   @Post()
   public async createLoyaltyProject(@Body() createProjectDto: CreateLoyaltyProjectDto) {
-    const projectId = await createLoyaltyProject(createProjectDto);
-
-    return { id: projectId };
+    const project = await createLoyaltyProject(createProjectDto);
+    const projectLocalization = plainToClass(CreateLocalizationDto, {
+      objId: project.localizationId,
+      body: createProjectDto.projectDescription,
+    });
+    await saveLocalization(projectLocalization, createProjectDto.languages);
+    if (createProjectDto?.loyaltyTasks && createProjectDto?.loyaltyTasks.length > 0) {
+      for (const taskData of createProjectDto.loyaltyTasks) {
+        const task = await createLoyaltyTask(project.projectId, taskData);
+        const localization = plainToClass(CreateLocalizationDto, {
+          objId: task.localizationId,
+          body: taskData.description,
+        });
+        await saveLocalization(localization, createProjectDto.languages);
+      }
+    }
+    return { id: project.projectId };
   }
 
   /**
