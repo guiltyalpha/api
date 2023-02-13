@@ -55,7 +55,7 @@ export const recalculateProgresses = async () => {
     const totalPoints = questPoints + fulfilledPoints + unlimitedPoints + suggestionPoints;
 
     if (totalPoints !== progress.earnedPoints) {
-      log.info(`change points: old: progress.earnedPoints | new: ${totalPoints}`);
+      log.info(`change points: old: ${progress.earnedPoints} | new: ${totalPoints}`);
       progress.earnedPoints = totalPoints;
       await getRepository(QuestProgress).save(progress);
       return;
