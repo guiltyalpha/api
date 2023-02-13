@@ -14,19 +14,49 @@ import {
 } from '../../../assets/loyaltyProject';
 import { dbConnection, TestDb } from '../../../testDb';
 import { LoyaltyProject } from './../../../../src/db/entity/LoyaltyProject';
+import { LoyaltyTask } from '../../../../src/db/entity';
+import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
+import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
+import { server } from '../../../../src/server/app';
+import { getAuthToken } from '../../../assets/authToken';
 
 describe('test admin loyalty project endpoints', () => {
   let connection: Connection;
   let bearer;
+  let serverBearer;
   let db: TestDb;
   beforeAll(async () => {
     bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
+    serverBearer = getAuthToken();
     connection = await dbConnection();
     db = new TestDb(connection);
   });
 
   afterAll(async () => {
     await connection.close();
+  });
+
+  test('localize existing projects', async () => {
+    const loyaltyProject = await db.save<LoyaltyProject>(
+      LoyaltyProject,
+      createLoyaltyProject(AssetLoyaltyProjectType.Active),
+    );
+    await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .post(`/admin/loyalty-projects/localization/'wkjehrw23'`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send({ languages: ['es', 'ru'] });
+    expect(res.statusCode).toBe(200);
+    const resGet = await request(server)
+      .get(`/api/loyalty-project/${loyaltyProject.linkTitle}`)
+      .set('Authorization', 'bearer ' + serverBearer)
+      .set('Language', 'ru');
+
+    expect(resGet.statusCode).toBe(200);
+    expect(res.body.loyaltyTasks[0].body.description).toEqual('Описание теста Выполнено задание на лояльность');
   });
 
   test('create LoyaltyProject', async () => {

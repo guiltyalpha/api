@@ -7977,6 +7977,39 @@
 				]
 			}
 		},
+		"/admin/loyalty-project/localize": {
+			"post": {
+				"operationId": "LocalizeProjects",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Create localization og existing projects",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": {
+									"type": "string"
+								},
+								"type": "array"
+							}
+						}
+					}
+				}
+			}
+		},
 		"/admin/loyalty-project-progresses/transfer": {
 			"post": {
 				"operationId": "TransferProgresses",
