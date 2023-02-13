@@ -96,3 +96,15 @@ export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   isOnboardingTask?: boolean;
 }
 // WatchVideo --------- END
+
+// CompletedOnboarding ------- START
+export class CreateCompletedOnboardingLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.CompletedOnboarding;
+  description!: string;
+}
+
+export class UpdateCompletedOnboardingLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.CompletedOnboarding;
+  description?: string | null;
+}
+// CompletedOnboarding --------- END

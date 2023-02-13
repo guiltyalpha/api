@@ -23,6 +23,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.ReferralLink:
     case LoyaltyTaskType.SignUp:
     case LoyaltyTaskType.WatchVideo:
+    case LoyaltyTaskType.CompletedOnboarding:
       status = true;
       break;
     case LoyaltyTaskType.Suggestion:
