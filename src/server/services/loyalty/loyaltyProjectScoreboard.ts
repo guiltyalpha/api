@@ -1,6 +1,4 @@
-import { getRepository } from 'typeorm';
-
-import { Investor, LoyaltyProject, LoyaltyProjectProgress } from '../../../db/entity';
+import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse } from '../../../shared/types/interfaces/loyalty';
@@ -34,16 +32,20 @@ export const getLoyaltyProjectsScoreboard = async (
   });
 
   if (investorId) {
-    const investor = await getRepository(Investor).findOneOrFail({ where: { id: investorId } });
-    const usersLoyaltyProjectProgress = await getRepository(LoyaltyProjectProgress).findOne({
-      where: { loyaltyProjectId: loyaltyProject.id, investor },
-    });
-    response.userInfo = {
-      wallet: investor.wallet || 'empty',
-      earnedPoints: usersLoyaltyProjectProgress?.earnedPoints || 0,
-      projectTasksCount: getProjectTasksCount(loyaltyProject),
-      completedProjectTasksCount: usersLoyaltyProjectProgress ? getCompletedTasksCount(usersLoyaltyProjectProgress) : 0,
-    };
+    const investorProgress = questProgresses.find((progress) => progress.investorId === investorId);
+
+    if (investorProgress) {
+      response.userInfo = {
+        wallet:
+          investorProgress.investor.username ||
+          (investorProgress.investor.wallet
+            ? walletShortener(investorProgress.investor.wallet)
+            : `default_${investorProgress.investor.id}`),
+        earnedPoints: investorProgress?.earnedPoints || 0,
+        projectTasksCount: getProjectTasksCount(loyaltyProject),
+        completedProjectTasksCount: investorProgress ? calculateCountOfCompletedTasks(investorProgress) : 0,
+      };
+    }
   }
 
   return response;
@@ -54,8 +56,4 @@ const walletShortener = (wallet: string | undefined) =>
 
 const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
   return loyaltyProject.loyaltyTasks?.length || 0;
-};
-
-const getCompletedTasksCount = (aProgressRecord: LoyaltyProjectProgress) => {
-  return aProgressRecord.completedLoyaltyTasks.length;
 };
