@@ -23,6 +23,7 @@ export class LoyaltyTask {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
   localizationId!: string;
 
