@@ -8017,29 +8017,9 @@
 				}
 			}
 		},
-		"/admin/loyalty-project-progresses/transfer": {
+		"/admin/loyalty-project-progresses/recalculate": {
 			"post": {
-				"operationId": "TransferProgresses",
-				"responses": {
-					"204": {
-						"description": "No content"
-					}
-				},
-				"description": "Transfer progresses",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
-		"/admin/loyalty-project-progresses/remove-duplicates": {
-			"post": {
-				"operationId": "RemoveDuplicates",
+				"operationId": "Recalculate",
 				"responses": {
 					"204": {
 						"description": "No content"
