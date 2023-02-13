@@ -245,12 +245,32 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  GOOGLE_TRANSLATE_PROJECT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   GOOGLE_CLIENT_ID!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
+  GOOGLE_TRANSLATION_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_TRANSLATION_REFRESH_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   GOOGLE_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_TRANSLATION_CLIENT_SECRET!: string;
 
   @Expose()
   @IsString()
@@ -273,7 +293,7 @@ export class MainConfigDto {
   TWILIO_VERIFY_SERVICE!: string;
 }
 
-interface MergedConfig extends MainConfigDto {}
+type MergedConfig = MainConfigDto;
 
 let mergedConfig: MergedConfig;
 
