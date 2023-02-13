@@ -41,6 +41,25 @@ class QuestProgressModel {
     });
   }
 
+  getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {
+    return getRepository(QuestProgress).find({
+      where: {
+        loyaltyProjectId,
+      },
+      relations: [
+        'investor',
+        'questCompletedTasks',
+        'questCompletedFulfilledTasks',
+        'suggestions',
+        'questCompletedTwitterUnlimitedTasks',
+      ],
+      order: {
+        earnedPoints: 'DESC',
+        updatedDate: 'ASC',
+      },
+    });
+  }
+
   create(createQuestProgress: CreateQuestProgress) {
     const questProgress = getRepository(QuestProgress).create(createQuestProgress);
     return getRepository(QuestProgress).save(questProgress);
