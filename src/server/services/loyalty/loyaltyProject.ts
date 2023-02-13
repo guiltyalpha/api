@@ -94,6 +94,11 @@ export const getLoyaltyProject = async (
       return {
         ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
+        points: {
+          total: calculateTotalPoints(actualLoyaltyTasks),
+          earned: Math.round(0),
+        },
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(

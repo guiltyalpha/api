@@ -1395,6 +1395,12 @@
 						},
 						"type": "array"
 					},
+					"questProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/QuestProgress"
+						},
+						"type": "array"
+					},
 					"tokensStorageHistories": {
 						"items": {
 							"$ref": "#/components/schemas/TokensStorageHistory"
@@ -1414,6 +1420,7 @@
 					"endAt",
 					"tokensAmount",
 					"loyaltyProjectProgresses",
+					"questProgresses",
 					"tokensStorageHistories"
 				],
 				"type": "object",

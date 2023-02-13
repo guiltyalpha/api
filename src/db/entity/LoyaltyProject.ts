@@ -2,6 +2,7 @@ import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { Media } from './interfaces/media';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
+import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()
@@ -64,6 +65,9 @@ export class LoyaltyProject {
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+
+  @OneToMany(() => QuestProgress, (qp) => qp.loyaltyProject)
+  questProgresses!: QuestProgress[];
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
   tokensStorageHistories!: TokensStorageHistory[];

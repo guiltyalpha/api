@@ -4,7 +4,12 @@ import { generateUniqCode } from '../../shared/crypto';
 
 class ReferralInfoModel {
   getAll() {
-    return getRepository(ReferralInfo).find({ relations: ['referrals', 'referralRanksRule'] });
+    return getRepository(ReferralInfo)
+      .createQueryBuilder('referralInfo')
+      .leftJoinAndSelect('referralInfo.referralRanksRule', 'referralRanksRule')
+      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
+      .leftJoinAndSelect('referrals.referralRanksRule', 'referralsRanksRule')
+      .getMany();
   }
 
   getWithPersonalGroupVolume() {
