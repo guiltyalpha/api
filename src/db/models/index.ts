@@ -9,3 +9,6 @@ export { tokensStorageModel } from './tokensStorageModel';
 export { loyaltyProjectModel } from './loyaltyProjectModel';
 export { partnerProjectModel } from './partnerProjectModel';
 export { questProgressModel } from './questProgressModel';
+export { rewardModel } from './rewardModel';
+export { tokenModel } from './tokenModel';
+export { tokenAmountModel } from './tokenAmountRewardModel';

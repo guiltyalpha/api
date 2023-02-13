@@ -18,6 +18,7 @@ export class LoyaltyProject {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
   shortDescription!: string;
 
@@ -28,11 +29,13 @@ export class LoyaltyProject {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
   backgroundImage?: string | null;
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
   previewImage!: string;
 

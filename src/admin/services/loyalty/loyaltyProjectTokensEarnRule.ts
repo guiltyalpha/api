@@ -24,7 +24,7 @@ export const createOrReplaceProjectTokensEarnRule = async (createRulesDto: Creat
 export const deleteLoyaltyProjectTokensEarnRules = (
   loyaltyProjectTokensEarnRuleId: LoyaltyProjectTokensEarnRule['id'],
 ) => {
-  return loyaltyProjectTokensEarnRuleModel.remove({ id: loyaltyProjectTokensEarnRuleId });
+  return loyaltyProjectTokensEarnRuleModel.delete({ id: loyaltyProjectTokensEarnRuleId });
 };
 
 const validateRules = (createLoyaltyProjectTokensEarnRule: CreateOrReplaceProjectTokensEarnRule) => {
