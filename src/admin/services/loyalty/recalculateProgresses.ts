@@ -58,7 +58,7 @@ export const recalculateProgresses = async () => {
       log.info(`change points: old: ${progress.earnedPoints} | new: ${totalPoints}`);
       progress.earnedPoints = totalPoints;
       await getRepository(QuestProgress).save(progress);
-      return;
+      continue;
     }
     log.info(`correct`);
   }
