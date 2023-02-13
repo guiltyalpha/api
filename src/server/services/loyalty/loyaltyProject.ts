@@ -20,6 +20,7 @@ import {
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
 import { investorModel } from '../../../db/models';
+import { getLocalization } from '../localization';
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 const log = logger(__filename);
 
@@ -86,6 +87,17 @@ export const getLoyaltyProject = async (
 
   try {
     const loyaltyProject = await loyaltyProjectModel.getByTitleWithLoyaltyTasks(linkTitle);
+    if (language != 'en' && language != undefined) {
+      loyaltyProject.projectDescription = await getLocalization(loyaltyProject.projectDescription, language).then(
+        (data) => {
+          if (data != null) {
+            return data;
+          } else {
+            return loyaltyProject.projectDescription;
+          }
+        },
+      );
+    }
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
