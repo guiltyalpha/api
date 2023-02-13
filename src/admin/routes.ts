@@ -2879,15 +2879,15 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/admin/loyalty-project/localize/:password',
+        app.post('/admin/loyalty-project/:password',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController)),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController.prototype.localizeProjects)),
 
             function LoyaltyProjectController_localizeProjects(request: any, response: any, next: any) {
             const args = {
-                    languages: {"in":"body","name":"languages","required":true,"dataType":"array","array":{"dataType":"string"}},
                     password: {"in":"path","name":"password","required":true,"dataType":"string"},
+                    data: {"in":"body","name":"data","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"languages":{"dataType":"array","array":{"dataType":"string"},"required":true}}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

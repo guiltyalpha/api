@@ -6904,12 +6904,47 @@
 				]
 			}
 		},
-		"/admin/loyalty-project/localize/{password}": {
+		"/admin/loyalty-project/{password}": {
 			"post": {
 				"operationId": "LocalizeProjects",
 				"responses": {
-					"204": {
-						"description": "No content"
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"anyOf": [
+										{
+											"properties": {
+												"projects": {},
+												"body": {
+													"items": {
+														"type": "string"
+													},
+													"type": "array"
+												}
+											},
+											"required": [
+												"body"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"body": {},
+												"projects": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"projects"
+											],
+											"type": "object"
+										}
+									]
+								}
+							}
+						}
 					}
 				},
 				"description": "Create localization og existing projects",
@@ -6936,10 +6971,18 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"items": {
-									"type": "string"
+								"properties": {
+									"languages": {
+										"items": {
+											"type": "string"
+										},
+										"type": "array"
+									}
 								},
-								"type": "array"
+								"required": [
+									"languages"
+								],
+								"type": "object"
 							}
 						}
 					}

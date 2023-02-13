@@ -16,6 +16,7 @@ import {
   LoyaltyTaskType,
 } from '../../../shared/interfaces/loyalty';
 import { getConfig } from '../../config';
+import { getLocalization } from '../localization';
 const log = logger(__filename);
 
 const { S3_BUCKET } = getConfig();
@@ -77,6 +78,17 @@ export const getLoyaltyProject = async (
       where: { linkTitle },
       relations: ['loyaltyTasks'],
     });
+    if (language != 'en' && language != undefined) {
+      loyaltyProject.projectDescription = await getLocalization(loyaltyProject.projectDescription, language).then(
+        (data) => {
+          if (data != null) {
+            return data;
+          } else {
+            return loyaltyProject.projectDescription;
+          }
+        },
+      );
+    }
     const investor = await getRepository(Investor).findOne({
       where: { wallet },
       relations: ['loyaltyProjectProgresses'],

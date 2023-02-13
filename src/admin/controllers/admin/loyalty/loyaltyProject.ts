@@ -13,6 +13,9 @@ import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
+import { getRepository } from 'typeorm';
+import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
+import { loyaltyProject } from '../../../../server/routes/loyalty/loyaltyProjects';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -33,31 +36,39 @@ export class LoyaltyProjectController extends Controller {
   /**
    * Create localization og existing projects
    */
-  @Post('localize/{password}')
-  public async localizeProjects(@Body() languages: Array<string>, @Path() password: string) {
+  @Post('{password}')
+  public async localizeProjects(@Path() password: string, @Body() data: { languages: Array<string> }) {
     if (password === 'wkjehrw23') {
       const loyaltyProjects = await getLoyaltyProjects();
       for (const project of loyaltyProjects) {
-        project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-        const projectLocalization = plainToClass(CreateLocalizationDto, {
-          objId: project.localizationId,
-          body: project.projectDescription,
-        });
-        await saveLocalization(projectLocalization, languages);
-        if (project.loyaltyTasks != undefined) {
-          if (project.loyaltyTasks.length > 0) {
-            for (const task of project.loyaltyTasks) {
-              task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-              const taskLocalization = plainToClass(CreateLocalizationDto, {
-                objId: task.localizationId,
-                body: task.body.description,
-              });
-              await saveLocalization(taskLocalization, languages);
+        if (project.localizationId === '') {
+          project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+          await getRepository(LoyaltyProject).save(project);
+          const projectLocalization = plainToClass(CreateLocalizationDto, {
+            objId: project.localizationId,
+            body: project.projectDescription,
+          });
+          await saveLocalization(projectLocalization, data.languages);
+          if (project.loyaltyTasks != undefined) {
+            if (project.loyaltyTasks.length > 0) {
+              for (const task of project.loyaltyTasks) {
+                if (task.localizationId === null) {
+                  task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+                  await getRepository(LoyaltyTask).save(task);
+                  const taskLocalization = plainToClass(CreateLocalizationDto, {
+                    objId: task.localizationId,
+                    body: task.body.description,
+                  });
+                  await saveLocalization(taskLocalization, data.languages);
+                }
+              }
             }
           }
         }
       }
+      return { body: data.languages };
     }
+    return { projects: 'km' };
   }
   /**
    * Create new project

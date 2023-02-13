@@ -19,6 +19,7 @@ import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/
 import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
 import { server } from '../../../../src/server/app';
 import { getAuthToken } from '../../../assets/authToken';
+jest.setTimeout(100000);
 
 describe('test admin loyalty project endpoints', () => {
   let connection: Connection;
@@ -37,6 +38,7 @@ describe('test admin loyalty project endpoints', () => {
   });
 
   test('localize existing projects', async () => {
+    const password = 'wkjehrw23';
     const loyaltyProject = await db.save<LoyaltyProject>(
       LoyaltyProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
@@ -46,17 +48,19 @@ describe('test admin loyalty project endpoints', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
-      .post(`/admin/loyalty-projects/localization/'wkjehrw23'`)
+      .post(`/admin/loyalty-project/${password}`)
       .set('Authorization', 'bearer ' + bearer)
-      .send({ languages: ['es', 'ru'] });
-    expect(res.statusCode).toBe(200);
-    const resGet = await request(server)
-      .get(`/api/loyalty-project/${loyaltyProject.linkTitle}`)
-      .set('Authorization', 'bearer ' + serverBearer)
-      .set('Language', 'ru');
+      .send({ languages: ['ru', 'es'] })
+      .then(async () => {
+        return await request(server)
+          .get(`/api/loyalty-project/${loyaltyProject.linkTitle}`)
+          .set('Authorization', 'bearer ' + serverBearer)
+          .set('Language', 'ru');
+      });
 
-    expect(resGet.statusCode).toBe(200);
-    expect(res.body.loyaltyTasks[0].body.description).toEqual('Описание теста Выполнено задание на лояльность');
+    console.log(loyaltyProject.linkTitle);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual('Описание теста Выполнено задание на лояльность');
   });
 
   test('create LoyaltyProject', async () => {

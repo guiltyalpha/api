@@ -65,8 +65,16 @@ export const getTasksBody = async (
   const completedTaskData = loyaltyProjectProgress?.completedLoyaltyTasks.find(
     (clt) => clt.loyaltyTaskId === loyaltyTask.id,
   );
-  if (language != 'en' && language != undefined) {
-    loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language);
+  if (loyaltyTask.body.description != null) {
+    if (language != 'en' && language != undefined) {
+      loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language).then((data) => {
+        if (data != null) {
+          return data;
+        } else {
+          return loyaltyTask.body.description;
+        }
+      });
+    }
   }
   return loyaltyTaskBodyMapper(loyaltyTask, completedTaskData, investorId);
 };
