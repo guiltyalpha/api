@@ -176,8 +176,6 @@ describe('test loyaltyProjectCompliteHandler', () => {
     // RUN TESTED UNIT
     await handleCompletedLoyaltyProjects();
 
-    await getInvestorInfo(mainInvestorData.investor.id);
-
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
     expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
     const emptyStorages = tokenStorages.find((ts) => {

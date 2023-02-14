@@ -11,6 +11,7 @@ export class CreateLoyaltyProjectDto {
   shortDescription!: string;
   linkTitle!: string;
   alTokensAmountReward?: number;
+  languages!: Array<string>;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
   partnerIds!: number[];
   rewards?: CreateOrReplaceRewardsDto[];

@@ -42,6 +42,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   LOYALTY_HANDLER_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  SET_AG_TOKENS_AVAILABLE_TO_CLAIM!: string;
 }
 
 export const getConfig = (): ConfigDto => {

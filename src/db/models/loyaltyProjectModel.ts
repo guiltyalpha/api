@@ -8,7 +8,7 @@ class LoyaltyProjectModel {
       .where('loyaltyProject.endAt <= now()')
       .andWhere('loyaltyProject.alTokensAmountReward > 0')
       .andWhere('loyaltyProject.complited = :complited', { complited: false })
-      .leftJoinAndSelect('loyaltyProject.loyaltyProjectProgresses', 'lpp')
+      .leftJoinAndSelect('loyaltyProject.questProgresses', 'qp')
       .getMany();
   }
 
@@ -32,7 +32,7 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
       .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
-      .getOne();
+      .getOneOrFail();
   }
 
   getAll() {

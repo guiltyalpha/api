@@ -23,6 +23,8 @@ export interface ResponseInvestorDto {
   isAbilityToBeReferrer: boolean;
   wallet: string | null;
   username: string;
+  investorCreatingTime: number;
+  activeQuests: number;
   security: {
     twoFactorAuth: boolean;
     phoneNumber: string | null;

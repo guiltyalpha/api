@@ -1,6 +1,7 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
+import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { Reward } from './Reward';
@@ -22,6 +23,12 @@ export class LoyaltyProject {
     nullable: true,
   })
   shortDescription!: string;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  localizationId!: string;
 
   @Column('varchar', {
     unique: false,
@@ -71,6 +78,9 @@ export class LoyaltyProject {
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+
+  @OneToMany(() => QuestProgress, (qp) => qp.loyaltyProject)
+  questProgresses!: QuestProgress[];
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
   tokensStorageHistories!: TokensStorageHistory[];

@@ -39,6 +39,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         answers: data.answers,
+        languages: data.languages,
       };
     case LoyaltyTaskType.FollowTwitter:
       return {
@@ -112,6 +113,24 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chatId: data.chatId,
         inviteLink: data.inviteLink,
       };
+    case LoyaltyTaskType.SignUp:
+      return {
+        description: data.description,
+        isOnboardingTask: data.isOnboardingTask,
+      };
+    case LoyaltyTaskType.WatchVideo:
+      return {
+        description: data.description,
+        videoId: data.videoId,
+        isOnboardingTask: data.isOnboardingTask,
+      };
+    case LoyaltyTaskType.CompletedOnboarding:
+      return {
+        description: data.description,
+        isOnboardingTask: true,
+        buttonText: data.buttonText,
+        linkTitle: data.linkTitle,
+      };
   }
 };
 
@@ -133,13 +152,16 @@ export const createLoyaltyTask = async (
   if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
     createTaskDto.partnerTask.projectLink = await getPartnerLinkTitle(createTaskDto.partnerTask.projectId);
   }
+  if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
+    createTaskDto.points = 0;
+  }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
-
+  loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
 
-  return savedLoyaltyProject.id;
+  return { taskId: savedLoyaltyProject.id, localizationId: loyaltyTask.localizationId };
 };
 
 export const updateLoyaltyTask = async (

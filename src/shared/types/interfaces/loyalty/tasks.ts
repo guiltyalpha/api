@@ -13,6 +13,7 @@ export interface ReferralLinkLoyaltyTaskBody {
 export interface FulfilledLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
+  languages: Array<string>;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
@@ -85,4 +86,21 @@ export interface JoinTelegramLoyaltyTaskBody {
   description: string | null;
   chatId: string;
   inviteLink: string;
+}
+
+export interface SignUpLoyaltyTaskBody {
+  description: string;
+  isOnboardingTask: boolean;
+}
+
+export interface WatchVideoLoyaltyTaskBody {
+  description?: null;
+  videoId: string;
+  isOnboardingTask: boolean;
+}
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
+export interface CompleteOnboardingLoyaltyTaskBody {
+  description: string;
+  buttonText: string;
+  linkTitle: string;
 }
