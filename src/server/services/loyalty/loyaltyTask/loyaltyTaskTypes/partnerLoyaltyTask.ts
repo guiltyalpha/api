@@ -14,18 +14,13 @@ const isCompletedPartnerTasks = async (investorId: number, partnerTask: PartnerT
   const questProgress = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
     investorId,
     partnerTask.projectId,
-    ['questCompletedTasks', 'questCompletedFulfilledTasks', 'questCompletedTwitterUnlimitedTasks', 'suggestions'],
+    ['questCompletedTasks', 'questCompletedFulfilledTasks', 'questCompletedTwitterUnlimitedTasks'],
   );
-
-  const uniqueSuggestionTasks = [
-    ...new Map((questProgress?.suggestions || []).map((item) => [item.loyaltyTaskId, item])).values(),
-  ];
 
   const countOfCompletedTasks =
     (questProgress?.questCompletedTasks?.length || 0) +
     (questProgress?.questCompletedFulfilledTasks?.length || 0) +
-    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0) +
-    uniqueSuggestionTasks.length;
+    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0);
 
   return countOfCompletedTasks >= partnerTask.tasksCount;
 };

@@ -1,7 +1,10 @@
+import { logger } from './../../../../shared/logger';
 import { QuestCompletedTwitterUnlimitedTasks } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
+
+const log = logger(__filename);
 
 export const isTimeForPurge = () => {
   const NOW = new Date();
@@ -25,6 +28,9 @@ export const purgeAdditionalProgramStatsUsers = async (
       aCompletedTwitterQuestTask.unlimitedLikesCount = 0;
       aCompletedTwitterQuestTask.unlimitedReTweetsCount = 0;
 
+      log.info(
+        `purge progressId: ${aCompletedTwitterQuestTask.questProgressId} tweetId: ${aCompletedTwitterQuestTask.tweetId}`,
+      );
       await questCompletedTwitterUnlimitedTasksModel.update(aCompletedTwitterQuestTask);
 
       await checkedTwitterUsersStatsHistoryModel.purgeByQuestCompletedUnlimitedTasksId(aCompletedTwitterQuestTask.id);
