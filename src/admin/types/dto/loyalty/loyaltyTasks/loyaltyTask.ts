@@ -101,10 +101,14 @@ export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateCompletedOnboardingLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.CompletedOnboarding;
   description!: string;
+  buttonText!: string;
+  linkTitle!: string;
 }
 
 export class UpdateCompletedOnboardingLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.CompletedOnboarding;
   description?: string | null;
+  buttonText?: string | null;
+  linkTitle?: string | null;
 }
 // CompletedOnboarding --------- END

@@ -126,6 +126,8 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         isOnboardingTask: true,
+        buttonText: data.buttonText,
+        linkTitle: data.linkTitle,
       };
   }
 };

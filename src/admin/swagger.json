@@ -1327,10 +1327,18 @@
 				"properties": {
 					"description": {
 						"type": "string"
+					},
+					"buttonText": {
+						"type": "string"
+					},
+					"linkTitle": {
+						"type": "string"
 					}
 				},
 				"required": [
-					"description"
+					"description",
+					"buttonText",
+					"linkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4776,13 +4784,21 @@
 					},
 					"description": {
 						"type": "string"
+					},
+					"buttonText": {
+						"type": "string"
+					},
+					"linkTitle": {
+						"type": "string"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"description"
+					"description",
+					"buttonText",
+					"linkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5767,6 +5783,14 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
 					},
 					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"buttonText": {
+						"type": "string",
+						"nullable": true
+					},
+					"linkTitle": {
 						"type": "string",
 						"nullable": true
 					}
@@ -9215,6 +9239,53 @@
 													"videoId"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"linkTitle": {
+														"type": "string"
+													},
+													"buttonText": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"linkTitle",
+													"buttonText",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -10125,6 +10196,53 @@
 												"id",
 												"isOnboardingTask",
 												"videoId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"linkTitle": {
+													"type": "string"
+												},
+												"buttonText": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"linkTitle",
+												"buttonText",
+												"description"
 											],
 											"type": "object"
 										}

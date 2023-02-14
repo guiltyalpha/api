@@ -100,4 +100,6 @@ export interface WatchVideoLoyaltyTaskBody {
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface CompleteOnboardingLoyaltyTaskBody {
   description: string;
+  buttonText: string;
+  linkTitle: string;
 }
