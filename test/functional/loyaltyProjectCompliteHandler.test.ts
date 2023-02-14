@@ -1,8 +1,8 @@
 import 'jest';
 import { Connection } from 'typeorm';
 
-import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalty/loyaltyProjectCompliteHandler';
-import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
+import { handleCompletedLoyaltyProjects } from '../../src/admin/services/loyalty/loyaltyProjectCompliteHandler';
+import { setTokensAvailableToClaim } from '../../src/admin/services/loyalty/setTokensAvailableToClaim';
 import { getInvestorInfo } from '../../src/server/services/investor';
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 
@@ -20,7 +20,7 @@ import {
   InvestorLevelsRule,
 } from '../../src/db/entity';
 
-import { calculateProfitTable } from '../../src/server/services/loyalty/loyaltyProjectTokensEarnRule';
+import { calculateProfitTable } from '../../src/shared/services/loyaltyProjectTokensEarnRule';
 import { claimReferralTokens } from '../../src/server/services/investor';
 
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';

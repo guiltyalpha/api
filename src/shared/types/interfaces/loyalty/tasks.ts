@@ -13,6 +13,7 @@ export interface ReferralLinkLoyaltyTaskBody {
 export interface FulfilledLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
+  languages: Array<string>;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
