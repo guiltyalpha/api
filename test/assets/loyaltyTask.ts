@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../src/db/entity';
-import { LoyaltyTaskType } from '../../src/shared/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
 
 export enum AssetLoyaltyTaskStatus {
   Active,
