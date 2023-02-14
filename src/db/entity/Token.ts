@@ -18,9 +18,10 @@ export class Token {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
   })
   logo!: string;
 
-  @OneToMany(() => TokenAmountReward, (r) => r.reward)
-  tokenAmountReward!: TokenAmountReward[];
+  @OneToMany(() => TokenAmountReward, (tar) => tar.token)
+  tokenAmountRewards?: TokenAmountReward[];
 }

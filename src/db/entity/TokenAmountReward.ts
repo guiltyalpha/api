@@ -14,11 +14,11 @@ export class TokenAmountReward {
 
   @ManyToOne(() => Token, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  token?: Token;
-  @Column({ nullable: true })
-  tokenId?: number;
+  token!: Token;
+  @Column({ nullable: false })
+  tokenId!: number;
 
-  @ManyToOne(() => Reward, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => Reward, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   reward!: Reward;
   @Column({ nullable: false })

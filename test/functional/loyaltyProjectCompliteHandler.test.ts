@@ -2,7 +2,7 @@ import 'jest';
 import { Connection } from 'typeorm';
 
 import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalty/loyaltyProjectCompliteHandler';
-import { setTokensAvailableToClaim } from '../../src/server/services/loyalty/setTokensAvailableToClaim';
+import { setTokensAvailableToClaim } from '../../src/admin/services/loyalty/setTokensAvailableToClaim';
 import { getInvestorInfo } from '../../src/server/services/investor';
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 
@@ -20,7 +20,7 @@ import {
   InvestorLevelsRule,
 } from '../../src/db/entity';
 
-import { calculateProfitTable } from '../../src/server/services/loyalty/loyaltyProjectTokensEarnRule';
+import { calculateProfitTable } from '../../src/shared/services/loyaltyProjectTokensEarnRule';
 import { claimReferralTokens } from '../../src/server/services/investor';
 
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
@@ -79,7 +79,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
   test('test calculateProfitTable', async () => {
     const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
-    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
+    const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
 
     expect(rules).not.toBeNull();
   });
@@ -176,8 +176,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
     // RUN TESTED UNIT
     await handleCompletedLoyaltyProjects();
 
-    const investor = await getInvestorInfo(mainInvestorData.investor.id)
-    investor
+    await getInvestorInfo(mainInvestorData.investor.id);
 
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
     expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
@@ -190,7 +189,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
     const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainInvestorData.referralInfo.id);
 
-    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
+    const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
 
     expect(updatedMainReferalInfo.personalVolume).toEqual(rules[0].rewardPerPlace);
     const mainInvestorExpertedGroupVolume =
@@ -210,6 +209,5 @@ describe('test loyaltyProjectCompliteHandler', () => {
     }
 
     claimReferralTokens(mainInvestorData.investor.id);
-   
   });
 });

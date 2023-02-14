@@ -115,7 +115,7 @@ function getBaseProjectInfo(
     endAt: loyaltyProject.endAt,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: {
-      aq: loyaltyProject.tokensAmount,
+      aq: loyaltyProject.alTokensAmountReward,
       token: null,
       nft: null,
       wl: false,

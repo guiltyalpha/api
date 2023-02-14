@@ -1,10 +1,9 @@
-import { getRepository } from 'typeorm';
-
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import { createRewards } from './rewards';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
@@ -17,8 +16,12 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     project.claimingStartAt = data.claimingStartAt;
   }
 
-  if (data.claimingEndAt) {
-    project.claimingEndAt = data.claimingEndAt;
+  if (data.alTokensAmountReward) {
+    project.alTokensAmountReward = data.alTokensAmountReward;
+  }
+
+  if (data.claimingStartAt) {
+    project.claimingStartAt = data.claimingStartAt;
   }
 
   if (data.partnerIds.length > 0) {
@@ -29,11 +32,11 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
 };
 
 export const getLoyaltyProjects = async () => {
-  return getRepository(LoyaltyProject).find();
+  return await loyaltyProjectModel.getAll();
 };
 
 export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
-  return getRepository(LoyaltyProject).find({ where: { id }, relations: ['loyaltyTasks', 'partnerProjects'] });
+  return await loyaltyProjectModel.getById(id);
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
@@ -45,7 +48,12 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     });
   }
 
-  return savedProject.id;
+  if (data?.rewards && data?.rewards.length > 0) {
+    await createRewards(data?.rewards, savedProject.id);
+  }
+
+  const fullProject = await loyaltyProjectModel.getById(savedProject.id);
+  return fullProject;
 };
 
 export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {

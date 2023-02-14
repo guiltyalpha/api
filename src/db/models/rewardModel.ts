@@ -3,7 +3,7 @@ import { Reward } from '../../db/entity';
 
 class RewardModel {
   getAllByLoyaltyProjectId(loyaltyProjectId) {
-    return getRepository(Reward).find({ where: { loyaltyProjectId } });
+    return getRepository(Reward).find({ where: { loyaltyProjectId }, relations: ['tokenAmountRewards'] });
   }
 
   getById(id: number) {
@@ -12,8 +12,8 @@ class RewardModel {
     });
   }
 
-  insert(reward) {
-    return getRepository(Reward).insert(reward);
+  create(reward) {
+    return getRepository(Reward).save(reward);
   }
 
   deleteAllByLoyaltyProjectId(loyaltyProjectId) {

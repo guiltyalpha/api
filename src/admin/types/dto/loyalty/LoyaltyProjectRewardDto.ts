@@ -1,15 +1,11 @@
-export class Token {
+export class TokenAmount {
   id!: number;
   amount!: number;
 }
 
-export class Reward {
+export class CreateOrReplaceRewardsDto {
   startPlace!: number;
   endPlace!: number;
-  tokens!: Token[];
-  whiteList?: number | undefined;
-}
-
-export class CreateOrReplaceRewards {
-  rules!: Reward[];
+  tokens!: TokenAmount[];
+  whiteList?: boolean | undefined;
 }

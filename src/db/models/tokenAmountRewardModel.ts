@@ -12,8 +12,8 @@ class TokenAmountRewardModel {
     });
   }
 
-  insert(tokenAmountReward) {
-    return getRepository(TokenAmountReward).insert(tokenAmountReward);
+  create(tokenAmountReward) {
+    return getRepository(TokenAmountReward).save(tokenAmountReward);
   }
 
   delete(id) {

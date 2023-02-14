@@ -17,6 +17,7 @@ export class LoyaltyProject {
   linkTitle!: string;
 
   @Column('varchar', {
+    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })
@@ -28,12 +29,14 @@ export class LoyaltyProject {
   projectName!: string;
 
   @Column('varchar', {
+    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })
   backgroundImage?: string | null;
 
   @Column('varchar', {
+    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })
@@ -58,7 +61,7 @@ export class LoyaltyProject {
   claimingEndAt!: Date;
 
   @Column('numeric', { default: 0 })
-  tokensAmount!: number;
+  alTokensAmountReward!: number;
 
   @Column('boolean', { default: false })
   complited?: boolean;

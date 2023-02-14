@@ -1,35 +1,59 @@
 import { LoyaltyProject } from '../../../db/entity';
-import { rewardModel, loyaltyProjectModel } from '../../../db/models/';
+import { rewardModel, loyaltyProjectModel, tokenModel, tokenAmountModel } from '../../../db/models/';
 
 import { WrongParameterError } from '../../errors';
-import { CreateOrReplaceRewards } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
+import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
 
 export const getLoyaltyProjectRewards = async (loyaltyProjectId) => {
   const rules = await rewardModel.getAllByLoyaltyProjectId(loyaltyProjectId);
   return rules;
 };
 
-export const createOrReplaceProjectTokensEarnRule = async (
+export const createOrReplaceRewards = async (
   loyaltyProjectId: LoyaltyProject['id'],
-  createRulesDto: CreateOrReplaceRewards,
+  rewards: CreateOrReplaceRewardsDto[],
 ) => {
-  validateRules(createRulesDto);
+  validateRules(rewards);
 
   const loyaltyProject = await loyaltyProjectModel.getById(loyaltyProjectId);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  for (const rule of createRulesDto.rules) {
-    await rewardModel.insert(rule);
-  }
+  await rewardModel.deleteAllByLoyaltyProjectId(loyaltyProjectId);
 
-  const rules = await rewardModel.getAll();
-  return rules;
+  const createdRewards = await createRewards(rewards, loyaltyProjectId);
+  return createdRewards;
 };
 
-const validateRules = (createReward: CreateOrReplaceRewards) => {
-  createReward.rules.forEach((rule) => {
-    if (rule.startPlace > rule.endPlace)
-      throw new WrongParameterError(`endPlace (${rule.endPlace}) cant be less then startPlace(${rule.startPlace})`);
+const validateRules = (rewards: CreateOrReplaceRewardsDto[]) => {
+  rewards.forEach((reward) => {
+    if (reward.startPlace > reward.endPlace)
+      throw new WrongParameterError(`endPlace (${reward.endPlace}) cant be less then startPlace(${reward.startPlace})`);
   }, 0);
+};
+
+export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyaltyProjectId: LoyaltyProject['id']) => {
+  for (const reward of rewards) {
+    const rewardData = {
+      startPlace: reward.startPlace,
+      endPlace: reward.endPlace,
+      whiteList: reward.whiteList,
+      loyaltyProjectId: loyaltyProjectId,
+    };
+    const createdReward = await rewardModel.create(rewardData);
+    for (const token of reward.tokens) {
+      const exToken = await tokenModel.getById(token.id);
+      if (!exToken) {
+        throw new WrongParameterError(`Token with token.id = ${token.id} doesn't exist `);
+      }
+      const tokenRewadData = {
+        amount: token.amount,
+        tokenId: exToken.id,
+        rewardId: createdReward.id,
+      };
+      await tokenAmountModel.create(tokenRewadData);
+    }
+  }
+
+  return rewardModel.getAllByLoyaltyProjectId(loyaltyProjectId);
 };

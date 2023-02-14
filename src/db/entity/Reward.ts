@@ -17,8 +17,9 @@ export class Reward {
   })
   endPlace!: number;
 
-  @Column('numeric', {
+  @Column('boolean', {
     nullable: false,
+    default: false,
   })
   whitelistng!: boolean;
 
@@ -28,6 +29,6 @@ export class Reward {
   @Column({ nullable: true })
   loyaltyProjectId?: number;
 
-  @OneToMany(() => TokenAmountReward, (r) => r.reward)
-  tokenAmountReward!: TokenAmountReward[];
+  @OneToMany(() => TokenAmountReward, (tar) => tar.reward)
+  tokenAmountRewards?: TokenAmountReward[];
 }

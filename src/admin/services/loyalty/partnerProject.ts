@@ -12,7 +12,7 @@ const dataToPartnerProject = (data: CreateUpdatePartnerProjectDto) => {
   if (data.media) {
     project.media = data.media;
   }
-  if (project.verificationIcon) {
+  if (data.verificationIcon) {
     project.verificationIcon = data.verificationIcon;
   }
 

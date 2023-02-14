@@ -1342,7 +1342,17 @@
 					"linkTitle": {
 						"type": "string"
 					},
+					"shortDescription": {
+						"type": "string"
+					},
 					"projectName": {
+						"type": "string"
+					},
+					"backgroundImage": {
+						"type": "string",
+						"nullable": true
+					},
+					"previewImage": {
 						"type": "string"
 					},
 					"projectDescription": {
@@ -1364,7 +1374,7 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"tokensAmount": {
+					"alTokensAmountReward": {
 						"type": "number",
 						"format": "double"
 					},
@@ -1394,21 +1404,30 @@
 							"$ref": "#/components/schemas/PartnerProject"
 						},
 						"type": "array"
+					},
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/Reward"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"id",
 					"linkTitle",
+					"shortDescription",
 					"projectName",
+					"previewImage",
 					"projectDescription",
 					"startAt",
 					"endAt",
 					"claimingStartAt",
 					"claimingEndAt",
-					"tokensAmount",
+					"alTokensAmountReward",
 					"loyaltyProjectProgresses",
 					"tokensStorageHistories",
-					"partnerProjects"
+					"partnerProjects",
+					"rewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2000,24 +2019,16 @@
 						"type": "string"
 					},
 					"logo": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"verificationIcon": {
 						"type": "boolean"
 					},
 					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/Media"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/Media"
-								},
-								"type": "array"
-							}
-						]
+						"items": {
+							"$ref": "#/components/schemas/Media"
+						},
+						"type": "array"
 					},
 					"loyaltyProjects": {
 						"items": {
@@ -2029,9 +2040,118 @@
 				"required": [
 					"id",
 					"name",
+					"logo",
 					"verificationIcon",
 					"media",
 					"loyaltyProjects"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TokenAmountReward": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"token": {
+						"$ref": "#/components/schemas/Token"
+					},
+					"tokenId": {
+						"type": "number",
+						"format": "double"
+					},
+					"reward": {
+						"$ref": "#/components/schemas/Reward"
+					},
+					"rewardId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"token",
+					"tokenId",
+					"reward",
+					"rewardId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Token": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"symbol": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string"
+					},
+					"tokenAmountRewards": {
+						"items": {
+							"$ref": "#/components/schemas/TokenAmountReward"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"symbol",
+					"logo"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Reward": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"startPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"whitelistng": {
+						"type": "boolean"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokenAmountRewards": {
+						"items": {
+							"$ref": "#/components/schemas/TokenAmountReward"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"startPlace",
+					"endPlace",
+					"whitelistng",
+					"tokenAmountRewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3745,6 +3865,25 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CreateUpdateTokenDto": {
+				"properties": {
+					"symbol": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"symbol",
+					"name"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyEvent": {
 				"properties": {
 					"id": {
@@ -4692,6 +4831,52 @@
 					}
 				]
 			},
+			"TokenAmount": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"amount"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateOrReplaceRewardsDto": {
+				"properties": {
+					"startPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokens": {
+						"items": {
+							"$ref": "#/components/schemas/TokenAmount"
+						},
+						"type": "array"
+					},
+					"whiteList": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"startPlace",
+					"endPlace",
+					"tokens"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyProjectDto": {
 				"properties": {
 					"projectName": {
@@ -4722,7 +4907,7 @@
 					"linkTitle": {
 						"type": "string"
 					},
-					"tokensAmount": {
+					"alTokensAmountReward": {
 						"type": "number",
 						"format": "double"
 					},
@@ -4736,6 +4921,12 @@
 						"items": {
 							"type": "number",
 							"format": "double"
+						},
+						"type": "array"
+					},
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
 						"type": "array"
 					}
@@ -4784,7 +4975,7 @@
 						"type": "string",
 						"nullable": true
 					},
-					"tokensAmount": {
+					"alTokensAmountReward": {
 						"type": "number",
 						"format": "double"
 					},
@@ -4800,72 +4991,6 @@
 						"type": "array"
 					}
 				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProjectTokensEarnRule": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"startPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"endPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"profit": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"startPlace",
-					"endPlace",
-					"profit"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProjectTokensEarnRuleDto": {
-				"properties": {
-					"startPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"endPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"profit": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"startPlace",
-					"endPlace",
-					"profit"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateOrReplaceProjectTokensEarnRule": {
-				"properties": {
-					"rules": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRuleDto"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"rules"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -5596,12 +5721,10 @@
 						"type": "boolean"
 					},
 					"media": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							}
-						],
-						"nullable": true
+						"items": {
+							"$ref": "#/components/schemas/MediaDto"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -7565,6 +7688,175 @@
 				]
 			}
 		},
+		"/admin/token": {
+			"get": {
+				"operationId": "GetToken",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Token"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "get all tokens",
+				"tags": [
+					"token"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "CreateToken",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "create token",
+				"tags": [
+					"token"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateUpdateTokenDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/token/{tokenId}": {
+			"put": {
+				"operationId": "UpdateTokenById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "update token",
+				"tags": [
+					"token"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "tokenId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateUpdateTokenDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteTokenById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "delete token",
+				"tags": [
+					"token"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "tokenId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
 		"/admin/loyalty-event": {
 			"get": {
 				"operationId": "GetLoyaltyEvents",
@@ -7775,8 +8067,7 @@
 								"schema": {
 									"properties": {
 										"id": {
-											"type": "number",
-											"format": "double"
+											"$ref": "#/components/schemas/LoyaltyProject"
 										}
 									},
 									"required": [
@@ -7819,10 +8110,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProject"
-									},
-									"type": "array"
+									"$ref": "#/components/schemas/LoyaltyProject"
 								}
 							}
 						}
@@ -7946,6 +8234,97 @@
 				]
 			}
 		},
+		"/admin/loyalty-project/{projectId}/rewards": {
+			"post": {
+				"operationId": "CreateLoyaltyProjectRewards",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Reward"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create rewards for project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": {
+									"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+								},
+								"type": "array"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetLoyaltyProjectRewards",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Reward"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get rewards for project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
 		"/admin/loyalty-project-progresses/transfer": {
 			"post": {
 				"operationId": "TransferProgresses",
@@ -8015,119 +8394,6 @@
 					{
 						"in": "path",
 						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/tokens-earn-rule": {
-			"get": {
-				"operationId": "GetLoyaltyProjectTokensEarnRules",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get LoyaltyProjectTokensEarnRule by projectId",
-				"tags": [
-					"loyalty-project-tokens-earn-rule"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreateOrReplaceProjectTokensEarnRule",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProjectTokensEarnRule"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new LoyaltyProjectTokensEarnRules",
-				"tags": [
-					"loyalty-project-tokens-earn-rule"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateOrReplaceProjectTokensEarnRule"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/tokens-earn-rule/{rulesId}": {
-			"delete": {
-				"operationId": "DeleteLoyaltyProjectTokensEarnRule",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete LoyaltyProjectTokensEarnRules by rulesId",
-				"tags": [
-					"loyalty-project-tokens-earn-rule"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "rulesId",
 						"required": true,
 						"schema": {
 							"format": "double",

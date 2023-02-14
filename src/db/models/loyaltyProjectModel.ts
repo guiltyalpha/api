@@ -6,21 +6,26 @@ class LoyaltyProjectModel {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .where('loyaltyProject.endAt <= now()')
-      .andWhere('loyaltyProject.tokensAmount > 0')
+      .andWhere('loyaltyProject.alTokensAmountReward > 0')
       .andWhere('loyaltyProject.complited = :complited', { complited: false })
       .leftJoinAndSelect('loyaltyProject.loyaltyProjectProgresses', 'lpp')
       .getMany();
   }
 
   getById(id: number) {
-    return getRepository(LoyaltyProject).findOne({
-      id,
-    });
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
+      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
+      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
+      .where(`loyaltyProject.id = ${id}`)
+      .getOne();
   }
 
   getAll() {
     return getRepository(LoyaltyProject).find({
-      relations: ['partnerProjects'],
+      relations: ['partnerProjects', 'rewards'],
     });
   }
 
