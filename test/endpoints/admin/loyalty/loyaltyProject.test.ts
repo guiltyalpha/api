@@ -16,9 +16,9 @@ import { dbConnection, TestDb } from '../../../testDb';
 import { LoyaltyProject } from './../../../../src/db/entity/LoyaltyProject';
 import { LoyaltyTask } from '../../../../src/db/entity';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
 import { server } from '../../../../src/server/app';
 import { getAuthToken } from '../../../assets/authToken';
+import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 jest.setTimeout(100000);
 
 describe('test admin loyalty project endpoints', () => {
