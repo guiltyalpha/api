@@ -113,6 +113,24 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chatId: data.chatId,
         inviteLink: data.inviteLink,
       };
+    case LoyaltyTaskType.SignUp:
+      return {
+        description: data.description,
+        isOnboardingTask: data.isOnboardingTask,
+      };
+    case LoyaltyTaskType.WatchVideo:
+      return {
+        description: data.description,
+        videoId: data.videoId,
+        isOnboardingTask: data.isOnboardingTask,
+      };
+    case LoyaltyTaskType.CompletedOnboarding:
+      return {
+        description: data.description,
+        isOnboardingTask: true,
+        buttonText: data.buttonText,
+        linkTitle: data.linkTitle,
+      };
   }
 };
 
@@ -133,6 +151,9 @@ export const createLoyaltyTask = async (
 
   if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
     createTaskDto.partnerTask.projectLink = await getPartnerLinkTitle(createTaskDto.partnerTask.projectId);
+  }
+  if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
+    createTaskDto.points = 0;
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);

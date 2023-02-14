@@ -1,12 +1,10 @@
-import { getRepository } from 'typeorm';
-
 import { logger } from '../../../shared/logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
-import { LoyaltyProject, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
+import { LoyaltyProject, LoyaltyTask, QuestProgress } from '../../../db/entity';
 
-import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
+import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 
 import { getConfig } from '../../config';
 import {
@@ -107,6 +105,8 @@ export const getLoyaltyProject = async (
       ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
     );
 
+    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language);
+
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
       tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
@@ -114,7 +114,7 @@ export const getLoyaltyProject = async (
         total: calculateTotalPoints(actualLoyaltyTasks),
         earned: Math.round(questProgressByInvestor?.earnedPoints || 0),
       },
-      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language),
+      loyaltyTasks,
     };
 
     return response;
@@ -157,7 +157,7 @@ export function calculateCountOfCompletedTasks(questProgress: QuestProgress | un
   );
 }
 
-async function mappingLoyaltyTasks(
+export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   questProgressByInvestor: QuestProgress | undefined,
   investorId?: number,
@@ -172,6 +172,7 @@ async function mappingLoyaltyTasks(
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
+        isOnboardingTask: isOnboardingTask(aTask),
         body: await getTasksBody(aTask, investorId, questProgressByInvestor, language),
         status: getStatus(aTask, questProgressByInvestor),
       };

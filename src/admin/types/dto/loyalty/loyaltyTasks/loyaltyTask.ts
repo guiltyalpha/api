@@ -19,13 +19,13 @@ export abstract class UpdatingLoyaltyTaskDto {
 export class CreateVisitLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.VisitLink;
   link!: string;
-  description?: string | null;
+  description!: string;
 }
 
 export class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.VisitLink;
   link?: string;
-  description?: string | null;
+  description?: string;
 }
 // VisitLink ------------ END
 
@@ -38,7 +38,7 @@ export class CreateFulfilledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 
 export class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Fulfilled;
-  description?: string | null;
+  description?: string;
   answers?: Array<string> | null;
 }
 // Fulfilled ------------ END
@@ -47,26 +47,71 @@ export class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReferralLink;
   redirectLink!: string;
-  description?: string | null;
+  description!: string;
 }
 
 export class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReferralLink;
   redirectLink?: string | null;
-  description?: string | null;
+  description?: string;
 }
 // ReferralLink --------- END
-
 // Partner ------- START
 export class CreatePartnerLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Partner;
-  description?: string | null;
+  description!: string;
   partnerTask!: PartnerTask;
 }
 
 export class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Partner;
-  description?: string | null;
+  description?: string;
   partnerTask?: PartnerTask;
 }
 // Partner --------- END
+
+// SignUp ------- START
+export class CreateSignUpLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.SignUp;
+  description!: string;
+  isOnboardingTask!: boolean;
+}
+
+export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.SignUp;
+  description?: string;
+  isOnboardingTask?: boolean;
+}
+// SignUp --------- END
+
+// WatchVideo ------- START
+export class CreateWatchVideoLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.WatchVideo;
+  description!: string;
+  videoId!: string;
+  isOnboardingTask!: boolean;
+}
+
+export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.WatchVideo;
+  description?: string;
+  videoId?: string;
+  isOnboardingTask?: boolean;
+}
+// WatchVideo --------- END
+
+// CompletedOnboarding ------- START
+export class CreateCompletedOnboardingLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.CompletedOnboarding;
+  description!: string;
+  buttonText!: string;
+  linkTitle!: string;
+}
+
+export class UpdateCompletedOnboardingLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.CompletedOnboarding;
+  description?: string | null;
+  buttonText?: string | null;
+  linkTitle?: string | null;
+}
+// CompletedOnboarding --------- END
