@@ -90,6 +90,11 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       return {
         ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
+        points: {
+          total: calculateTotalPoints(actualLoyaltyTasks),
+          earned: 0,
+        },
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -141,15 +146,10 @@ function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProg
 }
 
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
-  const uniqueSuggestionTasks = [
-    ...new Map((questProgress?.suggestions || []).map((item) => [item.loyaltyTaskId, item])).values(),
-  ];
-
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
     (questProgress?.questCompletedFulfilledTasks?.length || 0) +
-    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0) +
-    uniqueSuggestionTasks.length
+    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0)
   );
 }
 
