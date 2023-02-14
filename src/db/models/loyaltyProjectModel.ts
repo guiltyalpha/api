@@ -23,10 +23,33 @@ class LoyaltyProjectModel {
       .getOne();
   }
 
+  getByLinkTitle(linkTitle: string) {
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
+      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
+      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
+      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
+      .getOne();
+  }
+
   getAll() {
     return getRepository(LoyaltyProject).find({
       relations: ['partnerProjects', 'rewards'],
     });
+  }
+
+  getAllFull() {
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
+      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
+      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
+      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .getMany();
   }
 
   create(loyaltyProject: LoyaltyProject) {
@@ -34,25 +57,12 @@ class LoyaltyProjectModel {
   }
 
   update(loyaltyProject: LoyaltyProject) {
-    return getRepository(LoyaltyProject).insert(loyaltyProject);
+    return getRepository(LoyaltyProject).save(loyaltyProject);
   }
 
   delete(id: number) {
     return getRepository(LoyaltyProject).delete({
       id,
-    });
-  }
-
-  getByTitleWithLoyaltyTasks(linkTitle: string) {
-    return getRepository(LoyaltyProject).findOneOrFail({
-      where: { linkTitle },
-      relations: ['loyaltyTasks', 'partnerProjects'],
-    });
-  }
-
-  getAllWithLoyaltyTasks() {
-    return getRepository(LoyaltyProject).find({
-      relations: ['loyaltyTasks', 'partnerProjects'],
     });
   }
 }

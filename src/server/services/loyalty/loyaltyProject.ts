@@ -2,6 +2,8 @@ import { logger } from '../../../shared/logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
+import { constants } from '../../../shared/constants';
+
 import { loyaltyProjectModel, investorModel, questProgressModel } from '../../../db/models';
 import { LoyaltyProject, LoyaltyTask, QuestProgress } from '../../../db/entity';
 
@@ -15,6 +17,7 @@ import {
   LoyaltyProjectStatuses,
   LoyaltyTaskType,
   PartnerProject,
+  Rewards,
 } from '../../../shared/types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -25,7 +28,7 @@ export const getLoyaltyProjects = async (investorId: number | undefined): Promis
   $log.trace('getLoyaltyProjects');
 
   const response: GetLoyaltyProjectShort[] = [];
-  const loyaltyProjects = await loyaltyProjectModel.getAllWithLoyaltyTasks();
+  const loyaltyProjects = await loyaltyProjectModel.getAllFull();
 
   const investor = await investorModel.getByInvestorId(investorId);
 
@@ -55,7 +58,8 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByTitleWithLoyaltyTasks(linkTitle);
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+    if (!loyaltyProject) throw new Error(`project doesn't exist`);
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
@@ -63,7 +67,11 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
     if (!investor)
       return {
         ...getBaseProjectInfo(loyaltyProject),
+        claimingStartAt: loyaltyProject.claimingStartAt,
+        claimingEndAt: loyaltyProject.claimingEndAt,
+        projectDescription: loyaltyProject.projectDescription,
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -77,7 +85,7 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       claimingStartAt: loyaltyProject.claimingStartAt,
       claimingEndAt: loyaltyProject.claimingEndAt,
       projectDescription: loyaltyProject.projectDescription,
-      tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
+      // tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
       loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, questProgressByInvestor),
     };
 
@@ -114,12 +122,7 @@ function getBaseProjectInfo(
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
-    rewards: {
-      aq: loyaltyProject.alTokensAmountReward,
-      token: null,
-      nft: null,
-      wl: false,
-    },
+    rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
   };
 
@@ -215,3 +218,29 @@ function getStatus(task: LoyaltyTask, questProgressByInvestor: QuestProgress | u
 //   }
 //   return types || [];
 // }
+
+function getProjectRewards(loyaltyProject) {
+  const rewards: Rewards = {
+    tokens: [],
+  };
+
+  if (loyaltyProject.alTokensAmountReward > 0) {
+    rewards.tokens.push({ symbol: constants.defaultALtoken.symbol, amount: loyaltyProject.alTokensAmountReward });
+  }
+
+  loyaltyProject.rewards.forEach((reward) => {
+    if (reward.whitelisting === true) {
+      rewards.whitelisting = true;
+    }
+
+    reward.tokenAmountRewards.forEach((tokenAmountReward) => {
+      const tokenIndex = rewards.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
+      if (tokenIndex != -1) {
+        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount;
+      } else {
+        rewards.tokens.push({ symbol: tokenAmountReward.token.symbol, amount: tokenAmountReward.amount });
+      }
+    });
+  });
+  return rewards;
+}

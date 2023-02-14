@@ -87,6 +87,16 @@ export enum SuggestionStatus {
   Rejected = 'rejected',
 }
 
+interface RewardToken {
+  symbol: string;
+  amount: string;
+}
+
+export interface Rewards {
+  whitelisting?: boolean | undefined;
+  tokens: RewardToken[];
+}
+
 export interface LoyaltyProject {
   previewImage: string;
   projectName: string;
@@ -192,13 +202,6 @@ export interface GetLoyaltyProjectShort {
   endAt: Date | null;
 }
 
-export interface Rewards {
-  aq?: number | null;
-  token?: Token | null;
-  nft?: string | null;
-  wl?: boolean;
-}
-
 export interface Token {
   total: number;
   symbol: string;
@@ -224,10 +227,10 @@ export interface GetLoyaltyProject {
   claimingEndAt: Date | null;
   projectDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
-  tasks: {
-    total: number;
-    done: number;
-  };
+  // tasks: {
+  //   total: number;
+  //   done: number;
+  // };
   // points: {
   //   total: number;
   //   earned: number;

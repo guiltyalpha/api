@@ -2150,8 +2150,7 @@
 					"id",
 					"startPlace",
 					"endPlace",
-					"whitelistng",
-					"tokenAmountRewards"
+					"whitelistng"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4865,7 +4864,7 @@
 						},
 						"type": "array"
 					},
-					"whiteList": {
+					"whitelistng": {
 						"type": "boolean"
 					}
 				},
@@ -5718,7 +5717,8 @@
 						"nullable": true
 					},
 					"verificationIcon": {
-						"type": "boolean"
+						"type": "boolean",
+						"nullable": true
 					},
 					"media": {
 						"items": {
@@ -5728,8 +5728,7 @@
 					}
 				},
 				"required": [
-					"name",
-					"verificationIcon"
+					"name"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -8065,15 +8064,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"properties": {
-										"id": {
-											"$ref": "#/components/schemas/LoyaltyProject"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
+									"$ref": "#/components/schemas/LoyaltyProject"
 								}
 							}
 						}
