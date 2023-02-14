@@ -59,6 +59,7 @@ const baseInfo = {
   projectDescription: 'testLoyaltyProjectDescription',
   backgroundImage: 'testBackgroundImage',
   avatar: 'testAvatar',
+  localizationId: `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`,
   media: [
     {
       telegram: 'string',
