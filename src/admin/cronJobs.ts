@@ -19,7 +19,12 @@ const EVERY_5_SECONDS = '*/5 * * * * *';
 
 const EVERY_5_MINUTE = '*/5 * * * *';
 
-const { UPDATE_LOYALTY_PROGRESS_PERIOD, REMOVE_BOTOMETER_REQUEST_PERIOD, LOYALTY_HANDLER_PERIOD } = getConfig();
+const {
+  UPDATE_LOYALTY_PROGRESS_PERIOD,
+  REMOVE_BOTOMETER_REQUEST_PERIOD,
+  LOYALTY_HANDLER_PERIOD,
+  SET_AG_TOKENS_AVAILABLE_TO_CLAIM,
+} = getConfig();
 
 export const runCronJobs = () => {
   schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
@@ -66,7 +71,7 @@ export const runCronJobs = () => {
     handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
   });
 
-  schedule(START_OF_THE_MOUNTH, async () => {
+  schedule(SET_AG_TOKENS_AVAILABLE_TO_CLAIM || START_OF_THE_MOUNTH, async () => {
     setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
   });
 };
