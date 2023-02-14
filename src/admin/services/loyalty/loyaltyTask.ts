@@ -39,6 +39,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         answers: data.answers,
+        languages: data.languages,
       };
     case LoyaltyTaskType.FollowTwitter:
       return {
@@ -157,10 +158,10 @@ export const createLoyaltyTask = async (
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
-
+  loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
 
-  return savedLoyaltyProject.id;
+  return { taskId: savedLoyaltyProject.id, localizationId: loyaltyTask.localizationId };
 };
 
 export const updateLoyaltyTask = async (

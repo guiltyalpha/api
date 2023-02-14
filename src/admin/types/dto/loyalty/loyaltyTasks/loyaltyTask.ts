@@ -4,6 +4,7 @@ export abstract class CreatingLoyaltyTaskDto {
   title!: string;
   points!: number;
   startAt?: Date | null;
+  languages?: Array<string>;
   endAt?: Date | null;
 }
 

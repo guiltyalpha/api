@@ -10,6 +10,7 @@ export class CreateLoyaltyProjectDto {
   shortDescription!: string;
   previewImage!: string;
   linkTitle!: string;
+  languages!: Array<string>;
   tokensAmount?: number;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
 }

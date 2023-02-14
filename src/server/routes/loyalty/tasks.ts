@@ -13,7 +13,8 @@ export const loyaltyTasks = Router();
 loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
   try {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const result = await getOnboardingTasks(investorId);
+    const language = req.header('language');
+    const result = await getOnboardingTasks(investorId, language);
     res.send(result);
   } catch (error) {
     next(error);
@@ -23,9 +24,10 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
 loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, async (req, res, next) => {
   try {
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
+    const language = req.header('language');
     if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
 
-    const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, req.body);
+    const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, req.body, language);
 
     res.send({ success });
   } catch (error) {

@@ -21,6 +21,12 @@ export class LoyaltyTask {
   })
   points!: number;
 
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  localizationId!: string;
+
   @Column({ type: 'timestamp', nullable: true })
   startAt?: Date;
 

@@ -3,9 +3,10 @@ import { getRepository } from 'typeorm';
 import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
+import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 
-export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody) => {
+export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
   const result = {
     status: false,
@@ -21,7 +22,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor);
+    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
   }
   return result;
 };
@@ -59,7 +60,11 @@ export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,
+  language?: string,
 ) => {
+  if (language != 'en' && language != undefined) {
+    loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language);
+  }
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
 };
 
