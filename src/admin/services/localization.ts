@@ -67,14 +67,7 @@ export const getTranslation = async (body: string, targetLanguage: string) => {
 export const AuthorizeGoogleTranslate = async () => {
   const config = await getConfig();
   const fileExist = fs.existsSync(LOCALIZATION_CRDS_FILE_PATH);
-  let creds: any = {};
-  if (fileExist) {
-    creds = jsonfile.readFileSync(LOCALIZATION_CRDS_FILE_PATH);
-  }
-  if (
-    creds.private_key_id !== config.GOOGLE_TRANSLATE_DEV_KEY_ID ||
-    creds.private_key !== config.GOOGLE_TRANSLATE_DEV_KEY.replace(/\\n/g, `\n`)
-  ) {
+  if (!fileExist) {
     await jsonfile.writeFile(LOCALIZATION_CRDS_FILE_PATH, {
       type: 'service_account',
       project_id: config.GOOGLE_TRANSLATE_DEV_PROJECT,
@@ -86,6 +79,11 @@ export const AuthorizeGoogleTranslate = async () => {
       token_uri: config.GOOGLE_TRANSLATE_DEV_TOKEN_URI,
       auth_provider_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_AUTH,
       client_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_CLIENT,
+    });
+  } else {
+    fs.readFile(LOCALIZATION_CRDS_FILE_PATH, 'utf8', function (err, data) {
+      if (err) throw err;
+      console.log(data);
     });
   }
 };

@@ -136,3 +136,4 @@ test-report.xml
 Makefile
 
 application_default_credentials.json
+*_credentials.json
