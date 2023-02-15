@@ -1,12 +1,10 @@
-import { getRepository } from 'typeorm';
-
 import { logger } from '../../../shared/logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
-import { LoyaltyProject, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
+import { LoyaltyProject, LoyaltyTask, QuestProgress } from '../../../db/entity';
 
-import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
+import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 
 import { getConfig } from '../../config';
 import {
@@ -108,7 +106,7 @@ export const getLoyaltyProject = async (
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
         points: {
           total: calculateTotalPoints(actualLoyaltyTasks),
-          earned: Math.round(0),
+          earned: 0,
         },
         loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
       };
@@ -119,6 +117,8 @@ export const getLoyaltyProject = async (
       ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
     );
 
+    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language);
+
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, actualLoyaltyTasks),
       tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
@@ -126,7 +126,7 @@ export const getLoyaltyProject = async (
         total: calculateTotalPoints(actualLoyaltyTasks),
         earned: Math.round(questProgressByInvestor?.earnedPoints || 0),
       },
-      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language),
+      loyaltyTasks,
     };
 
     return response;
@@ -153,15 +153,7 @@ function getBaseProjectInfo(loyaltyProject: LoyaltyProject, actualLoyaltyTasks: 
 }
 
 function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProgress: QuestProgress | undefined) {
-  const uniqueSuggestionTasks = [
-    ...new Map((questProgress?.suggestions || []).map((item) => [item.loyaltyTaskId, item])).values(),
-  ];
-
-  const countOfCompletedTasks =
-    (questProgress?.questCompletedTasks?.length || 0) +
-    (questProgress?.questCompletedFulfilledTasks?.length || 0) +
-    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0) +
-    uniqueSuggestionTasks.length;
+  const countOfCompletedTasks = calculateCountOfCompletedTasks(questProgress);
 
   return {
     total: actualLoyaltyTasks.length,
@@ -169,7 +161,15 @@ function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProg
   };
 }
 
-async function mappingLoyaltyTasks(
+export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
+  return (
+    (questProgress?.questCompletedTasks?.length || 0) +
+    (questProgress?.questCompletedFulfilledTasks?.length || 0) +
+    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0)
+  );
+}
+
+export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   questProgressByInvestor: QuestProgress | undefined,
   investorId?: number,
@@ -184,6 +184,7 @@ async function mappingLoyaltyTasks(
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
+        isOnboardingTask: isOnboardingTask(aTask),
         body: await getTasksBody(aTask, investorId, questProgressByInvestor, language),
         status: getStatus(aTask, questProgressByInvestor),
       };

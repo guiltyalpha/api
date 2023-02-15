@@ -63,12 +63,13 @@
     "typescript": "^4.5.5"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.267.0",
     "@aws-sdk/client-sns": "^3.222.0",
     "@aws-sdk/client-sqs": "^3.222.0",
     "@types/crypto-js": "^4.1.1",
     "@types/node-cron": "^3.0.4",
-    "awesome-phonenumber": "^4.3.0",
     "@typescript-eslint/eslint-plugin": "^5.45.0",
+    "awesome-phonenumber": "^4.3.0",
     "aws-sdk": "^2.1073.0",
     "axios": "^0.26.0",
     "body-parser": "^1.19.1",
@@ -94,7 +95,7 @@
     "reflect-metadata": "^0.1.10",
     "swagger-ui-express": "^4.4.0",
     "tsoa": "^4.1.0",
-    "twilio": "^3.84.1",
+    "twilio": "^4.7.2",
     "typeorm": "^0.2.41",
     "unique-names-generator": "^4.7.1",
     "web3": "^1.8.0"
