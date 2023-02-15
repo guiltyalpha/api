@@ -88,7 +88,7 @@ export const getLoyaltyProject = async (
   try {
     const loyaltyProject = await loyaltyProjectModel.getByTitleWithLoyaltyTasks(linkTitle);
     if (language != 'en' && language != undefined) {
-      loyaltyProject.projectDescription = await getLocalization(loyaltyProject.projectDescription, language).then(
+      loyaltyProject.projectDescription = await getLocalization(loyaltyProject.localizationId, language).then(
         (data) => {
           if (data != null) {
             return data;
