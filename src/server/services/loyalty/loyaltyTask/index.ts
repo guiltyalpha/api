@@ -64,13 +64,10 @@ export const getTasksBody = async (
 ) => {
   if (loyaltyTask.body.description != null) {
     if (language != 'en' && language != undefined) {
-      loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language).then((data) => {
-        if (data != null) {
-          return data;
-        } else {
-          return loyaltyTask.body.description;
-        }
-      });
+      if (loyaltyTask.body.description) {
+        const localizedData = await getLocalization(loyaltyTask.localizationId, language);
+        if (localizedData) loyaltyTask.body.description = localizedData;
+      }
     }
   }
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
