@@ -42,24 +42,24 @@ export class LoyaltyProjectController extends Controller {
     for (const project of loyaltyProjects) {
       if (!project.localizationId || project.localizationId === '') {
         project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-        await getRepository(LoyaltyProject).save(project);
-        const projectLocalization = plainToClass(CreateLocalizationDto, {
-          objId: project.localizationId,
-          body: project.projectDescription,
-        });
-        await saveLocalization(projectLocalization, data.languages);
-        if (project.loyaltyTasks != undefined) {
-          if (project.loyaltyTasks.length > 0) {
-            for (const task of project.loyaltyTasks) {
-              if (task.localizationId === null) {
-                task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-                await getRepository(LoyaltyTask).save(task);
-                const taskLocalization = plainToClass(CreateLocalizationDto, {
-                  objId: task.localizationId,
-                  body: task.body.description,
-                });
-                await saveLocalization(taskLocalization, data.languages);
-              }
+      }
+      await getRepository(LoyaltyProject).save(project);
+      const projectLocalization = plainToClass(CreateLocalizationDto, {
+        objId: project.localizationId,
+        body: project.projectDescription,
+      });
+      await saveLocalization(projectLocalization, data.languages);
+      if (project.loyaltyTasks != undefined) {
+        if (project.loyaltyTasks.length > 0) {
+          for (const task of project.loyaltyTasks) {
+            if (task.localizationId === null) {
+              task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+              await getRepository(LoyaltyTask).save(task);
+              const taskLocalization = plainToClass(CreateLocalizationDto, {
+                objId: task.localizationId,
+                body: task.body.description,
+              });
+              await saveLocalization(taskLocalization, data.languages);
             }
           }
         }
