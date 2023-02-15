@@ -80,5 +80,10 @@ export const AuthorizeGoogleTranslate = async () => {
       auth_provider_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_AUTH,
       client_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_CLIENT,
     });
+  } else {
+    fs.readFile(LOCALIZATION_CRDS_FILE_PATH, 'utf8', function (err, data) {
+      if (err) throw err;
+      console.log(data);
+    });
   }
 };
