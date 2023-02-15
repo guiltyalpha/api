@@ -502,6 +502,8 @@ const models: TsoaRoute.Models = {
         "properties": {
             "description": {"dataType":"string","required":true},
             "isOnboardingTask": {"dataType":"boolean","required":true},
+            "onboardingTitle": {"dataType":"string","required":true},
+            "onboardingDescription": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
@@ -511,6 +513,8 @@ const models: TsoaRoute.Models = {
         "properties": {
             "description": {"dataType":"enum","enums":[null]},
             "videoId": {"dataType":"string","required":true},
+            "onboardingTitle": {"dataType":"string","required":true},
+            "onboardingDescription": {"dataType":"string","required":true},
             "isOnboardingTask": {"dataType":"boolean","required":true},
         },
         "additionalProperties": false,
@@ -1759,6 +1763,8 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.SignUp","required":true},
             "description": {"dataType":"string","required":true},
+            "onboardingTitle": {"dataType":"string","required":true},
+            "onboardingDescription": {"dataType":"string","required":true},
             "isOnboardingTask": {"dataType":"boolean","required":true},
         },
         "additionalProperties": false,
@@ -1779,6 +1785,8 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.WatchVideo","required":true},
             "description": {"dataType":"string","required":true},
+            "onboardingTitle": {"dataType":"string","required":true},
+            "onboardingDescription": {"dataType":"string","required":true},
             "videoId": {"dataType":"string","required":true},
             "isOnboardingTask": {"dataType":"boolean","required":true},
         },
@@ -2131,6 +2139,8 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.SignUp"},
             "description": {"dataType":"string"},
+            "onboardingTitle": {"dataType":"string"},
+            "onboardingDescription": {"dataType":"string"},
             "isOnboardingTask": {"dataType":"boolean"},
         },
         "additionalProperties": false,
@@ -2145,6 +2155,8 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"LoyaltyTaskType.WatchVideo"},
             "description": {"dataType":"string"},
+            "onboardingTitle": {"dataType":"string"},
+            "onboardingDescription": {"dataType":"string"},
             "videoId": {"dataType":"string"},
             "isOnboardingTask": {"dataType":"boolean"},
         },
@@ -3628,7 +3640,7 @@ export function RegisterRoutes(app: express.Router) {
 
             function LoyaltyProjectController_localizeProjects(request: any, response: any, next: any) {
             const args = {
-                    languages: {"in":"body","name":"languages","required":true,"dataType":"array","array":{"dataType":"string"}},
+                    data: {"in":"body","name":"data","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"languages":{"dataType":"array","array":{"dataType":"string"},"required":true}}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

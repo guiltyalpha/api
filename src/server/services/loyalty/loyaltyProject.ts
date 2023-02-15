@@ -65,6 +65,18 @@ export const getLoyaltyProject = async (
   try {
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
+
+    if (language != 'en' && language != undefined) {
+      loyaltyProject.projectDescription = await getLocalization(loyaltyProject.localizationId, language).then(
+        (data) => {
+          if (data != null) {
+            return data;
+          } else {
+            return loyaltyProject.projectDescription;
+          }
+        },
+      );
+    }
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);

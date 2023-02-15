@@ -74,12 +74,16 @@ export class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateSignUpLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.SignUp;
   description!: string;
+  onboardingTitle!: string;
+  onboardingDescription!: string;
   isOnboardingTask!: boolean;
 }
 
 export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.SignUp;
   description?: string;
+  onboardingTitle?: string;
+  onboardingDescription?: string;
   isOnboardingTask?: boolean;
 }
 // SignUp --------- END
@@ -88,6 +92,8 @@ export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateWatchVideoLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.WatchVideo;
   description!: string;
+  onboardingTitle!: string;
+  onboardingDescription!: string;
   videoId!: string;
   isOnboardingTask!: boolean;
 }
@@ -95,6 +101,8 @@ export class CreateWatchVideoLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.WatchVideo;
   description?: string;
+  onboardingTitle?: string;
+  onboardingDescription?: string;
   videoId?: string;
   isOnboardingTask?: boolean;
 }
