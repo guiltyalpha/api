@@ -7860,6 +7860,29 @@
 				]
 			}
 		},
+<<<<<<< HEAD
+=======
+		"/admin/loyalty-project-progresses/recalculate": {
+			"post": {
+				"operationId": "Recalculate",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Transfer progresses",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
+>>>>>>> 8d91ef9da0461bd38ac6e868c5bbe0d88283f1be
 		"/admin/loyalty-project-progresses/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
