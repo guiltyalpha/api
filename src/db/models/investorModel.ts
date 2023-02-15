@@ -14,11 +14,17 @@ class InvestorModel {
   getByWallet(wallet: string) {
     return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
   }
+<<<<<<< HEAD
   getByInvestorId(investorId?: number) {
     return getRepository(Investor).findOne({
       where: { id: investorId },
       relations: ['loyaltyProjectProgresses'],
     });
+=======
+  getByInvestorId(investorId: number | undefined) {
+    if (!investorId) return undefined;
+    return getRepository(Investor).findOne(investorId);
+>>>>>>> bugfix/CNLP-986-questprogress
   }
 
   getByInvestorIdOrFail(investorId: number) {

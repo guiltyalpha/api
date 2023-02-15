@@ -8,6 +8,7 @@ import { loyaltyProjectModel, investorModel, questProgressModel } from '../../..
 import { LoyaltyProject, LoyaltyTask, QuestProgress } from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
+import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 
 import {
   GetLoyaltyProjectShort,
@@ -147,20 +148,20 @@ function defineProjectStatus(loyaltyProject: LoyaltyProject, allTasksDoneStatus)
 }
 
 function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProgress: QuestProgress | undefined) {
-  const uniqueSuggestionTasks = [
-    ...new Map((questProgress?.suggestions || []).map((item) => [item.loyaltyTaskId, item])).values(),
-  ];
-
-  const countOfCompletedTasks =
-    (questProgress?.questCompletedTasks?.length || 0) +
-    (questProgress?.questCompletedFulfilledTasks?.length || 0) +
-    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0) +
-    uniqueSuggestionTasks.length;
+  const countOfCompletedTasks = calculateCountOfCompletedTasks(questProgress);
 
   return {
     total: actualLoyaltyTasks.length,
     done: countOfCompletedTasks,
   };
+}
+
+export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
+  return (
+    (questProgress?.questCompletedTasks?.length || 0) +
+    (questProgress?.questCompletedFulfilledTasks?.length || 0) +
+    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0)
+  );
 }
 
 async function mappingLoyaltyTasks(
@@ -182,6 +183,15 @@ async function mappingLoyaltyTasks(
       };
     }),
   );
+}
+
+async function generateInvestorInfo(loyaltyProject: LoyaltyProject, investorId: number | undefined) {
+  // ADD TYPE
+  const socreboard = getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
+  const resounse: any = {
+    ...socreboard,
+  };
+  resounse.userInfo;
 }
 
 // function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {

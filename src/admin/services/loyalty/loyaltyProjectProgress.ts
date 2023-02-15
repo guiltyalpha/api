@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyProjectProgress, Suggestion } from '../../../db/entity';
+import { QuestProgress, Suggestion } from '../../../db/entity';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
@@ -9,7 +9,7 @@ import { decryptData } from '../../../shared/crypto';
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
 
-  const progresses = await getRepository(LoyaltyProjectProgress).find({
+  const progresses = await getRepository(QuestProgress).find({
     where: { loyaltyProjectId: id },
     relations: ['investor'],
   });
@@ -31,7 +31,11 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
-    const encodedWallet = (progress.investor.wallet || '').split(':').length > 1;
+    let encodedWallet;
+    if (progress.investor.wallet) {
+      encodedWallet = progress.investor.wallet.split(':').length > 1;
+    }
+
     const investorData = {
       id: progress.investor.id,
       Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,

@@ -2,7 +2,7 @@ import { getConfig } from '../config';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
-import { adjectives, NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
@@ -45,6 +45,8 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
+    investorCreatingTime: new Date(investor.createdAt).getTime(),
+    activeQuests: investor.loyaltyProjectProgresses.length,
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
@@ -362,7 +364,7 @@ const generateUniqueRandomUsername = async () => {
   do {
     const numberDictionary = NumberDictionary.generate({ min: 10, max: 9999 });
     name = uniqueNamesGenerator({
-      dictionaries: [adjectives, starWars, numberDictionary],
+      dictionaries: [starWars, numberDictionary],
       separator: '_',
     });
     const uniqueName = await isUsernameUnique(name);

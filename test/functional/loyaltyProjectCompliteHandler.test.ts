@@ -176,7 +176,12 @@ describe('test loyaltyProjectCompliteHandler', () => {
     // RUN TESTED UNIT
     await handleCompletedLoyaltyProjects();
 
+<<<<<<< HEAD
     await getInvestorInfo(mainInvestorData.investor.id);
+=======
+    const investor = await getInvestorInfo(mainInvestorData.investor.id);
+    investor;
+>>>>>>> bugfix/CNLP-986-questprogress
 
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
     expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);

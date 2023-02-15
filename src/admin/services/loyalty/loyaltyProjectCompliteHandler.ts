@@ -19,14 +19,14 @@ const updateTokenAmount = async () => {
   const loyaltyProjects = await loyaltyProjectModel.getActive();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
-      const scoreBoard = loyaltyProject.loyaltyProjectProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
+      const scoreBoard = loyaltyProject.questProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
       const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
       for (const rule of rules) {
-        const loyaltyProjectProgresses = scoreBoard.filter(
+        const questProgresses = scoreBoard.filter(
           (place, index) => index + 1 >= rule.startPlace && index + 1 <= rule.endPlace,
         );
-        for (const loyaltyProjectProgress of loyaltyProjectProgresses) {
-          const tokenStorage = await updateTokensStorage(loyaltyProjectProgress.investorId, rule.rewardPerPlace);
+        for (const questProgress of questProgresses) {
+          const tokenStorage = await updateTokensStorage(questProgress.investorId, rule.rewardPerPlace);
 
           await tokensStorageHistoryModel.updateTokensHistory(
             rule.rewardPerPlace,
@@ -34,7 +34,7 @@ const updateTokenAmount = async () => {
             TokensStorageHistoryTypes.loyaltyProject,
             loyaltyProject.id,
           );
-          await updateReferralInfo(loyaltyProjectProgress.investorId, rule.rewardPerPlace);
+          await updateReferralInfo(questProgress.investorId, rule.rewardPerPlace);
         }
       }
       loyaltyProject.complited = true;
@@ -51,9 +51,7 @@ const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
   if (referralInfo.referrersGroupIds.length > 0) {
     const referrersGroup = await referralInfoModel.getByReferrersIds(referralInfo.referrersGroupIds);
     for (const referrer of referrersGroup) {
-      referrer.groupVolume = Number(
-        (referrer.groupVolume + parseFloat((referralInfo.groupVolume + tokenAmount).toFixed(2))).toFixed(2),
-      );
+      referrer.groupVolume = parseFloat((referrer.groupVolume + tokenAmount).toFixed(2));
       await referralInfoModel.update(referrer);
     }
   }
@@ -71,7 +69,11 @@ const updateMonthlyReferralValue = async () => {
         );
         if (referral.referralRanksRule) {
           const subProfit = mainProfit - referral.referralRanksRule.profit;
-          monthlyRefferalVolume = Number((monthlyRefferalVolume + (referral.groupVolume / 100) * subProfit).toFixed(2));
+          if (subProfit > 0) {
+            monthlyRefferalVolume = Number(
+              (monthlyRefferalVolume + (referral.groupVolume / 100) * subProfit).toFixed(2),
+            );
+          }
         }
         referralInfo.monthlyReferralVolume += Number(monthlyRefferalVolume.toFixed(2));
       }

@@ -1393,6 +1393,12 @@
 						},
 						"type": "array"
 					},
+					"questProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/QuestProgress"
+						},
+						"type": "array"
+					},
 					"tokensStorageHistories": {
 						"items": {
 							"$ref": "#/components/schemas/TokensStorageHistory"
@@ -1425,9 +1431,14 @@
 					"claimingEndAt",
 					"alTokensAmountReward",
 					"loyaltyProjectProgresses",
+<<<<<<< HEAD
 					"tokensStorageHistories",
 					"partnerProjects",
 					"rewards"
+=======
+					"questProgresses",
+					"tokensStorageHistories"
+>>>>>>> bugfix/CNLP-986-questprogress
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -8225,6 +8236,7 @@
 				]
 			}
 		},
+<<<<<<< HEAD
 		"/admin/loyalty-project/{projectId}/rewards": {
 			"post": {
 				"operationId": "CreateLoyaltyProjectRewards",
@@ -8317,28 +8329,11 @@
 			}
 		},
 		"/admin/loyalty-project-progresses/transfer": {
+=======
+		"/admin/loyalty-project-progresses/recalculate": {
+>>>>>>> bugfix/CNLP-986-questprogress
 			"post": {
-				"operationId": "TransferProgresses",
-				"responses": {
-					"204": {
-						"description": "No content"
-					}
-				},
-				"description": "Transfer progresses",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
-		"/admin/loyalty-project-progresses/remove-duplicates": {
-			"post": {
-				"operationId": "RemoveDuplicates",
+				"operationId": "Recalculate",
 				"responses": {
 					"204": {
 						"description": "No content"

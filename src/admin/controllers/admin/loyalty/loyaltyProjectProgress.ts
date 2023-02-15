@@ -1,8 +1,7 @@
 import { Controller, Path, Get, Route, Tags, Security, Post } from 'tsoa';
-import { encryptData } from '../../../../shared/crypto';
 
 import { getLoyaltyProjectProgresses } from '../../../services/loyalty/loyaltyProjectProgress';
-import { removeDuplicates, transferProgresses } from '../../../services/loyalty/transferProgresses';
+import { recalculateProgresses } from '../../../services/loyalty/recalculateProgresses';
 
 @Route('admin/loyalty-project-progresses')
 @Tags('loyalty-project')
@@ -11,16 +10,9 @@ export class LoyaltyProjectProgressesController extends Controller {
   /**
    * Transfer progresses
    */
-  @Post('/transfer')
-  public transferProgresses() {
-    return transferProgresses();
-  }
-  /**
-   * Transfer progresses
-   */
-  @Post('/remove-duplicates')
-  public removeDuplicates() {
-    return removeDuplicates();
+  @Post('/recalculate')
+  public recalculate() {
+    return recalculateProgresses();
   }
   /**
    * Get progress info by project
