@@ -90,11 +90,15 @@ export interface JoinTelegramLoyaltyTaskBody {
 export interface SignUpLoyaltyTaskBody {
   description: string;
   isOnboardingTask: boolean;
+  onboardingTitle: string;
+  onboardingDescription: string;
 }
 
 export interface WatchVideoLoyaltyTaskBody {
   description?: null;
   videoId: string;
+  onboardingTitle: string;
+  onboardingDescription: string;
   isOnboardingTask: boolean;
 }
 // eslint-disable-next-line @typescript-eslint/no-empty-interface

@@ -116,11 +116,15 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         isOnboardingTask: data.isOnboardingTask,
+        onboardingTitle: data.onboardingTitle,
+        onboardingDescription: data.onboardingDescription,
       };
     case LoyaltyTaskType.WatchVideo:
       return {
         description: data.description,
         videoId: data.videoId,
+        onboardingTitle: data.onboardingTitle,
+        onboardingDescription: data.onboardingDescription,
         isOnboardingTask: data.isOnboardingTask,
       };
     case LoyaltyTaskType.CompletedOnboarding:
