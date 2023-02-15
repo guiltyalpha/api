@@ -25,6 +25,11 @@
     "test:endpoints:analytics": "NO_LOGS=true jest test/endpoints/analytics/analytics.test.ts --runInBand",
     "test:unit": "NO_LOGS=true jest test/unit --runInBand"
   },
+   "nodemonConfig": {
+    "ignore": [
+      "application_default_credentials.json"
+    ]
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/MoC-Web/CNLP.git"
