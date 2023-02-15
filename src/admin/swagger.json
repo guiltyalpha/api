@@ -1298,11 +1298,19 @@
 					},
 					"isOnboardingTask": {
 						"type": "boolean"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
 					}
 				},
 				"required": [
 					"description",
-					"isOnboardingTask"
+					"isOnboardingTask",
+					"onboardingTitle",
+					"onboardingDescription"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1319,12 +1327,20 @@
 					"videoId": {
 						"type": "string"
 					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
 					"isOnboardingTask": {
 						"type": "boolean"
 					}
 				},
 				"required": [
 					"videoId",
+					"onboardingTitle",
+					"onboardingDescription",
 					"isOnboardingTask"
 				],
 				"type": "object",
@@ -4818,6 +4834,12 @@
 					"description": {
 						"type": "string"
 					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
 					"isOnboardingTask": {
 						"type": "boolean"
 					}
@@ -4827,6 +4849,8 @@
 					"points",
 					"type",
 					"description",
+					"onboardingTitle",
+					"onboardingDescription",
 					"isOnboardingTask"
 				],
 				"type": "object",
@@ -4869,6 +4893,12 @@
 					"description": {
 						"type": "string"
 					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
 					"videoId": {
 						"type": "string"
 					},
@@ -4881,6 +4911,8 @@
 					"points",
 					"type",
 					"description",
+					"onboardingTitle",
+					"onboardingDescription",
 					"videoId",
 					"isOnboardingTask"
 				],
@@ -5848,6 +5880,12 @@
 					"description": {
 						"type": "string"
 					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
 					"isOnboardingTask": {
 						"type": "boolean"
 					}
@@ -5880,6 +5918,12 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
 					},
 					"description": {
+						"type": "string"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
 						"type": "string"
 					},
 					"videoId": {
@@ -9374,6 +9418,12 @@
 														"type": "number",
 														"format": "double"
 													},
+													"onboardingDescription": {
+														"type": "string"
+													},
+													"onboardingTitle": {
+														"type": "string"
+													},
 													"isOnboardingTask": {
 														"type": "boolean"
 													},
@@ -9388,6 +9438,8 @@
 													"points",
 													"title",
 													"id",
+													"onboardingDescription",
+													"onboardingTitle",
 													"isOnboardingTask",
 													"description"
 												],
@@ -9420,6 +9472,12 @@
 													"isOnboardingTask": {
 														"type": "boolean"
 													},
+													"onboardingDescription": {
+														"type": "string"
+													},
+													"onboardingTitle": {
+														"type": "string"
+													},
 													"videoId": {
 														"type": "string"
 													},
@@ -9439,6 +9497,8 @@
 													"title",
 													"id",
 													"isOnboardingTask",
+													"onboardingDescription",
+													"onboardingTitle",
 													"videoId"
 												],
 												"type": "object"
@@ -10340,6 +10400,12 @@
 													"type": "number",
 													"format": "double"
 												},
+												"onboardingDescription": {
+													"type": "string"
+												},
+												"onboardingTitle": {
+													"type": "string"
+												},
 												"isOnboardingTask": {
 													"type": "boolean"
 												},
@@ -10354,6 +10420,8 @@
 												"points",
 												"title",
 												"id",
+												"onboardingDescription",
+												"onboardingTitle",
 												"isOnboardingTask",
 												"description"
 											],
@@ -10386,6 +10454,12 @@
 												"isOnboardingTask": {
 													"type": "boolean"
 												},
+												"onboardingDescription": {
+													"type": "string"
+												},
+												"onboardingTitle": {
+													"type": "string"
+												},
 												"videoId": {
 													"type": "string"
 												},
@@ -10405,6 +10479,8 @@
 												"title",
 												"id",
 												"isOnboardingTask",
+												"onboardingDescription",
+												"onboardingTitle",
 												"videoId"
 											],
 											"type": "object"
