@@ -1,3 +1,4 @@
+import fs from 'fs';
 import { getRepository } from 'typeorm';
 import { TranslationServiceClient } from '@google-cloud/translate';
 import jsonfile = require('jsonfile');
@@ -65,7 +66,11 @@ export const getTranslation = async (body: string, targetLanguage: string) => {
 
 export const AuthorizeGoogleTranslate = async () => {
   const config = await getConfig();
-  const creds = jsonfile.readFileSync(LOCALIZATION_CRDS_FILE_PATH);
+  const fileExist = fs.existsSync(LOCALIZATION_CRDS_FILE_PATH);
+  let creds: any = {};
+  if (fileExist) {
+    creds = jsonfile.readFileSync(LOCALIZATION_CRDS_FILE_PATH);
+  }
   if (
     creds.private_key_id !== config.GOOGLE_TRANSLATE_DEV_KEY_ID ||
     creds.private_key !== config.GOOGLE_TRANSLATE_DEV_KEY.replace(/\\n/g, `\n`)
