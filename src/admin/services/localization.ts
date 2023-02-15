@@ -68,9 +68,11 @@ export const AuthorizeGoogleTranslate = async () => {
   const config = await getConfig();
   const fileExist = fs.existsSync(LOCALIZATION_CRDS_FILE_PATH);
   fs.readFile(LOCALIZATION_CRDS_FILE_PATH, 'utf8', function (err, data) {
-    if (err) throw err;
+    if (err) {
+      console.log(err);
+      return;
+    }
     console.log(data);
-    console.log(JSON.parse(data));
   });
   if (!fileExist) {
     await jsonfile.writeFile(LOCALIZATION_CRDS_FILE_PATH, {
