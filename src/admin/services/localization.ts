@@ -67,6 +67,8 @@ export const getTranslation = async (body: string, targetLanguage: string) => {
 export const AuthorizeGoogleTranslate = async () => {
   const config = await getConfig();
   const fileExist = fs.existsSync(LOCALIZATION_CRDS_FILE_PATH);
+  console.log(fileExist);
+
   if (!fileExist) {
     await jsonfile.writeFile(LOCALIZATION_CRDS_FILE_PATH, {
       type: 'service_account',
@@ -80,5 +82,10 @@ export const AuthorizeGoogleTranslate = async () => {
       auth_provider_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_AUTH,
       client_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_CLIENT,
     });
+  } else {
+    const data = fs.readFileSync(LOCALIZATION_CRDS_FILE_PATH, { encoding: 'utf8', flag: 'r' });
+
+    // Display the file data
+    console.log(data);
   }
 };
