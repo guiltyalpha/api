@@ -1385,6 +1385,12 @@
 						},
 						"type": "array"
 					},
+					"questProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/QuestProgress"
+						},
+						"type": "array"
+					},
 					"tokensStorageHistories": {
 						"items": {
 							"$ref": "#/components/schemas/TokensStorageHistory"
@@ -1403,6 +1409,7 @@
 					"endAt",
 					"tokensAmount",
 					"loyaltyProjectProgresses",
+					"questProgresses",
 					"tokensStorageHistories"
 				],
 				"type": "object",
@@ -7853,6 +7860,8 @@
 				]
 			}
 		},
+<<<<<<< HEAD
+=======
 		"/admin/loyalty-project-progresses/recalculate": {
 			"post": {
 				"operationId": "Recalculate",
@@ -7873,6 +7882,7 @@
 				"parameters": []
 			}
 		},
+>>>>>>> 8d91ef9da0461bd38ac6e868c5bbe0d88283f1be
 		"/admin/loyalty-project-progresses/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
