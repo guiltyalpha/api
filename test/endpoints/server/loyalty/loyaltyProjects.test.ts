@@ -4,7 +4,7 @@ import { Connection, In } from 'typeorm';
 import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
+
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
@@ -17,6 +17,7 @@ import { constants } from '../../../../src/admin/config/constants';
 import { saveLocalization } from '../../../../src/admin/services/localization';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../../src/admin/types/dto/LozalizationDto';
+import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 
 jest.setTimeout(100000);
 
