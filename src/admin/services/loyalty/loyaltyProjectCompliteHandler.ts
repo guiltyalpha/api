@@ -19,7 +19,7 @@ const updateTokenAmount = async () => {
   const loyaltyProjects = await loyaltyProjectModel.getActive();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
-      const scoreBoard = loyaltyProject.loyaltyProjectProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
+      const scoreBoard = loyaltyProject.questProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
       const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
       for (const rule of rules) {
         const questProgresses = scoreBoard.filter(

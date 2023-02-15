@@ -10,6 +10,18 @@ export const getLoyaltyProjectsScoreboard = async (
 ): Promise<LoyaltyProjectsScoreboardResponse> => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
+  const response: LoyaltyProjectsScoreboardResponse = await getLoyaltyProjectsScoreboardByProject(
+    loyaltyProject,
+    investorId,
+  );
+
+  return response;
+};
+
+export const getLoyaltyProjectsScoreboardByProject = async (
+  loyaltyProject: LoyaltyProject,
+  investorId: number | undefined,
+): Promise<LoyaltyProjectsScoreboardResponse> => {
   const questProgresses = await questProgressModel.getByProjectIdWithInvestorAndOrder(loyaltyProject.id);
 
   const response: LoyaltyProjectsScoreboardResponse = {
@@ -26,8 +38,8 @@ export const getLoyaltyProjectsScoreboard = async (
           ? walletShortener(aProgressRecord.investor.wallet)
           : `default_${aProgressRecord.investor.id}`),
       earnedPoints: aProgressRecord.earnedPoints,
-      projectTasksCount: getProjectTasksCount(loyaltyProject),
-      completedProjectTasksCount: calculateCountOfCompletedTasks(aProgressRecord),
+      //projectTasksCount: getProjectTasksCount(loyaltyProject),
+      //completedProjectTasksCount: calculateCountOfCompletedTasks(aProgressRecord),
     });
   });
 
@@ -42,8 +54,8 @@ export const getLoyaltyProjectsScoreboard = async (
             ? walletShortener(investorProgress.investor.wallet)
             : `default_${investorProgress.investor.id}`),
         earnedPoints: investorProgress?.earnedPoints || 0,
-        projectTasksCount: getProjectTasksCount(loyaltyProject),
-        completedProjectTasksCount: investorProgress ? calculateCountOfCompletedTasks(investorProgress) : 0,
+        //projectTasksCount: getProjectTasksCount(loyaltyProject),
+        //completedProjectTasksCount: investorProgress ? calculateCountOfCompletedTasks(investorProgress) : 0,
       };
     }
   }

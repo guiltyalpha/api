@@ -9,6 +9,7 @@ import { loyaltyProjectModel, investorModel, questProgressModel } from '../../..
 import { LoyaltyProject, LoyaltyTask, QuestProgress } from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
+import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 
 import {
   GetLoyaltyProjectShort,
@@ -86,10 +87,9 @@ export const getLoyaltyProject = async (
         ...getBaseProjectInfo(loyaltyProject),
         claimingStartAt: loyaltyProject.claimingStartAt,
         claimingEndAt: loyaltyProject.claimingEndAt,
-        projectDescription:
-          (await getLocalization(loyaltyProject.localizationId, language)) || loyaltyProject.projectDescription,
-        // tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
-        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined, language),
+        projectDescription: loyaltyProject.projectDescription,
+        tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -205,6 +205,15 @@ export async function mappingLoyaltyTasks(
       };
     }),
   );
+}
+
+async function generateInvestorInfo(loyaltyProject: LoyaltyProject, investorId: number | undefined) {
+  // ADD TYPE
+  const socreboard = getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
+  const resounse: any = {
+    ...socreboard,
+  };
+  resounse.userInfo;
 }
 
 // function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {

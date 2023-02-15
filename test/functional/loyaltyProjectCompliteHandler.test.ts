@@ -1,7 +1,7 @@
 import 'jest';
 import { Connection } from 'typeorm';
 
-import { handleCompletedLoyaltyProjects } from '../../src/server/services/loyalty/loyaltyProjectCompliteHandler';
+import { handleCompletedLoyaltyProjects } from '../../src/admin/services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from '../../src/admin/services/loyalty/setTokensAvailableToClaim';
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 
