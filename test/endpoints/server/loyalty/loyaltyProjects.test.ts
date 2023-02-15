@@ -4,7 +4,7 @@ import { Connection, In } from 'typeorm';
 import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';

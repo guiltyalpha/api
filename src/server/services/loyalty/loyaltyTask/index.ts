@@ -62,8 +62,16 @@ export const getTasksBody = async (
   questProgressByInvestor: QuestProgress | undefined,
   language?: string,
 ) => {
-  if (language != 'en' && language != undefined) {
-    loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language);
+  if (loyaltyTask.body.description != null) {
+    if (language != 'en' && language != undefined) {
+      loyaltyTask.body.description = await getLocalization(loyaltyTask.localizationId, language).then((data) => {
+        if (data != null) {
+          return data;
+        } else {
+          return loyaltyTask.body.description;
+        }
+      });
+    }
   }
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
 };

@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { TranslationServiceClient } from '@google-cloud/translate';
-
+import jsonfile = require('jsonfile');
 import { Localization } from '../../db/entity';
 import { getConfig } from '../config';
 import { CreateLocalizationDto } from '../types/dto/LozalizationDto';
@@ -39,17 +39,14 @@ export const saveLocalization = async (
 
 export const getTranslation = async (body: string, targetLanguage: string) => {
   const config = getConfig();
-  const projectId = config.GOOGLE_TRANSLATE_PROJECT_ID;
+  const projectId = config.GOOGLE_TRANSLATE_DEV_PROJECT;
+  const client_email = config.GOOGLE_TRANSLATE_DEV_CLIENT_EMAIL;
   const location = 'global';
-  const translationClient = new TranslationServiceClient({
-    client_id: config.GOOGLE_TRANSLATION_CLIENT_ID,
-    client_secret: config.GOOGLE_TRANSLATION_CLIENT_SECRET,
-    quota_project_id: projectId,
-    refresh_token: config.GOOGLE_TRANSLATION_REFRESH_TOKEN,
-    type: 'authorized_user',
-  });
+  await AuthorizeGoogleTranslate();
+  const translationClient = new TranslationServiceClient();
   const request = {
     parent: `projects/${projectId}/locations/${location}`,
+    client_email: client_email,
     contents: [body],
     mimeType: 'text/plain', // mime types: text/plain, text/html
     sourceLanguageCode: 'en',
@@ -61,5 +58,21 @@ export const getTranslation = async (body: string, targetLanguage: string) => {
         return data[0].translations[0].translatedText;
       }
     }
+  });
+};
+
+export const AuthorizeGoogleTranslate = async () => {
+  const config = await getConfig();
+  await jsonfile.writeFile('application_default_credentials.json', {
+    type: 'service_account',
+    project_id: config.GOOGLE_TRANSLATE_DEV_PROJECT,
+    private_key_id: config.GOOGLE_TRANSLATE_DEV_KEY_ID,
+    private_key: String.raw`${config.GOOGLE_TRANSLATE_DEV_KEY.replace(/\\n/g, `\n`)}`,
+    client_email: config.GOOGLE_TRANSLATE_DEV_CLIENT_EMAIL,
+    client_id: config.GOOGLE_TRANSLATE_DEV_CLIENT_ID,
+    auth_uri: config.GOOGLE_TRANSLATE_DEV_AUTH_URI,
+    token_uri: config.GOOGLE_TRANSLATE_DEV_TOKEN_URI,
+    auth_provider_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_AUTH,
+    client_x509_cert_url: config.GOOGLE_TRANSLATE_DEV_CLIENT,
   });
 };
