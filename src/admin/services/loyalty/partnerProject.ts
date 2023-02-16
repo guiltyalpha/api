@@ -9,9 +9,6 @@ const dataToPartnerProject = (data: CreateUpdatePartnerProjectDto) => {
   const config = getConfig();
   project.logo = data.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
   project.name = data.name;
-  if (data.media) {
-    project.media = data.media;
-  }
   if (data.verificationIcon) {
     project.verificationIcon = data.verificationIcon;
   }
