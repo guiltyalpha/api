@@ -255,6 +255,7 @@ export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard
 export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;
+  place?: number;
   // projectTasksCount: number;
   // completedProjectTasksCount: number;
 }

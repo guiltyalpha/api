@@ -54,9 +54,12 @@ export const getLoyaltyProjectsScoreboardByProject = async (
             ? walletShortener(investorProgress.investor.wallet)
             : `default_${investorProgress.investor.id}`),
         earnedPoints: investorProgress?.earnedPoints || 0,
+
         //projectTasksCount: getProjectTasksCount(loyaltyProject),
         //completedProjectTasksCount: investorProgress ? calculateCountOfCompletedTasks(investorProgress) : 0,
       };
+      response.userInfo.place =
+        response.scoreboard.find((investor) => investor.wallet === response.userInfo?.wallet)?.place || 0;
     }
   }
 
