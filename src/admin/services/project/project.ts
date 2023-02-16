@@ -10,7 +10,7 @@ const dataToProject = (data: CreateProjectDto) => {
   const project = new Project();
   project.avatar = data.avatar;
   project.backgroundImage = data.backgroundImage;
-  project.media = data.media;
+
   project.projectAddress = data.projectAddress;
   project.projectCurrency = data.projectCurrency || null;
   project.projectEndAt = data.projectEndAt || null;

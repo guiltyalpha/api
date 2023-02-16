@@ -184,23 +184,25 @@ async function mappingLoyaltyTasks(
   );
 }
 
-// async function generateInvestorInfo(loyaltyProject: LoyaltyProject, investorId: number | undefined) {
-//   // ADD TYPE
-//   const socreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
-//   if (socreboardInfo.userInfo) {
+async function generateInvestorInfo(loyaltyProject: LoyaltyProject, investorId: number | undefined) {
+  // ADD TYPE
+  const socreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
+  if (socreboardInfo.userInfo) {
+    socreboardInfo.userInfo.place;
+  }
 
-//       socreboardInfo.userInfo.place
-//   }
+  const rewords;
 
-//   const resounse: any = {
-//     socreboard: socreboardInfo.scoreboard,
-//   };
-//   resounse.userInfo;
-// }
+  const resounse: any = {
+    socreboard: socreboardInfo.scoreboard,
+  };
 
-// function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {
-//   return tasks?.reduce((previousValue, aTask) => previousValue + aTask.points, 0) || 0;
-// }
+  resounse.userInfo;
+}
+
+function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {
+  return tasks?.reduce((previousValue, aTask) => previousValue + aTask.points, 0) || 0;
+}
 
 function getStatus(task: LoyaltyTask, questProgressByInvestor: QuestProgress | undefined) {
   const NOW = new Date();
