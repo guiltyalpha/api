@@ -6309,7 +6309,16 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"url": {}
+										"url": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "boolean"
+												}
+											]
+										}
 									},
 									"required": [
 										"url"
