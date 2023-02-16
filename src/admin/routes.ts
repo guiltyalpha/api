@@ -511,11 +511,12 @@ const models: TsoaRoute.Models = {
             "backgroundImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "previewImage": {"dataType":"string","required":true},
             "projectDescription": {"dataType":"string","required":true},
+            "socialDescription": {"dataType":"string","required":true},
             "startAt": {"dataType":"datetime","required":true},
             "endAt": {"dataType":"datetime","required":true},
             "claimingStartAt": {"dataType":"datetime","required":true},
             "claimingEndAt": {"dataType":"datetime","required":true},
-            "alTokensAmountReward": {"dataType":"double","required":true},
+            "tokensAmount": {"dataType":"double","required":true},
             "complited": {"dataType":"boolean"},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyTask"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
@@ -724,7 +725,6 @@ const models: TsoaRoute.Models = {
             "name": {"dataType":"string","required":true},
             "logo": {"dataType":"string","required":true},
             "verificationIcon": {"dataType":"boolean","required":true},
-            "media": {"dataType":"array","array":{"dataType":"refObject","ref":"Media"},"required":true},
             "loyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProject"},"required":true},
         },
         "additionalProperties": false,
@@ -1127,25 +1127,6 @@ const models: TsoaRoute.Models = {
         "enums": ["IDO","INO"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "MediaDto": {
-        "dataType": "refObject",
-        "properties": {
-            "telegram": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "discord": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "instagram": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "twitter": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "whitepaper": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "projectSite": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "facebook": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "reddit": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "youtube": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "medium": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "github": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "linkedin": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateSocialTaskDto": {
         "dataType": "refObject",
         "properties": {
@@ -1175,7 +1156,6 @@ const models: TsoaRoute.Models = {
             "tokenAddress": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "backgroundImage": {"dataType":"string","required":true},
             "avatar": {"dataType":"string","required":true},
-            "media": {"dataType":"union","subSchemas":[{"ref":"MediaDto"},{"dataType":"array","array":{"dataType":"refObject","ref":"MediaDto"}}],"required":true},
             "shortDescription": {"dataType":"string","required":true},
             "previewImage": {"dataType":"string","required":true},
             "participateButton": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
@@ -1207,7 +1187,6 @@ const models: TsoaRoute.Models = {
             "tokenAddress": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "backgroundImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "avatar": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "media": {"dataType":"union","subSchemas":[{"ref":"MediaDto"},{"dataType":"enum","enums":[null]}]},
             "shortDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "previewImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "participateButton": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
@@ -1725,6 +1704,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "projectName": {"dataType":"string","required":true},
             "projectDescription": {"dataType":"string","required":true},
+            "socialDescription": {"dataType":"string","required":true},
             "startAt": {"dataType":"datetime","required":true},
             "endAt": {"dataType":"datetime","required":true},
             "claimingStartAt": {"dataType":"datetime"},
@@ -1744,6 +1724,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "projectName": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "projectDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "socialDescription": {"dataType":"string","required":true},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "claimingStartAt": {"dataType":"datetime"},
@@ -1752,6 +1733,7 @@ const models: TsoaRoute.Models = {
             "alTokensAmountReward": {"dataType":"double"},
             "linkTitle": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "partnerIds": {"dataType":"array","array":{"dataType":"double"}},
+            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
         },
         "additionalProperties": false,
     },
@@ -2021,7 +2003,6 @@ const models: TsoaRoute.Models = {
             "name": {"dataType":"string","required":true},
             "logo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "verificationIcon": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
-            "media": {"dataType":"array","array":{"dataType":"refObject","ref":"MediaDto"}},
         },
         "additionalProperties": false,
     },
@@ -3597,7 +3578,7 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/admin/loyalty-project-progresses/transfer',
+        app.post('/admin/loyalty-project-progresses/recalculate',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController)),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.recalculate)),

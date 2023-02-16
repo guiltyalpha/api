@@ -212,7 +212,6 @@ export interface PartnerProject {
   logo?: string | null | undefined;
   verificationIcon: boolean;
   name: string;
-  media: Media[];
 }
 
 export interface GetLoyaltyProject {

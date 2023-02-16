@@ -49,6 +49,12 @@ export class LoyaltyProject {
   })
   projectDescription!: string;
 
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  socialDescription!: string;
+
   @Column('timestamp', { nullable: true })
   startAt!: Date;
 
@@ -62,7 +68,7 @@ export class LoyaltyProject {
   claimingEndAt!: Date;
 
   @Column('numeric', { default: 0 })
-  alTokensAmountReward!: number;
+  tokensAmount!: number;
 
   @Column('boolean', { default: false })
   complited?: boolean;
