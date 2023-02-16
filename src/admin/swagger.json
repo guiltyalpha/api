@@ -1358,6 +1358,9 @@
 					"projectDescription": {
 						"type": "string"
 					},
+					"socialDescription": {
+						"type": "string"
+					},
 					"startAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1374,7 +1377,7 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"alTokensAmountReward": {
+					"tokensAmount": {
 						"type": "number",
 						"format": "double"
 					},
@@ -1425,20 +1428,17 @@
 					"projectName",
 					"previewImage",
 					"projectDescription",
+					"socialDescription",
 					"startAt",
 					"endAt",
 					"claimingStartAt",
 					"claimingEndAt",
-					"alTokensAmountReward",
+					"tokensAmount",
 					"loyaltyProjectProgresses",
-<<<<<<< HEAD
+					"questProgresses",
 					"tokensStorageHistories",
 					"partnerProjects",
 					"rewards"
-=======
-					"questProgresses",
-					"tokensStorageHistories"
->>>>>>> bugfix/CNLP-986-questprogress
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2035,12 +2035,6 @@
 					"verificationIcon": {
 						"type": "boolean"
 					},
-					"media": {
-						"items": {
-							"$ref": "#/components/schemas/Media"
-						},
-						"type": "array"
-					},
 					"loyaltyProjects": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProject"
@@ -2053,7 +2047,6 @@
 					"name",
 					"logo",
 					"verificationIcon",
-					"media",
 					"loyaltyProjects"
 				],
 				"type": "object",
@@ -3240,60 +3233,6 @@
 				],
 				"type": "string"
 			},
-			"MediaDto": {
-				"properties": {
-					"telegram": {
-						"type": "string",
-						"nullable": true
-					},
-					"discord": {
-						"type": "string",
-						"nullable": true
-					},
-					"instagram": {
-						"type": "string",
-						"nullable": true
-					},
-					"twitter": {
-						"type": "string",
-						"nullable": true
-					},
-					"whitepaper": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectSite": {
-						"type": "string",
-						"nullable": true
-					},
-					"facebook": {
-						"type": "string",
-						"nullable": true
-					},
-					"reddit": {
-						"type": "string",
-						"nullable": true
-					},
-					"youtube": {
-						"type": "string",
-						"nullable": true
-					},
-					"medium": {
-						"type": "string",
-						"nullable": true
-					},
-					"github": {
-						"type": "string",
-						"nullable": true
-					},
-					"linkedin": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
 			"CreateSocialTaskDto": {
 				"properties": {
 					"socialMedia": {
@@ -3384,19 +3323,6 @@
 					"avatar": {
 						"type": "string"
 					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/MediaDto"
-								},
-								"type": "array"
-							}
-						]
-					},
 					"shortDescription": {
 						"type": "string"
 					},
@@ -3450,7 +3376,6 @@
 					"tokenSymbol",
 					"backgroundImage",
 					"avatar",
-					"media",
 					"shortDescription",
 					"previewImage",
 					"showStickyMenu",
@@ -3533,14 +3458,6 @@
 					},
 					"avatar": {
 						"type": "string",
-						"nullable": true
-					},
-					"media": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/MediaDto"
-							}
-						],
 						"nullable": true
 					},
 					"shortDescription": {
@@ -4895,6 +4812,9 @@
 					"projectDescription": {
 						"type": "string"
 					},
+					"socialDescription": {
+						"type": "string"
+					},
 					"startAt": {
 						"type": "string",
 						"format": "date-time"
@@ -4944,6 +4864,7 @@
 				"required": [
 					"projectName",
 					"projectDescription",
+					"socialDescription",
 					"startAt",
 					"endAt",
 					"shortDescription",
@@ -4962,6 +4883,9 @@
 					"projectDescription": {
 						"type": "string",
 						"nullable": true
+					},
+					"socialDescription": {
+						"type": "string"
 					},
 					"startAt": {
 						"type": "string",
@@ -4999,8 +4923,17 @@
 							"format": "double"
 						},
 						"type": "array"
+					},
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+						},
+						"type": "array"
 					}
 				},
+				"required": [
+					"socialDescription"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -5730,12 +5663,6 @@
 					"verificationIcon": {
 						"type": "boolean",
 						"nullable": true
-					},
-					"media": {
-						"items": {
-							"$ref": "#/components/schemas/MediaDto"
-						},
-						"type": "array"
 					}
 				},
 				"required": [
@@ -8236,7 +8163,6 @@
 				]
 			}
 		},
-<<<<<<< HEAD
 		"/admin/loyalty-project/{projectId}/rewards": {
 			"post": {
 				"operationId": "CreateLoyaltyProjectRewards",
@@ -8328,10 +8254,7 @@
 				]
 			}
 		},
-		"/admin/loyalty-project-progresses/transfer": {
-=======
 		"/admin/loyalty-project-progresses/recalculate": {
->>>>>>> bugfix/CNLP-986-questprogress
 			"post": {
 				"operationId": "Recalculate",
 				"responses": {

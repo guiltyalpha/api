@@ -1,5 +1,4 @@
 import { Column, Entity, ManyToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { Media } from './interfaces/media';
 import { LoyaltyProject } from './LoyaltyProject';
 
 @Entity()
@@ -19,11 +18,6 @@ export class PartnerProject {
 
   @Column('boolean', { default: true })
   verificationIcon!: boolean;
-
-  @Column('jsonb', {
-    unique: false,
-  })
-  media!: Media[];
 
   @ManyToMany(() => LoyaltyProject, (loyaltyProject) => loyaltyProject.partnerProjects)
   loyaltyProjects!: LoyaltyProject[];

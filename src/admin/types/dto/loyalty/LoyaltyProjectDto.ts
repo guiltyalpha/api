@@ -4,6 +4,7 @@ import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
 export class CreateLoyaltyProjectDto {
   projectName!: string;
   projectDescription!: string;
+  socialDescription!: string;
   startAt!: Date;
   endAt!: Date;
   claimingStartAt?: Date;
@@ -19,6 +20,7 @@ export class CreateLoyaltyProjectDto {
 export class UpdateLoyaltyProjectDto {
   projectName?: string | null;
   projectDescription?: string | null;
+  socialDescription!: string;
   startAt?: Date | null;
   endAt?: Date | null;
   claimingStartAt?: Date;
@@ -27,4 +29,5 @@ export class UpdateLoyaltyProjectDto {
   alTokensAmountReward?: number;
   linkTitle?: string | null;
   partnerIds?: number[];
+  rewards?: CreateOrReplaceRewardsDto[];
 }
