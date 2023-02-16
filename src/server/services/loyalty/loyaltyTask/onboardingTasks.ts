@@ -6,7 +6,7 @@ import { questProgressModel } from '../../../../db/models/questProgressModel';
 
 export const getOnboardingTasks = async (investorId: number | undefined, language: string | undefined) => {
   const investor = await investorModel.getByInvestorId(investorId);
-  const loyaltyProject = await loyaltyProjectModel.getByTitleWithLoyaltyTasks('alphaguilty');
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle('alphaguilty');
   const actualOnboardingLoyaltyTasks = loyaltyProject.loyaltyTasks?.filter((aTask) => isOnboardingTask(aTask)) || [];
 
   if (!investor) {

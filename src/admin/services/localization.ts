@@ -23,19 +23,21 @@ export const saveLocalization = async (
   createLocalization: CreateLocalizationDto,
   targetLanguages: string[] | undefined,
 ) => {
-  if (typeof createLocalization.body === 'string') {
-    for (const language in targetLanguages) {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const body = await getTranslation(createLocalization.body!, targetLanguages[language]).then((data) => {
-        if (data != null || data != undefined) {
-          return data;
-        } else {
-          return 'unable to translate';
-        }
-      });
-      createLocalization.language = targetLanguages[language];
-      const localization = dataToLocalization(createLocalization, body);
-      await getRepository(Localization).save(localization);
+  if (targetLanguages && targetLanguages.length > 0) {
+    if (typeof createLocalization.body === 'string') {
+      for (const language in targetLanguages) {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        const body = await getTranslation(createLocalization.body!, targetLanguages[language]).then((data) => {
+          if (data != null || data != undefined) {
+            return data;
+          } else {
+            return 'unable to translate';
+          }
+        });
+        createLocalization.language = targetLanguages[language];
+        const localization = dataToLocalization(createLocalization, body);
+        await getRepository(Localization).save(localization);
+      }
     }
   }
 };

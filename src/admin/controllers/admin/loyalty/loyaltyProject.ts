@@ -8,7 +8,10 @@ import {
   updateLoyaltyProject,
 } from '../../../services/loyalty/loyaltyProject';
 
+import { getLoyaltyProjectRewards, createOrReplaceRewards } from '../../../services/loyalty/rewards';
+
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
+import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
@@ -107,5 +110,25 @@ export class LoyaltyProjectController extends Controller {
     await deleteLoyaltyProject(projectId);
 
     return { success: true };
+  }
+
+  /**
+   * Create rewards for project
+   */
+  @Post('{projectId}/rewards')
+  public async createLoyaltyProjectRewards(@Body() rewards: CreateOrReplaceRewardsDto[], @Path() projectId: number) {
+    const rewardsResp = await createOrReplaceRewards(projectId, rewards);
+
+    return rewardsResp;
+  }
+
+  /**
+   * Get rewards for project
+   */
+  @Get('{projectId}/rewards')
+  public async getLoyaltyProjectRewards(@Path() projectId: number) {
+    const rewardsResp = await getLoyaltyProjectRewards(projectId);
+
+    return rewardsResp;
   }
 }

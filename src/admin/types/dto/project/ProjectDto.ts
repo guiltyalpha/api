@@ -1,5 +1,4 @@
 import { Project } from '../../../../db/entity/Project';
-import { MediaDto } from '../MediaDto';
 import { CreateSocialTaskDto } from './SocialTaskDto';
 
 export enum ProjectType {
@@ -25,7 +24,6 @@ export class CreateProjectDto {
 
   backgroundImage!: string;
   avatar!: string;
-  media!: MediaDto | MediaDto[];
   shortDescription!: string;
   previewImage!: string;
 
@@ -59,7 +57,7 @@ export class UpdateProjectDto {
 
   backgroundImage?: string | null;
   avatar?: string | null;
-  media?: MediaDto | null;
+
   shortDescription?: string | null;
   previewImage?: string | null;
 

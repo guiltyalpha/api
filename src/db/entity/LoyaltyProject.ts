@@ -1,9 +1,10 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { Media } from './interfaces/media';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
+import { PartnerProject } from './PartnerProject';
+import { Reward } from './Reward';
 
 @Entity()
 export class LoyaltyProject {
@@ -17,7 +18,9 @@ export class LoyaltyProject {
   linkTitle!: string;
 
   @Column('varchar', {
+    // TODO: Remove after rewards feature relise
     unique: false,
+    nullable: true,
   })
   shortDescription!: string;
 
@@ -33,12 +36,16 @@ export class LoyaltyProject {
   projectName!: string;
 
   @Column('varchar', {
+    // TODO: Remove after rewards feature relise
     unique: false,
+    nullable: true,
   })
   backgroundImage?: string | null;
 
   @Column('varchar', {
+    // TODO: Remove after rewards feature relise
     unique: false,
+    nullable: true,
   })
   previewImage!: string;
 
@@ -48,11 +55,23 @@ export class LoyaltyProject {
   })
   projectDescription!: string;
 
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  socialDescription!: string;
+
   @Column('timestamp', { nullable: true })
   startAt!: Date;
 
   @Column('timestamp', { nullable: true })
   endAt!: Date;
+
+  @Column('timestamp', { nullable: true })
+  claimingStartAt!: Date;
+
+  @Column('timestamp', { nullable: true })
+  claimingEndAt!: Date;
 
   @Column('numeric', { default: 0 })
   tokensAmount!: number;
@@ -71,4 +90,11 @@ export class LoyaltyProject {
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
   tokensStorageHistories!: TokensStorageHistory[];
+
+  @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.loyaltyProjects)
+  @JoinTable()
+  partnerProjects!: PartnerProject[];
+
+  @OneToMany(() => Reward, (r) => r.loyaltyProject)
+  rewards!: Reward[];
 }

@@ -25,6 +25,11 @@ class ConfigDto extends MainConfigDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
+  DEFAULT_PARTNER_PROJECT_LOGO!: string;
+
+  @Expose()
+  @IsString()
   @IsNotEmpty()
   UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
 
