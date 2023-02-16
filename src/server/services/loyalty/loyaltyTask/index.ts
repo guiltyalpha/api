@@ -21,7 +21,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor);
+    result.body = await getTasksBody(loyaltyTask, investor?.id, questProgressByInvestor);
   }
   return result;
 };
