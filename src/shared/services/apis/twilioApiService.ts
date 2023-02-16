@@ -5,7 +5,7 @@ import { getConfig } from '../../config';
 const { TWILIO_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE } = getConfig();
 
 class TwilioApiService {
-  private client: Twilio;
+  private client: InstanceType<typeof Twilio>;
   constructor() {
     this.client = new Twilio(TWILIO_SID, TWILIO_AUTH_TOKEN);
   }
