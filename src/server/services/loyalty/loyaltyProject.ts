@@ -133,7 +133,6 @@ function getBaseProjectInfo(
       logo: generateS3Path(partnerProject.logo),
       verificationIcon: partnerProject.verificationIcon,
       name: partnerProject.name,
-      media: partnerProject.media,
     });
   });
 
