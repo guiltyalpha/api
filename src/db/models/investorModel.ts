@@ -14,7 +14,6 @@ class InvestorModel {
   getByWallet(wallet: string) {
     return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
   }
-
   getByInvestorId(investorId: number | undefined) {
     if (!investorId) return undefined;
     return getRepository(Investor).findOne(investorId);
