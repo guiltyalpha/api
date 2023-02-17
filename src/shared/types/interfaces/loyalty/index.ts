@@ -192,6 +192,16 @@ export enum LoyaltyProjectStatuses {
   Active = 'Active',
 }
 
+export enum LoyaltyProjectRewards {
+  Token = 'Token',
+  NFT = 'NFT',
+  Whitelist = 'Whitelist',
+}
+export enum LoyaltyProjectTrending {
+  Trending = 'Trending',
+  Newest = 'Newest',
+}
+
 export interface GetLoyaltyProjectShort {
   linkTitle: string;
   name: string;

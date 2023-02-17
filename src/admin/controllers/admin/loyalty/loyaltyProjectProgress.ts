@@ -1,18 +1,18 @@
 import { Controller, Path, Get, Route, Tags, Security, Post } from 'tsoa';
 
 import { getLoyaltyProjectProgresses } from '../../../services/loyalty/loyaltyProjectProgress';
-import { recalculateProgresses } from '../../../services/loyalty/recalculateProgresses';
+import { writeCreatingDate } from '../../../services/loyalty/writeCreatingDate';
 
 @Route('admin/loyalty-project-progresses')
 @Tags('loyalty-project')
 @Security('jwt')
 export class LoyaltyProjectProgressesController extends Controller {
   /**
-   * Transfer progresses
+   * writeCreatingDate
    */
-  @Post('/recalculate')
-  public recalculate() {
-    return recalculateProgresses();
+  @Post('/write-creating-date')
+  public reWrite() {
+    return writeCreatingDate();
   }
   /**
    * Get progress info by project

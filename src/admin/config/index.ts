@@ -42,6 +42,11 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   LOYALTY_HANDLER_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD!: string;
 }
 
 export const getConfig = (): ConfigDto => {

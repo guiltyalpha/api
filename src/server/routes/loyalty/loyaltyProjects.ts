@@ -1,9 +1,11 @@
 import { Router } from 'express';
+import { bodyValidator } from '../../../shared/helpers/bodyValidator';
 
 import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
+import { LoyaltyProjectFilterOptionsDto } from '../../types/dto/loyalty/LoyaltyProjectFilterOptionsDto';
 
 export const loyaltyProject = Router();
 
@@ -12,7 +14,9 @@ const { APP_SECRET } = getConfig();
 loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProjects = await getLoyaltyProjects(investorId);
+    const filterOptions = await bodyValidator(LoyaltyProjectFilterOptionsDto, req.query);
+
+    const loyaltyProjects = await getLoyaltyProjects(investorId, filterOptions);
     res.send(loyaltyProjects);
   } catch (err) {
     next(err);

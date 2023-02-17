@@ -22,9 +22,13 @@ import {
 } from '../../../shared/types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
+import { LoyaltyProjectFilterOptionsDto } from '../../types/dto/loyalty/LoyaltyProjectFilterOptionsDto';
 const log = logger(__filename);
 
-export const getLoyaltyProjects = async (investorId: number | undefined): Promise<GetLoyaltyProjectShort[]> => {
+export const getLoyaltyProjects = async (
+  investorId: number | undefined,
+  filterOptions: LoyaltyProjectFilterOptionsDto,
+): Promise<GetLoyaltyProjectShort[]> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
@@ -42,16 +46,15 @@ export const getLoyaltyProjects = async (investorId: number | undefined): Promis
       ])
     : [];
 
-  loyaltyProjects.forEach((loyaltyProject) => {
+  const dashboardProjects = loyaltyProjects.map((loyaltyProject) => {
     const questProgressByInvestorProject = questProgressByInvestor.find(
       (aQuestProgress) => aQuestProgress.loyaltyProjectId === loyaltyProject.id,
     );
 
-    const dashboardProject = getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
-
-    response.push(dashboardProject);
+    return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
   });
-  return response;
+
+  return dashboardProjects;
 };
 
 export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number | undefined) => {

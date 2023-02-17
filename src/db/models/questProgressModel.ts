@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { getRepository, In, Raw } from 'typeorm';
 import { QuestProgress } from '../entity';
 
 interface CreateQuestProgress {
@@ -58,6 +58,26 @@ class QuestProgressModel {
         updatedDate: 'ASC',
       },
     });
+  }
+
+  getCountAndGroupByProjectIds(loyaltyProjectIds: number[]) {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .select('questProgress.loyaltyProjectId')
+      .addSelect('count(questProgress.id)')
+      .where(`questProgress.loyaltyProjectId IN (${loyaltyProjectIds})`)
+      .andWhere(`questProgress.createdDate > now() - interval '14 DAYS'`)
+      .groupBy('questProgress.loyaltyProjectId')
+      .getRawMany();
+  }
+
+  getWithRelations() {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
+      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .getMany();
   }
 
   create(createQuestProgress: CreateQuestProgress) {
