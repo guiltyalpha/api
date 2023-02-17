@@ -1342,6 +1342,9 @@
 					"linkTitle": {
 						"type": "string"
 					},
+					"title": {
+						"type": "string"
+					},
 					"shortDescription": {
 						"type": "string"
 					},
@@ -1424,6 +1427,7 @@
 				"required": [
 					"id",
 					"linkTitle",
+					"title",
 					"shortDescription",
 					"projectName",
 					"previewImage",
@@ -2133,7 +2137,7 @@
 						"type": "number",
 						"format": "double"
 					},
-					"whitelistng": {
+					"whitelisting": {
 						"type": "boolean"
 					},
 					"loyaltyProject": {
@@ -2154,7 +2158,8 @@
 					"id",
 					"startPlace",
 					"endPlace",
-					"whitelistng"
+					"whitelisting",
+					"tokenAmountRewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4792,7 +4797,7 @@
 						},
 						"type": "array"
 					},
-					"whitelistng": {
+					"whitelisting": {
 						"type": "boolean"
 					}
 				},
@@ -4837,7 +4842,10 @@
 					"linkTitle": {
 						"type": "string"
 					},
-					"alTokensAmountReward": {
+					"title": {
+						"type": "string"
+					},
+					"tokensAmount": {
 						"type": "number",
 						"format": "double"
 					},
@@ -4909,13 +4917,16 @@
 						"type": "string",
 						"nullable": true
 					},
-					"alTokensAmountReward": {
+					"tokensAmount": {
 						"type": "number",
 						"format": "double"
 					},
 					"linkTitle": {
 						"type": "string",
 						"nullable": true
+					},
+					"title": {
+						"type": "string"
 					},
 					"partnerIds": {
 						"items": {

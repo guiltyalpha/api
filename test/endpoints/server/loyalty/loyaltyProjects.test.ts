@@ -4,7 +4,7 @@ import { Connection, In } from 'typeorm';
 import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
@@ -44,8 +44,8 @@ describe('test server loyalty projects endpoint', () => {
 
     expect(res.statusCode).toBe(200);
 
-    const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
-    const respondedExpiredLoyaltyProject = res.body.all.find((aProject) => aProject.id === expiredLoyaltyProject.id);
+    const respondedActiveLoyaltyProject = res.body.find((aProject) => aProject.id === activeLoyaltyProject.id);
+    const respondedExpiredLoyaltyProject = res.body.find((aProject) => aProject.id === expiredLoyaltyProject.id);
 
     expect(respondedActiveLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(activeLoyaltyProject)));
     expect(respondedExpiredLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(expiredLoyaltyProject)));

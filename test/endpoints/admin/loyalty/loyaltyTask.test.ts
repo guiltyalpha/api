@@ -9,7 +9,7 @@ import { loginCredentials } from '../../../assets/login';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../../assets/loyaltyProject';
 import { dbConnection, TestDb } from '../../../testDb';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, updateAssetLoyaltyTask } from '../../../assets/loyaltyTask';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 import { LoyaltyTask, LoyaltyProject } from '../../../../src/db/entity';
 
 describe('test admin loyalty project endpoints', () => {

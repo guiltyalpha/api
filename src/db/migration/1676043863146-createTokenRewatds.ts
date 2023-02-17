@@ -11,7 +11,7 @@ export class createTokenRewatds1676043863146 implements MigrationInterface {
       `CREATE TABLE "token_amount_reward" ("id" SERIAL NOT NULL, "amount" numeric NOT NULL, "tokenId" integer, "rewardId" integer NOT NULL, CONSTRAINT "PK_5cf42c895888c74c8bb266bae17" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
-      `CREATE TABLE "reward" ("id" SERIAL NOT NULL, "startPlace" numeric NOT NULL, "endPlace" numeric NOT NULL, "whitelistng" numeric NOT NULL, "loyaltyProjectId" integer, CONSTRAINT "PK_a90ea606c229e380fb341838036" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "reward" ("id" SERIAL NOT NULL, "startPlace" numeric NOT NULL, "endPlace" numeric NOT NULL, "loyaltyProjectId" integer, CONSTRAINT "PK_a90ea606c229e380fb341838036" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
       `ALTER TABLE "token_amount_reward" ADD CONSTRAINT "FK_5a676f39181be7b72dfcf527fae" FOREIGN KEY ("tokenId") REFERENCES "token"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,

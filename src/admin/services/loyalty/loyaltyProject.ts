@@ -8,6 +8,7 @@ import { createRewards } from './rewards';
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
   project.projectDescription = data.projectDescription;
+  project.shortDescription = data.shortDescription;
   project.socialDescription = data.socialDescription;
   project.projectName = data.projectName;
   project.linkTitle = data.linkTitle;
@@ -17,8 +18,12 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     project.claimingStartAt = data.claimingStartAt;
   }
 
-  if (data.alTokensAmountReward) {
-    project.tokensAmount = data.alTokensAmountReward;
+  if (data.title) {
+    project.title = data.title;
+  }
+
+  if (data.tokensAmount) {
+    project.tokensAmount = data.tokensAmount;
   }
 
   if (data.claimingStartAt) {

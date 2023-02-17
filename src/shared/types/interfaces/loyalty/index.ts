@@ -46,20 +46,20 @@ enum CommonLoyaltyTaskTypeEnum {
   Partner = 'Partner',
 }
 
-interface Media {
-  discord?: string | null;
-  telegram?: string | null;
-  instagram?: string | null;
-  twitter?: string | null;
-  whitepaper?: string | null;
-  projectSite?: string | null;
-  facebook?: string | null;
-  reddit?: string | null;
-  youtube?: string | null;
-  medium?: string | null;
-  github?: string | null;
-  linkedin?: string | null;
-}
+// interface Media {
+//   discord?: string | null;
+//   telegram?: string | null;
+//   instagram?: string | null;
+//   twitter?: string | null;
+//   whitepaper?: string | null;
+//   projectSite?: string | null;
+//   facebook?: string | null;
+//   reddit?: string | null;
+//   youtube?: string | null;
+//   medium?: string | null;
+//   github?: string | null;
+//   linkedin?: string | null;
+// }
 
 export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
@@ -89,12 +89,25 @@ export enum SuggestionStatus {
 
 interface RewardToken {
   symbol: string;
-  amount: string;
+  amount: number;
 }
 
 export interface Rewards {
   whitelisting?: boolean | undefined;
   tokens: RewardToken[];
+}
+
+export interface RewardTable {
+  place: string;
+  placeRewards: string;
+}
+
+export interface StickyMenuInvestorInfo {
+  socreboard: LoyaltyProjectsScoreboard[];
+  rewardsTable: RewardTable[];
+  place: number;
+  earnedPoints: number;
+  curentPrizePool: Rewards;
 }
 
 export interface LoyaltyProject {
@@ -216,6 +229,7 @@ export interface PartnerProject {
 
 export interface GetLoyaltyProject {
   linkTitle: string;
+  title: string;
   name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
@@ -226,6 +240,7 @@ export interface GetLoyaltyProject {
   claimingEndAt: Date | null;
   projectDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
+  projectInvestorInfo: StickyMenuInvestorInfo;
   // tasks: {
   //   total: number;
   //   done: number;
