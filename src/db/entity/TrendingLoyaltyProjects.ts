@@ -2,7 +2,7 @@ import { Column, JoinColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDa
 import { LoyaltyProject } from './LoyaltyProject';
 
 @Entity()
-export class TradingLoyaltyProjects {
+export class TrendingLoyaltyProjects {
   @PrimaryGeneratedColumn()
   id!: number;
 

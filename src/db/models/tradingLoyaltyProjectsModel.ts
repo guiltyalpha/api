@@ -1,21 +1,21 @@
 import { getRepository } from 'typeorm';
-import { TradingLoyaltyProjects } from '../entity/TradingLoyaltyProjects';
+import { TrendingLoyaltyProjects } from '../entity/TrendingLoyaltyProjects';
 
-class TradingLoyaltyProjectsModel {
+class TrendingLoyaltyProjectsModel {
   create(loyaltyProjectIds: number[]) {
     const tradingRecords = loyaltyProjectIds.map((loyaltyProjectId) =>
-      getRepository(TradingLoyaltyProjects).create({
+      getRepository(TrendingLoyaltyProjects).create({
         loyaltyProjectId,
       }),
     );
 
-    getRepository(TradingLoyaltyProjects).save(tradingRecords);
+    getRepository(TrendingLoyaltyProjects).save(tradingRecords);
   }
 
   async purge() {
-    const records = await getRepository(TradingLoyaltyProjects).find();
-    await getRepository(TradingLoyaltyProjects).remove(records);
+    const records = await getRepository(TrendingLoyaltyProjects).find();
+    await getRepository(TrendingLoyaltyProjects).remove(records);
   }
 }
 
-export const tradingLoyaltyProjectsModel = new TradingLoyaltyProjectsModel();
+export const trendingLoyaltyProjectsModel = new TrendingLoyaltyProjectsModel();

@@ -25,6 +25,7 @@ export const writeCreatingDate = async () => {
 
     if (createdDate !== questProgress.createdDate) {
       log.info(`update created date value`);
+      questProgress.createdDate = createdDate;
       await questProgressModel.update(questProgress);
     }
   }
