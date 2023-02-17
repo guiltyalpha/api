@@ -1,7 +1,7 @@
 import { CalculatedRuleDto } from '../types/interfaces/loyaltyProjectTokensEarnRuleDto';
 import { loyaltyProjectTokensEarnRuleModel } from '../../db/models/loyaltyProjectTokensEarnRuleModel';
 
-export const calculateProfitTable = async (alTokensAmountReward: number): Promise<CalculatedRuleDto[]> => {
+export const calculateProfitTable = async (tokensAmount: number): Promise<CalculatedRuleDto[]> => {
   const response: CalculatedRuleDto[] = [];
   const rules = await loyaltyProjectTokensEarnRuleModel.getAll();
   if (rules) {
@@ -23,8 +23,8 @@ export const calculateProfitTable = async (alTokensAmountReward: number): Promis
         startPlace: rule.startPlace,
         endPlace: rule.endPlace,
       };
-      if (alTokensAmountReward) {
-        calculatedRule.tokenAmount = parseFloat((alTokensAmountReward * (rule.profit / 100)).toFixed(2));
+      if (tokensAmount) {
+        calculatedRule.tokenAmount = parseFloat((tokensAmount * (rule.profit / 100)).toFixed(2));
         calculatedRule.rewardPerPlace = parseFloat((calculatedRule.tokenAmount / numberOfPlces).toFixed(2));
       }
       response.push(calculatedRule);

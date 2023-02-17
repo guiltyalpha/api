@@ -78,7 +78,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
   test('test calculateProfitTable', async () => {
     const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
-    const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
 
     expect(rules).not.toBeNull();
   });
@@ -186,7 +186,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
     const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainInvestorData.referralInfo.id);
 
-    const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
 
     expect(updatedMainReferalInfo.personalVolume).toEqual(rules[0].rewardPerPlace);
     const mainInvestorExpertedGroupVolume =
