@@ -12,6 +12,11 @@ class TrendingLoyaltyProjectsModel {
     getRepository(TrendingLoyaltyProjects).save(tradingRecords);
   }
 
+  async getProjectIds() {
+    const records = await getRepository(TrendingLoyaltyProjects).find();
+    return records.map((aRecord) => aRecord.loyaltyProjectId);
+  }
+
   async purge() {
     const records = await getRepository(TrendingLoyaltyProjects).find();
     await getRepository(TrendingLoyaltyProjects).remove(records);

@@ -203,6 +203,7 @@ export enum LoyaltyProjectTrending {
 }
 
 export interface GetLoyaltyProjectShort {
+  id: number;
   linkTitle: string;
   name: string;
   partnerProjects: PartnerProject[];

@@ -23,6 +23,7 @@ import {
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { LoyaltyProjectFilterOptionsDto } from '../../types/dto/loyalty/LoyaltyProjectFilterOptionsDto';
+import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';
 const log = logger(__filename);
 
 export const getLoyaltyProjects = async (
@@ -32,7 +33,6 @@ export const getLoyaltyProjects = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
-  const response: GetLoyaltyProjectShort[] = [];
   const loyaltyProjects = await loyaltyProjectModel.getAllFull();
 
   const investor = await investorModel.getByInvestorId(investorId);
@@ -46,13 +46,22 @@ export const getLoyaltyProjects = async (
       ])
     : [];
 
-  const dashboardProjects = loyaltyProjects.map((loyaltyProject) => {
+  let dashboardProjects: GetLoyaltyProjectShort[] = loyaltyProjects.map((loyaltyProject) => {
     const questProgressByInvestorProject = questProgressByInvestor.find(
       (aQuestProgress) => aQuestProgress.loyaltyProjectId === loyaltyProject.id,
     );
 
     return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
   });
+
+  if (filterOptions) {
+    if (filterOptions.trending)
+      dashboardProjects = await filterTrendingProjects(dashboardProjects, filterOptions.trending);
+
+    if (filterOptions.reward) dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
+
+    if (filterOptions.status) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
+  }
 
   return dashboardProjects;
 };
@@ -120,6 +129,7 @@ function getBaseProjectInfo(
   });
 
   const project = {
+    id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     name: loyaltyProject.projectName,
     startAt: loyaltyProject.startAt,
