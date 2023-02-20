@@ -51,6 +51,17 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
       .getMany();
   }
+  getFullBtTitle(title: string) {
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
+      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
+      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
+      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .where(`loyaltyProject.title = :title`, { title })
+      .getMany();
+  }
 
   create(loyaltyProject: LoyaltyProject) {
     return getRepository(LoyaltyProject).save(loyaltyProject);

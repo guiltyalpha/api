@@ -23,6 +23,7 @@ import {
   RewardTable,
   StickyMenuInvestorInfo,
   LoyaltyProjectFilterOptions,
+  GetLoyaltyProjectsResponse,
 } from '../../../shared/types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -33,11 +34,14 @@ export const getLoyaltyProjects = async (
   investorId: number | undefined,
   filterOptions: LoyaltyProjectFilterOptions,
   page: number,
-): Promise<GetLoyaltyProjectShort[]> => {
+  searchTitle: string | undefined,
+): Promise<GetLoyaltyProjectsResponse> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
-  const loyaltyProjects = await loyaltyProjectModel.getAllFull();
+  const loyaltyProjects = searchTitle
+    ? await loyaltyProjectModel.getFullBtTitle(searchTitle)
+    : await loyaltyProjectModel.getAll();
 
   const investor = await investorModel.getByInvestorId(investorId);
 
@@ -67,7 +71,10 @@ export const getLoyaltyProjects = async (
 
   const paginationIndex = page === 1 ? 0 : (page - 1) * 9;
 
-  return dashboardProjects.slice(paginationIndex, paginationIndex + 9);
+  return {
+    loyaltyProjects: dashboardProjects.slice(paginationIndex, paginationIndex + 9),
+    projectsTitle: loyaltyProjects.filter((aProject) => aProject.title).map((aProject) => aProject.title),
+  };
 };
 
 export const getLoyaltyProject = async (
