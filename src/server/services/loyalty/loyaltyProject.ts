@@ -142,18 +142,21 @@ function getBaseProjectInfo(
   return project;
 }
 
-function defineProjectStatus(loyaltyProject: LoyaltyProject, allTasksDoneStatus): LoyaltyProjectStatuses {
+function defineProjectStatus(
+  loyaltyProject: LoyaltyProject,
+  allTasksDoneStatus: { total: number; done: number },
+): LoyaltyProjectStatuses {
   const now = new Date(Date.now());
   let status: LoyaltyProjectStatuses = LoyaltyProjectStatuses.Soon;
   if (loyaltyProject.startAt == null || loyaltyProject.startAt > now) {
     status = LoyaltyProjectStatuses.Soon;
-  } else if (loyaltyProject.endAt <= now && allTasksDoneStatus.total == allTasksDoneStatus.done) {
+  } else if (allTasksDoneStatus.total === allTasksDoneStatus.done) {
     status = LoyaltyProjectStatuses.Done;
-  } else if (loyaltyProject.endAt <= now && !allTasksDoneStatus.total == allTasksDoneStatus.done) {
+  } else if (loyaltyProject.endAt <= now) {
     status = LoyaltyProjectStatuses.Expired;
-  } else if (loyaltyProject.startAt <= now && now <= loyaltyProject.endAt && allTasksDoneStatus.length > 0) {
+  } else if (loyaltyProject.startAt <= now && now <= loyaltyProject.endAt && allTasksDoneStatus.done > 0) {
     status = LoyaltyProjectStatuses.Participating;
-  } else if (loyaltyProject.startAt <= now && now <= loyaltyProject.endAt && allTasksDoneStatus.length === 0) {
+  } else if (loyaltyProject.startAt <= now && now <= loyaltyProject.endAt && allTasksDoneStatus.done === 0) {
     status = LoyaltyProjectStatuses.Active;
   }
   return status;
