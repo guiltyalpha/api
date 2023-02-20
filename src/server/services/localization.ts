@@ -8,13 +8,13 @@ export const getLocalization = async (objId: string, language?: string) => {
   const $log = log.child({ traceId: objId, method: 'getLocalization' });
   $log.trace('getLocalization');
   return await getRepository(Localization)
-    .findOneOrFail({
+    .findOne({
       where: {
         objId: objId,
         lang: language,
       },
     })
     .then((data) => {
-      return data.body;
+      if (data) return data.body;
     });
 };

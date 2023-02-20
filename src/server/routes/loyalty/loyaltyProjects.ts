@@ -1,9 +1,11 @@
 import { Router } from 'express';
+import { bodyValidator } from '../../../shared/helpers/bodyValidator';
 
 import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
+import { LoyaltyProjectFilterOptionsDto } from '../../types/dto/loyalty/LoyaltyProjectFilterOptionsDto';
 
 export const loyaltyProject = Router();
 
@@ -12,8 +14,12 @@ const { APP_SECRET } = getConfig();
 loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const events = await getLoyaltyProjects(investorId);
-    res.send(events);
+    const filterOptions = await bodyValidator(LoyaltyProjectFilterOptionsDto, req.query);
+
+    const paginationStartIndex = isNaN(Number(req.query.paginationIndex)) ? 0 : Number(req.query.paginationIndex);
+
+    const loyaltyProjects = await getLoyaltyProjects(investorId, filterOptions, paginationStartIndex);
+    res.send(loyaltyProjects);
   } catch (err) {
     next(err);
   }

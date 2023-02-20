@@ -38,11 +38,16 @@ import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
+import { PartnerProject } from './PartnerProject';
 import { QuestProgress } from './QuestProgress';
 import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
+import { Reward } from './Reward';
+import { Token } from './Token';
+import { TokenAmountReward } from './TokenAmountReward';
+import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 
 export const entities = [
   AuthToken,
@@ -85,11 +90,16 @@ export const entities = [
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  PartnerProject,
   QuestProgress,
   QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  Token,
+  Reward,
+  TokenAmountReward,
+  TrendingLoyaltyProjects,
 ];
 
 export {
@@ -132,9 +142,14 @@ export {
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  PartnerProject,
   QuestProgress,
   QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  Token,
+  Reward,
+  TokenAmountReward,
+  TrendingLoyaltyProjects,
 };

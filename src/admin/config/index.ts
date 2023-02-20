@@ -25,6 +25,11 @@ class ConfigDto extends MainConfigDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
+  DEFAULT_PARTNER_PROJECT_LOGO!: string;
+
+  @Expose()
+  @IsString()
   @IsNotEmpty()
   UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
 
@@ -52,6 +57,10 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   SET_AG_TOKENS_AVAILABLE_TO_CLAIM!: string;
+
+  @Expose()
+  @IsString()
+  UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD!: string;
 }
 
 export const getConfig = (): ConfigDto => {
