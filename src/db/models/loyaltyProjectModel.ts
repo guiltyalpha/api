@@ -6,7 +6,7 @@ class LoyaltyProjectModel {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .where('loyaltyProject.endAt <= now()')
-      .andWhere('loyaltyProject.alTokensAmountReward > 0')
+      .andWhere('loyaltyProject.tokensAmount > 0')
       .andWhere('loyaltyProject.complited = :complited', { complited: false })
       .leftJoinAndSelect('loyaltyProject.questProgresses', 'qp')
       .getMany();
