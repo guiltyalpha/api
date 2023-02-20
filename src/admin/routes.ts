@@ -558,6 +558,7 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
             "questProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestProgress"},"required":true},
             "tokensStorageHistories": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
+            "trendingLoyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"TrendingLoyaltyProjects"},"required":true},
             "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
             "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"Reward"},"required":true},
         },
@@ -635,6 +636,7 @@ const models: TsoaRoute.Models = {
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
             "updatedDate": {"dataType":"datetime","required":true},
+            "createdDate": {"dataType":"datetime","required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"}},
             "questCompletedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTasks"}},
             "questCompletedFulfilledTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedFulfilledTasks"}},
@@ -751,6 +753,17 @@ const models: TsoaRoute.Models = {
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
             "tokensStorageHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TrendingLoyaltyProjects": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
+            "loyaltyProjectId": {"dataType":"double","required":true},
+            "updatedDate": {"dataType":"datetime","required":true},
         },
         "additionalProperties": false,
     },
@@ -3775,12 +3788,12 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/admin/loyalty-project-progresses/recalculate',
+        app.post('/admin/loyalty-project-progresses/write-creating-date',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController)),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.recalculate)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.reWrite)),
 
-            function LoyaltyProjectProgressesController_recalculate(request: any, response: any, next: any) {
+            function LoyaltyProjectProgressesController_reWrite(request: any, response: any, next: any) {
             const args = {
             };
 
@@ -3793,7 +3806,32 @@ export function RegisterRoutes(app: express.Router) {
                 const controller = new LoyaltyProjectProgressesController();
 
 
-              const promise = controller.recalculate.apply(controller, validatedArgs as any);
+              const promise = controller.reWrite.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/loyalty-project-progresses/update-trending-projects',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.updateTrendingProjects)),
+
+            function LoyaltyProjectProgressesController_updateTrendingProjects(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectProgressesController();
+
+
+              const promise = controller.updateTrendingProjects.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
