@@ -46,43 +46,8 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsOptional()
-  GOOGLE_TRANSLATE_DEV_KEY_ID!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  GOOGLE_TRANSLATE_DEV_KEY!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
   GOOGLE_TRANSLATE_DEV_CLIENT_EMAIL!: string;
 
-  @Expose()
-  @IsString()
-  @IsOptional()
-  GOOGLE_TRANSLATE_DEV_CLIENT_ID!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  GOOGLE_TRANSLATE_DEV_AUTH_URI!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  GOOGLE_TRANSLATE_DEV_TOKEN_URI!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  GOOGLE_TRANSLATE_DEV_AUTH!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  GOOGLE_TRANSLATE_DEV_CLIENT!: string;
-  
   @Expose()
   @IsString()
   @IsOptional()
