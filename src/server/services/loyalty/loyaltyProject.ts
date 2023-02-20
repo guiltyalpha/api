@@ -218,21 +218,21 @@ async function generateInvestorInfo(
   loyaltyProject: LoyaltyProject,
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
-  const socreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
+  const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
 
   const rewardsTable: RewardTable[] = getRewardsTable(loyaltyProject.rewards);
   const projectEnded = loyaltyProject.endAt < new Date(Date.now());
   const curentPrizePool = getRewardsCurrentPizePool(
     loyaltyProject.rewards,
-    socreboardInfo.userInfo?.place,
+    scoreboardInfo.userInfo?.place,
     projectEnded,
   );
 
   const resounse: StickyMenuInvestorInfo = {
-    socreboard: socreboardInfo.scoreboard,
+    scoreboard: scoreboardInfo.scoreboard,
     rewardsTable,
-    place: socreboardInfo.userInfo?.place || 0,
-    earnedPoints: socreboardInfo.userInfo?.earnedPoints || 0,
+    place: scoreboardInfo.userInfo?.place || 0,
+    earnedPoints: scoreboardInfo.userInfo?.earnedPoints || 0,
     curentPrizePool,
   };
 
