@@ -32,6 +32,7 @@ const log = logger(__filename);
 export const getLoyaltyProjects = async (
   investorId: number | undefined,
   filterOptions: LoyaltyProjectFilterOptionsDto,
+  paginationIndex: number,
 ): Promise<GetLoyaltyProjectShort[]> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
@@ -60,13 +61,11 @@ export const getLoyaltyProjects = async (
   if (filterOptions) {
     if (filterOptions.trending)
       dashboardProjects = await filterTrendingProjects(dashboardProjects, filterOptions.trending);
-
     if (filterOptions.reward) dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
-
     if (filterOptions.status) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
   }
 
-  return dashboardProjects;
+  return dashboardProjects.slice(paginationIndex, paginationIndex + 9);
 };
 
 export const getLoyaltyProject = async (

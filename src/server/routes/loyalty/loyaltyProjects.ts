@@ -16,7 +16,9 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const filterOptions = await bodyValidator(LoyaltyProjectFilterOptionsDto, req.query);
 
-    const loyaltyProjects = await getLoyaltyProjects(investorId, filterOptions);
+    const paginationStartIndex = isNaN(Number(req.query.paginationIndex)) ? 0 : Number(req.query.paginationIndex);
+
+    const loyaltyProjects = await getLoyaltyProjects(investorId, filterOptions, paginationStartIndex);
     res.send(loyaltyProjects);
   } catch (err) {
     next(err);
