@@ -38,8 +38,6 @@ export const getLoyaltyProjectsScoreboardByProject = async (
           ? walletShortener(aProgressRecord.investor.wallet)
           : `default_${aProgressRecord.investor.id}`),
       earnedPoints: aProgressRecord.earnedPoints,
-      //projectTasksCount: getProjectTasksCount(loyaltyProject),
-      //completedProjectTasksCount: calculateCountOfCompletedTasks(aProgressRecord),
     });
   });
 
@@ -54,9 +52,9 @@ export const getLoyaltyProjectsScoreboardByProject = async (
             ? walletShortener(investorProgress.investor.wallet)
             : `default_${investorProgress.investor.id}`),
         earnedPoints: investorProgress?.earnedPoints || 0,
-        //projectTasksCount: getProjectTasksCount(loyaltyProject),
-        //completedProjectTasksCount: investorProgress ? calculateCountOfCompletedTasks(investorProgress) : 0,
       };
+      response.userInfo.place =
+        response.scoreboard.find((investor) => investor.wallet === response.userInfo?.wallet)?.place || 0;
     }
   }
 
@@ -66,6 +64,6 @@ export const getLoyaltyProjectsScoreboardByProject = async (
 const walletShortener = (wallet: string | undefined) =>
   wallet ? `${wallet.slice(0, 4)}...${wallet.slice(-4)}` : 'empty';
 
-const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
-  return loyaltyProject.loyaltyTasks?.length || 0;
-};
+// const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
+//   return loyaltyProject.loyaltyTasks?.length || 0;
+// };

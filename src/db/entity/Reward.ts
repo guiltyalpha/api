@@ -21,7 +21,7 @@ export class Reward {
     nullable: false,
     default: false,
   })
-  whitelistng!: boolean;
+  whitelisting!: boolean;
 
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
@@ -30,5 +30,5 @@ export class Reward {
   loyaltyProjectId?: number;
 
   @OneToMany(() => TokenAmountReward, (tar) => tar.reward)
-  tokenAmountRewards?: TokenAmountReward[];
+  tokenAmountRewards!: TokenAmountReward[];
 }

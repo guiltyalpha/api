@@ -79,8 +79,9 @@ describe('test server loyalty projects endpoint', () => {
       .set('Authorization', 'bearer ' + bearer);
 
     expect(res.statusCode).toBe(200);
-    const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
-    const respondedExpiredLoyaltyProject = res.body.all.find((aProject) => aProject.id === expiredLoyaltyProject.id);
+
+    const respondedActiveLoyaltyProject = res.body.find((aProject) => aProject.id === activeLoyaltyProject.id);
+    const respondedExpiredLoyaltyProject = res.body.find((aProject) => aProject.id === expiredLoyaltyProject.id);
 
     expect(respondedActiveLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(activeLoyaltyProject)));
     expect(respondedExpiredLoyaltyProject).toEqual(expect.objectContaining(frontendLoyaltyTask(expiredLoyaltyProject)));

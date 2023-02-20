@@ -11,8 +11,9 @@ export class CreateLoyaltyProjectDto {
   claimingEndAt?: Date;
   shortDescription!: string;
   linkTitle!: string;
-  alTokensAmountReward?: number;
-  languages!: Array<string>;
+  languages?: Array<string>;
+  title?: string;
+  tokensAmount?: number;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
   partnerIds!: number[];
   rewards?: CreateOrReplaceRewardsDto[];
@@ -27,8 +28,9 @@ export class UpdateLoyaltyProjectDto {
   claimingStartAt?: Date;
   claimingEndAt?: Date;
   shortDescription?: string | null;
-  alTokensAmountReward?: number;
+  tokensAmount?: number;
   linkTitle?: string | null;
+  title?: string;
   partnerIds?: number[];
   rewards?: CreateOrReplaceRewardsDto[];
 }

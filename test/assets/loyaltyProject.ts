@@ -5,11 +5,12 @@ export enum AssetLoyaltyProjectType {
   Active = 'active',
 }
 
-export const createLoyaltyProject = (projectType: AssetLoyaltyProjectType) => {
+export const createLoyaltyProject = (projectType: AssetLoyaltyProjectType, partners?) => {
   return {
     ...baseInfo,
     ...uniqueCreatingInfo(projectType),
     ...getDates(projectType),
+    partnerProjects: partners || [],
   };
 };
 
@@ -17,6 +18,23 @@ export const updatedLoyaltyProject = {
   projectDescription: 'updatedTestLoyaltyProjectDescription',
   backgroundImage: 'updatedTestBackgroundImage',
   avatar: 'updatedTestAvatar',
+};
+
+export const expectedLoyaltyProject = (
+  loyaltyProject: LoyaltyProject,
+  status?: string | undefined,
+  rewards?: any | undefined,
+) => {
+  return {
+    startAt: loyaltyProject.startAt.toISOString(),
+    endAt: loyaltyProject.endAt.toISOString(),
+    linkTitle: loyaltyProject.linkTitle,
+    name: loyaltyProject.projectName,
+    partnerProjects: [],
+    rewards,
+    status,
+    title: loyaltyProject.title,
+  };
 };
 
 export const frontendLoyaltyTask = (
@@ -71,7 +89,7 @@ const baseInfo = {
   shortDescription: 'string',
   previewImage: 'string',
   complited: false,
-  alTokensAmountReward: 1000,
+  tokensAmount: 1000,
 };
 
 const getDates = (type: AssetLoyaltyProjectType) => {
