@@ -1695,7 +1695,7 @@ const models: TsoaRoute.Models = {
             "startPlace": {"dataType":"double","required":true},
             "endPlace": {"dataType":"double","required":true},
             "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"TokenAmount"},"required":true},
-            "whitelisting": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"undefined"}]},
+            "whitelisting": {"dataType":"boolean"},
         },
         "additionalProperties": false,
     },
