@@ -25,6 +25,7 @@ import { DiscordUser } from './DiscordUser';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
+import { Localization } from './Localization';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
@@ -69,6 +70,7 @@ export const entities = [
   LoyaltyProject,
   LoyaltyProjectProgress,
   LoyaltyTask,
+  Localization,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
@@ -119,6 +121,7 @@ export {
   LoyaltyProject,
   LoyaltyProjectProgress,
   LoyaltyTask,
+  Localization,
   AnalyticsEvent,
   BrowserData,
   PersonalData,

@@ -15,6 +15,9 @@ import {
   SuggestionLoyaltyTaskBody,
   TweetTwitterLoyaltyTaskBody,
   VisitLinkLoyaltyTaskBody,
+  SignUpLoyaltyTaskBody,
+  WatchVideoLoyaltyTaskBody,
+  CompleteOnboardingLoyaltyTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -35,6 +38,9 @@ export enum LoyaltyTaskType {
   RoleDiscord = 'roleDiscord',
   Partner = 'partner',
   JoinTelegram = 'joinTelegram',
+  SignUp = 'signUp',
+  WatchVideo = 'watchVideo',
+  CompletedOnboarding = 'completedOnboarding',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -44,22 +50,23 @@ enum CommonLoyaltyTaskTypeEnum {
   Suggestions = 'Suggestions',
   SocialInteraction = 'Social interaction',
   Partner = 'Partner',
+  Onboarding = 'Onboarding',
 }
 
-interface Media {
-  discord?: string | null;
-  telegram?: string | null;
-  instagram?: string | null;
-  twitter?: string | null;
-  whitepaper?: string | null;
-  projectSite?: string | null;
-  facebook?: string | null;
-  reddit?: string | null;
-  youtube?: string | null;
-  medium?: string | null;
-  github?: string | null;
-  linkedin?: string | null;
-}
+// interface Media {
+//   discord?: string | null;
+//   telegram?: string | null;
+//   instagram?: string | null;
+//   twitter?: string | null;
+//   whitepaper?: string | null;
+//   projectSite?: string | null;
+//   facebook?: string | null;
+//   reddit?: string | null;
+//   youtube?: string | null;
+//   medium?: string | null;
+//   github?: string | null;
+//   linkedin?: string | null;
+// }
 
 export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
@@ -79,6 +86,9 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.JoinTelegram]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
+  [LoyaltyTaskType.SignUp]: CommonLoyaltyTaskTypeEnum.Onboarding,
+  [LoyaltyTaskType.WatchVideo]: CommonLoyaltyTaskTypeEnum.Onboarding,
+  [LoyaltyTaskType.CompletedOnboarding]: CommonLoyaltyTaskTypeEnum.Onboarding,
 };
 
 export enum SuggestionStatus {
@@ -89,12 +99,25 @@ export enum SuggestionStatus {
 
 interface RewardToken {
   symbol: string;
-  amount: string;
+  amount: number;
 }
 
 export interface Rewards {
   whitelisting?: boolean | undefined;
   tokens: RewardToken[];
+}
+
+export interface RewardTable {
+  place: string;
+  placeRewards: string;
+}
+
+export interface StickyMenuInvestorInfo {
+  socreboard: LoyaltyProjectsScoreboard[];
+  rewardsTable: RewardTable[];
+  place: number;
+  earnedPoints: number;
+  curentPrizePool: Rewards;
 }
 
 export interface LoyaltyProject {
@@ -186,7 +209,6 @@ export enum LoyaltyTaskStatus {
 
 export enum LoyaltyProjectStatuses {
   Soon = 'Soon',
-  Done = 'Done',
   Expired = 'Expired',
   Participating = 'Participating',
   Active = 'Active',
@@ -227,6 +249,7 @@ export interface PartnerProject {
 
 export interface GetLoyaltyProject {
   linkTitle: string;
+  title: string;
   name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
@@ -237,6 +260,7 @@ export interface GetLoyaltyProject {
   claimingEndAt: Date | null;
   projectDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
+  projectInvestorInfo: StickyMenuInvestorInfo;
   // tasks: {
   //   total: number;
   //   done: number;
@@ -255,6 +279,7 @@ export interface LoyaltyTaskDashboard {
   startAt?: Date;
   endAt?: Date;
   type: LoyaltyTaskType;
+  isOnboardingTask: boolean;
   body: any;
   status: LoyaltyTaskStatus;
 }
@@ -266,6 +291,7 @@ export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard
 export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;
+  place?: number;
   // projectTasksCount: number;
   // completedProjectTasksCount: number;
 }
@@ -300,4 +326,7 @@ export type LoyaltyTaskBody =
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody
   | PartnerLoyaltyTaskBody
-  | JoinTelegramLoyaltyTaskBody;
+  | JoinTelegramLoyaltyTaskBody
+  | SignUpLoyaltyTaskBody
+  | WatchVideoLoyaltyTaskBody
+  | CompleteOnboardingLoyaltyTaskBody;

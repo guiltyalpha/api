@@ -8,6 +8,7 @@ import { createRewards } from './rewards';
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
   project.projectDescription = data.projectDescription;
+  project.shortDescription = data.shortDescription;
   project.socialDescription = data.socialDescription;
   project.projectName = data.projectName;
   project.linkTitle = data.linkTitle;
@@ -17,8 +18,12 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     project.claimingStartAt = data.claimingStartAt;
   }
 
-  if (data.alTokensAmountReward) {
-    project.tokensAmount = data.alTokensAmountReward;
+  if (data.title) {
+    project.title = data.title;
+  }
+
+  if (data.tokensAmount) {
+    project.tokensAmount = data.tokensAmount;
   }
 
   if (data.claimingStartAt) {
@@ -53,8 +58,9 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     await createRewards(data?.rewards, savedProject.id);
   }
 
-  const fullProject = await loyaltyProjectModel.getById(savedProject.id);
-  return fullProject;
+  loyaltyProject.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+
+  return { projectId: savedProject.id, localizationId: savedProject.localizationId };
 };
 
 export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {

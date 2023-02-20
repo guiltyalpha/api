@@ -3,7 +3,6 @@ import { Connection } from 'typeorm';
 
 import { handleCompletedLoyaltyProjects } from '../../src/admin/services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from '../../src/admin/services/loyalty/setTokensAvailableToClaim';
-import { getInvestorInfo } from '../../src/server/services/investor';
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 
 import { createInvestor } from '../helpers/createInvestor';
@@ -79,7 +78,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
   test('test calculateProfitTable', async () => {
     const loyaltyProject = createLoyaltyProject(AssetLoyaltyProjectType.Expired);
-    const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
 
     expect(rules).not.toBeNull();
   });
@@ -176,8 +175,6 @@ describe('test loyaltyProjectCompliteHandler', () => {
     // RUN TESTED UNIT
     await handleCompletedLoyaltyProjects();
 
-    await getInvestorInfo(mainInvestorData.investor.id);
-
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
     expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
     const emptyStorages = tokenStorages.find((ts) => {
@@ -189,7 +186,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
     const updatedMainReferalInfo: ReferralInfo = await db.findOneById(ReferralInfo, mainInvestorData.referralInfo.id);
 
-    const rules = await calculateProfitTable(loyaltyProject.alTokensAmountReward);
+    const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
 
     expect(updatedMainReferalInfo.personalVolume).toEqual(rules[0].rewardPerPlace);
     const mainInvestorExpertedGroupVolume =

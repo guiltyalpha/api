@@ -19,11 +19,23 @@ export class LoyaltyProject {
   linkTitle!: string;
 
   @Column('varchar', {
+    unique: true,
+    nullable: true,
+  })
+  title!: string;
+
+  @Column('varchar', {
     // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })
   shortDescription!: string;
+
+  @Column('varchar', {
+    unique: false,
+    nullable: true,
+  })
+  localizationId!: string;
 
   @Column('varchar', {
     unique: false,
