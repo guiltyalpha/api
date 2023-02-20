@@ -208,20 +208,26 @@ export enum LoyaltyTaskStatus {
 }
 
 export enum LoyaltyProjectStatuses {
-  Soon = 'Soon',
-  Expired = 'Expired',
-  Participating = 'Participating',
-  Active = 'Active',
+  Soon = 'soon',
+  Expired = 'expired',
+  Participating = 'participating',
+  Active = 'active',
 }
 
 export enum LoyaltyProjectRewards {
-  Token = 'Token',
-  NFT = 'NFT',
-  Whitelist = 'Whitelist',
+  Token = 'token',
+  NFT = 'nft',
+  Whitelist = 'whitelist',
 }
 export enum LoyaltyProjectTrending {
-  Trending = 'Trending',
-  Newest = 'Newest',
+  Trending = 'trending',
+  Newest = 'newest',
+}
+
+export interface LoyaltyProjectFilterOptions {
+  trending: LoyaltyProjectTrending[];
+  reward: LoyaltyProjectRewards[];
+  status: LoyaltyProjectStatuses[];
 }
 
 export interface GetLoyaltyProjectShort {
