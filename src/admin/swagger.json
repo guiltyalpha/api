@@ -1508,6 +1508,12 @@
 						},
 						"type": "array"
 					},
+					"trendingLoyaltyProjects": {
+						"items": {
+							"$ref": "#/components/schemas/TrendingLoyaltyProjects"
+						},
+						"type": "array"
+					},
 					"partnerProjects": {
 						"items": {
 							"$ref": "#/components/schemas/PartnerProject"
@@ -1539,6 +1545,7 @@
 					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
+					"trendingLoyaltyProjects",
 					"partnerProjects",
 					"rewards"
 				],
@@ -1768,6 +1775,10 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
+					},
 					"suggestions": {
 						"items": {
 							"$ref": "#/components/schemas/Suggestion"
@@ -1800,7 +1811,8 @@
 					"loyaltyProjectId",
 					"investor",
 					"investorId",
-					"updatedDate"
+					"updatedDate",
+					"createdDate"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2122,6 +2134,33 @@
 					"id",
 					"amount",
 					"tokensStorageHistory"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TrendingLoyaltyProjects": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"updatedDate"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -8838,15 +8877,35 @@
 				]
 			}
 		},
-		"/admin/loyalty-project-progresses/recalculate": {
+		"/admin/loyalty-project-progresses/write-creating-date": {
 			"post": {
-				"operationId": "Recalculate",
+				"operationId": "ReWrite",
 				"responses": {
 					"204": {
 						"description": "No content"
 					}
 				},
-				"description": "Transfer progresses",
+				"description": "writeCreatingDate",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/admin/loyalty-project-progresses/update-trending-projects": {
+			"post": {
+				"operationId": "UpdateTrendingProjects",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "writeCreatingDate",
 				"tags": [
 					"loyalty-project"
 				],
