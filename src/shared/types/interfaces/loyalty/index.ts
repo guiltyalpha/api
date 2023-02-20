@@ -240,6 +240,10 @@ export interface GetLoyaltyProjectShort {
   startAt: Date | null;
   endAt: Date | null;
 }
+export interface GetLoyaltyProjectsResponse {
+  loyaltyProjects: GetLoyaltyProjectShort[];
+  projectsTitle: string[];
+}
 
 export interface Token {
   total: number;
