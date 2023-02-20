@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { QuestProgress, Suggestion } from '../../../db/entity';
+import { QuestProgress } from '../../../db/entity';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
@@ -11,23 +11,18 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
 
   const progresses = await getRepository(QuestProgress).find({
     where: { loyaltyProjectId: id },
-    relations: ['investor'],
+    relations: ['investor', 'suggestions'],
   });
 
   for (const progress of progresses) {
     const suggestionTasks: any[] = [];
-    const suggestions = await getRepository(Suggestion).find({
-      where: { loyaltyProjectProgressId: progress.id },
+    progress.suggestions?.forEach((task) => {
+      suggestionTasks.push({
+        Email: task.email,
+        description: task.description,
+      });
     });
-    suggestions.forEach((task) => {
-      if (task.loyaltyProjectProgressId == progress.id) {
-        suggestionTasks.push({
-          Email: task.email,
-          description: task.description,
-        });
-      }
-    });
-    console.log(suggestionTasks);
+
     const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
