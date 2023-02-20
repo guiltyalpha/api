@@ -224,6 +224,12 @@ export enum LoyaltyProjectTrending {
   Newest = 'Newest',
 }
 
+export interface LoyaltyProjectFilterOptions {
+  trending: LoyaltyProjectTrending[];
+  reward: LoyaltyProjectRewards[];
+  status: LoyaltyProjectStatuses[];
+}
+
 export interface GetLoyaltyProjectShort {
   id: number;
   linkTitle: string;
