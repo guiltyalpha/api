@@ -5,6 +5,7 @@ import {
   Investor,
   LoyaltyProject,
   LoyaltyProjectProgress,
+
   LoyaltyTask,
   Token,
   Reward,
@@ -14,9 +15,9 @@ import {
 
 import { server } from '../../../../src/server/app';
 import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
-import { getAuthToken, testWallet } from '../../../assets/authToken';
-import { AssetLoyaltyProjectType, createLoyaltyProject, expectedLoyaltyProject } from '../../../assets/loyaltyProject';
-import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
+import { getAuthToken } from '../../../assets/authToken';
+import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../../assets/loyaltyProject';
+import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 import { busdToken } from '../../../assets/token';
 import { createRewards } from '../../../assets/rewards';
 import { createTokenAmountRewards } from '../../../assets/tokenAmountsRewards';

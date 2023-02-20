@@ -11,6 +11,7 @@ export class CreateLoyaltyProjectDto {
   claimingEndAt?: Date;
   shortDescription!: string;
   linkTitle!: string;
+  languages?: Array<string>;
   title?: string;
   tokensAmount?: number;
   loyaltyTasks?: CreateLoyaltyTaskDto[];

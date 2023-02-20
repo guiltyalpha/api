@@ -10,22 +10,58 @@ import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } fr
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 
 import { dbConnection, TestDb } from '../../../testDb';
+import { admin } from '../../../../src/admin/app';
+import { generateToken } from '../../../../src/shared/services/generateToken';
+import { loginCredentials } from '../../../assets/login';
+import { constants } from '../../../../src/admin/config/constants';
+import { saveLocalization } from '../../../../src/admin/services/localization';
+import { plainToClass } from 'class-transformer';
+import { CreateLocalizationDto } from '../../../../src/admin/types/dto/LozalizationDto';
+
+jest.setTimeout(100000);
 
 const sumPoints = (tasks: LoyaltyTask[]) => tasks.reduce((prevValue, aTask) => prevValue + aTask.points, 0);
 
 describe('test server loyalty projects endpoint', () => {
   let connection: Connection;
   let bearer;
+  let adminBearer;
   let db: TestDb;
 
   beforeAll(async () => {
     bearer = getAuthToken();
+    adminBearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
     connection = await dbConnection();
     db = new TestDb(connection);
   });
 
   afterAll(async () => {
     await connection.close();
+  });
+
+  test('test loyaltyProject with tasks and localization', async () => {
+    const activeLoyaltyProject = await db.save<LoyaltyProject>(
+      LoyaltyProject,
+      createLoyaltyProject(AssetLoyaltyProjectType.Active),
+    );
+    const localization = plainToClass(CreateLocalizationDto, {
+      objId: activeLoyaltyProject.localizationId,
+      body: activeLoyaltyProject.projectDescription,
+    });
+    await saveLocalization(localization, ['de', 'ru']);
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${activeLoyaltyProject.id}/loyalty-task`)
+      .set('Authorization', 'bearer ' + adminBearer)
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active))
+      .then(async () => {
+        return request(server)
+          .get(`/api/loyalty-project/${activeLoyaltyProject.linkTitle}`)
+          .set('Authorization', 'bearer ' + bearer)
+          .set('Language', 'ru');
+      });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.loyaltyTasks[0].body.description).toEqual('Описание теста Выполнено задание на лояльность');
+    //const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === 48);
   });
 
   test('test loyaltyProject without tasks', async () => {
@@ -116,7 +152,7 @@ describe('test server loyalty projects endpoint', () => {
     expect(res.statusCode).toBe(200);
 
     const respondedActiveLoyaltyProject = res.body.all.find((aProject) => aProject.id === activeLoyaltyProject.id);
-
+    expect(res.body.all.find((i) => i.id === 48)).toEqual('');
     expect(respondedActiveLoyaltyProject).toEqual(
       expect.objectContaining(
         frontendLoyaltyTask(

@@ -12,6 +12,12 @@ import { getLoyaltyProjectRewards, createOrReplaceRewards } from '../../../servi
 
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
 import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
+import { plainToClass } from 'class-transformer';
+import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
+import { saveLocalization } from '../../../services/localization';
+import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
+import { getRepository } from 'typeorm';
+import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -30,13 +36,60 @@ export class LoyaltyProjectController extends Controller {
   }
 
   /**
+   * Create localization og existing projects
+   */
+  @Post('localize/')
+  public async localizeProjects(@Body() data: { languages: Array<string> }) {
+    const loyaltyProjects = await getLoyaltyProjects();
+    for (const project of loyaltyProjects) {
+      if (!project.localizationId || project.localizationId === '') {
+        project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+      }
+      await getRepository(LoyaltyProject).save(project);
+      const projectLocalization = plainToClass(CreateLocalizationDto, {
+        objId: project.localizationId,
+        body: project.projectDescription,
+      });
+      await saveLocalization(projectLocalization, data.languages);
+      if (project.loyaltyTasks != undefined) {
+        if (project.loyaltyTasks.length > 0) {
+          for (const task of project.loyaltyTasks) {
+            if (task.localizationId === null) {
+              task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+              await getRepository(LoyaltyTask).save(task);
+              const taskLocalization = plainToClass(CreateLocalizationDto, {
+                objId: task.localizationId,
+                body: task.body.description,
+              });
+              await saveLocalization(taskLocalization, data.languages);
+            }
+          }
+        }
+      }
+    }
+  }
+  /**
    * Create new project
    */
   @Post()
   public async createLoyaltyProject(@Body() createProjectDto: CreateLoyaltyProjectDto) {
     const project = await createLoyaltyProject(createProjectDto);
-
-    return project;
+    const projectLocalization = plainToClass(CreateLocalizationDto, {
+      objId: project.localizationId,
+      body: createProjectDto.projectDescription,
+    });
+    await saveLocalization(projectLocalization, createProjectDto.languages);
+    if (createProjectDto?.loyaltyTasks && createProjectDto?.loyaltyTasks.length > 0) {
+      for (const taskData of createProjectDto.loyaltyTasks) {
+        const task = await createLoyaltyTask(project.projectId, taskData);
+        const localization = plainToClass(CreateLocalizationDto, {
+          objId: task.localizationId,
+          body: taskData.description,
+        });
+        await saveLocalization(localization, createProjectDto.languages);
+      }
+    }
+    return { id: project.projectId };
   }
 
   /**

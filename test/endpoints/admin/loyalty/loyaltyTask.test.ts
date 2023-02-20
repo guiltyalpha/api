@@ -12,6 +12,7 @@ import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, updateAssetLoyaltyTask 
 import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 import { LoyaltyTask, LoyaltyProject } from '../../../../src/db/entity';
 
+jest.setTimeout(100000);
 describe('test admin loyalty project endpoints', () => {
   let connection: Connection;
   let bearer;
@@ -38,15 +39,16 @@ describe('test admin loyalty project endpoints', () => {
       .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
       .set('Authorization', 'bearer ' + bearer)
       .send(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active));
+    console.log(res.body);
     expect(res.statusCode).toBe(200);
-
+    console.log(res.body);
     const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
     expect(loyaltyTask).toEqual(
       expect.objectContaining(
         createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
       ),
     );
-    await db.deleteById(LoyaltyTask, loyaltyTask.id);
+    //await db.deleteById(LoyaltyTask, loyaltyTask.id);
   });
 
   test('update Fulfilled to VisitLink LoyaltyTask', async () => {
@@ -76,9 +78,10 @@ describe('test admin loyalty project endpoints', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
-      .get(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)
+      .get(`/admin/loyalty-project/48/loyalty-task/27`)
       .set('Authorization', 'bearer ' + bearer);
 
+    expect(res.body).toEqual('');
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual(
       expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active)),

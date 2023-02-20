@@ -926,7 +926,10 @@
 					"joinDiscord",
 					"roleDiscord",
 					"partner",
-					"joinTelegram"
+					"joinTelegram",
+					"signUp",
+					"watchVideo",
+					"completedOnboarding"
 				],
 				"type": "string"
 			},
@@ -957,11 +960,18 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"description",
-					"answers"
+					"answers",
+					"languages"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1281,6 +1291,81 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"SignUpLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"isOnboardingTask",
+					"onboardingTitle",
+					"onboardingDescription"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"WatchVideoLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "number",
+						"enum": [
+							null
+						],
+						"nullable": true
+					},
+					"videoId": {
+						"type": "string"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"videoId",
+					"onboardingTitle",
+					"onboardingDescription",
+					"isOnboardingTask"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CompleteOnboardingLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"buttonText": {
+						"type": "string"
+					},
+					"linkTitle": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"buttonText",
+					"linkTitle"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1330,6 +1415,15 @@
 					},
 					{
 						"$ref": "#/components/schemas/JoinTelegramLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/SignUpLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/WatchVideoLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/CompleteOnboardingLoyaltyTaskBody"
 					}
 				]
 			},
@@ -1346,6 +1440,9 @@
 						"type": "string"
 					},
 					"shortDescription": {
+						"type": "string"
+					},
+					"localizationId": {
 						"type": "string"
 					},
 					"projectName": {
@@ -1429,6 +1526,7 @@
 					"linkTitle",
 					"title",
 					"shortDescription",
+					"localizationId",
 					"projectName",
 					"previewImage",
 					"projectDescription",
@@ -1467,6 +1565,9 @@
 					"points": {
 						"type": "number",
 						"format": "double"
+					},
+					"localizationId": {
+						"type": "string"
 					},
 					"startAt": {
 						"type": "string",
@@ -1512,6 +1613,7 @@
 					"id",
 					"title",
 					"points",
+					"localizationId",
 					"type",
 					"body",
 					"loyaltyProject",
@@ -3920,6 +4022,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3932,15 +4040,15 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"link"
+					"link",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3965,6 +4073,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -3977,15 +4091,15 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"link"
+					"link",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4009,6 +4123,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -4058,6 +4178,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4070,15 +4196,15 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"redirectLink"
+					"redirectLink",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4103,6 +4229,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4119,15 +4251,15 @@
 						"nullable": true
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"username"
+					"username",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4152,6 +4284,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4161,8 +4299,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"mentionUserName": {
 						"type": "string"
@@ -4184,6 +4321,7 @@
 					"title",
 					"points",
 					"type",
+					"description",
 					"mentionUserName"
 				],
 				"type": "object",
@@ -4209,6 +4347,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4221,15 +4365,15 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"tweetText"
+					"tweetText",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4254,6 +4398,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4266,15 +4416,15 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"tweetId"
+					"tweetId",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4299,6 +4449,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4311,8 +4467,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"additionalProgram": {
 						"allOf": [
@@ -4327,7 +4482,8 @@
 					"title",
 					"points",
 					"type",
-					"tweetId"
+					"tweetId",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4352,6 +4508,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4361,8 +4523,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"redirectLink": {
 						"type": "string"
@@ -4372,6 +4533,7 @@
 					"title",
 					"points",
 					"type",
+					"description",
 					"redirectLink"
 				],
 				"type": "object",
@@ -4396,6 +4558,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -4437,6 +4605,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -4489,6 +4663,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4505,8 +4685,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
@@ -4514,7 +4693,8 @@
 					"points",
 					"type",
 					"serverId",
-					"inviteLink"
+					"inviteLink",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4539,6 +4719,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4558,8 +4744,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"required": [
@@ -4568,7 +4753,8 @@
 					"type",
 					"serverId",
 					"roleId",
-					"roleName"
+					"roleName",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4592,6 +4778,12 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"endAt": {
 						"type": "string",
@@ -4634,6 +4826,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4643,8 +4841,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"partnerTask": {
 						"$ref": "#/components/schemas/PartnerTask"
@@ -4654,6 +4851,7 @@
 					"title",
 					"points",
 					"type",
+					"description",
 					"partnerTask"
 				],
 				"type": "object",
@@ -4679,6 +4877,12 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
@@ -4688,8 +4892,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"chatId": {
 						"type": "string"
@@ -4702,8 +4905,186 @@
 					"title",
 					"points",
 					"type",
+					"description",
 					"chatId",
 					"inviteLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.SignUp": {
+				"enum": [
+					"signUp"
+				],
+				"type": "string"
+			},
+			"CreateSignUpLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
+					},
+					"description": {
+						"type": "string"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"onboardingTitle",
+					"onboardingDescription",
+					"isOnboardingTask"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.WatchVideo": {
+				"enum": [
+					"watchVideo"
+				],
+				"type": "string"
+			},
+			"CreateWatchVideoLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
+					},
+					"description": {
+						"type": "string"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
+					"videoId": {
+						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"onboardingTitle",
+					"onboardingDescription",
+					"videoId",
+					"isOnboardingTask"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.CompletedOnboarding": {
+				"enum": [
+					"completedOnboarding"
+				],
+				"type": "string"
+			},
+			"CreateCompletedOnboardingLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
+					},
+					"description": {
+						"type": "string"
+					},
+					"buttonText": {
+						"type": "string"
+					},
+					"linkTitle": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"buttonText",
+					"linkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4760,6 +5141,15 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateJoinTelegramLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateSignUpLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateWatchVideoLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateCompletedOnboardingLoyaltyTaskDto"
 					}
 				]
 			},
@@ -4841,6 +5231,12 @@
 					},
 					"linkTitle": {
 						"type": "string"
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					},
 					"title": {
 						"type": "string"
@@ -4996,8 +5392,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5031,8 +5426,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5063,8 +5457,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.Fulfilled"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"answers": {
 						"items": {
@@ -5106,8 +5499,7 @@
 						"nullable": true
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5146,8 +5538,7 @@
 						"nullable": true
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5178,8 +5569,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"mentionUserId": {
 						"type": "string",
@@ -5229,8 +5619,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5264,8 +5653,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5299,8 +5687,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"additionalProgram": {
 						"allOf": [
@@ -5339,8 +5726,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"redirectLink": {
 						"type": "string"
@@ -5454,8 +5840,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5496,8 +5881,7 @@
 						"type": "string"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -5559,8 +5943,7 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"partnerTask": {
 						"$ref": "#/components/schemas/PartnerTask"
@@ -5594,14 +5977,136 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
 					"description": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"chatId": {
 						"type": "string"
 					},
 					"inviteLink": {
 						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateSignUpLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
+					},
+					"description": {
+						"type": "string"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateWatchVideoLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
+					},
+					"description": {
+						"type": "string"
+					},
+					"onboardingTitle": {
+						"type": "string"
+					},
+					"onboardingDescription": {
+						"type": "string"
+					},
+					"videoId": {
+						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateCompletedOnboardingLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"buttonText": {
+						"type": "string",
+						"nullable": true
+					},
+					"linkTitle": {
+						"type": "string",
+						"nullable": true
 					}
 				},
 				"type": "object",
@@ -5659,6 +6164,15 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateSignUpLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateCompletedOnboardingLoyaltyTaskDto"
 					}
 				]
 			},
@@ -8022,7 +8536,16 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProject"
+									"properties": {
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
 								}
 							}
 						}
@@ -8181,6 +8704,47 @@
 						}
 					}
 				]
+			}
+		},
+		"/admin/loyalty-project/localize": {
+			"post": {
+				"operationId": "LocalizeProjects",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"description": "Create localization og existing projects",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"properties": {
+									"languages": {
+										"items": {
+											"type": "string"
+										},
+										"type": "array"
+									}
+								},
+								"required": [
+									"languages"
+								],
+								"type": "object"
+							}
+						}
+					}
+				}
 			}
 		},
 		"/admin/loyalty-project/{projectId}/rewards": {
@@ -8473,6 +9037,12 @@
 														"type": "number",
 														"format": "double"
 													},
+													"languages": {
+														"items": {
+															"type": "string"
+														},
+														"type": "array"
+													},
 													"answers": {
 														"items": {
 															"type": "string"
@@ -8490,6 +9060,7 @@
 													"points",
 													"title",
 													"id",
+													"languages",
 													"answers",
 													"description"
 												],
@@ -9130,6 +9701,162 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"onboardingDescription": {
+														"type": "string"
+													},
+													"onboardingTitle": {
+														"type": "string"
+													},
+													"isOnboardingTask": {
+														"type": "boolean"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"onboardingDescription",
+													"onboardingTitle",
+													"isOnboardingTask",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"isOnboardingTask": {
+														"type": "boolean"
+													},
+													"onboardingDescription": {
+														"type": "string"
+													},
+													"onboardingTitle": {
+														"type": "string"
+													},
+													"videoId": {
+														"type": "string"
+													},
+													"description": {
+														"type": "number",
+														"enum": [
+															null
+														],
+														"nullable": true
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"isOnboardingTask",
+													"onboardingDescription",
+													"onboardingTitle",
+													"videoId"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"linkTitle": {
+														"type": "string"
+													},
+													"buttonText": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"linkTitle",
+													"buttonText",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -9292,6 +10019,12 @@
 													"type": "number",
 													"format": "double"
 												},
+												"languages": {
+													"items": {
+														"type": "string"
+													},
+													"type": "array"
+												},
 												"answers": {
 													"items": {
 														"type": "string"
@@ -9309,6 +10042,7 @@
 												"points",
 												"title",
 												"id",
+												"languages",
 												"answers",
 												"description"
 											],
@@ -9946,6 +10680,162 @@
 												"id",
 												"inviteLink",
 												"chatId",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"onboardingDescription": {
+													"type": "string"
+												},
+												"onboardingTitle": {
+													"type": "string"
+												},
+												"isOnboardingTask": {
+													"type": "boolean"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"onboardingDescription",
+												"onboardingTitle",
+												"isOnboardingTask",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"isOnboardingTask": {
+													"type": "boolean"
+												},
+												"onboardingDescription": {
+													"type": "string"
+												},
+												"onboardingTitle": {
+													"type": "string"
+												},
+												"videoId": {
+													"type": "string"
+												},
+												"description": {
+													"type": "number",
+													"enum": [
+														null
+													],
+													"nullable": true
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"isOnboardingTask",
+												"onboardingDescription",
+												"onboardingTitle",
+												"videoId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"linkTitle": {
+													"type": "string"
+												},
+												"buttonText": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"linkTitle",
+												"buttonText",
 												"description"
 											],
 											"type": "object"

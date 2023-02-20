@@ -3,11 +3,12 @@ import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
 import { constants } from '../../../shared/constants';
+import { getLocalization } from '../localization';
 
 import { loyaltyProjectModel, investorModel, questProgressModel } from '../../../db/models';
 import { LoyaltyProject, LoyaltyTask, QuestProgress, Reward } from '../../../db/entity';
 
-import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
+import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 
 import {
@@ -56,13 +57,29 @@ export const getLoyaltyProjects = async (investorId: number | undefined): Promis
   return response;
 };
 
-export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number | undefined) => {
+export const getLoyaltyProject = async (
+  linkTitle: LoyaltyProject['linkTitle'],
+  investorId: number | undefined,
+  language: string | undefined,
+) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
+
+    if (language != 'en' && language != undefined) {
+      loyaltyProject.projectDescription = await getLocalization(loyaltyProject.localizationId, language).then(
+        (data) => {
+          if (data != null) {
+            return data;
+          } else {
+            return loyaltyProject.projectDescription;
+          }
+        },
+      );
+    }
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
@@ -87,13 +104,16 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
     );
 
+    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language);
+
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, questProgressByInvestor),
       claimingStartAt: loyaltyProject.claimingStartAt,
       claimingEndAt: loyaltyProject.claimingEndAt,
-      projectDescription: loyaltyProject.projectDescription,
+      projectDescription:
+        (await getLocalization(loyaltyProject.localizationId, language)) || loyaltyProject.projectDescription,
       // tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
-      loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, questProgressByInvestor),
+      loyaltyTasks,
       projectInvestorInfo,
     };
 
@@ -171,10 +191,11 @@ export function calculateCountOfCompletedTasks(questProgress: QuestProgress | un
   );
 }
 
-async function mappingLoyaltyTasks(
+export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
-  investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,
+  investorId?: number,
+  language?: string,
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
@@ -185,7 +206,8 @@ async function mappingLoyaltyTasks(
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
-        body: await getTasksBody(aTask, investorId, questProgressByInvestor),
+        isOnboardingTask: isOnboardingTask(aTask),
+        body: await getTasksBody(aTask, investorId, questProgressByInvestor, language),
         status: getStatus(aTask, questProgressByInvestor),
       };
     }),
