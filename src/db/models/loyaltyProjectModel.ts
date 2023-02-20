@@ -59,7 +59,7 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
-      .where(`loyaltyProject.title = :title`, { title })
+      .where(`loyaltyProject.title LIKE :title`, { title })
       .getMany();
   }
 
