@@ -4,11 +4,17 @@ import { generateS3Path } from '../generateS3Path';
 
 import { constants } from '../../../shared/constants';
 
-import { loyaltyProjectModel, investorModel, questProgressModel } from '../../../db/models';
-import { LoyaltyProject, LoyaltyTask, QuestProgress, Reward } from '../../../db/entity';
+import {
+  loyaltyProjectModel,
+  investorModel,
+  questProgressModel,
+  loyaltyProjectTokensEarnRuleModel,
+} from '../../../db/models';
+import { LoyaltyProject, LoyaltyTask, QuestProgress, Reward, LoyaltyProjectTokensEarnRule } from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody } from './loyaltyTask';
 import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
+import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 
 import {
   GetLoyaltyProjectShort,
@@ -92,7 +98,6 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
       claimingStartAt: loyaltyProject.claimingStartAt,
       claimingEndAt: loyaltyProject.claimingEndAt,
       projectDescription: loyaltyProject.projectDescription,
-      // tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
       loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, investor?.id, questProgressByInvestor),
       projectInvestorInfo,
     };
@@ -198,12 +203,15 @@ async function generateInvestorInfo(
 ): Promise<StickyMenuInvestorInfo> {
   const socreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
 
+  const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
+
   const rewardsTable: RewardTable[] = getRewardsTable(loyaltyProject.rewards);
   const projectEnded = loyaltyProject.endAt < new Date(Date.now());
   const curentPrizePool = getRewardsCurrentPizePool(
     loyaltyProject.rewards,
-    socreboardInfo.userInfo?.place,
+    socreboardInfo.userInfo?.place || 0,
     projectEnded,
+    loyaltyProjectTokensEarnRules,
   );
 
   const resounse: StickyMenuInvestorInfo = {
@@ -302,14 +310,19 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
   return rewardTable;
 }
 
-function getRewardsCurrentPizePool(rewards: Reward[], currentPlace, projectrEnded: boolean): Rewards {
+function getRewardsCurrentPizePool(
+  rewards: Reward[],
+  currentPlace: number,
+  projectEnded: boolean,
+  loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
+): Rewards {
   const initRewardPool: Rewards = {
     tokens: [],
   };
 
   if (rewards.length > 0) {
     rewards.forEach((reward) => {
-      if (!projectrEnded && reward.whitelisting) {
+      if (!projectEnded && reward.whitelisting) {
         initRewardPool.whitelisting = true;
       }
       reward.tokenAmountRewards.forEach((tokenAmountReward) => {
