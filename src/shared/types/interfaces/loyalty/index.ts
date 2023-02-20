@@ -113,7 +113,7 @@ export interface RewardTable {
 }
 
 export interface StickyMenuInvestorInfo {
-  socreboard: LoyaltyProjectsScoreboard[];
+  scoreboard: LoyaltyProjectsScoreboard[];
   rewardsTable: RewardTable[];
   place: number;
   earnedPoints: number;
