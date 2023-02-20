@@ -22,17 +22,17 @@ import {
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
+  LoyaltyProjectFilterOptions,
 } from '../../../shared/types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
-import { LoyaltyProjectFilterOptionsDto } from '../../types/dto/loyalty/LoyaltyProjectFilterOptionsDto';
 import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';
 const log = logger(__filename);
 
 export const getLoyaltyProjects = async (
   investorId: number | undefined,
-  filterOptions: LoyaltyProjectFilterOptionsDto,
-  paginationIndex: number,
+  filterOptions: LoyaltyProjectFilterOptions,
+  page: number,
 ): Promise<GetLoyaltyProjectShort[]> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
@@ -59,11 +59,13 @@ export const getLoyaltyProjects = async (
   });
 
   if (filterOptions) {
-    if (filterOptions.trending)
+    if (filterOptions.trending.length)
       dashboardProjects = await filterTrendingProjects(dashboardProjects, filterOptions.trending);
-    if (filterOptions.reward) dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
-    if (filterOptions.status) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
+    if (filterOptions.reward.length) dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
+    if (filterOptions.status.length) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
   }
+
+  const paginationIndex = page === 1 ? 0 : (page - 1) * 9;
 
   return dashboardProjects.slice(paginationIndex, paginationIndex + 9);
 };

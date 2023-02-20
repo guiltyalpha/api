@@ -60,13 +60,13 @@ class QuestProgressModel {
     });
   }
 
-  getCountAndGroupByProjectIds(loyaltyProjectIds: number[]) {
+  getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .select('questProgress.loyaltyProjectId')
       .addSelect('count(questProgress.id)')
       .where(`questProgress.loyaltyProjectId IN (${loyaltyProjectIds})`)
-      .andWhere(`questProgress.createdDate > now() - interval '14 DAYS'`)
+      .andWhere(`questProgress.createdDate > now() - interval '${days} DAYS'`)
       .groupBy('questProgress.loyaltyProjectId')
       .getRawMany();
   }

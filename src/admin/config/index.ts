@@ -96,6 +96,16 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  TRENDING_DATES!: number;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  TRENDING_TOP_RECORDS!: number;
 }
 
 export const getConfig = (): ConfigDto => {
