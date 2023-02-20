@@ -73,7 +73,7 @@ const getFilterOptions = (query) => {
   if (query.trending) {
     const trendingOptions = (query.trending as string).split(',');
     trendingOptions.forEach((option) => {
-      if (option in LoyaltyProjectTrending) {
+      if (Object.values<string>(LoyaltyProjectTrending).includes(option)) {
         filterOptions.trending.push(option as LoyaltyProjectTrending);
       }
     });
@@ -81,7 +81,7 @@ const getFilterOptions = (query) => {
   if (query.reward) {
     const trendingOptions = (query.reward as string).split(',');
     trendingOptions.forEach((option) => {
-      if (option in LoyaltyProjectRewards) {
+      if (Object.values<string>(LoyaltyProjectRewards).includes(option)) {
         filterOptions.reward.push(option as LoyaltyProjectRewards);
       }
     });
@@ -89,7 +89,7 @@ const getFilterOptions = (query) => {
   if (query.status) {
     const trendingOptions = (query.status as string).split(',');
     trendingOptions.forEach((option) => {
-      if (option in LoyaltyProjectStatuses) {
+      if (Object.values<string>(LoyaltyProjectStatuses).includes(option)) {
         filterOptions.status.push(option as LoyaltyProjectStatuses);
       }
     });
