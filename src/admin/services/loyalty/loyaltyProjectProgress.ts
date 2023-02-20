@@ -47,11 +47,11 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     };
 
     if (twitterToken) {
-      investorData['Twitter ID'] = twitterToken.twitterId;
+      investorData['Twitter'] = twitterToken.twitterUsername || twitterToken.twitterId;
     }
 
     if (discordToken) {
-      investorData['Discord ID'] = discordToken.discordId;
+      investorData['Discord'] = discordToken.discordUsername || discordToken.discordId;
     }
 
     investors.push(investorData);
