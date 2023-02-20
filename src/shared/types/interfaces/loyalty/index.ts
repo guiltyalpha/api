@@ -209,13 +209,23 @@ export enum LoyaltyTaskStatus {
 
 export enum LoyaltyProjectStatuses {
   Soon = 'Soon',
-  Done = 'Done',
   Expired = 'Expired',
   Participating = 'Participating',
   Active = 'Active',
 }
 
+export enum LoyaltyProjectRewards {
+  Token = 'Token',
+  NFT = 'NFT',
+  Whitelist = 'Whitelist',
+}
+export enum LoyaltyProjectTrending {
+  Trending = 'Trending',
+  Newest = 'Newest',
+}
+
 export interface GetLoyaltyProjectShort {
+  id: number;
   linkTitle: string;
   name: string;
   partnerProjects: PartnerProject[];

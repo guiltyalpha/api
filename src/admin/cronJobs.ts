@@ -8,6 +8,7 @@ import { tweetStatsWorker } from './services/twitterAnalyzer/tweetStatsQueues';
 import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './services/loyalty/updateProgress';
 import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
+import { updateTrendingLoyaltyProjects } from './services/loyalty/loyaltyProjectTrending';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
@@ -24,6 +25,7 @@ const {
   REMOVE_BOTOMETER_REQUEST_PERIOD,
   LOYALTY_HANDLER_PERIOD,
   SET_AG_TOKENS_AVAILABLE_TO_CLAIM,
+  UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD,
 } = getConfig();
 
 export const runCronJobs = () => {
@@ -63,6 +65,13 @@ export const runCronJobs = () => {
       await tweetCheckUserWorker();
     } catch (error) {
       log.error(error, 'happen error: tweetCheckUserWorker');
+    }
+  });
+  schedule(UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD, async () => {
+    try {
+      await updateTrendingLoyaltyProjects();
+    } catch (error) {
+      log.error(error, 'happen error: updateTrendingLoyaltyProjects');
     }
   });
 
