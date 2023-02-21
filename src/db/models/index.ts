@@ -12,3 +12,4 @@ export { questProgressModel } from './questProgressModel';
 export { rewardModel } from './rewardModel';
 export { tokenModel } from './tokenModel';
 export { tokenAmountModel } from './tokenAmountRewardModel';
+export { loyaltyProjectTokensEarnRuleModel } from './loyaltyProjectTokensEarnRuleModel';
