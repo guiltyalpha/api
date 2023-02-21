@@ -259,6 +259,7 @@ export interface GetLoyaltyProject {
   claimingStartAt: Date | null;
   claimingEndAt: Date | null;
   projectDescription: string;
+  shortDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
   // tasks: {
