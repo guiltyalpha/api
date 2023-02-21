@@ -243,6 +243,7 @@ export interface GetLoyaltyProjectShort {
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
   projectsTitle: string[];
+  isShowMore: boolean;
 }
 
 export interface Token {
