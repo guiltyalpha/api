@@ -107,6 +107,11 @@ export interface Rewards {
   tokens: RewardToken[];
 }
 
+export interface NextPrizePool {
+  pointsToNextLevel: string;
+  rewards: string;
+}
+
 export interface RewardTable {
   place: string;
   placeRewards: string;
@@ -118,6 +123,7 @@ export interface StickyMenuInvestorInfo {
   place: number;
   earnedPoints: number;
   curentPrizePool: Rewards;
+  nextPrizePool: NextPrizePool | undefined;
 }
 
 export interface LoyaltyProject {

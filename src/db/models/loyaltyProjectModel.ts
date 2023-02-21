@@ -36,9 +36,13 @@ class LoyaltyProjectModel {
   }
 
   getAll() {
-    return getRepository(LoyaltyProject).find({
-      relations: ['partnerProjects', 'rewards'],
-    });
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
+      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
+      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
+      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .getMany();
   }
 
   getAllFull() {
