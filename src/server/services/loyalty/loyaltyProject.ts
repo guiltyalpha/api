@@ -114,24 +114,12 @@ export const getLoyaltyProject = async (
         ...getBaseProjectInfo(loyaltyProject),
         claimingStartAt: loyaltyProject.claimingStartAt,
         claimingEndAt: loyaltyProject.claimingEndAt,
-        shortDescription: await getLocalization(loyaltyProject.localizationId, language, 'shortDescription').then(
-          (data) => {
-            if (data != null && data != undefined) {
-              return data;
-            } else {
-              return loyaltyProject.shortDescription;
-            }
-          },
-        ),
-        projectDescription: await getLocalization(loyaltyProject.localizationId, language, 'projectDescription').then(
-          (data) => {
-            if (data != null && data != undefined) {
-              return data;
-            } else {
-              return loyaltyProject.projectDescription;
-            }
-          },
-        ),
+        shortDescription:
+          (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
+          loyaltyProject.shortDescription,
+        projectDescription:
+          (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
+          loyaltyProject.projectDescription,
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
         loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
         projectInvestorInfo,
@@ -149,9 +137,12 @@ export const getLoyaltyProject = async (
       ...getBaseProjectInfo(loyaltyProject, questProgressByInvestor),
       claimingStartAt: loyaltyProject.claimingStartAt,
       claimingEndAt: loyaltyProject.claimingEndAt,
+      shortDescription:
+        (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
+        loyaltyProject.shortDescription,
       projectDescription:
-        (await getLocalization(loyaltyProject.localizationId, language)) || loyaltyProject.projectDescription,
-      // tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
+        (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
+        loyaltyProject.projectDescription,
       loyaltyTasks,
       projectInvestorInfo,
     };
