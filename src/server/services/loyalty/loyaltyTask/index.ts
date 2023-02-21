@@ -65,7 +65,7 @@ export const getTasksBody = async (
   if (loyaltyTask.body.description != null) {
     if (language != 'en' && language != undefined) {
       if (loyaltyTask.body.description) {
-        const localizedData = await getLocalization(loyaltyTask.localizationId, language);
+        const localizedData = await getLocalization(loyaltyTask.localizationId, language, 'description');
         if (localizedData) loyaltyTask.body.description = localizedData;
       }
     }

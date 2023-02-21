@@ -45,23 +45,30 @@ export class LoyaltyProjectController extends Controller {
       if (!project.localizationId || project.localizationId === '') {
         project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
       }
-      await getRepository(LoyaltyProject).save(project);
-      const projectLocalization = plainToClass(CreateLocalizationDto, {
+      const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
         objId: project.localizationId,
         body: project.projectDescription,
+        fieldType: 'projectDescription',
       });
-      await saveLocalization(projectLocalization, data.languages);
+      const shortDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+        objId: project.localizationId,
+        body: project.shortDescription,
+        fieldType: 'shortDescription',
+      });
+      await saveLocalization(projectDescriptionLocalization, data.languages);
+      await saveLocalization(shortDescriptionLocalization, data.languages);
       if (project.loyaltyTasks != undefined) {
         if (project.loyaltyTasks.length > 0) {
           for (const task of project.loyaltyTasks) {
             if (task.localizationId === null) {
               task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
               await getRepository(LoyaltyTask).save(task);
-              const taskLocalization = plainToClass(CreateLocalizationDto, {
+              const localizationDescription = plainToClass(CreateLocalizationDto, {
                 objId: task.localizationId,
                 body: task.body.description,
+                fieldType: 'description',
               });
-              await saveLocalization(taskLocalization, data.languages);
+              await saveLocalization(localizationDescription, data.languages);
             }
           }
         }
@@ -74,19 +81,27 @@ export class LoyaltyProjectController extends Controller {
   @Post()
   public async createLoyaltyProject(@Body() createProjectDto: CreateLoyaltyProjectDto) {
     const project = await createLoyaltyProject(createProjectDto);
-    const projectLocalization = plainToClass(CreateLocalizationDto, {
+    const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
       objId: project.localizationId,
       body: createProjectDto.projectDescription,
+      fieldType: 'projectDescription',
     });
-    await saveLocalization(projectLocalization, createProjectDto.languages);
+    const shortDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+      objId: project.localizationId,
+      body: createProjectDto.shortDescription,
+      fieldType: 'shortDescription',
+    });
+    await saveLocalization(projectDescriptionLocalization, createProjectDto.languages);
+    await saveLocalization(shortDescriptionLocalization, createProjectDto.languages);
     if (createProjectDto?.loyaltyTasks && createProjectDto?.loyaltyTasks.length > 0) {
       for (const taskData of createProjectDto.loyaltyTasks) {
         const task = await createLoyaltyTask(project.projectId, taskData);
-        const localization = plainToClass(CreateLocalizationDto, {
+        const localizationDescription = plainToClass(CreateLocalizationDto, {
           objId: task.localizationId,
           body: taskData.description,
+          fieldType: 'description',
         });
-        await saveLocalization(localization, createProjectDto.languages);
+        await saveLocalization(localizationDescription, createProjectDto.languages);
       }
     }
     return { id: project.projectId };
