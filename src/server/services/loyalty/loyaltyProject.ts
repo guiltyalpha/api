@@ -39,9 +39,7 @@ export const getLoyaltyProjects = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
-  const loyaltyProjects = searchTitle
-    ? await loyaltyProjectModel.getFullBtTitle(searchTitle)
-    : await loyaltyProjectModel.getAll();
+  const loyaltyProjects = await loyaltyProjectModel.getAll();
 
   const investor = await investorModel.getByInvestorId(investorId);
 
@@ -54,7 +52,11 @@ export const getLoyaltyProjects = async (
       ])
     : [];
 
-  let dashboardProjects: GetLoyaltyProjectShort[] = loyaltyProjects.map((loyaltyProject) => {
+  let dashboardProjects: GetLoyaltyProjectShort[] = (
+    searchTitle
+      ? loyaltyProjects.filter((aProject) => aProject.title.toLowerCase().includes(searchTitle.toLowerCase()))
+      : loyaltyProjects
+  ).map((loyaltyProject) => {
     const questProgressByInvestorProject = questProgressByInvestor.find(
       (aQuestProgress) => aQuestProgress.loyaltyProjectId === loyaltyProject.id,
     );
