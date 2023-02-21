@@ -4,8 +4,6 @@ import { Connection, In } from 'typeorm';
 import {
   Investor,
   LoyaltyProject,
-  LoyaltyProjectProgress,
-
   LoyaltyTask,
   Token,
   Reward,
