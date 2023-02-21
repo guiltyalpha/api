@@ -277,10 +277,6 @@ async function generateInvestorInfo(
   return resounse;
 }
 
-// function calculateTotalPoints(tasks: LoyaltyTask[] | undefined) {
-//   return tasks?.reduce((previousValue, aTask) => previousValue + aTask.points, 0) || 0;
-// }
-
 function getStatus(task: LoyaltyTask, questProgressByInvestor: QuestProgress | undefined) {
   const NOW = new Date();
 
@@ -303,14 +299,6 @@ function getStatus(task: LoyaltyTask, questProgressByInvestor: QuestProgress | u
 
   return LoyaltyTaskStatus.Active;
 }
-
-// function getTasksTypes(tasks: LoyaltyTask[] | undefined): string[] {
-//   let types;
-//   if (tasks) {
-//     types = [...new Set(tasks.map((item) => CommonLoyaltyTaskType[item.type]))];
-//   }
-//   return types || [];
-// }
 
 function getProjectRewards(loyaltyProject) {
   const rewards: Rewards = {
