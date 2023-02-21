@@ -8,6 +8,7 @@ const loyaltyTaskMapping = (loyaltyTask: Localization, data: CreateLocalizationD
   loyaltyTask.body = text || null;
   loyaltyTask.lang = data.language;
   loyaltyTask.objId = data.objId;
+  loyaltyTask.fieldType = data.fieldType;
   return loyaltyTask;
 };
 

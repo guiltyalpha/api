@@ -43,6 +43,7 @@ export class LoyaltyTaskController extends Controller {
       const localization = plainToClass(CreateLocalizationDto, {
         objId: task.localizationId,
         body: createTaskDto.description,
+        fieldType: 'description',
       });
       await saveLocalization(localization, createTaskDto.languages);
     }
