@@ -27,6 +27,8 @@ import {
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
+  NextPrizePool,
+  LoyaltyProjectsScoreboardResponse,
 } from '../../../shared/types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -206,13 +208,14 @@ async function generateInvestorInfo(
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   const rewardsTable: RewardTable[] = getRewardsTable(loyaltyProject.rewards);
-  const projectEnded = loyaltyProject.endAt < new Date(Date.now());
+
   const curentPrizePool = getRewardsCurrentPizePool(
-    loyaltyProject.rewards,
+    loyaltyProject,
     socreboardInfo.userInfo?.place || 0,
-    projectEnded,
     loyaltyProjectTokensEarnRules,
   );
+
+  const nextPrizePool = getRewardsNextPrizePool(loyaltyProject, socreboardInfo, loyaltyProjectTokensEarnRules);
 
   const resounse: StickyMenuInvestorInfo = {
     socreboard: socreboardInfo.scoreboard,
@@ -220,6 +223,7 @@ async function generateInvestorInfo(
     place: socreboardInfo.userInfo?.place || 0,
     earnedPoints: socreboardInfo.userInfo?.earnedPoints || 0,
     curentPrizePool,
+    nextPrizePool,
   };
 
   return resounse;
@@ -266,7 +270,7 @@ function getProjectRewards(loyaltyProject) {
   };
 
   if (loyaltyProject.tokensAmount > 0) {
-    rewards.tokens.push({ symbol: constants.defaultALtoken.symbol, amount: loyaltyProject.tokensAmount });
+    rewards.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: loyaltyProject.tokensAmount });
   }
 
   loyaltyProject.rewards.forEach((reward) => {
@@ -310,18 +314,66 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
   return rewardTable;
 }
 
+function getRewardsNextPrizePool(
+  loyaltyProject: LoyaltyProject,
+  socreboardInfo: LoyaltyProjectsScoreboardResponse,
+  loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
+): NextPrizePool | undefined {
+  let nextPrizePool;
+  if (socreboardInfo.userInfo && socreboardInfo.userInfo?.place && socreboardInfo.userInfo?.place > 1) {
+    const currentPlace = socreboardInfo.userInfo?.place || 0;
+    const currentRewardIndex = loyaltyProject.rewards.findIndex(
+      (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
+    );
+    if (currentRewardIndex > 0) {
+      const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
+
+      const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
+        socreboardFied.place === nextReward.endPlace;
+      });
+
+      if (nextRawardInvestor && nextReward) {
+        const strinfRewardsArray: string[] = [];
+        nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
+          const tokenIndex = nextPrizePool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
+          if (tokenIndex === -1) {
+            strinfRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
+          }
+
+          const aqAmount = getAQTokenRewardByPlace(
+            loyaltyProjectTokensEarnRules,
+            nextReward.endPlace,
+            loyaltyProject.tokensAmount,
+          );
+          strinfRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+          if (nextReward.whitelisting) {
+            nextPrizePool.whitelisting = true;
+            strinfRewardsArray.push(`WL`);
+          }
+        });
+        nextPrizePool = {
+          pointsToNextLevel: nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + ' pnts',
+          rewards: strinfRewardsArray.join(' | '),
+        };
+      }
+    }
+  }
+  return nextPrizePool;
+}
+
 function getRewardsCurrentPizePool(
-  rewards: Reward[],
+  loyaltyProject: LoyaltyProject,
   currentPlace: number,
-  projectEnded: boolean,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): Rewards {
   const initRewardPool: Rewards = {
     tokens: [],
   };
 
-  if (rewards.length > 0) {
-    rewards.forEach((reward) => {
+  const projectEnded = loyaltyProject.endAt < new Date(Date.now());
+
+  if (loyaltyProject.rewards.length > 0) {
+    loyaltyProject.rewards.forEach((reward) => {
       if (!projectEnded && reward.whitelisting) {
         initRewardPool.whitelisting = true;
       }
@@ -333,7 +385,9 @@ function getRewardsCurrentPizePool(
       });
     });
   }
-  const currentReward = rewards.find((reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace);
+  const currentReward = loyaltyProject.rewards.find(
+    (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
+  );
   if (currentReward) {
     currentReward.tokenAmountRewards.forEach((tokenAmountReward) => {
       const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
@@ -342,5 +396,9 @@ function getRewardsCurrentPizePool(
       }
     });
   }
+
+  const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
+  initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount });
+
   return initRewardPool;
 }
