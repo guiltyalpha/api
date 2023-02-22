@@ -250,6 +250,7 @@ export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
   projectsTitle: string[];
   isShowMore: boolean;
+  searchCount: number | null;
 }
 
 export interface Token {
