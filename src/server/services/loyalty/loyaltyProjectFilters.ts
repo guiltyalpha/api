@@ -35,33 +35,36 @@ export const filterTrendingProjects = async (
 
 export const filterRewardsProjects = (projects: GetLoyaltyProjectShort[], rewardTypes: LoyaltyProjectRewards[]) => {
   const result: GetLoyaltyProjectShort[] = [];
+  const addInResult = (filteredProjects: GetLoyaltyProjectShort[]) => {
+    filteredProjects.forEach((aFilteredProject) => {
+      const isAddedProject = result.find((anAddedProject) => anAddedProject.id === aFilteredProject.id);
+      if (!isAddedProject) result.push(aFilteredProject);
+    });
+  };
   for (const rewardType of rewardTypes) {
     if (rewardType === LoyaltyProjectRewards.Whitelist) {
-      result.push(
-        ...projects.filter(
-          (aProject) => aProject.status === LoyaltyProjectStatuses.Active && aProject.rewards.whitelisting === true,
-        ),
+      const filteredProjects = projects.filter(
+        (aProject) => aProject.status === LoyaltyProjectStatuses.Active && aProject.rewards.whitelisting === true,
       );
+      addInResult(filteredProjects);
     }
     if (rewardType === LoyaltyProjectRewards.NFT) {
-      result.push(
-        ...projects.filter(
-          (aProject) =>
-            aProject.status === LoyaltyProjectStatuses.Active &&
-            aProject.rewards.tokens.filter((aToken) => aToken.symbol.toLowerCase().includes('nft')).length > 0,
-        ),
+      const filteredProjects = projects.filter(
+        (aProject) =>
+          aProject.status === LoyaltyProjectStatuses.Active &&
+          aProject.rewards.tokens.filter((aToken) => aToken.symbol.toLowerCase().includes('nft')).length > 0,
       );
+      addInResult(filteredProjects);
     }
 
     if (rewardType === LoyaltyProjectRewards.Token) {
-      result.push(
-        ...projects.filter(
-          (aProject) =>
-            aProject.status === LoyaltyProjectStatuses.Active &&
-            aProject.rewards.tokens.length > 0 &&
-            aProject.rewards.tokens.filter((aToken) => !aToken.symbol.toLowerCase().includes('nft')).length > 0,
-        ),
+      const filteredProjects = projects.filter(
+        (aProject) =>
+          aProject.status === LoyaltyProjectStatuses.Active &&
+          aProject.rewards.tokens.length > 0 &&
+          aProject.rewards.tokens.filter((aToken) => !aToken.symbol.toLowerCase().includes('nft')).length > 0,
       );
+      addInResult(filteredProjects);
     }
   }
   return result;
