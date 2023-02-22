@@ -1859,7 +1859,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "projectName": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "projectDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "socialDescription": {"dataType":"string","required":true},
+            "socialDescription": {"dataType":"string"},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "claimingStartAt": {"dataType":"datetime"},
