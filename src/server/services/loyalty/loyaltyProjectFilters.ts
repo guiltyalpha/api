@@ -48,7 +48,7 @@ export const filterRewardsProjects = (projects: GetLoyaltyProjectShort[], reward
         ...projects.filter(
           (aProject) =>
             aProject.status === LoyaltyProjectStatuses.Active &&
-            aProject.rewards.tokens.filter((aToken) => aToken.symbol.toLowerCase().includes('nft')),
+            aProject.rewards.tokens.filter((aToken) => aToken.symbol.toLowerCase().includes('nft')).length > 0,
         ),
       );
     }
@@ -59,7 +59,7 @@ export const filterRewardsProjects = (projects: GetLoyaltyProjectShort[], reward
           (aProject) =>
             aProject.status === LoyaltyProjectStatuses.Active &&
             aProject.rewards.tokens.length > 0 &&
-            aProject.rewards.tokens.filter((aToken) => !aToken.symbol.toLowerCase().includes('nft')),
+            aProject.rewards.tokens.filter((aToken) => !aToken.symbol.toLowerCase().includes('nft')).length > 0,
         ),
       );
     }
