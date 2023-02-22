@@ -1,10 +1,16 @@
+import { EmailEntryDto } from './../types/dto/entry/emailDto';
 import { Router } from 'express';
 
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
-import { checkEntryAction, entryRefreshToken, getEntryUrl } from '../services/entry';
+import {
+  checkEntryAction,
+  entryConfirmRegistrationAction,
+  entryRefreshToken,
+  entryRegistrationAction,
+  getEntryUrl,
+} from '../services/entry';
 import { verify2FAAccessToken } from '../services/entry/jwt';
-import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
 import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
@@ -73,6 +79,25 @@ entry.get('/entry/:entryType', async (req, res, next) => {
 
     const result = await getEntryUrl(req.params.entryType as EntryTypesEnum);
     res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/registration', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(EmailEntryDto, req.body);
+
+    const result = await entryRegistrationAction(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.get('/entry/email-verify/:emailToken', (req, res, next) => {
+  try {
+    const redirectUrl = entryConfirmRegistrationAction(req.params.emailToken);
   } catch (error) {
     next(error);
   }

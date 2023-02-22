@@ -42,6 +42,7 @@ import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
+import { EmailUser } from './EmailUser';
 
 export const entities = [
   AuthToken,
@@ -88,6 +89,7 @@ export const entities = [
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  EmailUser,
 ];
 
 export {
@@ -134,4 +136,5 @@ export {
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  EmailUser,
 };

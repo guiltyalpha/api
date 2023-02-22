@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { DiscordUser } from '../../db/entity';
+import { DiscordUser } from '../entity';
 
 interface CreateDiscordUser {
   investorId: number;

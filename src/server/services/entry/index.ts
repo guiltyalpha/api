@@ -13,6 +13,8 @@ import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
+import { EmailEntryDto } from '../../types/dto/entry/emailDto';
+import { registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -56,4 +58,12 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
   } catch (error) {
     throw new BadRequestError(BadRequestTypes.WrongRefreshToken);
   }
+};
+
+export const entryRegistrationAction = async (emailEntryDto: EmailEntryDto) => {
+  return registrationEntryService(emailEntryDto);
+};
+
+export const entryConfirmRegistrationAction = async (emailToken: string | undefined) => {
+  return registrationConfirmEntryService(emailToken);
 };

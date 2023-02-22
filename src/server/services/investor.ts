@@ -7,7 +7,7 @@ import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from '../../shared/services/tokenStorage';
-import { telegramUserModel } from '../models/telegramUserModel';
+import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
   discordTokenModel,
   referralInfoModel,

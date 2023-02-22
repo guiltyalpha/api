@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { telegramUserModel } from '../../../../models/telegramUserModel';
+import { telegramUserModel } from '../../../../../db/models/telegramUserModel';
 import { JoinTelegramLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
 import { telegramApiService } from '../../../../../shared/services/apis/telegram/telegramApiService';
 
