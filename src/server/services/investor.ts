@@ -35,6 +35,8 @@ import { sign, verify } from 'jsonwebtoken';
 import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
 import { discordApiService } from '../../shared/services/apis/discordApiService';
 
+import { calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
+
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
   const referralInfo = await investorReferralInfoResponce(investor);
@@ -46,7 +48,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: investor.loyaltyProjectProgresses.length,
+    activeQuests: calculateTotalCountOfCompletedTasks(investor.questProgresses),
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,

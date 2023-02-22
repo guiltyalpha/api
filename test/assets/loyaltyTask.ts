@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../src/db/entity';
-import { LoyaltyTaskType } from '../../src/shared/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
 
 export enum AssetLoyaltyTaskStatus {
   Active,
@@ -98,6 +98,7 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
   switch (type) {
     case LoyaltyTaskType.Fulfilled:
       body = {
+        languages: ['uk', 'es'],
         description: 'Test description Fulfilled Loyalty Task',
         answers: ['correctAnswer1'],
       };
