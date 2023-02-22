@@ -2,7 +2,6 @@ import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse } from '../../../shared/types/interfaces/loyalty';
-import { calculateCountOfCompletedTasks } from './loyaltyProject';
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
