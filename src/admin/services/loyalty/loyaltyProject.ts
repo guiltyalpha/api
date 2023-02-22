@@ -4,6 +4,7 @@ import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 
 const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
@@ -42,10 +43,28 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
 export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {
   const loyaltyProjectRepository = getRepository(LoyaltyProject);
   const loyaltyProject = await loyaltyProjectRepository.findOne({
-    id,
+    where: { id },
+    relations: ['loyaltyTasks'],
   });
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
+
+  if (dataDto.endAt && dataDto.endAt !== loyaltyProject.endAt) {
+    const unlimitedTasks =
+      loyaltyProject.loyaltyTasks?.filter(
+        (aLoyaltyTask) =>
+          'additionalProgram' in aLoyaltyTask.body &&
+          aLoyaltyTask.body.additionalProgram &&
+          !aLoyaltyTask.body.additionalProgram.individualDuration,
+      ) || [];
+
+    if (unlimitedTasks.length) {
+      await updateEndUnlimitedProgramDate(
+        unlimitedTasks.map((task) => task.id),
+        dataDto.endAt,
+      );
+    }
+  }
 
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
   await loyaltyProjectRepository.save(updatedProject);
