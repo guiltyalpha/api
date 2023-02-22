@@ -3,11 +3,8 @@ import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
-<<<<<<< HEAD
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
-=======
 import { createRewards, createOrReplaceRewards } from './rewards';
->>>>>>> b17b78efc765bc9205d46333a65a979a4190afc9
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
@@ -68,8 +65,6 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
 };
 
 export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {
-
-
   const loyaltyProject = await loyaltyProjectModel.getById(id);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
@@ -95,11 +90,12 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
       );
     }
 
-  const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
-  await loyaltyProjectModel.update(updatedProject);
+    const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+    await loyaltyProjectModel.update(updatedProject);
 
-  if (dataDto?.rewards && dataDto?.rewards.length > 0) {
-    await createOrReplaceRewards(id, dataDto?.rewards);
+    if (dataDto?.rewards && dataDto?.rewards.length > 0) {
+      await createOrReplaceRewards(id, dataDto?.rewards);
+    }
   }
 };
 
