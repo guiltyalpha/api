@@ -225,6 +225,14 @@ function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProg
   };
 }
 
+export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgress[]) {
+  let totalCount = 0;
+  questProgresses.forEach((process) => {
+    totalCount += calculateCountOfCompletedTasks(process);
+  });
+  return totalCount;
+}
+
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
