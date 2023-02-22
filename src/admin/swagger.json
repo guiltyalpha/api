@@ -788,6 +788,12 @@
 						},
 						"type": "array"
 					},
+					"questProgresses": {
+						"items": {
+							"$ref": "#/components/schemas/QuestProgress"
+						},
+						"type": "array"
+					},
 					"suggestions": {
 						"items": {
 							"$ref": "#/components/schemas/Suggestion"
@@ -841,6 +847,7 @@
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
+					"questProgresses",
 					"suggestions",
 					"twitterTokens",
 					"twitterUser",
