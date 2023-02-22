@@ -3,7 +3,7 @@ import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
-import { createRewards } from './rewards';
+import { createRewards, createOrReplaceRewards } from './rewards';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
@@ -75,6 +75,10 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
 
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
   await loyaltyProjectModel.update(updatedProject);
+
+  if (dataDto?.rewards && dataDto?.rewards.length > 0) {
+    await createOrReplaceRewards(id, dataDto?.rewards);
+  }
 };
 
 export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {
