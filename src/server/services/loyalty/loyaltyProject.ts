@@ -79,12 +79,17 @@ export const getLoyaltyProjects = async (
     if (filterOptions.status.length) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
   }
 
-  const paginationIndex = page === 1 ? 0 : (page - 1) * 9;
+  const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
+
+  let resultLoyaltyProjects = dashboardProjects.slice(paginationIndex, paginationIndex + 9);
+
+  if (resultLoyaltyProjects.length === 0) resultLoyaltyProjects = dashboardProjects.slice(-9);
 
   return {
-    loyaltyProjects: dashboardProjects.slice(paginationIndex, paginationIndex + 9),
+    loyaltyProjects: resultLoyaltyProjects,
     isShowMore: dashboardProjects.length - paginationIndex > paginationIndex + 9,
     projectsTitle: loyaltyProjects.filter((aProject) => aProject.title).map((aProject) => aProject.title),
+    searchCount: searchTitle ? dashboardProjects.length : null,
   };
 };
 
