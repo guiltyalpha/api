@@ -35,7 +35,7 @@ import { sign, verify } from 'jsonwebtoken';
 import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
 import { discordApiService } from '../../shared/services/apis/discordApiService';
 
-import { calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
+import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -272,9 +272,9 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     },
     alphaLoyaltyIncome: {
       alphaLoyalty,
-      totalProjects: investor.loyaltyProjectProgresses.length,
-      totalTasks: investor.loyaltyProjectProgresses.reduce(
-        (previousValue, lpp) => previousValue + lpp.completedLoyaltyTasks.length,
+      totalProjects: investor.questProgresses.length,
+      totalTasks: investor.questProgresses.reduce(
+        (previousValue, questProgress) => previousValue + calculateCountOfCompletedTasks(questProgress),
         0,
       ),
       loyaltyProjects: loyaltyProjects,
