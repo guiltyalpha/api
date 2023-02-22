@@ -5377,9 +5377,6 @@
 						"type": "array"
 					}
 				},
-				"required": [
-					"socialDescription"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
