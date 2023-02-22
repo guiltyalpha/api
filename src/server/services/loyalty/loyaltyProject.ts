@@ -350,25 +350,27 @@ function getProjectRewards(loyaltyProject) {
 
 function getRewardsTable(rewards: Reward[]): RewardTable[] {
   const rewardTable: RewardTable[] = [];
-  rewards.forEach((reward) => {
-    let place;
-    if (reward.startPlace === reward.endPlace) {
-      place = `${reward.startPlace}`;
-    } else {
-      place = `${reward.startPlace}-${reward.endPlace}`;
-    }
-    let placeRewards = '';
+  rewards
+    .sort((a, b) => a.startPlace - b.startPlace)
+    .forEach((reward) => {
+      let place;
+      if (reward.startPlace === reward.endPlace) {
+        place = `${reward.startPlace}`;
+      } else {
+        place = `${reward.startPlace}-${reward.endPlace}`;
+      }
+      let placeRewards = '';
 
-    if (reward.tokenAmountRewards) {
-      placeRewards = reward.tokenAmountRewards.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
-    }
+      if (reward.tokenAmountRewards) {
+        placeRewards = reward.tokenAmountRewards.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
+      }
 
-    if (reward.whitelisting) {
-      placeRewards += ' + WL';
-    }
+      if (reward.whitelisting) {
+        placeRewards += ' + WL';
+      }
 
-    rewardTable.push({ place, placeRewards });
-  });
+      rewardTable.push({ place, placeRewards });
+    });
   return rewardTable;
 }
 
