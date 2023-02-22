@@ -2,5 +2,5 @@
   "restartable": "rs",
   "ext": "*",
   "watch": ["src/admin/", "src/shared"],
-  "ignore": ["src/admin/routes.ts", "src/admin/swagger.json"]
+  "ignore": ["src/admin/routes.ts", "src/admin/swagger.json", "application_default_credentials.json"]
 }

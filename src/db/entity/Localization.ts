@@ -19,6 +19,9 @@ export class Localization {
   @Column({ nullable: false })
   objId!: string;
 
+  @Column('varchar')
+  fieldType!: string;
+
   @CreateDateColumn()
   createdAt!: Date;
 }

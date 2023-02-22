@@ -100,17 +100,17 @@ export const getLoyaltyProject = async (
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
 
-    if (language != 'en' && language != undefined) {
-      loyaltyProject.projectDescription = await getLocalization(loyaltyProject.localizationId, language).then(
-        (data) => {
-          if (data != null) {
-            return data;
-          } else {
-            return loyaltyProject.projectDescription;
-          }
-        },
-      );
-    }
+    loyaltyProject.projectDescription = await getLocalization(
+      loyaltyProject.localizationId,
+      language,
+      'projectDescription',
+    ).then((data) => {
+      if (data != null && data != undefined) {
+        return data;
+      } else {
+        return loyaltyProject.projectDescription;
+      }
+    });
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
@@ -122,8 +122,13 @@ export const getLoyaltyProject = async (
         ...getBaseProjectInfo(loyaltyProject),
         claimingStartAt: loyaltyProject.claimingStartAt,
         claimingEndAt: loyaltyProject.claimingEndAt,
-        shortDescription: loyaltyProject.shortDescription,
-        projectDescription: loyaltyProject.projectDescription,
+        shortDescription:
+          (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
+          loyaltyProject.shortDescription,
+        projectDescription:
+          (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
+          loyaltyProject.projectDescription,
+        socialDescription: loyaltyProject.socialDescription,
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
         loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
         projectInvestorInfo,
@@ -141,9 +146,13 @@ export const getLoyaltyProject = async (
       ...getBaseProjectInfo(loyaltyProject, questProgressByInvestor),
       claimingStartAt: loyaltyProject.claimingStartAt,
       claimingEndAt: loyaltyProject.claimingEndAt,
+      shortDescription:
+        (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
+        loyaltyProject.shortDescription,
       projectDescription:
-        (await getLocalization(loyaltyProject.localizationId, language)) || loyaltyProject.projectDescription,
-      // tasks: calculateProjectTasksCount(actualLoyaltyTasks, questProgressByInvestor),
+        (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
+        loyaltyProject.projectDescription,
+      socialDescription: loyaltyProject.socialDescription,
       loyaltyTasks,
       projectInvestorInfo,
     };
