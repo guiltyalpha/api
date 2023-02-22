@@ -128,6 +128,7 @@ export const getLoyaltyProject = async (
         projectDescription:
           (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
           loyaltyProject.projectDescription,
+        socialDescription: loyaltyProject.socialDescription,
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
         loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
         projectInvestorInfo,
@@ -151,6 +152,7 @@ export const getLoyaltyProject = async (
       projectDescription:
         (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
         loyaltyProject.projectDescription,
+      socialDescription: loyaltyProject.socialDescription,
       loyaltyTasks,
       projectInvestorInfo,
     };
