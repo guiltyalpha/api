@@ -16,6 +16,7 @@ import { LoyaltyProject, LoyaltyTask, QuestProgress, Reward, LoyaltyProjectToken
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
+import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
 import {
   GetLoyaltyProjectShort,
@@ -36,6 +37,8 @@ import {
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';
+import { isClaimed } from './loyaltyProjectClaim';
+
 const log = logger(__filename);
 
 export const getLoyaltyProjects = async (
@@ -232,8 +235,10 @@ function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProg
 
 export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgress[]) {
   let totalCount = 0;
+  console.log('questProgresses', questProgresses);
   questProgresses.forEach((process) => {
     totalCount += calculateCountOfCompletedTasks(process);
+    console.log('totalCount', totalCount);
   });
   return totalCount;
 }
@@ -287,6 +292,13 @@ async function generateInvestorInfo(
 
   const nextPrizePool = getRewardsNextPrizePool(loyaltyProject, scoreboardInfo, loyaltyProjectTokensEarnRules);
 
+  let alreadyClaimed;
+  if (investorId) {
+    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+
+    alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+  }
+
   const resounse: StickyMenuInvestorInfo = {
     scoreboard: scoreboardInfo.scoreboard,
     rewardsTable,
@@ -294,6 +306,7 @@ async function generateInvestorInfo(
     earnedPoints: scoreboardInfo.userInfo?.earnedPoints || 0,
     curentPrizePool,
     nextPrizePool,
+    isClaimed: alreadyClaimed || undefined,
   };
 
   return resounse;
@@ -380,11 +393,14 @@ function getRewardsNextPrizePool(
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): NextPrizePool | undefined {
   let nextPrizePool;
+  console.log('socreboardInfo.userInfo?', socreboardInfo.userInfo);
   if (socreboardInfo.userInfo && socreboardInfo.userInfo?.place && socreboardInfo.userInfo?.place > 1) {
     const currentPlace = socreboardInfo.userInfo?.place || 0;
     const currentRewardIndex = loyaltyProject.rewards.findIndex(
       (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
     );
+    console.log('loyaltyProject.rewards', loyaltyProject.rewards);
+    console.log('currentRewardIndex', currentRewardIndex);
     if (currentRewardIndex > 0) {
       const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
 
@@ -392,6 +408,8 @@ function getRewardsNextPrizePool(
         socreboardFied.place === nextReward.endPlace;
       });
 
+      console.log('nextRawardInvestor', nextRawardInvestor);
+      console.log('nextReward', nextReward);
       if (nextRawardInvestor && nextReward) {
         const strinfRewardsArray: string[] = [];
         nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
