@@ -41,8 +41,8 @@ export const saveLocalization = async (
 
 export const getTranslation = async (body: string, targetLanguage: string) => {
   const config = getConfig();
-  const projectId = config.GOOGLE_TRANSLATE_DEV_PROJECT;
-  const client_email = config.GOOGLE_TRANSLATE_DEV_CLIENT_EMAIL;
+  const projectId = config.GOOGLE_TRANSLATE_PROJECT;
+  const client_email = config.GOOGLE_TRANSLATE_CLIENT_EMAIL;
   const location = 'global';
   const translationClient = new TranslationServiceClient();
   const request = {
