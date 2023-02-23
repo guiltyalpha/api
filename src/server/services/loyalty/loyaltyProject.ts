@@ -38,6 +38,7 @@ import {
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
+import { ProjectStatus } from '../../types/interfaces';
 
 const log = logger(__filename);
 
@@ -63,7 +64,7 @@ export const getLoyaltyProjects = async (
       ])
     : [];
 
-  let dashboardProjects: GetLoyaltyProjectShort[] = (
+  const dashboardProjectsSource: GetLoyaltyProjectShort[] = (
     searchTitle
       ? loyaltyProjects.filter((aProject) => aProject.title.toLowerCase().includes(searchTitle.toLowerCase()))
       : loyaltyProjects
@@ -74,6 +75,8 @@ export const getLoyaltyProjects = async (
 
     return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
   });
+
+  let dashboardProjects = defaultSortingProjects(dashboardProjectsSource);
 
   if (filterOptions) {
     if (filterOptions.trending.length)
@@ -352,7 +355,7 @@ function getProjectRewards(loyaltyProject) {
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
-          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace),
+          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
           logo: tokenAmountReward.token.logo || null,
         });
       }
@@ -488,3 +491,48 @@ function getRewardsCurrentPizePool(
 
   return initRewardPool;
 }
+
+const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[]) => {
+  // TODO add projects with custom sorting
+  const activeDashboardProjects = dashboardProjectsSource
+    .filter(
+      (aProject) =>
+        aProject.status === LoyaltyProjectStatuses.Active || aProject.status === LoyaltyProjectStatuses.Participating,
+    )
+    .sort((projectA, projectB) => {
+      let projectADiff = 0;
+      let projectBDiff = 0;
+      if (projectA.endAt && projectA.startAt) {
+        projectADiff = projectA.endAt.getTime() - Date.now();
+      }
+      if (projectB.endAt && projectB.startAt) {
+        projectBDiff = projectB.endAt.getTime() - Date.now();
+      }
+
+      return projectADiff - projectBDiff;
+    });
+
+  const soonWithDatesDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
+    .sort((projectA, projectB) => {
+      return (projectA.startAt?.getTime() || 0) - (projectB.startAt?.getTime() || 0);
+    });
+  const soonWithOutDatesDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => !aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
+    .sort((projectA, projectB) => {
+      return projectA.id - projectB.id;
+    });
+
+  const expiredDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => aProject.status === LoyaltyProjectStatuses.Expired)
+    .sort((projectA, projectB) => {
+      return (projectB.endAt?.getTime() || 0) - (projectA.endAt?.getTime() || 0);
+    });
+
+  return [
+    ...activeDashboardProjects,
+    ...soonWithDatesDashboardProjects,
+    ...soonWithOutDatesDashboardProjects,
+    ...expiredDashboardProjects,
+  ];
+};
