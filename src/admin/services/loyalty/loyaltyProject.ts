@@ -3,6 +3,7 @@ import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 import { createRewards, createOrReplaceRewards } from './rewards';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
@@ -71,6 +72,23 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
   if (dataDto.partnerIds && dataDto.partnerIds.length > 0) {
     loyaltyProject.partnerProjects = await partnerProjectModel.getByIds(dataDto.partnerIds);
     delete dataDto.partnerIds;
+  }
+
+  if (dataDto.endAt && dataDto.endAt !== loyaltyProject.endAt) {
+    const unlimitedTasks =
+      loyaltyProject.loyaltyTasks?.filter(
+        (aLoyaltyTask) =>
+          'additionalProgram' in aLoyaltyTask.body &&
+          aLoyaltyTask.body.additionalProgram &&
+          !aLoyaltyTask.body.additionalProgram.individualDuration,
+      ) || [];
+
+    if (unlimitedTasks.length) {
+      await updateEndUnlimitedProgramDate(
+        unlimitedTasks.map((task) => task.id),
+        dataDto.endAt,
+      );
+    }
   }
 
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
