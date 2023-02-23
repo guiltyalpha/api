@@ -32,7 +32,7 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
   return true;
 };
 
-const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number) => {
+export const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number) => {
   const sotrage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
   return sotrage ? true : false;
 };

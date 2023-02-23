@@ -16,6 +16,7 @@ import { LoyaltyProject, LoyaltyTask, QuestProgress, Reward, LoyaltyProjectToken
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
+import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
 import {
   GetLoyaltyProjectShort,
@@ -36,6 +37,8 @@ import {
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';
+import { isClaimed } from './loyaltyProjectClaim';
+
 const log = logger(__filename);
 
 export const getLoyaltyProjects = async (
@@ -287,6 +290,13 @@ async function generateInvestorInfo(
 
   const nextPrizePool = getRewardsNextPrizePool(loyaltyProject, scoreboardInfo, loyaltyProjectTokensEarnRules);
 
+  let alreadyClaimed;
+  if (investorId) {
+    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+
+    alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+  }
+
   const resounse: StickyMenuInvestorInfo = {
     scoreboard: scoreboardInfo.scoreboard,
     rewardsTable,
@@ -294,6 +304,7 @@ async function generateInvestorInfo(
     earnedPoints: scoreboardInfo.userInfo?.earnedPoints || 0,
     curentPrizePool,
     nextPrizePool,
+    isClaimed: alreadyClaimed || undefined,
   };
 
   return resounse;
