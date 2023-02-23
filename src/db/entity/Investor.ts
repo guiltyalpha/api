@@ -33,6 +33,12 @@ export class Investor {
 
   @Column('varchar', {
     unique: true,
+    nullable: false,
+  })
+  analytics_id!: string;
+
+  @Column('varchar', {
+    unique: true,
     transformer: encrypt,
     nullable: true,
   })
