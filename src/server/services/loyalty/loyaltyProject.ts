@@ -415,27 +415,28 @@ function getRewardsNextPrizePool(
       console.log('nextRawardInvestor', nextRawardInvestor);
       console.log('nextReward', nextReward);
       if (nextRawardInvestor && nextReward) {
-        const strinfRewardsArray: string[] = [];
+        const stringRewardsArray: string[] = [];
         nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
           const tokenIndex = nextPrizePool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
           if (tokenIndex === -1) {
-            strinfRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
+            stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
           }
-
-          const aqAmount = getAQTokenRewardByPlace(
-            loyaltyProjectTokensEarnRules,
-            nextReward.endPlace,
-            loyaltyProject.tokensAmount,
-          );
-          strinfRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
           if (nextReward.whitelisting) {
             nextPrizePool.whitelisting = true;
-            strinfRewardsArray.push(`WL`);
+            stringRewardsArray.push(`WL`);
           }
         });
+
+        const aqAmount = getAQTokenRewardByPlace(
+          loyaltyProjectTokensEarnRules,
+          nextReward.endPlace,
+          loyaltyProject.tokensAmount,
+        );
+        stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+
         nextPrizePool = {
           pointsToNextLevel: nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + ' pnts',
-          rewards: strinfRewardsArray.join(' | '),
+          rewards: stringRewardsArray.join(' | '),
         };
       }
     }
