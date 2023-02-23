@@ -3,7 +3,7 @@ import { TokensStorage } from '../../db/entity';
 
 class TokensStorageModel {
   getByInvestorId(investorId: number) {
-    return getRepository(TokensStorage).findOne({
+    return getRepository(TokensStorage).findOneOrFail({
       where: { investorId },
     });
   }

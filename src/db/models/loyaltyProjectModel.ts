@@ -5,7 +5,7 @@ class LoyaltyProjectModel {
   getActive() {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
-      .where('loyaltyProject.endAt <= now()')
+      .where('loyaltyProject.claimingEndAt <= now()')
       .andWhere('loyaltyProject.tokensAmount > 0')
       .andWhere('loyaltyProject.complited = :complited', { complited: false })
       .leftJoinAndSelect('loyaltyProject.questProgresses', 'qp')
@@ -31,6 +31,13 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
+      .getOneOrFail();
+  }
+
+  getByLinkTitleShort(linkTitle: string) {
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
       .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
       .getOneOrFail();
   }
