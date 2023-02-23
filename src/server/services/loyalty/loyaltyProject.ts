@@ -352,7 +352,7 @@ function getProjectRewards(loyaltyProject) {
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
-          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace),
+          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
           logo: tokenAmountReward.token.logo || null,
         });
       }
