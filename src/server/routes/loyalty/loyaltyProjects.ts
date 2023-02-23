@@ -1,4 +1,7 @@
 import { Router } from 'express';
+import { bodyValidator } from '../../../shared/helpers/bodyValidator';
+
+import { ClaimDto } from '../../types/dto/loyalty/ClaimDto';
 
 import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
 import {
@@ -9,6 +12,7 @@ import {
 } from '../../../shared/types/interfaces/loyalty';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
+import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 
 export const loyaltyProject = Router();
@@ -97,3 +101,36 @@ const getFilterOptions = (query) => {
 
   return filterOptions;
 };
+
+loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    const language = req.header('language');
+    if (!projectLinkTitle) throw new Error('no link');
+
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language);
+
+    res.send(loyaltyProject);
+  } catch (err) {
+    next(err);
+  }
+});
+
+loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    if (!projectLinkTitle) throw new Error('no link');
+
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    if (!investorId) throw new Error('no investor');
+
+    const rewards = await bodyValidator(ClaimDto, req.body);
+
+    const claimed = await claimAQTokens(projectLinkTitle, investorId, rewards);
+
+    res.send({ success: claimed });
+  } catch (err) {
+    next(err);
+  }
+});
