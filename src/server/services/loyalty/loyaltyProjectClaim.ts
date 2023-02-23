@@ -34,7 +34,7 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
 
 export const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number) => {
   const sotrage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
-  console.log(sotrage)
+  console.log('isClaimed', sotrage)
   return sotrage ? true : false;
 };
 
