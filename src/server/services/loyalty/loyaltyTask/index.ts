@@ -3,9 +3,10 @@ import { getRepository } from 'typeorm';
 import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
+import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 
-export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody) => {
+export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
   const result = {
     status: false,
@@ -21,7 +22,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor);
+    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
   }
   return result;
 };
@@ -59,7 +60,16 @@ export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,
+  language?: string,
 ) => {
+  if (loyaltyTask.body.description != null) {
+    if (language != 'en' && language != undefined) {
+      if (loyaltyTask.body.description) {
+        const localizedData = await getLocalization(loyaltyTask.localizationId, language, 'description');
+        if (localizedData) loyaltyTask.body.description = localizedData;
+      }
+    }
+  }
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
 };
 
@@ -73,4 +83,12 @@ export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
       return true;
     }) || []
   );
+};
+
+export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
+  if ('isOnboardingTask' in loyaltyTask.body) {
+    return loyaltyTask.body.isOnboardingTask;
+  }
+
+  return false;
 };

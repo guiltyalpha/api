@@ -1,4 +1,4 @@
-import { getRepository, Raw } from 'typeorm';
+import { getRepository, In, Raw } from 'typeorm';
 import { TweetStatsTypeEnum } from '../../shared/types/interfaces';
 import { QuestCompletedTwitterUnlimitedTasks } from '../entity';
 
@@ -37,6 +37,14 @@ class QuestCompletedTwitterUnlimitedTasksModel {
       where: {
         id: questCompletedTwitterTaskId,
         loyaltyTaskId,
+      },
+    });
+  }
+
+  getByLoyaltyTaskIds(loyaltyTaskIds: number[]) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).find({
+      where: {
+        loyaltyTaskId: In(loyaltyTaskIds),
       },
     });
   }
@@ -81,6 +89,9 @@ class QuestCompletedTwitterUnlimitedTasksModel {
   }
 
   update(questCompletedTwitterUnlimitedTasks: QuestCompletedTwitterUnlimitedTasks) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).save(questCompletedTwitterUnlimitedTasks);
+  }
+  updateMany(questCompletedTwitterUnlimitedTasks: QuestCompletedTwitterUnlimitedTasks[]) {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).save(questCompletedTwitterUnlimitedTasks);
   }
 }

@@ -3,7 +3,7 @@ import { Connection } from 'typeorm';
 
 import { handleCompletedLoyaltyProjects } from '../../src/admin/services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from '../../src/admin/services/loyalty/setTokensAvailableToClaim';
-import { getInvestorInfo } from '../../src/server/services/investor';
+
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 
 import { createInvestor } from '../helpers/createInvestor';
@@ -175,9 +175,6 @@ describe('test loyaltyProjectCompliteHandler', () => {
 
     // RUN TESTED UNIT
     await handleCompletedLoyaltyProjects();
-
-    const investor = await getInvestorInfo(mainInvestorData.investor.id);
-    investor;
 
     const tokenStorages: TokensStorage[] = await db.findAll(TokensStorage);
     expect(tokenStorages.length).toEqual(loyaltyProjectTokensEarnRules.rules[2].endPlace);
