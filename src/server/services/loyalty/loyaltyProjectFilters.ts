@@ -52,7 +52,9 @@ export const filterRewardsProjects = (projects: GetLoyaltyProjectShort[], reward
       const filteredProjects = projects.filter(
         (aProject) =>
           aProject.rewards.tokens.length > 0 &&
-          aProject.rewards.tokens.filter((aToken) => !aToken.symbol.toLowerCase().includes('nft')).length > 0,
+          aProject.rewards.tokens.filter(
+            (aToken) => !aToken.symbol.toLowerCase().includes('nft') && !aToken.symbol.toLowerCase().includes('aq'),
+          ).length > 0,
       );
       addInResult(filteredProjects);
     }
