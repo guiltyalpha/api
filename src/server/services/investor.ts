@@ -43,6 +43,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
+    analytics_id: investor.analytics_id,
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     investorCreatingTime: new Date(investor.createdAt).getTime(),
