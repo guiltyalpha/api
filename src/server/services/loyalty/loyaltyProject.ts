@@ -328,7 +328,7 @@ function getProjectRewards(loyaltyProject) {
   };
 
   if (loyaltyProject.tokensAmount > 0) {
-    rewards.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: loyaltyProject.tokensAmount });
+    rewards.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: loyaltyProject.tokensAmount, logo: null });
   }
 
   loyaltyProject.rewards.forEach((reward) => {
@@ -341,7 +341,11 @@ function getProjectRewards(loyaltyProject) {
       if (tokenIndex != -1) {
         rewards.tokens[tokenIndex].amount += tokenAmountReward.amount;
       } else {
-        rewards.tokens.push({ symbol: tokenAmountReward.token.symbol, amount: tokenAmountReward.amount });
+        rewards.tokens.push({
+          symbol: tokenAmountReward.token.symbol,
+          amount: tokenAmountReward.amount,
+          logo: tokenAmountReward.token.logo || null,
+        });
       }
     });
   });
@@ -440,7 +444,11 @@ function getRewardsCurrentPizePool(
       reward.tokenAmountRewards.forEach((tokenAmountReward) => {
         const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
         if (tokenIndex === -1) {
-          initRewardPool.tokens.push({ symbol: tokenAmountReward.token.symbol, amount: 0 });
+          initRewardPool.tokens.push({
+            symbol: tokenAmountReward.token.symbol,
+            amount: 0,
+            logo: tokenAmountReward.token.logo || null,
+          });
         }
       });
     });
@@ -458,7 +466,7 @@ function getRewardsCurrentPizePool(
   }
 
   const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
-  initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount });
+  initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
 
   return initRewardPool;
 }
