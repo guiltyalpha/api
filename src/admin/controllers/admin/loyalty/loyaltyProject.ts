@@ -121,7 +121,7 @@ export class LoyaltyProjectController extends Controller {
    * Delete project by projectId
    */
   @Delete('{projectId}')
-  public async deleteLoyaltyProject(@Path() projectId: number) {
+  public async removeLoyaltyProject(@Path() projectId: number) {
     await deleteLoyaltyProject(projectId);
 
     return { success: true };

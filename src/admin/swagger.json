@@ -8706,7 +8706,7 @@
 				}
 			},
 			"delete": {
-				"operationId": "DeleteLoyaltyProject",
+				"operationId": "RemoveLoyaltyProject",
 				"responses": {
 					"200": {
 						"description": "Ok",

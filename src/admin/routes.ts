@@ -3713,9 +3713,9 @@ export function RegisterRoutes(app: express.Router) {
         app.delete('/admin/loyalty-project/:projectId',
             authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController)),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController.prototype.deleteLoyaltyProject)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController.prototype.removeLoyaltyProject)),
 
-            function LoyaltyProjectController_deleteLoyaltyProject(request: any, response: any, next: any) {
+            function LoyaltyProjectController_removeLoyaltyProject(request: any, response: any, next: any) {
             const args = {
                     projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
             };
@@ -3729,7 +3729,7 @@ export function RegisterRoutes(app: express.Router) {
                 const controller = new LoyaltyProjectController();
 
 
-              const promise = controller.deleteLoyaltyProject.apply(controller, validatedArgs as any);
+              const promise = controller.removeLoyaltyProject.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
