@@ -351,7 +351,7 @@ function getProjectRewards(loyaltyProject) {
     reward.tokenAmountRewards.forEach((tokenAmountReward) => {
       const tokenIndex = rewards.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
-        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount;
+        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1);
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
