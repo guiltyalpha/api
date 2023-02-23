@@ -15,6 +15,7 @@ const updateTokenAmount = async () => {
   const loyaltyProjects = await loyaltyProjectModel.getActive();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
+
       loyaltyProject.complited = true;
       await loyaltyProjectModel.update(loyaltyProject);
     }

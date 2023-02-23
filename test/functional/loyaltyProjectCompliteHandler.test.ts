@@ -3,6 +3,7 @@ import { Connection } from 'typeorm';
 
 import { handleCompletedLoyaltyProjects } from '../../src/admin/services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from '../../src/admin/services/loyalty/setTokensAvailableToClaim';
+
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 
 import { createInvestor } from '../helpers/createInvestor';
