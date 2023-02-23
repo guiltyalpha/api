@@ -1554,7 +1554,7 @@
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
 					"partnerProjects",
-					"rewards
+					"rewards"
 				],
 				"type": "object",
 				"additionalProperties": false
