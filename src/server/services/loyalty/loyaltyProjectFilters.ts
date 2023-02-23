@@ -11,17 +11,23 @@ export const filterTrendingProjects = async (
   filterTypes: LoyaltyProjectTrending[],
 ) => {
   const result: GetLoyaltyProjectShort[] = [];
+  const addInResult = (filteredProjects: GetLoyaltyProjectShort[]) => {
+    filteredProjects.forEach((aFilteredProject) => {
+      const isAddedProject = result.find((anAddedProject) => anAddedProject.id === aFilteredProject.id);
+      if (!isAddedProject) result.push(aFilteredProject);
+    });
+  };
   for (const filterType of filterTypes) {
     if (filterType === LoyaltyProjectTrending.Trending) {
       const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
-      result.push(...projects.filter((aProject) => trendingProjectIds.includes(aProject.id)));
+      const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
+      addInResult(filteredProjects);
     }
     if (filterType === LoyaltyProjectTrending.Newest) {
-      result.push(
-        ...projects.filter((aProject) =>
-          aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 1000) : false,
-        ),
+      const filteredProjects = projects.filter((aProject) =>
+        aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
       );
+      addInResult(filteredProjects);
     }
   }
   return result;
