@@ -9,6 +9,12 @@ class TokensStorageHistoryModel {
     });
   }
 
+  getByLoyaltyProjectId(tokenSotrageId: number, loyaltyProjectId: number) {
+    return getRepository(TokensStorageHistory).find({
+      where: { loyaltyProjectId, tokenSotrageId },
+    });
+  }
+
   create(tokensStorageHistory: TokensStorageHistory) {
     return getRepository(TokensStorageHistory).save(tokensStorageHistory);
   }

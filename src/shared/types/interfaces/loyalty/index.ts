@@ -125,6 +125,7 @@ export interface StickyMenuInvestorInfo {
   earnedPoints: number;
   curentPrizePool: Rewards;
   nextPrizePool: NextPrizePool | undefined;
+  isClaimed: boolean | undefined;
 }
 
 export interface LoyaltyProject {
