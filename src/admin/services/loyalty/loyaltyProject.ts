@@ -88,13 +88,13 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
         dataDto.endAt,
       );
     }
+  }
 
-    const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
-    await loyaltyProjectModel.update(updatedProject);
+  const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+  await loyaltyProjectModel.update(updatedProject);
 
-    if (dataDto?.rewards && dataDto?.rewards.length > 0) {
-      await createOrReplaceRewards(id, dataDto?.rewards);
-    }
+  if (dataDto?.rewards && dataDto?.rewards.length > 0) {
+    await createOrReplaceRewards(id, dataDto?.rewards);
   }
 };
 
