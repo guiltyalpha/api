@@ -20,4 +20,8 @@ class RewardToken {
   @Expose()
   @IsNumber()
   amount!: number;
+
+  @Expose()
+  @IsString()
+  logo!: string;
 }
