@@ -22,7 +22,7 @@ export class CreateLoyaltyProjectDto {
 export class UpdateLoyaltyProjectDto {
   projectName?: string | null;
   projectDescription?: string | null;
-  socialDescription!: string;
+  socialDescription?: string;
   startAt?: Date | null;
   endAt?: Date | null;
   claimingStartAt?: Date;

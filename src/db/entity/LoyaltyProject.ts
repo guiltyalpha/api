@@ -19,7 +19,6 @@ export class LoyaltyProject {
   linkTitle!: string;
 
   @Column('varchar', {
-    unique: true,
     nullable: true,
   })
   title!: string;

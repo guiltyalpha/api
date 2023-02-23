@@ -24,6 +24,7 @@ import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
+import { QuestProgress } from './QuestProgress';
 
 @Entity()
 export class Investor {
@@ -57,6 +58,9 @@ export class Investor {
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+
+  @OneToMany(() => QuestProgress, (qp) => qp.investor)
+  questProgresses!: QuestProgress[];
 
   @OneToMany(() => Suggestion, (s) => s.investor)
   suggestions!: Suggestion[];
