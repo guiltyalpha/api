@@ -234,13 +234,9 @@ function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProg
 }
 
 export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgress[]) {
-  let totalCount = 0;
-  console.log('questProgresses', questProgresses);
-  questProgresses.forEach((process) => {
-    totalCount += calculateCountOfCompletedTasks(process);
-    console.log('totalCount', totalCount);
-  });
-  return totalCount;
+  return questProgresses.reduce((prevVal, process) => {
+    return prevVal + calculateCountOfCompletedTasks(process);
+  }, 0);
 }
 
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
