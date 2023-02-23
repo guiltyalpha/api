@@ -87,7 +87,7 @@ export const getLoyaltyProjects = async (
 
   return {
     loyaltyProjects: resultLoyaltyProjects,
-    isShowMore: dashboardProjects.length - paginationIndex > paginationIndex + 9,
+    isShowMore: dashboardProjects.length - paginationIndex - 9 > 0,
     projectsTitle: loyaltyProjects.filter((aProject) => aProject.title).map((aProject) => aProject.title),
     searchCount: searchTitle ? dashboardProjects.length : null,
   };
