@@ -5,7 +5,6 @@ import {
   Investor,
   LoyaltyProject,
   LoyaltyProjectProgress,
-
   LoyaltyTask,
   Token,
   Reward,
@@ -60,7 +59,7 @@ describe('test server loyalty projects endpoint', () => {
     await connection.close();
   });
 
-  test('test loyaltyProject respounce', async () => {
+  test('test loyaltyProject response', async () => {
     const partner = await db.save<PartnerProject>(PartnerProject, projectPartner);
 
     const activeLoyaltyProject = await db.save<LoyaltyProject>(
