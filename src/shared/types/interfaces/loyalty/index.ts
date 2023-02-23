@@ -107,6 +107,11 @@ export interface Rewards {
   tokens: RewardToken[];
 }
 
+export interface NextPrizePool {
+  pointsToNextLevel: string;
+  rewards: string;
+}
+
 export interface RewardTable {
   place: string;
   placeRewards: string;
@@ -118,6 +123,7 @@ export interface StickyMenuInvestorInfo {
   place: number;
   earnedPoints: number;
   curentPrizePool: Rewards;
+  nextPrizePool: NextPrizePool | undefined;
 }
 
 export interface LoyaltyProject {
@@ -208,20 +214,26 @@ export enum LoyaltyTaskStatus {
 }
 
 export enum LoyaltyProjectStatuses {
-  Soon = 'Soon',
-  Expired = 'Expired',
-  Participating = 'Participating',
-  Active = 'Active',
+  Soon = 'soon',
+  Expired = 'expired',
+  Participating = 'participating',
+  Active = 'active',
 }
 
 export enum LoyaltyProjectRewards {
-  Token = 'Token',
-  NFT = 'NFT',
-  Whitelist = 'Whitelist',
+  Token = 'token',
+  NFT = 'nft',
+  Whitelist = 'whitelist',
 }
 export enum LoyaltyProjectTrending {
-  Trending = 'Trending',
-  Newest = 'Newest',
+  Trending = 'trending',
+  Newest = 'newest',
+}
+
+export interface LoyaltyProjectFilterOptions {
+  trending: LoyaltyProjectTrending[];
+  reward: LoyaltyProjectRewards[];
+  status: LoyaltyProjectStatuses[];
 }
 
 export interface GetLoyaltyProjectShort {
@@ -233,6 +245,12 @@ export interface GetLoyaltyProjectShort {
   rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
+}
+export interface GetLoyaltyProjectsResponse {
+  loyaltyProjects: GetLoyaltyProjectShort[];
+  projectsTitle: string[];
+  isShowMore: boolean;
+  searchCount: number | null;
 }
 
 export interface Token {
@@ -260,6 +278,7 @@ export interface GetLoyaltyProject {
   claimingEndAt: Date | null;
   projectDescription: string;
   shortDescription: string;
+  socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
   // tasks: {

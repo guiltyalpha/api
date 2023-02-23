@@ -1,11 +1,15 @@
 import { Router } from 'express';
-import { bodyValidator } from '../../../shared/helpers/bodyValidator';
 
 import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
+import {
+  LoyaltyProjectFilterOptions,
+  LoyaltyProjectRewards,
+  LoyaltyProjectStatuses,
+  LoyaltyProjectTrending,
+} from '../../../shared/types/interfaces/loyalty';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
-import { LoyaltyProjectFilterOptionsDto } from '../../types/dto/loyalty/LoyaltyProjectFilterOptionsDto';
 
 export const loyaltyProject = Router();
 
@@ -14,11 +18,16 @@ const { APP_SECRET } = getConfig();
 loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const filterOptions = await bodyValidator(LoyaltyProjectFilterOptionsDto, req.query);
 
-    const paginationStartIndex = isNaN(Number(req.query.paginationIndex)) ? 0 : Number(req.query.paginationIndex);
-
-    const loyaltyProjects = await getLoyaltyProjects(investorId, filterOptions, paginationStartIndex);
+    const stringPage = req.query.page;
+    const page = isNaN(Number(stringPage)) || Number(stringPage) < 1 ? 1 : Number(req.query.page);
+    const filterOptions = getFilterOptions(req.query);
+    const loyaltyProjects = await getLoyaltyProjects(
+      investorId,
+      filterOptions,
+      page,
+      req.query.search ? String(req.query.search) : undefined,
+    );
     res.send(loyaltyProjects);
   } catch (err) {
     next(err);
@@ -54,3 +63,37 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
     next(err);
   }
 });
+
+const getFilterOptions = (query) => {
+  const filterOptions: LoyaltyProjectFilterOptions = {
+    trending: [],
+    reward: [],
+    status: [],
+  };
+  if (query.trending) {
+    const trendingOptions = (query.trending as string).split(',');
+    trendingOptions.forEach((option) => {
+      if (Object.values<string>(LoyaltyProjectTrending).includes(option)) {
+        filterOptions.trending.push(option as LoyaltyProjectTrending);
+      }
+    });
+  }
+  if (query.reward) {
+    const trendingOptions = (query.reward as string).split(',');
+    trendingOptions.forEach((option) => {
+      if (Object.values<string>(LoyaltyProjectRewards).includes(option)) {
+        filterOptions.reward.push(option as LoyaltyProjectRewards);
+      }
+    });
+  }
+  if (query.status) {
+    const trendingOptions = (query.status as string).split(',');
+    trendingOptions.forEach((option) => {
+      if (Object.values<string>(LoyaltyProjectStatuses).includes(option)) {
+        filterOptions.status.push(option as LoyaltyProjectStatuses);
+      }
+    });
+  }
+
+  return filterOptions;
+};

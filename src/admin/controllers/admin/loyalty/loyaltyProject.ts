@@ -17,7 +17,7 @@ import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
-import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
+import { LoyaltyTask } from '../../../../db/entity';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -121,7 +121,7 @@ export class LoyaltyProjectController extends Controller {
    * Delete project by projectId
    */
   @Delete('{projectId}')
-  public async deleteLoyaltyProject(@Path() projectId: number) {
+  public async removeLoyaltyProject(@Path() projectId: number) {
     await deleteLoyaltyProject(projectId);
 
     return { success: true };
