@@ -77,15 +77,14 @@ export class LoyaltyProjectController extends Controller {
                 }
               }
             }
-              task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-              await getRepository(LoyaltyTask).save(task);
-              const localizationDescription = plainToClass(CreateLocalizationDto, {
-                objId: task.localizationId,
-                body: task.body.description,
-                fieldType: 'description',
-              });
-              await saveLocalization(localizationDescription, data.languages);
-            }
+            task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+            await getRepository(LoyaltyTask).save(task);
+            const localizationDescription = plainToClass(CreateLocalizationDto, {
+              objId: task.localizationId,
+              body: task.body.description,
+              fieldType: 'description',
+            });
+            await saveLocalization(localizationDescription, data.languages);
           }
         }
       }
