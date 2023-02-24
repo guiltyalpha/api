@@ -90,6 +90,7 @@ export class LoyaltyProjectController extends Controller {
       }
     }
   }
+
   /**
    * Create new project
    */
