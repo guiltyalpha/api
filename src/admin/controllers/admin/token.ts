@@ -1,7 +1,7 @@
 import { Controller, Body, Post, Route, Tags, Security, Get, Put, Patch, Delete } from 'tsoa';
 
 import { createToken, deleteToken, getTokens, updateToken } from '../../services/token';
-import { CreateUpdateTokenDto } from '../../types/dto/TokenDto';
+import { CreateTokenDto, UpdateTokenDto } from '../../types/dto/TokenDto';
 
 @Route('admin/token')
 @Tags('token')
@@ -19,7 +19,7 @@ export class TokenController extends Controller {
    * create token
    */
   @Post()
-  public async createToken(@Body() createTokenDto: CreateUpdateTokenDto) {
+  public async createToken(@Body() createTokenDto: CreateTokenDto) {
     const tokenId = await createToken(createTokenDto);
     return { id: tokenId };
   }
@@ -28,7 +28,7 @@ export class TokenController extends Controller {
    * update token
    */
   @Put('{tokenId}')
-  public async updateTokenById(@Patch() tokenId: number, @Body() updateTokenDto: CreateUpdateTokenDto) {
+  public async updateTokenById(@Patch() tokenId: number, @Body() updateTokenDto: UpdateTokenDto) {
     await updateToken(tokenId, updateTokenDto);
     return { success: true };
   }

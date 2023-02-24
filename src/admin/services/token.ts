@@ -1,10 +1,10 @@
 import { Token } from '../../db/entity';
 import { tokenModel } from '../../db/models';
 import { WrongParameterError } from '../errors';
-import { CreateUpdateTokenDto } from '../types/dto/TokenDto';
 import { getConfig } from '../config';
+import { CreateTokenDto, UpdateTokenDto } from '../types/dto/TokenDto';
 
-const dataToToken = (data: CreateUpdateTokenDto) => {
+const dataToToken = (data: CreateTokenDto) => {
   const token = new Token();
   const config = getConfig();
   if (data.logo) {
@@ -24,13 +24,13 @@ export const getToken = async (id: Token['id']) => {
   return await tokenModel.getById(id);
 };
 
-export const createToken = async (data: CreateUpdateTokenDto) => {
+export const createToken = async (data: CreateTokenDto) => {
   const token = dataToToken(data);
   const savedToken = await tokenModel.create(token);
   return savedToken.id;
 };
 
-export const updateToken = async (id: Token['id'], dataDto: CreateUpdateTokenDto) => {
+export const updateToken = async (id: Token['id'], dataDto: UpdateTokenDto) => {
   const token = await tokenModel.getById(id);
 
   if (!token) throw new WrongParameterError(`token doesn't exist`);
