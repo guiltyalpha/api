@@ -6234,7 +6234,7 @@
 					}
 				]
 			},
-			"CreateUpdatePartnerProjectDto": {
+			"CreatePartnerProjectDto": {
 				"properties": {
 					"name": {
 						"type": "string"
@@ -6251,6 +6251,23 @@
 				"required": [
 					"name"
 				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdatePartnerProjectDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string",
+						"nullable": true
+					},
+					"verificationIcon": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
 				"type": "object",
 				"additionalProperties": false
 			}
@@ -11135,7 +11152,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdatePartnerProjectDto"
+								"$ref": "#/components/schemas/CreatePartnerProjectDto"
 							}
 						}
 					}
@@ -11225,7 +11242,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdatePartnerProjectDto"
+								"$ref": "#/components/schemas/UpdatePartnerProjectDto"
 							}
 						}
 					}

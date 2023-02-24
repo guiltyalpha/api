@@ -8,7 +8,7 @@ import {
   updatePartnerProject,
 } from '../../../services/loyalty/partnerProject';
 
-import { CreateUpdatePartnerProjectDto } from '../../../types/dto/loyalty/PartnerProjectDto';
+import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../../types/dto/loyalty/PartnerProjectDto';
 
 @Route('admin/partner-project')
 @Tags('partner-project')
@@ -30,7 +30,7 @@ export class PartnerProjectController extends Controller {
    * Create new project
    */
   @Post()
-  public async createPartnerProject(@Body() createProjectDto: CreateUpdatePartnerProjectDto) {
+  public async createPartnerProject(@Body() createProjectDto: CreatePartnerProjectDto) {
     const projectId = await createPartnerProject(createProjectDto);
 
     return { id: projectId };
@@ -40,10 +40,7 @@ export class PartnerProjectController extends Controller {
    * Update project by projectId
    */
   @Put('{projectId}')
-  public async updatePartnerProject(
-    @Path() projectId: number,
-    @Body() updateProjectDto: CreateUpdatePartnerProjectDto,
-  ) {
+  public async updatePartnerProject(@Path() projectId: number, @Body() updateProjectDto: UpdatePartnerProjectDto) {
     await updatePartnerProject(projectId, updateProjectDto);
 
     return { success: true };
