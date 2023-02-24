@@ -8,7 +8,7 @@ export class TokensStorage {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('numeric', { default: 0 })
+  @Column('numeric', { default: 0 }) // TODO: Remove after rewards feature relise
   amount!: number;
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })

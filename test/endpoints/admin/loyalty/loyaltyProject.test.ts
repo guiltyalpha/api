@@ -14,19 +14,53 @@ import {
 } from '../../../assets/loyaltyProject';
 import { dbConnection, TestDb } from '../../../testDb';
 import { LoyaltyProject } from './../../../../src/db/entity/LoyaltyProject';
+import { LoyaltyTask } from '../../../../src/db/entity';
+import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
+import { server } from '../../../../src/server/app';
+import { getAuthToken } from '../../../assets/authToken';
+import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+jest.setTimeout(100000);
 
 describe('test admin loyalty project endpoints', () => {
   let connection: Connection;
   let bearer;
+  let serverBearer;
   let db: TestDb;
   beforeAll(async () => {
     bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
+    serverBearer = getAuthToken();
     connection = await dbConnection();
     db = new TestDb(connection);
   });
 
   afterAll(async () => {
     await connection.close();
+  });
+
+  test('localize existing projects', async () => {
+    const password = 'wkjehrw23';
+    const loyaltyProject = await db.save<LoyaltyProject>(
+      LoyaltyProject,
+      createLoyaltyProject(AssetLoyaltyProjectType.Active),
+    );
+    await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/${password}`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send({ languages: ['ru', 'es'] })
+      .then(async () => {
+        return await request(server)
+          .get(`/api/loyalty-project/${loyaltyProject.linkTitle}`)
+          .set('Authorization', 'bearer ' + serverBearer)
+          .set('Language', 'ru');
+      });
+
+    console.log(loyaltyProject.linkTitle);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual('Описание теста Выполнено задание на лояльность');
   });
 
   test('create LoyaltyProject', async () => {
