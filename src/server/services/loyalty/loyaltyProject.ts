@@ -370,7 +370,8 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
       }
 
       if (reward.whitelisting) {
-        placeRewards += ' + WL';
+        if (placeRewards.length > 0) placeRewards += ' + WL';
+        else placeRewards += 'WL';
       }
 
       rewardTable.push({ place, placeRewards });
