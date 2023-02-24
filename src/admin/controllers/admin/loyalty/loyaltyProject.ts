@@ -18,6 +18,7 @@ import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
 import { LoyaltyTask } from '../../../../db/entity';
+import { Localization } from '../../../../db/entity';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -42,9 +43,15 @@ export class LoyaltyProjectController extends Controller {
   public async localizeProjects(@Body() data: { languages: Array<string> }) {
     const loyaltyProjects = await getLoyaltyProjects();
     for (const project of loyaltyProjects) {
-      if (!project.localizationId || project.localizationId === '') {
-        project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+      if (project.localizationId || project.localizationId !== '') {
+        const localization = await getRepository(Localization).findOne({ where: { objId: project.localizationId } });
+        if (localization != undefined) {
+          if (localization.body != undefined) {
+            continue;
+          }
+        }
       }
+      project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
       const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
         objId: project.localizationId,
         body: project.projectDescription,
@@ -57,9 +64,11 @@ export class LoyaltyProjectController extends Controller {
       });
       await saveLocalization(projectDescriptionLocalization, data.languages);
       await saveLocalization(shortDescriptionLocalization, data.languages);
-      if (project.loyaltyTasks != undefined) {
-        if (project.loyaltyTasks.length > 0) {
-          for (const task of project.loyaltyTasks) {
+
+      const loyaltyTasks = await getRepository(LoyaltyTask).find({ where: { loyaltyProjectId: project.id } });
+      if (loyaltyTasks != undefined) {
+        if (loyaltyTasks.length > 0) {
+          for (const task of loyaltyTasks) {
             if (task.localizationId === null) {
               task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
               await getRepository(LoyaltyTask).save(task);
