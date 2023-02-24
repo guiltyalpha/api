@@ -69,7 +69,14 @@ export class LoyaltyProjectController extends Controller {
       if (loyaltyTasks != undefined) {
         if (loyaltyTasks.length > 0) {
           for (const task of loyaltyTasks) {
-            if (task.localizationId === null) {
+            if (task.localizationId || task.localizationId !== '') {
+              const localization = await getRepository(Localization).findOne({ where: { objId: task.localizationId } });
+              if (localization != undefined) {
+                if (localization.body != undefined) {
+                  continue;
+                }
+              }
+            }
               task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
               await getRepository(LoyaltyTask).save(task);
               const localizationDescription = plainToClass(CreateLocalizationDto, {
