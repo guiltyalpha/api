@@ -3945,7 +3945,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"CreateUpdateTokenDto": {
+			"CreateTokenDto": {
 				"properties": {
 					"symbol": {
 						"type": "string"
@@ -3961,6 +3961,21 @@
 					"symbol",
 					"name"
 				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateTokenDto": {
+				"properties": {
+					"symbol": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string"
+					}
+				},
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -8266,7 +8281,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdateTokenDto"
+								"$ref": "#/components/schemas/CreateTokenDto"
 							}
 						}
 					}
@@ -8321,7 +8336,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdateTokenDto"
+								"$ref": "#/components/schemas/UpdateTokenDto"
 							}
 						}
 					}

@@ -1350,11 +1350,21 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateUpdateTokenDto": {
+    "CreateTokenDto": {
         "dataType": "refObject",
         "properties": {
             "symbol": {"dataType":"string","required":true},
             "name": {"dataType":"string","required":true},
+            "logo": {"dataType":"string"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateTokenDto": {
+        "dataType": "refObject",
+        "properties": {
+            "symbol": {"dataType":"string"},
+            "name": {"dataType":"string"},
             "logo": {"dataType":"string"},
         },
         "additionalProperties": false,
@@ -3404,7 +3414,7 @@ export function RegisterRoutes(app: express.Router) {
 
             function TokenController_createToken(request: any, response: any, next: any) {
             const args = {
-                    createTokenDto: {"in":"body","name":"createTokenDto","required":true,"ref":"CreateUpdateTokenDto"},
+                    createTokenDto: {"in":"body","name":"createTokenDto","required":true,"ref":"CreateTokenDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -3431,7 +3441,7 @@ export function RegisterRoutes(app: express.Router) {
             function TokenController_updateTokenById(request: any, response: any, next: any) {
             const args = {
                     tokenId: {"in":"path","name":"tokenId","required":true,"dataType":"double"},
-                    updateTokenDto: {"in":"body","name":"updateTokenDto","required":true,"ref":"CreateUpdateTokenDto"},
+                    updateTokenDto: {"in":"body","name":"updateTokenDto","required":true,"ref":"UpdateTokenDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
