@@ -487,7 +487,9 @@ function getRewardsCurrentPizePool(
   }
 
   const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
-  initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
+  if (aqAmount > 0) {
+    initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
+  }
 
   return initRewardPool;
 }
