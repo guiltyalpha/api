@@ -754,6 +754,9 @@
 						"type": "number",
 						"format": "double"
 					},
+					"analytics_id": {
+						"type": "string"
+					},
 					"wallet": {
 						"type": "string",
 						"nullable": true
@@ -842,6 +845,7 @@
 				},
 				"required": [
 					"id",
+					"analytics_id",
 					"wallet",
 					"username",
 					"createdAt",
@@ -3945,7 +3949,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"CreateUpdateTokenDto": {
+			"CreateTokenDto": {
 				"properties": {
 					"symbol": {
 						"type": "string"
@@ -3961,6 +3965,21 @@
 					"symbol",
 					"name"
 				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateTokenDto": {
+				"properties": {
+					"symbol": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string"
+					}
+				},
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -6219,7 +6238,7 @@
 					}
 				]
 			},
-			"CreateUpdatePartnerProjectDto": {
+			"CreatePartnerProjectDto": {
 				"properties": {
 					"name": {
 						"type": "string"
@@ -6236,6 +6255,23 @@
 				"required": [
 					"name"
 				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdatePartnerProjectDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string",
+						"nullable": true
+					},
+					"verificationIcon": {
+						"type": "boolean",
+						"nullable": true
+					}
+				},
 				"type": "object",
 				"additionalProperties": false
 			}
@@ -8266,7 +8302,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdateTokenDto"
+								"$ref": "#/components/schemas/CreateTokenDto"
 							}
 						}
 					}
@@ -8321,7 +8357,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdateTokenDto"
+								"$ref": "#/components/schemas/UpdateTokenDto"
 							}
 						}
 					}
@@ -8753,8 +8789,26 @@
 			"post": {
 				"operationId": "LocalizeProjects",
 				"responses": {
-					"204": {
-						"description": "No content"
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"languages": {
+											"items": {
+												"type": "string"
+											},
+											"type": "array"
+										}
+									},
+									"required": [
+										"languages"
+									],
+									"type": "object"
+								}
+							}
+						}
 					}
 				},
 				"description": "Create localization og existing projects",
@@ -11120,7 +11174,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdatePartnerProjectDto"
+								"$ref": "#/components/schemas/CreatePartnerProjectDto"
 							}
 						}
 					}
@@ -11210,7 +11264,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateUpdatePartnerProjectDto"
+								"$ref": "#/components/schemas/UpdatePartnerProjectDto"
 							}
 						}
 					}

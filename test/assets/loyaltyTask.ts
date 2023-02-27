@@ -98,7 +98,6 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
   switch (type) {
     case LoyaltyTaskType.Fulfilled:
       body = {
-        languages: ['uk', 'es'],
         description: 'Test description Fulfilled Loyalty Task',
         answers: ['correctAnswer1'],
       };

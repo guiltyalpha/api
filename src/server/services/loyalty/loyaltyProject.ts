@@ -3,7 +3,7 @@ import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
 import { constants } from '../../../shared/constants';
-import { getLocalization } from '../localization';
+import { getLocalization } from '../../../shared/services/localization';
 
 import {
   loyaltyProjectModel,
@@ -110,18 +110,6 @@ export const getLoyaltyProject = async (
   try {
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
-
-    loyaltyProject.projectDescription = await getLocalization(
-      loyaltyProject.localizationId,
-      language,
-      'projectDescription',
-    ).then((data) => {
-      if (data != null && data != undefined) {
-        return data;
-      } else {
-        return loyaltyProject.projectDescription;
-      }
-    });
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
@@ -141,7 +129,7 @@ export const getLoyaltyProject = async (
           loyaltyProject.projectDescription,
         socialDescription: loyaltyProject.socialDescription,
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
-        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined, language),
         projectInvestorInfo,
       };
 
@@ -382,7 +370,8 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
       }
 
       if (reward.whitelisting) {
-        placeRewards += ' + WL';
+        if (placeRewards.length > 0) placeRewards += ' + WL';
+        else placeRewards += 'WL';
       }
 
       rewardTable.push({ place, placeRewards });
@@ -485,8 +474,10 @@ function getRewardsCurrentPizePool(
     });
   }
 
-  const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
-  initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
+  if (loyaltyProject.tokensAmount > 0) {
+    const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
+    initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
+  }
 
   return initRewardPool;
 }
