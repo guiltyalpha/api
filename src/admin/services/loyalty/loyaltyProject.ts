@@ -15,9 +15,6 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
-  if (data.claimingStartAt) {
-    project.claimingStartAt = data.claimingStartAt;
-  }
 
   if (data.title) {
     project.title = data.title;
@@ -29,6 +26,10 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
 
   if (data.claimingStartAt) {
     project.claimingStartAt = data.claimingStartAt;
+  }
+
+  if (data.claimingEndAt) {
+    project.claimingEndAt = data.claimingEndAt;
   }
 
   if (data.partnerIds.length > 0) {
