@@ -46,6 +46,7 @@ describe('test server loyalty projects endpoint', () => {
     );
     const localization = plainToClass(CreateLocalizationDto, {
       objId: activeLoyaltyProject.localizationId,
+      fieldType: 'projectDescription',
       body: activeLoyaltyProject.projectDescription,
     });
     await saveLocalization(localization, ['de', 'ru']);
