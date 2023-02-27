@@ -18,8 +18,7 @@ import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
-import { Localization } from '../../../../db/entity';
-import { getLocalization } from '../../../../server/services/localization';
+import { getLocalization } from '../../../../shared/services/localization';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
