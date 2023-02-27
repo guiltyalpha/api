@@ -385,14 +385,11 @@ function getRewardsNextPrizePool(
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): NextPrizePool | undefined {
   let nextPrizePool;
-  console.log('socreboardInfo.userInfo?', socreboardInfo.userInfo);
   if (socreboardInfo.userInfo && socreboardInfo.userInfo?.place && socreboardInfo.userInfo?.place > 1) {
     const currentPlace = socreboardInfo.userInfo?.place || 0;
     const currentRewardIndex = loyaltyProject.rewards.findIndex(
       (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
     );
-    console.log('loyaltyProject.rewards', loyaltyProject.rewards);
-    console.log('currentRewardIndex', currentRewardIndex);
     const stringRewardsArray: string[] = [];
     if (currentRewardIndex > 0) {
       const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
@@ -401,8 +398,6 @@ function getRewardsNextPrizePool(
         socreboardFied.place === nextReward.endPlace;
       });
       if (nextRawardInvestor) {
-        console.log('nextRawardInvestor', nextRawardInvestor);
-        console.log('nextReward', nextReward);
         if (nextReward) {
           nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
             const tokenIndex = nextPrizePool.tokens.findIndex(
@@ -452,6 +447,7 @@ function getRewardsCurrentPizePool(
         initRewardPool.whitelisting = true;
       }
       reward.tokenAmountRewards.forEach((tokenAmountReward) => {
+        initRewardPool.whitelisting = true;
         const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
         if (tokenIndex === -1) {
           initRewardPool.tokens.push({
@@ -467,6 +463,9 @@ function getRewardsCurrentPizePool(
     (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
   );
   if (currentReward) {
+    if (currentReward.whitelisting) {
+      initRewardPool.whitelisting = true;
+    }
     currentReward.tokenAmountRewards.forEach((tokenAmountReward) => {
       const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
