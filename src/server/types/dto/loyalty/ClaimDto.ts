@@ -1,5 +1,6 @@
 import { Expose } from 'class-transformer';
-import { IsString, IsBoolean, IsOptional, IsArray, IsNumber } from 'class-validator';
+import { IsString, IsBoolean, IsOptional, ValidateNested, IsNumber, IsArray } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class ClaimDto {
   @Expose()
@@ -9,6 +10,8 @@ export class ClaimDto {
 
   @Expose()
   @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => RewardToken)
   tokens!: RewardToken[];
 }
 
@@ -23,5 +26,6 @@ class RewardToken {
 
   @Expose()
   @IsString()
-  logo!: string;
+  @IsOptional()
+  logo?: string;
 }
