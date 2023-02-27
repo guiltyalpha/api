@@ -754,6 +754,9 @@
 						"type": "number",
 						"format": "double"
 					},
+					"analytics_id": {
+						"type": "string"
+					},
 					"wallet": {
 						"type": "string",
 						"nullable": true
@@ -836,6 +839,7 @@
 				},
 				"required": [
 					"id",
+					"analytics_id",
 					"wallet",
 					"username",
 					"createdAt",
@@ -6163,7 +6167,16 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"url": {}
+										"url": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "boolean"
+												}
+											]
+										}
 									},
 									"required": [
 										"url"
