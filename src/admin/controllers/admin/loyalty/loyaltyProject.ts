@@ -17,8 +17,9 @@ import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
-import { LoyaltyTask } from '../../../../db/entity';
+import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { Localization } from '../../../../db/entity';
+import { getLocalization } from '../../../../server/services/localization';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -36,59 +37,81 @@ export class LoyaltyProjectController extends Controller {
     return getLoyaltyProject(projectId);
   }
 
+  public async LocalizeTask(task: LoyaltyTask, languages: Array<string>) {
+    if (task.localizationId === null) {
+      task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+      await getRepository(LoyaltyTask).save(task);
+      const taskDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+        objId: task.localizationId,
+        body: task.body.description,
+        fieldType: 'description',
+      });
+      await saveLocalization(taskDescriptionLocalization, languages);
+    } else {
+      const localizationTask = await getLocalization(task.localizationId, 'uk', 'description');
+      if (localizationTask === undefined) {
+        const taskDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+          objId: task.localizationId,
+          body: task.body.description,
+          fieldType: 'description',
+        });
+        await saveLocalization(taskDescriptionLocalization, languages);
+      }
+    }
+  }
   /**
    * Create localization og existing projects
+   *
    */
   @Post('localize/')
   public async localizeProjects(@Body() data: { languages: Array<string> }) {
-    const loyaltyProjects = await getLoyaltyProjects();
-    for (const project of loyaltyProjects) {
-      if (project.localizationId || project.localizationId !== '') {
-        const localization = await getRepository(Localization).findOne({ where: { objId: project.localizationId } });
-        if (localization != undefined) {
-          if (localization.body != undefined) {
-            continue;
-          }
+    const projects = await getLoyaltyProjects();
+    for (const project of projects) {
+      if (project.localizationId === null) {
+        project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+        await getRepository(LoyaltyProject).save(project);
+        const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+          objId: project.localizationId,
+          body: project.projectDescription,
+          fieldType: 'projectDescription',
+        });
+        const shortDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+          objId: project.localizationId,
+          body: project.shortDescription,
+          fieldType: 'shortDescription',
+        });
+        await saveLocalization(projectDescriptionLocalization, data.languages);
+        await saveLocalization(shortDescriptionLocalization, data.languages);
+        const projectTasks = await getRepository(LoyaltyTask).find({ where: { loyaltyProjectId: project.id } });
+        for (const task of projectTasks) {
+          await this.LocalizeTask(task, data.languages);
         }
-      }
-      project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-      const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
-        objId: project.localizationId,
-        body: project.projectDescription,
-        fieldType: 'projectDescription',
-      });
-      const shortDescriptionLocalization = plainToClass(CreateLocalizationDto, {
-        objId: project.localizationId,
-        body: project.shortDescription,
-        fieldType: 'shortDescription',
-      });
-      await saveLocalization(projectDescriptionLocalization, data.languages);
-      await saveLocalization(shortDescriptionLocalization, data.languages);
-
-      const loyaltyTasks = await getRepository(LoyaltyTask).find({ where: { loyaltyProjectId: project.id } });
-      if (loyaltyTasks != undefined) {
-        if (loyaltyTasks.length > 0) {
-          for (const task of loyaltyTasks) {
-            if (task.localizationId || task.localizationId !== '') {
-              const localization = await getRepository(Localization).findOne({ where: { objId: task.localizationId } });
-              if (localization != undefined) {
-                if (localization.body != undefined) {
-                  continue;
-                }
-              }
-            }
-            task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-            await getRepository(LoyaltyTask).save(task);
-            const localizationDescription = plainToClass(CreateLocalizationDto, {
-              objId: task.localizationId,
-              body: task.body.description,
-              fieldType: 'description',
-            });
-            await saveLocalization(localizationDescription, data.languages);
-          }
+      } else {
+        const localizationProject = await getLocalization(project.localizationId, 'uk', 'projectDescription');
+        if (localizationProject === undefined) {
+          const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+            objId: project.localizationId,
+            body: project.projectDescription,
+            fieldType: 'projectDescription',
+          });
+          await saveLocalization(projectDescriptionLocalization, data.languages);
+        }
+        const localizationShortDescription = await getLocalization(project.localizationId, 'uk', 'shortDescription');
+        if (localizationShortDescription === undefined) {
+          const shortDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+            objId: project.localizationId,
+            body: project.shortDescription,
+            fieldType: 'shortDescription',
+          });
+          await saveLocalization(shortDescriptionLocalization, data.languages);
+        }
+        const tasks = await getRepository(LoyaltyTask).find({ where: { loyaltyProjectId: project.id } });
+        for (const task of tasks) {
+          await this.LocalizeTask(task, data.languages);
         }
       }
     }
+    return { languages: data.languages };
   }
 
   /**
