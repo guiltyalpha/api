@@ -3,7 +3,7 @@ import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
 import { constants } from '../../../shared/constants';
-import { getLocalization } from '../localization';
+import { getLocalization } from '../../../shared/services/localization';
 
 import {
   loyaltyProjectModel,
