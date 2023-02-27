@@ -33,6 +33,13 @@ export class Investor {
 
   @Column('varchar', {
     unique: true,
+    nullable: false,
+    default: () => 'uuid_generate_v4()',
+  })
+  analytics_id!: string;
+
+  @Column('varchar', {
+    unique: true,
     transformer: encrypt,
     nullable: true,
   })

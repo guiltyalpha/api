@@ -16,6 +16,7 @@ import { LoyaltyProject, LoyaltyTask, QuestProgress, Reward, LoyaltyProjectToken
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
+import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
 import {
   GetLoyaltyProjectShort,
@@ -36,6 +37,9 @@ import {
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';
+import { isClaimed } from './loyaltyProjectClaim';
+import { ProjectStatus } from '../../types/interfaces';
+
 const log = logger(__filename);
 
 export const getLoyaltyProjects = async (
@@ -60,7 +64,7 @@ export const getLoyaltyProjects = async (
       ])
     : [];
 
-  let dashboardProjects: GetLoyaltyProjectShort[] = (
+  const dashboardProjectsSource: GetLoyaltyProjectShort[] = (
     searchTitle
       ? loyaltyProjects.filter((aProject) => aProject.title.toLowerCase().includes(searchTitle.toLowerCase()))
       : loyaltyProjects
@@ -71,6 +75,8 @@ export const getLoyaltyProjects = async (
 
     return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
   });
+
+  let dashboardProjects = defaultSortingProjects(dashboardProjectsSource);
 
   if (filterOptions) {
     if (filterOptions.trending.length)
@@ -219,11 +225,9 @@ function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProg
 }
 
 export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgress[]) {
-  let totalCount = 0;
-  questProgresses.forEach((process) => {
-    totalCount += calculateCountOfCompletedTasks(process);
-  });
-  return totalCount;
+  return questProgresses.reduce((prevVal, process) => {
+    return prevVal + calculateCountOfCompletedTasks(process);
+  }, 0);
 }
 
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
@@ -275,6 +279,13 @@ async function generateInvestorInfo(
 
   const nextPrizePool = getRewardsNextPrizePool(loyaltyProject, scoreboardInfo, loyaltyProjectTokensEarnRules);
 
+  let alreadyClaimed;
+  if (investorId) {
+    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+
+    alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+  }
+
   const resounse: StickyMenuInvestorInfo = {
     scoreboard: scoreboardInfo.scoreboard,
     rewardsTable,
@@ -282,6 +293,7 @@ async function generateInvestorInfo(
     earnedPoints: scoreboardInfo.userInfo?.earnedPoints || 0,
     curentPrizePool,
     nextPrizePool,
+    isClaimed: alreadyClaimed || undefined,
   };
 
   return resounse;
@@ -316,7 +328,7 @@ function getProjectRewards(loyaltyProject) {
   };
 
   if (loyaltyProject.tokensAmount > 0) {
-    rewards.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: loyaltyProject.tokensAmount });
+    rewards.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: loyaltyProject.tokensAmount, logo: null });
   }
 
   loyaltyProject.rewards.forEach((reward) => {
@@ -327,9 +339,13 @@ function getProjectRewards(loyaltyProject) {
     reward.tokenAmountRewards.forEach((tokenAmountReward) => {
       const tokenIndex = rewards.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
-        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount;
+        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1);
       } else {
-        rewards.tokens.push({ symbol: tokenAmountReward.token.symbol, amount: tokenAmountReward.amount });
+        rewards.tokens.push({
+          symbol: tokenAmountReward.token.symbol,
+          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
+          logo: tokenAmountReward.token.logo || null,
+        });
       }
     });
   });
@@ -354,7 +370,8 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
       }
 
       if (reward.whitelisting) {
-        placeRewards += ' + WL';
+        if (placeRewards.length > 0) placeRewards += ' + WL';
+        else placeRewards += 'WL';
       }
 
       rewardTable.push({ place, placeRewards });
@@ -368,40 +385,49 @@ function getRewardsNextPrizePool(
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): NextPrizePool | undefined {
   let nextPrizePool;
+  console.log('socreboardInfo.userInfo?', socreboardInfo.userInfo);
   if (socreboardInfo.userInfo && socreboardInfo.userInfo?.place && socreboardInfo.userInfo?.place > 1) {
     const currentPlace = socreboardInfo.userInfo?.place || 0;
     const currentRewardIndex = loyaltyProject.rewards.findIndex(
       (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
     );
+    console.log('loyaltyProject.rewards', loyaltyProject.rewards);
+    console.log('currentRewardIndex', currentRewardIndex);
+    const stringRewardsArray: string[] = [];
     if (currentRewardIndex > 0) {
       const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
 
       const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
         socreboardFied.place === nextReward.endPlace;
       });
+      if (nextRawardInvestor) {
+        console.log('nextRawardInvestor', nextRawardInvestor);
+        console.log('nextReward', nextReward);
+        if (nextReward) {
+          nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
+            const tokenIndex = nextPrizePool.tokens.findIndex(
+              (token) => token.symbol === tokenAmountReward.token.symbol,
+            );
+            if (tokenIndex === -1) {
+              stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
+            }
+            if (nextReward.whitelisting) {
+              nextPrizePool.whitelisting = true;
+              stringRewardsArray.push(`WL`);
+            }
+          });
+        }
 
-      if (nextRawardInvestor && nextReward) {
-        const strinfRewardsArray: string[] = [];
-        nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
-          const tokenIndex = nextPrizePool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
-          if (tokenIndex === -1) {
-            strinfRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
-          }
+        const aqAmount = getAQTokenRewardByPlace(
+          loyaltyProjectTokensEarnRules,
+          nextReward.endPlace,
+          loyaltyProject.tokensAmount,
+        );
+        stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
 
-          const aqAmount = getAQTokenRewardByPlace(
-            loyaltyProjectTokensEarnRules,
-            nextReward.endPlace,
-            loyaltyProject.tokensAmount,
-          );
-          strinfRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
-          if (nextReward.whitelisting) {
-            nextPrizePool.whitelisting = true;
-            strinfRewardsArray.push(`WL`);
-          }
-        });
         nextPrizePool = {
-          pointsToNextLevel: nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + ' pnts',
-          rewards: strinfRewardsArray.join(' | '),
+          pointsToNextLevel: nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1 + ' pnts',
+          rewards: stringRewardsArray.join(' | '),
         };
       }
     }
@@ -428,7 +454,11 @@ function getRewardsCurrentPizePool(
       reward.tokenAmountRewards.forEach((tokenAmountReward) => {
         const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
         if (tokenIndex === -1) {
-          initRewardPool.tokens.push({ symbol: tokenAmountReward.token.symbol, amount: 0 });
+          initRewardPool.tokens.push({
+            symbol: tokenAmountReward.token.symbol,
+            amount: 0,
+            logo: tokenAmountReward.token.logo || null,
+          });
         }
       });
     });
@@ -445,8 +475,55 @@ function getRewardsCurrentPizePool(
     });
   }
 
-  const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
-  initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount });
+  if (loyaltyProject.tokensAmount > 0) {
+    const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
+    initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
+  }
 
   return initRewardPool;
 }
+
+const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[]) => {
+  // TODO add projects with custom sorting
+  const activeDashboardProjects = dashboardProjectsSource
+    .filter(
+      (aProject) =>
+        aProject.status === LoyaltyProjectStatuses.Active || aProject.status === LoyaltyProjectStatuses.Participating,
+    )
+    .sort((projectA, projectB) => {
+      let projectADiff = 0;
+      let projectBDiff = 0;
+      if (projectA.endAt && projectA.startAt) {
+        projectADiff = projectA.endAt.getTime() - Date.now();
+      }
+      if (projectB.endAt && projectB.startAt) {
+        projectBDiff = projectB.endAt.getTime() - Date.now();
+      }
+
+      return projectADiff - projectBDiff;
+    });
+
+  const soonWithDatesDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
+    .sort((projectA, projectB) => {
+      return (projectA.startAt?.getTime() || 0) - (projectB.startAt?.getTime() || 0);
+    });
+  const soonWithOutDatesDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => !aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
+    .sort((projectA, projectB) => {
+      return projectA.id - projectB.id;
+    });
+
+  const expiredDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => aProject.status === LoyaltyProjectStatuses.Expired)
+    .sort((projectA, projectB) => {
+      return (projectB.endAt?.getTime() || 0) - (projectA.endAt?.getTime() || 0);
+    });
+
+  return [
+    ...activeDashboardProjects,
+    ...soonWithDatesDashboardProjects,
+    ...soonWithOutDatesDashboardProjects,
+    ...expiredDashboardProjects,
+  ];
+};

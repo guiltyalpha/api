@@ -100,6 +100,7 @@ export enum SuggestionStatus {
 interface RewardToken {
   symbol: string;
   amount: number;
+  logo: string | null;
 }
 
 export interface Rewards {
@@ -124,6 +125,7 @@ export interface StickyMenuInvestorInfo {
   earnedPoints: number;
   curentPrizePool: Rewards;
   nextPrizePool: NextPrizePool | undefined;
+  isClaimed: boolean | undefined;
 }
 
 export interface LoyaltyProject {

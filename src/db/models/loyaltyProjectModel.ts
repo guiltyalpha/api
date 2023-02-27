@@ -5,10 +5,11 @@ class LoyaltyProjectModel {
   getActive() {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
-      .where('loyaltyProject.endAt <= now()')
+      .where('loyaltyProject.claimingEndAt <= now()')
       .andWhere('loyaltyProject.tokensAmount > 0')
       .andWhere('loyaltyProject.complited = :complited', { complited: false })
       .leftJoinAndSelect('loyaltyProject.questProgresses', 'qp')
+      .orderBy('loyaltyProject.startAt', 'DESC')
       .getMany();
   }
 
@@ -35,6 +36,13 @@ class LoyaltyProjectModel {
       .getOneOrFail();
   }
 
+  getByLinkTitleShort(linkTitle: string) {
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
+      .getOneOrFail();
+  }
+
   getAll() {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
@@ -42,6 +50,7 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .orderBy('loyaltyProject.startAt', 'DESC')
       .getMany();
   }
 
@@ -53,6 +62,7 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .orderBy('loyaltyProject.startAt', 'DESC')
       .getMany();
   }
 
