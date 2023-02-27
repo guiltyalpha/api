@@ -46,12 +46,12 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsOptional()
-  GOOGLE_TRANSLATE_DEV_PROJECT!: string;
+  GOOGLE_TRANSLATE_PROJECT!: string;
 
   @Expose()
   @IsString()
   @IsOptional()
-  GOOGLE_TRANSLATE_DEV_CLIENT_EMAIL!: string;
+  GOOGLE_TRANSLATE_CLIENT_EMAIL!: string;
 
   @Expose()
   @IsString()

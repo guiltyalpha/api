@@ -8772,8 +8772,26 @@
 			"post": {
 				"operationId": "LocalizeProjects",
 				"responses": {
-					"204": {
-						"description": "No content"
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"languages": {
+											"items": {
+												"type": "string"
+											},
+											"type": "array"
+										}
+									},
+									"required": [
+										"languages"
+									],
+									"type": "object"
+								}
+							}
+						}
 					}
 				},
 				"description": "Create localization og existing projects",
