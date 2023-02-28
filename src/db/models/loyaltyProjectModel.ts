@@ -43,6 +43,24 @@ class LoyaltyProjectModel {
       .getOneOrFail();
   }
 
+  getBySortOrder(sortOrder: number) {
+    return getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .where('loyaltyProject.sortOrder = :sortOrder', { sortOrder })
+      .getOneOrFail();
+  }
+
+  incrementSortOrderForLoyaltyProject(sortOrder: number) {
+    getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .update('LoyaltyProject')
+      .set({
+        sortOrder: () => "sortOrder + 1",
+      })
+      .where("sortOrder > :sortOrder", { sortOrder })
+      .execute();
+  }
+
   getAll() {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')

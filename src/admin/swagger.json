@@ -1468,6 +1468,10 @@
 					"socialDescription": {
 						"type": "string"
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
 					"startAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1544,6 +1548,7 @@
 					"previewImage",
 					"projectDescription",
 					"socialDescription",
+					"sortOrder",
 					"startAt",
 					"endAt",
 					"claimingStartAt",
@@ -5264,6 +5269,11 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
 					"claimingStartAt": {
 						"type": "string",
 						"format": "date-time"
@@ -5345,6 +5355,11 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double",
 						"nullable": true
 					},
 					"claimingStartAt": {
