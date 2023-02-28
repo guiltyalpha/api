@@ -398,7 +398,7 @@ function getRewardsNextPrizePool(
       const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
 
       const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
-        socreboardFied.place === nextReward.endPlace;
+        return socreboardFied.place === nextReward.endPlace;
       });
       if (nextRawardInvestor) {
         console.log('nextRawardInvestor', nextRawardInvestor);
