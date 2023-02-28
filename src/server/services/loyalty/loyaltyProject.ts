@@ -418,10 +418,12 @@ function getRewardsNextPrizePool(
           nextReward.endPlace,
           loyaltyProject.tokensAmount,
         );
-        stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+        if (aqAmount > 0) {
+          stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+        }
 
         nextPrizePool = {
-          pointsToNextLevel: nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1 + ' pnts',
+          pointsToNextLevel: `${nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1} pnts`,
           rewards: stringRewardsArray.join(' | '),
         };
       }
