@@ -4,7 +4,6 @@ import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
 import { checkEntryAction, entryRefreshToken, getEntryUrl } from '../services/entry';
 import { verify2FAAccessToken } from '../services/entry/jwt';
-import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
 import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
