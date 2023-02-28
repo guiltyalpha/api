@@ -405,14 +405,9 @@ function getRewardsNextPrizePool(
         console.log('nextReward', nextReward);
         if (nextReward) {
           nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
-            const tokenIndex = nextPrizePool.tokens.findIndex(
-              (token) => token.symbol === tokenAmountReward.token.symbol,
-            );
-            if (tokenIndex === -1) {
-              stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
-            }
+            stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
+
             if (nextReward.whitelisting) {
-              nextPrizePool.whitelisting = true;
               stringRewardsArray.push(`WL`);
             }
           });
