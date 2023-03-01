@@ -396,12 +396,11 @@ function getRewardsNextPrizePool(
       currentRewardIndex > 0
         ? loyaltyProject.rewards[currentRewardIndex - 1]
         : loyaltyProject.rewards[loyaltyProject.rewards.length - 1];
-
-    const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
-      return socreboardFied.place === nextReward.endPlace;
-    });
-    if (nextRawardInvestor) {
-      if (nextReward) {
+    if (nextReward) {
+      const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
+        return socreboardFied.place === nextReward.endPlace;
+      });
+      if (nextRawardInvestor) {
         nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
           stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
 
