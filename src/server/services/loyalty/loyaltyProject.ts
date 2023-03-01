@@ -409,21 +409,21 @@ function getRewardsNextPrizePool(
             stringRewardsArray.push(`WL`);
           }
         });
-      }
 
-      const aqAmount = getAQTokenRewardByPlace(
-        loyaltyProjectTokensEarnRules,
-        nextReward.endPlace,
-        loyaltyProject.tokensAmount,
-      );
-      if (aqAmount > 0) {
-        stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
-      }
+        const aqAmount = getAQTokenRewardByPlace(
+          loyaltyProjectTokensEarnRules,
+          nextReward.endPlace,
+          loyaltyProject.tokensAmount,
+        );
+        if (aqAmount > 0) {
+          stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+        }
 
-      nextPrizePool = {
-        pointsToNextLevel: `${nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1} pnts`,
-        rewards: stringRewardsArray.join(' | '),
-      };
+        nextPrizePool = {
+          pointsToNextLevel: `${nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1} pnts`,
+          rewards: stringRewardsArray.join(' | '),
+        };
+      }
     }
   }
   return nextPrizePool;
