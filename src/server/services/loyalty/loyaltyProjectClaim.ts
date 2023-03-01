@@ -15,7 +15,9 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
   const aqTokenReward = rewards.tokens.find((token) => {
-    token.symbol === constants.defaultAQtoken.symbol;
+    console.log(token.symbol);
+    console.log(constants.defaultAQtoken.symbol);
+    return token.symbol === constants.defaultAQtoken.symbol;
   }) || { amount: 0 };
   if (!alreadyClaimed && aqTokenReward) {
     const tokenStorage = await updateTokensStorage(investorId, aqTokenReward.amount);

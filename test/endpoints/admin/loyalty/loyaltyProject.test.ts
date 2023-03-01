@@ -1,6 +1,6 @@
 import 'jest';
 import request from 'supertest';
-import { Connection } from 'typeorm';
+import { Connection, getRepository } from 'typeorm';
 
 import { admin } from '../../../../src/admin/app';
 import { constants } from '../../../../src/admin/config/constants';
@@ -48,19 +48,18 @@ describe('test admin loyalty project endpoints', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
-      .post(`/admin/loyalty-project/${password}`)
+      .post(`/admin/loyalty-project/localize/`)
       .set('Authorization', 'bearer ' + bearer)
-      .send({ languages: ['ru', 'es'] })
-      .then(async () => {
+      .send({ languages: ['uk'] })
+      .then(async (data) => {
         return await request(server)
           .get(`/api/loyalty-project/${loyaltyProject.linkTitle}`)
           .set('Authorization', 'bearer ' + serverBearer)
-          .set('Language', 'ru');
+          .set('Language', 'uk');
       });
-
     console.log(loyaltyProject.linkTitle);
     expect(res.statusCode).toBe(200);
-    expect(res.body).toEqual('Описание теста Выполнено задание на лояльность');
+    expect(res.body.loyaltyTasks[0].body.description).toEqual('Опис тесту Виконане завдання на лояльність');
   });
 
   test('create LoyaltyProject', async () => {

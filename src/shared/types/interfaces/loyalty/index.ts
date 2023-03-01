@@ -100,7 +100,7 @@ export enum SuggestionStatus {
 interface RewardToken {
   symbol: string;
   amount: number;
-  logo: string | null;
+  logo?: string | null;
 }
 
 export interface Rewards {

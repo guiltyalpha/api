@@ -36,6 +36,10 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     project.claimingStartAt = data.claimingStartAt;
   }
 
+  if (data.claimingEndAt) {
+    project.claimingEndAt = data.claimingEndAt;
+  }
+
   if (data.partnerIds.length > 0) {
     project.partnerProjects = await partnerProjectModel.getByIds(data.partnerIds);
   }
@@ -64,6 +68,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   }
 
   const loyaltyProject = await dataToLoyaltyProject(data);
+  loyaltyProject.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
   const savedProject = await loyaltyProjectModel.create(loyaltyProject);
   if (data?.loyaltyTasks && data?.loyaltyTasks.length > 0) {
     data.loyaltyTasks.forEach((taskData) => {
@@ -74,8 +79,6 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   if (data?.rewards && data?.rewards.length > 0) {
     await createRewards(data?.rewards, savedProject.id);
   }
-
-  loyaltyProject.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
 
   return { projectId: savedProject.id, localizationId: savedProject.localizationId };
 };

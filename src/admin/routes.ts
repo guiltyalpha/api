@@ -290,6 +290,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
+            "analytics_id": {"dataType":"string","required":true},
             "wallet": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "createdAt": {"dataType":"datetime","required":true},
@@ -1351,11 +1352,21 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateUpdateTokenDto": {
+    "CreateTokenDto": {
         "dataType": "refObject",
         "properties": {
             "symbol": {"dataType":"string","required":true},
             "name": {"dataType":"string","required":true},
+            "logo": {"dataType":"string"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateTokenDto": {
+        "dataType": "refObject",
+        "properties": {
+            "symbol": {"dataType":"string"},
+            "name": {"dataType":"string"},
             "logo": {"dataType":"string"},
         },
         "additionalProperties": false,
@@ -2185,10 +2196,20 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"union","subSchemas":[{"ref":"UpdateVisitLinkLoyaltyTaskDto"},{"ref":"UpdateMediumLoyaltyTaskDto"},{"ref":"UpdateFulfilledLoyaltyTaskDto"},{"ref":"UpdateReferralLinkLoyaltyTaskDto"},{"ref":"UpdateFollowTwitterLoyaltyTaskDto"},{"ref":"UpdateMentionTwitterLoyaltyTaskDto"},{"ref":"UpdateTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"UpdateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"UpdateSuggestionLoyaltyTaskDto"},{"ref":"UpdateMultipleSuggestionLoyaltyTaskDto"},{"ref":"UpdateJoinDiscordLoyaltyTaskDto"},{"ref":"UpdateRoleDiscordLoyaltyTaskDto"},{"ref":"UpdateEmailLoyaltyTaskDto"},{"ref":"UpdatePartnerLoyaltyTaskDto"},{"ref":"UpdateJoinTelegramLoyaltyTaskDto"},{"ref":"UpdateSignUpLoyaltyTaskDto"},{"ref":"UpdateWatchVideoLoyaltyTaskDto"},{"ref":"UpdateCompletedOnboardingLoyaltyTaskDto"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateUpdatePartnerProjectDto": {
+    "CreatePartnerProjectDto": {
         "dataType": "refObject",
         "properties": {
             "name": {"dataType":"string","required":true},
+            "logo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "verificationIcon": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdatePartnerProjectDto": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string"},
             "logo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "verificationIcon": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
         },
@@ -3407,7 +3428,7 @@ export function RegisterRoutes(app: express.Router) {
 
             function TokenController_createToken(request: any, response: any, next: any) {
             const args = {
-                    createTokenDto: {"in":"body","name":"createTokenDto","required":true,"ref":"CreateUpdateTokenDto"},
+                    createTokenDto: {"in":"body","name":"createTokenDto","required":true,"ref":"CreateTokenDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -3434,7 +3455,7 @@ export function RegisterRoutes(app: express.Router) {
             function TokenController_updateTokenById(request: any, response: any, next: any) {
             const args = {
                     tokenId: {"in":"path","name":"tokenId","required":true,"dataType":"double"},
-                    updateTokenDto: {"in":"body","name":"updateTokenDto","required":true,"ref":"CreateUpdateTokenDto"},
+                    updateTokenDto: {"in":"body","name":"updateTokenDto","required":true,"ref":"UpdateTokenDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -4113,7 +4134,7 @@ export function RegisterRoutes(app: express.Router) {
 
             function PartnerProjectController_createPartnerProject(request: any, response: any, next: any) {
             const args = {
-                    createProjectDto: {"in":"body","name":"createProjectDto","required":true,"ref":"CreateUpdatePartnerProjectDto"},
+                    createProjectDto: {"in":"body","name":"createProjectDto","required":true,"ref":"CreatePartnerProjectDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -4140,7 +4161,7 @@ export function RegisterRoutes(app: express.Router) {
             function PartnerProjectController_updatePartnerProject(request: any, response: any, next: any) {
             const args = {
                     projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
-                    updateProjectDto: {"in":"body","name":"updateProjectDto","required":true,"ref":"CreateUpdatePartnerProjectDto"},
+                    updateProjectDto: {"in":"body","name":"updateProjectDto","required":true,"ref":"UpdatePartnerProjectDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
