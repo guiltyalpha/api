@@ -394,39 +394,39 @@ function getRewardsNextPrizePool(
     console.log('loyaltyProject.rewards', loyaltyProject.rewards);
     console.log('currentRewardIndex', currentRewardIndex);
     const stringRewardsArray: string[] = [];
-    if (currentRewardIndex > 0) {
-      const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
 
-      const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
-        return socreboardFied.place === nextReward.endPlace;
-      });
-      if (nextRawardInvestor) {
-        console.log('nextRawardInvestor', nextRawardInvestor);
-        console.log('nextReward', nextReward);
-        if (nextReward) {
-          nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
-            stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
+    const nextReward =
+      currentRewardIndex > 0
+        ? loyaltyProject.rewards[currentRewardIndex - 1]
+        : loyaltyProject.rewards[loyaltyProject.rewards.length - 1];
 
-            if (nextReward.whitelisting) {
-              stringRewardsArray.push(`WL`);
-            }
-          });
-        }
+    const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
+      return socreboardFied.place === nextReward.endPlace;
+    });
+    if (nextRawardInvestor) {
+      if (nextReward) {
+        nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
+          stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
 
-        const aqAmount = getAQTokenRewardByPlace(
-          loyaltyProjectTokensEarnRules,
-          nextReward.endPlace,
-          loyaltyProject.tokensAmount,
-        );
-        if (aqAmount > 0) {
-          stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
-        }
-
-        nextPrizePool = {
-          pointsToNextLevel: `${nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1} pnts`,
-          rewards: stringRewardsArray.join(' | '),
-        };
+          if (nextReward.whitelisting) {
+            stringRewardsArray.push(`WL`);
+          }
+        });
       }
+
+      const aqAmount = getAQTokenRewardByPlace(
+        loyaltyProjectTokensEarnRules,
+        nextReward.endPlace,
+        loyaltyProject.tokensAmount,
+      );
+      if (aqAmount > 0) {
+        stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+      }
+
+      nextPrizePool = {
+        pointsToNextLevel: `${nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1} pnts`,
+        rewards: stringRewardsArray.join(' | '),
+      };
     }
   }
   return nextPrizePool;
