@@ -16,7 +16,9 @@ export const generateToken = (login: string, password: string, env: string) => {
   //   throw new AuthenticationError('Bad login or password');
   // }
 
-  const token = sign({ login: config[`${env}_LOGIN`] }, config[`${env}_SECRET`], { expiresIn: '10m' });
+  const token = sign({ login: config[`${env}_LOGIN`] }, config[`${env}_SECRET`], {
+    expiresIn: config['ADMIN_TOKEN_LIFETIME'],
+  });
 
   return token;
 };
