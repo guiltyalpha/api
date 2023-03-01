@@ -53,14 +53,15 @@ export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
 
-  /* TO DO, CONTINUE HERE
   if(data.sortOrder) {
-    const loyaltyProjectWithSameSortOrder = await loyaltyProjectModel.getBySortOrder(data.sortOrder);
-    console.log(loyaltyProjectWithSameSortOrder);
-
-    //loyaltyProjectModel.incrementSortOrderForLoyaltyProject()
+    let counter:number = data.sortOrder;
+    while(!!await loyaltyProjectModel.getBySortOrder(counter)) {
+      counter++;
+    }
+    const startValue = data.sortOrder;
+    const endValue = counter;
+    await loyaltyProjectModel.incrementSortOrderForLoyaltyProjects(startValue, endValue);
   }
-  */
 
   const loyaltyProject = await dataToLoyaltyProject(data);
   const savedProject = await loyaltyProjectModel.create(loyaltyProject);

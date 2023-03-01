@@ -47,18 +47,19 @@ class LoyaltyProjectModel {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .where('loyaltyProject.sortOrder = :sortOrder', { sortOrder })
-      .getOneOrFail();
+      .getOne();
   }
 
-  incrementSortOrderForLoyaltyProject(sortOrder: number) {
-    getRepository(LoyaltyProject)
-      .createQueryBuilder('loyaltyProject')
-      .update('LoyaltyProject')
-      .set({
-        sortOrder: () => "sortOrder + 1",
-      })
-      .where("sortOrder > :sortOrder", { sortOrder })
-      .execute();
+  async incrementSortOrderForLoyaltyProjects(startValue: number, endValue: number) {
+    for (let currSortOrder = endValue - 1; currSortOrder >= startValue; currSortOrder--) {
+      await getRepository(LoyaltyProject).query(
+        `
+        UPDATE loyalty_project 
+        SET "sortOrder" = "sortOrder" + 1 
+        WHERE loyalty_project."sortOrder" = ${currSortOrder};
+        `
+      );
+    }
   }
 
   getAll() {
