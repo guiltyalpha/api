@@ -385,29 +385,29 @@ function getRewardsNextPrizePool(
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): NextPrizePool | undefined {
   let nextPrizePool;
+  console.log('socreboardInfo.userInfo?', socreboardInfo.userInfo);
   if (socreboardInfo.userInfo && socreboardInfo.userInfo?.place && socreboardInfo.userInfo?.place > 1) {
     const currentPlace = socreboardInfo.userInfo?.place || 0;
     const currentRewardIndex = loyaltyProject.rewards.findIndex(
       (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
     );
+    console.log('loyaltyProject.rewards', loyaltyProject.rewards);
+    console.log('currentRewardIndex', currentRewardIndex);
     const stringRewardsArray: string[] = [];
     if (currentRewardIndex > 0) {
       const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
 
       const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
-        socreboardFied.place === nextReward.endPlace;
+        return socreboardFied.place === nextReward.endPlace;
       });
       if (nextRawardInvestor) {
+        console.log('nextRawardInvestor', nextRawardInvestor);
+        console.log('nextReward', nextReward);
         if (nextReward) {
           nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
-            const tokenIndex = nextPrizePool.tokens.findIndex(
-              (token) => token.symbol === tokenAmountReward.token.symbol,
-            );
-            if (tokenIndex === -1) {
-              stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
-            }
+            stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
+
             if (nextReward.whitelisting) {
-              nextPrizePool.whitelisting = true;
               stringRewardsArray.push(`WL`);
             }
           });
@@ -418,10 +418,12 @@ function getRewardsNextPrizePool(
           nextReward.endPlace,
           loyaltyProject.tokensAmount,
         );
-        stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+        if (aqAmount > 0) {
+          stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
+        }
 
         nextPrizePool = {
-          pointsToNextLevel: nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1 + ' pnts',
+          pointsToNextLevel: `${nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1} pnts`,
           rewards: stringRewardsArray.join(' | '),
         };
       }
