@@ -95,9 +95,10 @@ entry.post('/entry/registration', async (req, res, next) => {
   }
 });
 
-entry.get('/entry/email-verify/:emailToken', (req, res, next) => {
+entry.get('/entry/verify-email/:emailToken', async (req, res, next) => {
   try {
-    const redirectUrl = entryConfirmRegistrationAction(req.params.emailToken);
+    const redirectUrl = await entryConfirmRegistrationAction(req.params.emailToken);
+    res.redirect(redirectUrl);
   } catch (error) {
     next(error);
   }
