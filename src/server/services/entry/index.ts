@@ -14,7 +14,7 @@ import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequ
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 import { EmailEntryDto } from '../../types/dto/entry/emailDto';
-import { registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
+import { loginEntryService, registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -41,6 +41,9 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
 
     case EntryTypesEnum.Google:
       return googleEntryService(entryBodyDto as GoogleEntryDto);
+
+    case EntryTypesEnum.Email:
+      return loginEntryService(entryBodyDto as EmailEntryDto);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
