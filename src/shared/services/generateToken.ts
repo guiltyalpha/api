@@ -2,7 +2,6 @@ import crypto from 'crypto';
 import { sign } from 'jsonwebtoken';
 
 import { getConfig } from '../config';
-import { AuthenticationError } from '../errors';
 
 export const generateToken = (login: string, password: string, env: string) => {
   const config = getConfig();
@@ -16,9 +15,7 @@ export const generateToken = (login: string, password: string, env: string) => {
   //   throw new AuthenticationError('Bad login or password');
   // }
 
-  const token = sign({ login: config[`${env}_LOGIN`] }, config[`${env}_SECRET`], {
+  return sign({ login: config[`${env}_LOGIN`] }, config[`${env}_SECRET`], {
     expiresIn: config['ADMIN_TOKEN_LIFETIME'],
   });
-
-  return token;
 };
