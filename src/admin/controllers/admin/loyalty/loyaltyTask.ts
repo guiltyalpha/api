@@ -13,6 +13,7 @@ import { create } from 'domain';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { plainToClass } from 'class-transformer';
 import { CreateEmailLoyaltyTaskDto } from '../../../types/dto/loyalty/loyaltyTasks/suggestions';
+import { getOnboardingTasks } from '../../../../server/services/loyalty/loyaltyTask/onboardingTasks';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')

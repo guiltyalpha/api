@@ -5,6 +5,7 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../../../shared/services/localization';
 import { saveQuestProgress } from '../questProgress';
+import { loyaltyTasks } from '../../../routes/loyalty/tasks';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -62,15 +63,44 @@ export const getTasksBody = async (
   questProgressByInvestor: QuestProgress | undefined,
   language?: string,
 ) => {
-  if (loyaltyTask.body.description != null) {
-    if (language != 'en' && language != undefined) {
+  if (language != 'en' && language != undefined) {
+    if (loyaltyTask.body.description != null) {
       if (loyaltyTask.body.description) {
         const localizedData = await getLocalization(loyaltyTask.localizationId, language, 'description');
         if (localizedData) loyaltyTask.body.description = localizedData;
       }
     }
+    if ('isOnboardingTask' in loyaltyTask.body && loyaltyTask.body.isOnboardingTask) {
+      const localizedData = await mapLocalizationForOnboardingTasks(loyaltyTask, language);
+      if (localizedData) loyaltyTask = localizedData;
+    }
   }
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
+};
+
+// Create mapLocalizationForOnboardingTasks function  which get localization for LoyaltyTask.title, LoyaltyTask.body.videoId, LoyalTask.body.buttonText, LoyaltyTask.body.onboardingTitle, LoyaltyTask.body.onboardingDescription
+export const mapLocalizationForOnboardingTasks = async (loyaltyTask: LoyaltyTask, language: string) => {
+  if (loyaltyTask.title) {
+    const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'title');
+    if (localizedField) loyaltyTask.title = localizedField;
+  }
+  if ('videoId' in loyaltyTask.body && loyaltyTask.body.videoId) {
+    const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'videoId');
+    if (localizedField) loyaltyTask.body.videoId = localizedField;
+  }
+  if ('buttonText' in loyaltyTask.body && loyaltyTask.body.buttonText) {
+    const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'buttonText');
+    if (localizedField) loyaltyTask.body.buttonText = localizedField;
+  }
+  if ('onboardingTitle' in loyaltyTask.body && loyaltyTask.body.onboardingTitle) {
+    const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingTitle');
+    if (localizedField) loyaltyTask.body.onboardingTitle = localizedField;
+  }
+  if ('onboardingDescription' in loyaltyTask.body && loyaltyTask.body.onboardingDescription) {
+    const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingDescription');
+    if (localizedField) loyaltyTask.body.onboardingDescription = localizedField;
+  }
+  return loyaltyTask;
 };
 
 export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
