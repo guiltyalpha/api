@@ -31,6 +31,8 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
     await sendGridApiService.sendEmail(emailEntryDto.email, emailSingToken);
+    const { password, ...userWithoutPassword } = emailUser;
+    return userWithoutPassword
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
   }

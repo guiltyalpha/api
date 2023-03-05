@@ -56,6 +56,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
+      email: investor.emaildUser?.email || null,
     },
   };
 };
