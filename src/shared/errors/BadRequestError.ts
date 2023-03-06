@@ -63,6 +63,14 @@ export const BadRequestTypes = {
     errorCode: 1016,
     message: 'user with this email already exist',
   },
+  UserWithEmailDoesNotExist: {
+    errorCode: 1017,
+    message: 'user with this email does not exist',
+  },
+  EmailIsNotValid: {
+    errorCode: 1018,
+    message: 'email is not valid',
+  },
 };
 
 export class BadRequestError extends Error {

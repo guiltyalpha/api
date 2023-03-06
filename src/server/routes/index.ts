@@ -25,6 +25,7 @@ import { referral } from './referral';
 import { entry } from './entry';
 import { investor } from './investor';
 import { twoFactorAuth } from './2fa';
+import { resetEmailUserPassword } from './resetEmailPassword';
 
 const log = logger(__filename);
 
@@ -92,4 +93,5 @@ api.use(referral);
 api.use(investor);
 api.use(socials);
 api.use(twoFactorAuth);
+api.use(resetEmailUserPassword)
 api.use(errorRequestHandler);
