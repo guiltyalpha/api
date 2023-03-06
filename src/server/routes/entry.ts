@@ -85,8 +85,9 @@ entry.get('/entry/:entryType', async (req, res, next) => {
 
 entry.post('/entry/registration', async (req, res, next) => {
   try {
+    console.log('bodu he re')
+    console.log(req.body)
     const validatedBody = await bodyValidator(EmailEntryDto, req.body);
-
     const result = await entryRegistrationAction(validatedBody);
     res.send(result);
   } catch (error) {
