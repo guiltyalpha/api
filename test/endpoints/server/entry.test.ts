@@ -7,6 +7,16 @@ import { emailUserBody } from '../../assets/emailUser';
 
 import { dbConnection, dbTruncate } from '../../testDb';
 
+jest.mock('../../../src/shared/services/apis/sendGridApiService.ts', () => {
+  return {
+    sendGridApiService: {
+      sendEmail(to: string, token: string) {
+        return `message to ${to} with ${token}`;
+      }
+    }
+  };
+});
+
 describe('test email registration endpoint (/api/entry/registration) ', () => {
   let connection;
   beforeAll(async () => {
