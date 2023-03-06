@@ -97,14 +97,15 @@ export interface SignUpLoyaltyTaskBody {
 
 export interface WatchVideoLoyaltyTaskBody {
   description?: null;
+  isOnboardingTask: boolean;
   videoId: string;
   onboardingTitle: string;
   onboardingDescription: string;
-  isOnboardingTask: boolean;
 }
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface CompleteOnboardingLoyaltyTaskBody {
   description: string;
+  isOnboardingTask: boolean;
   buttonText: string;
   linkTitle: string;
 }
