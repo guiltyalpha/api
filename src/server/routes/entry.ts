@@ -1,6 +1,4 @@
-import { EmailEntryDto } from './../types/dto/entry/emailDto';
 import { Router } from 'express';
-
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
 import {
@@ -18,6 +16,7 @@ import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
+import { EmailEntryDto } from './../types/dto/entry/emailDto';
 
 export const entry = Router();
 
@@ -87,7 +86,6 @@ entry.get('/entry/:entryType', async (req, res, next) => {
 entry.post('/entry/registration', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(EmailEntryDto, req.body);
-
     const result = await entryRegistrationAction(validatedBody);
     res.send(result);
   } catch (error) {
@@ -95,9 +93,10 @@ entry.post('/entry/registration', async (req, res, next) => {
   }
 });
 
-entry.get('/entry/email-verify/:emailToken', (req, res, next) => {
+entry.get('/entry/verify-email/:emailToken', async (req, res, next) => {
   try {
-    const redirectUrl = entryConfirmRegistrationAction(req.params.emailToken);
+    const redirectUrl = await entryConfirmRegistrationAction(req.params.emailToken);
+    res.redirect(redirectUrl);
   } catch (error) {
     next(error);
   }
@@ -129,6 +128,8 @@ const validatorHelper = (entryType: EntryTypesEnum, body) => {
       return bodyValidator(DiscordEntryDto, body);
     case EntryTypesEnum.Google:
       return bodyValidator(GoogleEntryDto, body);
+    case EntryTypesEnum.Email:
+      return bodyValidator(EmailEntryDto, body);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);

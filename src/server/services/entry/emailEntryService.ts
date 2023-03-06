@@ -8,6 +8,9 @@ import { getConfig } from '../../config';
 import { EmailEntryDto } from '../../types/dto/entry/emailDto';
 import { createInvestor } from '../investor';
 import { signEmailToken, verifyEmailToken } from './jwt';
+import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
+import { EntryFlowEnum } from '../../types/interfaces';
+import { AuthenticationError } from '../../../shared/errors/authenticationError';
 
 const { FORNTEND_DOMAIN } = getConfig();
 
@@ -28,10 +31,34 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
     await sendGridApiService.sendEmail(emailEntryDto.email, emailSingToken);
+    const { password, ...userWithoutPassword } = emailUser;
+    return userWithoutPassword
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
   }
 };
+
+export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
+  const existedEmailUser = await emailUserModel.getByEmail(emailEntryDto.email);
+
+  if (existedEmailUser && existedEmailUser.investor && existedEmailUser.investorId) {
+    if (existedEmailUser.investor.twoFactorAuth?.confirmed) {
+      return generate2FAEntryResponse(
+        existedEmailUser.investorId,
+        existedEmailUser.email,
+        existedEmailUser.investor.twoFactorAuth.phoneNumber,
+      );
+    }
+
+    return generateEntryResponse(
+      existedEmailUser.investorId,
+      EntryFlowEnum.Login,
+      existedEmailUser.email,
+    );
+  }
+
+  throw new AuthenticationError('Bad login or password');
+}
 
 export const registrationConfirmEntryService = async (emailToken: string | undefined) => {
   if (!emailToken) return FORNTEND_DOMAIN;
@@ -43,6 +70,7 @@ export const registrationConfirmEntryService = async (emailToken: string | undef
     const investor = await createInvestor();
     emailUser.confirmed = true;
     emailUser.investor = investor;
+    emailUser.investorId = investor.id;
     await emailUserModel.update(emailUser);
     log.info(`created investor: ${investor.id} for emailUserId: ${emailUserId}`);
     return FORNTEND_DOMAIN + '/login';
