@@ -1,11 +1,7 @@
-import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
 import { referralInfoModel } from '../../../db/models/referralInfoModel';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
-import { TokensStorageHistoryTypes } from '../../../shared/types/interfaces';
 
 import { updateReferralRanks } from '../../../shared/services/referral/updateReferralRanks';
-import { calculateProfitTable } from '../../../shared/services/loyaltyProjectTokensEarnRule';
-import { updateTokensStorage } from '../../../shared/services/tokenStorage';
 
 export const handleCompletedLoyaltyProjects = async () => {
   const activeProjects = await updateTokenAmount();
@@ -19,42 +15,12 @@ const updateTokenAmount = async () => {
   const loyaltyProjects = await loyaltyProjectModel.getActive();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
-      const scoreBoard = loyaltyProject.questProgresses.sort((a, b) => b.earnedPoints - a.earnedPoints);
-      const rules = await calculateProfitTable(loyaltyProject.tokensAmount);
-      for (const rule of rules) {
-        const questProgresses = scoreBoard.filter(
-          (place, index) => index + 1 >= rule.startPlace && index + 1 <= rule.endPlace,
-        );
-        for (const questProgress of questProgresses) {
-          const tokenStorage = await updateTokensStorage(questProgress.investorId, rule.rewardPerPlace);
 
-          await tokensStorageHistoryModel.updateTokensHistory(
-            rule.rewardPerPlace,
-            tokenStorage.id,
-            TokensStorageHistoryTypes.loyaltyProject,
-            loyaltyProject.id,
-          );
-          await updateReferralInfo(questProgress.investorId, rule.rewardPerPlace);
-        }
-      }
       loyaltyProject.complited = true;
       await loyaltyProjectModel.update(loyaltyProject);
     }
   }
   return loyaltyProjects;
-};
-
-const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
-  const referralInfo = await referralInfoModel.getByInvestorId(investorId);
-  referralInfo.personalVolume = parseFloat((referralInfo.personalVolume + tokenAmount).toFixed(2));
-  await referralInfoModel.update(referralInfo);
-  if (referralInfo.referrersGroupIds.length > 0) {
-    const referrersGroup = await referralInfoModel.getByReferrersIds(referralInfo.referrersGroupIds);
-    for (const referrer of referrersGroup) {
-      referrer.groupVolume = parseFloat((referrer.groupVolume + tokenAmount).toFixed(2));
-      await referralInfoModel.update(referrer);
-    }
-  }
 };
 
 const updateMonthlyReferralValue = async () => {

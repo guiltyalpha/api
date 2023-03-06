@@ -35,6 +35,8 @@ import { sign, verify } from 'jsonwebtoken';
 import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
 import { discordApiService } from '../../shared/services/apis/discordApiService';
 
+import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
+
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
   const referralInfo = await investorReferralInfoResponce(investor);
@@ -43,10 +45,11 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
+    analytics_id: investor.analytics_id,
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: investor.loyaltyProjectProgresses.length,
+    activeQuests: calculateTotalCountOfCompletedTasks(investor.questProgresses),
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
@@ -271,9 +274,9 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     },
     alphaLoyaltyIncome: {
       alphaLoyalty,
-      totalProjects: investor.loyaltyProjectProgresses.length,
-      totalTasks: investor.loyaltyProjectProgresses.reduce(
-        (previousValue, lpp) => previousValue + lpp.completedLoyaltyTasks.length,
+      totalProjects: investor.questProgresses.length,
+      totalTasks: investor.questProgresses.reduce(
+        (previousValue, questProgress) => previousValue + calculateCountOfCompletedTasks(questProgress),
         0,
       ),
       loyaltyProjects: loyaltyProjects,

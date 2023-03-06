@@ -21,6 +21,9 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.VisitLink:
     case LoyaltyTaskType.Medium:
     case LoyaltyTaskType.ReferralLink:
+    case LoyaltyTaskType.SignUp:
+    case LoyaltyTaskType.WatchVideo:
+    case LoyaltyTaskType.CompletedOnboarding:
       status = true;
       break;
     case LoyaltyTaskType.Suggestion:
@@ -45,8 +48,6 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.TweetTwitter:
-      status = true;
-      break;
     case LoyaltyTaskType.CheckSpaceTwitter:
       status = true;
       break;

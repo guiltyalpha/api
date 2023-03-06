@@ -25,6 +25,7 @@ import { DiscordUser } from './DiscordUser';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
+import { Localization } from './Localization';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
@@ -37,12 +38,17 @@ import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
+import { PartnerProject } from './PartnerProject';
 import { QuestProgress } from './QuestProgress';
 import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
 import { EmailUser } from './EmailUser';
+import { Reward } from './Reward';
+import { Token } from './Token';
+import { TokenAmountReward } from './TokenAmountReward';
+import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 
 export const entities = [
   AuthToken,
@@ -65,6 +71,7 @@ export const entities = [
   LoyaltyProject,
   LoyaltyProjectProgress,
   LoyaltyTask,
+  Localization,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
@@ -84,12 +91,17 @@ export const entities = [
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  PartnerProject,
   QuestProgress,
   QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
   EmailUser,
+  Token,
+  Reward,
+  TokenAmountReward,
+  TrendingLoyaltyProjects,
 ];
 
 export {
@@ -111,6 +123,7 @@ export {
   LoyaltyProject,
   LoyaltyProjectProgress,
   LoyaltyTask,
+  Localization,
   AnalyticsEvent,
   BrowserData,
   PersonalData,
@@ -131,10 +144,15 @@ export {
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
+  PartnerProject,
   QuestProgress,
   QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
   EmailUser,
+  Token,
+  Reward,
+  TokenAmountReward,
+  TrendingLoyaltyProjects,
 };

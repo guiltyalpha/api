@@ -21,6 +21,7 @@ export class DeleteInvestorDto {
 
 export interface ResponseInvestorDto {
   isAbilityToBeReferrer: boolean;
+  analytics_id: string;
   wallet: string | null;
   username: string;
   investorCreatingTime: number;

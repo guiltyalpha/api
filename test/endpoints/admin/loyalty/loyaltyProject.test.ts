@@ -1,6 +1,6 @@
 import 'jest';
 import request from 'supertest';
-import { Connection } from 'typeorm';
+import { Connection, getRepository } from 'typeorm';
 
 import { admin } from '../../../../src/admin/app';
 import { constants } from '../../../../src/admin/config/constants';
@@ -14,19 +14,52 @@ import {
 } from '../../../assets/loyaltyProject';
 import { dbConnection, TestDb } from '../../../testDb';
 import { LoyaltyProject } from './../../../../src/db/entity/LoyaltyProject';
+import { LoyaltyTask } from '../../../../src/db/entity';
+import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
+import { server } from '../../../../src/server/app';
+import { getAuthToken } from '../../../assets/authToken';
+import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+jest.setTimeout(100000);
 
 describe('test admin loyalty project endpoints', () => {
   let connection: Connection;
   let bearer;
+  let serverBearer;
   let db: TestDb;
   beforeAll(async () => {
     bearer = generateToken(loginCredentials.correct.login, loginCredentials.correct.password, constants.AUTH_ENV);
+    serverBearer = getAuthToken();
     connection = await dbConnection();
     db = new TestDb(connection);
   });
 
   afterAll(async () => {
     await connection.close();
+  });
+
+  test('localize existing projects', async () => {
+    const password = 'wkjehrw23';
+    const loyaltyProject = await db.save<LoyaltyProject>(
+      LoyaltyProject,
+      createLoyaltyProject(AssetLoyaltyProjectType.Active),
+    );
+    await db.save<LoyaltyTask>(
+      LoyaltyTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    );
+    const res = await request(admin)
+      .post(`/admin/loyalty-project/localize/`)
+      .set('Authorization', 'bearer ' + bearer)
+      .send({ languages: ['uk'] })
+      .then(async (data) => {
+        return await request(server)
+          .get(`/api/loyalty-project/${loyaltyProject.linkTitle}`)
+          .set('Authorization', 'bearer ' + serverBearer)
+          .set('Language', 'uk');
+      });
+    console.log(loyaltyProject.linkTitle);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.loyaltyTasks[0].body.description).toEqual('Опис тесту Виконане завдання на лояльність');
   });
 
   test('create LoyaltyProject', async () => {

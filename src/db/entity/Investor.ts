@@ -25,11 +25,19 @@ import { EmailUser } from './EmailUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
+import { QuestProgress } from './QuestProgress';
 
 @Entity()
 export class Investor {
   @PrimaryGeneratedColumn()
   id!: number;
+
+  @Column('varchar', {
+    unique: true,
+    nullable: false,
+    default: () => 'uuid_generate_v4()',
+  })
+  analytics_id!: string;
 
   @Column('varchar', {
     unique: true,
@@ -58,6 +66,9 @@ export class Investor {
 
   @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+
+  @OneToMany(() => QuestProgress, (qp) => qp.investor)
+  questProgresses!: QuestProgress[];
 
   @OneToMany(() => Suggestion, (s) => s.investor)
   suggestions!: Suggestion[];

@@ -1,28 +1,38 @@
-import { MediaDto } from '../MediaDto';
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
+import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
 
 export class CreateLoyaltyProjectDto {
   projectName!: string;
   projectDescription!: string;
+  socialDescription!: string;
   startAt!: Date;
   endAt!: Date;
-  backgroundImage!: string | null;
+  sortOrder?: number;
+  claimingStartAt?: Date;
+  claimingEndAt?: Date;
   shortDescription!: string;
-  previewImage!: string;
   linkTitle!: string;
+  languages?: Array<string>;
+  title?: string;
   tokensAmount?: number;
   loyaltyTasks?: CreateLoyaltyTaskDto[];
+  partnerIds!: number[];
+  rewards?: CreateOrReplaceRewardsDto[];
 }
 
 export class UpdateLoyaltyProjectDto {
   projectName?: string | null;
   projectDescription?: string | null;
+  socialDescription?: string;
   startAt?: Date | null;
   endAt?: Date | null;
-
-  backgroundImage?: string | null;
+  sortOrder?: number;
+  claimingStartAt?: Date;
+  claimingEndAt?: Date;
   shortDescription?: string | null;
-  previewImage?: string | null;
   tokensAmount?: number;
   linkTitle?: string | null;
+  title?: string;
+  partnerIds?: number[];
+  rewards?: CreateOrReplaceRewardsDto[];
 }
