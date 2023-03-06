@@ -69,11 +69,7 @@ export const getTasksBody = async (
         if (localizedData) loyaltyTask.body.description = localizedData;
       }
     }
-    if ('isOnboardingTask' in loyaltyTask.body && loyaltyTask.body.isOnboardingTask) {
-      if (loyaltyTask.title) {
-        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'title');
-        if (localizedField) loyaltyTask.title = localizedField;
-      }
+    if (isOnboardingTask(loyaltyTask)) {
       if ('videoId' in loyaltyTask.body && loyaltyTask.body.videoId) {
         const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'videoId');
         if (localizedField) loyaltyTask.body.videoId = localizedField;
@@ -90,33 +86,10 @@ export const getTasksBody = async (
         const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingDescription');
         if (localizedField) loyaltyTask.body.onboardingDescription = localizedField;
       }
-      // const localizedData = await mapLocalizationForOnboardingTasks(loyaltyTask, language);
-      // if (localizedData) loyaltyTask = localizedData;
     }
   }
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
 };
-
-// Create mapLocalizationForOnboardingTasks function  which get localization for LoyaltyTask.title, LoyaltyTask.body.videoId, LoyalTask.body.buttonText, LoyaltyTask.body.onboardingTitle, LoyaltyTask.body.onboardingDescription
-// export const mapLocalizationForOnboardingTasks = async (loyaltyTask: LoyaltyTask, language: string) => {
-//   if ('videoId' in loyaltyTask.body && loyaltyTask.body.videoId) {
-//     const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'videoId');
-//     if (localizedField) loyaltyTask.body.videoId = localizedField;
-//   }
-//   if ('buttonText' in loyaltyTask.body && loyaltyTask.body.buttonText) {
-//     const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'buttonText');
-//     if (localizedField) loyaltyTask.body.buttonText = localizedField;
-//   }
-//   if ('onboardingTitle' in loyaltyTask.body && loyaltyTask.body.onboardingTitle) {
-//     const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingTitle');
-//     if (localizedField) loyaltyTask.body.onboardingTitle = localizedField;
-//   }
-//   if ('onboardingDescription' in loyaltyTask.body && loyaltyTask.body.onboardingDescription) {
-//     const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingDescription');
-//     if (localizedField) loyaltyTask.body.onboardingDescription = localizedField;
-//   }
-//   return loyaltyTask;
-// };
 
 export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
   const NOW_IN_MILLISECONDS = new Date().getTime();
