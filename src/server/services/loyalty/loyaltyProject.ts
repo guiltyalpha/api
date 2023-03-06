@@ -423,7 +423,9 @@ function getRewardsNextPrizePool(
         }
 
         nextPrizePool = {
-          pointsToNextLevel: `${nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1} pnts`,
+          pointsToNextLevel: `${(nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1).toFixed(
+            2,
+          )} pnts`,
           rewards: stringRewardsArray.join(' | '),
         };
       }
