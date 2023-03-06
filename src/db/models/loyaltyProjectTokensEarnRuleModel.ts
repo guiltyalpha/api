@@ -14,7 +14,7 @@ class LoyaltyProjectTokensEarnRuleModel {
     return getRepository(LoyaltyProjectTokensEarnRule).clear();
   }
 
-  remove(id) {
+  delete(id) {
     return getRepository(LoyaltyProjectTokensEarnRule).delete({ id });
   }
 }

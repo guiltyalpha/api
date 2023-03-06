@@ -1,4 +1,13 @@
-import { Column, JoinColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import {
+  Column,
+  JoinColumn,
+  Entity,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+  OneToMany,
+  CreateDateColumn,
+} from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
 import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
@@ -31,6 +40,9 @@ export class QuestProgress {
 
   @UpdateDateColumn()
   updatedDate!: Date;
+
+  @CreateDateColumn()
+  createdDate!: Date;
 
   @OneToMany(() => Suggestion, (s) => s.questProgress)
   suggestions?: Suggestion[];

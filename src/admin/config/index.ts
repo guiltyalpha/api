@@ -25,6 +25,11 @@ class ConfigDto extends MainConfigDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
+  DEFAULT_PARTNER_PROJECT_LOGO!: string;
+
+  @Expose()
+  @IsString()
   @IsNotEmpty()
   UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
 
@@ -37,6 +42,35 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   LOYALTY_HANDLER_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  GOOGLE_TRANSLATE_PROJECT!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  GOOGLE_TRANSLATE_CLIENT_EMAIL!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  SET_AG_TOKENS_AVAILABLE_TO_CLAIM!: string;
+
+  @Expose()
+  @IsString()
+  UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  TRENDING_DATES!: number;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  TRENDING_TOP_RECORDS!: number;
 }
 
 export const getConfig = (): ConfigDto => {

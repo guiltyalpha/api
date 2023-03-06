@@ -10,7 +10,7 @@ export class updatedInvestorAddedTwitterAndDiscordUsers1670930337972 implements 
     await queryRunner.query(
       `CREATE TABLE "discord_user" ("id" SERIAL NOT NULL, "discordId" character varying NOT NULL, "discordUsername" character varying, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "investorId" integer NOT NULL, CONSTRAINT "REL_f6e5f9f853571cc3e387194aa2" UNIQUE ("investorId"), CONSTRAINT "PK_2c465db058d41ca3a50f819b0a1" PRIMARY KEY ("id"))`,
     );
-    await queryRunner.query(`ALTER TABLE "investor" DROP COLUMN "nonce"`);
+    // await queryRunner.query(`ALTER TABLE "investor" DROP COLUMN "nonce"`);
     await queryRunner.query(`ALTER TABLE "investor" ALTER COLUMN "wallet" DROP NOT NULL`);
     await queryRunner.query(
       `ALTER TABLE "twitter_user" ADD CONSTRAINT "FK_a06b29eca647894493219871ff2" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,

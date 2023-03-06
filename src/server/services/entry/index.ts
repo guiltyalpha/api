@@ -13,8 +13,12 @@ import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
+<<<<<<< HEAD
 import { EmailEntryDto } from '../../types/dto/entry/emailDto';
 import { loginEntryService, registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
+=======
+import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
+>>>>>>> 3d2bd59cdd85863408a723571a43380c66ef2300
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -59,7 +63,7 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
 
     return generateAccessTokenResponse(investorId);
   } catch (error) {
-    throw new BadRequestError(BadRequestTypes.WrongRefreshToken);
+    throw new ForbiddenError('Token is expired');
   }
 };
 

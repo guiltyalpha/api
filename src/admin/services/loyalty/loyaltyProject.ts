@@ -1,63 +1,108 @@
-import { getRepository } from 'typeorm';
-
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
+import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
+import { createRewards, createOrReplaceRewards } from './rewards';
 
-const dataToLoyaltyProject = (data: CreateLoyaltyProjectDto) => {
+const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
-  project.backgroundImage = data.backgroundImage;
   project.projectDescription = data.projectDescription;
-  project.projectName = data.projectName;
   project.shortDescription = data.shortDescription;
-  project.previewImage = data.previewImage;
+  project.socialDescription = data.socialDescription;
+  project.projectName = data.projectName;
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
+
+  if (data.title) {
+    project.title = data.title;
+  }
+
+  if (data.tokensAmount) {
+    project.tokensAmount = data.tokensAmount;
+  }
+
+  if (data.claimingStartAt) {
+    project.claimingStartAt = data.claimingStartAt;
+  }
+
+  if (data.claimingEndAt) {
+    project.claimingEndAt = data.claimingEndAt;
+  }
+
+  if (data.partnerIds.length > 0) {
+    project.partnerProjects = await partnerProjectModel.getByIds(data.partnerIds);
+  }
 
   return project;
 };
 
 export const getLoyaltyProjects = async () => {
-  return getRepository(LoyaltyProject).find();
+  return await loyaltyProjectModel.getAll();
 };
 
 export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
-  return getRepository(LoyaltyProject).find({ where: { id }, relations: ['loyaltyTasks'] });
+  return await loyaltyProjectModel.getById(id);
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
-  const loyaltyProject = dataToLoyaltyProject(data);
-  const savedProject = await getRepository(LoyaltyProject).save(loyaltyProject);
+  const loyaltyProject = await dataToLoyaltyProject(data);
+  loyaltyProject.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+  const savedProject = await loyaltyProjectModel.create(loyaltyProject);
   if (data?.loyaltyTasks && data?.loyaltyTasks.length > 0) {
     data.loyaltyTasks.forEach((taskData) => {
       createLoyaltyTask(savedProject.id, taskData);
     });
   }
 
-  return savedProject.id;
+  if (data?.rewards && data?.rewards.length > 0) {
+    await createRewards(data?.rewards, savedProject.id);
+  }
+
+  return { projectId: savedProject.id, localizationId: savedProject.localizationId };
 };
 
 export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {
-  const loyaltyProjectRepository = getRepository(LoyaltyProject);
-  const loyaltyProject = await loyaltyProjectRepository.findOne({
-    id,
-  });
+  const loyaltyProject = await loyaltyProjectModel.getById(id);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
+  if (dataDto.partnerIds && dataDto.partnerIds.length > 0) {
+    loyaltyProject.partnerProjects = await partnerProjectModel.getByIds(dataDto.partnerIds);
+    delete dataDto.partnerIds;
+  }
+
+  if (dataDto.endAt && dataDto.endAt !== loyaltyProject.endAt) {
+    const unlimitedTasks =
+      loyaltyProject.loyaltyTasks?.filter(
+        (aLoyaltyTask) =>
+          'additionalProgram' in aLoyaltyTask.body &&
+          aLoyaltyTask.body.additionalProgram &&
+          !aLoyaltyTask.body.additionalProgram.individualDuration,
+      ) || [];
+
+    if (unlimitedTasks.length) {
+      await updateEndUnlimitedProgramDate(
+        unlimitedTasks.map((task) => task.id),
+        dataDto.endAt,
+      );
+    }
+  }
+
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
-  await loyaltyProjectRepository.save(updatedProject);
+  await loyaltyProjectModel.update(updatedProject);
+
+  if (dataDto?.rewards && dataDto?.rewards.length > 0) {
+    await createOrReplaceRewards(id, dataDto?.rewards);
+  }
 };
 
 export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {
-  const projectRepository = getRepository(LoyaltyProject);
-  const loyaltyProject = await projectRepository.findOne({
-    where: { id },
-  });
+  const loyaltyProject = await loyaltyProjectModel.getById(id);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  return projectRepository.delete({ id });
+  return loyaltyProjectModel.delete(id);
 };

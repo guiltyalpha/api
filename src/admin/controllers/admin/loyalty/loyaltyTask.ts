@@ -8,6 +8,11 @@ import {
 } from '../../../services/loyalty/loyaltyTask';
 
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { saveLocalization } from '../../../services/localization';
+import { create } from 'domain';
+import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
+import { plainToClass } from 'class-transformer';
+import { CreateEmailLoyaltyTaskDto } from '../../../types/dto/loyalty/loyaltyTasks/suggestions';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
@@ -33,9 +38,16 @@ export class LoyaltyTaskController extends Controller {
    */
   @Post()
   public async createLoyaltyTask(@Path() projectId: number, @Body() createTaskDto: CreateLoyaltyTaskDto) {
-    const taskId = await createLoyaltyTask(projectId, createTaskDto);
-
-    return { id: taskId };
+    const task = await createLoyaltyTask(projectId, createTaskDto);
+    if (task.localizationId != null) {
+      const localization = plainToClass(CreateLocalizationDto, {
+        objId: task.localizationId,
+        body: createTaskDto.description,
+        fieldType: 'description',
+      });
+      await saveLocalization(localization, createTaskDto.languages);
+    }
+    return { id: task.taskId };
   }
 
   /**

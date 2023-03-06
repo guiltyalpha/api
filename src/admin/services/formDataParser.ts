@@ -28,11 +28,6 @@ export const parseFormData: RequestHandler = (req, res, next) => {
 
       file.on('data', (data) => {
         fileData = Buffer.concat([fileData, data as Buffer]);
-
-        // if (fileData.length > config.maxMediaSize) {
-        //   file.removeAllListeners('data');
-        //   file.resume();
-        // }
       });
 
       file.once('end', () => {
