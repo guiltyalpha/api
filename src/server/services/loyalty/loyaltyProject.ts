@@ -246,9 +246,15 @@ export async function mappingLoyaltyTasks(
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
+      const title = isOnboardingTask(aTask)
+        ? await getLocalization(aTask.localizationId, language, 'title').then((data) => {
+            if (data) return data;
+            else return aTask.title;
+          })
+        : aTask.title;
       return {
         id: aTask.id,
-        title: aTask.title,
+        title: title,
         points: aTask.points,
         startAt: aTask.startAt,
         endAt: aTask.endAt,

@@ -62,11 +62,29 @@ export const getTasksBody = async (
   questProgressByInvestor: QuestProgress | undefined,
   language?: string,
 ) => {
-  if (loyaltyTask.body.description != null) {
-    if (language != 'en' && language != undefined) {
+  if (language != 'en' && language != undefined) {
+    if (loyaltyTask.body.description != null) {
       if (loyaltyTask.body.description) {
         const localizedData = await getLocalization(loyaltyTask.localizationId, language, 'description');
         if (localizedData) loyaltyTask.body.description = localizedData;
+      }
+    }
+    if (isOnboardingTask(loyaltyTask)) {
+      if ('videoId' in loyaltyTask.body && loyaltyTask.body.videoId) {
+        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'videoId');
+        if (localizedField) loyaltyTask.body.videoId = localizedField;
+      }
+      if ('buttonText' in loyaltyTask.body && loyaltyTask.body.buttonText) {
+        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'buttonText');
+        if (localizedField) loyaltyTask.body.buttonText = localizedField;
+      }
+      if ('onboardingTitle' in loyaltyTask.body && loyaltyTask.body.onboardingTitle) {
+        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingTitle');
+        if (localizedField) loyaltyTask.body.onboardingTitle = localizedField;
+      }
+      if ('onboardingDescription' in loyaltyTask.body && loyaltyTask.body.onboardingDescription) {
+        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingDescription');
+        if (localizedField) loyaltyTask.body.onboardingDescription = localizedField;
       }
     }
   }
