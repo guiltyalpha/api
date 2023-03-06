@@ -5,7 +5,6 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../../../shared/services/localization';
 import { saveQuestProgress } from '../questProgress';
-import { loyaltyTasks } from '../../../routes/loyalty/tasks';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
