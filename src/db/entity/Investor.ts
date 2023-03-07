@@ -21,6 +21,7 @@ import { DiscordUser } from './DiscordUser';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
+import { EmailUser } from './EmailUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
@@ -95,6 +96,9 @@ export class Investor {
 
   @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
   googleUser!: GoogleUser;
+
+  @OneToOne(() => DiscordUser, (eu) => eu.investor, { onDelete: 'CASCADE' })
+  emaildUser!: EmailUser;
 
   @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
   twoFactorAuth!: TwoFactorAuth;

@@ -43,3 +43,10 @@ export const verify2FAAccessToken = (accessToken: string) => {
 export const verifyAccessToken = (accessToken: string) => {
   return verify(accessToken, APP_SECRET) as { investorId: number };
 };
+
+export const signEmailToken = (emailUserId: number) => {
+  return sign({ emailUserId }, APP_SECRET + 'email', { expiresIn: constants.jwt.accessExpiresIn });
+};
+export const verifyEmailToken = (emailToken: string) => {
+  return verify(emailToken, APP_SECRET + 'email') as { emailUserId: number };
+};
