@@ -6,13 +6,28 @@ const sendGridClient = new MailService();
 sendGridClient.setApiKey(SENDGRID_API_KEY);
 
 class SendGridApiService {
-  async sendEmail(to: string, token: string) {
+  async sendToken(to: string, token: string) {
     const msg = {
       to,
       from: 'talantbekov123@gmail.com', // Use the email address or domain you verified above
       subject: 'Confirm your email address to complete registration',
       html: `<h1>Welcome on AlphaGuilty</h1><p>Please follow the link for <a href="${APP_HOST}/api/entry/verify-email/${token}">continue</a> registrtioon flow</p>`,
     };
+
+    return sendGridClient.send(msg);
+  }
+
+  async sendEmail(to: string, subject: string, messageHtml: string, message?: string) {
+    const msg = {
+      to,
+      from: 'talantbekov123@gmail.com', // Use the email address or domain you verified above
+      subject,
+      html: messageHtml,
+    };
+
+    if (message) {
+      msg['text'] = message;
+    }
 
     return sendGridClient.send(msg);
   }

@@ -71,6 +71,10 @@ export const BadRequestTypes = {
     errorCode: 1018,
     message: 'email is not valid',
   },
+  EmailIsNotVerified: {
+    errorCode: 1019,
+    message: 'email is not verified',
+  },
 };
 
 export class BadRequestError extends Error {

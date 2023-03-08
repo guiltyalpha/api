@@ -8,6 +8,15 @@ interface CreateEmailUserDto {
 }
 
 class EmailUserModel {
+
+  getByEmailJoinedWithTwoFactorAuth(email: string) {
+    return getRepository(EmailUser)
+      .createQueryBuilder('emailUser')
+      .leftJoinAndSelect('emailUser.investor', 'investor')
+      .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
+      .getOneOrFail();
+  }
+
   getByEmail(email: string) {
     return getRepository(EmailUser).findOne({
       where: { email },

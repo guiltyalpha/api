@@ -30,7 +30,7 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   const emailSingToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
-    await sendGridApiService.sendEmail(emailEntryDto.email, emailSingToken);
+    await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken);
     const { password, ...userWithoutPassword } = emailUser;
     return userWithoutPassword
   } catch (error) {
