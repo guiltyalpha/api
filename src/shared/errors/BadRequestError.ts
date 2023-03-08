@@ -75,6 +75,14 @@ export const BadRequestTypes = {
     errorCode: 1019,
     message: 'email is not verified',
   },
+  PasswordNotMatch: {
+    errorCode: 1020,
+    message: 'confirmNewPassword does not match',
+  },
+  ResetCodeIsNotValid: {
+    errorCode: 1021,
+    message: 'reset password code is not verified',
+  },
 };
 
 export class BadRequestError extends Error {
