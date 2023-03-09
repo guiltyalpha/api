@@ -15,7 +15,7 @@ export const getOnboardingTasks = async (investorId: number | undefined, languag
   const actualOnboardingLoyaltyTasks = loyaltyProject.loyaltyTasks?.filter((aTask) => isOnboardingTask(aTask)) || [];
 
   if (!investor) {
-    const onboardingTasks = await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, undefined, undefined);
+    const onboardingTasks = await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, undefined, undefined, language);
     return onboardingTasks;
   }
 
