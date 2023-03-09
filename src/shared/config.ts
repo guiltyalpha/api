@@ -85,6 +85,11 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  ADMIN_TOKEN_LIFETIME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   IV!: string;
 
   @Expose()
