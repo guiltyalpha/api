@@ -7,6 +7,7 @@ export class CreateLoyaltyProjectDto {
   socialDescription!: string;
   startAt!: Date;
   endAt!: Date;
+  sortOrder?: number;
   claimingStartAt?: Date;
   claimingEndAt?: Date;
   shortDescription!: string;
@@ -25,6 +26,7 @@ export class UpdateLoyaltyProjectDto {
   socialDescription?: string;
   startAt?: Date | null;
   endAt?: Date | null;
+  sortOrder?: number;
   claimingStartAt?: Date;
   claimingEndAt?: Date;
   shortDescription?: string | null;

@@ -6,13 +6,13 @@ export const setTokensAvailableToClaim = async () => {
 
   return await Promise.all(
     referralInfos.map(async (referralInfo) => {
-      if (initRank) {
-        referralInfo.referralRanksRule = initRank;
-      }
       referralInfo.availableToClaim = referralInfo.monthlyReferralVolume;
-      referralInfo.groupVolume = 0;
-      referralInfo.personalVolume = 0;
-      referralInfo.monthlyReferralVolume = 0;
+      // if (initRank) {
+      //   referralInfo.referralRanksRule = initRank;
+      // }
+      // referralInfo.groupVolume = 0;
+      // referralInfo.personalVolume = 0;
+      // referralInfo.monthlyReferralVolume = 0;
       return referralInfoModel.update(referralInfo);
     }),
   );

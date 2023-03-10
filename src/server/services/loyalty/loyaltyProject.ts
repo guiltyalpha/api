@@ -189,6 +189,7 @@ function getBaseProjectInfo(
     name: loyaltyProject.projectName,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
+    sortOrder: loyaltyProject.sortOrder,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
@@ -400,24 +401,23 @@ function getRewardsNextPrizePool(
     console.log('loyaltyProject.rewards', loyaltyProject.rewards);
     console.log('currentRewardIndex', currentRewardIndex);
     const stringRewardsArray: string[] = [];
-    if (currentRewardIndex > 0) {
-      const nextReward = loyaltyProject.rewards[currentRewardIndex - 1];
 
+    const nextReward =
+      currentRewardIndex > 0
+        ? loyaltyProject.rewards[currentRewardIndex - 1]
+        : loyaltyProject.rewards[loyaltyProject.rewards.length - 1];
+    if (nextReward) {
       const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
         return socreboardFied.place === nextReward.endPlace;
       });
       if (nextRawardInvestor) {
-        console.log('nextRawardInvestor', nextRawardInvestor);
-        console.log('nextReward', nextReward);
-        if (nextReward) {
-          nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
-            stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
+        nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
+          stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
 
-            if (nextReward.whitelisting) {
-              stringRewardsArray.push(`WL`);
-            }
-          });
-        }
+          if (nextReward.whitelisting) {
+            stringRewardsArray.push(`WL`);
+          }
+        });
 
         const aqAmount = getAQTokenRewardByPlace(
           loyaltyProjectTokensEarnRules,
@@ -493,7 +493,6 @@ function getRewardsCurrentPizePool(
 }
 
 const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[]) => {
-  // TODO add projects with custom sorting
   const activeDashboardProjects = dashboardProjectsSource
     .filter(
       (aProject) =>
@@ -529,10 +528,24 @@ const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[
       return (projectB.endAt?.getTime() || 0) - (projectA.endAt?.getTime() || 0);
     });
 
-  return [
+  const orderedDashboardProjects = [
     ...activeDashboardProjects,
     ...soonWithDatesDashboardProjects,
     ...soonWithOutDatesDashboardProjects,
     ...expiredDashboardProjects,
   ];
+
+  orderedDashboardProjects.sort((projectA, projectB) => {
+    if(projectA.sortOrder === null && projectB.sortOrder !== null) {
+      return 1
+    } else if(projectA.sortOrder !== null && projectB.sortOrder === null) {
+      return -1
+    } else if(typeof projectA.sortOrder === 'number' && typeof projectB.sortOrder === 'number') {
+      return projectA.sortOrder - projectB.sortOrder;
+    } else {
+      return 0;
+    } 
+  });
+
+  return orderedDashboardProjects;
 };

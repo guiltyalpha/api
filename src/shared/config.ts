@@ -276,6 +276,16 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   TWILIO_VERIFY_SERVICE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  APP_HOST!: string;
 }
 
 type MergedConfig = MainConfigDto;

@@ -16,6 +16,14 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.startAt = data.startAt;
   project.endAt = data.endAt;
 
+  if(data.sortOrder) {
+    project.sortOrder = data.sortOrder;
+  }
+  
+  if (data.claimingStartAt) {
+    project.claimingStartAt = data.claimingStartAt;
+  }
+
   if (data.title) {
     project.title = data.title;
   }
@@ -48,6 +56,17 @@ export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
+
+  if(data.sortOrder) {
+    let counter:number = data.sortOrder;
+    while(!!await loyaltyProjectModel.getBySortOrder(counter)) {
+      counter++;
+    }
+    const startValue = data.sortOrder;
+    const endValue = counter;
+    await loyaltyProjectModel.incrementSortOrderForLoyaltyProjects(startValue, endValue);
+  }
+
   const loyaltyProject = await dataToLoyaltyProject(data);
   loyaltyProject.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
   const savedProject = await loyaltyProjectModel.create(loyaltyProject);
