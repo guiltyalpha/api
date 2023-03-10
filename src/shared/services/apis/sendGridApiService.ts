@@ -19,7 +19,7 @@ class SendGridApiService {
   async sendEmail(to: string, subject: string, messageHtml: string, message?: string) {
     const msg = {
       to,
-      from: 'talantbekov123@gmail.com', // Use the email address or domain you verified above
+      from: SENDGRID_EMAIL, // Use the email address or domain you verified above
       subject,
       html: messageHtml,
     };
@@ -31,8 +31,5 @@ class SendGridApiService {
     return sendGridClient.send(msg);
   }
 }
-}
 
 export const sendGridApiService = new SendGridApiService();
-
-
