@@ -129,7 +129,7 @@ export const getLoyaltyProject = async (
           loyaltyProject.projectDescription,
         socialDescription: loyaltyProject.socialDescription,
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
-        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined, language),
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
         projectInvestorInfo,
       };
 
@@ -139,7 +139,7 @@ export const getLoyaltyProject = async (
       ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
     );
 
-    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language);
+    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
 
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, questProgressByInvestor),
@@ -536,15 +536,15 @@ const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[
   ];
 
   orderedDashboardProjects.sort((projectA, projectB) => {
-    if(projectA.sortOrder === null && projectB.sortOrder !== null) {
-      return 1
-    } else if(projectA.sortOrder !== null && projectB.sortOrder === null) {
-      return -1
-    } else if(typeof projectA.sortOrder === 'number' && typeof projectB.sortOrder === 'number') {
+    if (projectA.sortOrder === null && projectB.sortOrder !== null) {
+      return 1;
+    } else if (projectA.sortOrder !== null && projectB.sortOrder === null) {
+      return -1;
+    } else if (typeof projectA.sortOrder === 'number' && typeof projectB.sortOrder === 'number') {
       return projectA.sortOrder - projectB.sortOrder;
     } else {
       return 0;
-    } 
+    }
   });
 
   return orderedDashboardProjects;
