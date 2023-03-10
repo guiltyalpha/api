@@ -9,12 +9,15 @@ interface CreateEmailUserDto {
 
 class EmailUserModel {
 
-  getByEmailJoinedWithTwoFactorAuth(email: string) {
-    return getRepository(EmailUser)
+  async getByEmailJoinedWithTwoFactorAuth(email: string) {
+    const emailUsers:EmailUser[] = await getRepository(EmailUser)
       .createQueryBuilder('emailUser')
       .leftJoinAndSelect('emailUser.investor', 'investor')
       .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
-      .getOneOrFail();
+      .getMany();
+
+    const emailUser = emailUsers.filter(emailUser => (emailUser.email === email))[0];
+    return emailUser ;
   }
 
   getByEmail(email: string) {
