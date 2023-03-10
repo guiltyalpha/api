@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { Investor } from '../../db/entity';
+import { Investor } from '../entity';
 
 export const getInvestor = async (wallet: string) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
