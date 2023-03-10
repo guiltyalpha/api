@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { TwitterUser } from '../entity';
+import { TwitterUser } from '../../db/entity';
 
 interface CreateTwitterUser {
   twitterId: string;

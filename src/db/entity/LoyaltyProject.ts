@@ -67,13 +67,6 @@ export class LoyaltyProject {
   })
   socialDescription!: string;
 
-  @Column('numeric', {
-    unique: true,
-    default: null,
-    nullable: true,
-  })
-  sortOrder!: number;
-
   @Column('timestamp', { nullable: true })
   startAt!: Date;
 

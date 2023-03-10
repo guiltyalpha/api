@@ -1,5 +1,5 @@
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
-import { discordUserModel } from '../../../db/models/discordUserModel';
+import { discordUserModel } from '../../models/discordUserModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../../../shared/services/apis/discordApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';

@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { TelegramUser } from '../entity';
+import { TelegramUser } from '../../db/entity';
 
 class TelegramUserModel {
   async store(telegramId: string, username: string, investorId: number) {

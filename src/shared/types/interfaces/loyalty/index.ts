@@ -244,7 +244,6 @@ export interface GetLoyaltyProjectShort {
   name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
-  sortOrder: number | null;
   rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;

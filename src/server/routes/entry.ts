@@ -1,13 +1,8 @@
 import { Router } from 'express';
+
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
-import {
-  checkEntryAction,
-  entryConfirmRegistrationAction,
-  entryRefreshToken,
-  entryRegistrationAction,
-  getEntryUrl,
-} from '../services/entry';
+import { checkEntryAction, entryRefreshToken, getEntryUrl } from '../services/entry';
 import { verify2FAAccessToken } from '../services/entry/jwt';
 import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
 import { Login2FADto } from '../types/dto/2fa/LoginDto';
@@ -16,7 +11,6 @@ import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
-import { EmailEntryDto } from './../types/dto/entry/emailDto';
 
 export const entry = Router();
 
@@ -83,25 +77,6 @@ entry.get('/entry/:entryType', async (req, res, next) => {
   }
 });
 
-entry.post('/entry/registration', async (req, res, next) => {
-  try {
-    const validatedBody = await bodyValidator(EmailEntryDto, req.body);
-    const result = await entryRegistrationAction(validatedBody);
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-entry.get('/entry/verify-email/:emailToken', async (req, res, next) => {
-  try {
-    const redirectUrl = await entryConfirmRegistrationAction(req.params.emailToken);
-    res.redirect(redirectUrl);
-  } catch (error) {
-    next(error);
-  }
-});
-
 entry.post('/entry/:entryType', async (req, res, next) => {
   try {
     if (
@@ -128,8 +103,6 @@ const validatorHelper = (entryType: EntryTypesEnum, body) => {
       return bodyValidator(DiscordEntryDto, body);
     case EntryTypesEnum.Google:
       return bodyValidator(GoogleEntryDto, body);
-    case EntryTypesEnum.Email:
-      return bodyValidator(EmailEntryDto, body);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);

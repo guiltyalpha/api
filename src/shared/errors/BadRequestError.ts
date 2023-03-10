@@ -59,10 +59,6 @@ export const BadRequestTypes = {
     errorCode: 1015,
     message: 'Added referral already have referrals',
   },
-  UserWithEmailAlreadyExist: {
-    errorCode: 1016,
-    message: 'user with this email already exist',
-  },
 };
 
 export class BadRequestError extends Error {
