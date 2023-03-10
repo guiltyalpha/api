@@ -1,4 +1,4 @@
-import { googleUserModel } from '../../models/googleUserModel';
+import { googleUserModel } from '../../../db/models/googleUserModel';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { googleApiService } from '../../../shared/services/apis/googleApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';

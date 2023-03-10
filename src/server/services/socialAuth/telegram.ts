@@ -1,5 +1,5 @@
 import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
-import { telegramUserModel } from '../../models/telegramUserModel';
+import { telegramUserModel } from '../../../db/models/telegramUserModel';
 import { telegramAuthService } from '../../../shared/services/apis/telegram/telegramAuthService';
 
 export const telegramLoginService = () => {
