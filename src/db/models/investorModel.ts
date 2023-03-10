@@ -37,6 +37,7 @@ class InvestorModel {
       .leftJoinAndSelect('investor.twitterTokens', 'twitterTokens')
       .leftJoinAndSelect('investor.discordTokens', 'discordTokens')
       .leftJoinAndSelect('investor.telegramUser', 'telegramUser')
+      .leftJoinAndSelect('investor.emailUser', 'emailUser')
       .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
       .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questProgresses.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')

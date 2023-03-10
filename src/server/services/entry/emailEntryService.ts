@@ -1,3 +1,4 @@
+import { investor } from './../../routes/investor';
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
@@ -29,7 +30,7 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   const emailSingToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
-    await sendGridApiService.sendEmail(emailEntryDto.email, emailSingToken, APP_HOST);
+    await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, APP_HOST);
     const { password, ...userWithoutPassword } = emailUser;
     return userWithoutPassword;
   } catch (error) {
@@ -49,11 +50,15 @@ export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
       );
     }
 
-    return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login, existedEmailUser.email);
+    return generateEntryResponse(
+      existedEmailUser.investorId,
+      EntryFlowEnum.Login,
+      existedEmailUser.email,
+    );
   }
 
   throw new AuthenticationError('Bad login or password');
-};
+}
 
 export const registrationConfirmEntryService = async (emailToken: string | undefined) => {
   if (!emailToken) return FRONTEND_DOMAIN;

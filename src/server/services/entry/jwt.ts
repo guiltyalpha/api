@@ -50,3 +50,10 @@ export const signEmailToken = (emailUserId: number) => {
 export const verifyEmailToken = (emailToken: string) => {
   return verify(emailToken, APP_SECRET + 'email') as { emailUserId: number };
 };
+
+export const signResetEmailPasswordToken = (emailUserId: number) => {
+  return sign({ emailUserId }, APP_SECRET + 'resetEmailPassword', { expiresIn: constants.jwt.accessExpiresIn });
+};
+export const verifyResetEmailPasswordToken = (emailToken: string) => {
+  return verify(emailToken, APP_SECRET + 'resetEmailPassword') as { emailUserId: number };
+};
