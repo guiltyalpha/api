@@ -83,6 +83,6 @@ describe('test server loyalty projects endpoint', () => {
     const config = getConfig();
 
     expect(res.statusCode).toBe(302);
-    expect(res.header.location).toEqual(config.FORNTEND_DOMAIN);
+    expect(res.header.location).toEqual(config.FRONTEND_DOMAIN);
   });
 });

@@ -85,6 +85,11 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  ADMIN_TOKEN_LIFETIME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   IV!: string;
 
   @Expose()
@@ -271,6 +276,16 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   TWILIO_VERIFY_SERVICE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_EMAIL!: string;
 }
 
 type MergedConfig = MainConfigDto;

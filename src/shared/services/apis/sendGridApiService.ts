@@ -1,0 +1,21 @@
+import { MailService } from '@sendgrid/mail';
+import { getConfig } from '../../config';
+
+const { SENDGRID_API_KEY, SENDGRID_EMAIL } = getConfig();
+const sendGridClient = new MailService();
+sendGridClient.setApiKey(SENDGRID_API_KEY);
+
+class SendGridApiService {
+  async sendEmail(to: string, token: string, appHost: string) {
+    const msg = {
+      to,
+      from: SENDGRID_EMAIL, // Use the email address or domain you verified above
+      subject: 'Confirm your email address to complete registration',
+      html: `<h1>Welcome on AlphaGuilty</h1><p>Please follow the link for <a href="${appHost}/api/entry/verify-email/${token}">continue</a> registration flow</p>`,
+    };
+
+    return sendGridClient.send(msg);
+  }
+}
+
+export const sendGridApiService = new SendGridApiService();
