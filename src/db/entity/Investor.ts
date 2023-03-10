@@ -97,8 +97,8 @@ export class Investor {
   @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
   googleUser!: GoogleUser;
 
-  @OneToOne(() => DiscordUser, (eu) => eu.investor, { onDelete: 'CASCADE' })
-  emaildUser!: EmailUser;
+  @OneToOne(() => EmailUser, (eu) => eu.investor, { onDelete: 'CASCADE' })
+  emailUser!: EmailUser;
 
   @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
   twoFactorAuth!: TwoFactorAuth;

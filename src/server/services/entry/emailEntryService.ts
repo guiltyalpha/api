@@ -1,4 +1,3 @@
-import { investor } from './../../routes/investor';
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
@@ -12,7 +11,7 @@ import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { AuthenticationError } from '../../../shared/errors/authenticationError';
 
-const { FORNTEND_DOMAIN } = getConfig();
+const { FRONTEND_DOMAIN, APP_HOST } = getConfig();
 
 const log = logger(__filename);
 
@@ -26,13 +25,13 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
     email: emailEntryDto.email,
     password,
   });
-  log.info(`create new accuount via email, emailUserId: ${emailUser.id}`);
+  log.info(`create new account via email, emailUserId: ${emailUser.id}`);
   const emailSingToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
-    await sendGridApiService.sendEmail(emailEntryDto.email, emailSingToken);
+    await sendGridApiService.sendEmail(emailEntryDto.email, emailSingToken, APP_HOST);
     const { password, ...userWithoutPassword } = emailUser;
-    return userWithoutPassword
+    return userWithoutPassword;
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
   }
@@ -50,18 +49,14 @@ export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
       );
     }
 
-    return generateEntryResponse(
-      existedEmailUser.investorId,
-      EntryFlowEnum.Login,
-      existedEmailUser.email,
-    );
+    return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login, existedEmailUser.email);
   }
 
   throw new AuthenticationError('Bad login or password');
-}
+};
 
 export const registrationConfirmEntryService = async (emailToken: string | undefined) => {
-  if (!emailToken) return FORNTEND_DOMAIN;
+  if (!emailToken) return FRONTEND_DOMAIN;
   const { emailUserId } = verifyEmailToken(emailToken);
 
   const emailUser = await emailUserModel.getOneById(emailUserId);
@@ -73,13 +68,13 @@ export const registrationConfirmEntryService = async (emailToken: string | undef
     emailUser.investorId = investor.id;
     await emailUserModel.update(emailUser);
     log.info(`created investor: ${investor.id} for emailUserId: ${emailUserId}`);
-    return FORNTEND_DOMAIN + '/login';
+    return FRONTEND_DOMAIN + '/login';
   }
 
   if (!emailUser) {
     log.error(`email user with id ${emailUserId} not found`);
   }
-  return FORNTEND_DOMAIN;
+  return FRONTEND_DOMAIN;
 };
 
 const checkIsRegistered = async (email: string) => {

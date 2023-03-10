@@ -22,7 +22,7 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  FORNTEND_DOMAIN!: string;
+  FRONTEND_DOMAIN!: string;
 
   @Expose()
   @IsString()

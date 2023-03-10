@@ -827,6 +827,9 @@
 					"googleUser": {
 						"$ref": "#/components/schemas/GoogleUser"
 					},
+					"emailUser": {
+						"$ref": "#/components/schemas/EmailUser"
+					},
 					"twoFactorAuth": {
 						"$ref": "#/components/schemas/TwoFactorAuth"
 					},
@@ -861,6 +864,7 @@
 					"tokensStorage",
 					"referralInfo",
 					"googleUser",
+					"emailUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
 					"questCompletedTwitterUnlimitedTasks"
@@ -1335,6 +1339,9 @@
 						],
 						"nullable": true
 					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					},
 					"videoId": {
 						"type": "string"
 					},
@@ -1343,16 +1350,13 @@
 					},
 					"onboardingDescription": {
 						"type": "string"
-					},
-					"isOnboardingTask": {
-						"type": "boolean"
 					}
 				},
 				"required": [
+					"isOnboardingTask",
 					"videoId",
 					"onboardingTitle",
-					"onboardingDescription",
-					"isOnboardingTask"
+					"onboardingDescription"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1361,6 +1365,9 @@
 				"properties": {
 					"description": {
 						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
 					},
 					"buttonText": {
 						"type": "string"
@@ -1371,6 +1378,7 @@
 				},
 				"required": [
 					"description",
+					"isOnboardingTask",
 					"buttonText",
 					"linkTitle"
 				],
@@ -2840,6 +2848,43 @@
 					"createdAt",
 					"investor",
 					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"EmailUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"email": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string"
+					},
+					"confirmed": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"email",
+					"password",
+					"confirmed",
+					"createdAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5290,8 +5335,7 @@
 					},
 					"sortOrder": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"claimingStartAt": {
 						"type": "string",
@@ -5378,8 +5422,7 @@
 					},
 					"sortOrder": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"claimingStartAt": {
 						"type": "string",
@@ -9909,9 +9952,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"isOnboardingTask": {
-														"type": "boolean"
-													},
 													"onboardingDescription": {
 														"type": "string"
 													},
@@ -9920,6 +9960,9 @@
 													},
 													"videoId": {
 														"type": "string"
+													},
+													"isOnboardingTask": {
+														"type": "boolean"
 													},
 													"description": {
 														"type": "number",
@@ -9936,10 +9979,10 @@
 													"points",
 													"title",
 													"id",
-													"isOnboardingTask",
 													"onboardingDescription",
 													"onboardingTitle",
-													"videoId"
+													"videoId",
+													"isOnboardingTask"
 												],
 												"type": "object"
 											},
@@ -9973,6 +10016,9 @@
 													"buttonText": {
 														"type": "string"
 													},
+													"isOnboardingTask": {
+														"type": "boolean"
+													},
 													"description": {
 														"type": "string"
 													}
@@ -9986,6 +10032,7 @@
 													"id",
 													"linkTitle",
 													"buttonText",
+													"isOnboardingTask",
 													"description"
 												],
 												"type": "object"
@@ -10891,9 +10938,6 @@
 													"type": "number",
 													"format": "double"
 												},
-												"isOnboardingTask": {
-													"type": "boolean"
-												},
 												"onboardingDescription": {
 													"type": "string"
 												},
@@ -10902,6 +10946,9 @@
 												},
 												"videoId": {
 													"type": "string"
+												},
+												"isOnboardingTask": {
+													"type": "boolean"
 												},
 												"description": {
 													"type": "number",
@@ -10918,10 +10965,10 @@
 												"points",
 												"title",
 												"id",
-												"isOnboardingTask",
 												"onboardingDescription",
 												"onboardingTitle",
-												"videoId"
+												"videoId",
+												"isOnboardingTask"
 											],
 											"type": "object"
 										},
@@ -10955,6 +11002,9 @@
 												"buttonText": {
 													"type": "string"
 												},
+												"isOnboardingTask": {
+													"type": "boolean"
+												},
 												"description": {
 													"type": "string"
 												}
@@ -10968,6 +11018,7 @@
 												"id",
 												"linkTitle",
 												"buttonText",
+												"isOnboardingTask",
 												"description"
 											],
 											"type": "object"
