@@ -70,7 +70,7 @@ resetEmailUserPassword.post('/reset-password/confirm-verification', async (req, 
         emailUser.investor.twoFactorAuth.phoneNumber,
         validatedSmsConfirmationCodeDtoData.code,
       );
-      console.log('wilioApiService.fetchVerified', result);
+
       if (result.status === 'approved' && result.valid) {
         await emailUserModel.setIsResetPasswordVerified(emailUser.id, true);
         res.send({ success: true });
