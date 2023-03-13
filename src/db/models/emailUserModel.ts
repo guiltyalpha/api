@@ -16,8 +16,6 @@ class EmailUserModel {
       .getMany();
 
     const emailUser = emailUsers.filter((emailUser) => emailUser.email === email)[0];
-    console.log('++++');
-    console.log(emailUser);
     return emailUser;
   }
 
