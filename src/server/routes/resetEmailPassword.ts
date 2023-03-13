@@ -106,7 +106,7 @@ resetEmailUserPassword.post('/reset-password', async (req, res, next) => {
     const emailUser = await emailUserModel.getOneById(emailUserId);
 
     if (!emailUser) throw new BadRequestError(BadRequestTypes.EmailIsNotValid);
-    if (emailUser!.isResetPasswordVerified) throw new BadRequestError(BadRequestTypes.ResetCodeIsNotValid);
+    if (emailUser && emailUser.isResetPasswordVerified) throw new BadRequestError(BadRequestTypes.ResetCodeIsNotValid);
 
     if (newPassword === confirmNewPassword) {
       await emailUserModel.setIsResetPasswordVerified(emailUserId, false);

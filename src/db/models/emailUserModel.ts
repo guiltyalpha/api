@@ -33,7 +33,7 @@ class EmailUserModel {
     const emailUser = await getRepository(EmailUser).findOne({ where: { id } });
 
     if (emailUser) {
-      emailUser!.password = password;
+      emailUser.password = password;
       return getRepository(EmailUser).save(emailUser);
     } else {
       throw new Error('emailUser by id not found');
