@@ -60,6 +60,46 @@ class QuestProgressModel {
     });
   }
 
+  async getByProjectIdWithInvestorAndOrderWithPagination(
+    loyaltyProjectId: number,
+    page: number,
+    pageSize: number,
+    usePagination = true,
+  ) {
+    const queryBuilder = getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
+      .leftJoinAndSelect('questProgress.investor', 'investor')
+      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
+      .leftJoinAndSelect('questProgress.suggestions', 'suggestions')
+      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .orderBy('questProgress.earnedPoints', 'DESC')
+      .addOrderBy('questProgress.updatedDate', 'ASC');
+
+    if (usePagination) {
+      const skip = (page - 1) * pageSize;
+      const take = pageSize;
+      const [results, total] = await queryBuilder.skip(skip).take(take).getManyAndCount();
+
+      return {
+        results,
+        total,
+        page,
+        pageSize,
+        pageCount: Math.ceil(total / pageSize),
+      };
+    } else {
+      const results = await queryBuilder.getMany();
+      const total = results.length;
+
+      return {
+        results,
+        total,
+      };
+    }
+  }
+
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
