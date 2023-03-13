@@ -32,3 +32,4 @@ create test database with same connection options
 npm run test // run all tests
 npm run test admin/project // run specific test test/endpoints/admin/project.test.ts
 ```
+Updated readme, to create test-branch-to-check-sonar
