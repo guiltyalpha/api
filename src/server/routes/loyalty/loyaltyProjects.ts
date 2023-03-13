@@ -61,7 +61,7 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
     if (!projectLinkTitle) throw new Error('no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProjectsScoreboard = await getLoyaltyProjectsScoreboard(projectLinkTitle, investorId, page || 1, pageSize || 1);
+    const loyaltyProjectsScoreboard = await getLoyaltyProjectsScoreboard(projectLinkTitle, investorId, page || 1, pageSize || 25);
 
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {
