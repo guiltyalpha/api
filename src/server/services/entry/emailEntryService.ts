@@ -29,7 +29,8 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   const emailSingToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
-    await sendGridApiService.sendEmail(emailEntryDto.email, emailSingToken, APP_HOST);
+    await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, APP_HOST);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password, ...userWithoutPassword } = emailUser;
     return userWithoutPassword;
   } catch (error) {
@@ -41,7 +42,8 @@ export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
   const existedEmailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
   if (existedEmailUser && existedEmailUser.investor && existedEmailUser.investorId) {
-    if (existedEmailUser.investor.twoFactorAuth?.confirmed) {
+    const isPasswordMatch = await bcrypt.compare(emailEntryDto.password, existedEmailUser.password);
+    if (isPasswordMatch && existedEmailUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedEmailUser.investorId,
         existedEmailUser.email,
@@ -49,7 +51,9 @@ export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
       );
     }
 
-    return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login, existedEmailUser.email);
+    if (isPasswordMatch) {
+      return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login, existedEmailUser.email);
+    }
   }
 
   throw new AuthenticationError('Bad login or password');

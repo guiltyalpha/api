@@ -63,6 +63,26 @@ export const BadRequestTypes = {
     errorCode: 1016,
     message: 'user with this email already exist',
   },
+  UserWithEmailDoesNotExist: {
+    errorCode: 1017,
+    message: 'user with this email does not exist',
+  },
+  EmailIsNotValid: {
+    errorCode: 1018,
+    message: 'email is not valid',
+  },
+  EmailIsNotVerified: {
+    errorCode: 1019,
+    message: 'email is not verified',
+  },
+  PasswordNotMatch: {
+    errorCode: 1020,
+    message: 'confirmNewPassword does not match',
+  },
+  ResetCodeIsNotValid: {
+    errorCode: 1021,
+    message: 'reset password code is not verified',
+  },
 };
 
 export class BadRequestError extends Error {

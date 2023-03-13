@@ -10,10 +10,10 @@ import { dbConnection, dbTruncate } from '../../testDb';
 jest.mock('../../../src/shared/services/apis/sendGridApiService.ts', () => {
   return {
     sendGridApiService: {
-      sendEmail(to: string, token: string) {
+      sendToken(to: string, token: string) {
         return `message to ${to} with ${token}`;
-      }
-    }
+      },
+    },
   };
 });
 

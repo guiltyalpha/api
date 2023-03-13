@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { Investor } from '../../db/entity';
+import { Investor } from '../entity';
 
 export const getInvestor = async (wallet: string) => {
   return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
@@ -37,6 +37,7 @@ class InvestorModel {
       .leftJoinAndSelect('investor.twitterTokens', 'twitterTokens')
       .leftJoinAndSelect('investor.discordTokens', 'discordTokens')
       .leftJoinAndSelect('investor.telegramUser', 'telegramUser')
+      .leftJoinAndSelect('investor.emailUser', 'emailUser')
       .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
       .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questProgresses.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
