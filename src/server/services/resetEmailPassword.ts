@@ -12,11 +12,11 @@ export const checkEmailAndSmsLimits = async (email: string): Promise<EmailUser> 
     throw new BadRequestError(BadRequestTypes.EmailIsNotVerified);
   }
 
-  if (emailUser.investor && !emailUser.investor.twoFactorAuth) {
+  if (emailUser?.investor && !emailUser.investor.twoFactorAuth) {
     throw new BadRequestError(BadRequestTypes.UserHasNotTwoFactorAuth);
   }
 
-  if (emailUser.investor?.twoFactorAuth?.phoneNumber) {
+  if (emailUser?.investor?.twoFactorAuth?.phoneNumber) {
     const { isLimitUsed, isRetryLimitUsed } = await getLimitInfo(emailUser.investor.id);
     if (isLimitUsed) throw new RateLimitError('Limit sms is used');
     if (isRetryLimitUsed) throw new BadRequestError(BadRequestTypes.RetrySendCodeLimit);
