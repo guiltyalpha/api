@@ -30,7 +30,8 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
     await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, APP_HOST);
-    const { ...userWithoutPassword } = emailUser;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password, ...userWithoutPassword } = emailUser;
     return userWithoutPassword;
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
