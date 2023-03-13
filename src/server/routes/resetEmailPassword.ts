@@ -52,10 +52,10 @@ resetEmailUserPassword.post('/reset-password/send-verification', async (req, res
     const emailUser = await checkEmailAndSmsLimits(req.body.email);
     if (emailUser.investor?.twoFactorAuth.phoneNumber) {
       await twilioApiService.sendCode(emailUser.investor.twoFactorAuth.phoneNumber);
-      return { success: true };
+      res.send({ success: true });
+    } else {
+      res.send({ success: false });
     }
-
-    return { success: false };
   } catch (err) {
     next(err);
   }
@@ -64,15 +64,18 @@ resetEmailUserPassword.post('/reset-password/send-verification', async (req, res
 resetEmailUserPassword.post('/reset-password/confirm-verification', async (req, res, next) => {
   try {
     const emailUser = await checkEmailAndSmsLimits(req.body.email);
-    if (emailUser.investor?.twoFactorAuth.phoneNumber) {
+    if (emailUser?.investor?.twoFactorAuth?.phoneNumber) {
       const validatedSmsConfirmationCodeDtoData = await bodyValidator(SmsConfirmationCodeDto, req.body);
-      const result = await twilioApiService.fetchVerified(req.body.phone, validatedSmsConfirmationCodeDtoData.code);
+      const result = await twilioApiService.fetchVerified(
+        emailUser.investor.twoFactorAuth.phoneNumber,
+        validatedSmsConfirmationCodeDtoData.code,
+      );
 
       if (result.status === 'approved' && result.valid) {
         await emailUserModel.setIsResetPasswordVerified(emailUser.id, true);
-        return { success: true };
+        res.send({ success: true });
       } else {
-        return { success: false };
+        res.send({ success: false });
       }
     }
   } catch (err) {
@@ -88,7 +91,7 @@ resetEmailUserPassword.post('/reset-password/send-reset-link', async (req, res, 
       await sendGridApiService.sendEmail(
         emailUser.email,
         'Reset your password',
-        `<p>To reset your password, click the link below: <a href="${FRONTEND_DOMAIN}/login?token=${token}">continue</a> to reset password flow</p>`,
+        `<p>To reset your password, click the link below: <a href="${FRONTEND_DOMAIN}login?token=${token}">continue</a> to reset password flow</p>`,
       );
       res.send({ success: true });
     } else {

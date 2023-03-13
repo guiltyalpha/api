@@ -72,7 +72,7 @@ export const registrationConfirmEntryService = async (emailToken: string | undef
     emailUser.investorId = investor.id;
     await emailUserModel.update(emailUser);
     log.info(`created investor: ${investor.id} for emailUserId: ${emailUserId}`);
-    return FRONTEND_DOMAIN + '/login';
+    return FRONTEND_DOMAIN + 'login';
   }
 
   if (!emailUser) {
