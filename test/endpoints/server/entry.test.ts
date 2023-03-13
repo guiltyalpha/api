@@ -12,8 +12,8 @@ jest.mock('../../../src/shared/services/apis/sendGridApiService.ts', () => {
     sendGridApiService: {
       sendToken(to: string, token: string) {
         return `message to ${to} with ${token}`;
-      }
-    }
+      },
+    },
   };
 });
 

@@ -93,5 +93,5 @@ api.use(referral);
 api.use(investor);
 api.use(socials);
 api.use(twoFactorAuth);
-api.use(resetEmailUserPassword)
+api.use(resetEmailUserPassword);
 api.use(errorRequestHandler);

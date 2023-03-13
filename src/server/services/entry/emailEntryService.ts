@@ -1,4 +1,3 @@
-import { investor } from './../../routes/investor';
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
@@ -31,7 +30,7 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
     await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, APP_HOST);
-    const { password, ...userWithoutPassword } = emailUser;
+    const { ...userWithoutPassword } = emailUser;
     return userWithoutPassword;
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
@@ -40,10 +39,10 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
 
 export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
   const existedEmailUser = await emailUserModel.getByEmail(emailEntryDto.email);
-  const isPasswordMatch = await bcrypt.compare(emailEntryDto.password, existedEmailUser!.password)
 
-  if (isPasswordMatch && existedEmailUser && existedEmailUser.investor && existedEmailUser.investorId) {
-    if (existedEmailUser.investor.twoFactorAuth?.confirmed) {
+  if (existedEmailUser && existedEmailUser.investor && existedEmailUser.investorId) {
+    const isPasswordMatch = await bcrypt.compare(emailEntryDto.password, existedEmailUser.password);
+    if (isPasswordMatch && existedEmailUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedEmailUser.investorId,
         existedEmailUser.email,
@@ -51,15 +50,13 @@ export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
       );
     }
 
-    return generateEntryResponse(
-      existedEmailUser.investorId,
-      EntryFlowEnum.Login,
-      existedEmailUser.email,
-    );
+    if (isPasswordMatch) {
+      return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login, existedEmailUser.email);
+    }
   }
 
   throw new AuthenticationError('Bad login or password');
-}
+};
 
 export const registrationConfirmEntryService = async (emailToken: string | undefined) => {
   if (!emailToken) return FRONTEND_DOMAIN;
