@@ -272,7 +272,7 @@ async function generateInvestorInfo(
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
   const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId, {
-    usePagination: false
+    usePagination: false,
   });
 
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
@@ -372,7 +372,11 @@ function getRewardsTable(rewards: Reward[], aqTokens: number): RewardTable[] {
       let placeRewards = '';
 
       if (reward.tokenAmountRewards) {
-        placeRewards = reward.tokenAmountRewards.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
+        placeRewards = reward.tokenAmountRewards
+          .map((v) => {
+            `${v.amount}${v.token.symbol}`;
+          })
+          .join(' + ');
       }
       if (aqTokens) {
         placeRewards += ` + ${aqTokens} AQ`;
@@ -390,13 +394,13 @@ function getRewardsTable(rewards: Reward[], aqTokens: number): RewardTable[] {
 
 function getRewardsNextPrizePool(
   loyaltyProject: LoyaltyProject,
-  socreboardInfo: LoyaltyProjectsScoreboardResponse,
+  scoreboardInfo: LoyaltyProjectsScoreboardResponse,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): NextPrizePool | undefined {
   let nextPrizePool;
-  console.log('socreboardInfo.userInfo?', socreboardInfo.userInfo);
-  if (socreboardInfo.userInfo && socreboardInfo.userInfo?.place && socreboardInfo.userInfo?.place > 1) {
-    const currentPlace = socreboardInfo.userInfo?.place || 0;
+  console.log('scoreboardInfo.userInfo?', scoreboardInfo.userInfo);
+  if (scoreboardInfo.userInfo && scoreboardInfo.userInfo?.place && scoreboardInfo.userInfo?.place > 1) {
+    const currentPlace = scoreboardInfo.userInfo?.place || 0;
     const currentRewardIndex = loyaltyProject.rewards.findIndex(
       (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
     );
@@ -409,10 +413,10 @@ function getRewardsNextPrizePool(
         ? loyaltyProject.rewards[currentRewardIndex - 1]
         : loyaltyProject.rewards[loyaltyProject.rewards.length - 1];
     if (nextReward) {
-      const nextRawardInvestor = socreboardInfo.scoreboard.find((socreboardFied) => {
-        return socreboardFied.place === nextReward.endPlace;
+      const nextRewardInvestor = scoreboardInfo.scoreboard.find((scoreboardField) => {
+        return scoreboardField.place === nextReward.endPlace;
       });
-      if (nextRawardInvestor) {
+      if (nextRewardInvestor) {
         nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
           stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
 
@@ -431,7 +435,7 @@ function getRewardsNextPrizePool(
         }
 
         nextPrizePool = {
-          pointsToNextLevel: `${(nextRawardInvestor?.earnedPoints - socreboardInfo.userInfo?.earnedPoints + 1).toFixed(
+          pointsToNextLevel: `${(nextRewardInvestor?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints + 1).toFixed(
             2,
           )} pnts`,
           rewards: stringRewardsArray.join(' | '),
