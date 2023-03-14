@@ -22,6 +22,7 @@ class EmailUserModel {
   getByEmail(email: string) {
     return getRepository(EmailUser).findOne({
       where: { email },
+      relations: ['investor', 'investor.twoFactorAuth'],
     });
   }
 
