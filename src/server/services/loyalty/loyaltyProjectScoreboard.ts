@@ -2,13 +2,13 @@ import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse } from '../../../shared/types/interfaces/loyalty';
-import {IPaginationQuery} from "../../../shared/types/interfaces/common/common.types";
+import { IPaginationQuery } from '../../../shared/types/interfaces/common/common.types';
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
   investorId: number | undefined,
   page: number,
-  pageSize: number
+  pageSize: number,
 ): Promise<LoyaltyProjectsScoreboardResponse> => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
@@ -18,8 +18,8 @@ export const getLoyaltyProjectsScoreboard = async (
     {
       usePagination: true,
       page,
-      pageSize
-    }
+      pageSize,
+    },
   );
 
   return response;

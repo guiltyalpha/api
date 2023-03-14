@@ -56,12 +56,17 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
 loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-    const { page, pageSize } = req.query as any;
+    const { page, pageSize } = req.query as unknown as { page: number; pageSize: number };
 
     if (!projectLinkTitle) throw new Error('no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProjectsScoreboard = await getLoyaltyProjectsScoreboard(projectLinkTitle, investorId, page || 1, pageSize || 25);
+    const loyaltyProjectsScoreboard = await getLoyaltyProjectsScoreboard(
+      projectLinkTitle,
+      investorId,
+      page || 1,
+      pageSize || 25,
+    );
 
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {
