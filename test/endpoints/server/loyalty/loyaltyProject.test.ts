@@ -97,7 +97,6 @@ describe('test server loyalty projects endpoint', () => {
     const res = await request(server)
       .get(`/api/loyalty-project/${activeLoyaltyProject.linkTitle}`)
       .set('Authorization', 'bearer ' + bearer);
-    console.log(res.body.projectInvestorInfo);
     expect(res.statusCode).toBe(200);
 
     // const respondedActiveLoyaltyProject = res.body.find(

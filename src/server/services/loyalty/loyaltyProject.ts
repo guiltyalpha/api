@@ -277,7 +277,16 @@ async function generateInvestorInfo(
 
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
-  const rewardsTable: RewardTable[] = getRewardsTable(loyaltyProject.rewards, loyaltyProject.tokensAmount);
+  let rewardsTable: RewardTable[];
+  if (loyaltyProject.tokensAmount === 0) {
+    rewardsTable = getRewardsTable(loyaltyProject.rewards);
+  } else {
+    rewardsTable = getRewardsTableWithAQ(
+      loyaltyProject.rewards,
+      loyaltyProjectTokensEarnRules,
+      loyaltyProject.tokensAmount,
+    );
+  }
 
   const currentPrizePool = getRewardsCurrentPizePool(
     loyaltyProject,
@@ -358,7 +367,95 @@ function getProjectRewards(loyaltyProject) {
   return rewards;
 }
 
-function getRewardsTable(rewards: Reward[], aqTokens: number): RewardTable[] {
+function getRewardsTableWithAQ(
+  rewards: Reward[],
+  loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
+  tokensAmount: number,
+): RewardTable[] {
+  const rewardsMap = new Map<number, string>();
+
+  rewards.forEach((reward) => {
+    const { startPlace, endPlace, tokenAmountRewards } = reward;
+    const rewardsString = tokenAmountRewards.map((t) => `${t.amount}${t.token}`).join(' + ');
+
+    for (let i = startPlace; i <= endPlace; i++) {
+      rewardsMap.set(i, rewardsString);
+    }
+  });
+
+  let rewardData: RewardTable[] = [];
+
+  rewardsMap.forEach((placeRewards, place) => {
+    rewardData.push({ place: place.toString(), placeRewards });
+  });
+
+  rewardData = addAQTokens(rewardData, tokensAmount, loyaltyProjectTokensEarnRules);
+  rewardData = groupRewardByPlace(rewardData);
+  return rewardData;
+}
+
+function addAQTokens(
+  rewardData: RewardTable[],
+  aqTokens: number,
+  loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
+): RewardTable[] {
+  if (rewardData.length == 0) {
+    for (let i = 1; i < loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace; i++) {
+      const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i, aqTokens);
+      rewardData.push({ place: `${i}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
+    }
+  }
+  rewardData.forEach((reward) => {
+    const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, parseInt(reward.place), aqTokens);
+    reward.placeRewards += ` + ${aqCount}${constants.defaultAQtoken.symbol}`;
+  });
+  if (loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace > rewardData.length) {
+    for (
+      let i = rewardData.length;
+      i < loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace;
+      i++
+    ) {
+      const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i + 1, aqTokens);
+      rewardData.push({ place: `${i + 1}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
+    }
+  }
+
+  return rewardData;
+}
+
+// function GroupRewardByPlace(rewards: RewardTable[]) RewardTable[] which groups elements with same placeRewards to one element in format place: startPace-endPlace,
+// for example: [{place: 1, placeRewards: '1 AQ'}, {place: 2, placeRewards: '1 AQ'}, {place: 3, placeRewards: '1 AQ'}] => [{place: 1-3, placeRewards: '1 AQ'}]
+
+function groupRewardByPlace(rewards: RewardTable[]): RewardTable[] {
+  const groupedRewards: RewardTable[] = [];
+  let startPlace = 0;
+  let endPlace = 0;
+  let placeRewards = '';
+  rewards
+    .sort((a, b) => parseInt(a.place) - parseInt(b.place))
+    .forEach((reward) => {
+      if (placeRewards === '') {
+        startPlace = parseInt(reward.place);
+        endPlace = parseInt(reward.place);
+        placeRewards = reward.placeRewards;
+      } else if (placeRewards === reward.placeRewards) {
+        endPlace = parseInt(reward.place);
+      } else {
+        if (startPlace === endPlace) {
+          groupedRewards.push({ place: `${startPlace}`, placeRewards });
+        } else {
+          groupedRewards.push({ place: `${startPlace}-${endPlace}`, placeRewards });
+        }
+        startPlace = parseInt(reward.place);
+        endPlace = parseInt(reward.place);
+        placeRewards = reward.placeRewards;
+      }
+    });
+  groupedRewards.push({ place: `${startPlace}-${endPlace}`, placeRewards });
+  return groupedRewards;
+}
+
+function getRewardsTable(rewards: Reward[]): RewardTable[] {
   const rewardTable: RewardTable[] = [];
   rewards
     .sort((a, b) => a.startPlace - b.startPlace)
@@ -377,9 +474,6 @@ function getRewardsTable(rewards: Reward[], aqTokens: number): RewardTable[] {
             `${v.amount}${v.token.symbol}`;
           })
           .join(' + ');
-      }
-      if (aqTokens) {
-        placeRewards += ` + ${aqTokens} AQ`;
       }
 
       if (reward.whitelisting) {
