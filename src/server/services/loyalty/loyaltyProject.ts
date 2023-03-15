@@ -129,7 +129,7 @@ export const getLoyaltyProject = async (
           loyaltyProject.projectDescription,
         socialDescription: loyaltyProject.socialDescription,
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
-        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined, language),
+        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
         projectInvestorInfo,
       };
 
@@ -139,7 +139,7 @@ export const getLoyaltyProject = async (
       ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
     );
 
-    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id, language);
+    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
 
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, questProgressByInvestor),
@@ -189,6 +189,7 @@ function getBaseProjectInfo(
     name: loyaltyProject.projectName,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
+    sortOrder: loyaltyProject.sortOrder,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
@@ -492,7 +493,6 @@ function getRewardsCurrentPizePool(
 }
 
 const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[]) => {
-  // TODO add projects with custom sorting
   const activeDashboardProjects = dashboardProjectsSource
     .filter(
       (aProject) =>
@@ -528,10 +528,24 @@ const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[
       return (projectB.endAt?.getTime() || 0) - (projectA.endAt?.getTime() || 0);
     });
 
-  return [
+  const orderedDashboardProjects = [
     ...activeDashboardProjects,
     ...soonWithDatesDashboardProjects,
     ...soonWithOutDatesDashboardProjects,
     ...expiredDashboardProjects,
   ];
+
+  orderedDashboardProjects.sort((projectA, projectB) => {
+    if(projectA.sortOrder === null && projectB.sortOrder !== null) {
+      return 1
+    } else if(projectA.sortOrder !== null && projectB.sortOrder === null) {
+      return -1
+    } else if(typeof projectA.sortOrder === 'number' && typeof projectB.sortOrder === 'number') {
+      return projectA.sortOrder - projectB.sortOrder;
+    } else {
+      return 0;
+    } 
+  });
+
+  return orderedDashboardProjects;
 };
