@@ -278,7 +278,7 @@ async function generateInvestorInfo(
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   let rewardsTable: RewardTable[];
-  if (loyaltyProject.tokensAmount === 0) {
+  if (loyaltyProject.tokensAmount == 0) {
     rewardsTable = getRewardsTable(loyaltyProject.rewards);
   } else {
     rewardsTable = getRewardsTableWithAQ(
@@ -479,11 +479,7 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
       let placeRewards = '';
 
       if (reward.tokenAmountRewards) {
-        placeRewards = reward.tokenAmountRewards
-          .map((v) => {
-            `${v.amount}${v.token.symbol}`;
-          })
-          .join(' + ');
+        placeRewards = reward.tokenAmountRewards.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
       }
 
       if (reward.whitelisting) {
