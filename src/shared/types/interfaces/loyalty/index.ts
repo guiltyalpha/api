@@ -124,7 +124,7 @@ export interface StickyMenuInvestorInfo {
   rewardsTable: RewardTable[];
   place: number;
   earnedPoints: number;
-  currentPrizePool: Rewards;
+  curentPrizePool: Rewards;
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
 }
