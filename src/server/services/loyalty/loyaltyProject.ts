@@ -288,7 +288,7 @@ async function generateInvestorInfo(
     );
   }
 
-  const currentPrizePool = getRewardsCurrentPizePool(
+  const currentPrizePool = getRewardsCurrentPrizePool(
     loyaltyProject,
     scoreboardInfo.userInfo?.place || 0,
     loyaltyProjectTokensEarnRules,
@@ -376,7 +376,14 @@ function getRewardsTableWithAQ(
 
   rewards.forEach((reward) => {
     const { startPlace, endPlace, tokenAmountRewards } = reward;
-    const rewardsString = tokenAmountRewards.map((t) => `${t.amount}${t.token}`).join(' + ');
+    let rewardsString = '';
+    if (tokenAmountRewards) {
+      rewardsString = tokenAmountRewards.map((t) => `${t.amount}${t.token.symbol}`).join(' + ');
+    }
+    if (reward.whitelisting) {
+      if (rewardsString.length > 0) rewardsString += ' + WL';
+      else rewardsString += 'WL';
+    }
 
     for (let i = startPlace; i <= endPlace; i++) {
       rewardsMap.set(i, rewardsString);
@@ -404,19 +411,22 @@ function addAQTokens(
       const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i, aqTokens);
       rewardData.push({ place: `${i}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
     }
-  }
-  rewardData.forEach((reward) => {
-    const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, parseInt(reward.place), aqTokens);
-    reward.placeRewards += ` + ${aqCount}${constants.defaultAQtoken.symbol}`;
-  });
-  if (loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace > rewardData.length) {
-    for (
-      let i = rewardData.length;
-      i < loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace;
-      i++
-    ) {
-      const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i + 1, aqTokens);
-      rewardData.push({ place: `${i + 1}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
+  } else {
+    rewardData.forEach((reward) => {
+      const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, parseInt(reward.place), aqTokens);
+      if (aqCount > 0) {
+        reward.placeRewards += ` + ${aqCount}${constants.defaultAQtoken.symbol}`;
+      }
+    });
+    if (loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace > rewardData.length) {
+      for (
+        let i = rewardData.length;
+        i < loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace;
+        i++
+      ) {
+        const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i + 1, aqTokens);
+        rewardData.push({ place: `${i + 1}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
+      }
     }
   }
 
@@ -540,7 +550,7 @@ function getRewardsNextPrizePool(
   return nextPrizePool;
 }
 
-function getRewardsCurrentPizePool(
+function getRewardsCurrentPrizePool(
   loyaltyProject: LoyaltyProject,
   currentPlace: number,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
