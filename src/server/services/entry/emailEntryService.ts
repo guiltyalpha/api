@@ -15,7 +15,7 @@ const { FRONTEND_DOMAIN, APP_HOST } = getConfig();
 
 const log = logger(__filename);
 
-export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => {
+export const registrationEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
   const isAlreadyRegistered = await checkIsRegistered(emailEntryDto.email);
 
   if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserWithEmailAlreadyExist);
@@ -38,7 +38,7 @@ export const registrationEntryService = async (emailEntryDto: EmailEntryDto) => 
   }
 };
 
-export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
+export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
   const existedEmailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
   if (existedEmailUser && existedEmailUser.investor && existedEmailUser.investorId) {
@@ -59,7 +59,7 @@ export const loginEntryService = async (emailEntryDto: EmailEntryDto) => {
   throw new AuthenticationError('Bad login or password');
 };
 
-export const registrationConfirmEntryService = async (emailToken: string | undefined) => {
+export const registrationEmailConfirmEntryService = async (emailToken: string | undefined) => {
   if (!emailToken) return FRONTEND_DOMAIN;
   const { emailUserId } = verifyEmailToken(emailToken);
 

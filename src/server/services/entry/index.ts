@@ -14,8 +14,14 @@ import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequ
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 import { EmailEntryDto } from '../../types/dto/entry/emailEntryDto';
-import { loginEntryService, registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
+import {
+  loginEmailEntryService,
+  registrationEmailConfirmEntryService,
+  registrationEmailEntryService,
+} from './emailEntryService';
 import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
+import { PhoneEntryDto } from '../../types/dto/entry/phoneEntryDto';
+import { registrationPhoneEntryService } from './phoneEntryService';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -44,7 +50,7 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
       return googleEntryService(entryBodyDto as GoogleEntryDto);
 
     case EntryTypesEnum.Email:
-      return loginEntryService(entryBodyDto as EmailEntryDto);
+      return loginEmailEntryService(entryBodyDto as EmailEntryDto);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
@@ -64,10 +70,14 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
   }
 };
 
-export const entryRegistrationAction = async (emailEntryDto: EmailEntryDto) => {
-  return registrationEntryService(emailEntryDto);
+export const entryRegistrationAction = async (entryDto: EmailEntryDto | PhoneEntryDto) => {
+  if (entryDto instanceof EmailEntryDto) {
+    return registrationEmailEntryService(entryDto);
+  } else if (entryDto instanceof PhoneEntryDto) {
+    return registrationPhoneEntryService(entryDto);
+  }
 };
 
 export const entryConfirmRegistrationAction = async (emailToken: string | undefined) => {
-  return registrationConfirmEntryService(emailToken);
+  return registrationEmailConfirmEntryService(emailToken);
 };
