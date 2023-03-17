@@ -4,7 +4,7 @@ import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequ
 import { logger } from '../../../shared/logger';
 import { sendGridApiService } from '../../../shared/services/apis/sendGridApiService';
 import { getConfig } from '../../config';
-import { EmailEntryDto } from '../../types/dto/entry/emailDto';
+import { EmailEntryDto } from '../../types/dto/entry/emailEntryDto';
 import { createInvestor } from '../investor';
 import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';

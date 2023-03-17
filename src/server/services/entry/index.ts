@@ -13,7 +13,7 @@ import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
-import { EmailEntryDto } from '../../types/dto/entry/emailDto';
+import { EmailEntryDto } from '../../types/dto/entry/emailEntryDto';
 import { loginEntryService, registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
 import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
 

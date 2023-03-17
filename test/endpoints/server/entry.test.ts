@@ -30,7 +30,7 @@ describe('test email registration endpoint (/api/entry/registration) ', () => {
 
   test('Create user with email', async () => {
     const res = await request(server)
-      .post(`/api/entry/registration`)
+      .post(`/api/entry/registration-email`)
       .send(emailUserBody)
       .set('Accept', 'application/json');
 
@@ -40,7 +40,7 @@ describe('test email registration endpoint (/api/entry/registration) ', () => {
 
   test('Create user with not unique email', async () => {
     const res = await request(server)
-      .post(`/api/entry/registration`)
+      .post(`/api/entry/registration-email`)
       .send(emailUserBody)
       .set('Accept', 'application/json');
 

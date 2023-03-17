@@ -16,7 +16,7 @@ import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
-import { EmailEntryDto } from './../types/dto/entry/emailDto';
+import { EmailEntryDto } from './../types/dto/entry/emailEntryDto';
 
 export const entry = Router();
 
@@ -83,11 +83,19 @@ entry.get('/entry/:entryType', async (req, res, next) => {
   }
 });
 
-entry.post('/entry/registration', async (req, res, next) => {
+entry.post('/entry/registration-email', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(EmailEntryDto, req.body);
     const result = await entryRegistrationAction(validatedBody);
     res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/registration-phone', async (req, res, next) => {
+  try {
+    res.send({});
   } catch (error) {
     next(error);
   }
