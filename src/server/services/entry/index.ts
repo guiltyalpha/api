@@ -19,6 +19,7 @@ import {
   registrationEmailConfirmEntryService,
   registrationEmailEntryService,
 } from './emailEntryService';
+import { loginPhoneEntryService } from './phoneEntryService';
 import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
 import { PhoneEntryDto } from '../../types/dto/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
@@ -51,6 +52,9 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
 
     case EntryTypesEnum.Email:
       return loginEmailEntryService(entryBodyDto as EmailEntryDto);
+
+    case EntryTypesEnum.Phone:
+      return loginPhoneEntryService(entryBodyDto as PhoneEntryDto);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);

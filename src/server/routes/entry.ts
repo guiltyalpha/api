@@ -152,6 +152,8 @@ const validatorHelper = (entryType: EntryTypesEnum, body) => {
       return bodyValidator(GoogleEntryDto, body);
     case EntryTypesEnum.Email:
       return bodyValidator(EmailEntryDto, body);
+    case EntryTypesEnum.Phone:
+      return bodyValidator(PhoneEntryDto, body);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);

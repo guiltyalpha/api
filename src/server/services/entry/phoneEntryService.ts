@@ -4,10 +4,11 @@ import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequ
 import bcrypt from 'bcrypt';
 import { logger } from '../../../shared/logger';
 const log = logger(__filename);
-import { generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
+import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
 import { twilioApiService } from '../../../shared/services/apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
+import { AuthenticationError } from '../../../shared/errors';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
   const isAlreadyRegistered = await phoneUserModel.getByPhone(phoneEntryDto.phone);
@@ -64,4 +65,25 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
     log.error(`phone user with id ${phoneUserId} not found`);
   }
   return { success: false };
+};
+
+export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
+  const existedPhoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
+
+  if (existedPhoneUser && existedPhoneUser.investor && existedPhoneUser.investorId) {
+    const isPasswordMatch = await bcrypt.compare(phoneEntryDto.password, existedPhoneUser.password);
+    if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
+      return generate2FAEntryResponse(
+        existedPhoneUser.investorId,
+        existedPhoneUser.phone,
+        existedPhoneUser.investor.twoFactorAuth.phoneNumber,
+      );
+    }
+
+    if (isPasswordMatch) {
+      return generateEntryResponse(existedPhoneUser.investorId, EntryFlowEnum.Login, existedPhoneUser.phone);
+    }
+  }
+
+  throw new AuthenticationError('Bad login or password');
 };
