@@ -16,8 +16,16 @@ class PhoneUserModel {
   }
 
   create(createPhoneUserData: CreatePhoneUserDto) {
-    const emailUser = getRepository(PhoneUser).create(createPhoneUserData);
-    return getRepository(PhoneUser).save(emailUser);
+    const phoneUser = getRepository(PhoneUser).create(createPhoneUserData);
+    return getRepository(PhoneUser).save(phoneUser);
+  }
+
+  getOneById(id: number) {
+    return getRepository(PhoneUser).findOne({ where: { id } });
+  }
+
+  update(phoneUser: PhoneUser) {
+    return getRepository(PhoneUser).save(phoneUser);
   }
 }
 

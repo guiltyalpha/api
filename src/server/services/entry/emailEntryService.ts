@@ -18,7 +18,7 @@ const log = logger(__filename);
 export const registrationEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
   const isAlreadyRegistered = await checkIsRegistered(emailEntryDto.email);
 
-  if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserWithEmailAlreadyExist);
+  if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
 
   const password = await bcrypt.hash(emailEntryDto.password, 10);
   const emailUser = await emailUserModel.create({

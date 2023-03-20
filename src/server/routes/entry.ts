@@ -9,12 +9,13 @@ import {
   getEntryUrl,
 } from '../services/entry';
 import { verify2FAAccessToken } from '../services/entry/jwt';
+import { verifyPhoneEntryService } from '../services/entry/phoneEntryService';
 import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
 import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
-import { PhoneEntryDto } from '../types/dto/entry/phoneEntryDto';
+import { PhoneEntryDto, PhoneVerificationDto } from '../types/dto/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
 import { EmailEntryDto } from './../types/dto/entry/emailEntryDto';
@@ -98,6 +99,16 @@ entry.post('/entry/registration-phone', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(PhoneEntryDto, req.body);
     const result = await entryRegistrationAction(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/verify-phone', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(PhoneVerificationDto, req.body);
+    const result = await verifyPhoneEntryService(validatedBody);
     res.send(result);
   } catch (error) {
     next(error);

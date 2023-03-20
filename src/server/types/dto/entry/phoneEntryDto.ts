@@ -10,3 +10,13 @@ export class PhoneEntryDto {
   @IsString()
   password!: string;
 }
+
+export class PhoneVerificationDto {
+  @Expose()
+  @IsString()
+  code!: string;
+
+  @Expose()
+  @IsString()
+  confirmToken!: string;
+}

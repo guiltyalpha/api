@@ -1,16 +1,18 @@
-import { PhoneEntryDto } from '../../types/dto/entry/phoneEntryDto';
+import { PhoneEntryDto, PhoneVerificationDto } from '../../types/dto/entry/phoneEntryDto';
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import bcrypt from 'bcrypt';
 import { logger } from '../../../shared/logger';
 const log = logger(__filename);
-import { signPhoneToken } from './jwt';
+import { generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
 import { twilioApiService } from '../../../shared/services/apis/twilioApiService';
+import { createInvestor } from '../investor';
+import { EntryFlowEnum } from '../../types/interfaces';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
   const isAlreadyRegistered = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
-  if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserWithEmailAlreadyExist);
+  if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
 
   const password = await bcrypt.hash(phoneEntryDto.password, 10);
   const phoneUser = await phoneUserModel.create({
@@ -32,4 +34,39 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto
   } catch (error) {
     log.error(error, `ERROR with sending verification code, phoneUserId: ${phoneUser.id}`);
   }
+};
+
+export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerificationDto) => {
+  console.log('xxx')
+  if (!phoneVerificationDto) {
+    return { success: false };
+  }
+
+  const { phoneUserId } = verifyPhoneToken(phoneVerificationDto.confirmToken);
+  const phoneUser = await phoneUserModel.getOneById(phoneUserId);
+  console.log('222')
+
+  if (phoneUser) {
+    const verification = await twilioApiService.fetchVerified(phoneUser?.phone, phoneVerificationDto.code);
+    console.log('xxxx=======')
+    console.log(verification);
+
+    if (verification.status !== 'approved') {
+      return { success: false };
+    }
+
+    const investor = await createInvestor();
+    phoneUser.confirmed = true;
+    phoneUser.investor = investor;
+    phoneUser.investorId = investor.id;
+    await phoneUserModel.update(phoneUser);
+    log.info(`created investor: ${investor.id} for phoneUserId: ${phoneUserId}`);
+
+    return generateEntryResponse(phoneUser.investorId, 'create' as EntryFlowEnum, phoneUser.phone);
+  }
+
+  if (!phoneUser) {
+    log.error(`phone user with id ${phoneUserId} not found`);
+  }
+  return { success: false };
 };
