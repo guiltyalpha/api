@@ -20,9 +20,6 @@ export class PhoneUser {
   @Column('boolean', { default: false })
   confirmed!: boolean;
 
-  @Column('boolean', { default: false })
-  isResetPasswordVerified!: boolean;
-
   @CreateDateColumn()
   createdAt!: Date;
 

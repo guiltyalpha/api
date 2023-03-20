@@ -9,6 +9,7 @@ import { twilioApiService } from '../../../shared/services/apis/twilioApiService
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { AuthenticationError } from '../../../shared/errors';
+import { phoneHider } from '../../helpers/phoneHider';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
   const isAlreadyRegistered = await phoneUserModel.getByPhone(phoneEntryDto.phone);
@@ -30,7 +31,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto
       confirmToken: phoneSingToken,
       entryUsername: phoneUser.phone,
       flow: 'create',
-      phoneNumber: phoneUser.phone,
+      phoneNumber: phoneHider(phoneUser.phone),
     };
   } catch (error) {
     log.error(error, `ERROR with sending verification code, phoneUserId: ${phoneUser.id}`);
