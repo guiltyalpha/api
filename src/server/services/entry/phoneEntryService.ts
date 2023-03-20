@@ -37,20 +37,15 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto
 };
 
 export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerificationDto) => {
-  console.log('xxx')
   if (!phoneVerificationDto) {
     return { success: false };
   }
 
   const { phoneUserId } = verifyPhoneToken(phoneVerificationDto.confirmToken);
   const phoneUser = await phoneUserModel.getOneById(phoneUserId);
-  console.log('222')
 
-  if (phoneUser) {
+  if (phoneUser && !phoneUser.confirmed) {
     const verification = await twilioApiService.fetchVerified(phoneUser?.phone, phoneVerificationDto.code);
-    console.log('xxxx=======')
-    console.log(verification);
-
     if (verification.status !== 'approved') {
       return { success: false };
     }
