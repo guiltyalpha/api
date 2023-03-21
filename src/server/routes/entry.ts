@@ -16,10 +16,10 @@ import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
-import { PhoneEntryDto, PhoneVerificationDto } from '../types/dto/entry/phoneEntryDto';
+import { PhoneEntryDto, PhoneRegistrationDto, PhoneVerificationDto } from '../types/dto/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
-import { EmailEntryDto } from './../types/dto/entry/emailEntryDto';
+import { EmailEntryDto, EmailRegistrationDto } from './../types/dto/entry/emailEntryDto';
 
 export const entry = Router();
 
@@ -88,7 +88,17 @@ entry.get('/entry/:entryType', async (req, res, next) => {
 
 entry.post('/entry/registration-email', async (req, res, next) => {
   try {
-    const validatedBody = await bodyValidator(EmailEntryDto, req.body);
+    const validatedBody = await bodyValidator(EmailRegistrationDto, req.body);
+    const result = await entryRegistrationAction(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/registration-phone', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(PhoneRegistrationDto, req.body);
     const result = await entryRegistrationAction(validatedBody);
     res.send(result);
   } catch (error) {
@@ -99,16 +109,6 @@ entry.post('/entry/registration-email', async (req, res, next) => {
 entry.post('/entry/registration-email/verification-status', async (req, res, next) => {
   try {
     const result = await checkEmailVerificationStatus(req.body.confirmToken);
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-entry.post('/entry/registration-phone', async (req, res, next) => {
-  try {
-    const validatedBody = await bodyValidator(PhoneEntryDto, req.body);
-    const result = await entryRegistrationAction(validatedBody);
     res.send(result);
   } catch (error) {
     next(error);

@@ -9,6 +9,16 @@ export class EmailEntryDto {
   @Expose()
   @IsString()
   password!: string;
+}
+
+export class EmailRegistrationDto {
+  @Expose()
+  @IsString()
+  email!: string;
+
+  @Expose()
+  @IsString()
+  password!: string;
 
   @Expose()
   @IsString()

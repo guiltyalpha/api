@@ -13,7 +13,7 @@ import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
-import { EmailEntryDto } from '../../types/dto/entry/emailEntryDto';
+import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
 import {
   loginEmailEntryService,
   registrationEmailConfirmEntryService,
@@ -21,7 +21,7 @@ import {
 } from './emailEntryService';
 import { loginPhoneEntryService } from './phoneEntryService';
 import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
-import { PhoneEntryDto } from '../../types/dto/entry/phoneEntryDto';
+import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
@@ -74,10 +74,10 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
   }
 };
 
-export const entryRegistrationAction = async (entryDto: EmailEntryDto | PhoneEntryDto) => {
-  if (entryDto instanceof EmailEntryDto) {
+export const entryRegistrationAction = async (entryDto: EmailRegistrationDto | PhoneRegistrationDto) => {
+  if (entryDto instanceof EmailRegistrationDto) {
     return registrationEmailEntryService(entryDto);
-  } else if (entryDto instanceof PhoneEntryDto) {
+  } else if (entryDto instanceof PhoneRegistrationDto) {
     return registrationPhoneEntryService(entryDto);
   }
 };
