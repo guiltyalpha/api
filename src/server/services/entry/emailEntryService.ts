@@ -44,13 +44,13 @@ export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
     if (isPasswordMatch && existedEmailUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedEmailUser.investorId,
-        existedEmailUser.email,
+        '', // TODO: username not exist, refactor generate function
         existedEmailUser.investor.twoFactorAuth.phoneNumber,
       );
     }
 
     if (isPasswordMatch) {
-      return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login, existedEmailUser.email);
+      return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login);
     }
   }
 
@@ -92,7 +92,7 @@ export const checkEmailVerificationStatus = async (emailToken: string) => {
   if (emailUser && emailUser.confirmed && emailUser.investor && emailUser.investorId) {
     return {
       isVerified: true,
-      ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create, emailUser.email)
+      ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create)
     }
   } else {
     return { isVerified: false }

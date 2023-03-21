@@ -29,7 +29,6 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto
     await twilioApiService.sendCode(phoneUser.phone);
     return {
       confirmToken: phoneSingToken,
-      entryUsername: phoneUser.phone,
       flow: 'create',
       phoneNumber: phoneHider(phoneUser.phone),
     };
@@ -59,7 +58,7 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
     await phoneUserModel.update(phoneUser);
     log.info(`created investor: ${investor.id} for phoneUserId: ${phoneUserId}`);
 
-    return generateEntryResponse(phoneUser.investorId, 'create' as EntryFlowEnum, phoneUser.phone);
+    return generateEntryResponse(phoneUser.investorId, 'create' as EntryFlowEnum);
   }
 
   if (!phoneUser) {
@@ -76,13 +75,13 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
     if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedPhoneUser.investorId,
-        existedPhoneUser.phone,
+        '', // TODO: username not exist, refactor generate function
         existedPhoneUser.investor.twoFactorAuth.phoneNumber,
       );
     }
 
     if (isPasswordMatch) {
-      return generateEntryResponse(existedPhoneUser.investorId, EntryFlowEnum.Login, existedPhoneUser.phone);
+      return generateEntryResponse(existedPhoneUser.investorId, EntryFlowEnum.Login);
     }
   }
 
