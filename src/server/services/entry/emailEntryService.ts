@@ -11,7 +11,7 @@ import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { AuthenticationError } from '../../../shared/errors/authenticationError';
 
-const { FRONTEND_DOMAIN, APP_HOST } = getConfig();
+const { FRONTEND_DOMAIN } = getConfig();
 
 const log = logger(__filename);
 
@@ -29,7 +29,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailEntryDto
   const emailSingToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
-    await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, APP_HOST);
+    await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, FRONTEND_DOMAIN);
     return { confirmToken: emailSingToken };
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
@@ -58,7 +58,7 @@ export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
 };
 
 export const registrationEmailConfirmEntryService = async (emailToken: string | undefined) => {
-  if (!emailToken) return FRONTEND_DOMAIN;
+  if (!emailToken) return { success: false };
   const { emailUserId } = verifyEmailToken(emailToken);
 
   const emailUser = await emailUserModel.getOneById(emailUserId);
@@ -70,13 +70,11 @@ export const registrationEmailConfirmEntryService = async (emailToken: string | 
     emailUser.investorId = investor.id;
     await emailUserModel.update(emailUser);
     log.info(`created investor: ${investor.id} for emailUserId: ${emailUserId}`);
-    return FRONTEND_DOMAIN + 'login';
-  }
-
-  if (!emailUser) {
+    return { success: true };
+  } else {
     log.error(`email user with id ${emailUserId} not found`);
+    return { success: false };
   }
-  return FRONTEND_DOMAIN;
 };
 
 export const checkEmailVerificationStatus = async (emailToken: string) => {

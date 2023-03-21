@@ -96,9 +96,9 @@ entry.post('/entry/registration-email', async (req, res, next) => {
   }
 });
 
-entry.get('/entry/registration-email/verification-status/:confirmToken', async (req, res, next) => {
+entry.post('/entry/registration-email/verification-status', async (req, res, next) => {
   try {
-    const result = await checkEmailVerificationStatus(req.params.confirmToken);
+    const result = await checkEmailVerificationStatus(req.body.confirmToken);
     res.send(result);
   } catch (error) {
     next(error);
@@ -127,8 +127,8 @@ entry.post('/entry/verify-phone', async (req, res, next) => {
 
 entry.get('/entry/verify-email/:emailToken', async (req, res, next) => {
   try {
-    const redirectUrl = await entryConfirmRegistrationAction(req.params.emailToken);
-    res.redirect(redirectUrl);
+    const result = await entryConfirmRegistrationAction(req.params.emailToken);
+    res.send(result);
   } catch (error) {
     next(error);
   }
