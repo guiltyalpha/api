@@ -10,8 +10,11 @@ import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { AuthenticationError } from '../../../shared/errors';
 import { phoneHider } from '../../helpers/phoneHider';
+import { referralInfoModel } from '../../../db/models';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
+  const referrerRefInfo = await referralInfoModel.getbyCode(phoneEntryDto.referralCode);
+  if (!referrerRefInfo) throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
   const isAlreadyRegistered = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
   if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserAlreadyExist);

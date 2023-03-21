@@ -10,12 +10,16 @@ import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { AuthenticationError } from '../../../shared/errors/authenticationError';
+import { referralInfoModel } from '../../../db/models';
 
 const { FRONTEND_DOMAIN } = getConfig();
 
 const log = logger(__filename);
 
 export const registrationEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
+  const referrerRefInfo = await referralInfoModel.getbyCode(emailEntryDto.referralCode);
+  if (!referrerRefInfo) throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
+
   const isAlreadyRegistered = await checkIsRegistered(emailEntryDto.email);
 
   if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
@@ -29,8 +33,17 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailEntryDto
   const emailSingToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
-    await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, FRONTEND_DOMAIN);
-    return { confirmToken: emailSingToken };
+    await sendGridApiService.sendToken(
+      emailEntryDto.email,
+      emailSingToken,
+      FRONTEND_DOMAIN,
+      emailEntryDto.referralCode,
+    );
+    return {
+      confirmToken: emailSingToken,
+      flow: 'create',
+      email: emailEntryDto.email,
+    };
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
   }
@@ -85,17 +98,17 @@ export const checkEmailVerificationStatus = async (emailToken: string) => {
 
   const emailUser = await emailUserModel.getOneById(emailUserId);
 
-  if(!emailUser) {
-    throw new BadRequestError(BadRequestTypes.UserWithEmailDoesNotExist)
+  if (!emailUser) {
+    throw new BadRequestError(BadRequestTypes.UserWithEmailDoesNotExist);
   }
-  
+
   if (emailUser && emailUser.confirmed && emailUser.investor && emailUser.investorId) {
     return {
       isVerified: true,
-      ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create)
-    }
+      ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create),
+    };
   } else {
-    return { isVerified: false }
+    return { isVerified: false };
   }
 };
 
