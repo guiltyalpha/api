@@ -563,7 +563,6 @@ function getRewardsCurrentPrizePool(
         initRewardPool.whitelisting = true;
       }
       reward.tokenAmountRewards.forEach((tokenAmountReward) => {
-        initRewardPool.whitelisting = true;
         const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
         if (tokenIndex === -1) {
           initRewardPool.tokens.push({
