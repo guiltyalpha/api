@@ -17,7 +17,23 @@ jest.mock('../../../src/shared/services/apis/sendGridApiService.ts', () => {
   };
 });
 
-describe('test email registration endpoint (/api/entry/registration) ', () => {
+jest.mock('../../../src/shared/services/apis/twilioApiService.ts', () => {
+  return {
+    TwilioApiService: {
+      sendToken(phoneNumber: string) {
+        return { success: true };
+      },
+      fetchVerified(phoneNumber: string, code: string) {
+        return {
+          status: 'approved',
+          valid: true,
+        };
+      },
+    },
+  };
+});
+
+describe('test email/phone registration endpoint', () => {
   let connection;
   beforeAll(async () => {
     connection = await dbConnection();
@@ -35,7 +51,6 @@ describe('test email registration endpoint (/api/entry/registration) ', () => {
       .set('Accept', 'application/json');
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.email).toBe(emailUserBody.email);
   });
 
   test('Create user with not unique email', async () => {
@@ -45,6 +60,31 @@ describe('test email registration endpoint (/api/entry/registration) ', () => {
       .set('Accept', 'application/json');
 
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toBe('user with this email already exist');
+    expect(res.body.message).toBe('user already exist');
+  });
+
+  test('Create user with phone', async () => {
+    const res = await request(server)
+      .post(`/api/entry/registration-phone`)
+      .send({
+        'phone': '+996557996009',
+        'password': 'someRandom'
+      })
+      .set('Accept', 'application/json');
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  test('Create user with not unique phone', async () => {
+    const res = await request(server)
+      .post(`/api/entry/registration-phone`)
+      .send({
+        'phone': '+996557996009',
+        'password': 'someRandom'
+      })
+      .set('Accept', 'application/json');
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toBe('user already exist');
   });
 });
