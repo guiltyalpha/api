@@ -9,4 +9,8 @@ export class EmailEntryDto {
   @Expose()
   @IsString()
   password!: string;
+
+  @Expose()
+  @IsString()
+  referralCode!: string;
 }

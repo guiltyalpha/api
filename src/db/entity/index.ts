@@ -49,6 +49,7 @@ import { Reward } from './Reward';
 import { Token } from './Token';
 import { TokenAmountReward } from './TokenAmountReward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
+import { PhoneUser } from './PhoneUser';
 
 export const entities = [
   AuthToken,
@@ -102,6 +103,7 @@ export const entities = [
   Reward,
   TokenAmountReward,
   TrendingLoyaltyProjects,
+  PhoneUser,
 ];
 
 export {
@@ -155,4 +157,5 @@ export {
   Reward,
   TokenAmountReward,
   TrendingLoyaltyProjects,
+  PhoneUser,
 };
