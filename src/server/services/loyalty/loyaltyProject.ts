@@ -271,7 +271,9 @@ async function generateInvestorInfo(
   loyaltyProject: LoyaltyProject,
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
-  const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId);
+  const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId, {
+    usePagination: false,
+  });
 
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 

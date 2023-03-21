@@ -19,6 +19,7 @@ import {
   WatchVideoLoyaltyTaskBody,
   CompleteOnboardingLoyaltyTaskBody,
 } from './tasks';
+import {IPagination} from "../common/common.types";
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -319,9 +320,11 @@ export interface LoyaltyProjectUsersScoreboard {
   // completedProjectTasksCount: number;
 }
 
-export interface LoyaltyProjectsScoreboardResponse {
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any>{
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;
+  page: number;
+  pageSize: number;
 }
 
 export interface GetLoyaltyEvent {
