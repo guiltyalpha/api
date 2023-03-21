@@ -8,6 +8,7 @@ import {
   entryRegistrationAction,
   getEntryUrl,
 } from '../services/entry';
+import { checkEmailVerificationStatus } from '../services/entry/emailEntryService';
 import { verify2FAAccessToken } from '../services/entry/jwt';
 import { verifyPhoneEntryService } from '../services/entry/phoneEntryService';
 import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
@@ -89,6 +90,15 @@ entry.post('/entry/registration-email', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(EmailEntryDto, req.body);
     const result = await entryRegistrationAction(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.get('/entry/registration-email/verification-status/:confirmToken', async (req, res, next) => {
+  try {
+    const result = await checkEmailVerificationStatus(req.params.confirmToken);
     res.send(result);
   } catch (error) {
     next(error);

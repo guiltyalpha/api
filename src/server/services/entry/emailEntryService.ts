@@ -30,9 +30,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailEntryDto
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
     await sendGridApiService.sendToken(emailEntryDto.email, emailSingToken, APP_HOST);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { password, ...userWithoutPassword } = emailUser;
-    return userWithoutPassword;
+    return { confirmToken: emailSingToken };
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
   }
@@ -79,6 +77,28 @@ export const registrationEmailConfirmEntryService = async (emailToken: string | 
     log.error(`email user with id ${emailUserId} not found`);
   }
   return FRONTEND_DOMAIN;
+};
+
+export const checkEmailVerificationStatus = async (emailToken: string) => {
+  if (!emailToken) {
+    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+  }
+  const { emailUserId } = verifyEmailToken(emailToken);
+
+  const emailUser = await emailUserModel.getOneById(emailUserId);
+
+  if(!emailUser) {
+    throw new BadRequestError(BadRequestTypes.UserWithEmailDoesNotExist)
+  }
+  
+  if (emailUser && emailUser.confirmed && emailUser.investor && emailUser.investorId) {
+    return {
+      isVerified: true,
+      ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create, emailUser.email)
+    }
+  } else {
+    return { isVerified: false }
+  }
 };
 
 const checkIsRegistered = async (email: string) => {
