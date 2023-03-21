@@ -273,7 +273,7 @@ async function generateInvestorInfo(
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
   const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId, {
-    usePagination: false
+    usePagination: false,
   });
 
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
@@ -546,7 +546,7 @@ const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[
       return projectA.sortOrder - projectB.sortOrder;
     } else {
       return 0;
-    } 
+    }
   });
 
   return orderedDashboardProjects;
