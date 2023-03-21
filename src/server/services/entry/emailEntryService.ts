@@ -4,7 +4,7 @@ import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequ
 import { logger } from '../../../shared/logger';
 import { sendGridApiService } from '../../../shared/services/apis/sendGridApiService';
 import { getConfig } from '../../config';
-import { EmailEntryDto } from '../../types/dto/entry/emailEntryDto';
+import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
 import { createInvestor } from '../investor';
 import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
@@ -16,9 +16,11 @@ const { FRONTEND_DOMAIN } = getConfig();
 
 const log = logger(__filename);
 
-export const registrationEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
+export const registrationEmailEntryService = async (emailEntryDto: EmailRegistrationDto) => {
   const referrerRefInfo = await referralInfoModel.getbyCode(emailEntryDto.referralCode);
-  if (!referrerRefInfo) throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
+  if (emailEntryDto.referralCode != '' && !referrerRefInfo) {
+    throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
+  }
 
   const isAlreadyRegistered = await checkIsRegistered(emailEntryDto.email);
 
