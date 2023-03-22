@@ -10,13 +10,18 @@ import {
 } from '../services/entry';
 import { checkEmailVerificationStatus } from '../services/entry/emailEntryService';
 import { verify2FAAccessToken } from '../services/entry/jwt';
-import { verifyPhoneEntryService } from '../services/entry/phoneEntryService';
+import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../services/entry/phoneEntryService';
 import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
 import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
-import { PhoneEntryDto, PhoneRegistrationDto, PhoneVerificationDto } from '../types/dto/entry/phoneEntryDto';
+import {
+  ConfirmTokenDto,
+  PhoneEntryDto,
+  PhoneRegistrationDto,
+  PhoneVerificationDto,
+} from '../types/dto/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
 import { EmailEntryDto, EmailRegistrationDto } from './../types/dto/entry/emailEntryDto';
@@ -100,6 +105,16 @@ entry.post('/entry/registration-phone', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(PhoneRegistrationDto, req.body);
     const result = await entryRegistrationAction(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/verify-phone/retry', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
+    const result = await sendPhoneVerificationCode(validatedBody);
     res.send(result);
   } catch (error) {
     next(error);

@@ -24,11 +24,18 @@ export class PhoneRegistrationDto {
   @IsString()
   referralCode!: string;
 }
+
 export class PhoneVerificationDto {
   @Expose()
   @IsString()
   code!: string;
 
+  @Expose()
+  @IsString()
+  confirmToken!: string;
+}
+
+export class ConfirmTokenDto {
   @Expose()
   @IsString()
   confirmToken!: string;

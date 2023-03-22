@@ -21,6 +21,12 @@ class GoogleUserModel {
     const googleUser = getRepository(GoogleUser).create(createGoogleUserData);
     return getRepository(GoogleUser).save(googleUser);
   }
+
+  getByEmail(email: string) {
+    return getRepository(GoogleUser).findOne({
+      where: { email },
+    });
+  }
 }
 
 export const googleUserModel = new GoogleUserModel();
