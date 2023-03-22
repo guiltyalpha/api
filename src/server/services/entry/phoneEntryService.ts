@@ -103,7 +103,12 @@ export const sendPhoneVerificationCode = async (confirmToken: ConfirmTokenDto) =
   const phoneUser = await phoneUserModel.getOneById(phoneUserId);
   if (phoneUser && phoneUser.phone) {
     await twilioApiService.sendCode(phoneUser.phone);
-    return { success: true };
+    const confirmToken = signPhoneToken(phoneUserId);
+    return {
+      confirmToken,
+      flow: 'create',
+      phoneNumber: phoneHider(phoneUser.phone),
+    };
   } else {
     throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
   }
