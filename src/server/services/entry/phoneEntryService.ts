@@ -5,16 +5,15 @@ import {
   PhoneVerificationDto,
 } from '../../types/dto/entry/phoneEntryDto';
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
-import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
+import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../errors';
 import bcrypt from 'bcrypt';
 import { logger } from '../../../shared/logger';
 const log = logger(__filename);
 import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
-import { twilioApiService } from '../../../shared/services/apis/twilioApiService';
+import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
-import { AuthenticationError } from '../../../shared/errors';
-import { phoneHider } from '../../helpers/phoneHider';
+import { phoneHider } from '../../helpers';
 import { referralInfoModel } from '../../../db/models';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {

@@ -1,7 +1,9 @@
 import { IsInt, IsNotEmpty, validate, IsString, IsOptional, IsNumber } from 'class-validator';
-import { Expose, plainToClass } from 'class-transformer';
+import { Expose, plainToClass, Type } from 'class-transformer';
+import 'reflect-metadata';
 
 class ConfigDto {
+  @Type(() => Number)
   @Expose()
   @IsInt()
   @IsNotEmpty()
@@ -62,6 +64,7 @@ class ConfigDto {
   @IsNotEmpty()
   DB_USER!: string;
 
+  @Type(() => Number)
   @Expose()
   @IsInt()
   @IsNotEmpty()
@@ -71,7 +74,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   S3_BUCKET!: string;
-
 
   @Expose()
   @IsString()
