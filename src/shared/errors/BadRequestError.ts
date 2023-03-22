@@ -84,8 +84,16 @@ export const BadRequestTypes = {
     message: 'reset password code is not verified',
   },
   UserDoesNotExist: {
-    errorCode: 1017,
+    errorCode: 1022,
     message: 'user does not exist',
+  },
+  PasswordCanNotBeEmpty: {
+    errorCode: 1023,
+    message: 'password can not be empty',
+  },
+  NotValidDataProvided: {
+    errorCode: 1024,
+    message: 'not valid data provided',
   },
 };
 

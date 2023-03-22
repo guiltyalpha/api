@@ -1,7 +1,7 @@
 import { Expose } from 'class-transformer';
 import { IsOptional, IsString } from 'class-validator';
 
-export class ResetPasswordVerificationSend {
+export class ResetPasswordVerificationSendDto {
   @Expose()
   @IsString()
   @IsOptional()
@@ -17,7 +17,7 @@ export class ResetPasswordVerificationSend {
   type!: 'phone' | 'email';
 }
 
-export class ResetPasswordVerificationResend {
+export class ResetPasswordVerificationResendDto {
   @Expose()
   @IsString()
   confirmToken!: string;
@@ -27,7 +27,7 @@ export class ResetPasswordVerificationResend {
   type!: 'phone' | 'email';
 }
 
-export class ResetPasswordVerificationConfirm {
+export class ResetPasswordVerificationConfirmDto {
   @Expose()
   @IsString()
   confirmToken!: string;
@@ -41,7 +41,7 @@ export class ResetPasswordVerificationConfirm {
   type!: 'phone' | 'email';
 }
 
-export class ResetPassword {
+export class ResetPasswordDto {
   @Expose()
   @IsString()
   resetToken!: string;

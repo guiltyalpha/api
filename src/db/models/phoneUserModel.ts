@@ -27,6 +27,19 @@ class PhoneUserModel {
   update(phoneUser: PhoneUser) {
     return getRepository(PhoneUser).save(phoneUser);
   }
+
+  async setPassword(id: number, password: string) {
+    const phoneUser = await getRepository(PhoneUser).findOne({ where: { id } });
+
+    console.log(phoneUser);
+
+    if (phoneUser) {
+      phoneUser.password = password;
+      return getRepository(PhoneUser).save(phoneUser);
+    } else {
+      throw new Error('phoneUser by id not found');
+    }
+  }
 }
 
 export const phoneUserModel = new PhoneUserModel();
