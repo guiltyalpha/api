@@ -1,7 +1,7 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import { questProgressModel } from '../../../../../db/models/questProgressModel';
-import { PartnerTask } from '../../../../../shared/types/interfaces/loyalty';
-import { PartnerLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
+import { PartnerTask } from '../../../../types/interfaces/loyalty';
+import { PartnerLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
 export const isPartnerLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;

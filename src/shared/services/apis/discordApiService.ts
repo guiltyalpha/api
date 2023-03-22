@@ -4,7 +4,7 @@ import axios from 'axios';
 import { constants } from '../../constants';
 import { logger } from '../../logger';
 import { getConfig } from '../../config';
-import { SocialAuthError } from '../../errors/SocialAuthError';
+import { SocialAuthError } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =

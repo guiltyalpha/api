@@ -1,4 +1,4 @@
-import { logger } from './../../../../shared/logger';
+import { logger } from '../../logger';
 import { QuestCompletedTwitterUnlimitedTasks } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';

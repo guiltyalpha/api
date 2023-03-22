@@ -1,6 +1,6 @@
 import { twoFactorCodeSendHistoryModel } from '../../../db/models/twoFactorCodeSendHistoryModel';
-import { logger } from '../../../shared/logger';
-import { twilioApiService } from '../../../shared/services/apis/twilioApiService';
+import { logger } from '../logger';
+import { twilioApiService } from '../apis/twilioApiService';
 import { getConfig } from '../../config';
 
 const { TWILIO_TEST_NUMBERS } = getConfig();

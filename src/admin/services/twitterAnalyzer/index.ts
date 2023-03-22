@@ -1,5 +1,5 @@
 import { addTaskInQueue, Queues } from '../../../shared/services/aws/sqs';
-import { TweetAnalyzerDto } from '../../../shared/types/interfaces';
+import { TweetAnalyzerDto } from '../../types/interfaces';
 
 export const tweetAnalyzerService = async (tweetAnalyzerDataSet: TweetAnalyzerDto[]) => {
   tweetAnalyzerDataSet.forEach((tweetAnalyzerData) => {

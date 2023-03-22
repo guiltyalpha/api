@@ -4,7 +4,7 @@ import {
   LoyaltyProjectRewards,
   LoyaltyProjectStatuses,
   LoyaltyProjectTrending,
-} from '../../../shared/types/interfaces/loyalty';
+} from '../../types/interfaces/loyalty';
 
 export const filterTrendingProjects = async (
   projects: GetLoyaltyProjectShort[],

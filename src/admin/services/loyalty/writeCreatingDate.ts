@@ -1,5 +1,5 @@
 import { questProgressModel } from '../../../db/models';
-import { logger } from '../../../shared/logger';
+import { logger } from '../logger';
 
 const log = logger(__filename);
 

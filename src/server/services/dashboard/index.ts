@@ -1,7 +1,7 @@
 import * as correlator from 'correlation-id';
 
 import { Project } from '../../../db/entity';
-import { logger } from '../../../shared/logger';
+import { logger } from '../logger';
 import { getDashboardAllocatedSales } from './allocations';
 import { getDashboardApplicationsProjects } from './applications';
 import { UpdateClaimedAllocationDto } from '../../types/dto/UpdateClaimedAllocationDto';

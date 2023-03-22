@@ -1,14 +1,14 @@
-import { constants } from '../../../shared/constants';
+import { constants } from '../../config/constants';
 
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { referralInfoModel } from '../../../db/models/referralInfoModel';
 
-import { updateTokensStorage } from '../../../shared/services/tokenStorage';
+import { updateTokensStorage } from '../tokenStorage';
 import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
-import { TokensStorageHistoryTypes } from '../../../shared/types/interfaces';
+import { TokensStorageHistoryTypes } from '../../types/interfaces';
 
-import { Rewards } from '../../../shared/types/interfaces/loyalty';
+import { Rewards } from '../../types/interfaces/loyalty';
 
 export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number, rewards: Rewards) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);

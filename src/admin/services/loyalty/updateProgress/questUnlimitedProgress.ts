@@ -3,9 +3,9 @@ import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/chec
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
-import { logger } from '../../../../shared/logger';
-import { AnalyzingData, TweetStatsTypeEnum } from '../../../../shared/types/interfaces';
-import { AdditionalLoyaltyTaskBody } from '../../../../shared/types/interfaces/loyalty';
+import { logger } from '../../logger';
+import { AnalyzingData, TweetStatsTypeEnum } from '../../../types/interfaces';
+import { AdditionalLoyaltyTaskBody } from '../../../types/interfaces/loyalty';
 import { getPointsPerActivity } from './helpers';
 
 const log = logger(__filename);

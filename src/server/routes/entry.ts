@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { bodyValidator } from '../../shared/helpers/bodyValidator';
+import { bodyValidator } from '../helpers';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
 import {
   checkEntryAction,

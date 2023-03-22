@@ -1,5 +1,5 @@
 import { Controller, Post, Route, Body } from 'tsoa';
-import { generateToken } from '../../shared/services/generateToken';
+import { generateToken } from '../services/generateToken';
 import { LoginDto } from '../types/dto/loginDto';
 import { constants } from '../config/constants';
 @Route('login')

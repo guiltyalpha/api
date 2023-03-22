@@ -2,7 +2,7 @@ import { Router } from 'express';
 
 import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
 import { authMiddleware } from '../../middlewares/authValidating';
-import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
+import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
 import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardingTasks';
 
