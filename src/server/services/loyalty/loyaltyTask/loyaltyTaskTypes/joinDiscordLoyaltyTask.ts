@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { JoinDiscordLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
-import { discordApiService } from '../../../../../shared/services/apis/discordApiService';
+import { JoinDiscordLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { discordApiService } from '../../../apis/discordApiService';
 
 export const isJoinDiscordLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as JoinDiscordLoyaltyTaskBody;

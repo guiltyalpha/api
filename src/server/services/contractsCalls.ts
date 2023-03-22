@@ -1,5 +1,5 @@
 import { Participation, Sale } from '../../db/entity';
-import { getChain } from '../../shared/services/chainId';
+import { getChain } from './chainId';
 import { callProjectContract, ContractMethod } from '../../shared/services/contract';
 import { isNftProject } from './project';
 

@@ -2,7 +2,6 @@ import crypto from 'crypto';
 import { sign } from 'jsonwebtoken';
 
 import { getConfig } from '../config';
-import { AuthenticationError } from '../errors';
 
 export const generateToken = (login: string, password: string, env: string) => {
   const config = getConfig();

@@ -2,7 +2,7 @@ import { referralRanksRuleModel } from '../../db/models/referralRanksRuleModel';
 
 import { CreateOrReplaceReferralRanksRuleDto, ReferralRanksRuleDto } from '../types/dto/ReferralRanksRuleDto';
 
-import { updateReferralRanks } from '../../shared/services/referral/updateReferralRanks';
+import { updateReferralRanks } from './referral/updateReferralRanks';
 
 import { WrongParameterError } from '../errors';
 

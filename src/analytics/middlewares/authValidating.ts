@@ -2,7 +2,7 @@ import { verify } from 'jsonwebtoken';
 
 import { getConfig } from '../config';
 
-import { AuthenticationError } from '../../shared/errors';
+import { AuthenticationError } from '../errors';
 
 const { ANALYTICS_LOGIN, ANALYTICS_SECRET } = getConfig();
 

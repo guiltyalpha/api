@@ -14,11 +14,10 @@ import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types
 import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
-import { saveLocalization } from '../../../services/localization';
+import { saveLocalization, getLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
-import { getLocalization } from '../../../../shared/services/localization';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')

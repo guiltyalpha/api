@@ -1,6 +1,6 @@
 import { googleUserModel } from '../../models/googleUserModel';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
-import { googleApiService } from '../../../shared/services/apis/googleApiService';
+import { googleApiService } from '../apis/googleApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';

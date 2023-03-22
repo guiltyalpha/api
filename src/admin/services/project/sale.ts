@@ -3,7 +3,7 @@ import Web3 from 'web3';
 
 import { DeployHistory, Sale } from '../../../db/entity';
 import { VestingItem } from '../../../db/entity/Sale';
-import { getChain } from '../../../shared/services/chainId';
+import { getChain } from '../chainId';
 import { callProjectContract, ContractMethod } from '../../../shared/services/contract';
 import { getConfig } from '../../config';
 import { WrongParameterError } from '../../errors';

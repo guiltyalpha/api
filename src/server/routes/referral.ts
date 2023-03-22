@@ -1,8 +1,8 @@
 import { Router } from 'express';
 
 import { referralInfoModel } from '../../db/models/referralInfoModel';
-import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
-import { bodyValidator } from '../../shared/helpers/bodyValidator';
+import { BadRequestError, BadRequestTypes } from '../errors';
+import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { isNewReferralInvestor } from '../services/investor';
 import { AddReferralDto } from '../types/dto/ReferralDto';

@@ -5,9 +5,9 @@ import {
   AdditionalLoyaltyTaskBody,
   CompletedLoyaltyTask,
   LoyaltyTaskType,
-} from '../../../shared/types/interfaces/loyalty';
+} from '../../types/interfaces/loyalty';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
-import { calculateTaskOldAdditionalPoints } from '../../../shared/helpers/oldAdditionalProgramHelper';
+import { calculateTaskOldAdditionalPoints } from '../../helpers';
 
 export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
   // remove current investor progress

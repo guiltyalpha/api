@@ -2,7 +2,7 @@ import axios from 'axios';
 import { URLSearchParams } from 'url';
 
 import { getConfig } from '../../config';
-import { constants } from '../../constants';
+import { constants } from '../../config/constants';
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL } = getConfig();
 

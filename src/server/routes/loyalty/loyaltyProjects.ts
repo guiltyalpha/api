@@ -1,15 +1,14 @@
 import { Router } from 'express';
-import { bodyValidator } from '../../../shared/helpers/bodyValidator';
 
 import { ClaimDto } from '../../types/dto/loyalty/ClaimDto';
 
-import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
+import { parseAuthToken, bodyValidator } from '../../helpers';
 import {
   LoyaltyProjectFilterOptions,
   LoyaltyProjectRewards,
   LoyaltyProjectStatuses,
   LoyaltyProjectTrending,
-} from '../../../shared/types/interfaces/loyalty';
+} from '../../types/interfaces/loyalty';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';

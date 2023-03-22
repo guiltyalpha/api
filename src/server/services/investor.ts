@@ -6,7 +6,7 @@ import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-g
 import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
-import { updateTokensStorage } from '../../shared/services/tokenStorage';
+import { updateTokensStorage } from './tokenStorage';
 import { telegramUserModel } from '../models/telegramUserModel';
 import {
   discordTokenModel,
@@ -27,13 +27,13 @@ import {
 } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
-import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
-import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
+import { BadRequestError, BadRequestTypes } from '../errors';
+import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { phoneHider } from '../helpers/phoneHider';
 import { confirmingVerificationCode } from './2fa';
 import { sign, verify } from 'jsonwebtoken';
 import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
-import { discordApiService } from '../../shared/services/apis/discordApiService';
+import { discordApiService } from './apis/discordApiService';
 
 import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
 

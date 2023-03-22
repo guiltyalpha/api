@@ -4,7 +4,7 @@ import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
-import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
+import { SocialConnectionError } from '../../errors';
 import { EntryFlowEnum } from '../../types/interfaces';
 
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {

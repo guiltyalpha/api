@@ -1,5 +1,4 @@
-import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
-import { RateLimitError } from '../../../shared/errors/RateLimitError';
+import { BadRequestError, BadRequestTypes, RateLimitError } from '../../errors';
 import { phoneHider } from '../../helpers/phoneHider';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { generateEntryResponse } from '../entry/jwt';

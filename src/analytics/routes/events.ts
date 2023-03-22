@@ -4,7 +4,7 @@ import { validate } from 'class-validator';
 import { logger } from '../../shared/logger';
 import { RequestAnalyticsEventDto } from '../types/dto/AnalyticsEventDto';
 import { PesonalDataIdsDto } from '../types/dto/GeneratePersonalDataDto';
-import { OriginError } from '../../shared/errors';
+import { OriginError } from '../errors';
 import { authMiddleware } from '../middlewares/authValidating';
 import { getConfig } from '../config';
 
