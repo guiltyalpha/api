@@ -17,6 +17,13 @@ class TwilioApiService {
     });
   }
 
+  sendCodeToEmail(email: string) {
+    return this.client.verify.v2.services(TWILIO_VERIFY_SERVICE).verifications.create({
+      to: email,
+      channel: 'email',
+    });
+  }
+
   fetchVerified(phoneNumber: string, code: string) {
     return this.client.verify.v2.services(TWILIO_VERIFY_SERVICE).verificationChecks.create({
       to: phoneNumber,

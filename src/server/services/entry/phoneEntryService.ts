@@ -81,7 +81,7 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
   const existedPhoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
   if (existedPhoneUser && existedPhoneUser.investor && existedPhoneUser.investorId) {
-    const isPasswordMatch = await bcrypt.compare(phoneEntryDto.password, existedPhoneUser.password);
+    const isPasswordMatch = phoneEntryDto.password === existedPhoneUser.password;
     if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedPhoneUser.investorId,
