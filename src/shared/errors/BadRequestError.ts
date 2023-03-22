@@ -83,6 +83,10 @@ export const BadRequestTypes = {
     errorCode: 1021,
     message: 'reset password code is not verified',
   },
+  UserDoesNotExist: {
+    errorCode: 1017,
+    message: 'user does not exist',
+  },
 };
 
 export class BadRequestError extends Error {
