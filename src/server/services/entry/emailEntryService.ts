@@ -11,6 +11,7 @@ import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { AuthenticationError } from '../../../shared/errors/authenticationError';
 import { referralInfoModel } from '../../../db/models';
+import { googleUserModel } from '../../../db/models/googleUserModel';
 
 const { FRONTEND_DOMAIN } = getConfig();
 
@@ -116,5 +117,6 @@ export const checkEmailVerificationStatus = async (emailToken: string) => {
 
 const checkIsRegistered = async (email: string) => {
   const emailUser = await emailUserModel.getByEmail(email);
-  return !!emailUser;
+  const gmailUser = await googleUserModel.getByEmail(email);
+  return !!emailUser || !!gmailUser;
 };

@@ -1,4 +1,9 @@
-import { PhoneEntryDto, PhoneRegistrationDto, PhoneVerificationDto } from '../../types/dto/entry/phoneEntryDto';
+import {
+  ConfirmTokenDto,
+  PhoneEntryDto,
+  PhoneRegistrationDto,
+  PhoneVerificationDto,
+} from '../../types/dto/entry/phoneEntryDto';
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import bcrypt from 'bcrypt';
@@ -91,4 +96,20 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
   }
 
   throw new AuthenticationError('Bad login or password');
+};
+
+export const sendPhoneVerificationCode = async (confirmToken: ConfirmTokenDto) => {
+  const { phoneUserId } = verifyPhoneToken(confirmToken.confirmToken);
+  const phoneUser = await phoneUserModel.getOneById(phoneUserId);
+  if (phoneUser && phoneUser.phone) {
+    await twilioApiService.sendCode(phoneUser.phone);
+    const confirmToken = signPhoneToken(phoneUserId);
+    return {
+      confirmToken,
+      flow: 'create',
+      phoneNumber: phoneHider(phoneUser.phone),
+    };
+  } else {
+    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+  }
 };
