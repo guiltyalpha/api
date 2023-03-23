@@ -33,9 +33,7 @@ export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerif
       type: 'phone',
     };
   } else if (data.type === 'email' && data.email) {
-    console.log(data);
     const emailUser = await emailUserModel.getByEmail(data.email);
-    console.log(emailUser);
     if (!emailUser) {
       throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
     }
