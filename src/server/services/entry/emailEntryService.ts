@@ -1,8 +1,8 @@
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
 import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../errors';
-import { logger } from '../../../shared/logger';
-import { sendGridApiService } from '../../../shared/services/apis/sendGridApiService';
+import { logger } from '../logger';
+import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
 import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
 import { createInvestor } from '../investor';

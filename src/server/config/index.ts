@@ -169,6 +169,16 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TWILIO_VERIFY_SERVICE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_EMAIL!: string;
 }
 
 export const getConfig = (): ConfigDto => {
