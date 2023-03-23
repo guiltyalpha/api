@@ -18,11 +18,13 @@ export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerif
   }
 
   if (data.type === 'phone' && data.phone) {
-    twilioApiService.sendCode(data.phone);
     const phoneUser = await phoneUserModel.getByPhone(data.phone);
+
     if (!phoneUser) {
       throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
     }
+
+    await twilioApiService.sendCode(phoneUser.phone);
 
     return {
       confirmToken: signResetPasswordToken(phoneUser.id, data.type),
@@ -31,11 +33,14 @@ export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerif
       type: 'phone',
     };
   } else if (data.type === 'email' && data.email) {
-    twilioApiService.sendCodeToEmail(data.email);
+    console.log(data);
     const emailUser = await emailUserModel.getByEmail(data.email);
+    console.log(emailUser);
     if (!emailUser) {
       throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
     }
+
+    await twilioApiService.sendCodeToEmail(emailUser.email);
 
     return {
       confirmToken: signResetPasswordToken(emailUser.id, data.type),
@@ -47,14 +52,19 @@ export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerif
 };
 
 export const resendResetPasswordVerificationCode = async (data: ResetPasswordVerificationResendDto) => {
+  const { userId, type } = verifyResetPasswordToken(data.confirmToken);
+
+  if (type != data.type) {
+    throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
+  }
+
   if (data.type === 'phone') {
-    const { userId } = verifyResetPasswordToken(data.confirmToken);
     const phoneUser = await phoneUserModel.getOneById(userId);
     if (!phoneUser) {
       throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
     }
 
-    twilioApiService.sendCode(phoneUser.phone);
+    await twilioApiService.sendCode(phoneUser.phone);
 
     return {
       confirmToken: signResetPasswordToken(phoneUser.id, data.type),
@@ -63,7 +73,19 @@ export const resendResetPasswordVerificationCode = async (data: ResetPasswordVer
       type: 'phone',
     };
   } else if (data.type === 'email') {
-    // TODO: email code here
+    const emailUser = await emailUserModel.getOneById(userId);
+    if (!emailUser) {
+      throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
+    }
+
+    await twilioApiService.sendCodeToEmail(emailUser.email);
+
+    return {
+      confirmToken: signResetPasswordToken(emailUser.id, data.type),
+      flow: 'reset',
+      email: emailUser.email,
+      type: 'email',
+    };
   }
 };
 
@@ -92,7 +114,22 @@ export const confirmResetPasswordVerificationCode = async (data: ResetPasswordVe
       throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
     }
   } else if (type === 'email') {
-    // TODO: email code here
+    const emailUser = await emailUserModel.getOneById(userId);
+
+    if (!emailUser || !emailUser.email) {
+      throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+    }
+
+    const result = await twilioApiService.fetchVerified(emailUser.email, data.code);
+    if (result.valid && result.status === 'approved') {
+      return {
+        resetToken: signResetPasswordToken(emailUser.id, 'email'),
+        flow: 'reset',
+        type: 'email',
+      };
+    } else {
+      throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+    }
   }
 };
 
@@ -113,6 +150,9 @@ export const resetPasswordService = async (data: ResetPasswordDto) => {
       success: true,
     };
   } else if (type === 'email') {
-    // TODO: email code here
+    await emailUserModel.setPassword(userId, data.newPassword);
+    return {
+      success: true,
+    };
   }
 };

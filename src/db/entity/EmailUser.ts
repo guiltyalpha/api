@@ -14,7 +14,9 @@ export class EmailUser {
   })
   email!: string;
 
-  @Column('varchar')
+  @Column('varchar', {
+    transformer: encrypt,
+  })
   password!: string;
 
   @Column('boolean', { default: false })
