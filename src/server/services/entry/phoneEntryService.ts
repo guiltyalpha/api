@@ -24,6 +24,10 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   }
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
+  if (phoneUser && phoneUser.confirmed) {
+    throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+  }
+
   if (!phoneUser) {
     const password = await bcrypt.hash(phoneEntryDto.password, 10);
     phoneUser = await phoneUserModel.create({
