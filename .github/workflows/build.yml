@@ -3,7 +3,7 @@ on:
   push:
     branches:
       - master
-      - dev
+      - stage
   pull_request:
     types: [opened, synchronize, reopened]
 jobs:
