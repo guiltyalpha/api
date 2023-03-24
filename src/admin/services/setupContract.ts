@@ -2,7 +2,7 @@ import Web3 from 'web3';
 import { AbiItem } from 'web3-utils';
 import { Account } from 'web3-core';
 
-import { getChain } from '../../shared/services/chainId';
+import { getChain } from './chainId';
 import { getConfig } from '../config';
 import { SetupContractDto } from '../types/dto/SetupContractDto';
 

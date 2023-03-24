@@ -7,7 +7,7 @@ import { emailUserBody } from '../../assets/emailUser';
 
 import { dbConnection, dbTruncate } from '../../testDb';
 
-jest.mock('../../../src/shared/services/apis/sendGridApiService.ts', () => {
+jest.mock('../../../src/server/services/apis/sendGridApiService.ts', () => {
   return {
     sendGridApiService: {
       sendToken(to: string, token: string) {

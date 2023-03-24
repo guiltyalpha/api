@@ -20,7 +20,7 @@ import {
   InvestorLevelsRule,
 } from '../../src/db/entity';
 
-import { calculateProfitTable } from '../../src/shared/services/loyaltyProjectTokensEarnRule';
+import { calculateProfitTable } from '../../src/shared/utils/loyaltyProjectTokensEarnRule';
 import { claimReferralTokens } from '../../src/server/services/investor';
 
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';

@@ -3,7 +3,7 @@ import { getRepository } from 'typeorm';
 import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
-import { getLocalization } from '../../../../shared/services/localization';
+import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {

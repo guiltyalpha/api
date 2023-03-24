@@ -1,5 +1,5 @@
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
-import { logger } from '../../../../shared/logger';
+import { logger } from '../../logger';
 import { tweetAnalyzerService } from '../../twitterAnalyzer';
 import { isTimeForPurge, purgeAdditionalProgramStatsUsers } from './purge';
 import { groupProgressByInvestor } from './questUnlimitedProgress';

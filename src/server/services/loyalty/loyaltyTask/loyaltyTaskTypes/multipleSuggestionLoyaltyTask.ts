@@ -1,7 +1,7 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import { suggestionsModel } from '../../../../../db/models/suggestionsModel';
-import { bodyValidator } from '../../../../../shared/helpers/bodyValidator';
-import { MultipleSuggestionLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
+import { bodyValidator } from '../../../../helpers';
+import { MultipleSuggestionLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 
 export const isMultipleSuggestionLoyaltyTask = async (

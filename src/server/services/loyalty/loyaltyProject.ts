@@ -1,9 +1,9 @@
-import { logger } from '../../../shared/logger';
+import { logger } from '../logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
-import { constants } from '../../../shared/constants';
-import { getLocalization } from '../../../shared/services/localization';
+import { constants } from '../../config/constants';
+import { getLocalization } from '../localization';
 
 import {
   investorModel,
@@ -21,19 +21,19 @@ import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 import {
   GetLoyaltyProject,
   GetLoyaltyProjectShort,
-  GetLoyaltyProjectsResponse,
-  LoyaltyProjectFilterOptions,
-  LoyaltyProjectsScoreboardResponse,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
-  NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
-} from '../../../shared/types/interfaces/loyalty';
+  LoyaltyProjectFilterOptions,
+  GetLoyaltyProjectsResponse,
+  NextPrizePool,
+  LoyaltyProjectsScoreboardResponse,
+} from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';

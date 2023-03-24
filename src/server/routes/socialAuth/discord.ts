@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { bodyValidator } from '../../../shared/helpers/bodyValidator';
+import { bodyValidator } from '../../helpers';
 
 import { authMiddleware } from '../../middlewares/authValidating';
 import {

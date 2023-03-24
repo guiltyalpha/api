@@ -3,7 +3,7 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import * as correlator from 'correlation-id';
 
-import { logger } from '../../shared/logger';
+import { logger } from '../services/logger';
 
 import { errorRequestHandler } from './errorHandler';
 import { project } from './project';

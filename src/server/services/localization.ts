@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { Localization } from '../../db/entity';
-import { logger } from '../../shared/logger';
+import { logger } from './logger';
 
 const log = logger(__filename);
 export const getLocalization = async (objId: string, language?: string, fieldType?: string) => {

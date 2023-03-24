@@ -3,11 +3,11 @@ import { getRepository, In } from 'typeorm';
 
 import { CheckedTwitterUsers } from '../../../db/entity';
 import { checkedTwitterUsersModel } from '../../../db/models/checkedTwitterUsersModel';
-import { getConfig } from '../../../shared/config';
-import { constants } from '../../../shared/constants';
-import { logger } from '../../../shared/logger';
+import { getConfig } from '../../config';
+import { constants } from '../../config/constants';
+import { logger } from '../logger';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { UserStatsObject } from '../../../shared/types/interfaces';
+import { UserStatsObject } from '../../types/interfaces';
 import { collectBotometerRequest } from './botometerRequestCounter';
 
 const log = logger(__filename);

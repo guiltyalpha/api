@@ -1,12 +1,8 @@
 import { ErrorRequestHandler } from 'express';
 import { JsonWebTokenError } from 'jsonwebtoken';
-import { AuthenticationError } from '../../shared/errors';
-import { BadRequestError } from '../../shared/errors/BadRequestError';
-import { ForbiddenError } from '../../shared/errors/ForbiddenError';
-import { RateLimitError } from '../../shared/errors/RateLimitError';
-import { SocialConnectionError } from '../../shared/errors/SocialConnectionError';
+import { AuthenticationError, BadRequestError, ForbiddenError, SocialConnectionError, RateLimitError } from '../errors';
 
-import { errorToLoggerProps, logger } from '../../shared/logger';
+import { errorToLoggerProps, logger } from '../services/logger';
 
 const log = logger(__filename);
 

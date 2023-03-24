@@ -4,7 +4,7 @@ import { ValidateError } from 'tsoa';
 
 import { getConfig } from '../config';
 import { logger } from '../../shared/logger';
-import { AuthenticationError, OriginError } from '../../shared/errors';
+import { AuthenticationError, OriginError } from '../errors';
 
 const { ANALYTICS_NODE_ENV } = getConfig();
 

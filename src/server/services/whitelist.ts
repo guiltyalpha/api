@@ -5,7 +5,7 @@ import { Candidate } from './../../db/entity/Candidate';
 import { Investor } from '../../db/entity/Investor';
 import { Project } from '../../db/entity/Project';
 
-import { logger } from '../../shared/logger';
+import { logger } from './logger';
 import { AddCandidateToWhitelistDto, CheckCandidateInWhitelistDto } from '../types/dto/WhitelistDto';
 import { createCandidate } from './candidate';
 import { verifyReCaptcha } from './recaptcha';

@@ -3,7 +3,7 @@ import { twitterTokenModel } from '../../../../../db/models/twitterTokenModel';
 import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
-} from '../../../../../shared/types/interfaces/loyalty/tasks';
+} from '../../../../types/interfaces/loyalty/tasks';
 import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
 
 export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {

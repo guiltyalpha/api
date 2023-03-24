@@ -5,7 +5,7 @@ import { Network } from '../../db/entity/Network';
 import { getConfig } from '../../shared/config';
 import { generateS3Path } from './generateS3Path';
 
-import { logger } from '../../shared/logger';
+import { logger } from './logger';
 
 const log = logger(__filename);
 

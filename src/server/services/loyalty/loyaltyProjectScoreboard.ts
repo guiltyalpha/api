@@ -1,8 +1,8 @@
 import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
-import { LoyaltyProjectsScoreboardResponse } from '../../../shared/types/interfaces/loyalty';
-import { IPaginationQuery } from '../../../shared/types/interfaces/common/common.types';
+import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
+import { IPaginationQuery } from '../../types/interfaces/common/common.types';
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
