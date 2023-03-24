@@ -22,15 +22,15 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   if (phoneEntryDto.referralCode != '' && !referrerRefInfo) {
     throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
   }
-  const isAlreadyRegistered = await phoneUserModel.getByPhone(phoneEntryDto.phone);
+  let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
-  if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
-
-  const password = await bcrypt.hash(phoneEntryDto.password, 10);
-  const phoneUser = await phoneUserModel.create({
-    phone: phoneEntryDto.phone,
-    password,
-  });
+  if (!phoneUser) {
+    const password = await bcrypt.hash(phoneEntryDto.password, 10);
+    phoneUser = await phoneUserModel.create({
+      phone: phoneEntryDto.phone,
+      password,
+    });
+  }
 
   log.info(`created new account via phone number, phoneUserId: ${phoneUser.id}`);
   const phoneSingToken = signPhoneToken(phoneUser.id);
@@ -81,7 +81,7 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
   const existedPhoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
   if (existedPhoneUser && existedPhoneUser.investor && existedPhoneUser.investorId) {
-    const isPasswordMatch = phoneEntryDto.password === existedPhoneUser.password;
+    const isPasswordMatch = await bcrypt.compare(phoneEntryDto.password, existedPhoneUser.password);
     if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedPhoneUser.investorId,

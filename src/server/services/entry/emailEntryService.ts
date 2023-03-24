@@ -23,15 +23,16 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
   }
 
-  const isAlreadyRegistered = await checkIsRegistered(emailEntryDto.email);
+  let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
-  if (isAlreadyRegistered) throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+  if (!emailUser) {
+    const password = await bcrypt.hash(emailEntryDto.password, 10);
+    emailUser = await emailUserModel.create({
+      email: emailEntryDto.email,
+      password,
+    });
+  }
 
-  const password = await bcrypt.hash(emailEntryDto.password, 10);
-  const emailUser = await emailUserModel.create({
-    email: emailEntryDto.email,
-    password,
-  });
   log.info(`create new account via email, emailUserId: ${emailUser.id}`);
   const emailSingToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);

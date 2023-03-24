@@ -1,5 +1,6 @@
 import { emailUserModel } from '../../db/models/emailUserModel';
 import { phoneUserModel } from '../../db/models/phoneUserModel';
+import * as bcrypt from 'bcrypt';
 
 import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
 import { twilioApiService } from '../../shared/services/apis/twilioApiService';
@@ -142,13 +143,14 @@ export const resetPasswordService = async (data: ResetPasswordDto) => {
     throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
   }
 
+  const password = await bcrypt.hash(data.newPassword, 10);
   if (type === 'phone') {
-    await phoneUserModel.setPassword(userId, data.newPassword);
+    await phoneUserModel.setPassword(userId, password);
     return {
       success: true,
     };
   } else if (type === 'email') {
-    await emailUserModel.setPassword(userId, data.newPassword);
+    await emailUserModel.setPassword(userId, password);
     return {
       success: true,
     };
