@@ -25,6 +25,10 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
+  if (emailUser && emailUser.confirmed) {
+    throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+  }
+
   if (!emailUser) {
     const password = await bcrypt.hash(emailEntryDto.password, 10);
     emailUser = await emailUserModel.create({
