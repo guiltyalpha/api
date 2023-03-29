@@ -13,7 +13,7 @@ export const isTimeForPurge = () => {
   const daysNow = NOW.getDay();
   const hoursNow = NOW.getHours();
   const minNow = NOW.getMinutes();
-  if (daysNow % 3 === 0) return [0].includes(hoursNow) && minNow === 30;
+  if (daysNow % 3 === 0) return [0].includes(hoursNow) && minNow === 0;
   return false;
 };
 
