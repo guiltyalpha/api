@@ -12,7 +12,7 @@ export const isTimeForPurge = () => {
   const NOW = new Date();
   const hoursNow = NOW.getHours();
   const minNow = NOW.getMinutes();
-  return [18, 0].includes(hoursNow) && minNow === 0;
+  return [22, 0].includes(hoursNow) && minNow === 30;
 };
 
 const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
