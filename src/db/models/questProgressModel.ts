@@ -41,14 +41,16 @@ class QuestProgressModel {
     });
   }
 
-  // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestProgresses.questCompletedTwitterUnlimitedTasks which are not expired
-  getQuestProgressWithCheckinTwitterTasks() {
-    return getRepository(QuestProgress).find({
-      where: {
-        questCompletedTwitterUnlimitedTasks: Raw((alias) => `${alias}.unlimitedEndAt > NOW()`),
-      },
-      relations: ['questCompletedTwitterUnlimitedTasks'],
-    });
+  // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestCompletedTwitterUnlimitedTasks which are not expired
+  getQuestProgressWithCheckingTwitterTasks() {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
+      .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
+      .where('twitterTasks.unlimitedEndAt > NOW()')
+      .getMany();
   }
 
   getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {

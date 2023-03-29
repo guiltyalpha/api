@@ -8,14 +8,14 @@ import { questProgressModel } from '../../../../db/models';
 const log = logger(__filename);
 
 export const updateAdditionalProgramProgress = async () => {
-  const activeCompletedTwitterQuests = await questProgressModel.getQuestProgressWithCheckinTwitterTasks();
+  const activeCompletedTwitterQuests = await questProgressModel.getQuestProgressWithCheckingTwitterTasks();
   const activeCompletedTwitterQuestsTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
   if (isTimeForPurge()) {
     await purgeChangeProgramStatsUsers(activeCompletedTwitterQuests);
   }
 
   const progressesGropedByInvestor = groupProgressByInvestor(activeCompletedTwitterQuestsTasks);
-  tweetAnalyzerService(progressesGropedByInvestor);
+  await tweetAnalyzerService(progressesGropedByInvestor);
 };
 
 export const endAdditionalProgramHandler = async () => {
@@ -25,5 +25,5 @@ export const endAdditionalProgramHandler = async () => {
 
   await purgeAdditionalProgramStatsUsers(endingCompletedTwitterUnlimitedTasks);
   const progressesGropedByInvestor = groupProgressByInvestor(endingCompletedTwitterUnlimitedTasks);
-  tweetAnalyzerService(progressesGropedByInvestor);
+  await tweetAnalyzerService(progressesGropedByInvestor);
 };
