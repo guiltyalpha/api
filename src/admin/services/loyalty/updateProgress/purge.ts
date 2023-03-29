@@ -10,9 +10,11 @@ const log = logger(__filename);
 
 export const isTimeForPurge = () => {
   const NOW = new Date();
+  const daysNow = NOW.getDay();
   const hoursNow = NOW.getHours();
   const minNow = NOW.getMinutes();
-  return [22, 0].includes(hoursNow) && minNow === 30;
+  if (daysNow % 3 === 0) return [0].includes(hoursNow) && minNow === 30;
+  return false;
 };
 
 const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
