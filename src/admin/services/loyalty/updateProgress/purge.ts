@@ -1,8 +1,10 @@
 import { logger } from './../../../../shared/logger';
-import { QuestCompletedTwitterUnlimitedTasks } from '../../../../db/entity';
+import { QuestCompletedTasks, QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
+import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 const log = logger(__filename);
 
@@ -10,7 +12,47 @@ export const isTimeForPurge = () => {
   const NOW = new Date();
   const hoursNow = NOW.getHours();
   const minNow = NOW.getMinutes();
-  return [12, 0].includes(hoursNow) && minNow === 0;
+  return [18, 0].includes(hoursNow) && minNow === 0;
+};
+
+const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
+  if (!questCompletedTasks.questCompletedTasks) return 0;
+  return questCompletedTasks.questCompletedTasks.reduce(
+    (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+    0,
+  );
+};
+
+const updateCompletedTwitterUnlimitedTasks = async (
+  aCompletedTwitterQuestTask: QuestCompletedTwitterUnlimitedTasks,
+) => {
+  aCompletedTwitterQuestTask.unlimitedEarnedPoints = aCompletedTwitterQuestTask.loyaltyTask.points;
+  aCompletedTwitterQuestTask.unlimitedLikesCount = 0;
+  aCompletedTwitterQuestTask.unlimitedReTweetsCount = 0;
+
+  log.info(
+    `purge progressId: ${aCompletedTwitterQuestTask.questProgressId} tweetId: ${aCompletedTwitterQuestTask.tweetId}`,
+  );
+  await questCompletedTwitterUnlimitedTasksModel.update(aCompletedTwitterQuestTask);
+
+  await checkedTwitterUsersStatsHistoryModel.purgeByQuestCompletedUnlimitedTasksId(aCompletedTwitterQuestTask.id);
+};
+
+export const purgeChangeProgramStatsUsers = async (activeCompletedTwitterQuests: QuestProgress[]) => {
+  await Promise.all(
+    activeCompletedTwitterQuests.map(async (aCompletedTwitterQuest) => {
+      if (!aCompletedTwitterQuest.earnedPoints) return;
+      if (!aCompletedTwitterQuest.questCompletedTwitterUnlimitedTasks) return;
+
+      aCompletedTwitterQuest.questCompletedTwitterUnlimitedTasks.map(async (aCompletedTwitterQuestTask) => {
+        if (!aCompletedTwitterQuestTask.unlimitedEarnedPoints) return;
+
+        await updateCompletedTwitterUnlimitedTasks(aCompletedTwitterQuestTask);
+      });
+      aCompletedTwitterQuest.earnedPoints = getSumOfPoints(aCompletedTwitterQuest);
+      await questProgressModel.update(aCompletedTwitterQuest);
+    }),
+  );
 };
 
 export const purgeAdditionalProgramStatsUsers = async (
@@ -23,18 +65,7 @@ export const purgeAdditionalProgramStatsUsers = async (
       const pointsDifferent = Number(
         (aCompletedTwitterQuestTask.unlimitedEarnedPoints - aCompletedTwitterQuestTask.loyaltyTask.points).toFixed(3),
       );
-
-      aCompletedTwitterQuestTask.unlimitedEarnedPoints = aCompletedTwitterQuestTask.loyaltyTask.points;
-      aCompletedTwitterQuestTask.unlimitedLikesCount = 0;
-      aCompletedTwitterQuestTask.unlimitedReTweetsCount = 0;
-
-      log.info(
-        `purge progressId: ${aCompletedTwitterQuestTask.questProgressId} tweetId: ${aCompletedTwitterQuestTask.tweetId}`,
-      );
-      await questCompletedTwitterUnlimitedTasksModel.update(aCompletedTwitterQuestTask);
-
-      await checkedTwitterUsersStatsHistoryModel.purgeByQuestCompletedUnlimitedTasksId(aCompletedTwitterQuestTask.id);
-
+      await updateCompletedTwitterUnlimitedTasks(aCompletedTwitterQuestTask);
       const questProgress = await questProgressModel.getByQuestProgressId(aCompletedTwitterQuestTask.questProgressId);
       if (!questProgress) return;
 
