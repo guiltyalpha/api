@@ -41,6 +41,16 @@ class QuestProgressModel {
     });
   }
 
+  // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestProgresses.questCompletedTwitterUnlimitedTasks which are not expired
+  getQuestProgressWithCheckinTwitterTasks() {
+    return getRepository(QuestProgress).find({
+      where: {
+        questCompletedTwitterUnlimitedTasks: Raw((alias) => `${alias}.unlimitedEndAt > NOW()`),
+      },
+      relations: ['questCompletedTwitterUnlimitedTasks'],
+    });
+  }
+
   getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {
     return getRepository(QuestProgress).find({
       where: {
