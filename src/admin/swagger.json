@@ -1335,6 +1335,9 @@
 						],
 						"nullable": true
 					},
+					"isOnboardingTask": {
+						"type": "boolean"
+					},
 					"videoId": {
 						"type": "string"
 					},
@@ -1343,16 +1346,13 @@
 					},
 					"onboardingDescription": {
 						"type": "string"
-					},
-					"isOnboardingTask": {
-						"type": "boolean"
 					}
 				},
 				"required": [
+					"isOnboardingTask",
 					"videoId",
 					"onboardingTitle",
-					"onboardingDescription",
-					"isOnboardingTask"
+					"onboardingDescription"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1361,6 +1361,9 @@
 				"properties": {
 					"description": {
 						"type": "string"
+					},
+					"isOnboardingTask": {
+						"type": "boolean"
 					},
 					"buttonText": {
 						"type": "string"
@@ -1371,6 +1374,7 @@
 				},
 				"required": [
 					"description",
+					"isOnboardingTask",
 					"buttonText",
 					"linkTitle"
 				],
@@ -5290,8 +5294,7 @@
 					},
 					"sortOrder": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"claimingStartAt": {
 						"type": "string",
@@ -5378,8 +5381,7 @@
 					},
 					"sortOrder": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"claimingStartAt": {
 						"type": "string",
@@ -7675,6 +7677,85 @@
 				}
 			}
 		},
+		"/admin/is-registered/twitter/{twitterUsername}": {
+			"get": {
+				"operationId": "GetUserByTwitterUsername",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"registered": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"registered"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get info whether user is registered",
+				"tags": [
+					"is-registered-by-login-method"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "twitterUsername",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/admin/is-registered/google/{googleUsername}": {
+			"get": {
+				"operationId": "GetUserByGoogleUsername",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"registered": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"registered"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"is-registered-by-login-method"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "googleUsername",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
 		"/admin/sale": {
 			"post": {
 				"operationId": "CreateSale",
@@ -9909,9 +9990,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"isOnboardingTask": {
-														"type": "boolean"
-													},
 													"onboardingDescription": {
 														"type": "string"
 													},
@@ -9920,6 +9998,9 @@
 													},
 													"videoId": {
 														"type": "string"
+													},
+													"isOnboardingTask": {
+														"type": "boolean"
 													},
 													"description": {
 														"type": "number",
@@ -9936,10 +10017,10 @@
 													"points",
 													"title",
 													"id",
-													"isOnboardingTask",
 													"onboardingDescription",
 													"onboardingTitle",
-													"videoId"
+													"videoId",
+													"isOnboardingTask"
 												],
 												"type": "object"
 											},
@@ -9973,6 +10054,9 @@
 													"buttonText": {
 														"type": "string"
 													},
+													"isOnboardingTask": {
+														"type": "boolean"
+													},
 													"description": {
 														"type": "string"
 													}
@@ -9986,6 +10070,7 @@
 													"id",
 													"linkTitle",
 													"buttonText",
+													"isOnboardingTask",
 													"description"
 												],
 												"type": "object"
@@ -10891,9 +10976,6 @@
 													"type": "number",
 													"format": "double"
 												},
-												"isOnboardingTask": {
-													"type": "boolean"
-												},
 												"onboardingDescription": {
 													"type": "string"
 												},
@@ -10902,6 +10984,9 @@
 												},
 												"videoId": {
 													"type": "string"
+												},
+												"isOnboardingTask": {
+													"type": "boolean"
 												},
 												"description": {
 													"type": "number",
@@ -10918,10 +11003,10 @@
 												"points",
 												"title",
 												"id",
-												"isOnboardingTask",
 												"onboardingDescription",
 												"onboardingTitle",
-												"videoId"
+												"videoId",
+												"isOnboardingTask"
 											],
 											"type": "object"
 										},
@@ -10955,6 +11040,9 @@
 												"buttonText": {
 													"type": "string"
 												},
+												"isOnboardingTask": {
+													"type": "boolean"
+												},
 												"description": {
 													"type": "string"
 												}
@@ -10968,6 +11056,7 @@
 												"id",
 												"linkTitle",
 												"buttonText",
+												"isOnboardingTask",
 												"description"
 											],
 											"type": "object"
