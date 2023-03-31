@@ -13,6 +13,8 @@ import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
+import { EmailEntryDto } from '../../types/dto/entry/emailDto';
+import { loginEntryService, registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
 import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
@@ -41,6 +43,9 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
     case EntryTypesEnum.Google:
       return googleEntryService(entryBodyDto as GoogleEntryDto);
 
+    case EntryTypesEnum.Email:
+      return loginEntryService(entryBodyDto as EmailEntryDto);
+
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
   }
@@ -57,4 +62,12 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
   } catch (error) {
     throw new ForbiddenError('Token is expired');
   }
+};
+
+export const entryRegistrationAction = async (emailEntryDto: EmailEntryDto) => {
+  return registrationEntryService(emailEntryDto);
+};
+
+export const entryConfirmRegistrationAction = async (emailToken: string | undefined) => {
+  return registrationConfirmEntryService(emailToken);
 };

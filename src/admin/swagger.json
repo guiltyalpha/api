@@ -827,6 +827,9 @@
 					"googleUser": {
 						"$ref": "#/components/schemas/GoogleUser"
 					},
+					"emailUser": {
+						"$ref": "#/components/schemas/EmailUser"
+					},
 					"twoFactorAuth": {
 						"$ref": "#/components/schemas/TwoFactorAuth"
 					},
@@ -861,6 +864,7 @@
 					"tokensStorage",
 					"referralInfo",
 					"googleUser",
+					"emailUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
 					"questCompletedTwitterUnlimitedTasks"
@@ -2844,6 +2848,43 @@
 					"createdAt",
 					"investor",
 					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"EmailUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"email": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string"
+					},
+					"confirmed": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"email",
+					"password",
+					"confirmed",
+					"createdAt"
 				],
 				"type": "object",
 				"additionalProperties": false

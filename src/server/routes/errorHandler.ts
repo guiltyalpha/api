@@ -11,6 +11,8 @@ import { errorToLoggerProps, logger } from '../../shared/logger';
 const log = logger(__filename);
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
+  console.log('========')
+  console.log(err);
   if (err instanceof JsonWebTokenError && err.name === 'TokenExpiredError') return res.status(401).send();
   if (err instanceof AuthenticationError) return res.status(401).send();
   if (err instanceof ForbiddenError) return res.status(403).send();

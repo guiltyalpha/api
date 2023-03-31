@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { GoogleUser } from '../../db/entity';
+import { GoogleUser } from '../entity';
 
 interface CreateGoogleUserDto {
   googleId: string;
