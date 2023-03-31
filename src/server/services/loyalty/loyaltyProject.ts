@@ -25,13 +25,13 @@ import {
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
+  NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
-  NextPrizePool,
   LoyaltyProjectsScoreboardResponse,
 } from '../../types/interfaces/loyalty';
 

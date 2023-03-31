@@ -7718,6 +7718,85 @@
 				}
 			}
 		},
+		"/admin/is-registered/twitter/{twitterUsername}": {
+			"get": {
+				"operationId": "GetUserByTwitterUsername",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"registered": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"registered"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get info whether user is registered",
+				"tags": [
+					"is-registered-by-login-method"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "twitterUsername",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/admin/is-registered/google/{googleUsername}": {
+			"get": {
+				"operationId": "GetUserByGoogleUsername",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"registered": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"registered"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"is-registered-by-login-method"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "googleUsername",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
 		"/admin/sale": {
 			"post": {
 				"operationId": "CreateSale",
