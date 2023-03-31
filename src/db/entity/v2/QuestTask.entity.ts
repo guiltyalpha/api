@@ -29,6 +29,9 @@ export class QuestTaskEntity {
   @Column({ type: 'enum', enum: LoyaltyTaskType })
   type!: LoyaltyTaskType;
 
+  @Column({ type: 'varchar', nullable: true })
+  description: string;
+
   @Column('jsonb', {
     unique: false,
   })
