@@ -22,6 +22,7 @@ class EmailUserModel {
   getByEmail(email: string) {
     return getRepository(EmailUser).findOne({
       where: { email },
+      relations: ['investor', 'investor.twoFactorAuth'],
     });
   }
 
@@ -41,7 +42,10 @@ class EmailUserModel {
   }
 
   getOneById(id: number) {
-    return getRepository(EmailUser).findOne({ where: { id } });
+    return getRepository(EmailUser).findOne({
+      where: { id },
+      relations: ['investor', 'investor.twoFactorAuth'],
+    });
   }
 
   create(createEmailUserData: CreateEmailUserDto) {

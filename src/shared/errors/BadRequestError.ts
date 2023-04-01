@@ -59,9 +59,9 @@ export const BadRequestTypes = {
     errorCode: 1015,
     message: 'Added referral already have referrals',
   },
-  UserWithEmailAlreadyExist: {
+  UserAlreadyExist: {
     errorCode: 1016,
-    message: 'user with this email already exist',
+    message: 'user already exist',
   },
   UserWithEmailDoesNotExist: {
     errorCode: 1017,
@@ -82,6 +82,18 @@ export const BadRequestTypes = {
   ResetCodeIsNotValid: {
     errorCode: 1021,
     message: 'reset password code is not verified',
+  },
+  UserDoesNotExist: {
+    errorCode: 1022,
+    message: 'user does not exist',
+  },
+  PasswordCanNotBeEmpty: {
+    errorCode: 1023,
+    message: 'password can not be empty',
+  },
+  NotValidDataProvided: {
+    errorCode: 1024,
+    message: 'not valid data provided',
   },
 };
 

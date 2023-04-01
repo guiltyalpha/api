@@ -513,10 +513,10 @@ function getRewardsNextPrizePool(
         ? loyaltyProject.rewards[currentRewardIndex - 1]
         : loyaltyProject.rewards[loyaltyProject.rewards.length - 1];
     if (nextReward) {
-      const nextRawardInvestor = scoreboardInfo.scoreboard.find((socreboardFied) => {
-        return socreboardFied.place === nextReward.endPlace;
+      const nextRewardInvestor = scoreboardInfo.scoreboard.find((scoreboardField) => {
+        return scoreboardField.place === nextReward.endPlace;
       });
-      if (nextRawardInvestor) {
+      if (nextRewardInvestor) {
         nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
           stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
 
@@ -535,7 +535,7 @@ function getRewardsNextPrizePool(
         }
 
         nextPrizePool = {
-          pointsToNextLevel: `${(nextRawardInvestor?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints + 1).toFixed(
+          pointsToNextLevel: `${(nextRewardInvestor?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints + 1).toFixed(
             2,
           )} pnts`,
           rewards: stringRewardsArray.join(' | '),

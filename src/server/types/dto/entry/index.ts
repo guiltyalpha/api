@@ -3,4 +3,5 @@ export enum EntryTypesEnum {
   Discord = 'discord',
   Google = 'google',
   Email = 'email',
+  Phone = 'phone',
 }
