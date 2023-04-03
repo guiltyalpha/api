@@ -286,6 +286,11 @@ export class MainConfigDto {
   @IsString()
   @IsNotEmpty()
   SENDGRID_EMAIL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_EMAIL_TEMPLATE_ID_CONFIRM_REGISTRATION!: string;
 }
 
 type MergedConfig = MainConfigDto;
