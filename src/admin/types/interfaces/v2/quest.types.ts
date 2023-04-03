@@ -8,11 +8,11 @@ export enum QuestTaskType {
   ReferralLink = 'referralLink',
   FollowTwitter = 'followTwitter',
   ReTweetTwitter = 'reTweetTwitter',
-  ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
+  QuoteReTweetTwitter = 'quoteReTweetTwitter',
   MentionTwitter = 'mentionTwitter',
   RoleDiscord = 'roleDiscord',
   JoinDiscord = 'joinDiscord',
   JoinTelegram = 'joinTelegram',
   OpenQuiz = 'openQuiz',
-  PartnerQuote = 'partnerQuote',
+  PartnerQuest = 'partnerQuest',
 }

@@ -21,7 +21,7 @@ export class JoinDiscordTask {
 }
 
 export class OpenQuizTask {
-  @IsNotEmpty({ each: true })
+  @IsString({ each: true })
   answers: string[];
 }
 

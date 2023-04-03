@@ -4,6 +4,7 @@ import { LoyaltyProject } from '../LoyaltyProject';
 import { LoyaltyProjectProgress } from '../LoyaltyProjectProgress';
 import { QuestProgressEntity } from './QuestProgress.entity';
 import { QuestTaskBody } from './QuestTaskBody';
+import { QuestTaskType } from "../../../admin/types/interfaces/v2/quest.types";
 
 @Entity()
 export class QuestTaskEntity {
@@ -26,8 +27,8 @@ export class QuestTaskEntity {
   @Column({ type: 'timestamp', nullable: true })
   endAt?: Date;
 
-  @Column({ type: 'enum', enum: LoyaltyTaskType })
-  type!: LoyaltyTaskType;
+  @Column({ type: 'enum', enum: QuestTaskType })
+  type!: QuestTaskType;
 
   @Column({ type: 'varchar', nullable: true })
   description: string;
