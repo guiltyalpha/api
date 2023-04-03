@@ -1,7 +1,7 @@
 import { getRepository, Repository } from 'typeorm';
 import { QuestProjectEntity } from '../../entity/v2/QuestProject.entity';
 
-class QuestProjectModel {
+export class QuestProjectModel {
   constructor(private readonly questProject: Repository<QuestProjectEntity>) {}
   getActive() {
     return this.questProject
