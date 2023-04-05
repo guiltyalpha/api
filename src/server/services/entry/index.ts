@@ -13,7 +13,16 @@ import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
 import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
+import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
+import {
+  loginEmailEntryService,
+  registrationEmailConfirmEntryService,
+  registrationEmailEntryService,
+} from './emailEntryService';
+import { loginPhoneEntryService } from './phoneEntryService';
 import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
+import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
+import { registrationPhoneEntryService } from './phoneEntryService';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -41,6 +50,12 @@ export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: 
     case EntryTypesEnum.Google:
       return googleEntryService(entryBodyDto as GoogleEntryDto);
 
+    case EntryTypesEnum.Email:
+      return loginEmailEntryService(entryBodyDto as EmailEntryDto);
+
+    case EntryTypesEnum.Phone:
+      return loginPhoneEntryService(entryBodyDto as PhoneEntryDto);
+
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
   }
@@ -57,4 +72,16 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
   } catch (error) {
     throw new ForbiddenError('Token is expired');
   }
+};
+
+export const entryRegistrationAction = async (entryDto: EmailRegistrationDto | PhoneRegistrationDto) => {
+  if (entryDto instanceof EmailRegistrationDto) {
+    return registrationEmailEntryService(entryDto);
+  } else if (entryDto instanceof PhoneRegistrationDto) {
+    return registrationPhoneEntryService(entryDto);
+  }
+};
+
+export const entryConfirmRegistrationAction = async (emailToken: string | undefined) => {
+  return registrationEmailConfirmEntryService(emailToken);
 };

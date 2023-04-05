@@ -26,6 +26,9 @@ export interface ResponseInvestorDto {
   username: string;
   investorCreatingTime: number;
   activeQuests: number;
+  isReferral: boolean;
+  investorId: number;
+  totalQuests: number;
   security: {
     twoFactorAuth: boolean;
     phoneNumber: string | null;
@@ -34,6 +37,7 @@ export interface ResponseInvestorDto {
     twitter: string | null;
     discord: string | null;
     telegram: string | null;
+    email: string | null;
   };
   referralInfo: {
     code: string;

@@ -310,6 +310,7 @@ const models: TsoaRoute.Models = {
             "tokensStorage": {"ref":"TokensStorage","required":true},
             "referralInfo": {"ref":"ReferralInfo","required":true},
             "googleUser": {"ref":"GoogleUser","required":true},
+            "emailUser": {"ref":"EmailUser","required":true},
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
             "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"},"required":true},
@@ -986,6 +987,20 @@ const models: TsoaRoute.Models = {
             "createdAt": {"dataType":"datetime","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "EmailUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "email": {"dataType":"string","required":true},
+            "password": {"dataType":"string","required":true},
+            "confirmed": {"dataType":"boolean","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
         },
         "additionalProperties": false,
     },

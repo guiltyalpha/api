@@ -7,7 +7,7 @@ import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from '../../shared/services/tokenStorage';
-import { telegramUserModel } from '../models/telegramUserModel';
+import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
   discordTokenModel,
   referralInfoModel,
@@ -36,12 +36,15 @@ import { twitterApiService } from '../../shared/services/apis/twitter/twitterApi
 import { discordApiService } from '../../shared/services/apis/discordApiService';
 
 import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
+import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
   const referralInfo = await investorReferralInfoResponce(investor);
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
+
+  const allLoyaltyTasksByInvestorId = await loyaltyTaskModel.getAllLoyaltyTasksByInvestorId(investor.id);
 
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
@@ -59,8 +62,16 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
+      email: investor.emailUser?.email || null,
     },
+    isReferral: isReferal(investor.referralInfo),
+    investorId: investor.id,
+    totalQuests: allLoyaltyTasksByInvestorId.length,
   };
+};
+
+export const isReferal = (referralInfo: ReferralInfo) => {
+  return !!referralInfo.referrer;
 };
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {

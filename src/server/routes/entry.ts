@@ -1,16 +1,30 @@
 import { Router } from 'express';
-
 import { bodyValidator } from '../../shared/helpers/bodyValidator';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
-import { checkEntryAction, entryRefreshToken, getEntryUrl } from '../services/entry';
+import {
+  checkEntryAction,
+  entryConfirmRegistrationAction,
+  entryRefreshToken,
+  entryRegistrationAction,
+  getEntryUrl,
+} from '../services/entry';
+import { checkEmailVerificationStatus } from '../services/entry/emailEntryService';
 import { verify2FAAccessToken } from '../services/entry/jwt';
+import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../services/entry/phoneEntryService';
 import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
 import { Login2FADto } from '../types/dto/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { DiscordEntryDto } from '../types/dto/entry/discordDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
+import {
+  ConfirmTokenDto,
+  PhoneEntryDto,
+  PhoneRegistrationDto,
+  PhoneVerificationDto,
+} from '../types/dto/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
+import { EmailEntryDto, EmailRegistrationDto } from './../types/dto/entry/emailEntryDto';
 
 export const entry = Router();
 
@@ -77,6 +91,64 @@ entry.get('/entry/:entryType', async (req, res, next) => {
   }
 });
 
+entry.post('/entry/registration-email', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(EmailRegistrationDto, req.body);
+    const result = await entryRegistrationAction(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/registration-phone', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(PhoneRegistrationDto, req.body);
+    const result = await entryRegistrationAction(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/verify-phone/retry', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
+    const result = await sendPhoneVerificationCode(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/registration-email/verification-status', async (req, res, next) => {
+  try {
+    const result = await checkEmailVerificationStatus(req.body.confirmToken);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/verify-phone', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(PhoneVerificationDto, req.body);
+    const result = await verifyPhoneEntryService(validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.get('/entry/verify-email/:emailToken', async (req, res, next) => {
+  try {
+    const result = await entryConfirmRegistrationAction(req.params.emailToken);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
 entry.post('/entry/:entryType', async (req, res, next) => {
   try {
     if (
@@ -103,6 +175,10 @@ const validatorHelper = (entryType: EntryTypesEnum, body) => {
       return bodyValidator(DiscordEntryDto, body);
     case EntryTypesEnum.Google:
       return bodyValidator(GoogleEntryDto, body);
+    case EntryTypesEnum.Email:
+      return bodyValidator(EmailEntryDto, body);
+    case EntryTypesEnum.Phone:
+      return bodyValidator(PhoneEntryDto, body);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
