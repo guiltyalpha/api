@@ -5,7 +5,7 @@ import {
   resendResetPasswordVerificationCode,
   sendResetPasswordVerificationCode,
   resetPasswordService,
-} from '../services/resetEmailPassword';
+} from '../services/resetPassword';
 import {
   ResetPasswordVerificationResendDto,
   ResetPasswordVerificationSendDto,
