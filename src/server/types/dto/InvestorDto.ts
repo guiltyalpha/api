@@ -38,6 +38,7 @@ export interface ResponseInvestorProfileDto {
     twitter: string | null;
     discord: string | null;
     telegram: string | null;
+    email: string | null;
   };
   referralInfo: {
     referralProfit: number;
@@ -45,9 +46,9 @@ export interface ResponseInvestorProfileDto {
     referralCode: string;
   } | null;
   questInfo: {
-    questProfit: number,
-    completedQuests: CompletedQuest[],
-    completedTasksNumber: number
+    questProfit: number;
+    completedQuests: CompletedQuest[];
+    completedTasksNumber: number;
   };
   security: {
     twoFactorAuth: boolean;
