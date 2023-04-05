@@ -26,6 +26,9 @@ export interface ResponseInvestorDto {
   username: string;
   investorCreatingTime: number;
   activeQuests: number;
+  isReferral: boolean;
+  investorId: number;
+  totalQuests: number;
   security: {
     twoFactorAuth: boolean;
     phoneNumber: string | null;
