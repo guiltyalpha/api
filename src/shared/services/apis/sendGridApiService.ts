@@ -9,7 +9,7 @@ class SendGridApiService {
   async sendToken(to: string, token: string, frontendDomain: string, referralCode: string) {
     let link = `${frontendDomain}verify-email?token=${token}&email=${to}`;
     if (referralCode) {
-      link = link + `&referral_code=${referralCode};`;
+      link = link + `&referral_code=${referralCode}`;
     }
     const msg = {
       to,
