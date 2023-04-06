@@ -7,7 +7,7 @@ import { createOrReplaceRewards, createRewards } from '../../loyalty/rewards';
 import { QuestTaskService, questTaskService } from '../questTask/questTask.service';
 import { questPartnerProjectModel, QuestPartnerProjectModel } from '../../../../db/models/v2/questPartnerProject.model';
 
-class QuestService {
+export class QuestService {
   constructor(
     private readonly questTaskService: QuestTaskService,
     private readonly questProjectModel: QuestProjectModel,
@@ -55,11 +55,11 @@ class QuestService {
     return project;
   }
 
-  public async getLoyaltyProjects() {
+  public async getQuestProjects() {
     return await questProjectModel.getAll();
   }
 
-  public async getLoyaltyProject(id: QuestProjectEntity['id']) {
+  public async getQuestProject(id: QuestProjectEntity['id']) {
     return await questProjectModel.getById(id);
   }
 

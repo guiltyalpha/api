@@ -10,7 +10,7 @@ import {
 import { Investor } from '../Investor';
 import { LoyaltyProject } from '../LoyaltyProject';
 import { QuestTaskEntity } from './QuestTask.entity';
-import { QuestProgressBody } from "./QuestProgressBody";
+import { QuestProgressBody } from './QuestProgressBody';
 
 @Entity()
 export class QuestProgressEntity {
@@ -65,6 +65,9 @@ export class QuestProgressEntity {
 
   @CreateDateColumn()
   createdDate: Date;
+
+  @Column({ type: 'timestamp', nullable: true })
+  completedAt: Date;
 
   @Column('jsonb', {
     unique: false,

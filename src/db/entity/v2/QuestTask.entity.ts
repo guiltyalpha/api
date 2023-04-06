@@ -1,10 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
-import { LoyaltyProject } from '../LoyaltyProject';
-import { LoyaltyProjectProgress } from '../LoyaltyProjectProgress';
 import { QuestProgressEntity } from './QuestProgress.entity';
 import { QuestTaskBody } from './QuestTaskBody';
-import { QuestTaskType } from "../../../admin/types/interfaces/v2/quest.types";
+import { QuestTaskType } from '../../../admin/types/interfaces/v2/quest.types';
 
 @Entity()
 export class QuestTaskEntity {
@@ -38,15 +35,15 @@ export class QuestTaskEntity {
   })
   body!: QuestTaskBody;
 
-  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
-  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
+  @OneToMany(() => QuestProgressEntity, (lpp) => lpp.questProject)
+  questProjectProgresses!: QuestProgressEntity[];
 
   @OneToMany(() => QuestProgressEntity, (qp) => qp.questProject)
   questProgresses!: QuestProgressEntity[];
 
-  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => QuestProgressEntity, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  project!: LoyaltyProject;
+  project!: QuestProgressEntity;
   @Column({ nullable: false })
   projectId!: number;
 }

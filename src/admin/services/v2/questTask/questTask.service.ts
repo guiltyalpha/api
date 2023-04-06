@@ -1,7 +1,5 @@
 import { QuestTaskBody } from '../../../../db/entity/v2/QuestTaskBody';
-import { LoyaltyProject } from '../../../../db/entity';
 import { QuestTaskEntity } from '../../../../db/entity/v2/QuestTask.entity';
-import { getLoyaltyProject } from '../../loyalty/loyaltyProject';
 import { WrongParameterError } from '../../../errors';
 import { getRepository } from 'typeorm';
 import { Repository } from 'typeorm/repository/Repository';
@@ -9,11 +7,13 @@ import { twitterApiService } from '../../../../shared/services/apis/twitter/twit
 import { QuestProjectEntity } from '../../../../db/entity/v2/QuestProject.entity';
 import { QuestTaskType } from '../../../types/interfaces/v2/quest.types';
 import { CreateQuestTaskDto } from '../../../dto/questTaskBody.dto';
+import { questService, QuestService } from '../quest/quest.service';
 
 export class QuestTaskService {
   constructor(
     private readonly questTaskEntity: Repository<QuestTaskEntity>,
     private readonly questProjectEntity: Repository<QuestProjectEntity>,
+    private readonly questService: QuestService,
   ) {}
 
   questTaskMapping(task: QuestTaskEntity, data) {
@@ -118,9 +118,9 @@ export class QuestTaskService {
     }
   }
 
-  async createQuestTask(loyaltyProjectId: QuestProjectEntity['id'], createTaskDto: CreateQuestTaskDto) {
-    const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-    if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+  async createQuestTask(questProjectId: QuestProjectEntity['id'], createTaskDto: CreateQuestTaskDto) {
+    const questProject = await this.questService.getQuestProject(questProjectId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
     if (createTaskDto.type === QuestTaskType.MentionTwitter && !createTaskDto.userId) {
       createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
@@ -138,16 +138,16 @@ export class QuestTaskService {
     }
 
     const questTask = this.dataToquestTask(createTaskDto);
-    questTask.projectId = loyaltyProjectId;
+    questTask.projectId = questProjectId;
     const savedLoyaltyProject = await this.questTaskEntity.save(questTask);
 
     return { taskId: savedLoyaltyProject.id };
   }
 
   async getPartnerLinkTitle(partnerId: number) {
-    const loyaltyProject = await getRepository(LoyaltyProject).findOne(partnerId);
-    if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
-    return loyaltyProject.linkTitle;
+    const questProject = await this.questProjectEntity.findOne(partnerId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
+    return questProject.linkTitle;
   }
 
   dataToquestTask(createTaskDto: CreateQuestTaskDto) {
@@ -155,11 +155,11 @@ export class QuestTaskService {
   }
 
   async updateQuestTask(
-    loyaltyProjectId: QuestProjectEntity['id'],
+    questProjectId: QuestProjectEntity['id'],
     questTasId: QuestTaskEntity['id'],
     updateTaskDto: CreateQuestTaskDto,
   ) {
-    const questTas = await this.getQuestTaskWithBody(loyaltyProjectId, questTasId);
+    const questTas = await this.getQuestTaskWithBody(questProjectId, questTasId);
 
     if (updateTaskDto.type === QuestTaskType.MentionTwitter && !updateTaskDto.userId && updateTaskDto.username) {
       updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
@@ -176,32 +176,32 @@ export class QuestTaskService {
     return this.questTaskEntity.save(updatedquestTask);
   }
 
-  async getQuestTasks(loyaltyProjectId: QuestProjectEntity['id']) {
-    const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-    if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+  async getQuestTasks(questProjectId: QuestProjectEntity['id']) {
+    const questProject = await this.questService.getQuestProject(questProjectId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
     const questTass = await this.questTaskEntity.find({
       where: {
-        loyaltyProjectId,
+        questProjectId,
       },
     });
 
     return questTass.map((aTask) => this.questTaskBodyMapping(aTask));
   }
 
-  async getQuestTask(loyaltyProjectId: LoyaltyProject['id'], questTasId: QuestTaskEntity['id']) {
-    const questTas = await this.getQuestTaskWithBody(loyaltyProjectId, questTasId);
+  async getQuestTask(questProjectId: QuestProjectEntity['id'], questTasId: QuestTaskEntity['id']) {
+    const questTas = await this.getQuestTaskWithBody(questProjectId, questTasId);
 
     return this.questTasBodyMapping(questTas);
   }
 
-  async getQuestTaskWithBody(loyaltyProjectId: QuestProjectEntity['id'], questTasId: QuestTaskEntity['id']) {
-    const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-    if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+  async getQuestTaskWithBody(questProjectId: QuestProjectEntity['id'], questTasId: QuestTaskEntity['id']) {
+    const questProject = await this.questService.getQuestProject(questProjectId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
     const questTas = await this.questTaskEntity.findOne({
       where: {
-        loyaltyProjectId,
+        questProjectId,
         id: questTasId,
       },
     });
@@ -246,4 +246,8 @@ export class QuestTaskService {
   }
 }
 
-export const questTaskService = new QuestTaskService(getRepository(QuestTaskEntity), getRepository(QuestProjectEntity));
+export const questTaskService = new QuestTaskService(
+  getRepository(QuestTaskEntity),
+  getRepository(QuestProjectEntity),
+  questService,
+);

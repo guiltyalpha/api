@@ -2,7 +2,7 @@ import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security }
 import { QuestTaskService, questTaskService } from './questTask.service';
 import { CreateQuestTaskDto } from '../../../dto/questTaskBody.dto';
 
-@Route('admin/loyalty-project/:projectId/loyalty-task')
+@Route('/v2/admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
 @Security('jwt')
 export class QuestTaskController extends Controller {
