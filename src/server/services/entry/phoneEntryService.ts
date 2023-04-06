@@ -31,6 +31,8 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
       phone: phoneEntryDto.phone,
       password,
     });
+  } else if (phoneUser && phoneUser.confirmed) {
+    throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
   }
   log.info(`created new account via phone number, phoneUserId: ${phoneUser.id}`);
   const phoneSingToken = signPhoneToken(phoneUser.id);
