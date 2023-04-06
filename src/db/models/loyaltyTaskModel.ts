@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { Investor, LoyaltyTask } from '../../db/entity';
+import { LoyaltyTask, QuestProgress } from '../../db/entity';
 class LoyaltyTaskModel {
   getByLoyaltyTaskId(loyaltyTaskId: number) {
     return getRepository(LoyaltyTask).findOne({
@@ -9,13 +9,13 @@ class LoyaltyTaskModel {
   }
 
   async getAllLoyaltyTasksByInvestorId(investorId: number) {
-    const loyaltyProjects = await getRepository(Investor)
-      .createQueryBuilder('investor')
-      .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
-      .where(`investor.id = ${investorId}`)
-      .getOneOrFail();
+    const loyaltyProjects = await getRepository(QuestProgress)
+      .createQueryBuilder('QuestProgress')
+      .select('DISTINCT QuestProgress.loyaltyProjectId', 'loyaltyProjectId')
+      .where(`QuestProgress.investorId = ${investorId}`)
+      .getRawMany();
 
-    const loyaltyProjectIds = loyaltyProjects.loyaltyProjectProgresses.map((progress) => progress.loyaltyProjectId);
+    const loyaltyProjectIds = loyaltyProjects.map((progress) => progress.loyaltyProjectId);
 
     const allLoyaltyTasksByInvestorId = await getRepository(LoyaltyTask)
       .createQueryBuilder('loyaltyTask')
