@@ -131,7 +131,7 @@ describe('test index project progresses updating', () => {
         unlimitedQuestProgressId: questProgress.id,
         unlimitedLikesCount: 1,
         unlimitedReTweetsCount: 1,
-        unlimitedEndAt: '2023-04-01 00:00:00',
+        unlimitedEndAt: '2023-04-10 00:00:00',
         questProgressId: questProgress.id,
         loyaltyTaskId: loyaltyTaskTwitter.id,
         investorId: investor.investor.id,
@@ -145,9 +145,8 @@ describe('test index project progresses updating', () => {
       questCompletedTwitterUnlimitedTasksId: questCompletedTwitterUnlimitedTasks.id,
     });
     const quests = await questProgressModel.getQuestProgressWithCheckingTwitterTasks();
-    console.log(quests[0]);
-    //const testActiveCompletedTwitterQuestsTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
-    // expect(testActiveCompletedTwitterQuestsTasks).toEqual(quests[0].questCompletedTwitterUnlimitedTasks);
+    const testActiveCompletedTwitterQuestsTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+    expect(testActiveCompletedTwitterQuestsTasks).toEqual(quests[0].questCompletedTwitterUnlimitedTasks);
     await purgeChangeProgramStatsUsers(quests);
     const updatedQuestProgress = await questProgressModel.getByQuestProgressId(questProgress.id);
     expect(updatedQuestProgress).toBeDefined();
