@@ -17,12 +17,27 @@ export const isTimeForPurge = () => {
   return false;
 };
 
-const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
-  if (!questCompletedTasks.questCompletedTasks) return 0;
-  return questCompletedTasks.questCompletedTasks.reduce(
-    (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
-    0,
-  );
+export const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
+  let newPoints = 0;
+  if (questCompletedTasks.questCompletedTwitterUnlimitedTasks) {
+    newPoints = questCompletedTasks.questCompletedTwitterUnlimitedTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  if (questCompletedTasks.questCompletedFulfilledTasks) {
+    newPoints = questCompletedTasks.questCompletedFulfilledTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  if (questCompletedTasks.questCompletedTasks) {
+    newPoints = questCompletedTasks.questCompletedTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  return newPoints;
 };
 
 const updateCompletedTwitterUnlimitedTasks = async (
