@@ -14,23 +14,23 @@ export const addLastCompletedAt = async () => {
     .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'completedFulfilledTask')
     .where(
       `completedTask.completedAt = (
-      SELECT MAX(completedTaskInner.completedAt)
+      SELECT MAX(completedTask.completedAt)
       FROM quest_completed_tasks completedTaskInner
-      WHERE completedTaskInner.questProgressId = questProgress.id
+      WHERE completedTask.questProgressId = questProgress.id
     )`,
     )
     .andWhere(
       `completedTwitterUnlimitedTask.completedAt = (
-      SELECT MAX(completedTwitterUnlimitedTaskInner.completedAt)
+      SELECT MAX(completedTwitterUnlimitedTask.completedAt)
       FROM quest_completed_twitter_unlimited_tasks completedTwitterUnlimitedTaskInner
-      WHERE completedTwitterUnlimitedTaskInner.questProgressId = questProgress.id
+      WHERE completedTwitterUnlimitedTask.questProgressId = questProgress.id
     )`,
     )
     .andWhere(
       `completedFulfilledTask.completedAt = (
-      SELECT MAX(completedFulfilledTaskInner.completedAt)
+      SELECT MAX(completedFulfilledTask.completedAt)
       FROM quest_completed_fulfilled_tasks completedFulfilledTaskInner
-      WHERE completedFulfilledTaskInner.questProgressId = questProgress.id
+      WHERE completedFulfilledTask.questProgressId = questProgress.id
     )`,
     )
     .andWhere('completedTwitterUnlimitedTask.unlimitedEndAt > NOW()')
