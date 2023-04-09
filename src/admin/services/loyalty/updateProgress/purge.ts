@@ -1,10 +1,8 @@
 import { logger } from '../../logger';
-import { QuestCompletedTasks, QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../../db/entity';
+import { QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
-import { questProgressModel } from '../../../../db/models/questProgressModel';
-import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
-import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
+import { questProgressModel } from '../../../../db/models';
 
 const log = logger(__filename);
 
