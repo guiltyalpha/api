@@ -7,7 +7,9 @@ import { questProgressModel } from '../../../../db/models';
 const log = logger(__filename);
 
 export const isTimeForPurge = () => {
-  return new Date().getMinutes() === 15;
+  const NOW = new Date();
+  const minNow = NOW.getMinutes();
+  return minNow === 40;
 };
 
 export const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
