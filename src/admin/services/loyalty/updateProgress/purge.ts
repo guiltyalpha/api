@@ -11,7 +11,7 @@ const log = logger(__filename);
 export const isTimeForPurge = () => {
   const NOW = new Date();
   const minNow = NOW.getMinutes();
-  return minNow === 15;
+  return minNow === 40;
 };
 
 export const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
