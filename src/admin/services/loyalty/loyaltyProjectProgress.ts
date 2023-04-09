@@ -12,33 +12,23 @@ export const addLastCompletedAt = async () => {
     .leftJoinAndSelect('questProgress.questCompletedTasks', 'completedTask')
     .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'completedTwitterUnlimitedTask')
     .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'completedFulfilledTask')
-    .andWhere((qb) => {
-      const subQuery = qb
-        .subQuery()
-        .select('MAX(completedTask.completedAt)', 'maxCompletedTask')
-        .from('quest_completed_tasks', 'completedTaskInner')
-        .where('completedTaskInner.questProgressId = questProgress.id')
-        .getQuery();
-      return `completedTask.completedAt = (${subQuery})`;
-    })
-    .andWhere((qb) => {
-      const subQuery = qb
-        .subQuery()
-        .select('MAX(completedTwitterUnlimitedTask.completedAt)', 'maxCompletedTwitterUnlimitedTask')
-        .from('quest_completed_twitter_unlimited_tasks', 'completedTwitterUnlimitedTaskInner')
-        .where('completedTwitterUnlimitedTaskInner.questProgressId = questProgress.id')
-        .getQuery();
-      return `completedTwitterUnlimitedTask.completedAt = (${subQuery})`;
-    })
-    .andWhere((qb) => {
-      const subQuery = qb
-        .subQuery()
-        .select('MAX(completedFulfilledTask.completedAt)', 'maxCompletedFulfilledTask')
-        .from('quest_completed_fulfilled_tasks', 'completedFulfilledTaskInner')
-        .where('completedFulfilledTaskInner.questProgressId = questProgress.id')
-        .getQuery();
-      return `completedFulfilledTask.completedAt = (${subQuery})`;
-    })
+    .select(
+      `
+    questProgress.*,
+    (SELECT MAX(completedTask.completedAt)
+     FROM quest_completed_tasks completedTaskInner
+     WHERE completedTaskInner.questProgressId = questProgress.id
+    ) as maxCompletedTaskCompletedAt,
+    (SELECT MAX(completedTwitterUnlimitedTask.completedAt)
+     FROM quest_completed_twitter_unlimited_tasks completedTwitterUnlimitedTaskInner
+     WHERE completedTwitterUnlimitedTaskInner.questProgressId = questProgress.id
+    ) as maxCompletedTwitterUnlimitedTaskCompletedAt,
+    (SELECT MAX(completedFulfilledTask.completedAt)
+     FROM quest_completed_fulfilled_tasks completedFulfilledTaskInner
+     WHERE completedFulfilledTaskInner.questProgressId = questProgress.id
+    ) as maxCompletedFulfilledTaskCompletedAt
+  `,
+    )
     .andWhere('completedTwitterUnlimitedTask.unlimitedEndAt > NOW()')
     .getMany();
 
