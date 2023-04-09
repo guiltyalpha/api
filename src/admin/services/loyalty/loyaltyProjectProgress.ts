@@ -20,7 +20,7 @@ export const addLastCompletedAt = async () => {
 
     if (progress.questCompletedTasks && progress.questCompletedTasks[0]) {
       completedTaskTime = await getRepository(QuestCompletedTasks)
-        .createQueryBuilder()
+        .createQueryBuilder('completedTask')
         .select('MAX(completedTask.completedAt)', 'maxCompletedAt')
         .where('completedTask.questProgressId = :questProgressId', { questProgressId: progress.id })
         .getRawOne();
@@ -28,7 +28,7 @@ export const addLastCompletedAt = async () => {
 
     if (progress.questCompletedTwitterUnlimitedTasks && progress.questCompletedTwitterUnlimitedTasks[0]) {
       completedTwitterUnlimitedTaskTime = await getRepository(QuestCompletedTwitterUnlimitedTasks)
-        .createQueryBuilder()
+        .createQueryBuilder('completedTwitterUnlimitedTask')
         .select('MAX(completedTwitterUnlimitedTask.completedAt)', 'maxCompletedAt')
         .where('completedTwitterUnlimitedTask.questProgressId = :questProgressId', { questProgressId: progress.id })
         .getRawOne();
@@ -36,7 +36,7 @@ export const addLastCompletedAt = async () => {
 
     if (progress.questCompletedFulfilledTasks && progress.questCompletedFulfilledTasks[0]) {
       completedFulfilledTaskTime = await getRepository(QuestCompletedTwitterUnlimitedTasks)
-        .createQueryBuilder()
+        .createQueryBuilder('completedFulfilledTask')
         .select('MAX(completedFulfilledTask.completedAt)', 'maxCompletedAt')
         .where('completedFulfilledTask.questProgressId = :questProgressId', { questProgressId: progress.id })
         .getRawOne();
