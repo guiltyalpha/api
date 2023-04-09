@@ -12,32 +12,35 @@ export const addLastCompletedAt = async () => {
     .leftJoinAndSelect('questProgress.questCompletedTasks', 'completedTask')
     .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'completedTwitterUnlimitedTask')
     .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'completedFulfilledTask')
-    .where(
-      `completedTask.completedAt = (
-      SELECT MAX(completedTask.completedAt)
-      FROM quest_completed_tasks completedTaskInner
-      WHERE completedTask.questProgressId = questProgress.id
-    )`,
-    )
-    .andWhere(
-      `completedTwitterUnlimitedTask.completedAt = (
-      SELECT MAX(completedTwitterUnlimitedTask.completedAt)
-      FROM quest_completed_twitter_unlimited_tasks completedTwitterUnlimitedTaskInner
-      WHERE completedTwitterUnlimitedTask.questProgressId = questProgress.id
-    )`,
-    )
-    .andWhere(
-      `completedFulfilledTask.completedAt = (
-      SELECT MAX(completedFulfilledTask.completedAt)
-      FROM quest_completed_fulfilled_tasks completedFulfilledTaskInner
-      WHERE completedFulfilledTask.questProgressId = questProgress.id
-    )`,
-    )
+    .andWhere((qb) => {
+      const subQuery = qb
+        .subQuery()
+        .select('MAX(completedTask.completedAt)', 'maxCompletedTask')
+        .from('quest_completed_tasks', 'completedTaskInner')
+        .where('completedTaskInner.questProgressId = questProgress.id')
+        .getQuery();
+      return `completedTask.completedAt = (${subQuery})`;
+    })
+    .andWhere((qb) => {
+      const subQuery = qb
+        .subQuery()
+        .select('MAX(completedTwitterUnlimitedTask.completedAt)', 'maxCompletedTwitterUnlimitedTask')
+        .from('quest_completed_twitter_unlimited_tasks', 'completedTwitterUnlimitedTaskInner')
+        .where('completedTwitterUnlimitedTaskInner.questProgressId = questProgress.id')
+        .getQuery();
+      return `completedTwitterUnlimitedTask.completedAt = (${subQuery})`;
+    })
+    .andWhere((qb) => {
+      const subQuery = qb
+        .subQuery()
+        .select('MAX(completedFulfilledTask.completedAt)', 'maxCompletedFulfilledTask')
+        .from('quest_completed_fulfilled_tasks', 'completedFulfilledTaskInner')
+        .where('completedFulfilledTaskInner.questProgressId = questProgress.id')
+        .getQuery();
+      return `completedFulfilledTask.completedAt = (${subQuery})`;
+    })
     .andWhere('completedTwitterUnlimitedTask.unlimitedEndAt > NOW()')
     .getMany();
-
-  // i need code which will get max completedAt from completedTass[0].completedAt, completedUnlimitedTwitterTasks[0].completedAt, completedFulfilledTasks[0].completedAt
-  // without using Math.max() only with comparing dates, completedAt is a date type
 
   for (const progress of progresses) {
     let completedTaskTime = new Date(0);
