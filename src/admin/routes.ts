@@ -311,6 +311,7 @@ const models: TsoaRoute.Models = {
             "referralInfo": {"ref":"ReferralInfo","required":true},
             "googleUser": {"ref":"GoogleUser","required":true},
             "emailUser": {"ref":"EmailUser","required":true},
+            "phoneUser": {"ref":"PhoneUser","required":true},
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
             "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"},"required":true},
@@ -642,6 +643,7 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectId": {"dataType":"double","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
+            "lastCompletedAt": {"dataType":"datetime","required":true},
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"}},
@@ -996,6 +998,21 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "email": {"dataType":"string","required":true},
+            "password": {"dataType":"string","required":true},
+            "confirmed": {"dataType":"boolean","required":true},
+            "isResetPasswordVerified": {"dataType":"boolean","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "PhoneUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "phone": {"dataType":"string","required":true},
             "password": {"dataType":"string","required":true},
             "confirmed": {"dataType":"boolean","required":true},
             "createdAt": {"dataType":"datetime","required":true},
@@ -3875,6 +3892,31 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getLoyaltyProjectRewards.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/loyalty-project-progresses/addLastCompletedAt',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectProgressesController.prototype.addLastCompletedAt)),
+
+            function LoyaltyProjectProgressesController_addLastCompletedAt(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectProgressesController();
+
+
+              const promise = controller.addLastCompletedAt.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
