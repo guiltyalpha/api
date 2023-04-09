@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { QuestProgress } from '../../../db/entity';
+import { QuestCompletedTasks, QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../db/entity';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
@@ -9,57 +9,49 @@ import { decryptData } from '../../../shared/crypto';
 export const addLastCompletedAt = async () => {
   const progresses = await getRepository(QuestProgress)
     .createQueryBuilder('questProgress')
-    .leftJoinAndSelect('questProgress.questCompletedTasks', 'completedTask')
-    .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'completedTwitterUnlimitedTask')
-    .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'completedFulfilledTask')
-    .select(
-      `
-    questProgress.*,
-    (SELECT MAX(completedTask.completedAt)
-     FROM quest_completed_tasks completedTaskInner
-     WHERE completedTaskInner.questProgressId = questProgress.id
-    ) as maxCompletedTaskCompletedAt,
-    (SELECT MAX(completedTwitterUnlimitedTask.completedAt)
-     FROM quest_completed_twitter_unlimited_tasks completedTwitterUnlimitedTaskInner
-     WHERE completedTwitterUnlimitedTaskInner.questProgressId = questProgress.id
-    ) as maxCompletedTwitterUnlimitedTaskCompletedAt,
-    (SELECT MAX(completedFulfilledTask.completedAt)
-     FROM quest_completed_fulfilled_tasks completedFulfilledTaskInner
-     WHERE completedFulfilledTaskInner.questProgressId = questProgress.id
-    ) as maxCompletedFulfilledTaskCompletedAt
-  `,
-    )
-    .andWhere('completedTwitterUnlimitedTask.unlimitedEndAt > NOW()')
+    .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
+    .where('twitterTasks.unlimitedEndAt > NOW()')
     .getMany();
-
   for (const progress of progresses) {
-    let completedTaskTime = new Date(0);
-    let completedTwitterUnlimitedTaskTime = new Date(0);
-    let completedFulfilledTaskTime = new Date(0);
+    let completedTaskTime: Date | undefined = new Date(0);
+    let completedTwitterUnlimitedTaskTime: Date | undefined = new Date(0);
+    let completedFulfilledTaskTime: Date | undefined = new Date(0);
     let lastCompletedAt = new Date(0);
 
     if (progress.questCompletedTasks && progress.questCompletedTasks[0]) {
-      completedTaskTime = progress.questCompletedTasks[0].completedAt;
+      completedTaskTime = await getRepository(QuestCompletedTasks)
+        .createQueryBuilder()
+        .select('MAX(completedTask.completedAt)', 'maxCompletedAt')
+        .where('completedTask.questProgressId = :questProgressId', { questProgressId: progress.id })
+        .getRawOne();
     }
 
     if (progress.questCompletedTwitterUnlimitedTasks && progress.questCompletedTwitterUnlimitedTasks[0]) {
-      completedTwitterUnlimitedTaskTime = progress.questCompletedTwitterUnlimitedTasks[0].completedAt;
+      completedTwitterUnlimitedTaskTime = await getRepository(QuestCompletedTwitterUnlimitedTasks)
+        .createQueryBuilder()
+        .select('MAX(completedTwitterUnlimitedTask.completedAt)', 'maxCompletedAt')
+        .where('completedTwitterUnlimitedTask.questProgressId = :questProgressId', { questProgressId: progress.id })
+        .getRawOne();
     }
 
     if (progress.questCompletedFulfilledTasks && progress.questCompletedFulfilledTasks[0]) {
-      completedFulfilledTaskTime = progress.questCompletedFulfilledTasks[0].completedAt;
+      completedFulfilledTaskTime = await getRepository(QuestCompletedTwitterUnlimitedTasks)
+        .createQueryBuilder()
+        .select('MAX(completedFulfilledTask.completedAt)', 'maxCompletedAt')
+        .where('completedFulfilledTask.questProgressId = :questProgressId', { questProgressId: progress.id })
+        .getRawOne();
     }
 
-    if (completedTaskTime > lastCompletedAt) {
-      lastCompletedAt = completedTaskTime;
+    if (completedTaskTime) {
+      if (completedTaskTime > lastCompletedAt) lastCompletedAt = completedTaskTime;
     }
 
-    if (completedTwitterUnlimitedTaskTime > lastCompletedAt) {
-      lastCompletedAt = completedTwitterUnlimitedTaskTime;
+    if (completedTwitterUnlimitedTaskTime) {
+      if (completedTwitterUnlimitedTaskTime > lastCompletedAt) lastCompletedAt = completedTwitterUnlimitedTaskTime;
     }
 
-    if (completedFulfilledTaskTime > lastCompletedAt) {
-      lastCompletedAt = completedFulfilledTaskTime;
+    if (completedFulfilledTaskTime) {
+      if (completedFulfilledTaskTime > lastCompletedAt) lastCompletedAt = completedFulfilledTaskTime;
     }
 
     if (progress.lastCompletedAt !== lastCompletedAt) {
