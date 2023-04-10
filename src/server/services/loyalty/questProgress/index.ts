@@ -9,10 +9,9 @@ export const saveQuestProgress = async (investor: Investor, loyaltyTask: Loyalty
   const taskAlreadyInDone = await isTaskAlreadyInDone(questProgress.id, loyaltyTask);
   if (taskAlreadyInDone) return;
 
-  const completedAt = await scoringTask(questProgress, loyaltyTask, requestBody);
+  await scoringTask(questProgress, loyaltyTask, requestBody);
 
   questProgress.earnedPoints += loyaltyTask.points;
-  if (completedAt) questProgress.lastCompletedAt = completedAt;
 
   await questProgressModel.update(questProgress);
 

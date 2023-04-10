@@ -6,7 +6,6 @@ import {
   Investor,
   LoyaltyProject,
   LoyaltyTask,
-  QuestCompletedFulfilledTasks,
   QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
@@ -19,7 +18,7 @@ import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../assets/loyalt
 import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
 import { questProgressModel } from '../../src/db/models';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../src/db/models/questCompletedTwitterUnlimitedTasksModel';
-import { getSumOfPoints, purgeChangeProgramStatsUsers } from '../../src/admin/services/loyalty/updateProgress/purge';
+import { purgeChangeProgramStatsUsers } from '../../src/admin/services/loyalty/updateProgress/purge';
 
 describe('test index project progresses updating', () => {
   let connection: Connection;
@@ -61,11 +60,11 @@ describe('test index project progresses updating', () => {
       LoyaltyProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
-    const loyaltyTaskTwitter = await db.save<LoyaltyTask>(
+    const loyaltyTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
       createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
-    const loyaltyTaskFulfilled = await db.save<LoyaltyTask>(
+    const loyaltyTask2 = await db.save<LoyaltyTask>(
       LoyaltyTask,
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
@@ -103,11 +102,16 @@ describe('test index project progresses updating', () => {
       createdAt: new Date(),
     });
 
-    await db.save<QuestCompletedFulfilledTasks>(QuestCompletedFulfilledTasks, {
-      answer: 'answer',
+    await db.save<QuestCompletedTasks>(QuestCompletedTasks, {
       completedAt: '2023-02-02 16:21:55.094',
       questProgressId: questProgress.id,
-      loyaltyTaskId: loyaltyTaskFulfilled.id,
+      loyaltyTaskId: loyaltyTask.id,
+    });
+
+    await db.save<QuestCompletedTasks>(QuestCompletedTasks, {
+      completedAt: '2023-02-02 16:21:55.094',
+      questProgressId: questProgress.id,
+      loyaltyTaskId: loyaltyTask2.id,
     });
 
     await db.save<QuestCompletedTasks>(QuestCompletedTasks, {
@@ -131,9 +135,9 @@ describe('test index project progresses updating', () => {
         unlimitedQuestProgressId: questProgress.id,
         unlimitedLikesCount: 1,
         unlimitedReTweetsCount: 1,
-        unlimitedEndAt: '2023-04-10 00:00:00',
+        unlimitedEndAt: '2023-04-01 00:00:00',
         questProgressId: questProgress.id,
-        loyaltyTaskId: loyaltyTaskTwitter.id,
+        loyaltyTaskId: loyaltyTask.id,
         investorId: investor.investor.id,
       },
     );
