@@ -38,9 +38,6 @@ export class QuestProgress {
   @Column({ nullable: false })
   investorId!: number;
 
-  @Column()
-  lastCompletedAt!: Date;
-
   @UpdateDateColumn()
   updatedDate!: Date;
 
