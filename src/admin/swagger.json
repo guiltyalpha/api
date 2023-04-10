@@ -9122,26 +9122,6 @@
 				]
 			}
 		},
-		"/admin/loyalty-project-progresses/addLastCompletedAt": {
-			"post": {
-				"operationId": "AddLastCompletedAt",
-				"responses": {
-					"204": {
-						"description": "No content"
-					}
-				},
-				"description": "writeCreatingDate",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
 		"/admin/loyalty-project-progresses/write-creating-date": {
 			"post": {
 				"operationId": "ReWrite",
@@ -9150,6 +9130,7 @@
 						"description": "No content"
 					}
 				},
+				"description": "writeCreatingDate",
 				"tags": [
 					"loyalty-project"
 				],

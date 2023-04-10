@@ -1,6 +1,6 @@
 import { Controller, Path, Get, Route, Tags, Security, Post } from 'tsoa';
 
-import { addLastCompletedAt, getLoyaltyProjectProgresses } from '../../../services/loyalty/loyaltyProjectProgress';
+import { getLoyaltyProjectProgresses } from '../../../services/loyalty/loyaltyProjectProgress';
 import { updateTrendingLoyaltyProjects } from '../../../services/loyalty/loyaltyProjectTrending';
 import { writeCreatingDate } from '../../../services/loyalty/writeCreatingDate';
 
@@ -11,11 +11,6 @@ export class LoyaltyProjectProgressesController extends Controller {
   /**
    * writeCreatingDate
    */
-
-  @Post('/addLastCompletedAt')
-  public addLastCompletedAt() {
-    return addLastCompletedAt();
-  }
 
   @Post('/write-creating-date')
   public reWrite() {
