@@ -6,7 +6,7 @@ import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
 import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
 import { createInvestor } from '../investor';
-import { signEmailToken, verifyEmailToken } from './jwt';
+import { signEmailToken, verifyEmailToken, signEmailRegistrationToken, verifyEmailRegistrationToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { referralInfoModel } from '../../../db/models';
@@ -38,6 +38,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   log.info(`create new account via email, emailUserId: ${emailUser.id}`);
   const emailSingToken = signEmailToken(emailUser.id);
+  const confirmToken = signEmailRegistrationToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
     await sendGridApiService.sendToken(
@@ -47,7 +48,8 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
       emailEntryDto.referralCode,
     );
     return {
-      confirmToken: emailSingToken,
+      // confirmToken is used in /entry/registration-email/verification-status
+      confirmToken,
       flow: 'create',
       email: emailEntryDto.email,
     };
@@ -97,11 +99,11 @@ export const registrationEmailConfirmEntryService = async (emailToken: string | 
   }
 };
 
-export const checkEmailVerificationStatus = async (emailToken: string) => {
-  if (!emailToken) {
+export const checkEmailVerificationStatus = async (confirmToken: string) => {
+  if (!confirmToken) {
     throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
   }
-  const { emailUserId } = verifyEmailToken(emailToken);
+  const { emailUserId } = verifyEmailRegistrationToken(confirmToken);
 
   const emailUser = await emailUserModel.getOneById(emailUserId);
 
