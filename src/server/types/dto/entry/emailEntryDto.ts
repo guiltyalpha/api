@@ -23,6 +23,10 @@ export class EmailRegistrationDto {
   @Expose()
   @IsString()
   referralCode!: string;
+
+  @Expose()
+  @IsString()
+  reCaptchaToken!: string;
 }
 
 export class EmailUserVerificationTokenDto {

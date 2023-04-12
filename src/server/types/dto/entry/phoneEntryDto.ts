@@ -23,6 +23,10 @@ export class PhoneRegistrationDto {
   @Expose()
   @IsString()
   referralCode!: string;
+
+  @Expose()
+  @IsString()
+  reCaptchaToken!: string;
 }
 
 export class PhoneVerificationDto {
