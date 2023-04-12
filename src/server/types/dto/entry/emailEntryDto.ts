@@ -26,7 +26,8 @@ export class EmailRegistrationDto {
 
   @Expose()
   @IsString()
-  reCaptchaToken!: string;
+  @IsOptional()
+  reCaptchaToken?: string;
 }
 
 export class EmailUserVerificationTokenDto {
