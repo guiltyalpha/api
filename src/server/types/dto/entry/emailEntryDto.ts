@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { IsEmail, IsString } from 'class-validator';
+import { IsEmail, IsOptional, IsString } from 'class-validator';
 
 export class EmailEntryDto {
   @Expose()
@@ -23,4 +23,16 @@ export class EmailRegistrationDto {
   @Expose()
   @IsString()
   referralCode!: string;
+}
+
+export class EmailUserVerificationTokenDto {
+  @Expose()
+  @IsString()
+  @IsOptional()
+  confirmToken?: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  emailToken?: string;
 }
