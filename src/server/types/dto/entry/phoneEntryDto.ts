@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class PhoneEntryDto {
   @Expose()
@@ -23,6 +23,11 @@ export class PhoneRegistrationDto {
   @Expose()
   @IsString()
   referralCode!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  reCaptchaToken?: string;
 }
 
 export class PhoneVerificationDto {

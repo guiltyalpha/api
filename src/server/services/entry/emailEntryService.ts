@@ -4,7 +4,11 @@ import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequ
 import { logger } from '../../../shared/logger';
 import { sendGridApiService } from '../../../shared/services/apis/sendGridApiService';
 import { getConfig } from '../../config';
-import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
+import {
+  EmailEntryDto,
+  EmailRegistrationDto,
+  EmailUserVerificationTokenDto,
+} from '../../types/dto/entry/emailEntryDto';
 import { createInvestor } from '../investor';
 import { signEmailToken, verifyEmailToken, signEmailRegistrationToken, verifyEmailRegistrationToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
@@ -96,11 +100,21 @@ export const registrationEmailConfirmEntryService = async (emailToken: string | 
   }
 };
 
-export const checkEmailVerificationStatus = async (confirmToken: string) => {
-  if (!confirmToken) {
+export const checkEmailVerificationStatus = async (data: EmailUserVerificationTokenDto) => {
+  if (!data) {
     throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
   }
-  const { emailUserId } = verifyEmailRegistrationToken(confirmToken);
+
+  let emailUserId;
+  if (data.confirmToken) {
+    const { emailUserId: userId } = verifyEmailRegistrationToken(data.confirmToken);
+    emailUserId = userId;
+  } else if (data.emailToken) {
+    const { emailUserId: userId } = verifyEmailToken(data.emailToken);
+    emailUserId = userId;
+  } else {
+    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+  }
 
   const emailUser = await emailUserModel.getOneById(emailUserId);
 
