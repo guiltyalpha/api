@@ -1,9 +1,9 @@
-import { LoyaltyTask } from '../../../../../db/entity';
+import { QuestTask } from '../../../../../db/entity';
 import { questProgressModel } from '../../../../../db/models/questProgressModel';
 import { PartnerTask } from '../../../../types/interfaces/loyalty';
 import { PartnerLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
-export const isPartnerLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+export const isPartnerLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
 
   const result = await isCompletedPartnerTasks(investorId, loyaltyTaskBody.partnerTask);

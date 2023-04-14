@@ -1,6 +1,6 @@
 import { BaseCreatingQuestTaskDto } from './questTaskBody.dto';
 import { IsString, IsUrl } from 'class-validator';
-import { QuestTaskType } from '../types/interfaces/v2/quest.types';
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 
 export class RoleDiscordTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
@@ -11,7 +11,7 @@ export class RoleDiscordTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
   roleName: string;
 
-  type: QuestTaskType.RoleDiscord;
+  type: LoyaltyTaskType.RoleDiscord;
 }
 
 export class JoinDiscordTaskDto extends BaseCreatingQuestTaskDto {
@@ -21,5 +21,5 @@ export class JoinDiscordTaskDto extends BaseCreatingQuestTaskDto {
   @IsUrl()
   inviteLink: string;
 
-  type: QuestTaskType.JoinDiscord;
+  type: LoyaltyTaskType.JoinDiscord;
 }

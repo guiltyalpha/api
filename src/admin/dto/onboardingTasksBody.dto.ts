@@ -1,6 +1,6 @@
 import { IsBoolean, IsNotEmpty, IsString } from 'class-validator';
 import { BaseCreatingQuestTaskDto } from './questTaskBody.dto';
-import { QuestTaskType } from "../types/interfaces/v2/quest.types";
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 
 export class CreateSignUpQuestTaskDto extends BaseCreatingQuestTaskDto {
   @IsNotEmpty()
@@ -27,7 +27,7 @@ export class CreateSignUpQuestTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
   description!: string;
 
-  type!: QuestTaskType.SignUp;
+  type!: LoyaltyTaskType.SignUp;
 }
 
 export class CreateWatchVideoQuestTaskDto extends BaseCreatingQuestTaskDto {
@@ -59,7 +59,7 @@ export class CreateWatchVideoQuestTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
   description!: string;
 
-  type!: QuestTaskType.WatchVideo;
+  type!: LoyaltyTaskType.WatchVideo;
 }
 
 export class CompleteOnboardingQuestTaskDto extends BaseCreatingQuestTaskDto {
@@ -72,5 +72,5 @@ export class CompleteOnboardingQuestTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
   linkTitle: string;
 
-  type!: QuestTaskType.CompletedOnboarding;
+  type!: LoyaltyTaskType.CompletedOnboarding;
 }

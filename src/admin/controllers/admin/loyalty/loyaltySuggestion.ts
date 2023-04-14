@@ -1,4 +1,4 @@
-import { Body, Controller, File, Get, Post, Query, Request, Route, Security, Tags } from 'tsoa';
+import { Body, Controller, Get, Post, Request, Route, Security, Tags } from 'tsoa';
 import { ReadableString } from '../../../helpers';
 import { getLoyaltySuggestions, setStatusLoyaltySuggestion } from '../../../services/loyalty/loyaltySuggestion';
 import { ChangeStatusSuggestionDto } from '../../../types/dto/loyalty/LoyaltySuggestionDto';

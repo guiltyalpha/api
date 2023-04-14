@@ -11,7 +11,7 @@ import {
   loyaltyProjectTokensEarnRuleModel,
   questProgressModel,
 } from '../../../db/models';
-import { LoyaltyProject, LoyaltyProjectTokensEarnRule, LoyaltyTask, QuestProgress, Reward } from '../../../db/entity';
+import { QuestProject, LoyaltyProjectTokensEarnRule, QuestTask, QuestProgress, Reward } from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
@@ -99,7 +99,7 @@ export const getLoyaltyProjects = async (
 };
 
 export const getLoyaltyProject = async (
-  linkTitle: LoyaltyProject['linkTitle'],
+  linkTitle: QuestProject['linkTitle'],
   investorId: number | undefined,
   language: string | undefined,
 ) => {
@@ -163,7 +163,7 @@ export const getLoyaltyProject = async (
 };
 
 function getBaseProjectInfo(
-  loyaltyProject: LoyaltyProject,
+  loyaltyProject: QuestProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
 ) {
   const partnerProjects: PartnerProject[] = [];
@@ -198,7 +198,7 @@ function getBaseProjectInfo(
 }
 
 function defineProjectStatus(
-  loyaltyProject: LoyaltyProject,
+  loyaltyProject: QuestProject,
   allTasksDoneStatus: { total: number; done: number },
 ): LoyaltyProjectStatuses {
   const now = new Date(Date.now());
@@ -215,7 +215,7 @@ function defineProjectStatus(
   return status;
 }
 
-function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProgress: QuestProgress | undefined) {
+function calculateProjectTasksCount(actualLoyaltyTasks: QuestTask[], questProgress: QuestProgress | undefined) {
   const countOfCompletedTasks = calculateCountOfCompletedTasks(questProgress);
 
   return {
@@ -239,7 +239,7 @@ export function calculateCountOfCompletedTasks(questProgress: QuestProgress | un
 }
 
 export async function mappingLoyaltyTasks(
-  actualLoyaltyTasks: LoyaltyTask[],
+  actualLoyaltyTasks: QuestTask[],
   questProgressByInvestor: QuestProgress | undefined,
   investorId?: number,
   language?: string,
@@ -268,7 +268,7 @@ export async function mappingLoyaltyTasks(
 }
 
 async function generateInvestorInfo(
-  loyaltyProject: LoyaltyProject,
+  loyaltyProject: QuestProject,
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
   const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId, {
@@ -314,7 +314,7 @@ async function generateInvestorInfo(
   };
 }
 
-function getStatus(task: LoyaltyTask, questProgressByInvestor: QuestProgress | undefined) {
+function getStatus(task: QuestTask, questProgressByInvestor: QuestProgress | undefined) {
   const NOW = new Date();
 
   const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
@@ -493,7 +493,7 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
 }
 
 function getRewardsNextPrizePool(
-  loyaltyProject: LoyaltyProject,
+  loyaltyProject: QuestProject,
   scoreboardInfo: LoyaltyProjectsScoreboardResponse,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): NextPrizePool | undefined {
@@ -547,7 +547,7 @@ function getRewardsNextPrizePool(
 }
 
 function getRewardsCurrentPrizePool(
-  loyaltyProject: LoyaltyProject,
+  loyaltyProject: QuestProject,
   currentPlace: number,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): Rewards {

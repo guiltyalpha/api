@@ -13,7 +13,7 @@ import {
   RetweetTaskDto,
 } from './twitterTasksBody.dto';
 import { JoinDiscordTaskDto, RoleDiscordTaskDto } from './discordTaskBody.dto';
-import { QuestTaskType } from '../types/interfaces/v2/quest.types';
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 
 export abstract class BaseCreatingQuestTaskDto {
   @IsString()
@@ -44,7 +44,7 @@ export class JoinTelegramTaskDto extends BaseCreatingQuestTaskDto {
   @IsUrl()
   inviteLink: string;
 
-  type: QuestTaskType.JoinTelegram;
+  type: LoyaltyTaskType.JoinTelegram;
 }
 
 // OpenQuizTask (ex-Fulfilled)
@@ -52,7 +52,7 @@ export class OpenQuizTaskDto extends BaseCreatingQuestTaskDto {
   @IsArray()
   answers: string;
 
-  type: QuestTaskType.OpenQuiz;
+  type: LoyaltyTaskType.OpenQuiz;
 }
 
 export class PartnerQuestTaskDto extends BaseCreatingQuestTaskDto {
@@ -63,7 +63,7 @@ export class PartnerQuestTaskDto extends BaseCreatingQuestTaskDto {
   @IsUrl()
   projectLink: string;
 
-  type: QuestTaskType.PartnerQuest;
+  type: LoyaltyTaskType.PartnerQuest;
 }
 
 export type CreateQuestTaskDto =
@@ -102,7 +102,7 @@ export type CreateQuestTaskDto =
 // // VisitLink ---------- START
 // export class CreateVisitLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 //   @IsString()
-//   type!: QuestTaskType.VisitLink;
+//   type!: LoyaltyTaskType.VisitLink;
 //
 //   @IsUrl()
 //   link!: string;
@@ -114,7 +114,7 @@ export type CreateQuestTaskDto =
 // export class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 //   @IsOptional()
 //   @IsString()
-//   type?: QuestTaskType.VisitLink;
+//   type?: LoyaltyTaskType.VisitLink;
 //
 //   @IsOptional()
 //   @IsUrl()
@@ -129,7 +129,7 @@ export type CreateQuestTaskDto =
 // // Fulfilled ---------- START
 // export class CreateOpenQuizLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 //   @IsString()
-//   type!: QuestTaskType.OpenQuiz;
+//   type!: LoyaltyTaskType.OpenQuiz;
 //
 //   @IsString()
 //   description!: string;
@@ -142,7 +142,7 @@ export type CreateQuestTaskDto =
 // export class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 //   @IsOptional()
 //   @IsString()
-//   type?: QuestTaskType.OpenQuiz;
+//   type?: LoyaltyTaskType.OpenQuiz;
 //
 //   @IsOptional()
 //   @IsString()
@@ -158,7 +158,7 @@ export type CreateQuestTaskDto =
 // // ReferralLink ------- START
 // export class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 //   @IsString()
-//   type!: QuestTaskType.ReferralLink;
+//   type!: LoyaltyTaskType.ReferralLink;
 //
 //   @IsUrl()
 //   redirectLink!: string;
@@ -170,7 +170,7 @@ export type CreateQuestTaskDto =
 // export class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 //   @IsOptional()
 //   @IsString()
-//   type?: QuestTaskType.ReferralLink;
+//   type?: LoyaltyTaskType.ReferralLink;
 //
 //   @IsOptional()
 //   @IsUrl()
@@ -211,7 +211,7 @@ export type CreateQuestTaskDto =
 // export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 //   @IsOptional()
 //   @IsString()
-//   type?: QuestTaskType.SignUp;
+//   type?: LoyaltyTaskType.SignUp;
 //
 //   @IsOptional()
 //   @IsString()

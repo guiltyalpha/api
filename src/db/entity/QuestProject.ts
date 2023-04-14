@@ -1,14 +1,12 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
-import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
-import { LoyaltyTask } from './LoyaltyTask';
-import { QuestProgress } from './QuestProgress';
+import { QuestTask } from './QuestTask';
 import { TokensStorageHistory } from './TokensStorageHistory';
-import { PartnerProject } from './PartnerProject';
 import { Reward } from './Reward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
+import { QuestPartnerProjectEntity } from './v2/QuestPartnerProject.entity';
 
 @Entity()
-export class LoyaltyProject {
+export class QuestProject {
   @PrimaryGeneratedColumn()
   id!: number;
 
@@ -92,14 +90,8 @@ export class LoyaltyProject {
   @Column('boolean', { default: false })
   complited?: boolean;
 
-  @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
-  loyaltyTasks?: LoyaltyTask[];
-
-  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
-  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
-
-  @OneToMany(() => QuestProgress, (qp) => qp.loyaltyProject)
-  questProgresses!: QuestProgress[];
+  @OneToMany(() => QuestTask, (lt) => lt.projectId)
+  tasks?: QuestTask[];
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
   tokensStorageHistories!: TokensStorageHistory[];
@@ -107,9 +99,9 @@ export class LoyaltyProject {
   @OneToMany(() => TrendingLoyaltyProjects, (tsh) => tsh.loyaltyProject)
   trendingLoyaltyProjects!: TrendingLoyaltyProjects[];
 
-  @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.loyaltyProjects)
+  @ManyToMany(() => QuestPartnerProjectEntity, (questPartner) => questPartner.questProjects)
   @JoinTable()
-  partnerProjects!: PartnerProject[];
+  partnerProjects!: QuestPartnerProjectEntity[];
 
   @OneToMany(() => Reward, (r) => r.loyaltyProject)
   rewards!: Reward[];

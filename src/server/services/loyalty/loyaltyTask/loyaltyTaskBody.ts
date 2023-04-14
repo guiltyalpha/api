@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 
 import {
-  LoyaltyTask,
+  QuestTask,
   QuestCompletedFulfilledTasks,
   QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
@@ -27,7 +27,7 @@ import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 const config = getConfig();
 
 export const loyaltyTaskBodyMapper = async (
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,
 ) => {
@@ -83,7 +83,7 @@ const suggestionTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggesti
   };
 };
 
-const multipleSuggestionTaskBody = async (loyaltyTask: LoyaltyTask, suggestions: Suggestion[] | undefined) => {
+const multipleSuggestionTaskBody = async (loyaltyTask: QuestTask, suggestions: Suggestion[] | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
   if (!suggestions)
     return {
@@ -122,7 +122,7 @@ const emailTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggestion | 
 };
 
 const referralLinkTaskBody = (
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   investorId: number | undefined,
   completedTask: QuestCompletedTasks | undefined,
 ) => {
@@ -141,7 +141,7 @@ const referralLinkTaskBody = (
 };
 
 const mentionTwitterTaskBody = (
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
 ) => {
   const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
@@ -160,7 +160,7 @@ const mentionTwitterTaskBody = (
   };
 };
 const reTweetQuoteTwitterTaskBody = (
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
 ) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
@@ -194,7 +194,7 @@ const getAdditionalProgramBodyResponse = (
   };
 };
 
-const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompletedTasks | undefined) => {
+const partnerTaskBody = (loyaltyTask: QuestTask, completedTask: QuestCompletedTasks | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
   if (completedTask)
     return {

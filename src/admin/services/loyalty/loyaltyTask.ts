@@ -1,269 +1,238 @@
-import { getRepository } from 'typeorm';
+import { getRepository, Repository } from 'typeorm';
 
-import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
+import { QuestProject, QuestTask } from '../../../db/entity';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { LoyaltyTaskBody, LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
-import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
-import { getLoyaltyProject } from './loyaltyProject';
+import { questService, QuestService } from './loyaltyProject';
+import { CreateQuestTaskDto } from '../../dto/questTaskBody.dto';
+import { QuestTaskBody } from '../../../db/entity/v2/QuestTaskBody';
 
-const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
-  loyaltyTask.title = data.title;
-  loyaltyTask.points = data.points;
-  loyaltyTask.startAt = data.startAt || null;
-  loyaltyTask.endAt = data.endAt || null;
-  loyaltyTask.type = data.type;
-  loyaltyTask.body = bodyMapping(data.type, data);
+export class QuestTaskService {
+  constructor(
+    private readonly questTaskEntity: Repository<QuestTask>,
+    private readonly questProjectEntity: Repository<QuestProject>,
+    private readonly questService: QuestService,
+  ) {}
 
-  return loyaltyTask;
-};
+  questTaskMapping(task: QuestTask, data) {
+    task.title = data.title;
+    task.points = data.points;
+    task.startAt = data.startAt || null;
+    task.endAt = data.endAt || null;
+    task.type = data.type;
+    const body = this.bodyMapping(data.type, data);
+    if (body) {
+      task.body = body;
+    }
+    task.description = data.description;
 
-const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
-  return loyaltyTaskMapping(new LoyaltyTask(), createTaskDto);
-};
-
-const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
-  switch (type) {
-    case LoyaltyTaskType.VisitLink:
-    case LoyaltyTaskType.Medium:
-      return {
-        link: data.link,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.ReferralLink:
-      return {
-        redirectLink: data.redirectLink,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.Fulfilled:
-      return {
-        description: data.description,
-        answers: data.answers,
-        languages: data.languages,
-      };
-    case LoyaltyTaskType.FollowTwitter:
-      return {
-        username: data.username,
-        userId: data.userId,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.MentionTwitter:
-      return {
-        mentionUserId: data.mentionUserId,
-        mentionUserName: data.mentionUserName,
-        description: data.description || null,
-        additionalProgram: data.additionalProgram || null,
-      };
-    case LoyaltyTaskType.TweetTwitter:
-      return {
-        tweetText: data.tweetText,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.ReTweetTwitter:
-      return {
-        tweetId: data.tweetId,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return {
-        tweetId: data.tweetId,
-        description: data.description || null,
-        additionalProgram: data.additionalProgram || null,
-      };
-    case LoyaltyTaskType.Suggestion:
-      return {
-        description: data.description,
-      };
-    case LoyaltyTaskType.MultipleSuggestion:
-      return {
-        description: data.description,
-        attempts: data.attempts,
-        pointsPerConfirmed: data.pointsPerConfirmed,
-      };
-    case LoyaltyTaskType.Email:
-      return {
-        description: data.description,
-      };
-    case LoyaltyTaskType.JoinDiscord:
-      return {
-        serverId: data.serverId,
-        inviteLink: data.inviteLink,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.RoleDiscord:
-      return {
-        serverId: data.serverId,
-        roleId: data.roleId,
-        roleName: data.roleName,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.Partner:
-      return {
-        partnerTask: data.partnerTask,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.CheckSpaceTwitter:
-      return {
-        redirectLink: data.redirectLink,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.JoinTelegram:
-      return {
-        description: data.description || null,
-        chatId: data.chatId,
-        inviteLink: data.inviteLink,
-      };
-    case LoyaltyTaskType.SignUp:
-      return {
-        description: data.description,
-        isOnboardingTask: data.isOnboardingTask,
-        onboardingTitle: data.onboardingTitle,
-        onboardingDescription: data.onboardingDescription,
-      };
-    case LoyaltyTaskType.WatchVideo:
-      return {
-        description: data.description,
-        videoId: data.videoId,
-        onboardingTitle: data.onboardingTitle,
-        onboardingDescription: data.onboardingDescription,
-        isOnboardingTask: data.isOnboardingTask,
-      };
-    case LoyaltyTaskType.CompletedOnboarding:
-      return {
-        description: data.description,
-        isOnboardingTask: true,
-        buttonText: data.buttonText,
-        linkTitle: data.linkTitle,
-      };
-  }
-};
-
-export const createLoyaltyTask = async (
-  loyaltyProjectId: LoyaltyProject['id'],
-  createTaskDto: CreateLoyaltyTaskDto,
-) => {
-  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
-
-  if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
-    createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
+    return task;
   }
 
-  if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
-    createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
+  questTaskBodyMapping(aTask: QuestTask) {
+    const fields = this.bodyMapping(aTask.type, aTask.body);
+
+    return {
+      id: aTask.id,
+      title: aTask.title,
+      points: aTask.points,
+      startAt: aTask.startAt,
+      endAt: aTask.endAt,
+      type: aTask.type,
+      ...fields,
+    };
   }
 
-  if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
-    createTaskDto.partnerTask.projectLink = await getPartnerLinkTitle(createTaskDto.partnerTask.projectId);
+  bodyMapping(type: LoyaltyTaskType, data): QuestTaskBody | undefined {
+    switch (type) {
+      case LoyaltyTaskType.VisitLink:
+        // case QuestTaskType.Medium:
+        return {
+          link: data.link,
+        };
+      case LoyaltyTaskType.ReferralLink:
+        return {
+          redirectLink: data.redirectLink,
+        };
+      case LoyaltyTaskType.OpenQuiz:
+        return {
+          answers: data.answers,
+        };
+      case LoyaltyTaskType.FollowTwitter:
+        return {
+          username: data.username,
+          userId: data.userId,
+        };
+      case LoyaltyTaskType.MentionTwitter:
+        return {
+          userId: data.mentionUserId,
+          username: data.mentionUserName,
+          additionalProgram: data.additionalProgram || null,
+        };
+      case LoyaltyTaskType.ReTweetTwitter:
+        return {
+          tweetId: data.tweetId,
+        };
+      case LoyaltyTaskType.QuoteReTweetTwitter:
+        return {
+          tweetId: data.tweetId,
+          additionalProgram: data.additionalProgram || null,
+        };
+      case LoyaltyTaskType.JoinDiscord:
+        return {
+          chatId: data.serverId,
+          inviteLink: data.inviteLink,
+        };
+      case LoyaltyTaskType.RoleDiscord:
+        return {
+          serverId: data.serverId,
+          roleId: data.roleId,
+          roleName: data.roleName,
+        };
+      case LoyaltyTaskType.JoinTelegram:
+        return {
+          chatId: data.chatId,
+          inviteLink: data.inviteLink,
+        };
+      case LoyaltyTaskType.SignUp:
+        return {
+          isOnboardingTask: data.isOnboardingTask,
+          onboardingTitle: data.onboardingTitle,
+          onboardingDescription: data.onboardingDescription,
+        };
+      case LoyaltyTaskType.WatchVideo:
+        return {
+          videoId: data.videoId,
+          onboardingTitle: data.onboardingTitle,
+          onboardingDescription: data.onboardingDescription,
+          isOnboardingTask: data.isOnboardingTask,
+        };
+      case LoyaltyTaskType.CompletedOnboarding:
+        return {
+          isOnboardingTask: true,
+          buttonText: data.buttonText,
+          linkTitle: data.linkTitle,
+        };
+    }
   }
-  if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
-    createTaskDto.points = 0;
+
+  async createQuestTask(questProjectId: QuestProject['id'], createTaskDto: CreateQuestTaskDto) {
+    const questProject = await this.questService.getQuestProject(questProjectId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
+
+    if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.userId) {
+      createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
+    }
+
+    if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
+      createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
+    }
+
+    if (createTaskDto.type === LoyaltyTaskType.PartnerQuest && !createTaskDto.projectLink) {
+      createTaskDto.projectLink = await this.getPartnerLinkTitle(createTaskDto.projectId);
+    }
+    if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
+      createTaskDto.points = 0;
+    }
+
+    const questTask = this.dataToquestTask(createTaskDto);
+    questTask.projectId = questProjectId;
+    const savedLoyaltyProject = await this.questTaskEntity.save(questTask);
+
+    return { taskId: savedLoyaltyProject.id };
   }
 
-  const loyaltyTask = dataToLoyaltyTask(createTaskDto);
-  loyaltyTask.loyaltyProjectId = loyaltyProjectId;
-  loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
-  const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
+  async getPartnerLinkTitle(partnerId: number) {
+    const questProject = await this.questProjectEntity.findOne(partnerId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
+    return questProject.linkTitle;
+  }
 
-  return { taskId: savedLoyaltyProject.id, localizationId: loyaltyTask.localizationId };
-};
+  dataToquestTask(createTaskDto: CreateQuestTaskDto) {
+    return this.questTaskMapping(new QuestTask(), createTaskDto);
+  }
 
-export const updateLoyaltyTask = async (
-  loyaltyProjectId: LoyaltyProject['id'],
-  loyaltyTaskId: LoyaltyTask['id'],
-  updateTaskDto: UpdateLoyaltyTaskDto,
-) => {
-  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
-
-  if (
-    updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
-    !updateTaskDto.mentionUserId &&
-    updateTaskDto.mentionUserName
+  async updateQuestTask(
+    questProjectId: QuestProject['id'],
+    questTasId: QuestProject['id'],
+    updateTaskDto: CreateQuestTaskDto,
   ) {
-    updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.mentionUserName);
+    const questTask = await this.getQuestTaskWithBody(questProjectId, questTasId);
+
+    if (updateTaskDto.type === LoyaltyTaskType.MentionTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+      updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
+    }
+
+    if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+      updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
+    }
+    if (updateTaskDto.type && updateTaskDto.type !== questTask.type && !this.isBodyValid(updateTaskDto))
+      throw new WrongParameterError(`body doesn't have required fields with this type`);
+
+    const updatedquestTask = this.questTaskMapping(questTask, { ...questTask, ...questTask.body, ...updateTaskDto });
+
+    return this.questTaskEntity.save(updatedquestTask);
   }
 
-  if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
-    updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
+  async getQuestTasks(questProjectId: QuestProject['id']) {
+    const questProject = await this.questService.getQuestProject(questProjectId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
+
+    const questTass = await this.questTaskEntity.find({
+      where: {
+        questProjectId,
+      },
+    });
+
+    return questTass.map((aTask) => this.questTaskBodyMapping(aTask));
   }
-  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
-    throw new WrongParameterError(`body doesn't have required fields with this type`);
 
-  const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
+  async getQuestTask(questProjectId: QuestProject['id'], questTaskId: QuestProject['id']) {
+    const questTask = await this.getQuestTaskWithBody(questProjectId, questTaskId);
 
-  return getRepository(LoyaltyTask).save(updatedLoyaltyTask);
-};
+    return this.questTaskBodyMapping(questTask);
+  }
 
-export const getLoyaltyTasks = async (loyaltyProjectId: LoyaltyProject['id']) => {
-  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+  async getQuestTaskWithBody(questProjectId: QuestProject['id'], questTasId: QuestProject['id']): Promise<QuestTask> {
+    const questProject = await this.questService.getQuestProject(questProjectId);
+    if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
-  const loyaltyTasks = await getRepository(LoyaltyTask).find({
-    where: {
-      loyaltyProjectId,
-    },
-  });
+    const questTas = await this.questTaskEntity.findOne({
+      where: {
+        questProjectId,
+        id: questTasId,
+      },
+    });
 
-  return loyaltyTasks.map((aTask) => loyaltyTaskBodyMapping(aTask));
-};
+    if (!questTas) throw new WrongParameterError(`questTas doesn't exist`);
 
-export const getLoyaltyTask = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
-  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
+    return questTas;
+  }
 
-  return loyaltyTaskBodyMapping(loyaltyTask);
-};
+  isBodyValid(updateTaskDto: CreateQuestTaskDto) {
+    if (!updateTaskDto.type) return false;
 
-const getLoyaltyTaskWithBody = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
-  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+    let isValidBody = true;
+    const newBody = this.bodyMapping(updateTaskDto.type, updateTaskDto);
 
-  const loyaltyTask = await getRepository(LoyaltyTask).findOne({
-    where: {
-      loyaltyProjectId,
-      id: loyaltyTaskId,
-    },
-  });
+    if (newBody) {
+      Object.keys(newBody).forEach((aKey) => {
+        if (newBody[aKey] === undefined) isValidBody = false;
+      });
+    }
 
-  if (!loyaltyTask) throw new WrongParameterError(`loyaltyTask doesn't exist`);
+    return isValidBody;
+  }
 
-  return loyaltyTask;
-};
+  async deleteQuestTask(questProjectId: QuestProject['id'], questTaskId: QuestProject['id']) {
+    const questTas = await this.getQuestTask(questProjectId, questTaskId);
+    return this.questTaskEntity.delete(questTas.id);
+  }
+}
 
-const loyaltyTaskBodyMapping = (aTask: LoyaltyTask) => {
-  const fields = bodyMapping(aTask.type, aTask.body);
-
-  return {
-    id: aTask.id,
-    title: aTask.title,
-    points: aTask.points,
-    startAt: aTask.startAt,
-    endAt: aTask.endAt,
-    type: aTask.type,
-    ...fields,
-  };
-};
-
-const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
-  if (!updateTaskDto.type) return false;
-
-  let isValidBody = true;
-  const newBody = bodyMapping(updateTaskDto.type, updateTaskDto);
-
-  Object.keys(newBody).forEach((aKey) => {
-    if (newBody[aKey] === undefined) isValidBody = false;
-  });
-
-  return isValidBody;
-};
-
-export const deleteLoyaltyTask = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
-  const loyaltyTask = await getLoyaltyTask(loyaltyProjectId, loyaltyTaskId);
-
-  return getRepository(LoyaltyTask).delete(loyaltyTask.id);
-};
-
-const getPartnerLinkTitle = async (partnerId: number) => {
-  const loyaltyProject = await getRepository(LoyaltyProject).findOne(partnerId);
-  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
-  return loyaltyProject.linkTitle;
-};
+export const questTaskService = new QuestTaskService(
+  getRepository(QuestTask),
+  getRepository(QuestProject),
+  questService,
+);

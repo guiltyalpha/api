@@ -1,4 +1,4 @@
-import { LoyaltyTask, QuestProgress } from '../../../../db/entity';
+import { QuestTask, QuestProgress } from '../../../../db/entity';
 import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCompletedFulfilledTasksModel';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
@@ -10,7 +10,7 @@ import {
   getTwitterIdForCompletedTask,
 } from '../loyaltyTask/unlimitedFeature';
 
-export const scoringTask = (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+export const scoringTask = (questProgress: QuestProgress, loyaltyTask: QuestTask, requestBody: any) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
       return scoringFulfilledQuestTask(questProgress, loyaltyTask, requestBody);
@@ -28,14 +28,14 @@ export const scoringTask = (questProgress: QuestProgress, loyaltyTask: LoyaltyTa
   }
 };
 
-const scoringQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
+const scoringQuestTask = async (questProgress: QuestProgress, loyaltyTask: QuestTask) => {
   await questCompletedTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
   });
 };
 
-const scoringFulfilledQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+const scoringFulfilledQuestTask = async (questProgress: QuestProgress, loyaltyTask: QuestTask, requestBody: any) => {
   await questCompletedFulfilledTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
@@ -43,7 +43,7 @@ const scoringFulfilledQuestTask = async (questProgress: QuestProgress, loyaltyTa
   });
 };
 
-const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask: QuestTask, requestBody: any) => {
   await questCompletedTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
@@ -58,7 +58,7 @@ const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask:
   });
 };
 
-const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: QuestTask, requestBody: any) => {
   await questCompletedTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
@@ -73,7 +73,7 @@ const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: Loya
   });
 };
 
-const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
+const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, loyaltyTask: QuestTask) => {
   const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, questProgress.investorId);
 
   let unlimitedEarnedPoints: null | number = null;
@@ -108,7 +108,7 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
   });
 };
 
-const scoringMultipleSuggestionsTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody) => {
+const scoringMultipleSuggestionsTasks = async (questProgress: QuestProgress, loyaltyTask: QuestTask, requestBody) => {
   await suggestionsModel.create({
     questProgressId: questProgress.id,
     loyaltyTaskId: loyaltyTask.id,

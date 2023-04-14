@@ -8,7 +8,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { Investor } from '../Investor';
-import { LoyaltyProject } from '../LoyaltyProject';
+import { QuestProject } from '../QuestProject';
 import { QuestTaskEntity } from './QuestTask.entity';
 import { QuestProgressBody } from './QuestProgressBody';
 
@@ -17,9 +17,9 @@ export class QuestProgressEntity {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => QuestProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  questProject!: LoyaltyProject;
+  questProject!: QuestProject;
   @Column({ nullable: false })
   questId: number;
 

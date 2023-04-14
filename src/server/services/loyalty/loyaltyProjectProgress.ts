@@ -1,6 +1,6 @@
 import { getRepository, In } from 'typeorm';
 
-import { LoyaltyProjectProgress, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
+import { QuestProjectProgress, Investor, QuestTask, QuestProgress } from '../../../db/entity';
 import {
   AdditionalLoyaltyTaskBody,
   CompletedLoyaltyTask,
@@ -21,7 +21,7 @@ export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInves
   });
 };
 
-export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyProjectProgress) => {
+export const undoneActiveTasksWithAdditionalProgram = async (progress: QuestProjectProgress) => {
   let isChanged = false;
   const progressWithTasksForUndone = progress.completedLoyaltyTasks.filter(
     (clt) => clt.body?.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
@@ -41,7 +41,7 @@ export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyPr
 };
 
 export const getCompletedTaskFromQuestProgress = (
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   questProgressByInvestor: QuestProgress | undefined,
 ) => {
   if (!questProgressByInvestor) return undefined;
@@ -72,7 +72,7 @@ export const getCompletedTaskFromQuestProgress = (
 const calculateAdditionalProgramTaskPoints = async (progressForUndone: CompletedLoyaltyTask[]) => {
   let sum = 0;
   const tasksId = progressForUndone.map((taskProgress) => taskProgress.loyaltyTaskId);
-  const tasks = await getRepository(LoyaltyTask).find({
+  const tasks = await getRepository(QuestTask).find({
     where: {
       id: In(tasksId),
     },

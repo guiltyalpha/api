@@ -1,4 +1,4 @@
-import { LoyaltyTask } from '../../../../../db/entity';
+import { QuestTask } from '../../../../../db/entity';
 import { suggestionsModel } from '../../../../../db/models/suggestionsModel';
 import { bodyValidator } from '../../../../helpers';
 import { MultipleSuggestionLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
@@ -6,7 +6,7 @@ import { CompletedSuggestionLoyaltyTaskDto } from '../../../../types/dto/loyalty
 
 export const isMultipleSuggestionLoyaltyTask = async (
   investorId: number,
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   requestedBody: any,
 ) => {
   await bodyValidator(CompletedSuggestionLoyaltyTaskDto, requestedBody);

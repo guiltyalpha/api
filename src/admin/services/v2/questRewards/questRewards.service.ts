@@ -1,4 +1,4 @@
-import { LoyaltyProject } from '../../../../db/entity';
+import { QuestProject } from '../../../../db/entity';
 import { rewardModel, tokenModel, tokenAmountModel } from '../../../../db/models';
 
 import { WrongParameterError } from '../../../errors';

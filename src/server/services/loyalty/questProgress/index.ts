@@ -1,9 +1,9 @@
-import { Investor, LoyaltyTask } from '../../../../db/entity';
+import { Investor, QuestTask } from '../../../../db/entity';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
 import { isTaskAlreadyInDone } from './isTaskAlreadyInDone';
 import { scoringTask } from './scoringTask';
 
-export const saveQuestProgress = async (investor: Investor, loyaltyTask: LoyaltyTask, requestBody: any) => {
+export const saveQuestProgress = async (investor: Investor, loyaltyTask: QuestTask, requestBody: any) => {
   const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
   const taskAlreadyInDone = await isTaskAlreadyInDone(questProgress.id, loyaltyTask);

@@ -1,4 +1,4 @@
-import { LoyaltyProject } from '../../../db/entity';
+import { QuestProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
@@ -26,7 +26,7 @@ export const getLoyaltyProjectsScoreboard = async (
 };
 
 export const getLoyaltyProjectsScoreboardByProject = async (
-  loyaltyProject: LoyaltyProject,
+  loyaltyProject: QuestProject,
   investorId: number | undefined,
   { usePagination, pageSize, page }: IPaginationQuery,
 ): Promise<LoyaltyProjectsScoreboardResponse> => {

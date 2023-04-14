@@ -1,4 +1,4 @@
-import { LoyaltyTask } from '../../../../db/entity';
+import { QuestTask } from '../../../../db/entity';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { addTaskInQueue, Queues } from '../../../../shared/services/aws/sqs';
 import { AdditionalProgram, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
@@ -7,7 +7,7 @@ import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 
-export const getTwitterIdForCompletedTask = async (loyaltyTask: LoyaltyTask, investorId: number) => {
+export const getTwitterIdForCompletedTask = async (loyaltyTask: QuestTask, investorId: number) => {
   if (loyaltyTask.type === LoyaltyTaskType.MentionTwitter) {
     const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
     const mentionList = await twitterApiService.fetchMentions(investorId);
@@ -29,7 +29,7 @@ export const getTwitterIdForCompletedTask = async (loyaltyTask: LoyaltyTask, inv
   throw new Error('get tweetId gor this task is not implemented');
 };
 
-export const getAdditionalProgramEnd = (loyaltyTask: LoyaltyTask, additionalProgram: AdditionalProgram) => {
+export const getAdditionalProgramEnd = (loyaltyTask: QuestTask, additionalProgram: AdditionalProgram) => {
   const NOW = new Date().getTime();
   if (additionalProgram.individualDuration) {
     const endDurationDateTime = new Date(NOW + additionalProgram.individualDuration * 1000);
@@ -42,7 +42,7 @@ export const getAdditionalProgramEnd = (loyaltyTask: LoyaltyTask, additionalProg
 
 export const firstTweetStatsCheck = async (
   tweetId: string,
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   additionalProgram: AdditionalProgram,
   investorId: number,
   questProgressId: number,

@@ -1,60 +1,64 @@
-import { getRepository } from 'typeorm';
-
+import { getRepository, Repository } from 'typeorm';
 
 import { QuestProgress } from '../../../db/entity';
-import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
 
-export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
-  let investors: any[] = [];
+export class QuestProjectProgressService {
+  constructor(private readonly questProgress: Repository<QuestProgress>) {}
 
-  const progresses = await getRepository(QuestProgress).find({
-    where: { loyaltyProjectId: id },
-    relations: ['investor', 'suggestions'],
-  });
+  async getQuestProjectProgresses(id) {
+    let users: any[] = [];
 
-  for (const progress of progresses) {
-    const suggestionTasks: any[] = [];
-    progress.suggestions?.forEach((task) => {
-      suggestionTasks.push({
-        Email: task.email,
-        description: task.description,
-      });
+    const progresses = await this.questProgress.find({
+      where: { loyaltyProjectId: id },
+      relations: ['investor', 'suggestions'],
     });
 
-    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
-    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
+    for (const progress of progresses) {
+      const suggestionTasks: any[] = [];
+      // progress.suggestions?.forEach((task) => {
+      //   suggestionTasks.push({
+      //     Email: task.email,
+      //     description: task.description,
+      //   });
+      // });
 
-    let encodedWallet;
-    if (progress.investor.wallet) {
-      encodedWallet = progress.investor.wallet.split(':').length > 1;
+      const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
+      const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
+
+      let encodedWallet;
+      if (progress.investor.wallet) {
+        encodedWallet = progress.investor.wallet.split(':').length > 1;
+      }
+
+      const investorData = {
+        id: progress.investor.id,
+        Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
+        suggestionTasks,
+        'Points earned': progress.earnedPoints,
+      };
+
+      if (twitterToken) {
+        investorData['Twitter'] = twitterToken.twitterUsername || twitterToken.twitterId;
+      }
+
+      if (discordToken) {
+        investorData['Discord'] = discordToken.discordUsername || discordToken.discordId;
+      }
+
+      users.push(investorData);
     }
 
-    const investorData = {
-      id: progress.investor.id,
-      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
-      suggestionTasks,
-      'Points earned': progress.earnedPoints,
-    };
+    users.sort((a, b) => b['Points earned'] - a['Points earned']);
 
-    if (twitterToken) {
-      investorData['Twitter'] = twitterToken.twitterUsername || twitterToken.twitterId;
-    }
+    users = users.map((item, index) => {
+      return { 'Scoreboard place': index + 1, ...item };
+    });
 
-    if (discordToken) {
-      investorData['Discord'] = discordToken.discordUsername || discordToken.discordId;
-    }
-
-    investors.push(investorData);
+    return users;
   }
+}
 
-  investors.sort((a, b) => b['Points earned'] - a['Points earned']);
-
-  investors = investors.map((item, index) => {
-    return { 'Scoreboard place': index + 1, ...item };
-  });
-
-  return investors;
-};
+export const questProjectProgressService = new QuestProjectProgressService(getRepository(QuestProgress));

@@ -1,7 +1,7 @@
 import { getRepository, In } from 'typeorm';
 import { DateTime } from 'luxon';
 
-import { LoyaltyProject, Investor } from '../../db/entity';
+import { QuestProject, Investor, QuestProgress, QuestProjectProgress } from "../../db/entity";
 
 import {
   LoyaltyProjectStatisticsDto,
@@ -10,7 +10,7 @@ import {
 } from '../types/dto/LoyaltyProjectsStatisticsDto';
 
 export const getLoyaltyProjectsStatistics = async (): Promise<LoyaltyProjectsStatisticsDto> => {
-  const loyaltyProjects = await getRepository(LoyaltyProject).find({});
+  const loyaltyProjects = await getRepository(QuestProject).find({});
 
   const investors = await getRepository(Investor).find({
     relations: ['loyaltyProjectProgresses'],
@@ -52,21 +52,22 @@ export const getLoyaltyProjectsStatistics = async (): Promise<LoyaltyProjectsSta
 };
 
 export const getLoyaltyProjectStatistics = async (
-  linkTitle: LoyaltyProject['linkTitle'],
+  linkTitle: QuestProject['linkTitle'],
 ): Promise<LoyaltyProjectStatisticsFullDto | null> => {
   try {
-    const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+    const loyaltyProject = await getRepository(QuestProject).findOneOrFail({
       where: { linkTitle },
       relations: ['loyaltyProjectProgresses'],
     });
 
-    const investorIds = [
-      ...new Set(
-        loyaltyProject.loyaltyProjectProgresses.map((pr) => {
-          return pr.investorId;
-        }),
-      ),
-    ];
+    const questProjectProgresses: number[] = [];
+    loyaltyProject.tasks?.forEach((task) =>
+      task.questProjectProgresses.forEach((item) => {
+        questProjectProgresses.push(item.userId);
+      }),
+    );
+
+    const investorIds = [...new Set(questProjectProgresses)];
 
     const investors = await getRepository(Investor).find({
       where: { id: In(investorIds) },
@@ -78,17 +79,19 @@ export const getLoyaltyProjectStatistics = async (
     response['DailyActiveUsers (AlphaLoyalty)'] = 0;
     response['WeeklyActiveUsers (AlphaLoyalty)'] = 0;
     response['MonthlyActiveUsers (AlphaLoyalty)'] = 0;
-    loyaltyProject.loyaltyProjectProgresses.forEach((progress) => {
-      const activity = checkActivity(progress.completedLoyaltyTasks, activityPeriods);
-      if (activity.todayRange && activity.prevDayRange) {
-        response['DailyActiveUsers (AlphaLoyalty)'] += 1;
-      }
-      if (activity.thisWeekRange && activity.prevWeekRange) {
-        response['WeeklyActiveUsers (AlphaLoyalty)'] += 1;
-      }
-      if (activity.thisMonthRange && activity.prevMonthRange) {
-        response['MonthlyActiveUsers (AlphaLoyalty)'] += 1;
-      }
+    loyaltyProject.tasks?.forEach((task) => {
+      task.questProjectProgresses.forEach((progress) => {
+        const activity = checkActivity(progress, activityPeriods);
+        if (activity.todayRange && activity.prevDayRange) {
+          response['DailyActiveUsers (AlphaLoyalty)'] += 1;
+        }
+        if (activity.thisWeekRange && activity.prevWeekRange) {
+          response['WeeklyActiveUsers (AlphaLoyalty)'] += 1;
+        }
+        if (activity.thisMonthRange && activity.prevMonthRange) {
+          response['MonthlyActiveUsers (AlphaLoyalty)'] += 1;
+        }
+      });
     });
 
     return response;
@@ -100,7 +103,7 @@ export const getLoyaltyProjectStatistics = async (
 
 const loyaltyProjectStatisticsGenerate = (
   investors: Investor[],
-  loyaltyProjectId?: LoyaltyProject['id'],
+  loyaltyProjectId?: QuestProject['id'],
 ): LoyaltyProjectStatisticsDto => {
   const loyaltyProjecstData: LoyaltyProjectStatisticsDto = {
     'AlphaLoyalty members (total)': 0,
@@ -119,12 +122,12 @@ const loyaltyProjectStatisticsGenerate = (
   investors.forEach((investor) => {
     if (loyaltyProjectId) {
       const curentProgectLPP = investor.loyaltyProjectProgresses.find(
-        (lpp) => lpp.loyaltyProjectId === loyaltyProjectId,
+        (lpp) => lpp.questId === loyaltyProjectId,
       );
       if (curentProgectLPP) {
         if (investor.loyaltyProjectProgresses.length === 1) {
           loyaltyProjecstData['AlphaLoyalty (new members)'] += 1;
-          loyaltyProjecstData['Tasks completed (new members)'] += curentProgectLPP.completedLoyaltyTasks.length;
+          loyaltyProjecstData['Tasks completed (new members)'] += curentProgectLPP..length;
           loyaltyProjecstData['Points earned (new members)'] += curentProgectLPP.earnedPoints;
         } else if (investor.loyaltyProjectProgresses.length > 1) {
           loyaltyProjecstData['AlphaLoyalty (returning members)'] += 1;
@@ -158,7 +161,7 @@ const loyaltyProjectStatisticsGenerate = (
 
   return loyaltyProjecstData;
 };
-const checkActivity = (completedLoyaltyTasks, periods) => {
+const checkActivity = (progress: QuestProgress | QuestProjectProgress, periods) => {
   const activity = {
     todayRange: false,
     prevDayRange: false,
@@ -167,32 +170,30 @@ const checkActivity = (completedLoyaltyTasks, periods) => {
     thisMonthRange: false,
     prevMonthRange: false,
   };
-  completedLoyaltyTasks.forEach((task) => {
-    const completedAtDate = DateTime.fromISO(task.completedAt);
+  const completedAtDate = DateTime.fromISO(progress);
 
-    if (completedAtDate > periods.dayli.start[0] && completedAtDate < periods.dayli.start[1]) {
-      activity.prevDayRange = true;
-    }
+  if (completedAtDate > periods.dayli.start[0] && completedAtDate < periods.dayli.start[1]) {
+    activity.prevDayRange = true;
+  }
 
-    if (periods.weekly.start[0] < completedAtDate && completedAtDate < periods.weekly.start[1]) {
-      activity.prevWeekRange = true;
-    }
+  if (periods.weekly.start[0] < completedAtDate && completedAtDate < periods.weekly.start[1]) {
+    activity.prevWeekRange = true;
+  }
 
-    if (periods.monthly.start[0] < completedAtDate && completedAtDate < periods.monthly.start[1]) {
-      activity.prevMonthRange = true;
-    }
+  if (periods.monthly.start[0] < completedAtDate && completedAtDate < periods.monthly.start[1]) {
+    activity.prevMonthRange = true;
+  }
 
-    if (completedAtDate > periods.dayli.end[0] && completedAtDate < periods.dayli.end[1]) {
-      activity.todayRange = true;
-      activity.thisWeekRange = true;
-      activity.thisMonthRange = true;
-    } else if (periods.weekly.end[0] < completedAtDate && completedAtDate < periods.weekly.end[1]) {
-      activity.thisWeekRange = true;
-      activity.thisMonthRange = true;
-    } else if (periods.monthly.end[0] < completedAtDate && completedAtDate < periods.monthly.end[1]) {
-      activity.thisMonthRange = true;
-    }
-  });
+  if (completedAtDate > periods.dayli.end[0] && completedAtDate < periods.dayli.end[1]) {
+    activity.todayRange = true;
+    activity.thisWeekRange = true;
+    activity.thisMonthRange = true;
+  } else if (periods.weekly.end[0] < completedAtDate && completedAtDate < periods.weekly.end[1]) {
+    activity.thisWeekRange = true;
+    activity.thisMonthRange = true;
+  } else if (periods.monthly.end[0] < completedAtDate && completedAtDate < periods.monthly.end[1]) {
+    activity.thisMonthRange = true;
+  }
   console.log(activity);
   return activity;
 };
