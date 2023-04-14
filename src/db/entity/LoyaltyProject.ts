@@ -92,6 +92,15 @@ export class LoyaltyProject {
   @Column('boolean', { default: false })
   complited?: boolean;
 
+  @Column('boolean', { default: false })
+  featured: boolean;
+
+  @Column('varchar', { nullable: true })
+  preview_img: string | null;
+
+  @Column('boolean', { default: true })
+  visible: boolean;
+
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
 

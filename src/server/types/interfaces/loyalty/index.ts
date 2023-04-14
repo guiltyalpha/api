@@ -237,6 +237,8 @@ export interface LoyaltyProjectFilterOptions {
   trending: LoyaltyProjectTrending[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
+  visible: boolean;
+  featured: boolean;
 }
 
 export interface GetLoyaltyProjectShort {
@@ -249,6 +251,8 @@ export interface GetLoyaltyProjectShort {
   rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
+  visible: boolean;
+  featured: boolean;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];

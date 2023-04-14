@@ -3,16 +3,11 @@ import { Router } from 'express';
 import { ClaimDto } from '../../types/dto/loyalty/ClaimDto';
 
 import { parseAuthToken, bodyValidator } from '../../helpers';
-import {
-  LoyaltyProjectFilterOptions,
-  LoyaltyProjectRewards,
-  LoyaltyProjectStatuses,
-  LoyaltyProjectTrending,
-} from '../../types/interfaces/loyalty';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
+import { getFilterOptions } from '../../helpers/routerHelpers';
 
 export const loyaltyProject = Router();
 
@@ -72,40 +67,6 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
     next(err);
   }
 });
-
-const getFilterOptions = (query) => {
-  const filterOptions: LoyaltyProjectFilterOptions = {
-    trending: [],
-    reward: [],
-    status: [],
-  };
-  if (query.trending) {
-    const trendingOptions = (query.trending as string).split(',');
-    trendingOptions.forEach((option) => {
-      if (Object.values<string>(LoyaltyProjectTrending).includes(option)) {
-        filterOptions.trending.push(option as LoyaltyProjectTrending);
-      }
-    });
-  }
-  if (query.reward) {
-    const trendingOptions = (query.reward as string).split(',');
-    trendingOptions.forEach((option) => {
-      if (Object.values<string>(LoyaltyProjectRewards).includes(option)) {
-        filterOptions.reward.push(option as LoyaltyProjectRewards);
-      }
-    });
-  }
-  if (query.status) {
-    const trendingOptions = (query.status as string).split(',');
-    trendingOptions.forEach((option) => {
-      if (Object.values<string>(LoyaltyProjectStatuses).includes(option)) {
-        filterOptions.status.push(option as LoyaltyProjectStatuses);
-      }
-    });
-  }
-
-  return filterOptions;
-};
 
 loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
   try {

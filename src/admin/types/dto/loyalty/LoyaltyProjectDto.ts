@@ -18,6 +18,9 @@ export class CreateLoyaltyProjectDto {
   loyaltyTasks?: CreateLoyaltyTaskDto[];
   partnerIds!: number[];
   rewards?: CreateOrReplaceRewardsDto[];
+  visible?: boolean;
+  featured?: boolean;
+  preview_img?: string;
 }
 
 export class UpdateLoyaltyProjectDto {
