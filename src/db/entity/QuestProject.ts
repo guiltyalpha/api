@@ -90,7 +90,7 @@ export class QuestProject {
   @Column('boolean', { default: false })
   complited?: boolean;
 
-  @Column('boolean', { default: false })
+  @Column('boolean', { default: true })
   featured: boolean;
 
   @Column('varchar', { nullable: true })
