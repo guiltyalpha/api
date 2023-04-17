@@ -3,7 +3,7 @@
 ### Migrations:
 
 ```
-npm run typeorm -- migration:generate -n 'feat_preview_img_visible_featured'
+npm run typeorm -- migration:generate -n 'init'
 npm run typeorm -- migration:run
 npm run typeorm -- migration:revert
 ```
