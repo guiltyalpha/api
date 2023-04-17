@@ -5,7 +5,7 @@ export class FeatPreviewImgVisibleFeatured1681484644525 implements MigrationInte
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "investor" DROP COLUMN "nonce"`);
-        await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "featured" boolean NOT NULL DEFAULT false`);
+        await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "featured" boolean NOT NULL DEFAULT true`);
         await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "preview_img" character varying`);
         await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "visible" boolean NOT NULL DEFAULT true`);
         await queryRunner.query(`ALTER TABLE "investor" ALTER COLUMN "analytics_id" DROP DEFAULT`);
