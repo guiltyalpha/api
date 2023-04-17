@@ -19,7 +19,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.featured = !!data.featured;
   project.preview_img = data.preview_img || null;
 
-  if(data.sortOrder) {
+  if (data.sortOrder) {
     project.sortOrder = data.sortOrder;
   }
 
