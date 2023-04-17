@@ -65,6 +65,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
       email: investor.emailUser?.email || null,
     },
     isReferral: isReferal(investor.referralInfo),
+    referralCode: investor.referralInfo.referrer?.code || null,
     investorId: investor.id,
     totalQuests: allLoyaltyTasksByInvestorId.length,
   };
