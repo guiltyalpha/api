@@ -19,6 +19,7 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
     const stringPage = req.query.page;
     const page = isNaN(Number(stringPage)) || Number(stringPage) < 1 ? 1 : Number(req.query.page);
     const filterOptions = getFilterOptions(req.query);
+    console.log('filterOptions', filterOptions);
     const loyaltyProjects = await getLoyaltyProjects(
       investorId,
       filterOptions,
