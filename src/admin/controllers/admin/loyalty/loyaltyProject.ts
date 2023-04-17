@@ -11,6 +11,7 @@ import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization, getLocalization } from '../../../services/localization';
 import { questTaskService, QuestTaskService } from '../../../services/loyalty/questTask';
 import { getRepository } from 'typeorm';
+import { bodyValidator } from '../../../../server/helpers';
 import { QuestProject, QuestTask } from '../../../../db/entity';
 import { CreateQuestProjectDto } from '../../../dto/QuestProject.dto';
 
@@ -107,7 +108,8 @@ export class LoyaltyProjectController extends Controller {
    */
   @Post()
   public async createLoyaltyProject(@Body() createProjectDto: CreateQuestProjectDto) {
-    const project = await this.questService.createQuestProject(createProjectDto);
+    const validatedBody = await bodyValidator(CreateQuestProjectDto, createProjectDto);
+    const project = await this.questService.createQuestProject(validatedBody);
     const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
       objId: project.localizationId,
       body: createProjectDto.projectDescription,
