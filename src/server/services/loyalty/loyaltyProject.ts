@@ -41,8 +41,8 @@ import {
   filterRewardsProjects,
   filterStatusProjects,
   filterTrendingProjects,
-  filterVisibleProject
-} from "./loyaltyProjectFilters";
+  filterVisibleProject,
+} from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
 
 const log = logger(__filename);
