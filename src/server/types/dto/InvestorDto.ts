@@ -27,6 +27,7 @@ export interface ResponseInvestorDto {
   investorCreatingTime: number;
   activeQuests: number;
   isReferral: boolean;
+  referralCode: string | null;
   investorId: number;
   totalQuests: number;
   security: {
