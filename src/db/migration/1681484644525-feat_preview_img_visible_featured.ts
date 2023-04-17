@@ -1,7 +1,7 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class featPreviewImgVisibleFeatured1681484644525 implements MigrationInterface {
-    name = 'featPreviewImgVisibleFeatured1681484644525'
+export class FeatPreviewImgVisibleFeatured1681484644525 implements MigrationInterface {
+    name = 'FeatPreviewImgVisibleFeatured1681484644525'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "investor" DROP COLUMN "nonce"`);
