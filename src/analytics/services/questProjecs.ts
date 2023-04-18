@@ -1,7 +1,7 @@
 import { getRepository, In } from 'typeorm';
 import { DateTime } from 'luxon';
 
-import { QuestProject, Investor, QuestProgress, QuestProjectProgress } from "../../db/entity";
+import { QuestProject, Investor, QuestProgress, QuestProjectProgress } from '../../db/entity';
 
 import {
   LoyaltyProjectStatisticsDto,
@@ -121,17 +121,17 @@ const loyaltyProjectStatisticsGenerate = (
 
   investors.forEach((investor) => {
     if (loyaltyProjectId) {
-      const curentProgectLPP = investor.loyaltyProjectProgresses.find(
-        (lpp) => lpp.questId === loyaltyProjectId,
-      );
+      const curentProgectLPP = investor.loyaltyProjectProgresses.find((lpp) => lpp.questId === loyaltyProjectId);
+      const completedTasks = getCompletedTasks(investor.loyaltyProjectProgresses);
+
       if (curentProgectLPP) {
         if (investor.loyaltyProjectProgresses.length === 1) {
           loyaltyProjecstData['AlphaLoyalty (new members)'] += 1;
-          loyaltyProjecstData['Tasks completed (new members)'] += curentProgectLPP..length;
+          loyaltyProjecstData['Tasks completed (new members)'] += completedTasks.length;
           loyaltyProjecstData['Points earned (new members)'] += curentProgectLPP.earnedPoints;
         } else if (investor.loyaltyProjectProgresses.length > 1) {
           loyaltyProjecstData['AlphaLoyalty (returning members)'] += 1;
-          loyaltyProjecstData['Tasks completed (returning members)'] += curentProgectLPP.completedLoyaltyTasks.length;
+          loyaltyProjecstData['Tasks completed (returning members)'] += completedTasks.length;
           loyaltyProjecstData['Points earned (returning members)'] += curentProgectLPP.earnedPoints;
         }
       }
@@ -143,13 +143,21 @@ const loyaltyProjectStatisticsGenerate = (
       }
       investor.loyaltyProjectProgresses.forEach((lpp) => {
         if (investor.loyaltyProjectProgresses.length === 1) {
-          loyaltyProjecstData['Tasks completed (new members)'] += lpp.completedLoyaltyTasks.length;
           loyaltyProjecstData['Points earned (new members)'] += lpp.earnedPoints;
         } else if (investor.loyaltyProjectProgresses.length > 1) {
-          loyaltyProjecstData['Tasks completed (returning members)'] += lpp.completedLoyaltyTasks.length;
           loyaltyProjecstData['Points earned (returning members)'] += lpp.earnedPoints;
         }
       });
+
+      if (investor.loyaltyProjectProgresses.length === 1) {
+        loyaltyProjecstData['Tasks completed (new members)'] += getCompletedTasks(
+          investor.loyaltyProjectProgresses,
+        ).length;
+      } else if (investor.loyaltyProjectProgresses.length > 1) {
+        loyaltyProjecstData['Tasks completed (returning members)'] += getCompletedTasks(
+          investor.loyaltyProjectProgresses,
+        ).length;
+      }
     }
   });
 
@@ -216,3 +224,5 @@ const generateDatesPeriods = () => {
     monthly: { end: prevMonthRange, start: thisMonthRange },
   };
 };
+
+const getCompletedTasks = (qpps: QuestProjectProgress[]) => qpps.filter((qpp) => !!qpp.completedAt);

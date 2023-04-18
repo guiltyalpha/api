@@ -1,7 +1,7 @@
 import { QuestProject } from '../../../db/entity/QuestProject';
 import { partnerProjectModel, QuestProjectModel, questProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
-import { questTaskService, QuestTaskService } from './loyaltyTask';
+import { questTaskService, QuestTaskService } from './questTask';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 import { createRewards, createOrReplaceRewards } from './rewards';
 import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../dto/QuestProject.dto';

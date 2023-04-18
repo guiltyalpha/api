@@ -4,7 +4,7 @@ import { QuestProject, QuestTask } from '../../../db/entity';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
-import { questService, QuestService } from './loyaltyProject';
+import { questService, QuestService } from './questProject';
 import { CreateQuestTaskDto, UpdateQuestTaskDto } from '../../dto/questTaskBody.dto';
 import { QuestTaskBody } from '../../../db/entity/v2/QuestTaskBody';
 

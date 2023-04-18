@@ -1,5 +1,5 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
-import { QuestTaskService, questTaskService } from '../../../services/loyalty/loyaltyTask';
+import { QuestTaskService, questTaskService } from '../../../services/loyalty/questTask';
 import { CreateQuestTaskDto, UpdateQuestTaskDto } from "../../../dto/questTaskBody.dto";
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')

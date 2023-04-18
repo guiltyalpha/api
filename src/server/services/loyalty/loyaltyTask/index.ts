@@ -2,8 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { QuestTask, QuestProject, Investor, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
-import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
-import { getLocalization } from '../../localization';
+import { questTaskBodyService } from './loyaltyTaskBody';
 import { saveQuestProgress } from '../questProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
@@ -63,7 +62,9 @@ export const getTasksBody = async (
   language?: string,
 ) => {
   if (language != 'en' && language != undefined) {
-  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
+    return questTaskBodyService.loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
+  }
+  return {};
 };
 
 export const getActiveLoyaltyTask = (loyaltyTasks?: QuestTask[]) => {

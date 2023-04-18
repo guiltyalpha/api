@@ -3,7 +3,7 @@ import { Controller, Path, Get, Route, Tags, Security, Post } from 'tsoa';
 import {
   QuestProjectProgressService,
   questProjectProgressService,
-} from '../../../services/loyalty/loyaltyProjectProgress';
+} from '../../../services/loyalty/questProjectProgress';
 import { updateTrendingLoyaltyProjects } from '../../../services/loyalty/loyaltyProjectTrending';
 import { writeCreatingDate } from '../../../services/loyalty/writeCreatingDate';
 

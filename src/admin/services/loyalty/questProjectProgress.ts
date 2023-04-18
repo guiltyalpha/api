@@ -13,7 +13,7 @@ export class QuestProjectProgressService {
 
     const progresses = await this.questProgress.find({
       where: { loyaltyProjectId: id },
-      relations: ['investor', 'suggestions'],
+      relations: ['user', 'suggestions'],
     });
 
     for (const progress of progresses) {
@@ -25,17 +25,17 @@ export class QuestProjectProgressService {
       //   });
       // });
 
-      const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
-      const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
+      const twitterToken = await getRepository(TwitterToken).findOne({ where: { user: progress.user } });
+      const discordToken = await getRepository(DiscordToken).findOne({ where: { user: progress.user } });
 
       let encodedWallet;
-      if (progress.investor.wallet) {
-        encodedWallet = progress.investor.wallet.split(':').length > 1;
+      if (progress.user.wallet) {
+        encodedWallet = progress.user.wallet.split(':').length > 1;
       }
 
       const investorData = {
-        id: progress.investor.id,
-        Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
+        id: progress.user.id,
+        Wallet: encodedWallet ? decryptData(progress.user.wallet) : progress.user.wallet,
         suggestionTasks,
         'Points earned': progress.earnedPoints,
       };
