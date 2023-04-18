@@ -36,7 +36,13 @@ import {
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
-import { filterRewardsProjects, filterStatusProjects, filterTrendingProjects } from './loyaltyProjectFilters';
+import {
+  filterFeaturedProject,
+  filterRewardsProjects,
+  filterStatusProjects,
+  filterTrendingProjects,
+  filterVisibleProject,
+} from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
 
 const log = logger(__filename);
@@ -82,6 +88,8 @@ export const getLoyaltyProjects = async (
       dashboardProjects = await filterTrendingProjects(dashboardProjects, filterOptions.trending);
     if (filterOptions.reward.length) dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
     if (filterOptions.status.length) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
+    dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
+    dashboardProjects = filterFeaturedProject(dashboardProjects, filterOptions.featured);
   }
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
@@ -192,6 +200,9 @@ function getBaseProjectInfo(
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
+    visible: loyaltyProject.visible,
+    featured: loyaltyProject.featured,
+    preview_img: loyaltyProject.preview_img,
   };
 
   return project;
