@@ -241,6 +241,27 @@ export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgre
   }, 0);
 }
 
+export function calculateActiveQuests(questProgresses: QuestProgress[]) {
+  return questProgresses.reduce((prevVal, progress) => {
+    const allTasksDoneStatus = calculateProjectTasksCount(progress.loyaltyProject.loyaltyTasks || [], progress);
+
+    const projectStatus = defineProjectStatus(progress.loyaltyProject, allTasksDoneStatus);
+
+    if (
+      progress.loyaltyProject.loyaltyTasks?.length === allTasksDoneStatus.done ||
+      projectStatus === LoyaltyProjectStatuses.Expired ||
+      projectStatus === LoyaltyProjectStatuses.Soon
+    ) {
+      return prevVal;
+    }
+    return prevVal + 1;
+  }, 0);
+}
+
+export function calculateTotalQuests(questProgresses: QuestProgress[]) {
+  return questProgresses.length;
+}
+
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
