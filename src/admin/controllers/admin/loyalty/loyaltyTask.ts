@@ -1,8 +1,6 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 import { QuestTaskService, questTaskService } from '../../../services/loyalty/loyaltyTask';
-
-import { UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
-import { CreateQuestTaskDto } from '../../../dto/questTaskBody.dto';
+import { CreateQuestTaskDto, UpdateQuestTaskDto } from "../../../dto/questTaskBody.dto";
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
@@ -44,7 +42,7 @@ export class LoyaltyTaskController extends Controller {
   public async updateLoyaltyTask(
     @Path() projectId: number,
     @Path() loyaltyTaskId: number,
-    @Body() updateLoyaltyTaskDto: UpdateLoyaltyTaskDto,
+    @Body() updateLoyaltyTaskDto: UpdateQuestTaskDto,
   ) {
     await this.questTaskService.updateQuestTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto); //TODO Refactor
 

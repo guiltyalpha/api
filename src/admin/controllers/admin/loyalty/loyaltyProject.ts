@@ -4,7 +4,7 @@ import { questService, QuestService } from '../../../services/loyalty/loyaltyPro
 
 import { getLoyaltyProjectRewards, createOrReplaceRewards } from '../../../services/loyalty/rewards';
 
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
+import { UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
 import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';

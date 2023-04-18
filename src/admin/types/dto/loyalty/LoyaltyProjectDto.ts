@@ -1,24 +1,4 @@
-import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
-
-export class CreateLoyaltyProjectDto {
-  projectName!: string;
-  projectDescription!: string;
-  socialDescription!: string;
-  startAt!: Date;
-  endAt!: Date;
-  sortOrder?: number;
-  claimingStartAt?: Date;
-  claimingEndAt?: Date;
-  shortDescription!: string;
-  linkTitle!: string;
-  languages?: Array<string>;
-  title?: string;
-  tokensAmount?: number;
-  loyaltyTasks?: CreateLoyaltyTaskDto[];
-  partnerIds!: number[];
-  rewards?: CreateOrReplaceRewardsDto[];
-}
 
 export class UpdateLoyaltyProjectDto {
   projectName?: string | null;

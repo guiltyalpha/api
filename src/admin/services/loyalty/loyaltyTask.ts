@@ -5,7 +5,7 @@ import { twitterApiService } from '../../../shared/services/apis/twitter/twitter
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { questService, QuestService } from './loyaltyProject';
-import { CreateQuestTaskDto } from '../../dto/questTaskBody.dto';
+import { CreateQuestTaskDto, UpdateQuestTaskDto } from '../../dto/questTaskBody.dto';
 import { QuestTaskBody } from '../../../db/entity/v2/QuestTaskBody';
 
 export class QuestTaskService {
@@ -156,7 +156,7 @@ export class QuestTaskService {
   async updateQuestTask(
     questProjectId: QuestProject['id'],
     questTasId: QuestProject['id'],
-    updateTaskDto: CreateQuestTaskDto,
+    updateTaskDto: UpdateQuestTaskDto,
   ) {
     const questTask = await this.getQuestTaskWithBody(questProjectId, questTasId);
 

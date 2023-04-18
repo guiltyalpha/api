@@ -36,7 +36,7 @@ export const getLoyaltyProjectsStatistics = async (): Promise<LoyaltyProjectsSta
   const activityPeriods = generateDatesPeriods();
   investors.forEach((investor) => {
     investor.loyaltyProjectProgresses.forEach((progress) => {
-      const activity = checkActivity(progress.completedLoyaltyTasks, activityPeriods);
+      const activity = checkActivity(progress, activityPeriods);
       if (activity.todayRange && activity.prevDayRange) {
         loyaltyProjectsStatisticsFull['DailyActiveUsers (AlphaLoyalty)'] += 1;
       }

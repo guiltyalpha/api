@@ -82,6 +82,8 @@ export type CreateQuestTaskDto =
   | OpenQuizTaskDto
   | PartnerQuestTaskDto;
 
+export type UpdateQuestTaskDto = CreateQuestTaskDto;
+
 // export class UpdatingLoyaltyTaskDto {
 //   @IsNotEmpty()
 //   id!: string;
