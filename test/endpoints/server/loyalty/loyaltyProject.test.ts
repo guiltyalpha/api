@@ -96,7 +96,6 @@ describe('test server loyalty projects endpoint', () => {
     for (const tokenAmountReward of createTokenAmountRewards(rewardsIds, token.id)) {
       await db.save<TokenAmountReward>(TokenAmountReward, tokenAmountReward);
     }
-
     const res = await request(server)
       .get(`/api/loyalty-project/${activeLoyaltyProject.linkTitle}`)
       .set('Authorization', 'bearer ' + bearer);

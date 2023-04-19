@@ -524,11 +524,6 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
   return rewardTable;
 }
 
-// create function getRewardsNextPrizePool(rewardsTable:RewardTable[], scoreboardInfo: LoyaltyProjectsScoreboardResponse, loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[]): NextPrizePool | undefined  will return NextPrizePool
-// in format Gold NFT Pack | 10 AQ, NextPrizePool {
-//   pointsToNextLevel: string;
-//   rewards: string;
-// RewardTable example {place: '1-3', placeRewards: '1Bronze NFT Pack + 10AQ'}
 function getRewardsNextPrizePool(
   rewardsTable: RewardTable[],
   scoreboardInfo: LoyaltyProjectsScoreboardResponse,
@@ -544,69 +539,22 @@ function getRewardsNextPrizePool(
         parseInt(reward.place.split('-')[0]) <= currentPlace && parseInt(reward.place.split('-')[1]) >= currentPlace,
     );
     if (currentRewardIndex > -1) {
-      const nextReward = rewardsTable[currentRewardIndex + 1];
+      const nextReward = rewardsTable[currentRewardIndex - 1];
       if (nextReward) {
-        nextPrizePool.pointsToNextLevel = `${nextReward.place}`;
-        nextPrizePool.rewards = `${nextReward.placeRewards}`;
+        const pointsToNextLevel = scoreboardInfo.scoreboard.find((scoreboardField) => {
+          return scoreboardField.place === parseInt(nextReward.place.split('-')[1]);
+        });
+        if (pointsToNextLevel) {
+          nextPrizePool.pointsToNextLevel = `${
+            pointsToNextLevel?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints
+          }`;
+          nextPrizePool.rewards = `${nextReward.placeRewards.replace(/\+/g, '|')}`;
+        }
       }
     }
   }
   return nextPrizePool;
 }
-
-// function getRewardsNextPrizePool(
-//   loyaltyProject: LoyaltyProject,
-//   scoreboardInfo: LoyaltyProjectsScoreboardResponse,
-//   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
-// ): NextPrizePool | undefined {
-//   let nextPrizePool;
-//   console.log('scoreboardInfo.userInfo?', scoreboardInfo.userInfo);
-//   if (scoreboardInfo.userInfo && scoreboardInfo.userInfo?.place && scoreboardInfo.userInfo?.place > 1) {
-//     const currentPlace = scoreboardInfo.userInfo?.place || 0;
-//     const currentRewardIndex = loyaltyProject.rewards.findIndex(
-//       (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
-//     );
-//     console.log('loyaltyProject.rewards', loyaltyProject.rewards);
-//     console.log('currentRewardIndex', currentRewardIndex);
-//     const stringRewardsArray: string[] = [];
-//
-//     const nextReward =
-//       currentRewardIndex > 0
-//         ? loyaltyProject.rewards[currentRewardIndex - 1]
-//         : loyaltyProject.rewards[loyaltyProject.rewards.length - 1];
-//     if (nextReward) {
-//       const nextRewardInvestor = scoreboardInfo.scoreboard.find((scoreboardField) => {
-//         return scoreboardField.place === nextReward.endPlace;
-//       });
-//       if (nextRewardInvestor) {
-//         nextReward.tokenAmountRewards.forEach((tokenAmountReward) => {
-//           stringRewardsArray.push(`${tokenAmountReward.amount} ${tokenAmountReward.token.symbol}`);
-//
-//           if (nextReward.whitelisting) {
-//             stringRewardsArray.push(`WL`);
-//           }
-//         });
-//
-//         const aqAmount = getAQTokenRewardByPlace(
-//           loyaltyProjectTokensEarnRules,
-//           nextReward.endPlace,
-//           loyaltyProject.tokensAmount,
-//         );
-//         if (aqAmount > 0) {
-//           stringRewardsArray.push(`${aqAmount} ${constants.defaultAQtoken.symbol}`);
-//         }
-//
-//         nextPrizePool = {
-//           pointsToNextLevel: `${(nextRewardInvestor?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints + 1).toFixed(
-//             2,
-//           )} pnts`,
-//           rewards: stringRewardsArray.join(' | '),
-//         };
-//       }
-//     }
-//   }
-//   return nextPrizePool;
-// }
 
 function getRewardsCurrentPrizePool(
   loyaltyProject: LoyaltyProject,
