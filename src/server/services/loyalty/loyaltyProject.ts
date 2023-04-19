@@ -294,12 +294,8 @@ async function generateInvestorInfo(
     loyaltyProjectTokensEarnRules,
   );
 
-  // const nextPrizePool = getRewardsNextPrizePool(rewardsTable, scoreboardInfo);
-  //
-  const nextPrizePool = {
-    pointsToNextLevel: '0',
-    rewards: '0',
-  };
+  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, scoreboardInfo);
+
   let alreadyClaimed;
   if (investorId) {
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
