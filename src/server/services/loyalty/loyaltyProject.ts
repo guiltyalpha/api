@@ -44,6 +44,7 @@ import {
   filterVisibleProject,
 } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
+import { ifError } from 'assert';
 
 const log = logger(__filename);
 
@@ -534,10 +535,14 @@ function getRewardsNextPrizePool(
   };
   if (scoreboardInfo.userInfo && scoreboardInfo.userInfo?.place && scoreboardInfo.userInfo?.place > 1) {
     const currentPlace = scoreboardInfo.userInfo?.place || 0;
-    const currentRewardIndex = rewardsTable.findIndex(
-      (reward) =>
-        parseInt(reward.place.split('-')[0]) <= currentPlace && parseInt(reward.place.split('-')[1]) >= currentPlace,
-    );
+    const currentRewardIndex = rewardsTable.findIndex((reward) => {
+      if (reward.place.includes('-'))
+        return (
+          parseInt(reward.place.split('-')[0]) <= currentPlace && parseInt(reward.place.split('-')[1]) >= currentPlace
+        );
+      else return parseInt(reward.place) === currentPlace;
+    }, {});
+
     if (currentRewardIndex > -1) {
       const nextReward = rewardsTable[currentRewardIndex - 1];
       if (nextReward) {
@@ -546,7 +551,7 @@ function getRewardsNextPrizePool(
         });
         if (pointsToNextLevel) {
           nextPrizePool.pointsToNextLevel = `${
-            pointsToNextLevel?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints
+            pointsToNextLevel?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints + 1
           }`;
           nextPrizePool.rewards = `${nextReward.placeRewards.replace(/\+/g, '|')}`;
         }
