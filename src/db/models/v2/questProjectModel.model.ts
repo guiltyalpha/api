@@ -1,8 +1,8 @@
 import { getRepository, Repository } from 'typeorm';
-import { QuestProjectEntity } from '../../entity/v2/QuestProject.entity';
+import { QuestProject } from '../../entity';
 
 export class QuestProjectModel {
-  constructor(private readonly questProject: Repository<QuestProjectEntity>) {}
+  constructor(private readonly questProject: Repository<QuestProject>) {}
   getActive() {
     return this.questProject
       .createQueryBuilder('questProject')
@@ -86,11 +86,11 @@ export class QuestProjectModel {
       .getMany();
   }
 
-  create(questProject: QuestProjectEntity) {
+  create(questProject: QuestProject) {
     return this.questProject.save(questProject);
   }
 
-  update(questProject: QuestProjectEntity) {
+  update(questProject: QuestProject) {
     return this.questProject.save(questProject);
   }
 
@@ -101,4 +101,4 @@ export class QuestProjectModel {
   }
 }
 
-export const questProjectModel = new QuestProjectModel(getRepository(QuestProjectEntity));
+export const questProjectModel = new QuestProjectModel(getRepository(QuestProject));

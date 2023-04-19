@@ -1,8 +1,8 @@
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
 import { questProjectModel, QuestProjectModel } from '../../../db/models/v2/questProjectModel.model';
-import { QuestProjectEntity } from '../../../db/entity/v2/QuestProject.entity';
 import { questProgressModel } from '../../../db/models/v2/questProgress.model';
 import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
+import { QuestProject } from '../../../db/entity';
 
 class QuestProjectScoreboardService {
   constructor(private questProjectModel: QuestProjectModel) {}
@@ -22,7 +22,7 @@ class QuestProjectScoreboardService {
   }
 
   public async getQuestProjectsScoreboardByProject(
-    QuestProject: QuestProjectEntity,
+    QuestProject: QuestProject,
     investorId: number | undefined,
     { usePagination, pageSize, page }: IPaginationQuery,
   ): Promise<LoyaltyProjectsScoreboardResponse> {

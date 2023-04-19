@@ -24,7 +24,7 @@ import {
 } from '../types/dto/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
-import { EmailEntryDto, EmailRegistrationDto } from './../types/dto/entry/emailEntryDto';
+import { EmailEntryDto, EmailRegistrationDto, EmailUserVerificationTokenDto } from './../types/dto/entry/emailEntryDto';
 
 export const entry = Router();
 
@@ -123,7 +123,8 @@ entry.post('/entry/verify-phone/retry', async (req, res, next) => {
 
 entry.post('/entry/registration-email/verification-status', async (req, res, next) => {
   try {
-    const result = await checkEmailVerificationStatus(req.body.confirmToken);
+    const validatedBody = await bodyValidator(EmailUserVerificationTokenDto, req.body);
+    const result = await checkEmailVerificationStatus(validatedBody);
     res.send(result);
   } catch (error) {
     next(error);

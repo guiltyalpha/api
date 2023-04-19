@@ -1,11 +1,11 @@
 import { WrongParameterError } from '../../../errors';
 import { QuestProjectModel, questProjectModel } from '../../../../db/models/v2/questProjectModel.model';
-import { QuestProjectEntity } from '../../../../db/entity/v2/QuestProject.entity';
 import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../../dto/QuestProject.dto';
 import { updateEndUnlimitedProgramDate } from '../../loyalty/updateProgress/questUnlimitedProgress';
 import { createOrReplaceRewards, createRewards } from '../../loyalty/rewards';
 import { QuestTaskService, questTaskService } from '../questTask/questTask.service';
 import { questPartnerProjectModel, QuestPartnerProjectModel } from '../../../../db/models/v2/questPartnerProject.model';
+import { QuestProject } from '../../../../db/entity';
 
 export class QuestService {
   constructor(
@@ -14,8 +14,8 @@ export class QuestService {
     private readonly questPartnerProjectModel: QuestPartnerProjectModel,
   ) {}
 
-  private async dataToQuestProjectEntity(data: CreateQuestProjectDto): Promise<QuestProjectEntity> {
-    const project = new QuestProjectEntity();
+  private async dataToQuestProjectEntity(data: CreateQuestProjectDto): Promise<QuestProject> {
+    const project = new QuestProject();
     project.projectDescription = data.projectDescription;
     project.shortDescription = data.shortDescription;
     project.socialDescription = data.socialDescription;
@@ -23,6 +23,9 @@ export class QuestService {
     project.linkTitle = data.linkTitle;
     project.startAt = data.startAt;
     project.endAt = data.endAt;
+    project.visible = data.visible === false ? false : true;
+    project.featured = data.featured === true ? true : data.featured;
+    project.preview_img = data.preview_img || null;
 
     if (data.sortOrder) {
       project.sortOrder = data.sortOrder;
@@ -59,7 +62,7 @@ export class QuestService {
     return await questProjectModel.getAll();
   }
 
-  public async getQuestProject(id: QuestProjectEntity['id']) {
+  public async getQuestProject(id: QuestProject['id']) {
     return await questProjectModel.getById(id);
   }
 
@@ -90,7 +93,7 @@ export class QuestService {
     return { projectId: savedProject.id, localizationId: savedProject.localizationId };
   }
 
-  async updateQuestProject(id: QuestProjectEntity['id'], dataDto: UpdateQuestProjectDto) {
+  async updateQuestProject(id: QuestProject['id'], dataDto: UpdateQuestProjectDto) {
     const loyaltyProject = await this.questProjectModel.getById(id);
 
     if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
@@ -117,7 +120,7 @@ export class QuestService {
       }
     }
 
-    const updatedProject = { ...loyaltyProject, ...dataDto } as QuestProjectEntity;
+    const updatedProject = { ...loyaltyProject, ...dataDto } as QuestProject;
     await this.questProjectModel.update(updatedProject);
 
     if (dataDto?.rewards && dataDto?.rewards.length > 0) {
@@ -125,7 +128,7 @@ export class QuestService {
     }
   }
 
-  public async deleteQuestProjectEntity(id: QuestProjectEntity['id']) {
+  public async deleteQuestProjectEntity(id: QuestProject['id']) {
     const questProjectEntity = await questProjectModel.getById(id);
 
     if (!questProjectEntity) throw new WrongParameterError(`project doesn't exist`);

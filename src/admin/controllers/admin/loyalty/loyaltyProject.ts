@@ -4,16 +4,15 @@ import { questService, QuestService } from '../../../services/loyalty/questProje
 
 import { getLoyaltyProjectRewards, createOrReplaceRewards } from '../../../services/loyalty/rewards';
 
-import { UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
 import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization, getLocalization } from '../../../services/localization';
 import { questTaskService, QuestTaskService } from '../../../services/loyalty/questTask';
 import { getRepository } from 'typeorm';
-import { bodyValidator } from '../../../../server/helpers';
 import { QuestProject, QuestTask } from '../../../../db/entity';
-import { CreateQuestProjectDto } from '../../../dto/QuestProject.dto';
+import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../../dto/QuestProject.dto';
+import { bodyValidator } from '../../../../server/helpers';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -139,7 +138,7 @@ export class LoyaltyProjectController extends Controller {
    * Update project by projectId
    */
   @Put('{projectId}')
-  public async updateLoyaltyProject(@Path() projectId: number, @Body() updateProjectDto: UpdateLoyaltyProjectDto) {
+  public async updateLoyaltyProject(@Path() projectId: number, @Body() updateProjectDto: UpdateQuestProjectDto) {
     await this.questService.updateQuestProject(projectId, updateProjectDto);
 
     return { success: true };

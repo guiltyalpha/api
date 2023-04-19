@@ -3,6 +3,17 @@ import { QuestProject } from '../../db/entity';
 
 export class QuestProjectModel {
   constructor(private readonly questProject: Repository<QuestProject>) {}
+  async incrementSortOrderForLoyaltyProjects(startValue: number, endValue: number) {
+    for (let currSortOrder = endValue - 1; currSortOrder >= startValue; currSortOrder--) {
+      await this.questProject.query(
+        `
+        UPDATE loyalty_project
+        SET "sortOrder" = "sortOrder" + 1
+        WHERE loyalty_project."sortOrder" = ${currSortOrder};
+        `,
+      );
+    }
+  }
   getActive() {
     return this.questProject
       .createQueryBuilder('questProject')

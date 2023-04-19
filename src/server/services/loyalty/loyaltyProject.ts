@@ -24,14 +24,13 @@ import {
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
-  LoyaltyTaskType,
+  NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
-  NextPrizePool,
   LoyaltyProjectsScoreboardResponse,
 } from '../../types/interfaces/loyalty';
 
@@ -233,6 +232,27 @@ export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgre
   return questProgresses.reduce((prevVal, process) => {
     return prevVal + calculateCountOfCompletedTasks(process);
   }, 0);
+}
+
+export function calculateActiveQuests(questProgresses: QuestProgress[]) {
+  return questProgresses.reduce((prevVal, progress) => {
+    const allTasksDoneStatus = calculateProjectTasksCount(progress.questProject.tasks || [], progress);
+
+    const projectStatus = defineProjectStatus(progress.questProject, allTasksDoneStatus);
+
+    if (
+      progress.questProject.tasks?.length === allTasksDoneStatus.done ||
+      projectStatus === LoyaltyProjectStatuses.Expired ||
+      projectStatus === LoyaltyProjectStatuses.Soon
+    ) {
+      return prevVal;
+    }
+    return prevVal + 1;
+  }, 0);
+}
+
+export function calculateTotalQuests(questProgresses: QuestProgress[]) {
+  return questProgresses.length;
 }
 
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {

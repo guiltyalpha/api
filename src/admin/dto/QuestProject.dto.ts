@@ -8,6 +8,7 @@ import {
   ArrayMinSize,
   IsInt,
   ValidateNested,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CreateOrReplaceRewardsDto } from '../types/dto/loyalty/LoyaltyProjectRewardDto';
@@ -72,6 +73,18 @@ export class CreateQuestProjectDto {
   @ValidateNested({ each: true })
   tasks?: CreateQuestTaskDto[];
 
+  @IsOptional()
+  @IsBoolean()
+  featured: boolean;
+
+  @IsOptional()
+  @IsString()
+  preview_img: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  visible: boolean;
+
   @IsNotEmpty()
   @IsArray()
   @ArrayMinSize(1)
@@ -133,6 +146,18 @@ export class UpdateQuestProjectDto {
   @IsOptional()
   @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  featured: boolean;
+
+  @IsOptional()
+  @IsString()
+  preview_img: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  visible: boolean;
 
   @IsOptional()
   @IsArray()

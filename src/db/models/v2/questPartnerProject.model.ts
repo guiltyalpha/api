@@ -1,9 +1,9 @@
 import { getRepository, In } from 'typeorm';
-import { QuestPartnerProjectEntity } from '../../entity/v2/QuestPartnerProject.entity';
 import { Repository } from 'typeorm';
+import { PartnerProject } from '../../entity';
 
 export class QuestPartnerProjectModel {
-  constructor(private readonly questPartnerProject: Repository<QuestPartnerProjectEntity>) {}
+  constructor(private readonly questPartnerProject: Repository<PartnerProject>) {}
 
   getAll() {
     return this.questPartnerProject.find();
@@ -23,11 +23,11 @@ export class QuestPartnerProjectModel {
     });
   }
 
-  create(partnerProject: QuestPartnerProjectEntity) {
+  create(partnerProject: PartnerProject) {
     return this.questPartnerProject.save(partnerProject);
   }
 
-  update(partnerProject: QuestPartnerProjectEntity) {
+  update(partnerProject: PartnerProject) {
     return this.questPartnerProject.insert(partnerProject);
   }
 
@@ -38,4 +38,4 @@ export class QuestPartnerProjectModel {
   }
 }
 
-export const questPartnerProjectModel = new QuestPartnerProjectModel(getRepository(QuestPartnerProjectEntity));
+export const questPartnerProjectModel = new QuestPartnerProjectModel(getRepository(PartnerProject));
