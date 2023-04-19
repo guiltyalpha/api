@@ -10,6 +10,7 @@ import {
   Reward,
   TokenAmountReward,
   PartnerProject,
+  LoyaltyProjectTokensEarnRule,
 } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
@@ -23,6 +24,7 @@ import { createTokenAmountRewards } from '../../../assets/tokenAmountsRewards';
 import { projectPartner } from '../../../assets/projectPartners';
 
 import { dbConnection, TestDb } from '../../../testDb';
+import { loyaltyProjectTokensEarnRules } from '../../../assets/referral/loyaltyProjectTokensEarnRules';
 
 const sumPoints = (tasks: LoyaltyTask[]) => tasks.reduce((prevValue, aTask) => prevValue + aTask.points, 0);
 
@@ -44,15 +46,6 @@ describe('test server loyalty projects endpoint', () => {
 
     const tokensSIds: number[] = await db.findAllIds(Token);
     const investorIds: number[] = await db.findAllIds(Investor);
-
-    await db.deleteByIds(TokenAmountReward, tokenAmountRewardsIds);
-    await db.deleteByIds(Reward, rewardsIds);
-    await db.deleteByIds(LoyaltyTask, LoyaltyTasksIds);
-    await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
-
-    await db.deleteByIds(Investor, investorIds);
-    await db.deleteByIds(Token, tokensSIds);
-    await db.deleteByIds(PartnerProject, partnerProjectsIds);
   });
 
   afterAll(async () => {
@@ -90,13 +83,15 @@ describe('test server loyalty projects endpoint', () => {
       rewardsIds.push(createdReward.id);
     }
 
+    //await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, loyaltyProjectTokensEarnRules);
     for (const tokenAmountReward of createTokenAmountRewards(rewardsIds, token.id)) {
       await db.save<TokenAmountReward>(TokenAmountReward, tokenAmountReward);
     }
 
     const res = await request(server)
-      .get(`/api/loyalty-project/${activeLoyaltyProject.linkTitle}`)
+      .get(`/api/loyalty-project/active-84700,985355541`)
       .set('Authorization', 'bearer ' + bearer);
+    console.log(res.body);
     expect(res.statusCode).toBe(200);
 
     // const respondedActiveLoyaltyProject = res.body.find(
