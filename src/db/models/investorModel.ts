@@ -42,6 +42,8 @@ class InvestorModel {
       .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questProgresses.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
       .leftJoinAndSelect('questProgresses.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .leftJoinAndSelect('questProgresses.loyaltyProject', 'loyaltyProject')
+      .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
