@@ -46,6 +46,15 @@ describe('test server loyalty projects endpoint', () => {
 
     const tokensSIds: number[] = await db.findAllIds(Token);
     const investorIds: number[] = await db.findAllIds(Investor);
+
+    await db.deleteByIds(TokenAmountReward, tokenAmountRewardsIds);
+    await db.deleteByIds(Reward, rewardsIds);
+    await db.deleteByIds(LoyaltyTask, LoyaltyTasksIds);
+    await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
+
+    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(Token, tokensSIds);
+    await db.deleteByIds(PartnerProject, partnerProjectsIds);
   });
 
   afterAll(async () => {
@@ -89,9 +98,8 @@ describe('test server loyalty projects endpoint', () => {
     }
 
     const res = await request(server)
-      .get(`/api/loyalty-project/active-84700,985355541`)
+      .get(`/api/loyalty-project/${activeLoyaltyProject.linkTitle}`)
       .set('Authorization', 'bearer ' + bearer);
-    console.log(res.body);
     expect(res.statusCode).toBe(200);
 
     // const respondedActiveLoyaltyProject = res.body.find(
