@@ -1,23 +1,75 @@
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
+import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateLoyaltyProjectDto {
+  @IsString()
   projectName!: string;
+
+  @IsString()
   projectDescription!: string;
+
+  @IsString()
   socialDescription!: string;
+
+  @IsDate()
   startAt!: Date;
+
+  @IsDate()
   endAt!: Date;
+
+  @IsOptional()
+  @IsNumber()
   sortOrder?: number;
+
+  @IsOptional()
+  @IsDate()
   claimingStartAt?: Date;
+
+  @IsOptional()
+  @IsDate()
   claimingEndAt?: Date;
+
+  @IsString()
   shortDescription!: string;
+
+  @IsString()
   linkTitle!: string;
-  languages?: Array<string>;
+
+  @IsOptional()
+  @IsArray()
+  languages?: string[];
+
+  @IsOptional()
+  @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsNumber()
   tokensAmount?: number;
+
+  @IsOptional()
+  @IsArray()
   loyaltyTasks?: CreateLoyaltyTaskDto[];
+
+  @IsArray()
   partnerIds!: number[];
+
+  @IsOptional()
+  @IsArray()
   rewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  visible?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  featured?: boolean;
+
+  @IsOptional()
+  @IsString()
+  preview_img?: string;
 }
 
 export class UpdateLoyaltyProjectDto {

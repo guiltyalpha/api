@@ -95,6 +95,10 @@ export const BadRequestTypes = {
     errorCode: 1024,
     message: 'not valid data provided',
   },
+  InvalidRecapcha: {
+    errorCode: 1025,
+    message: 'invalid recapcha',
+  },
 };
 
 export class BadRequestError extends Error {

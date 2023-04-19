@@ -75,3 +75,9 @@ export const filterStatusProjects = (projects: GetLoyaltyProjectShort[], statuse
   }
   return result;
 };
+
+export const filterVisibleProject = (projects: GetLoyaltyProjectShort[], visible: boolean) =>
+  projects.filter((project) => project.visible === visible);
+
+export const filterFeaturedProject = (projects: GetLoyaltyProjectShort[], featured: boolean) =>
+  projects.filter((project) => project.featured === featured);
