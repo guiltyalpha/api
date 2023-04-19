@@ -10,6 +10,7 @@ import {
   Reward,
   TokenAmountReward,
   PartnerProject,
+  LoyaltyProjectTokensEarnRule,
 } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
@@ -23,6 +24,7 @@ import { createTokenAmountRewards } from '../../../assets/tokenAmountsRewards';
 import { projectPartner } from '../../../assets/projectPartners';
 
 import { dbConnection, TestDb } from '../../../testDb';
+import { loyaltyProjectTokensEarnRules } from '../../../assets/referral/loyaltyProjectTokensEarnRules';
 
 const sumPoints = (tasks: LoyaltyTask[]) => tasks.reduce((prevValue, aTask) => prevValue + aTask.points, 0);
 
@@ -90,6 +92,7 @@ describe('test server loyalty projects endpoint', () => {
       rewardsIds.push(createdReward.id);
     }
 
+    //await db.save<LoyaltyProjectTokensEarnRule>(LoyaltyProjectTokensEarnRule, loyaltyProjectTokensEarnRules);
     for (const tokenAmountReward of createTokenAmountRewards(rewardsIds, token.id)) {
       await db.save<TokenAmountReward>(TokenAmountReward, tokenAmountReward);
     }
