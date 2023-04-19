@@ -547,7 +547,8 @@ function getRewardsNextPrizePool(
       const nextReward = rewardsTable[currentRewardIndex - 1];
       if (nextReward) {
         const pointsToNextLevel = scoreboardInfo.scoreboard.find((scoreboardField) => {
-          return scoreboardField.place === parseInt(nextReward.place.split('-')[1]);
+          if (nextReward.place.includes('-')) return scoreboardField.place === parseInt(nextReward.place.split('-')[1]);
+          else return scoreboardField.place === parseInt(nextReward.place);
         });
         if (pointsToNextLevel) {
           nextPrizePool.pointsToNextLevel = `${
