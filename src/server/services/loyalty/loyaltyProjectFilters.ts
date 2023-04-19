@@ -3,12 +3,12 @@ import {
   GetLoyaltyProjectShort,
   LoyaltyProjectRewards,
   LoyaltyProjectStatuses,
-  LoyaltyProjectTrending,
+  LoyaltyProjectCampaign,
 } from '../../../shared/types/interfaces/loyalty';
 
-export const filterTrendingProjects = async (
+export const filterCampaignProjects = async (
   projects: GetLoyaltyProjectShort[],
-  filterTypes: LoyaltyProjectTrending[],
+  filterTypes: LoyaltyProjectCampaign[],
 ) => {
   const result: GetLoyaltyProjectShort[] = [];
   const addInResult = (filteredProjects: GetLoyaltyProjectShort[]) => {
@@ -18,12 +18,12 @@ export const filterTrendingProjects = async (
     });
   };
   for (const filterType of filterTypes) {
-    if (filterType === LoyaltyProjectTrending.Trending) {
+    if (filterType === LoyaltyProjectCampaign.Trending) {
       const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
       const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
       addInResult(filteredProjects);
     }
-    if (filterType === LoyaltyProjectTrending.Newest) {
+    if (filterType === LoyaltyProjectCampaign.Newest) {
       const filteredProjects = projects.filter((aProject) =>
         aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
       );

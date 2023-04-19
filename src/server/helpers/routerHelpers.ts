@@ -2,27 +2,38 @@ import {
   LoyaltyProjectFilterOptions,
   LoyaltyProjectRewards,
   LoyaltyProjectStatuses,
-  LoyaltyProjectTrending,
-} from '../types/interfaces/loyalty';
+  LoyaltyProjectCampaign,
+} from '../../shared/types/interfaces/loyalty';
 
 interface IGetFilterOptionsQuery {
-  trending?: string;
+  campaign?: string;
   reward?: string;
   status?: string;
   visible?: string;
   featured?: string;
+  all?: string;
+  trending?: string;
 }
 
 export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectFilterOptions => {
   const filterOptions: LoyaltyProjectFilterOptions = {
-    trending: [],
+    campaign: [],
     reward: [],
     status: [],
     visible: !query.visible || query.visible === 'true',
-    featured: !query.featured || query.featured === 'true',
+    featured: query.featured === 'true',
+    all: query.all === 'true',
+    trending: query.trending === 'true',
   };
-  if (query.trending)
-    filterOptions.trending = addOptions<LoyaltyProjectTrending>(query.trending, LoyaltyProjectTrending);
+
+  if (query.all) {
+    filterOptions.all = true;
+    filterOptions.featured = false;
+    return filterOptions;
+  }
+
+  if (query.campaign)
+    filterOptions.campaign = addOptions<LoyaltyProjectCampaign>(query.campaign, LoyaltyProjectCampaign);
 
   if (query.reward) filterOptions.reward = addOptions<LoyaltyProjectRewards>(query.reward, LoyaltyProjectRewards);
 

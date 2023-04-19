@@ -22,6 +22,7 @@ import {
   GetLoyaltyProject,
   GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
+  LoyaltyProjectCampaign,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectsScoreboardResponse,
   LoyaltyProjectStatuses,
@@ -40,7 +41,7 @@ import {
   filterFeaturedProject,
   filterRewardsProjects,
   filterStatusProjects,
-  filterTrendingProjects,
+  filterCampaignProjects,
   filterVisibleProject,
 } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
@@ -84,12 +85,21 @@ export const getLoyaltyProjects = async (
   let dashboardProjects = defaultSortingProjects(dashboardProjectsSource);
 
   if (filterOptions) {
-    if (filterOptions.trending.length)
-      dashboardProjects = await filterTrendingProjects(dashboardProjects, filterOptions.trending);
-    if (filterOptions.reward.length) dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
-    if (filterOptions.status.length) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
-    dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
-    dashboardProjects = filterFeaturedProject(dashboardProjects, filterOptions.featured);
+    if (filterOptions.all) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
+    else {
+      if (filterOptions.campaign.length)
+        dashboardProjects = await filterCampaignProjects(dashboardProjects, filterOptions.campaign);
+
+      if (filterOptions.reward.length)
+        dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
+      if (filterOptions.status.length)
+        dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
+      if (filterOptions.featured) dashboardProjects = filterFeaturedProject(dashboardProjects, filterOptions.featured);
+      if (filterOptions.visible) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
+
+      if (filterOptions.trending)
+        dashboardProjects = await filterCampaignProjects(dashboardProjects, [LoyaltyProjectCampaign.Trending]);
+    }
   }
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
