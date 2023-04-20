@@ -45,8 +45,6 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     $log.error('Failed in getInvestorAnalyticsInfo.referrerCode => ', e);
   }
 
-  const allLoyaltyTasksByInvestorId = await loyaltyTaskModel.getAllLoyaltyTasksByInvestorId(investor.id);
-
   return {
     analytics_id: investor.analytics_id,
     wallet: investor.wallet || null,

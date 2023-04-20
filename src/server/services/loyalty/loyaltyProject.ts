@@ -29,6 +29,7 @@ import {
   GetLoyaltyProject,
   GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
+  LoyaltyProjectCampaign,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
