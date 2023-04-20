@@ -1,9 +1,6 @@
 import { Controller, Path, Get, Route, Tags, Security, Post } from 'tsoa';
 
-import {
-  QuestProjectProgressService,
-  questProjectProgressService,
-} from '../../../services/loyalty/questProjectProgress';
+import { getLoyaltyProjectProgresses } from '../../../services/loyalty/loyaltyProjectProgress';
 import { updateTrendingLoyaltyProjects } from '../../../services/loyalty/loyaltyProjectTrending';
 import { writeCreatingDate } from '../../../services/loyalty/writeCreatingDate';
 
@@ -11,11 +8,6 @@ import { writeCreatingDate } from '../../../services/loyalty/writeCreatingDate';
 @Tags('loyalty-project')
 @Security('jwt')
 export class LoyaltyProjectProgressesController extends Controller {
-  private readonly questProjectProgressService: QuestProjectProgressService;
-  constructor() {
-    super();
-    this.questProjectProgressService = questProjectProgressService;
-  }
   /**
    * writeCreatingDate
    */
@@ -36,6 +28,6 @@ export class LoyaltyProjectProgressesController extends Controller {
    */
   @Get('{projectId}')
   public getProjectById(@Path() projectId: number) {
-    return this.questProjectProgressService.getQuestProjectProgresses(projectId);
+    return getLoyaltyProjectProgresses(projectId);
   }
 }

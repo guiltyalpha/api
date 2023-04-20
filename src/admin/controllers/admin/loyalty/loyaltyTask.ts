@@ -1,37 +1,52 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
-import { QuestTaskService, questTaskService } from '../../../services/loyalty/questTask';
-import { CreateQuestTaskDto, UpdateQuestTaskDto } from "../../../dto/questTaskBody.dto";
+import {
+  createLoyaltyTask,
+  deleteLoyaltyTask,
+  getLoyaltyTask,
+  getLoyaltyTasks,
+  updateLoyaltyTask,
+} from '../../../services/loyalty/loyaltyTask';
+
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { saveLocalization } from '../../../services/localization';
+import { create } from 'domain';
+import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
+import { plainToClass } from 'class-transformer';
+import { CreateEmailLoyaltyTaskDto } from '../../../types/dto/loyalty/loyaltyTasks/suggestions';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
 @Security('jwt')
 export class LoyaltyTaskController extends Controller {
-  private readonly questTaskService: QuestTaskService;
-  constructor() {
-    super();
-    this.questTaskService = questTaskService;
-  }
   /**
    * Get loyaltyTasks by projectId
    */
   @Get()
   public getLoyaltyTasks(@Path() projectId: number) {
-    return this.questTaskService.getQuestTasks(projectId);
+    return getLoyaltyTasks(projectId);
   }
   /**
    * Get loyaltyTask by projectId and loyaltyTaskId
    */
   @Get('{loyaltyTaskId}')
   public getProjectById(@Path() projectId: number, @Path() loyaltyTaskId: number) {
-    return this.questTaskService.getQuestTask(projectId, loyaltyTaskId);
+    return getLoyaltyTask(projectId, loyaltyTaskId);
   }
 
   /**
    * Create new loyaltyTask
    */
   @Post()
-  public async createLoyaltyTask(@Path() projectId: number, @Body() createTaskDto: CreateQuestTaskDto) {
-    const task = await this.questTaskService.createQuestTask(projectId, createTaskDto);
+  public async createLoyaltyTask(@Path() projectId: number, @Body() createTaskDto: CreateLoyaltyTaskDto) {
+    const task = await createLoyaltyTask(projectId, createTaskDto);
+    if (task.localizationId != null) {
+      const localization = plainToClass(CreateLocalizationDto, {
+        objId: task.localizationId,
+        body: createTaskDto.description,
+        fieldType: 'description',
+      });
+      await saveLocalization(localization, createTaskDto.languages);
+    }
     return { id: task.taskId };
   }
 
@@ -42,9 +57,9 @@ export class LoyaltyTaskController extends Controller {
   public async updateLoyaltyTask(
     @Path() projectId: number,
     @Path() loyaltyTaskId: number,
-    @Body() updateLoyaltyTaskDto: UpdateQuestTaskDto,
+    @Body() updateLoyaltyTaskDto: UpdateLoyaltyTaskDto,
   ) {
-    await this.questTaskService.updateQuestTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto); //TODO Refactor
+    await updateLoyaltyTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto);
 
     return { success: true };
   }
@@ -54,7 +69,7 @@ export class LoyaltyTaskController extends Controller {
    */
   @Delete('{loyaltyTaskId}')
   public async deleteLoyaltyTask(@Path() projectId: number, @Path() loyaltyTaskId: number) {
-    await this.questTaskService.deleteQuestTask(projectId, loyaltyTaskId);
+    await deleteLoyaltyTask(projectId, loyaltyTaskId);
 
     return { success: true };
   }

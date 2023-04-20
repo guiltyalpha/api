@@ -1,4 +1,4 @@
-import { QuestProject } from '../../src/db/entity';
+import { LoyaltyProject } from '../../src/db/entity';
 
 export enum AssetLoyaltyProjectType {
   Expired = 'expired',
@@ -21,7 +21,7 @@ export const updatedLoyaltyProject = {
 };
 
 export const expectedLoyaltyProject = (
-  loyaltyProject: QuestProject,
+  loyaltyProject: LoyaltyProject,
   status?: string | undefined,
   rewards?: any | undefined,
 ) => {
@@ -38,7 +38,7 @@ export const expectedLoyaltyProject = (
 };
 
 export const frontendLoyaltyTask = (
-  loyaltyProject: QuestProject,
+  loyaltyProject: LoyaltyProject,
   tasks: { total: number; done: number } = { total: 0, done: 0 },
   points: { total: number; available: number; earned: number } = { total: 0, available: 0, earned: 0 },
   taskTypes: string[] = [],

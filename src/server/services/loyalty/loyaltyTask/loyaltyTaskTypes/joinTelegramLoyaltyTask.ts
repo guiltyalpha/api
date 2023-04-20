@@ -1,9 +1,9 @@
-import { QuestTask } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { telegramUserModel } from '../../../../../db/models/telegramUserModel';
 import { JoinTelegramLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { telegramApiService } from '../../../apis/telegram/telegramApiService';
 
-export const isJoinTelegramLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
+export const isJoinTelegramLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as JoinTelegramLoyaltyTaskBody;
 
   const telegramUser = await telegramUserModel.getByInvestorId(investorId);

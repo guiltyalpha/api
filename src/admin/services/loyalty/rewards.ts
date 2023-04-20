@@ -1,5 +1,5 @@
-import { QuestProject } from '../../../db/entity';
-import { rewardModel, questProjectModel, tokenModel, tokenAmountModel } from '../../../db/models/';
+import { LoyaltyProject } from '../../../db/entity';
+import { rewardModel, loyaltyProjectModel, tokenModel, tokenAmountModel } from '../../../db/models/';
 
 import { WrongParameterError } from '../../errors';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
@@ -10,12 +10,12 @@ export const getLoyaltyProjectRewards = async (loyaltyProjectId) => {
 };
 
 export const createOrReplaceRewards = async (
-  loyaltyProjectId: QuestProject['id'],
+  loyaltyProjectId: LoyaltyProject['id'],
   rewards: CreateOrReplaceRewardsDto[],
 ) => {
   validateRules(rewards);
 
-  const loyaltyProject = await questProjectModel.getById(loyaltyProjectId);
+  const loyaltyProject = await loyaltyProjectModel.getById(loyaltyProjectId);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
@@ -32,7 +32,7 @@ const validateRules = (rewards: CreateOrReplaceRewardsDto[]) => {
   }, 0);
 };
 
-export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyaltyProjectId: QuestProject['id']) => {
+export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyaltyProjectId: LoyaltyProject['id']) => {
   for (const reward of rewards) {
     const rewardData = {
       startPlace: reward.startPlace,

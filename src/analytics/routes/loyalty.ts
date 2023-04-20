@@ -1,7 +1,7 @@
 import express from 'express';
 import { authMiddleware } from '../middlewares/authValidating';
 
-import { getLoyaltyProjectsStatistics, getLoyaltyProjectStatistics } from '../services/questProjecs';
+import { getLoyaltyProjectsStatistics, getLoyaltyProjectStatistics } from '../services/loyaltyProjecs';
 
 export const loyalty = express.Router();
 

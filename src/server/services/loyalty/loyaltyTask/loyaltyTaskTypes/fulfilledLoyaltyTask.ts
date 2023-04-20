@@ -1,9 +1,9 @@
-import { QuestTask } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { bodyValidator } from '../../../../helpers';
 import { FulfilledLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { CompletedFulfilledLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedFulfilledLoyaltyTaskDto';
 
-export const isFulfilledLoyaltyTask = async (loyaltyTask: QuestTask, body: any) => {
+export const isFulfilledLoyaltyTask = async (loyaltyTask: LoyaltyTask, body: any) => {
   const { answer } = await bodyValidator(CompletedFulfilledLoyaltyTaskDto, body);
 
   const loyaltyBody = loyaltyTask.body as FulfilledLoyaltyTaskBody;

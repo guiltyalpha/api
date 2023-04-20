@@ -1,14 +1,13 @@
-import { QuestProject } from '../../../db/entity/QuestProject';
-import { questProjectModel, partnerProjectModel } from '../../../db/models';
+import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
+import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
-import { questTaskService } from './questTask';
-// import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import { createLoyaltyTask } from './loyaltyTask';
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 import { createRewards, createOrReplaceRewards } from './rewards';
-import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../dto/QuestProject.dto';
 
-const dataToLoyaltyProject = async (data: CreateQuestProjectDto) => {
-  const project = new QuestProject();
+const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
+  const project = new LoyaltyProject();
   project.projectDescription = data.projectDescription;
   project.shortDescription = data.shortDescription;
   project.socialDescription = data.socialDescription;
@@ -52,30 +51,30 @@ const dataToLoyaltyProject = async (data: CreateQuestProjectDto) => {
 };
 
 export const getLoyaltyProjects = async () => {
-  return await questProjectModel.getAll();
+  return await loyaltyProjectModel.getAll();
 };
 
-export const getLoyaltyProject = async (id: QuestProject['id']) => {
-  return await questProjectModel.getById(id);
+export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
+  return await loyaltyProjectModel.getById(id);
 };
 
-export const createLoyaltyProject = async (data: CreateQuestProjectDto) => {
+export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   if (data.sortOrder) {
     let counter: number = data.sortOrder;
-    while (await questProjectModel.getBySortOrder(counter)) {
+    while (await loyaltyProjectModel.getBySortOrder(counter)) {
       counter++;
     }
     const startValue = data.sortOrder;
     const endValue = counter;
-    await questProjectModel.incrementSortOrderForLoyaltyProjects(startValue, endValue);
+    await loyaltyProjectModel.incrementSortOrderForLoyaltyProjects(startValue, endValue);
   }
 
   const loyaltyProject = await dataToLoyaltyProject(data);
   loyaltyProject.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-  const savedProject = await questProjectModel.create(loyaltyProject);
-  if (data?.tasks && data?.tasks.length > 0) {
-    data.tasks.forEach((taskData) => {
-      questTaskService.createQuestTask(savedProject.id, taskData);
+  const savedProject = await loyaltyProjectModel.create(loyaltyProject);
+  if (data?.loyaltyTasks && data?.loyaltyTasks.length > 0) {
+    data.loyaltyTasks.forEach((taskData) => {
+      createLoyaltyTask(savedProject.id, taskData);
     });
   }
 
@@ -86,8 +85,8 @@ export const createLoyaltyProject = async (data: CreateQuestProjectDto) => {
   return { projectId: savedProject.id, localizationId: savedProject.localizationId };
 };
 
-export const updateLoyaltyProject = async (id: QuestProject['id'], dataDto: UpdateQuestProjectDto) => {
-  const loyaltyProject = await questProjectModel.getById(id);
+export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: UpdateLoyaltyProjectDto) => {
+  const loyaltyProject = await loyaltyProjectModel.getById(id);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
@@ -98,7 +97,7 @@ export const updateLoyaltyProject = async (id: QuestProject['id'], dataDto: Upda
 
   if (dataDto.endAt && dataDto.endAt !== loyaltyProject.endAt) {
     const unlimitedTasks =
-      loyaltyProject.tasks?.filter(
+      loyaltyProject.loyaltyTasks?.filter(
         (aLoyaltyTask) =>
           'additionalProgram' in aLoyaltyTask.body &&
           aLoyaltyTask.body.additionalProgram &&
@@ -113,18 +112,18 @@ export const updateLoyaltyProject = async (id: QuestProject['id'], dataDto: Upda
     }
   }
 
-  const updatedProject = { ...loyaltyProject, ...dataDto } as QuestProject;
-  await questProjectModel.update(updatedProject);
+  const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+  await loyaltyProjectModel.update(updatedProject);
 
   if (dataDto?.rewards && dataDto?.rewards.length > 0) {
     await createOrReplaceRewards(id, dataDto?.rewards);
   }
 };
 
-export const deleteLoyaltyProject = async (id: QuestProject['id']) => {
-  const loyaltyProject = await questProjectModel.getById(id);
+export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {
+  const loyaltyProject = await loyaltyProjectModel.getById(id);
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  return questProjectModel.delete(id);
+  return loyaltyProjectModel.delete(id);
 };

@@ -1,5 +1,5 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { QuestTask } from './QuestTask';
+import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 
 @Entity()
@@ -21,9 +21,9 @@ export class QuestCompletedFulfilledTasks {
   @Column({ nullable: false })
   questProgressId!: number;
 
-  @ManyToOne(() => QuestTask, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => LoyaltyTask, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyTask!: QuestTask;
+  loyaltyTask!: LoyaltyTask;
   @Column({ nullable: false })
   loyaltyTaskId!: number;
 }

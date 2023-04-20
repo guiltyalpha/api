@@ -1,6 +1,6 @@
 import { isOnboardingTask } from './index';
 import { investorModel } from '../../../../db/models';
-import { questProjectModel } from '../../../../db/models/questProjectModel';
+import { loyaltyProjectModel } from '../../../../db/models/loyaltyProjectModel';
 import { mappingLoyaltyTasks } from '../loyaltyProject';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
 
@@ -10,9 +10,9 @@ export const getOnboardingTasks = async (investorId: number | undefined, languag
   const investor = await investorModel.getByInvestorId(investorId);
   const loyaltyProject =
     new Date() >= dateForNewOnboardingProject
-      ? await questProjectModel.getByLinkTitle('alphaguilty-campaign')
-      : await questProjectModel.getByLinkTitle('alphaguilty');
-  const actualOnboardingLoyaltyTasks = loyaltyProject.tasks?.filter((aTask) => isOnboardingTask(aTask)) || [];
+      ? await loyaltyProjectModel.getByLinkTitle('alphaguilty-campaign')
+      : await loyaltyProjectModel.getByLinkTitle('alphaguilty');
+  const actualOnboardingLoyaltyTasks = loyaltyProject.loyaltyTasks?.filter((aTask) => isOnboardingTask(aTask)) || [];
 
   if (!investor) {
     return await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, undefined, undefined, language);

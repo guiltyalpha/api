@@ -1,6 +1,6 @@
+import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
 import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
-import { CreateQuestProjectDto } from "../../../dto/QuestProject.dto";
 
 export class CreateLoyaltyProjectDto {
   @IsString()
@@ -50,7 +50,7 @@ export class CreateLoyaltyProjectDto {
 
   @IsOptional()
   @IsArray()
-  loyaltyTasks?: CreateQuestProjectDto[];
+  loyaltyTasks?: CreateLoyaltyTaskDto[];
 
   @IsArray()
   partnerIds!: number[];

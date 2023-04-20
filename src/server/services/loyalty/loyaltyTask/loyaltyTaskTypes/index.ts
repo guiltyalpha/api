@@ -3,28 +3,34 @@ import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
 import { isMentionTwitterLoyaltyTask } from './mentionTwitterLoyaltyTask';
 import { isReTweetTwitterLoyaltyTask, isReTweetQuoteTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
+import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
-import { QuestTask } from '../../../../../db/entity';
+import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 
-export const isTaskCompleted = async (investorId: number, loyaltyTask: QuestTask, requestedBody: any | undefined) => {
+export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case LoyaltyTaskType.Fulfilled:
       status = await isFulfilledLoyaltyTask(loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.VisitLink:
+    case LoyaltyTaskType.Medium:
     case LoyaltyTaskType.ReferralLink:
     case LoyaltyTaskType.SignUp:
     case LoyaltyTaskType.WatchVideo:
     case LoyaltyTaskType.CompletedOnboarding:
       status = true;
       break;
-    case LoyaltyTaskType.OpenAnswerTask:
+    case LoyaltyTaskType.Suggestion:
       status = await isSuggestionLoyaltyTask(requestedBody);
+      break;
+    case LoyaltyTaskType.MultipleSuggestion:
+      status = await isMultipleSuggestionLoyaltyTask(investorId, loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.Email:
       status = isEmailLoyaltyTask(requestedBody);
@@ -38,8 +44,12 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: QuestTask
     case LoyaltyTaskType.ReTweetTwitter:
       status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.QuoteReTweetTwitter:
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
       status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
+      break;
+    case LoyaltyTaskType.TweetTwitter:
+    case LoyaltyTaskType.CheckSpaceTwitter:
+      status = true;
       break;
     case LoyaltyTaskType.JoinDiscord:
       status = await isJoinDiscordLoyaltyTask(investorId, loyaltyTask);
@@ -49,6 +59,9 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: QuestTask
       break;
     case LoyaltyTaskType.JoinTelegram:
       status = await isJoinTelegramLoyaltyTask(investorId, loyaltyTask);
+      break;
+    case LoyaltyTaskType.Partner:
+      status = await isPartnerLoyaltyTask(investorId, loyaltyTask);
       break;
   }
   return status;

@@ -1,11 +1,11 @@
-import { questProjectModel, questProgressModel } from '../../../db/models';
+import { loyaltyProjectModel, questProgressModel } from '../../../db/models';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { getConfig } from '../../config';
 
 const { TRENDING_DATES, TRENDING_TOP_RECORDS } = getConfig();
 
 export const updateTrendingLoyaltyProjects = async () => {
-  const loyaltyProjects = await questProjectModel.getAll();
+  const loyaltyProjects = await loyaltyProjectModel.getAll();
   const now = new Date(Date.now());
   const activeLoyaltyProjects = loyaltyProjects.filter(
     (aLoyaltyProject) => aLoyaltyProject.startAt <= now && now <= aLoyaltyProject.endAt,

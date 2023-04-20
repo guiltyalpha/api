@@ -1,51 +1,62 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
-import { questService, QuestService } from '../../../services/loyalty/questProject';
+import {
+  createLoyaltyProject,
+  deleteLoyaltyProject,
+  getLoyaltyProject,
+  getLoyaltyProjects,
+  updateLoyaltyProject,
+} from '../../../services/loyalty/loyaltyProject';
 
 import { getLoyaltyProjectRewards, createOrReplaceRewards } from '../../../services/loyalty/rewards';
 
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
 import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization, getLocalization } from '../../../services/localization';
-import { questTaskService, QuestTaskService } from '../../../services/loyalty/questTask';
+import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
-import { QuestProject, QuestTask } from '../../../../db/entity';
-import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../../dto/QuestProject.dto';
+import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { bodyValidator } from '../../../helpers/bodyValidator';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
 @Security('jwt')
 export class LoyaltyProjectController extends Controller {
-  private readonly questTaskService: QuestTaskService;
-  private readonly questService: QuestService;
-
-  constructor() {
-    super();
-    this.questTaskService = questTaskService;
-    this.questService = questService;
-  }
-
   @Get()
   public getLoyaltyProjects() {
-    return this.questService.getQuestProjects();
+    return getLoyaltyProjects();
   }
   /**
    * Get project by projectId
    */
   @Get('{projectId}')
   public getProjectById(@Path() projectId: number) {
-    return this.questService.getQuestProject(projectId);
+    return getLoyaltyProject(projectId);
   }
 
-  public async LocalizeTask(task: QuestTask, languages: Array<string>) {
-    await getRepository(QuestTask).save(task);
-    const taskDescriptionLocalization = plainToClass(CreateLocalizationDto, {
-      body: task.description,
-      fieldType: 'description',
-    });
-    await saveLocalization(taskDescriptionLocalization, languages);
+  public async LocalizeTask(task: LoyaltyTask, languages: Array<string>) {
+    if (task.localizationId === null) {
+      task.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
+      await getRepository(LoyaltyTask).save(task);
+      const taskDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+        objId: task.localizationId,
+        body: task.body.description,
+        fieldType: 'description',
+      });
+      await saveLocalization(taskDescriptionLocalization, languages);
+    } else {
+      const localizationTask = await getLocalization(task.localizationId, 'uk', 'description');
+      if (localizationTask === undefined) {
+        const taskDescriptionLocalization = plainToClass(CreateLocalizationDto, {
+          objId: task.localizationId,
+          body: task.body.description,
+          fieldType: 'description',
+        });
+        await saveLocalization(taskDescriptionLocalization, languages);
+      }
+    }
   }
   /**
    * Create localization og existing projects
@@ -53,11 +64,11 @@ export class LoyaltyProjectController extends Controller {
    */
   @Post('localize/')
   public async localizeProjects(@Body() data: { languages: Array<string> }) {
-    const projects = await this.questService.getQuestProjects();
+    const projects = await getLoyaltyProjects();
     for (const project of projects) {
       if (project.localizationId === null) {
         project.localizationId = `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`;
-        await getRepository(QuestProject).save(project);
+        await getRepository(LoyaltyProject).save(project);
         const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
           objId: project.localizationId,
           body: project.projectDescription,
@@ -70,7 +81,7 @@ export class LoyaltyProjectController extends Controller {
         });
         await saveLocalization(projectDescriptionLocalization, data.languages);
         await saveLocalization(shortDescriptionLocalization, data.languages);
-        const projectTasks = await getRepository(QuestTask).find({ where: { loyaltyProjectId: project.id } });
+        const projectTasks = await getRepository(LoyaltyTask).find({ where: { loyaltyProjectId: project.id } });
         for (const task of projectTasks) {
           await this.LocalizeTask(task, data.languages);
         }
@@ -93,7 +104,7 @@ export class LoyaltyProjectController extends Controller {
           });
           await saveLocalization(shortDescriptionLocalization, data.languages);
         }
-        const tasks = await getRepository(QuestTask).find({ where: { loyaltyProjectId: project.id } });
+        const tasks = await getRepository(LoyaltyTask).find({ where: { loyaltyProjectId: project.id } });
         for (const task of tasks) {
           await this.LocalizeTask(task, data.languages);
         }
@@ -106,9 +117,9 @@ export class LoyaltyProjectController extends Controller {
    * Create new project
    */
   @Post()
-  public async createLoyaltyProject(@Body() createProjectDto: CreateQuestProjectDto) {
-    const validatedBody = await bodyValidator(CreateQuestProjectDto, createProjectDto);
-    const project = await this.questService.createQuestProject(validatedBody);
+  public async createLoyaltyProject(@Body() createProjectDto: CreateLoyaltyProjectDto) {
+    const validatedBody = await bodyValidator(CreateLoyaltyProjectDto, createProjectDto);
+    const project = await createLoyaltyProject(validatedBody);
     const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
       objId: project.localizationId,
       body: createProjectDto.projectDescription,
@@ -121,10 +132,11 @@ export class LoyaltyProjectController extends Controller {
     });
     await saveLocalization(projectDescriptionLocalization, createProjectDto.languages);
     await saveLocalization(shortDescriptionLocalization, createProjectDto.languages);
-    if (createProjectDto?.tasks && createProjectDto?.tasks.length > 0) {
-      for (const taskData of createProjectDto.tasks) {
-        await this.questTaskService.createQuestTask(project.projectId, taskData);
+    if (createProjectDto?.loyaltyTasks && createProjectDto?.loyaltyTasks.length > 0) {
+      for (const taskData of createProjectDto.loyaltyTasks) {
+        const task = await createLoyaltyTask(project.projectId, taskData);
         const localizationDescription = plainToClass(CreateLocalizationDto, {
+          objId: task.localizationId,
           body: taskData.description,
           fieldType: 'description',
         });
@@ -138,8 +150,8 @@ export class LoyaltyProjectController extends Controller {
    * Update project by projectId
    */
   @Put('{projectId}')
-  public async updateLoyaltyProject(@Path() projectId: number, @Body() updateProjectDto: UpdateQuestProjectDto) {
-    await this.questService.updateQuestProject(projectId, updateProjectDto);
+  public async updateLoyaltyProject(@Path() projectId: number, @Body() updateProjectDto: UpdateLoyaltyProjectDto) {
+    await updateLoyaltyProject(projectId, updateProjectDto);
 
     return { success: true };
   }
@@ -149,7 +161,7 @@ export class LoyaltyProjectController extends Controller {
    */
   @Delete('{projectId}')
   public async removeLoyaltyProject(@Path() projectId: number) {
-    await this.questService.deleteQuestProject(projectId);
+    await deleteLoyaltyProject(projectId);
 
     return { success: true };
   }

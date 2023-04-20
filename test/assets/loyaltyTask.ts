@@ -1,4 +1,4 @@
-import { QuestTask } from '../../src/db/entity';
+import { LoyaltyTask } from '../../src/db/entity';
 import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
 
 export enum AssetLoyaltyTaskStatus {
@@ -50,7 +50,7 @@ export const updateAssetLoyaltyTask = (
 };
 
 export const doneAssetLoyaltyTask = (
-  loyaltyTask: QuestTask,
+  loyaltyTask: LoyaltyTask,
 ): { completedAt: Date; loyaltyTaskId: number; body?: any } => {
   const base = {
     completedAt: assetTaskDates.completed,

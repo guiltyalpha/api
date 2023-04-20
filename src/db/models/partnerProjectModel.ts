@@ -1,21 +1,19 @@
-import { getRepository, In, Repository } from 'typeorm';
+import { getRepository, In } from 'typeorm';
 import { PartnerProject } from '../../db/entity';
 
-export class PartnerProjectModel {
-  constructor(private readonly questPartnerProject: Repository<PartnerProject>) {}
-
+class PartnerProjectModel {
   getAll() {
-    return this.questPartnerProject.find();
+    return getRepository(PartnerProject).find();
   }
 
   getById(id: number) {
-    return this.questPartnerProject.findOne({
+    return getRepository(PartnerProject).findOne({
       id,
     });
   }
 
   getByIds(ids: number[]) {
-    return this.questPartnerProject.find({
+    return getRepository(PartnerProject).find({
       where: {
         id: In(ids),
       },
@@ -23,18 +21,18 @@ export class PartnerProjectModel {
   }
 
   create(partnerProject: PartnerProject) {
-    return this.questPartnerProject.save(partnerProject);
+    return getRepository(PartnerProject).save(partnerProject);
   }
 
   update(partnerProject: PartnerProject) {
-    return this.questPartnerProject.save(partnerProject);
+    return getRepository(PartnerProject).save(partnerProject);
   }
 
   delete(id: number) {
-    return this.questPartnerProject.delete({
+    return getRepository(PartnerProject).delete({
       id,
     });
   }
 }
 
-export const partnerProjectModel = new PartnerProjectModel(getRepository(PartnerProject));
+export const partnerProjectModel = new PartnerProjectModel();

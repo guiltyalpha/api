@@ -1,8 +1,8 @@
-import { QuestTask } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { RoleDiscordLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { discordApiService } from '../../../apis/discordApiService';
 
-export const isRoleDiscordLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
+export const isRoleDiscordLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as RoleDiscordLoyaltyTaskBody;
 
   const guildRoles = await discordApiService.fetchGuildRoles(investorId, loyaltyTaskBody.serverId);

@@ -1,18 +1,23 @@
-import { QuestTask } from '../../../../db/entity';
+import { LoyaltyTask } from '../../../../db/entity';
 import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCompletedFulfilledTasksModel';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 
-export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: QuestTask) => {
+export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case LoyaltyTaskType.Fulfilled:
       return fulfilledChecker(questProgressId, loyaltyTask);
-    case LoyaltyTaskType.OpenAnswerTask:
+
+    case LoyaltyTaskType.Suggestion:
     case LoyaltyTaskType.Email:
       return emailAndSuggestionChecker(questProgressId, loyaltyTask);
-    case LoyaltyTaskType.QuoteReTweetTwitter:
+
+    case LoyaltyTaskType.MultipleSuggestion:
+      return false;
+
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
     case LoyaltyTaskType.MentionTwitter:
       return unlimitedTwitterChecker(questProgressId, loyaltyTask);
 
@@ -21,7 +26,7 @@ export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: 
   }
 };
 
-const fulfilledChecker = async (questProgressId: number, loyaltyTask: QuestTask) => {
+const fulfilledChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
   const completedTask = await questCompletedFulfilledTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
     questProgressId,
     loyaltyTask.id,
@@ -30,13 +35,13 @@ const fulfilledChecker = async (questProgressId: number, loyaltyTask: QuestTask)
   return !!completedTask;
 };
 
-const emailAndSuggestionChecker = async (questProgressId: number, loyaltyTask: QuestTask) => {
+const emailAndSuggestionChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
   const completedTask = await suggestionsModel.getByQuestProgressIdAndLoyaltyTaskId(questProgressId, loyaltyTask.id);
 
   return !!completedTask;
 };
 
-const unlimitedTwitterChecker = async (questProgressId: number, loyaltyTask: QuestTask) => {
+const unlimitedTwitterChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
   const completedTask = await questCompletedTwitterUnlimitedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
     questProgressId,
     loyaltyTask.id,
@@ -45,7 +50,7 @@ const unlimitedTwitterChecker = async (questProgressId: number, loyaltyTask: Que
   return !!completedTask;
 };
 
-const defaultChecker = async (questProgressId: number, loyaltyTask: QuestTask) => {
+const defaultChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
   const completedTask = await questCompletedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
     questProgressId,
     loyaltyTask.id,

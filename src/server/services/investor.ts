@@ -36,7 +36,6 @@ import { twitterApiService } from '../../shared/services/apis/twitter/twitterApi
 import { discordApiService } from './apis/discordApiService';
 
 import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { questTaskModel } from '../../db/models/questTaskModel';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);

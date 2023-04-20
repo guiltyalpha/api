@@ -1,5 +1,5 @@
 import { Column, Entity, ManyToMany, PrimaryGeneratedColumn } from 'typeorm';
-import { QuestProject } from './QuestProject';
+import { LoyaltyProject } from './LoyaltyProject';
 
 @Entity()
 export class PartnerProject {
@@ -19,7 +19,6 @@ export class PartnerProject {
   @Column('boolean', { default: true })
   verificationIcon!: boolean;
 
-  @ManyToMany(() => QuestProject, (questProject) => questProject.partnerProjects)
-  questProjects!: QuestProject[];
+  @ManyToMany(() => LoyaltyProject, (loyaltyProject) => loyaltyProject.partnerProjects)
+  loyaltyProjects!: LoyaltyProject[];
 }
-

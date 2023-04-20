@@ -1,5 +1,5 @@
 import { SocialConnectionError } from '../../errors';
-import { questProgramProgressModel } from '../../../db/models/questProgramProgressModel';
+import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
 import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
@@ -39,11 +39,11 @@ export const twitterDisconnectUserService = async (investorId: number) => {
   const twitterToken = await twitterTokenModel.getByInvestorId(investorId);
   if (!twitterToken) throw new Error('User does not have twitter token');
 
-  const loyaltyProgresses = await questProgramProgressModel.getByInvestorId(investorId);
+  const loyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(investorId);
 
   loyaltyProgresses.map(async (progress) => {
     const { updatedProgress, isChanged } = await undoneActiveTasksWithAdditionalProgram(progress);
-    if (isChanged) await questProgramProgressModel.update(updatedProgress);
+    if (isChanged) await loyaltyProjectProgressModel.update(updatedProgress);
   });
 
   await twitterTokenModel.delete(twitterToken);

@@ -1,42 +1,47 @@
-import { MentionTwitterLoyaltyTaskBody, ReTweetQuoteTwitterLoyaltyTaskBody } from './tasks';
-import { IPagination } from '../common/common.types';
 import {
-  CompleteOnboardingTask,
-  SignUpTask,
-  WatchVideoTask,
-} from '../../../../db/entity/v2/QuestTaskBody/OnboardingTasks';
-import { ReferralLinkTask, VisitLinkTask } from '../../../../db/entity/v2/QuestTaskBody/LinkTasks';
-import {
-  FollowTwitterTask,
-  MentionTwitterTask,
-  QuoteRetweetTwitterTask,
-  RetweetTwitterTask,
-} from '../../../../db/entity/v2/QuestTaskBody/TwitterTasks';
-import { RoleDiscordTask } from '../../../../db/entity/v2/QuestTaskBody/DiscordTasks';
-import {
-  JoinDiscordTask,
-  JoinTelegramTask,
-  OpenQuizTask,
-  PartnerQuestTask,
-} from '../../../../db/entity/v2/QuestTaskBody';
+  CheckSpaceTwitterLoyaltyTaskBody,
+  EmailLoyaltyTaskBody,
+  FollowTwitterLoyaltyTaskBody,
+  FulfilledLoyaltyTaskBody,
+  JoinDiscordLoyaltyTaskBody,
+  JoinTelegramLoyaltyTaskBody,
+  MentionTwitterLoyaltyTaskBody,
+  MultipleSuggestionLoyaltyTaskBody,
+  PartnerLoyaltyTaskBody,
+  ReferralLinkLoyaltyTaskBody,
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+  ReTweetTwitterLoyaltyTaskBody,
+  RoleDiscordLoyaltyTaskBody,
+  SuggestionLoyaltyTaskBody,
+  TweetTwitterLoyaltyTaskBody,
+  VisitLinkLoyaltyTaskBody,
+  SignUpLoyaltyTaskBody,
+  WatchVideoLoyaltyTaskBody,
+  CompleteOnboardingLoyaltyTaskBody,
+} from './tasks';
+import {IPagination} from "../common/common.types";
 
 export enum LoyaltyTaskType {
+  VisitLink = 'visitLink',
+  Medium = 'medium',
+  ReferralLink = 'referralLink',
+  Fulfilled = 'fulfilled',
+  Suggestion = 'suggestion',
+  MultipleSuggestion = 'multipleSuggestion',
+  Email = 'email',
+  FollowTwitter = 'followTwitter',
+  MentionTwitter = 'mentionTwitter',
+  TweetTwitter = 'tweetTwitter',
+  ReTweetTwitter = 'reTweetTwitter',
+  ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
+  CheckSpaceTwitter = 'checkSpaceTwitter',
+  JoinDiscord = 'joinDiscord',
+  RoleDiscord = 'roleDiscord',
+  Partner = 'partner',
+  JoinTelegram = 'joinTelegram',
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
-  Email = 'email',
-  OpenAnswerTask = 'OpenAnswerTask',
-  VisitLink = 'visitLink',
-  ReferralLink = 'referralLink',
-  FollowTwitter = 'followTwitter',
-  ReTweetTwitter = 'reTweetTwitter',
-  QuoteReTweetTwitter = 'quoteReTweetTwitter',
-  MentionTwitter = 'mentionTwitter',
-  RoleDiscord = 'roleDiscord',
-  JoinDiscord = 'joinDiscord',
-  JoinTelegram = 'joinTelegram',
-  OpenQuiz = 'openQuiz',
-  PartnerQuest = 'partnerQuest',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -63,6 +68,29 @@ enum CommonLoyaltyTaskTypeEnum {
 //   github?: string | null;
 //   linkedin?: string | null;
 // }
+
+export const CommonLoyaltyTaskType = {
+  [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
+  [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
+  [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
+  [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.MultipleSuggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
+  [LoyaltyTaskType.Medium]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.MentionTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.TweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.ReTweetTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.ReTweetQuoteTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.CheckSpaceTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.RoleDiscord]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.JoinTelegram]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
+  [LoyaltyTaskType.Partner]: CommonLoyaltyTaskTypeEnum.Partner,
+  [LoyaltyTaskType.SignUp]: CommonLoyaltyTaskTypeEnum.Onboarding,
+  [LoyaltyTaskType.WatchVideo]: CommonLoyaltyTaskTypeEnum.Onboarding,
+  [LoyaltyTaskType.CompletedOnboarding]: CommonLoyaltyTaskTypeEnum.Onboarding,
+};
 
 export enum SuggestionStatus {
   OnReview = 'onReview',
@@ -292,7 +320,7 @@ export interface LoyaltyProjectUsersScoreboard {
   // completedProjectTasksCount: number;
 }
 
-export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any>{
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;
   page: number;
@@ -308,18 +336,23 @@ export interface GetLoyaltyEvent {
 
 export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
 
-export type QuestTaskBody =
-  | SignUpTask
-  | WatchVideoTask
-  | CompleteOnboardingTask
-  | VisitLinkTask
-  | ReferralLinkTask
-  | FollowTwitterTask
-  | RetweetTwitterTask
-  | QuoteRetweetTwitterTask
-  | MentionTwitterTask
-  | RoleDiscordTask
-  | JoinDiscordTask
-  | OpenQuizTask
-  | PartnerQuestTask
-  | JoinTelegramTask;
+export type LoyaltyTaskBody =
+  | VisitLinkLoyaltyTaskBody
+  | FulfilledLoyaltyTaskBody
+  | ReferralLinkLoyaltyTaskBody
+  | FollowTwitterLoyaltyTaskBody
+  | MentionTwitterLoyaltyTaskBody
+  | TweetTwitterLoyaltyTaskBody
+  | ReTweetTwitterLoyaltyTaskBody
+  | ReTweetQuoteTwitterLoyaltyTaskBody
+  | CheckSpaceTwitterLoyaltyTaskBody
+  | SuggestionLoyaltyTaskBody
+  | MultipleSuggestionLoyaltyTaskBody
+  | EmailLoyaltyTaskBody
+  | JoinDiscordLoyaltyTaskBody
+  | RoleDiscordLoyaltyTaskBody
+  | PartnerLoyaltyTaskBody
+  | JoinTelegramLoyaltyTaskBody
+  | SignUpLoyaltyTaskBody
+  | WatchVideoLoyaltyTaskBody
+  | CompleteOnboardingLoyaltyTaskBody;

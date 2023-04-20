@@ -1,6 +1,6 @@
 import { CheckedTwitterUsers, QuestCompletedTwitterUnlimitedTasks } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
-import { questTaskModel } from '../../../../db/models/questTaskModel';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
 import { logger } from '../../logger';
@@ -21,9 +21,9 @@ export const storeInProgressQuestUnlimitedStats = async (
   type: TweetStatsTypeEnum,
   checkedTwitterUsersList: CheckedTwitterUsers[],
 ) => {
-  const loyaltyTask = await questTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
+  const loyaltyTask = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
   if (!loyaltyTask) return;
-  const { additionalProgram } = loyaltyTask.body as unknown as AdditionalLoyaltyTaskBody;
+  const { additionalProgram } = loyaltyTask.body as AdditionalLoyaltyTaskBody;
   if (!additionalProgram) return;
 
   const activityType = activityTypes[type];

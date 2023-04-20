@@ -2,8 +2,8 @@ import { getRepository, In, Raw } from 'typeorm';
 import { QuestProgress } from '../entity';
 
 interface CreateQuestProgress {
-  userId: number;
-  questId: number;
+  investorId: number;
+  loyaltyProjectId: number;
 }
 
 class QuestProgressModel {

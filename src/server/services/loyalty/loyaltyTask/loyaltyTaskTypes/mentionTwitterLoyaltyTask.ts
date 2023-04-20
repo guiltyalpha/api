@@ -1,11 +1,11 @@
-import { QuestTask } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { MentionTwitterLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
 
-export const isMentionTwitterLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
-  const loyaltyTaskBody = loyaltyTask.body as unknown as MentionTwitterLoyaltyTaskBody;
+export const isMentionTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
 
-  const taskStartAt = loyaltyTask.startAt || loyaltyTask.project.startAt;
+  const taskStartAt = loyaltyTask.startAt || loyaltyTask.loyaltyProject.startAt;
 
   const walletMentions = await twitterApiService.fetchMentions(investorId);
   const isUserMentioned = !!walletMentions

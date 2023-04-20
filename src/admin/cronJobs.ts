@@ -6,7 +6,7 @@ import { removeOldBotometerRecords } from './services/twitterAnalyzer/botometerR
 import { tweetCheckUserWorker } from './services/twitterAnalyzer/tweetCheckUserQueue';
 import { tweetStatsWorker } from './services/twitterAnalyzer/tweetStatsQueues';
 import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './services/loyalty/updateProgress';
-import { questProjectCompileHandlerService } from './services/loyalty/loyaltyProjectCompliteHandler';
+import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 import { updateTrendingLoyaltyProjects } from './services/loyalty/loyaltyProjectTrending';
 
@@ -77,7 +77,7 @@ export const runCronJobs = () => {
 
   schedule(LOYALTY_HANDLER_PERIOD || EVERY_5_MINUTE, async () => {
     log.info('start handleCompletedLoyaltyProjects');
-    questProjectCompileHandlerService.handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
+    handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
   });
 
   schedule(SET_AG_TOKENS_AVAILABLE_TO_CLAIM || START_OF_THE_MOUNTH, async () => {

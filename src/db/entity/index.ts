@@ -14,12 +14,12 @@ import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
 import { Event } from './Event';
 import { LoyaltyEvent } from './LoyaltyEvent';
-import { QuestProject } from './QuestProject';
-import { QuestProjectProgress } from './QuestProjectProgress';
+import { LoyaltyProject } from './LoyaltyProject';
+import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
-import { QuestTask } from './QuestTask';
+import { LoyaltyTask } from './LoyaltyTask';
 import { TwitterUser } from './TwitterUser';
 import { DiscordUser } from './DiscordUser';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
@@ -69,9 +69,9 @@ export const entities = [
   Partner,
   Event,
   LoyaltyEvent,
-  QuestProject,
-  QuestProjectProgress,
-  QuestTask,
+  LoyaltyProject,
+  LoyaltyProjectProgress,
+  LoyaltyTask,
   Localization,
   AnalyticsEvent,
   BrowserData,
@@ -122,9 +122,9 @@ export {
   ShortLink,
   Partner,
   LoyaltyEvent,
-  QuestProject,
-  QuestProjectProgress,
-  QuestTask,
+  LoyaltyProject,
+  LoyaltyProjectProgress,
+  LoyaltyTask,
   Localization,
   AnalyticsEvent,
   BrowserData,

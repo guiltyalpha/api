@@ -1,6 +1,6 @@
 import { getRepository, In } from 'typeorm';
 
-import { Suggestion, QuestProjectProgress } from '../../../db/entity';
+import { Suggestion, LoyaltyProjectProgress } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
 import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
 import { SuggestionStatus } from '../../types/interfaces/loyalty';
@@ -20,7 +20,7 @@ export const getLoyaltySuggestions = async () => {
     return {
       id: aSuggestion.id,
       wallet: aSuggestion.investor.wallet,
-      project: aSuggestion.loyaltyTask.project.projectName,
+      project: aSuggestion.loyaltyTask.loyaltyProject.projectName,
       email: aSuggestion.email,
       description: aSuggestion.description,
       status: aSuggestion.status,
@@ -65,24 +65,24 @@ export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSu
     changeStatusDto.confirmed?.includes(anSuggestion.id),
   );
 
-  const loyaltyProjectProgressList = [] as QuestProjectProgress[];
+  const loyaltyProjectProgressList = [] as LoyaltyProjectProgress[];
 
-  // confirmedSuggestions.forEach((aConformedSuggestion) => {
-  //   const loyaltyTaskBody = aConformedSuggestion.loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody; //TODO REFACTOR
-  //
-  //   let progressInList = loyaltyProjectProgressList.find(
-  //     (progress) => progress.id === aConformedSuggestion.loyaltyProjectProgressId,
-  //   );
-  //
-  //   if (!progressInList) {
-  //     progressInList = aConformedSuggestion.loyaltyProjectProgress;
-  //     progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-  //     loyaltyProjectProgressList.push(progressInList);
-  //     return;
-  //   }
-  //
-  //   progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-  // });
+  confirmedSuggestions.forEach((aConformedSuggestion) => {
+    const loyaltyTaskBody = aConformedSuggestion.loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
 
-  await getRepository(QuestProjectProgress).save(loyaltyProjectProgressList);
+    let progressInList = loyaltyProjectProgressList.find(
+      (progress) => progress.id === aConformedSuggestion.loyaltyProjectProgressId,
+    );
+
+    if (!progressInList) {
+      progressInList = aConformedSuggestion.loyaltyProjectProgress;
+      progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
+      loyaltyProjectProgressList.push(progressInList);
+      return;
+    }
+
+    progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
+  });
+
+  await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgressList);
 };

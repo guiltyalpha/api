@@ -1,10 +1,13 @@
-import { QuestTask } from '../../../../../db/entity';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { twitterTokenModel } from '../../../../../db/models/twitterTokenModel';
+import {
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+  ReTweetTwitterLoyaltyTaskBody,
+} from '../../../../types/interfaces/loyalty/tasks';
 import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
-import { QuoteRetweetTwitterTask } from '../../../../../db/entity/v2/QuestTaskBody/TwitterTasks';
 
-export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
-  const loyaltyTaskBody = loyaltyTask.body as QuoteRetweetTwitterTask;
+export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody;
   const reTweets = await twitterApiService.fetchReTweets(investorId, loyaltyTaskBody.tweetId);
   const { twitterId } = await twitterTokenModel.getByInvestorIdOrFail(investorId);
 
@@ -13,8 +16,8 @@ export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTas
   return isUserReTweeted;
 };
 
-export const isReTweetQuoteTwitterLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
-  const loyaltyTaskBody = loyaltyTask.body as QuoteRetweetTwitterTask;
+export const isReTweetQuoteTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
 
   const reTweets = await twitterApiService.fetchQuotReTweets(investorId, loyaltyTaskBody.tweetId);
 

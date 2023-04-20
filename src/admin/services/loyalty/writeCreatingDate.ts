@@ -11,15 +11,15 @@ export const writeCreatingDate = async () => {
     log.info(`handle ${index + 1}/${questProgresses.length}`);
     let createdDate = questProgress.createdDate;
 
-    questProgress.body.completedTasks?.forEach((questCompletedTask) => {
+    questProgress.questCompletedTasks?.forEach((questCompletedTask) => {
       if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
     });
 
-    questProgress.body.completedTasks?.forEach((questCompletedTask) => {
+    questProgress.questCompletedFulfilledTasks?.forEach((questCompletedTask) => {
       if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
     });
 
-    questProgress.body.completedTasks?.forEach((questCompletedTask) => {
+    questProgress.questCompletedTwitterUnlimitedTasks?.forEach((questCompletedTask) => {
       if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
     });
 

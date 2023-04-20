@@ -1,7 +1,7 @@
 import { constants } from '../../config/constants';
 
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
-import { questProjectModel } from '../../../db/models/questProjectModel';
+import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { referralInfoModel } from '../../../db/models/referralInfoModel';
 
 import { updateTokensStorage } from '../tokenStorage';
@@ -11,7 +11,7 @@ import { TokensStorageHistoryTypes } from '../../types/interfaces';
 import { Rewards } from '../../types/interfaces/loyalty';
 
 export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number, rewards: Rewards) => {
-  const loyaltyProject = await questProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
   const aqTokenReward = rewards.tokens.find((token) => {

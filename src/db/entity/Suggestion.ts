@@ -3,8 +3,8 @@ import { SuggestionStatus } from '../../shared/types/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
 import { Investor } from './Investor';
-import { QuestProjectProgress } from './QuestProjectProgress';
-import { QuestTask } from './QuestTask';
+import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
+import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 
 @Entity()
@@ -33,17 +33,17 @@ export class Suggestion {
   @Column({ nullable: true })
   investorId!: number;
 
-  @ManyToOne(() => QuestTask, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => LoyaltyTask, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyTask!: QuestTask;
+  loyaltyTask!: LoyaltyTask;
   @Column({ nullable: true })
   loyaltyTaskId!: number;
 
-  @ManyToOne(() => QuestProjectProgress, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => LoyaltyProjectProgress, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyProjectProgress: QuestProjectProgress;
+  loyaltyProjectProgress!: LoyaltyProjectProgress;
   @Column({ nullable: true })
-  loyaltyProjectProgressId: number;
+  loyaltyProjectProgressId!: number;
 
   @ManyToOne(() => QuestProgress, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn()
