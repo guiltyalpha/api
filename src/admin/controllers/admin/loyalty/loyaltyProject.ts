@@ -18,7 +18,7 @@ import { saveLocalization, getLocalization } from '../../../services/localizatio
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
-import { bodyValidator } from '../../../../server/helpers';
+import { bodyValidator } from '../../../helpers/bodyValidator';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
