@@ -7,7 +7,7 @@ import { createPartner } from '../../../assets/partner';
 import { admin } from '../../../../src/admin/app';
 import request from 'supertest';
 
-describe('test admin sale endpoints', () => {
+describe('test admin partners project endpoints', () => {
   let connection, bearer;
   let db: TestDb;
   beforeAll(async () => {
