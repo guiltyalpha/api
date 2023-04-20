@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColum
 import { QuestProgressEntity } from './QuestProgress.entity';
 import { QuestTaskBody } from './QuestTaskBody';
 import { QuestTaskType } from '../../../admin/types/interfaces/v2/quest.types';
+import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 
 @Entity()
 export class QuestTaskEntity {
@@ -25,7 +26,7 @@ export class QuestTaskEntity {
   endAt?: Date;
 
   @Column({ type: 'enum', enum: QuestTaskType })
-  type!: QuestTaskType;
+  type!: LoyaltyTaskType;
 
   @Column({ type: 'varchar', nullable: true })
   description: string;

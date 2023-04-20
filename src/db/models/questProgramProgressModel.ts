@@ -21,4 +21,4 @@ export class QuestProgramProgressModel {
   }
 }
 
-export const loyaltyProgramProgressModel = new QuestProgramProgressModel(getRepository(QuestProjectProgress));
+export const questProgramProgressModel = new QuestProgramProgressModel(getRepository(QuestProjectProgress));

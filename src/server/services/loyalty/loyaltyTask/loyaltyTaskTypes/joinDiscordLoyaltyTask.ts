@@ -3,7 +3,7 @@ import { JoinDiscordLoyaltyTaskBody } from '../../../../types/interfaces/loyalty
 import { discordApiService } from '../../../apis/discordApiService';
 
 export const isJoinDiscordLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
-  const loyaltyTaskBody = loyaltyTask.body as JoinDiscordLoyaltyTaskBody;
+  const loyaltyTaskBody = loyaltyTask.body as unknown as JoinDiscordLoyaltyTaskBody;
 
   const usersGuilds = await discordApiService.fetchGuilds(investorId);
 

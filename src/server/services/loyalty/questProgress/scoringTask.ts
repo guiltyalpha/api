@@ -12,16 +12,14 @@ import {
 
 export const scoringTask = (questProgress: QuestProgress, loyaltyTask: QuestTask, requestBody: any) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.OpenQuiz:
       return scoringFulfilledQuestTask(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.Email:
       return scoringEmailSuggestion(questProgress, loyaltyTask, requestBody);
-    case LoyaltyTaskType.Suggestion:
+    case LoyaltyTaskType.OpenAnswerTask:
       return scoringSuggestion(questProgress, loyaltyTask, requestBody);
-    case LoyaltyTaskType.MultipleSuggestion:
-      return scoringMultipleSuggestionsTasks(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.MentionTwitter:
-    case LoyaltyTaskType.ReTweetQuoteTwitter:
+    case LoyaltyTaskType.QuoteReTweetTwitter:
       return scoringTwitterUnlimitedQuestTask(questProgress, loyaltyTask);
     default:
       return scoringQuestTask(questProgress, loyaltyTask);
@@ -52,7 +50,7 @@ const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask:
   await suggestionsModel.create({
     questProgressId: questProgress.id,
     loyaltyTaskId: loyaltyTask.id,
-    investorId: questProgress.investorId,
+    investorId: questProgress.userId,
     email: requestBody.email,
     description: 'emailLoyaltyTask',
   });
@@ -67,14 +65,14 @@ const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: Ques
   await suggestionsModel.create({
     questProgressId: questProgress.id,
     loyaltyTaskId: loyaltyTask.id,
-    investorId: questProgress.investorId,
+    investorId: questProgress.userId,
     email: requestBody.email,
     description: requestBody.description,
   });
 };
 
 const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, loyaltyTask: QuestTask) => {
-  const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, questProgress.investorId);
+  const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, questProgress.userId);
 
   let unlimitedEarnedPoints: null | number = null;
   let unlimitedEndAt: null | Date = null;
@@ -91,7 +89,7 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
       tweetId,
       loyaltyTask,
       loyaltyTask.body.additionalProgram,
-      questProgress.investorId,
+      questProgress.userId,
       questProgress.id,
     );
   }
@@ -100,7 +98,7 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
     questProgressId: questProgress.id,
     loyaltyTaskId: loyaltyTask.id,
     tweetId,
-    investorId: questProgress.investorId,
+    investorId: questProgress.userId,
     unlimitedEarnedPoints,
     unlimitedLikesCount,
     unlimitedReTweetsCount,
@@ -112,7 +110,7 @@ const scoringMultipleSuggestionsTasks = async (questProgress: QuestProgress, loy
   await suggestionsModel.create({
     questProgressId: questProgress.id,
     loyaltyTaskId: loyaltyTask.id,
-    investorId: questProgress.investorId,
+    investorId: questProgress.userId,
     email: requestBody.email,
     description: requestBody.description,
   });

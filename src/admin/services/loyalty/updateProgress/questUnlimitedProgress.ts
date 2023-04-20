@@ -23,7 +23,7 @@ export const storeInProgressQuestUnlimitedStats = async (
 ) => {
   const loyaltyTask = await questTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
   if (!loyaltyTask) return;
-  const { additionalProgram } = loyaltyTask.body as AdditionalLoyaltyTaskBody;
+  const { additionalProgram } = loyaltyTask.body as unknown as AdditionalLoyaltyTaskBody;
   if (!additionalProgram) return;
 
   const activityType = activityTypes[type];

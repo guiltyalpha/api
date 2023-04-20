@@ -36,7 +36,7 @@ import { twitterApiService } from '../../shared/services/apis/twitter/twitterApi
 import { discordApiService } from './apis/discordApiService';
 
 import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
-import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
+import { questTaskModel } from '../../db/models/questTaskModel';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -44,7 +44,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
-  const allLoyaltyTasksByInvestorId = await loyaltyTaskModel.getAllLoyaltyTasksByInvestorId(investor.id);
+  const allLoyaltyTasksByInvestorId = await questTaskModel.getAllLoyaltyTasksByInvestorId(investor.id);
 
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,

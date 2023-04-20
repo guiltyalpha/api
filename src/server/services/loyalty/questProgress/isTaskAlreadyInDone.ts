@@ -7,17 +7,12 @@ import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 
 export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: QuestTask) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.OpenQuiz:
       return fulfilledChecker(questProgressId, loyaltyTask);
-
-    case LoyaltyTaskType.Suggestion:
+    case LoyaltyTaskType.OpenAnswerTask:
     case LoyaltyTaskType.Email:
       return emailAndSuggestionChecker(questProgressId, loyaltyTask);
-
-    case LoyaltyTaskType.MultipleSuggestion:
-      return false;
-
-    case LoyaltyTaskType.ReTweetQuoteTwitter:
+    case LoyaltyTaskType.QuoteReTweetTwitter:
     case LoyaltyTaskType.MentionTwitter:
       return unlimitedTwitterChecker(questProgressId, loyaltyTask);
 

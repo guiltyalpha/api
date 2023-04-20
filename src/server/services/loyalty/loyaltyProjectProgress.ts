@@ -1,29 +1,25 @@
 import { getRepository, In } from 'typeorm';
 
 import { QuestProjectProgress, Investor, QuestTask, QuestProgress } from '../../../db/entity';
-import {
-  AdditionalLoyaltyTaskBody,
-  CompletedLoyaltyTask,
-  LoyaltyTaskType,
-} from '../../types/interfaces/loyalty';
-import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
+import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { questProgramProgressModel } from '../../../db/models/questProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from '../../helpers';
 
 export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
   // remove current investor progress
-  await loyaltyProjectProgressModel.removeByInvestorId(newInvestor.id);
+  await questProgramProgressModel.removeByInvestorId(newInvestor.id);
 
-  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestor.id);
+  const oldLoyaltyProgresses = await questProgramProgressModel.getByInvestorId(oldInvestor.id);
 
   oldLoyaltyProgresses.map(async (progress) => {
-    progress.investor = newInvestor;
-    await loyaltyProjectProgressModel.update(progress);
+    progress.user = newInvestor;
+    await questProgramProgressModel.update(progress);
   });
 };
 
 export const undoneActiveTasksWithAdditionalProgram = async (progress: QuestProjectProgress) => {
   let isChanged = false;
-  const progressWithTasksForUndone = progress.completedLoyaltyTasks.filter(
+  const progressWithTasksForUndone = progress.body.completedTasks.filter(
     (clt) => clt.body?.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
   );
 
@@ -32,9 +28,12 @@ export const undoneActiveTasksWithAdditionalProgram = async (progress: QuestProj
     const pointsDiff = await calculateAdditionalProgramTaskPoints(progressWithTasksForUndone);
     progress.earnedPoints -= pointsDiff;
 
-    progress.completedLoyaltyTasks = progress.completedLoyaltyTasks.filter(
-      (clt) => !progressWithTasksForUndone.find((task) => task.loyaltyTaskId === clt.loyaltyTaskId),
-    );
+    progress.body = {
+      ...progress.body,
+      completedTasks: progress.body.completedTasks.filter(
+        (clt) => !progressWithTasksForUndone.find((task) => task.loyaltyTaskId === clt.loyaltyTaskId),
+      ),
+    };
   }
 
   return { updatedProgress: progress, isChanged };
@@ -47,25 +46,20 @@ export const getCompletedTaskFromQuestProgress = (
   if (!questProgressByInvestor) return undefined;
 
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return questProgressByInvestor.questCompletedFulfilledTasks?.find(
-        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
-      );
+    case LoyaltyTaskType.OpenQuiz:
+      return questProgressByInvestor.body.completedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
     case LoyaltyTaskType.Email:
-    case LoyaltyTaskType.Suggestion:
-      return questProgressByInvestor.suggestions?.find((aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id);
-
-    case LoyaltyTaskType.MultipleSuggestion:
-      return questProgressByInvestor.suggestions?.filter((aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id);
+    case LoyaltyTaskType.OpenAnswerTask:
+      return questProgressByInvestor.body.completedTasks?.find(
+        (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
+      );
 
     case LoyaltyTaskType.MentionTwitter:
-    case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return questProgressByInvestor.questCompletedTwitterUnlimitedTasks?.find(
-        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
-      );
+    case LoyaltyTaskType.QuoteReTweetTwitter:
+      return questProgressByInvestor.body.completedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
 
     default:
-      return questProgressByInvestor.questCompletedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
+      return questProgressByInvestor.body.completedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
   }
 };
 
@@ -86,7 +80,7 @@ const calculateAdditionalProgramTaskPoints = async (progressForUndone: Completed
       const loyaltyTask = tasks.find((task) => task.id === taskProgress.loyaltyTaskId);
       if (!loyaltyTask) return;
 
-      const taskBody = loyaltyTask.body as AdditionalLoyaltyTaskBody;
+      const taskBody = loyaltyTask.body as unknown as AdditionalLoyaltyTaskBody;
       if (!taskBody.additionalProgram) return;
 
       const totalEarned = calculateTaskOldAdditionalPoints(

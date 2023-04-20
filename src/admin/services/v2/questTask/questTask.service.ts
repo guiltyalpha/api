@@ -5,9 +5,9 @@ import { getRepository } from 'typeorm';
 import { Repository } from 'typeorm/repository/Repository';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { QuestProjectEntity } from '../../../../db/entity/v2/QuestProject.entity';
-import { QuestTaskType } from '../../../types/interfaces/v2/quest.types';
 import { CreateQuestTaskDto } from '../../../dto/questTaskBody.dto';
 import { questService, QuestService } from '../quest/quest.service';
+import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 
 export class QuestTaskService {
   constructor(
@@ -45,71 +45,71 @@ export class QuestTaskService {
     };
   }
 
-  bodyMapping(type: QuestTaskType, data): QuestTaskBody | undefined {
+  bodyMapping(type: LoyaltyTaskType, data): QuestTaskBody | undefined {
     switch (type) {
-      case QuestTaskType.VisitLink:
+      case LoyaltyTaskType.VisitLink:
         // case QuestTaskType.Medium:
         return {
           link: data.link,
         };
-      case QuestTaskType.ReferralLink:
+      case LoyaltyTaskType.ReferralLink:
         return {
           redirectLink: data.redirectLink,
         };
-      case QuestTaskType.OpenQuiz:
+      case LoyaltyTaskType.OpenQuiz:
         return {
           answers: data.answers,
         };
-      case QuestTaskType.FollowTwitter:
+      case LoyaltyTaskType.FollowTwitter:
         return {
           username: data.username,
           userId: data.userId,
         };
-      case QuestTaskType.MentionTwitter:
+      case LoyaltyTaskType.MentionTwitter:
         return {
           userId: data.mentionUserId,
           username: data.mentionUserName,
           additionalProgram: data.additionalProgram || null,
         };
-      case QuestTaskType.ReTweetTwitter:
+      case LoyaltyTaskType.ReTweetTwitter:
         return {
           tweetId: data.tweetId,
         };
-      case QuestTaskType.QuoteReTweetTwitter:
+      case LoyaltyTaskType.QuoteReTweetTwitter:
         return {
           tweetId: data.tweetId,
           additionalProgram: data.additionalProgram || null,
         };
-      case QuestTaskType.JoinDiscord:
+      case LoyaltyTaskType.JoinDiscord:
         return {
           chatId: data.serverId,
           inviteLink: data.inviteLink,
         };
-      case QuestTaskType.RoleDiscord:
+      case LoyaltyTaskType.RoleDiscord:
         return {
           serverId: data.serverId,
           roleId: data.roleId,
           roleName: data.roleName,
         };
-      case QuestTaskType.JoinTelegram:
+      case LoyaltyTaskType.JoinTelegram:
         return {
           chatId: data.chatId,
           inviteLink: data.inviteLink,
         };
-      case QuestTaskType.SignUp:
+      case LoyaltyTaskType.SignUp:
         return {
           isOnboardingTask: data.isOnboardingTask,
           onboardingTitle: data.onboardingTitle,
           onboardingDescription: data.onboardingDescription,
         };
-      case QuestTaskType.WatchVideo:
+      case LoyaltyTaskType.WatchVideo:
         return {
           videoId: data.videoId,
           onboardingTitle: data.onboardingTitle,
           onboardingDescription: data.onboardingDescription,
           isOnboardingTask: data.isOnboardingTask,
         };
-      case QuestTaskType.CompletedOnboarding:
+      case LoyaltyTaskType.CompletedOnboarding:
         return {
           isOnboardingTask: true,
           buttonText: data.buttonText,
@@ -122,18 +122,18 @@ export class QuestTaskService {
     const questProject = await this.questService.getQuestProject(questProjectId);
     if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
-    if (createTaskDto.type === QuestTaskType.MentionTwitter && !createTaskDto.userId) {
+    if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.userId) {
       createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
     }
 
-    if (createTaskDto.type === QuestTaskType.FollowTwitter && !createTaskDto.userId) {
+    if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
       createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
     }
 
-    if (createTaskDto.type === QuestTaskType.PartnerQuest && !createTaskDto.projectLink) {
+    if (createTaskDto.type === LoyaltyTaskType.PartnerQuest && !createTaskDto.projectLink) {
       createTaskDto.projectLink = await this.getPartnerLinkTitle(createTaskDto.projectId);
     }
-    if (createTaskDto.type === QuestTaskType.CompletedOnboarding) {
+    if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
       createTaskDto.points = 0;
     }
 
@@ -161,11 +161,11 @@ export class QuestTaskService {
   ) {
     const questTas = await this.getQuestTaskWithBody(questProjectId, questTasId);
 
-    if (updateTaskDto.type === QuestTaskType.MentionTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+    if (updateTaskDto.type === LoyaltyTaskType.MentionTwitter && !updateTaskDto.userId && updateTaskDto.username) {
       updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
     }
 
-    if (updateTaskDto.type === QuestTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+    if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
       updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
     }
     if (updateTaskDto.type && updateTaskDto.type !== questTas.type && !this.isBodyValid(updateTaskDto))
@@ -195,14 +195,14 @@ export class QuestTaskService {
     return this.questTasBodyMapping(questTas);
   }
 
-  async getQuestTaskWithBody(questProjectId: QuestProjectEntity['id'], questTasId: QuestTaskEntity['id']) {
+  async getQuestTaskWithBody(questProjectId: QuestProjectEntity['id'], questTaskId: QuestTaskEntity['id']) {
     const questProject = await this.questService.getQuestProject(questProjectId);
     if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
     const questTas = await this.questTaskEntity.findOne({
       where: {
         questProjectId,
-        id: questTasId,
+        id: questTaskId,
       },
     });
 

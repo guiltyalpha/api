@@ -22,7 +22,7 @@ export class QuestTaskModel {
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
 
-    const loyaltyProjectIds = loyaltyProjects.loyaltyProjectProgresses.map((progress) => progress.loyaltyProjectId);
+    const loyaltyProjectIds = loyaltyProjects.loyaltyProjectProgresses.map((progress) => progress.questId);
 
     const allLoyaltyTasksByInvestorId = await this.questTask
       .createQueryBuilder('loyaltyTask')

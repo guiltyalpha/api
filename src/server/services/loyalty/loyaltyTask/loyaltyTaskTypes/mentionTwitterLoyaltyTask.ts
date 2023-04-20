@@ -3,9 +3,9 @@ import { MentionTwitterLoyaltyTaskBody } from '../../../../types/interfaces/loya
 import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
 
 export const isMentionTwitterLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
-  const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
+  const loyaltyTaskBody = loyaltyTask.body as unknown as MentionTwitterLoyaltyTaskBody;
 
-  const taskStartAt = loyaltyTask.startAt || loyaltyTask.loyaltyProject.startAt;
+  const taskStartAt = loyaltyTask.startAt || loyaltyTask.project.startAt;
 
   const walletMentions = await twitterApiService.fetchMentions(investorId);
   const isUserMentioned = !!walletMentions

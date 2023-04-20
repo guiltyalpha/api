@@ -7,7 +7,7 @@ import { getLocalization } from '../localization';
 
 import {
   investorModel,
-  loyaltyProjectModel,
+  questProjectModel,
   loyaltyProjectTokensEarnRuleModel,
   questProgressModel,
 } from '../../../db/models';
@@ -41,7 +41,7 @@ import {
   filterRewardsProjects,
   filterStatusProjects,
   filterTrendingProjects,
-  filterVisibleProject
+  filterVisibleProject,
 } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
 
@@ -56,7 +56,7 @@ export const getLoyaltyProjects = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
-  const loyaltyProjects = await loyaltyProjectModel.getAll();
+  const loyaltyProjects = await questProjectModel.getAll();
 
   const investor = await investorModel.getByInvestorId(investorId);
 
@@ -75,7 +75,7 @@ export const getLoyaltyProjects = async (
       : loyaltyProjects
   ).map((loyaltyProject) => {
     const questProgressByInvestorProject = questProgressByInvestor.find(
-      (aQuestProgress) => aQuestProgress.loyaltyProjectId === loyaltyProject.id,
+      (aQuestProgress) => aQuestProgress.questId === loyaltyProject.id,
     );
 
     return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
@@ -115,9 +115,9 @@ export const getLoyaltyProject = async (
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+    const loyaltyProject = await questProjectModel.getByLinkTitle(linkTitle);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
-    const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
+    const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.tasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
 
@@ -170,16 +170,10 @@ export const getLoyaltyProject = async (
   }
 };
 
-function getBaseProjectInfo(
-  loyaltyProject: QuestProject,
-  questProgressByInvestorProject?: QuestProgress | undefined,
-) {
+function getBaseProjectInfo(loyaltyProject: QuestProject, questProgressByInvestorProject?: QuestProgress | undefined) {
   const partnerProjects: PartnerProject[] = [];
 
-  const allTasksDoneStatus = calculateProjectTasksCount(
-    loyaltyProject.loyaltyTasks || [],
-    questProgressByInvestorProject,
-  );
+  const allTasksDoneStatus = calculateProjectTasksCount(loyaltyProject.tasks || [], questProgressByInvestorProject);
 
   loyaltyProject.partnerProjects.forEach((partnerProject) => {
     partnerProjects.push({
@@ -243,9 +237,9 @@ export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgre
 
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   return (
-    (questProgress?.questCompletedTasks?.length || 0) +
-    (questProgress?.questCompletedFulfilledTasks?.length || 0) +
-    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0)
+    (questProgress?.body.completedTasks?.length || 0) +
+    (questProgress?.body.completedTasks?.length || 0) +
+    (questProgress?.body.completedTasks?.length || 0)
   );
 }
 
@@ -257,12 +251,7 @@ export async function mappingLoyaltyTasks(
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
-      const title = isOnboardingTask(aTask)
-        ? await getLocalization(aTask.localizationId, language, 'title').then((data) => {
-            if (data) return data;
-            else return aTask.title;
-          })
-        : aTask.title;
+      const title = aTask.title;
       return {
         id: aTask.id,
         title: title,
@@ -329,11 +318,6 @@ function getStatus(task: QuestTask, questProgressByInvestor: QuestProgress | und
   const NOW = new Date();
 
   const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
-
-  if (task.type === LoyaltyTaskType.MultipleSuggestion) {
-    if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
-    return LoyaltyTaskStatus.MultipleDone;
-  }
 
   if (completedTask) {
     if ('unlimitedEndAt' in completedTask && completedTask.unlimitedEndAt) {

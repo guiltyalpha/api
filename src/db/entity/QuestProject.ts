@@ -4,6 +4,7 @@ import { TokensStorageHistory } from './TokensStorageHistory';
 import { Reward } from './Reward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { QuestPartnerProjectEntity } from './v2/QuestPartnerProject.entity';
+import {PartnerProject} from "./PartnerProject";
 
 @Entity()
 export class QuestProject {
@@ -110,7 +111,7 @@ export class QuestProject {
 
   @ManyToMany(() => QuestPartnerProjectEntity, (questPartner) => questPartner.questProjects)
   @JoinTable()
-  partnerProjects!: QuestPartnerProjectEntity[];
+  partnerProjects!: PartnerProject[];
 
   @OneToMany(() => Reward, (r) => r.loyaltyProject)
   rewards!: Reward[];
