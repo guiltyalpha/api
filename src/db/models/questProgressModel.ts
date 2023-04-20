@@ -41,6 +41,20 @@ class QuestProgressModel {
     });
   }
 
+  // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestCompletedTwitterUnlimitedTasks which are not expired
+  getQuestProgressWithCheckingTwitterTasks() {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'fulfilledTasks')
+      .leftJoinAndSelect('fulfilledTasks.loyaltyTask', 'fulfilledTaskLoyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
+      .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
+      .where('twitterTasks.unlimitedEndAt > NOW()')
+      .getMany();
+  }
+
   getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {
     return getRepository(QuestProgress).find({
       where: {
@@ -58,6 +72,46 @@ class QuestProgressModel {
         updatedDate: 'ASC',
       },
     });
+  }
+
+  async getByProjectIdWithInvestorAndOrderWithPagination(
+    loyaltyProjectId: number,
+    page: number,
+    pageSize: number,
+    usePagination = true,
+  ) {
+    const queryBuilder = getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
+      .leftJoinAndSelect('questProgress.investor', 'investor')
+      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
+      .leftJoinAndSelect('questProgress.suggestions', 'suggestions')
+      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .orderBy('questProgress.earnedPoints', 'DESC')
+      .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+
+    if (usePagination) {
+      const skip = (page - 1) * pageSize;
+      const take = pageSize;
+      const [results, total] = await queryBuilder.skip(skip).take(take).getManyAndCount();
+
+      return {
+        results,
+        total,
+        page,
+        pageSize,
+        pageCount: Math.ceil(total / pageSize),
+      };
+    } else {
+      const results = await queryBuilder.getMany();
+      const total = results.length;
+
+      return {
+        results,
+        total,
+      };
+    }
   }
 
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {

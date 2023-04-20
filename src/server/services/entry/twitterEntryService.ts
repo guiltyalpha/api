@@ -1,5 +1,5 @@
 import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
-import { twitterUserModel } from '../../models/twitterUserModel';
+import { twitterUserModel } from '../../../db/models/twitterUserModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';

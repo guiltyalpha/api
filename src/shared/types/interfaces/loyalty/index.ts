@@ -19,6 +19,7 @@ import {
   WatchVideoLoyaltyTaskBody,
   CompleteOnboardingLoyaltyTaskBody,
 } from './tasks';
+import { IPagination } from '../common/common.types';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -227,15 +228,19 @@ export enum LoyaltyProjectRewards {
   NFT = 'nft',
   Whitelist = 'whitelist',
 }
-export enum LoyaltyProjectTrending {
+export enum LoyaltyProjectCampaign {
   Trending = 'trending',
   Newest = 'newest',
 }
 
 export interface LoyaltyProjectFilterOptions {
-  trending: LoyaltyProjectTrending[];
+  campaign: LoyaltyProjectCampaign[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
+  visible: boolean;
+  featured: boolean;
+  all: boolean;
+  trending: boolean;
 }
 
 export interface GetLoyaltyProjectShort {
@@ -248,6 +253,8 @@ export interface GetLoyaltyProjectShort {
   rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
+  visible: boolean;
+  featured: boolean;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
@@ -319,9 +326,11 @@ export interface LoyaltyProjectUsersScoreboard {
   // completedProjectTasksCount: number;
 }
 
-export interface LoyaltyProjectsScoreboardResponse {
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any>{
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;
+  page: number;
+  pageSize: number;
 }
 
 export interface GetLoyaltyEvent {

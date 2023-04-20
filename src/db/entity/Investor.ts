@@ -21,10 +21,12 @@ import { DiscordUser } from './DiscordUser';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
+import { EmailUser } from './EmailUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestProgress } from './QuestProgress';
+import { PhoneUser } from './PhoneUser';
 
 @Entity()
 export class Investor {
@@ -95,6 +97,12 @@ export class Investor {
 
   @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
   googleUser!: GoogleUser;
+
+  @OneToOne(() => EmailUser, (eu) => eu.investor, { onDelete: 'CASCADE' })
+  emailUser!: EmailUser;
+
+  @OneToOne(() => PhoneUser, (pu) => pu.investor, { onDelete: 'CASCADE' })
+  phoneUser!: PhoneUser;
 
   @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
   twoFactorAuth!: TwoFactorAuth;

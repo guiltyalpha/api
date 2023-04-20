@@ -44,10 +44,12 @@ import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
+import { EmailUser } from './EmailUser';
 import { Reward } from './Reward';
 import { Token } from './Token';
 import { TokenAmountReward } from './TokenAmountReward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
+import { PhoneUser } from './PhoneUser';
 
 export const entities = [
   AuthToken,
@@ -96,10 +98,12 @@ export const entities = [
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  EmailUser,
   Token,
   Reward,
   TokenAmountReward,
   TrendingLoyaltyProjects,
+  PhoneUser,
 ];
 
 export {
@@ -148,8 +152,10 @@ export {
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
+  EmailUser,
   Token,
   Reward,
   TokenAmountReward,
   TrendingLoyaltyProjects,
+  PhoneUser,
 };

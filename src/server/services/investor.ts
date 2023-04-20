@@ -7,7 +7,7 @@ import { isAddress } from 'web3-utils';
 
 import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
-import { telegramUserModel } from '../models/telegramUserModel';
+import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
   discordTokenModel,
   referralInfoModel,
@@ -35,7 +35,7 @@ import { sign, verify } from 'jsonwebtoken';
 import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
 import { discordApiService } from './apis/discordApiService';
 
-import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
+import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -49,7 +49,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: calculateTotalCountOfCompletedTasks(investor.questProgresses),
+    activeQuests: calculateActiveQuests(investor.questProgresses),
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
@@ -59,8 +59,17 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
+      email: investor.emailUser?.email || null,
     },
+    isReferral: isReferal(investor.referralInfo),
+    referralCode: investor.referralInfo.referrer?.code || null,
+    investorId: investor.id,
+    totalQuests: calculateTotalQuests(investor.questProgresses),
   };
+};
+
+export const isReferal = (referralInfo: ReferralInfo) => {
+  return !!referralInfo.referrer;
 };
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {

@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { GoogleUser } from '../../db/entity';
+import { GoogleUser } from '../entity';
 
 interface CreateGoogleUserDto {
   googleId: string;
@@ -20,6 +20,12 @@ class GoogleUserModel {
   create(createGoogleUserData: CreateGoogleUserDto) {
     const googleUser = getRepository(GoogleUser).create(createGoogleUserData);
     return getRepository(GoogleUser).save(googleUser);
+  }
+
+  getByEmail(email: string) {
+    return getRepository(GoogleUser).findOne({
+      where: { email },
+    });
   }
 }
 

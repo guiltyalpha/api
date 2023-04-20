@@ -15,11 +15,14 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
+  project.visible = !!data.visible;
+  project.featured = !!data.featured;
+  project.preview_img = data.preview_img || null;
 
-  if(data.sortOrder) {
+  if (data.sortOrder) {
     project.sortOrder = data.sortOrder;
   }
-  
+
   if (data.claimingStartAt) {
     project.claimingStartAt = data.claimingStartAt;
   }
@@ -56,10 +59,9 @@ export const getLoyaltyProject = async (id: LoyaltyProject['id']) => {
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
-
-  if(data.sortOrder) {
-    let counter:number = data.sortOrder;
-    while(!!await loyaltyProjectModel.getBySortOrder(counter)) {
+  if (data.sortOrder) {
+    let counter: number = data.sortOrder;
+    while (await loyaltyProjectModel.getBySortOrder(counter)) {
       counter++;
     }
     const startValue = data.sortOrder;
