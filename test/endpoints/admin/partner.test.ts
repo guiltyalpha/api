@@ -59,7 +59,6 @@ describe('test admin sale endpoints', () => {
     expect(res.statusCode).toBe(200);
 
     const updatedNetwork = await db.findOneById<Partner>(Partner, savedPartner.id);
-    console.log(updatedNetwork);
     expect(updatedNetwork).toEqual(expect.objectContaining(updatePartner));
     await db.deleteById(Partner, savedPartner.id);
   });
