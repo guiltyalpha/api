@@ -25,7 +25,7 @@ class PartnerProjectModel {
   }
 
   update(partnerProject: PartnerProject) {
-    return getRepository(PartnerProject).insert(partnerProject);
+    return getRepository(PartnerProject).save(partnerProject);
   }
 
   delete(id: number) {

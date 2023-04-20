@@ -19,11 +19,7 @@ export const createPartner = (partnerData?: PartnerAssetInterface) => {
 };
 
 export const updatePartner = {
-  title: 'updateTestPrtnerTitle',
-  description: 'updateTestPrtnerDescription',
-  image: 'updateRandom.png',
-  link: 'updateRandomLink',
-  status: true,
+  image: 'updateRandom.png1',
 };
 
 export const failedCreatePartner = {
