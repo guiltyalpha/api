@@ -124,7 +124,7 @@ export interface StickyMenuInvestorInfo {
   rewardsTable: RewardTable[];
   place: number;
   earnedPoints: number;
-  curentPrizePool: Rewards;
+  currentPrizePool: Rewards;
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
 }
@@ -228,15 +228,19 @@ export enum LoyaltyProjectRewards {
   NFT = 'nft',
   Whitelist = 'whitelist',
 }
-export enum LoyaltyProjectTrending {
+export enum LoyaltyProjectCampaign {
   Trending = 'trending',
   Newest = 'newest',
 }
 
 export interface LoyaltyProjectFilterOptions {
-  trending: LoyaltyProjectTrending[];
+  campaign: LoyaltyProjectCampaign[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
+  visible: boolean;
+  featured: boolean;
+  all: boolean;
+  trending: boolean;
 }
 
 export interface GetLoyaltyProjectShort {
@@ -249,6 +253,8 @@ export interface GetLoyaltyProjectShort {
   rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
+  visible: boolean;
+  featured: boolean;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];

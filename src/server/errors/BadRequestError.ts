@@ -59,6 +59,46 @@ export const BadRequestTypes = {
     errorCode: 1015,
     message: 'Added referral already have referrals',
   },
+  UserAlreadyExist: {
+    errorCode: 1016,
+    message: 'user already exist',
+  },
+  UserWithEmailDoesNotExist: {
+    errorCode: 1017,
+    message: 'user with this email does not exist',
+  },
+  EmailIsNotValid: {
+    errorCode: 1018,
+    message: 'email is not valid',
+  },
+  EmailIsNotVerified: {
+    errorCode: 1019,
+    message: 'email is not verified',
+  },
+  PasswordNotMatch: {
+    errorCode: 1020,
+    message: 'confirmNewPassword does not match',
+  },
+  ResetCodeIsNotValid: {
+    errorCode: 1021,
+    message: 'reset password code is not verified',
+  },
+  UserDoesNotExist: {
+    errorCode: 1022,
+    message: 'user does not exist',
+  },
+  PasswordCanNotBeEmpty: {
+    errorCode: 1023,
+    message: 'password can not be empty',
+  },
+  NotValidDataProvided: {
+    errorCode: 1024,
+    message: 'not valid data provided',
+  },
+  InvalidRecapcha: {
+    errorCode: 1025,
+    message: 'invalid recapcha',
+  },
 };
 
 export class BadRequestError extends Error {

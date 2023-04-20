@@ -31,8 +31,9 @@ import {
   StickyMenuInvestorInfo,
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
-  NextPrizePool,
   LoyaltyProjectsScoreboardResponse,
+  NextPrizePool,
+  LoyaltyProjectCampaign,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
