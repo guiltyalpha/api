@@ -35,8 +35,7 @@ import { sign, verify } from 'jsonwebtoken';
 import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
 import { discordApiService } from '../../shared/services/apis/discordApiService';
 
-import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
-import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
+import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -44,15 +43,13 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
-  const allLoyaltyTasksByInvestorId = await loyaltyTaskModel.getAllLoyaltyTasksByInvestorId(investor.id);
-
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
     analytics_id: investor.analytics_id,
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: calculateTotalCountOfCompletedTasks(investor.questProgresses),
+    activeQuests: calculateActiveQuests(investor.questProgresses),
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
@@ -67,7 +64,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     isReferral: isReferal(investor.referralInfo),
     referralCode: investor.referralInfo.referrer?.code || null,
     investorId: investor.id,
-    totalQuests: allLoyaltyTasksByInvestorId.length,
+    totalQuests: calculateTotalQuests(investor.questProgresses),
   };
 };
 
