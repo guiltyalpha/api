@@ -4,8 +4,7 @@ import { ValidateError } from 'tsoa';
 
 import { logger } from '../services/logger';
 import { getConfig } from '../config';
-import { WrongParameterError, WhitelistingError } from '../errors';
-import { AuthenticationError } from '../errors';
+import { WrongParameterError, WhitelistingError, AuthenticationError } from '../errors';
 
 const log = logger(__filename);
 const { ADMIN_NODE_ENV } = getConfig();

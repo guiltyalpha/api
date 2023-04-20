@@ -322,8 +322,6 @@ export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;
   place?: number;
-  // projectTasksCount: number;
-  // completedProjectTasksCount: number;
 }
 
 export interface LoyaltyProjectsScoreboardResponse extends IPagination<any>{

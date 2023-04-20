@@ -1,6 +1,6 @@
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
-import { BadRequestError, BadRequestTypes } from '../../errors';
+import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../errors';
 import { logger } from '../../../shared/logger';
 import { sendGridApiService } from '../../../shared/services/apis/sendGridApiService';
 import { getConfig } from '../../config';
@@ -13,7 +13,6 @@ import { createInvestor } from '../investor';
 import { signEmailToken, verifyEmailToken, signEmailRegistrationToken, verifyEmailRegistrationToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
-import { AuthenticationError } from '../../errors';
 import { referralInfoModel } from '../../../db/models';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 
