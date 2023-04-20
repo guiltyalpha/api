@@ -27,7 +27,7 @@ export class PartnerProjectModel {
   }
 
   update(partnerProject: PartnerProject) {
-    return this.questPartnerProject.insert(partnerProject);
+    return this.questPartnerProject.save(partnerProject);
   }
 
   delete(id: number) {

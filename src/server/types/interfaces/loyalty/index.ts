@@ -201,17 +201,19 @@ export enum LoyaltyProjectRewards {
   NFT = 'nft',
   Whitelist = 'whitelist',
 }
-export enum LoyaltyProjectTrending {
+export enum LoyaltyProjectCampaign {
   Trending = 'trending',
   Newest = 'newest',
 }
 
 export interface LoyaltyProjectFilterOptions {
-  trending: LoyaltyProjectTrending[];
+  campaign: LoyaltyProjectCampaign[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
   visible: boolean;
   featured: boolean;
+  all: boolean;
+  trending: boolean;
 }
 
 export interface GetLoyaltyProjectShort {

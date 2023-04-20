@@ -12,7 +12,7 @@ import { questTaskService, QuestTaskService } from '../../../services/loyalty/qu
 import { getRepository } from 'typeorm';
 import { QuestProject, QuestTask } from '../../../../db/entity';
 import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../../dto/QuestProject.dto';
-import { bodyValidator } from '../../../../server/helpers';
+import { bodyValidator } from '../../../helpers/bodyValidator';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
