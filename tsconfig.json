@@ -1,6 +1,7 @@
 {
   "extends": "@tsconfig/node16/tsconfig.json",
   "compilerOptions": {
+    "strictPropertyInitialization": false,
     "target": "es2021",
     "module": "commonjs",
     "sourceMap": true,

@@ -1,9 +1,8 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
+import { QuestTask, QuestProject, Investor, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
-import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
-import { getLocalization } from '../../localization';
+import { questTaskBodyService } from './loyaltyTaskBody';
 import { saveQuestProgress } from '../questProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
@@ -28,7 +27,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 };
 
 const getLoyaltyTask = async (loyaltyTaskId: number) => {
-  const loyaltyTask = await getRepository(LoyaltyTask).findOne({
+  const loyaltyTask = await getRepository(QuestTask).findOne({
     where: {
       id: loyaltyTaskId,
     },
@@ -40,11 +39,11 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
   return loyaltyTask;
 };
 
-const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
+const isTaskActive = async (loyaltyTask: QuestTask) => {
   const dateNow = new Date();
 
-  const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
-    where: { id: loyaltyTask.loyaltyProjectId },
+  const loyaltyProject = await getRepository(QuestProject).findOneOrFail({
+    where: { id: loyaltyTask.projectId },
   });
   const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
 
@@ -57,41 +56,18 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 };
 
 export const getTasksBody = async (
-  loyaltyTask: LoyaltyTask,
+  loyaltyTask: QuestTask,
   investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,
   language?: string,
 ) => {
   if (language != 'en' && language != undefined) {
-    if (loyaltyTask.body.description != null) {
-      if (loyaltyTask.body.description) {
-        const localizedData = await getLocalization(loyaltyTask.localizationId, language, 'description');
-        if (localizedData) loyaltyTask.body.description = localizedData;
-      }
-    }
-    if (isOnboardingTask(loyaltyTask)) {
-      if ('videoId' in loyaltyTask.body && loyaltyTask.body.videoId) {
-        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'videoId');
-        if (localizedField) loyaltyTask.body.videoId = localizedField;
-      }
-      if ('buttonText' in loyaltyTask.body && loyaltyTask.body.buttonText) {
-        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'buttonText');
-        if (localizedField) loyaltyTask.body.buttonText = localizedField;
-      }
-      if ('onboardingTitle' in loyaltyTask.body && loyaltyTask.body.onboardingTitle) {
-        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingTitle');
-        if (localizedField) loyaltyTask.body.onboardingTitle = localizedField;
-      }
-      if ('onboardingDescription' in loyaltyTask.body && loyaltyTask.body.onboardingDescription) {
-        const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'onboardingDescription');
-        if (localizedField) loyaltyTask.body.onboardingDescription = localizedField;
-      }
-    }
+    return questTaskBodyService.loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
   }
-  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
+  return {};
 };
 
-export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
+export const getActiveLoyaltyTask = (loyaltyTasks?: QuestTask[]) => {
   const NOW_IN_MILLISECONDS = new Date().getTime();
   return (
     loyaltyTasks?.filter((aTask) => {
@@ -103,7 +79,7 @@ export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
   );
 };
 
-export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
+export const isOnboardingTask = (loyaltyTask: QuestTask) => {
   if ('isOnboardingTask' in loyaltyTask.body) {
     return loyaltyTask.body.isOnboardingTask;
   }

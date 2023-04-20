@@ -1,7 +1,7 @@
 import 'jest';
 import request from 'supertest';
 import { Connection, In } from 'typeorm';
-import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
+import { Investor, QuestProject, QuestProjectProgress, QuestTask } from '../../../../src/db/entity';
 import { getConfig } from '../../../../src/server/config';
 
 import { server } from '../../../../src/server/app';
@@ -32,13 +32,13 @@ describe('test server loyalty projects endpoint', () => {
       wallet: testWallet,
     });
 
-    const loyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const loyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
 
-    const referralLinkAvailableTask = await db.save<LoyaltyTask>(
-      LoyaltyTask,
+    const referralLinkAvailableTask = await db.save<QuestTask>(
+      QuestTask,
       createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
 
@@ -53,10 +53,10 @@ describe('test server loyalty projects endpoint', () => {
       .get(`/reflink/${code}`)
       .set('Authorization', 'bearer ' + bearer);
 
-    const loyaltyProjectProgress = await db.findByCondition(LoyaltyProjectProgress, {
+    const loyaltyProjectProgress = await db.findByCondition(QuestProjectProgress, {
       where: {
         investorId: investor.id,
-      } as LoyaltyProjectProgress,
+      } as QuestProjectProgress,
     });
 
     expect(res.statusCode).toBe(302);
@@ -68,9 +68,9 @@ describe('test server loyalty projects endpoint', () => {
     expect(loyaltyProjectProgress[0].earnedPoints).toBe(referralLinkAvailableTask.points);
     expect(loyaltyProjectProgress[0].completedLoyaltyTasks[0].loyaltyTaskId).toBe(referralLinkAvailableTask.id);
 
-    await db.deleteByIds(LoyaltyProject, [loyaltyProject.id]);
-    await db.deleteByIds(LoyaltyProjectProgress, [loyaltyProjectProgress[0].id]);
-    await db.deleteByIds(LoyaltyTask, [referralLinkAvailableTask.id]);
+    await db.deleteByIds(QuestProject, [loyaltyProject.id]);
+    await db.deleteByIds(QuestProjectProgress, [loyaltyProjectProgress[0].id]);
+    await db.deleteByIds(QuestTask, [referralLinkAvailableTask.id]);
 
     await db.deleteById(Investor, investor.id);
   });

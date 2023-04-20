@@ -1,12 +1,12 @@
 import { getRepository } from 'typeorm';
 
 import { QuestProgress } from '../../../db/entity';
-import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
+import { QuestProject } from '../../../db/entity/QuestProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
 
-export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
+export const getLoyaltyProjectProgresses = async (id: QuestProject['id']) => {
   let investors: any[] = [];
 
   const progresses = await getRepository(QuestProgress).find({
@@ -16,24 +16,24 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
 
   for (const progress of progresses) {
     const suggestionTasks: any[] = [];
-    progress.suggestions?.forEach((task) => {
+    progress.body.completedTasks?.forEach((task) => {
       suggestionTasks.push({
         Email: task.email,
         description: task.description,
       });
     });
 
-    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
-    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
+    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.userId } });
+    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.userId } });
 
     let encodedWallet;
-    if (progress.investor.wallet) {
-      encodedWallet = progress.investor.wallet.split(':').length > 1;
+    if (progress.user.wallet) {
+      encodedWallet = progress.user.wallet.split(':').length > 1;
     }
 
     const investorData = {
-      id: progress.investor.id,
-      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
+      id: progress.user.id,
+      Wallet: encodedWallet ? decryptData(progress.user.wallet) : progress.user.wallet,
       suggestionTasks,
       'Points earned': progress.earnedPoints,
     };

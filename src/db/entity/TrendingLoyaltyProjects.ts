@@ -1,14 +1,14 @@
 import { Column, JoinColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { LoyaltyProject } from './LoyaltyProject';
+import { QuestProject } from './QuestProject';
 
 @Entity()
 export class TrendingLoyaltyProjects {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => QuestProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyProject!: LoyaltyProject;
+  loyaltyProject!: QuestProject;
   @Column({ nullable: false })
   loyaltyProjectId!: number;
 

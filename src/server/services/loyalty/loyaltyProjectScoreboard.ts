@@ -1,5 +1,5 @@
-import { LoyaltyProject } from '../../../db/entity';
-import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
+import { QuestProject } from '../../../db/entity';
+import { questProjectModel } from '../../../db/models/questProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
@@ -10,7 +10,7 @@ export const getLoyaltyProjectsScoreboard = async (
   page: number,
   pageSize: number,
 ): Promise<LoyaltyProjectsScoreboardResponse> => {
-  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+  const loyaltyProject = await questProjectModel.getByLinkTitle(linkTitle);
 
   const response: LoyaltyProjectsScoreboardResponse = await getLoyaltyProjectsScoreboardByProject(
     loyaltyProject,
@@ -26,7 +26,7 @@ export const getLoyaltyProjectsScoreboard = async (
 };
 
 export const getLoyaltyProjectsScoreboardByProject = async (
-  loyaltyProject: LoyaltyProject,
+  loyaltyProject: QuestProject,
   investorId: number | undefined,
   { usePagination, pageSize, page }: IPaginationQuery,
 ): Promise<LoyaltyProjectsScoreboardResponse> => {
@@ -47,24 +47,24 @@ export const getLoyaltyProjectsScoreboardByProject = async (
       id: aProgressRecord.id,
       place: index + 1,
       wallet:
-        aProgressRecord.investor.username ||
-        (aProgressRecord.investor.wallet
-          ? walletShortener(aProgressRecord.investor.wallet)
-          : `default_${aProgressRecord.investor.id}`),
+        aProgressRecord.user.username ||
+        (aProgressRecord.user.wallet
+          ? walletShortener(aProgressRecord.user.wallet)
+          : `default_${aProgressRecord.user.id}`),
       earnedPoints: aProgressRecord.earnedPoints,
     });
   });
 
   if (investorId) {
-    const investorProgress = questProgresses.results.find((progress) => progress.investorId === investorId);
+    const investorProgress = questProgresses.results.find((progress) => progress.userId === investorId);
 
     if (investorProgress) {
       response.userInfo = {
         wallet:
-          investorProgress.investor.username ||
-          (investorProgress.investor.wallet
-            ? walletShortener(investorProgress.investor.wallet)
-            : `default_${investorProgress.investor.id}`),
+          investorProgress.user.username ||
+          (investorProgress.user.wallet
+            ? walletShortener(investorProgress.user.wallet)
+            : `default_${investorProgress.user.id}`),
         earnedPoints: investorProgress?.earnedPoints || 0,
       };
       response.userInfo.place =
