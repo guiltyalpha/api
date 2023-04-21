@@ -1,6 +1,5 @@
 import { Json } from 'aws-sdk/clients/robomaker';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { AnalyticsEvent } from './AnalyticsEvent';
 
 @Entity()
 export class BrowserData {
@@ -43,7 +42,4 @@ export class BrowserData {
 
   @CreateDateColumn()
   createdAt!: Date;
-
-  @OneToMany(() => AnalyticsEvent, (analyticsEvent) => analyticsEvent.browserData)
-  analyticsEvents!: AnalyticsEvent[];
 }

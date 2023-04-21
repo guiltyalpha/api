@@ -1,8 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 import { encrypt } from '../helpers';
 
-import { AnalyticsEvent } from './AnalyticsEvent';
-
 @Entity()
 export class PersonalData {
   @PrimaryGeneratedColumn()
@@ -51,7 +49,4 @@ export class PersonalData {
 
   @CreateDateColumn()
   createdAt!: Date;
-
-  @OneToMany(() => AnalyticsEvent, (analyticsEvent) => analyticsEvent.personalData)
-  analyticsEvents!: AnalyticsEvent[];
 }

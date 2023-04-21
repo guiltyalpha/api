@@ -14,18 +14,6 @@ services:
     volumes:
       - ./src/:/usr/src/app/src/:ro
 
-  cnlp-analytics:
-    container_name: analytics
-    build:
-      context: .
-      dockerfile: ./analytics.dockerfile
-    command: sh -c "npm run analytics:dev"
-    env_file:
-      - .env
-    ports:
-      - '${ANALYTICS_APP_PORT}:${ANALYTICS_APP_PORT}'
-    volumes:
-      - ./src/:/usr/src/app/src/:ro
 
   postgresql:
     container_name: postgres
