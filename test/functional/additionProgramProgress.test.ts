@@ -4,14 +4,14 @@ import {
   CheckedTwitterUsers,
   CheckedTwitterUsersStatsHistory,
   User,
-  LoyaltyProject,
-  LoyaltyTask,
+  QuestProject,
+  QuestTask,
   QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
   ReferralInfo,
 } from '../../src/db/entity';
-import { createInvestor } from '../helpers/createInvestor';
+import { createUser } from '../helpers/createUser';
 import { investors } from '../assets/referral/inverstorsReferral';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../assets/loyaltyTask';
@@ -35,8 +35,8 @@ describe('test index project progresses updating', () => {
     const checkedTwitterUsersStatsHistoryIds: number[] = await db.findAllIds(CheckedTwitterUsersStatsHistory);
     const questProgressIds: number[] = await db.findAllIds(QuestProgress);
     const questCompletedTwitterUnlimitedTasksIds: number[] = await db.findAllIds(QuestCompletedTwitterUnlimitedTasks);
-    const loyaltyTaskIds: number[] = await db.findAllIds(LoyaltyTask);
-    const loyaltyProjectIds: number[] = await db.findAllIds(LoyaltyProject);
+    const loyaltyTaskIds: number[] = await db.findAllIds(QuestTask);
+    const loyaltyProjectIds: number[] = await db.findAllIds(QuestProject);
     const questCompletedTasksIds: number[] = await db.findAllIds(QuestCompletedTasks);
 
     await db.deleteByIds(ReferralInfo, referralInfoIds);
@@ -45,8 +45,8 @@ describe('test index project progresses updating', () => {
     await db.deleteByIds(CheckedTwitterUsersStatsHistory, checkedTwitterUsersStatsHistoryIds);
     await db.deleteByIds(QuestProgress, questProgressIds);
     await db.deleteByIds(QuestCompletedTwitterUnlimitedTasks, questCompletedTwitterUnlimitedTasksIds);
-    await db.deleteByIds(LoyaltyTask, loyaltyTaskIds);
-    await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
+    await db.deleteByIds(QuestTask, loyaltyTaskIds);
+    await db.deleteByIds(QuestProject, loyaltyProjectIds);
     await db.deleteByIds(QuestCompletedTasks, questCompletedTasksIds);
   });
 
@@ -55,31 +55,31 @@ describe('test index project progresses updating', () => {
   });
 
   test('12 hours purge of unlimited twitter quests score', async () => {
-    const investor = await createInvestor(investors.main);
-    const loyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const investor = await createUser(investors.main);
+    const loyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
-    const loyaltyTask = await db.save<LoyaltyTask>(
-      LoyaltyTask,
+    const loyaltyTask = await db.save<QuestTask>(
+      QuestTask,
       createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
-    const loyaltyTask2 = await db.save<LoyaltyTask>(
-      LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    const loyaltyTask2 = await db.save<QuestTask>(
+      QuestTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
 
-    const loyaltyProject2 = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const loyaltyProject2 = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
-    const loyaltyTask3 = await db.save<LoyaltyTask>(
-      LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
+    const loyaltyTask3 = await db.save<QuestTask>(
+      QuestTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
     );
-    const loyaltyTask4 = await db.save<LoyaltyTask>(
-      LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
+    const loyaltyTask4 = await db.save<QuestTask>(
+      QuestTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
     );
 
     const questProgress = await db.save<QuestProgress>(QuestProgress, {
@@ -150,7 +150,7 @@ describe('test index project progresses updating', () => {
     });
     const quests = await questProgressModel.getQuestProgressWithCheckingTwitterTasks();
     const testActiveCompletedTwitterQuestsTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
-    expect(testActiveCompletedTwitterQuestsTasks).toEqual(quests[0].questCompletedTwitterUnlimitedTasks);
+    expect(testActiveCompletedTwitterQuestsTasks).toEqual(quests[0].body.completedTasks);
     await purgeChangeProgramStatsUsers(quests);
     const updatedQuestProgress = await questProgressModel.getByQuestProgressId(questProgress.id);
     expect(updatedQuestProgress).toBeDefined();

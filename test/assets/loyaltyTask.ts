@@ -57,7 +57,7 @@ export const doneAssetLoyaltyTask = (
     loyaltyTaskId: loyaltyTask.id,
   };
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.OpenQuiz:
       return {
         ...base,
         body: {
@@ -72,7 +72,7 @@ export const doneAssetLoyaltyTask = (
           description: 'Test description ReferralLink Loyalty Task',
         },
       };
-    case LoyaltyTaskType.Suggestion:
+    case LoyaltyTaskType.OpenAnswerTask:
       return {
         ...base,
         body: {
@@ -96,7 +96,7 @@ export const doneAssetLoyaltyTask = (
 const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
   let body: any;
   switch (type) {
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.OpenQuiz:
       body = {
         description: 'Test description Fulfilled Loyalty Task',
         answers: ['correctAnswer1'],
@@ -129,19 +129,13 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
         additionalProgram: null,
       };
       break;
-    case LoyaltyTaskType.TweetTwitter:
-      body = {
-        tweetText: 'tweet text random',
-        description: 'Test description TweetTwitter Loyalty Task',
-      };
-      break;
     case LoyaltyTaskType.ReTweetTwitter:
       body = {
         tweetId: '123542324232',
         description: 'Test description ReTweetTwitter Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.Suggestion:
+    case LoyaltyTaskType.OpenAnswerTask:
       body = {
         description: 'Test description Suggestion Loyalty Task',
       };
