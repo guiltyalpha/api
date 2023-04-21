@@ -3,7 +3,7 @@ import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
 import { dbClear, dbConnection, TestDb } from '../../testDb';
-import { Investor, TwitterUser, GoogleUser } from '../../../src/db/entity';
+import { User, TwitterUser, GoogleUser } from '../../../src/db/entity';
 import { createInvestor, createTwitterUser, createGoogleUser } from '../../assets/retentionTelegramBot';
 
 describe('test retention telegram bot endpoints', () => {
@@ -17,7 +17,7 @@ describe('test retention telegram bot endpoints', () => {
     connection = await dbConnection();
     db = new TestDb(connection);
 
-    const savedInvestor = await db.save<Investor>(Investor, createInvestor());
+    const savedInvestor = await db.save<User>(User, createInvestor());
     deleteInvestorId = savedInvestor.id;
 
     const savedTwitterUser = await db.save<TwitterUser>(
@@ -34,7 +34,7 @@ describe('test retention telegram bot endpoints', () => {
   });
 
   afterAll(async () => {
-    await dbClear(connection, Investor, 'id', [deleteInvestorId]);
+    await dbClear(connection, User, 'id', [deleteInvestorId]);
     await dbClear(connection, TwitterUser, 'id', [deleteTwitterUserId]);
     await dbClear(connection, GoogleUser, 'id', [deleteGoogleUserId]);
     await connection.close();

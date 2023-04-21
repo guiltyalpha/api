@@ -1,12 +1,12 @@
 import { getRepository } from 'typeorm';
 
-import { QuestTask, QuestProject, Investor, QuestProgress } from '../../../../db/entity';
+import { QuestTask, QuestProject, User, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { questTaskBodyService } from './loyaltyTaskBody';
 import { saveQuestProgress } from '../questProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
-  const investor = await getRepository(Investor).findOneOrFail(investorId);
+  const investor = await getRepository(User).findOneOrFail(investorId);
   const result = {
     status: false,
     body: {},

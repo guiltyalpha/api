@@ -1,5 +1,5 @@
 import { dbConnection, TestDb } from '../../testDb';
-import { Investor } from '../../../src/db/entity';
+import { User } from '../../../src/db/entity';
 import { server } from '../../../src/server/app';
 import request from 'supertest';
 import { testWallet } from '../../assets/authToken';
@@ -13,8 +13,8 @@ describe('test server network endpoint', () => {
   beforeAll(async () => {
     connection = await dbConnection();
     db = new TestDb(connection);
-    const investorIds: number[] = await db.findAllIds(Investor);
-    await db.deleteByIds(Investor, investorIds);
+    const investorIds: number[] = await db.findAllIds(User);
+    await db.deleteByIds(User, investorIds);
   });
 
   afterAll(async () => {
@@ -22,7 +22,7 @@ describe('test server network endpoint', () => {
   });
   test('investor username update endpoint', async () => {
     const { APP_SECRET } = getConfig();
-    const investor = await db.save<Investor>(Investor, {
+    const investor = await db.save<User>(User, {
       wallet: testWallet,
       username: 'testUsername',
     });

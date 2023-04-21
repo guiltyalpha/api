@@ -1,7 +1,7 @@
 import 'jest';
 import request from 'supertest';
 import { Connection, In } from 'typeorm';
-import { Investor, QuestProject, QuestProjectProgress, QuestTask } from '../../../../src/db/entity';
+import { User, QuestProject, QuestProjectProgress, QuestTask } from '../../../../src/db/entity';
 import { getConfig } from '../../../../src/server/config';
 
 import { server } from '../../../../src/server/app';
@@ -28,7 +28,7 @@ describe('test server loyalty projects endpoint', () => {
   });
 
   test('test reflinkTask successful completion and redirect on task link', async () => {
-    const investor = await db.save<Investor>(Investor, {
+    const investor = await db.save<User>(User, {
       wallet: testWallet,
     });
 
@@ -72,7 +72,7 @@ describe('test server loyalty projects endpoint', () => {
     await db.deleteByIds(QuestProjectProgress, [loyaltyProjectProgress[0].id]);
     await db.deleteByIds(QuestTask, [referralLinkAvailableTask.id]);
 
-    await db.deleteById(Investor, investor.id);
+    await db.deleteById(User, investor.id);
   });
 
   test('test reflinkTask redirect on main url if fake  code', async () => {

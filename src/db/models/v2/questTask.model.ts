@@ -1,11 +1,11 @@
 import { getRepository, Repository } from 'typeorm';
 
-import { Investor } from '../../entity';
+import { User } from '../../entity';
 import { QuestTaskEntity } from '../../entity/v2/QuestTask.entity';
 
 export class QuestTaskModel {
   constructor(
-    private readonly investor: Repository<Investor>,
+    private readonly investor: Repository<User>,
     private readonly questTask: Repository<QuestTaskEntity>,
   ) {}
 
@@ -35,4 +35,4 @@ export class QuestTaskModel {
   }
 }
 
-export const questTaskModel = new QuestTaskModel(getRepository(Investor), getRepository(QuestTaskEntity));
+export const questTaskModel = new QuestTaskModel(getRepository(User), getRepository(QuestTaskEntity));

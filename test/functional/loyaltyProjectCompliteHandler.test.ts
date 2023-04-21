@@ -9,7 +9,7 @@ import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 import { createInvestor } from '../helpers/createInvestor';
 
 import {
-  Investor,
+  User,
   QuestProject,
   QuestProjectProgress,
   ReferralInfo,
@@ -45,7 +45,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
     const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
     const loyaltyProjectProgressIds: number[] = await db.findAllIds(QuestProjectProgress);
     const loyaltyProjectIds: number[] = await db.findAllIds(QuestProject);
-    const investorIds: number[] = await db.findAllIds(Investor);
+    const investorIds: number[] = await db.findAllIds(User);
     const tokensStorageIds: number[] = await db.findAllIds(TokensStorage);
     const tokensStorageHistoryIds: number[] = await db.findAllIds(TokensStorageHistory);
     const investorLevelsRuleIds: number[] = await db.findAllIds(InvestorLevelsRule);
@@ -55,7 +55,7 @@ describe('test loyaltyProjectCompliteHandler', () => {
     await db.deleteByIds(QuestProjectProgress, loyaltyProjectProgressIds);
     await db.deleteByIds(QuestProject, loyaltyProjectIds);
     await db.deleteByIds(ReferralInfo, referralInfoIds);
-    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(User, investorIds);
     await db.deleteByIds(TokensStorage, tokensStorageIds);
     await db.deleteByIds(TokensStorageHistory, tokensStorageHistoryIds);
     await db.deleteByIds(ReferralRanksRule, referralRanksRuleIds);

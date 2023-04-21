@@ -12,15 +12,15 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
 
   const existedTwitterUser = await twitterUserModel.getByTwitterId(twitterOathData.results.user_id);
   if (existedTwitterUser) {
-    if (existedTwitterUser.investor.twoFactorAuth?.confirmed) {
+    if (existedTwitterUser.user.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
-        existedTwitterUser.investorId,
+        existedTwitterUser.userId,
         existedTwitterUser.twitterUsername,
-        existedTwitterUser.investor.twoFactorAuth.phoneNumber,
+        existedTwitterUser.user.twoFactorAuth.phoneNumber,
       );
     }
     return generateEntryResponse(
-      existedTwitterUser.investorId,
+      existedTwitterUser.userId,
       EntryFlowEnum.Login,
       existedTwitterUser.twitterUsername,
     );
@@ -35,7 +35,7 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
 
   const investor = await createInvestor();
   const twitterUser = await twitterUserModel.create({
-    investorId: investor.id,
+    userId: investor.id,
     twitterId: twitterOathData.results.user_id,
     twitterUsername: twitterOathData.results.screen_name,
   });
@@ -48,5 +48,5 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
   });
 
-  return generateEntryResponse(twitterUser.investorId, EntryFlowEnum.Create, twitterUser.twitterUsername);
+  return generateEntryResponse(twitterUser.userId, EntryFlowEnum.Create, twitterUser.twitterUsername);
 };

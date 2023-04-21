@@ -2,7 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 import { SuggestionStatus } from '../../shared/types/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
-import { Investor } from './Investor';
+import { User } from './User';
 import { QuestProjectProgress } from './QuestProjectProgress';
 import { QuestTask } from './QuestTask';
 import { QuestProgress } from './QuestProgress';
@@ -27,9 +27,9 @@ export class Suggestion {
   @Column({ nullable: true, type: 'enum', enum: SuggestionStatus })
   status!: SuggestionStatus;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  investor!: User;
   @Column({ nullable: true })
   investorId!: number;
 

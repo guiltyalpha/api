@@ -1,7 +1,7 @@
-import { Investor } from '../../db/entity';
+import { User } from '../../db/entity';
 import { tokensStorageModel } from '../../db/models/tokensStorageModel';
 
-export const updateTokensStorage = async (investorId: Investor['id'], tokenAmount: number) => {
+export const updateTokensStorage = async (investorId: User['id'], tokenAmount: number) => {
   let tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   if (!tokenStorage) {
     tokenStorage = await tokensStorageModel.create(investorId);

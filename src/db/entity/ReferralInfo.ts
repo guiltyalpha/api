@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { Investor } from './Investor';
+import { User } from './User';
 import { ReferralInfoHistory } from './ReferralInfoHistory';
 import { ReferralRanksRule } from './ReferralRanksRule';
 
@@ -62,9 +62,9 @@ export class ReferralInfo {
   @ManyToOne(() => ReferralRanksRule, (rrr) => rrr.referralInfos)
   referralRanksRule?: ReferralRanksRule;
 
-  @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @OneToOne(() => User, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  investor!: User;
   @Column({ nullable: false })
   investorId!: number;
 }

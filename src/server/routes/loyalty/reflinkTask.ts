@@ -4,7 +4,7 @@ import * as path from 'path';
 
 import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
 import { decryptRefLink } from '../../services/crypto';
-import { Investor, QuestTask } from '../../../db/entity';
+import { User, QuestTask } from '../../../db/entity';
 import { getConfig } from '../../config';
 import { ReferralLinkLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { saveQuestProgress } from '../../services/loyalty/questProgress';
@@ -26,7 +26,7 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
     const loyaltyTaskId = Number(decodedData[0]);
     const investorId = decodedData[1];
 
-    const investor = await getRepository(Investor).findOne({ where: { id: investorId } });
+    const investor = await getRepository(User).findOne({ where: { id: investorId } });
     if (!investor) return res.redirect(redirectLink);
 
     const success = await completeLoyaltyTask(investor.id, loyaltyTaskId, req.body, language);

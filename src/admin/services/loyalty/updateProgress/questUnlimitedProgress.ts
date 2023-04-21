@@ -102,13 +102,13 @@ export const storeInProgressUsersCountQuestUnlimitedStats = async (
 export const groupProgressByInvestor = (
   aQuestProgress: QuestCompletedTwitterUnlimitedTasks[],
 ): {
-  investorId: number;
+  userId: number;
   analyzingData: AnalyzingData[];
 }[] => {
-  const progressGropedByInvestor: { investorId: number; analyzingData: AnalyzingData[] }[] = [];
+  const progressGropedByInvestor: { userId: number; analyzingData: AnalyzingData[] }[] = [];
 
   aQuestProgress.forEach((aQuestProgress) => {
-    const isInGropedList = progressGropedByInvestor.find((pgi) => pgi.investorId === aQuestProgress.investorId);
+    const isInGropedList = progressGropedByInvestor.find((pgi) => pgi.userId === aQuestProgress.userId);
     if (isInGropedList) {
       isInGropedList.analyzingData.push({
         questCompletedUnlimitedTaskId: aQuestProgress.id,
@@ -119,7 +119,7 @@ export const groupProgressByInvestor = (
     }
 
     progressGropedByInvestor.push({
-      investorId: aQuestProgress.investorId,
+      userId: aQuestProgress.userId,
       analyzingData: [
         {
           questCompletedUnlimitedTaskId: aQuestProgress.id,

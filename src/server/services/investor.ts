@@ -5,7 +5,7 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 
-import { Investor, ReferralInfo } from '../../db/entity/';
+import { User, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
 import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
@@ -142,7 +142,7 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
   };
 };
 
-const transferOldProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
+const transferOldProgress = async (oldInvestor: User, newInvestor: User) => {
   await transferOldLoyaltyProgress(oldInvestor, newInvestor);
 
   // move or remove old tokens
@@ -151,7 +151,7 @@ const transferOldProgress = async (oldInvestor: Investor, newInvestor: Investor)
   await moveOrRemoveTelegramOldToken(oldInvestor, newInvestor);
 };
 
-const moveOrRemoveTwitterOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
+const moveOrRemoveTwitterOldToken = async (oldInvestor: User, newInvestor: User) => {
   const oldTwitterToken = await twitterTokenModel.getByInvestorId(oldInvestor.id);
   if (oldTwitterToken) {
     const thisInvestorTwitterToken = await twitterTokenModel.getByInvestorId(newInvestor.id);
@@ -169,7 +169,7 @@ const moveOrRemoveTwitterOldToken = async (oldInvestor: Investor, newInvestor: I
   }
 };
 
-const moveOrRemoveDiscordOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
+const moveOrRemoveDiscordOldToken = async (oldInvestor: User, newInvestor: User) => {
   const oldDiscordToken = await discordTokenModel.getByInvestorId(oldInvestor.id);
   if (oldDiscordToken) {
     const thisInvestorDiscordToken = await discordTokenModel.getByInvestorId(newInvestor.id);
@@ -187,7 +187,7 @@ const moveOrRemoveDiscordOldToken = async (oldInvestor: Investor, newInvestor: I
   }
 };
 
-const moveOrRemoveTelegramOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
+const moveOrRemoveTelegramOldToken = async (oldInvestor: User, newInvestor: User) => {
   const oldTelegramToken = await telegramUserModel.getByInvestorId(oldInvestor.id);
   if (oldTelegramToken) {
     const thisInvestorTelegramToken = await telegramUserModel.getByInvestorId(newInvestor.id);
@@ -203,7 +203,7 @@ const moveOrRemoveTelegramOldToken = async (oldInvestor: Investor, newInvestor: 
   }
 };
 
-export const claimReferralTokens = async (investorId: Investor['id']) => {
+export const claimReferralTokens = async (investorId: User['id']) => {
   const referralInfo = await referralInfoModel.getByInvestorId(investorId);
   const tokenSotrage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
 
@@ -235,7 +235,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
   return response;
 };
 
-const investorReferralInfoResponce = async (investor: Investor) => {
+const investorReferralInfoResponce = async (investor: User) => {
   const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
     return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
   });

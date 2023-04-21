@@ -5,14 +5,14 @@ import { TwitterUser } from '../entity';
 interface CreateTwitterUser {
   twitterId: string;
   twitterUsername: string;
-  investorId: number;
+  userId: number;
 }
 
 class TwitterUserModel {
   getByTwitterId(twitterId: string) {
     return getRepository(TwitterUser).findOne({
       where: { twitterId },
-      relations: ['investor', 'investor.twoFactorAuth'],
+      relations: ['user', 'user.twoFactorAuth'],
     });
   }
 

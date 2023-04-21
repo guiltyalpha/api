@@ -29,7 +29,7 @@ import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
 
 @Entity()
-export class Investor {
+export class User {
   @PrimaryGeneratedColumn()
   id!: number;
 
@@ -77,7 +77,7 @@ export class Investor {
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
 
-  @OneToOne(() => TwitterUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
+  @OneToOne(() => TwitterUser, (tu) => tu.user, { onDelete: 'CASCADE' })
   twitterUser!: TwitterUser;
 
   @OneToOne(() => DiscordUser, (du) => du.investor, { onDelete: 'CASCADE' })
@@ -110,6 +110,6 @@ export class Investor {
   @OneToMany(() => TwoFactorCodeSendHistory, (tfa) => tfa.investor)
   twoFactorCodeSendHistory!: TwoFactorCodeSendHistory[];
 
-  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (tfa) => tfa.investor)
+  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (tfa) => tfa.user)
   questCompletedTwitterUnlimitedTasks!: QuestCompletedTwitterUnlimitedTasks[];
 }

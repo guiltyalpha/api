@@ -2,7 +2,7 @@ import { createQueryBuilder, getRepository } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Candidate } from './../../db/entity/Candidate';
-import { Investor } from '../../db/entity/Investor';
+import { User } from '../../db/entity/User';
 import { Project } from '../../db/entity/Project';
 
 import { logger } from './logger';
@@ -45,11 +45,11 @@ export const checkIsCandidateInWhitelist = async (checkCandidateInWhitelistDto: 
   };
 };
 
-const isWalletWhitelisted = async (wallet: Investor['wallet'], projectId: Project['id']) => {
+const isWalletWhitelisted = async (wallet: User['wallet'], projectId: Project['id']) => {
   const candidate = await createQueryBuilder()
     .select('candidate.id', 'id')
     .from(Candidate, 'candidate')
-    .innerJoin(Investor, 'investor', 'investor.id = candidate."investorId"')
+    .innerJoin(User, 'investor', 'investor.id = candidate."investorId"')
     .where('candidate.projectId = :projectId', { projectId })
     .andWhere('investor.wallet = :wallet', { wallet: wallet?.toLowerCase() })
     .execute();

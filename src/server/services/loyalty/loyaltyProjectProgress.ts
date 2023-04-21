@@ -1,11 +1,11 @@
 import { getRepository, In } from 'typeorm';
 
-import { QuestProjectProgress, Investor, QuestTask, QuestProgress } from '../../../db/entity';
+import { QuestProjectProgress, User, QuestTask, QuestProgress } from '../../../db/entity';
 import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { questProgramProgressModel } from '../../../db/models/questProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from '../../helpers';
 
-export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
+export const transferOldLoyaltyProgress = async (oldInvestor: User, newInvestor: User) => {
   // remove current investor progress
   await questProgramProgressModel.removeByInvestorId(newInvestor.id);
 

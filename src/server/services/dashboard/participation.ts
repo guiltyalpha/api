@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 
-import { Investor, Participation, Project } from '../../../db/entity';
+import { User, Participation, Project } from '../../../db/entity';
 
-export const getParticipationsInNetwork = (investorId: Investor['id'], network: Project['network']) => {
+export const getParticipationsInNetwork = (investorId: User['id'], network: Project['network']) => {
   return getRepository(Participation).find({
     relations: ['sale', 'sale.project'],
     where: { investorId, sale: { project: { network } } },
@@ -10,7 +10,7 @@ export const getParticipationsInNetwork = (investorId: Investor['id'], network: 
   });
 };
 
-export const getParticipations = (investorId: Investor['id']) => {
+export const getParticipations = (investorId: User['id']) => {
   return getRepository(Participation).find({
     relations: ['sale', 'sale.project'],
     where: { investorId },

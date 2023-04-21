@@ -1,7 +1,7 @@
 import 'jest';
 import request from 'supertest';
 import { Connection, In } from 'typeorm';
-import { Investor, QuestProject, QuestProjectProgress, QuestTask } from '../../../../src/db/entity';
+import { User, QuestProject, QuestProjectProgress, QuestTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
 import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
@@ -293,7 +293,7 @@ describe('test server loyalty projects endpoint', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
-    const investor = await db.save<Investor>(Investor, {
+    const investor = await db.save<User>(User, {
       wallet: testWallet,
     });
 
@@ -365,7 +365,7 @@ describe('test server loyalty projects endpoint', () => {
       ),
     );
 
-    await db.deleteById(Investor, investor.id);
+    await db.deleteById(User, investor.id);
 
     await db.deleteByIds(QuestProject, [activeLoyaltyProject.id]);
   }, 1000000);

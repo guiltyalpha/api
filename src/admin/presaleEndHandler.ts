@@ -1,6 +1,6 @@
 import { createQueryBuilder, getRepository } from 'typeorm';
 
-import { Investor } from '../db/entity/Investor';
+import { User } from '../db/entity/User';
 import { Participation } from '../db/entity/Participation';
 import { Project } from '../db/entity/Project';
 import { Sale } from '../db/entity/Sale';
@@ -34,14 +34,14 @@ export const handleFinishedSale = async (saleId: number) => {
 
     await Promise.all(
       saleParticipants.map(async (wallet) => {
-        let investor = await getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
+        let investor = await getRepository(User).findOne({ where: { wallet: wallet.toLowerCase() } });
 
         if (!investor) {
-          const newInvestor = new Investor();
+          const newInvestor = new User();
 
           newInvestor.wallet = wallet.toLowerCase();
 
-          investor = await getRepository(Investor).save(newInvestor);
+          investor = await getRepository(User).save(newInvestor);
         }
 
         if (!investor.wallet) return;
