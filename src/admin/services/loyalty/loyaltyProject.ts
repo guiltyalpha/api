@@ -2,7 +2,6 @@ import { QuestProject } from '../../../db/entity/QuestProject';
 import { questProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { questTaskService } from './questTask';
-// import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 import { createRewards, createOrReplaceRewards } from './rewards';
 import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../dto/QuestProject.dto';
@@ -119,12 +118,4 @@ export const updateLoyaltyProject = async (id: QuestProject['id'], dataDto: Upda
   if (dataDto?.rewards && dataDto?.rewards.length > 0) {
     await createOrReplaceRewards(id, dataDto?.rewards);
   }
-};
-
-export const deleteLoyaltyProject = async (id: QuestProject['id']) => {
-  const loyaltyProject = await questProjectModel.getById(id);
-
-  if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
-
-  return questProjectModel.delete(id);
 };

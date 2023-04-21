@@ -359,8 +359,7 @@ const formatCurrentRank = (referralRanksRule: ReferralRanksRule) => {
 };
 
 const defineNextRanks = (allRanks: ReferralRanksRule[], tokensFrom?: any) => {
-  let nextRanks = [] as ReferralRanksRule[];
-  nextRanks = allRanks.map((rank) => {
+  let nextRanks = allRanks.map((rank) => {
     return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
   });
   if (!tokensFrom) {

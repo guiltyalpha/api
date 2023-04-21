@@ -1,4 +1,4 @@
-import { IsArray, IsDate, IsEnum, IsInt, IsNumber, IsOptional, IsString, IsUrl } from 'class-validator';
+import { IsArray, IsDate, IsInt, IsNumber, IsOptional, IsString, IsUrl } from 'class-validator';
 
 import {
   CompleteOnboardingQuestTaskDto,

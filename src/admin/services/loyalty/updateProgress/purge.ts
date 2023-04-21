@@ -44,7 +44,7 @@ export const purgeChangeProgramStatsUsers = async (activeCompletedTwitterQuests:
       if (!aCompletedTwitterQuest.earnedPoints) return;
       if (!aCompletedTwitterQuest.body.completedTasks) return;
 
-      aCompletedTwitterQuest.body.completedTasks.map(async (aCompletedTwitterQuestTask) => {
+      aCompletedTwitterQuest.body.completedTasks.forEach(async (aCompletedTwitterQuestTask) => {
         if (!aCompletedTwitterQuestTask.unlimitedEarnedPoints) return;
 
         await updateCompletedTwitterUnlimitedTasks(aCompletedTwitterQuestTask);
