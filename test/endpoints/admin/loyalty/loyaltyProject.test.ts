@@ -13,7 +13,7 @@ import {
   updatedLoyaltyProject,
 } from '../../../assets/loyaltyProject';
 import { dbConnection, TestDb } from '../../../testDb';
-import { QuestProject } from './../../../../src/db/entity/LoyaltyProject';
+import { QuestProject } from './../../../../src/db/entity/QuestProject';
 import { QuestTask } from '../../../../src/db/entity';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 import { server } from '../../../../src/server/app';
@@ -45,7 +45,7 @@ describe('test admin loyalty project endpoints', () => {
     );
     await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
       .post(`/admin/loyalty-project/localize/`)
