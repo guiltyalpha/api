@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { Investor } from './Investor';
+import { User } from './User';
 
 @Entity()
 export class TelegramUser {
@@ -13,9 +13,9 @@ export class TelegramUser {
   @Column('varchar', { nullable: true })
   telegramUsername!: string | null;
 
-  @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @OneToOne(() => User, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor?: Investor;
+  investor?: User;
   @Column({ nullable: false })
   investorId?: number;
 }

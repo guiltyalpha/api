@@ -1,7 +1,7 @@
 import { getRepository, In } from 'typeorm';
 import { DateTime } from 'luxon';
 
-import { QuestProject, Investor, QuestProgress, QuestProjectProgress } from '../../db/entity';
+import { QuestProject, User, QuestProgress, QuestProjectProgress } from '../../db/entity';
 
 import {
   LoyaltyProjectStatisticsDto,
@@ -12,7 +12,7 @@ import {
 export const getLoyaltyProjectsStatistics = async (): Promise<LoyaltyProjectsStatisticsDto> => {
   const loyaltyProjects = await getRepository(QuestProject).find({});
 
-  const investors = await getRepository(Investor).find({
+  const investors = await getRepository(User).find({
     relations: ['loyaltyProjectProgresses'],
   });
 
@@ -69,7 +69,7 @@ export const getLoyaltyProjectStatistics = async (
 
     const investorIds = [...new Set(questProjectProgresses)];
 
-    const investors = await getRepository(Investor).find({
+    const investors = await getRepository(User).find({
       where: { id: In(investorIds) },
       relations: ['loyaltyProjectProgresses'],
     });
@@ -102,7 +102,7 @@ export const getLoyaltyProjectStatistics = async (
 };
 
 const loyaltyProjectStatisticsGenerate = (
-  investors: Investor[],
+  investors: User[],
   loyaltyProjectId?: QuestProject['id'],
 ): LoyaltyProjectStatisticsDto => {
   const loyaltyProjecstData: LoyaltyProjectStatisticsDto = {

@@ -1,5 +1,5 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { Investor } from '../Investor';
+import { User } from '../User';
 import { QuestProjectEntity } from './QuestProject.entity';
 
 @Entity()
@@ -19,9 +19,9 @@ export class QuestProjectProgressEntity {
   @Column({ nullable: false })
   questProjectId!: number;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  user!: Investor;
+  user!: User;
   @Column({ nullable: false })
   userId!: number;
 

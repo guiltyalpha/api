@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { encrypt } from '../helpers';
 
-import { Investor } from './Investor';
+import { User } from './User';
 
 @Entity()
 export class EmailUser {
@@ -28,9 +28,9 @@ export class EmailUser {
   @CreateDateColumn()
   createdAt!: Date;
 
-  @OneToOne(() => Investor, { nullable: true, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @OneToOne(() => User, { nullable: true, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor?: Investor;
+  investor?: User;
   @Column({ nullable: true })
   investorId?: number;
 }

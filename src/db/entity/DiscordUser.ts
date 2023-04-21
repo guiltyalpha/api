@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { Investor } from './Investor';
+import { User } from './User';
 
 @Entity('discord_user')
 export class DiscordUser {
@@ -16,9 +16,9 @@ export class DiscordUser {
   @CreateDateColumn()
   createdAt!: Date;
 
-  @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @OneToOne(() => User, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  investor!: User;
   @Column({ nullable: false })
   investorId!: number;
 }

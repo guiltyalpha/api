@@ -9,7 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Sale } from './Sale';
-import { Investor } from './Investor';
+import { User } from './User';
 
 @Index(['saleId', 'investorId'], { unique: true })
 @Entity()
@@ -33,9 +33,9 @@ export class Participation {
   @Column({ nullable: false })
   saleId!: number;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  investor!: User;
   @Column({ nullable: false })
   investorId!: number;
 

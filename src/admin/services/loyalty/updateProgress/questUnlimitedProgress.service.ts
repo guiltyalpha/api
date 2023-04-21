@@ -112,7 +112,7 @@ export class QuestUnlimitedProgressService {
     const progressGropedByInvestor: { investorId: number; analyzingData: AnalyzingData[] }[] = [];
 
     aQuestProgress.forEach((aQuestProgress) => {
-      const isInGropedList = progressGropedByInvestor.find((pgi) => pgi.investorId === aQuestProgress.investorId);
+      const isInGropedList = progressGropedByInvestor.find((pgi) => pgi.investorId === aQuestProgress.userId);
       if (isInGropedList) {
         isInGropedList.analyzingData.push({
           questCompletedUnlimitedTaskId: aQuestProgress.id,
@@ -123,7 +123,7 @@ export class QuestUnlimitedProgressService {
       }
 
       progressGropedByInvestor.push({
-        investorId: aQuestProgress.investorId,
+        investorId: aQuestProgress.userId,
         analyzingData: [
           {
             questCompletedUnlimitedTaskId: aQuestProgress.id,

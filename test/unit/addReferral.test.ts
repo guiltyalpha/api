@@ -4,7 +4,7 @@ import { Connection } from 'typeorm';
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
 import { createInvestor } from '../helpers/createInvestor';
 
-import { Investor, ReferralInfo } from '../../src/db/entity';
+import { User, ReferralInfo } from '../../src/db/entity';
 
 import { investors } from '../assets/referral/inverstorsReferral';
 
@@ -19,18 +19,18 @@ describe('test referralAdding', () => {
     db = new TestDb(connection);
 
     const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
-    const investorIds: number[] = await db.findAllIds(Investor);
+    const investorIds: number[] = await db.findAllIds(User);
 
     await db.deleteByIds(ReferralInfo, referralInfoIds);
-    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(User, investorIds);
   });
 
   afterEach(async () => {
     const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
-    const investorIds: number[] = await db.findAllIds(Investor);
+    const investorIds: number[] = await db.findAllIds(User);
 
     await db.deleteByIds(ReferralInfo, referralInfoIds);
-    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(User, investorIds);
   });
 
   afterAll(async () => {

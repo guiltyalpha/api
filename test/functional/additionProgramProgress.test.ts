@@ -3,7 +3,7 @@ import { dbConnection, TestDb } from '../testDb';
 import {
   CheckedTwitterUsers,
   CheckedTwitterUsersStatsHistory,
-  Investor,
+  User,
   LoyaltyProject,
   LoyaltyTask,
   QuestCompletedTasks,
@@ -30,7 +30,7 @@ describe('test index project progresses updating', () => {
 
     // delete all records
     const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
-    const investorIds: number[] = await db.findAllIds(Investor);
+    const investorIds: number[] = await db.findAllIds(User);
     const checkedTwitterUsersIds: number[] = await db.findAllIds(CheckedTwitterUsers);
     const checkedTwitterUsersStatsHistoryIds: number[] = await db.findAllIds(CheckedTwitterUsersStatsHistory);
     const questProgressIds: number[] = await db.findAllIds(QuestProgress);
@@ -40,7 +40,7 @@ describe('test index project progresses updating', () => {
     const questCompletedTasksIds: number[] = await db.findAllIds(QuestCompletedTasks);
 
     await db.deleteByIds(ReferralInfo, referralInfoIds);
-    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(User, investorIds);
     await db.deleteByIds(CheckedTwitterUsers, checkedTwitterUsersIds);
     await db.deleteByIds(CheckedTwitterUsersStatsHistory, checkedTwitterUsersStatsHistoryIds);
     await db.deleteByIds(QuestProgress, questProgressIds);

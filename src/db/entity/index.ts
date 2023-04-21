@@ -4,7 +4,7 @@ import { EmailSubscription } from './EmailSubscription';
 import { HeroSection } from './HeroSection';
 import { DeployHistory } from './DeployHistory';
 import { Sale } from './Sale';
-import { Investor } from './Investor';
+import { User } from './User';
 import { Participation } from './Participation';
 import { Network } from './Network';
 import { SocialTask } from './SocialTask';
@@ -59,7 +59,7 @@ export const entities = [
   HeroSection,
   DeployHistory,
   Sale,
-  Investor,
+  User,
   Participation,
   Network,
   SocialTask,
@@ -114,7 +114,7 @@ export {
   DeployHistory,
   Sale,
   Suggestion,
-  Investor,
+  User,
   Participation,
   Network,
   SocialTask,

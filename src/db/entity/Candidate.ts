@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { encrypt } from '../helpers';
 
-import { Investor } from './Investor';
+import { User } from './User';
 import { Project } from './Project';
 
 @Index(['projectId', 'investorId'], { unique: true })
@@ -37,9 +37,9 @@ export class Candidate {
   @Column('boolean', { default: true })
   isWhitelisted!: boolean;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  investor!: User;
   @Column({ nullable: false })
   investorId!: number;
 

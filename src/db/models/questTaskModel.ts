@@ -1,9 +1,9 @@
 import { getRepository, Repository } from 'typeorm';
 
-import { Investor, QuestTask } from '../../db/entity';
+import { User, QuestTask } from '../../db/entity';
 
 export class QuestTaskModel {
-  constructor(private readonly investor: Repository<Investor>, private readonly questTask: Repository<QuestTask>) {}
+  constructor(private readonly investor: Repository<User>, private readonly questTask: Repository<QuestTask>) {}
 
   getByLoyaltyTaskId(loyaltyTaskId: number) {
     return this.questTask.findOne({
@@ -31,4 +31,4 @@ export class QuestTaskModel {
   }
 }
 
-export const questTaskModel = new QuestTaskModel(getRepository(Investor), getRepository(QuestTask));
+export const questTaskModel = new QuestTaskModel(getRepository(User), getRepository(QuestTask));

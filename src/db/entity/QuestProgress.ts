@@ -7,7 +7,7 @@ import {
   UpdateDateColumn,
   CreateDateColumn,
 } from 'typeorm';
-import { Investor } from './Investor';
+import { User } from './User';
 import { QuestProject } from './QuestProject';
 import { QuestProgressBody } from './v2/QuestProgressBody';
 import { QuestTask } from './QuestTask';
@@ -23,9 +23,9 @@ export class QuestProgress {
   @Column({ nullable: false })
   questId: number;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  user: Investor;
+  user: User;
   @Column({ nullable: false })
   userId: number;
 

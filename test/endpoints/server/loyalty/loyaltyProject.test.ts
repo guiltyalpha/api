@@ -2,7 +2,7 @@ import 'jest';
 import request from 'supertest';
 import { Connection, In } from 'typeorm';
 import {
-  Investor,
+  User,
   QuestProject,
   QuestProjectProgress,
   QuestTask,
@@ -45,14 +45,14 @@ describe('test server loyalty projects endpoint', () => {
     const loyaltyProjectIds: number[] = await db.findAllIds(QuestProject);
 
     const tokensSIds: number[] = await db.findAllIds(Token);
-    const investorIds: number[] = await db.findAllIds(Investor);
+    const investorIds: number[] = await db.findAllIds(User);
 
     await db.deleteByIds(TokenAmountReward, tokenAmountRewardsIds);
     await db.deleteByIds(Reward, rewardsIds);
     await db.deleteByIds(QuestTask, LoyaltyTasksIds);
     await db.deleteByIds(QuestProject, loyaltyProjectIds);
 
-    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(User, investorIds);
     await db.deleteByIds(Token, tokensSIds);
     await db.deleteByIds(PartnerProject, partnerProjectsIds);
   });

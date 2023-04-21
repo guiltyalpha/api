@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
-import { Investor } from './Investor';
+import { User } from './User';
 import { QuestTask } from './QuestTask';
 import { QuestProgress } from './QuestProgress';
 
@@ -50,11 +50,11 @@ export class QuestCompletedTwitterUnlimitedTasks {
   @Column({ nullable: false })
   loyaltyTaskId!: number;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  user!: User;
   @Column({ nullable: false })
-  investorId!: number;
+  userId!: number;
 
   @OneToMany(() => CheckedTwitterUsersStatsHistory, (s) => s.questCompletedTwitterUnlimitedTasks)
   checkedTwitterUsersStatsHistory?: CheckedTwitterUsersStatsHistory[];
