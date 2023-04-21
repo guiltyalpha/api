@@ -20,7 +20,7 @@ import {
   CompleteOnboardingLoyaltyTaskBody,
 } from './tasks';
 
-export enum LoyaltyTaskType {
+export enum QuestTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',

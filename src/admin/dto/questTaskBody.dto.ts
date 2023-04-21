@@ -13,7 +13,7 @@ import {
   RetweetTaskDto,
 } from './twitterTasksBody.dto';
 import { JoinDiscordTaskDto, RoleDiscordTaskDto } from './discordTaskBody.dto';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { QuestTaskType } from '../types/interfaces/loyalty';
 
 export abstract class BaseCreatingQuestTaskDto {
   @IsString()
@@ -44,7 +44,7 @@ export class JoinTelegramTaskDto extends BaseCreatingQuestTaskDto {
   @IsUrl()
   inviteLink: string;
 
-  type: LoyaltyTaskType.JoinTelegram;
+  type: QuestTaskType.JoinTelegram;
 }
 
 // OpenQuizTask (ex-Fulfilled)
@@ -52,7 +52,7 @@ export class OpenQuizTaskDto extends BaseCreatingQuestTaskDto {
   @IsArray()
   answers: string;
 
-  type: LoyaltyTaskType.OpenQuiz;
+  type: QuestTaskType.OpenQuiz;
 }
 
 export class PartnerQuestTaskDto extends BaseCreatingQuestTaskDto {
@@ -63,7 +63,7 @@ export class PartnerQuestTaskDto extends BaseCreatingQuestTaskDto {
   @IsUrl()
   projectLink: string;
 
-  type: LoyaltyTaskType.PartnerQuest;
+  type: QuestTaskType.PartnerQuest;
 }
 
 export type CreateQuestTaskDto =

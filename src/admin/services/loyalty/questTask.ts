@@ -2,7 +2,7 @@ import { getRepository, Repository } from 'typeorm';
 
 import { QuestProject, QuestTask } from '../../../db/entity';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { QuestTaskType } from '../../types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { questService, QuestService } from './questProject';
 import { CreateQuestTaskDto, UpdateQuestTaskDto } from '../../dto/questTaskBody.dto';
@@ -44,71 +44,71 @@ export class QuestTaskService {
     };
   }
 
-  bodyMapping(type: LoyaltyTaskType, data): QuestTaskBody | undefined {
+  bodyMapping(type: QuestTaskType, data): QuestTaskBody | undefined {
     switch (type) {
-      case LoyaltyTaskType.VisitLink:
+      case QuestTaskType.VisitLink:
         // case QuestTaskType.Medium:
         return {
           link: data.link,
         };
-      case LoyaltyTaskType.ReferralLink:
+      case QuestTaskType.ReferralLink:
         return {
           redirectLink: data.redirectLink,
         };
-      case LoyaltyTaskType.OpenQuiz:
+      case QuestTaskType.OpenQuiz:
         return {
           answers: data.answers,
         };
-      case LoyaltyTaskType.FollowTwitter:
+      case QuestTaskType.FollowTwitter:
         return {
           username: data.username,
           userId: data.userId,
         };
-      case LoyaltyTaskType.MentionTwitter:
+      case QuestTaskType.MentionTwitter:
         return {
           userId: data.mentionUserId,
           username: data.mentionUserName,
           additionalProgram: data.additionalProgram || null,
         };
-      case LoyaltyTaskType.ReTweetTwitter:
+      case QuestTaskType.ReTweetTwitter:
         return {
           tweetId: data.tweetId,
         };
-      case LoyaltyTaskType.QuoteReTweetTwitter:
+      case QuestTaskType.QuoteReTweetTwitter:
         return {
           tweetId: data.tweetId,
           additionalProgram: data.additionalProgram || null,
         };
-      case LoyaltyTaskType.JoinDiscord:
+      case QuestTaskType.JoinDiscord:
         return {
           chatId: data.serverId,
           inviteLink: data.inviteLink,
         };
-      case LoyaltyTaskType.RoleDiscord:
+      case QuestTaskType.RoleDiscord:
         return {
           serverId: data.serverId,
           roleId: data.roleId,
           roleName: data.roleName,
         };
-      case LoyaltyTaskType.JoinTelegram:
+      case QuestTaskType.JoinTelegram:
         return {
           chatId: data.chatId,
           inviteLink: data.inviteLink,
         };
-      case LoyaltyTaskType.SignUp:
+      case QuestTaskType.SignUp:
         return {
           isOnboardingTask: data.isOnboardingTask,
           onboardingTitle: data.onboardingTitle,
           onboardingDescription: data.onboardingDescription,
         };
-      case LoyaltyTaskType.WatchVideo:
+      case QuestTaskType.WatchVideo:
         return {
           videoId: data.videoId,
           onboardingTitle: data.onboardingTitle,
           onboardingDescription: data.onboardingDescription,
           isOnboardingTask: data.isOnboardingTask,
         };
-      case LoyaltyTaskType.CompletedOnboarding:
+      case QuestTaskType.CompletedOnboarding:
         return {
           isOnboardingTask: true,
           buttonText: data.buttonText,
@@ -121,18 +121,18 @@ export class QuestTaskService {
     const questProject = await this.questService.getQuestProject(questProjectId);
     if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
-    if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.userId) {
+    if (createTaskDto.type === QuestTaskType.MentionTwitter && !createTaskDto.userId) {
       createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
     }
 
-    if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
+    if (createTaskDto.type === QuestTaskType.FollowTwitter && !createTaskDto.userId) {
       createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
     }
 
-    if (createTaskDto.type === LoyaltyTaskType.PartnerQuest && !createTaskDto.projectLink) {
+    if (createTaskDto.type === QuestTaskType.PartnerQuest && !createTaskDto.projectLink) {
       createTaskDto.projectLink = await this.getPartnerLinkTitle(createTaskDto.projectId);
     }
-    if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
+    if (createTaskDto.type === QuestTaskType.CompletedOnboarding) {
       createTaskDto.points = 0;
     }
 
@@ -160,11 +160,11 @@ export class QuestTaskService {
   ) {
     const questTask = await this.getQuestTaskWithBody(questProjectId, questTasId);
 
-    if (updateTaskDto.type === LoyaltyTaskType.MentionTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+    if (updateTaskDto.type === QuestTaskType.MentionTwitter && !updateTaskDto.userId && updateTaskDto.username) {
       updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
     }
 
-    if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+    if (updateTaskDto.type === QuestTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
       updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
     }
     if (updateTaskDto.type && updateTaskDto.type !== questTask.type && !this.isBodyValid(updateTaskDto))

@@ -3,7 +3,7 @@ import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCo
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { QuestTaskType } from '../../../types/interfaces/loyalty';
 import {
   firstTweetStatsCheck,
   getAdditionalProgramEnd,
@@ -12,14 +12,14 @@ import {
 
 export const scoringTask = (questProgress: QuestProgress, loyaltyTask: QuestTask, requestBody: any) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case QuestTaskType.OpenQuiz:
       return scoringFulfilledQuestTask(questProgress, loyaltyTask, requestBody);
-    case LoyaltyTaskType.Email:
+    case QuestTaskType.Email:
       return scoringEmailSuggestion(questProgress, loyaltyTask, requestBody);
-    case LoyaltyTaskType.OpenAnswerTask:
+    case QuestTaskType.OpenAnswerTask:
       return scoringSuggestion(questProgress, loyaltyTask, requestBody);
-    case LoyaltyTaskType.MentionTwitter:
-    case LoyaltyTaskType.QuoteReTweetTwitter:
+    case QuestTaskType.MentionTwitter:
+    case QuestTaskType.QuoteReTweetTwitter:
       return scoringTwitterUnlimitedQuestTask(questProgress, loyaltyTask);
     default:
       return scoringQuestTask(questProgress, loyaltyTask);

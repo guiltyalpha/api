@@ -9,7 +9,7 @@ import {
   Suggestion,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
-import { AdditionalProgram, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { AdditionalProgram, QuestTaskType } from '../../../types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import { MentionTwitterLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
@@ -27,32 +27,32 @@ export class QuestTaskBodyService {
     const completedTask = getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
 
     switch (loyaltyTask.type) {
-      case LoyaltyTaskType.OpenAnswerTask:
+      case QuestTaskType.OpenAnswerTask:
         return {
           ...this.fulfilledTaskBody(loyaltyTask.body, completedTask as QuestCompletedFulfilledTasks),
           description: loyaltyTask.description,
         };
-      case LoyaltyTaskType.OpenQuiz:
+      case QuestTaskType.OpenQuiz:
         return {
           ...(await this.suggestionTaskBody(loyaltyTask.body, completedTask as Suggestion)),
           description: loyaltyTask.body,
         };
-      case LoyaltyTaskType.Email:
+      case QuestTaskType.Email:
         return {
           ...(await this.emailTaskBody(loyaltyTask.body, completedTask as Suggestion)),
           description: loyaltyTask.body,
         };
-      case LoyaltyTaskType.ReferralLink:
+      case QuestTaskType.ReferralLink:
         return {
           ...this.referralLinkTaskBody(loyaltyTask, investorId, completedTask as QuestCompletedTasks),
           description: loyaltyTask.body,
         };
-      case LoyaltyTaskType.MentionTwitter:
+      case QuestTaskType.MentionTwitter:
         return {
           ...this.mentionTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks),
           description: loyaltyTask.body,
         };
-      case LoyaltyTaskType.QuoteReTweetTwitter:
+      case QuestTaskType.QuoteReTweetTwitter:
         return {
           ...this.reTweetQuoteTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks),
           description: loyaltyTask.body,
