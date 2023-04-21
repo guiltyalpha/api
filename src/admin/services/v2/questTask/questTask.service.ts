@@ -48,7 +48,6 @@ export class QuestTaskService {
   bodyMapping(type: LoyaltyTaskType, data): QuestTaskBody | undefined {
     switch (type) {
       case LoyaltyTaskType.VisitLink:
-        // case QuestTaskType.Medium:
         return {
           link: data.link,
         };
@@ -192,7 +191,7 @@ export class QuestTaskService {
   async getQuestTask(questProjectId: QuestProjectEntity['id'], questTasId: QuestTaskEntity['id']) {
     const questTas = await this.getQuestTaskWithBody(questProjectId, questTasId);
 
-    return this.questTasBodyMapping(questTas);
+    return this.questTaskBodyMapping(questTas);
   }
 
   async getQuestTaskWithBody(questProjectId: QuestProjectEntity['id'], questTaskId: QuestTaskEntity['id']) {
@@ -209,20 +208,6 @@ export class QuestTaskService {
     if (!questTas) throw new WrongParameterError(`questTas doesn't exist`);
 
     return questTas;
-  }
-
-  questTasBodyMapping(aTask: QuestTaskEntity) {
-    const fields = this.bodyMapping(aTask.type, aTask.body);
-
-    return {
-      id: aTask.id,
-      title: aTask.title,
-      points: aTask.points,
-      startAt: aTask.startAt,
-      endAt: aTask.endAt,
-      type: aTask.type,
-      ...fields,
-    };
   }
 
   isBodyValid(updateTaskDto: CreateQuestTaskDto) {

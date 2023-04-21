@@ -18,13 +18,6 @@ export class QuestProjectProgressService {
 
     for (const progress of progresses) {
       const suggestionTasks: any[] = [];
-      // progress.suggestions?.forEach((task) => {
-      //   suggestionTasks.push({
-      //     Email: task.email,
-      //     description: task.description,
-      //   });
-      // });
-
       const twitterToken = await getRepository(TwitterToken).findOne({ where: { user: progress.user } });
       const discordToken = await getRepository(DiscordToken).findOne({ where: { user: progress.user } });
 

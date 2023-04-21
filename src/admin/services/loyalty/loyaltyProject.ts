@@ -67,7 +67,7 @@ export const createLoyaltyProject = async (data: CreateQuestProjectDto) => {
     }
     const startValue = data.sortOrder;
     const endValue = counter;
-    await questProjectModel.incrementSortOrderForLoyaltyProjects(startValue, endValue);
+    await questProjectModel.incrementSortOrderForQuestProjects(startValue, endValue);
   }
 
   const loyaltyProject = await dataToLoyaltyProject(data);

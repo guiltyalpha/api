@@ -24,5 +24,5 @@ export const updateTrendingQuestProjects = async () => {
     .map((aRecord) => aRecord.questProgress_loyaltyProjectId);
 
   await trendingLoyaltyProjectsModel.purge();
-  await trendingLoyaltyProjectsModel.create(trendingProjectIds);
+  trendingLoyaltyProjectsModel.create(trendingProjectIds);
 };

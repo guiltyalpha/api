@@ -16,7 +16,7 @@ export const getLoyaltyProjectsStatistics = async (): Promise<LoyaltyProjectsSta
     relations: ['loyaltyProjectProgresses'],
   });
 
-  const loyaltyProjectsStatistics = await loyaltyProjectStatisticsGenerate(investors);
+  const loyaltyProjectsStatistics = loyaltyProjectStatisticsGenerate(investors);
   const loyaltyProjectsStatisticsFull: LoyaltyProjectsStatisticsDto = {
     'AlphaLoyalty members (total)': loyaltyProjectsStatistics['AlphaLoyalty members (total)'],
     'AlphaLoyalty (new members)': loyaltyProjectsStatistics['AlphaLoyalty (new members)'],

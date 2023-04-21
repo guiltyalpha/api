@@ -2,7 +2,7 @@ import { googleUserModel } from '../../../db/models/googleUserModel';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { googleApiService } from '../apis/googleApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
-import { createInvestor } from '../investor';
+import { createInvestor } from '../user';
 import { EntryFlowEnum } from '../../types/interfaces';
 
 export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {

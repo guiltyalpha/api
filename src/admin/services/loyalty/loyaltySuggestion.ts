@@ -61,28 +61,7 @@ export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSu
 
   await getRepository(Suggestion).save(updatedSuggestions);
 
-  const confirmedSuggestions = updatedSuggestions.filter((anSuggestion) =>
-    changeStatusDto.confirmed?.includes(anSuggestion.id),
-  );
-
   const loyaltyProjectProgressList = [] as QuestProjectProgress[];
-
-  // confirmedSuggestions.forEach((aConformedSuggestion) => {
-  //   const loyaltyTaskBody = aConformedSuggestion.loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody; //TODO REFACTOR
-  //
-  //   let progressInList = loyaltyProjectProgressList.find(
-  //     (progress) => progress.id === aConformedSuggestion.loyaltyProjectProgressId,
-  //   );
-  //
-  //   if (!progressInList) {
-  //     progressInList = aConformedSuggestion.loyaltyProjectProgress;
-  //     progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-  //     loyaltyProjectProgressList.push(progressInList);
-  //     return;
-  //   }
-  //
-  //   progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-  // });
 
   await getRepository(QuestProjectProgress).save(loyaltyProjectProgressList);
 };

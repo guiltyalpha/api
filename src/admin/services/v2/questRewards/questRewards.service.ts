@@ -1,8 +1,6 @@
-import { QuestProject } from '../../../../db/entity';
 import { rewardModel, tokenModel, tokenAmountModel } from '../../../../db/models';
 
 import { WrongParameterError } from '../../../errors';
-import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import { questProjectModel, QuestProjectModel } from '../../../../db/models/v2/questProjectModel.model';
 
 export class QuestRewardsService {

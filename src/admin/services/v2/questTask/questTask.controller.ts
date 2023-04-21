@@ -18,7 +18,6 @@ export class QuestTaskController extends Controller {
   @Get()
   public getQuestTasks(@Path() projectId: number) {
     return this.questTaskService.getQuestTasks(projectId);
-    // return getLoyaltyTasks(projectId);
   }
   /**
    * Get loyaltyTask by projectId and loyaltyTaskId
