@@ -6,7 +6,7 @@ export { investorModel } from './investorModel';
 export { tokensStorageHistoryModel } from './tokensStorageHistoryModel';
 export { investorLevelsRuleModel } from './investorLevelsRuleModel';
 export { tokensStorageModel } from './tokensStorageModel';
-export { loyaltyProjectModel } from './loyaltyProjectModel';
+export { QuestProjectModel, questProjectModel } from './questProjectModel';
 export { partnerProjectModel } from './partnerProjectModel';
 export { questProgressModel } from './questProgressModel';
 export { rewardModel } from './rewardModel';

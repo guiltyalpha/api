@@ -3,9 +3,9 @@ import request from 'supertest';
 import { Connection, In } from 'typeorm';
 import {
   Investor,
-  LoyaltyProject,
-  LoyaltyProjectProgress,
-  LoyaltyTask,
+  QuestProject,
+  QuestProjectProgress,
+  QuestTask,
   Token,
   Reward,
   TokenAmountReward,
@@ -26,7 +26,7 @@ import { projectPartner } from '../../../assets/projectPartners';
 import { dbConnection, TestDb } from '../../../testDb';
 import { loyaltyProjectTokensEarnRules } from '../../../assets/referral/loyaltyProjectTokensEarnRules';
 
-const sumPoints = (tasks: LoyaltyTask[]) => tasks.reduce((prevValue, aTask) => prevValue + aTask.points, 0);
+const sumPoints = (tasks: QuestTask[]) => tasks.reduce((prevValue, aTask) => prevValue + aTask.points, 0);
 
 describe('test server loyalty projects endpoint', () => {
   let connection: Connection;
@@ -41,16 +41,16 @@ describe('test server loyalty projects endpoint', () => {
     const partnerProjectsIds: number[] = await db.findAllIds(PartnerProject);
     const tokenAmountRewardsIds: number[] = await db.findAllIds(TokenAmountReward);
     const rewardsIds: number[] = await db.findAllIds(Reward);
-    const LoyaltyTasksIds: number[] = await db.findAllIds(LoyaltyTask);
-    const loyaltyProjectIds: number[] = await db.findAllIds(LoyaltyProject);
+    const LoyaltyTasksIds: number[] = await db.findAllIds(QuestTask);
+    const loyaltyProjectIds: number[] = await db.findAllIds(QuestProject);
 
     const tokensSIds: number[] = await db.findAllIds(Token);
     const investorIds: number[] = await db.findAllIds(Investor);
 
     await db.deleteByIds(TokenAmountReward, tokenAmountRewardsIds);
     await db.deleteByIds(Reward, rewardsIds);
-    await db.deleteByIds(LoyaltyTask, LoyaltyTasksIds);
-    await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
+    await db.deleteByIds(QuestTask, LoyaltyTasksIds);
+    await db.deleteByIds(QuestProject, loyaltyProjectIds);
 
     await db.deleteByIds(Investor, investorIds);
     await db.deleteByIds(Token, tokensSIds);
@@ -64,23 +64,23 @@ describe('test server loyalty projects endpoint', () => {
   test('test loyaltyProject response', async () => {
     const partner = await db.save<PartnerProject>(PartnerProject, projectPartner);
 
-    const activeLoyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const activeLoyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active, [partner]),
     );
 
-    const fulfilledAvailableTask = await db.save<LoyaltyTask>(
-      LoyaltyTask,
+    const fulfilledAvailableTask = await db.save<QuestTask>(
+      QuestTask,
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
-    const visitLinkAvailableTask = await db.save<LoyaltyTask>(
-      LoyaltyTask,
+    const visitLinkAvailableTask = await db.save<QuestTask>(
+      QuestTask,
       createAssetLoyaltyTask(LoyaltyTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
-    const referralLinkAvailableTask = await db.save<LoyaltyTask>(
-      LoyaltyTask,
+    const referralLinkAvailableTask = await db.save<QuestTask>(
+      QuestTask,
       createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 

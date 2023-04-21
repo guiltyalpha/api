@@ -5,54 +5,84 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-  OneToMany,
   CreateDateColumn,
 } from 'typeorm';
 import { Investor } from './Investor';
-import { LoyaltyProject } from './LoyaltyProject';
-import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
-import { QuestCompletedTasks } from './QuestCompletedTasks';
-import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
-import { Suggestion } from './Suggestion';
+import { QuestProject } from './QuestProject';
+import { QuestProgressBody } from './v2/QuestProgressBody';
+import { QuestTask } from './QuestTask';
 
 @Entity()
 export class QuestProgress {
   @PrimaryGeneratedColumn()
   id!: number;
 
+  @ManyToOne(() => QuestProject, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  questProject!: QuestProject;
+  @Column({ nullable: false })
+  questId: number;
+
+  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  user: Investor;
+  @Column({ nullable: false })
+  userId: number;
+
+  @ManyToOne(() => QuestTask, (qt) => qt.questProgresses, { onDelete: 'CASCADE' })
+  @JoinColumn()
+  task: QuestTask;
+
+  @Column({ nullable: false })
+  taskId: number;
+
   @Column('numeric', {
     unique: false,
     default: 0,
   })
-  earnedPoints!: number;
+  earnedPoints: number;
 
-  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn()
-  loyaltyProject!: LoyaltyProject;
-  @Column({ nullable: false })
-  loyaltyProjectId!: number;
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  earnedAdditionalPoints: number;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn()
-  investor!: Investor;
-  @Column({ nullable: false })
-  investorId!: number;
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  pointsPerLike: number;
+
+  @Column('numeric', {
+    unique: false,
+    default: 0,
+  })
+  pointsPerRetweet: number;
 
   @UpdateDateColumn()
-  updatedDate!: Date;
+  updatedDate: Date;
 
   @CreateDateColumn()
-  createdDate!: Date;
+  createdDate: Date;
 
-  @OneToMany(() => Suggestion, (s) => s.questProgress)
-  suggestions?: Suggestion[];
+  @Column({ type: 'timestamp', nullable: true })
+  completedAt: Date;
 
-  @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
-  questCompletedTasks?: QuestCompletedTasks[];
+  @Column('jsonb', {
+    unique: false,
+  })
+  body: QuestProgressBody;
 
-  @OneToMany(() => QuestCompletedFulfilledTasks, (s) => s.questProgress)
-  questCompletedFulfilledTasks?: QuestCompletedFulfilledTasks[];
-
-  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
-  questCompletedTwitterUnlimitedTasks?: QuestCompletedTwitterUnlimitedTasks[];
+  // @OneToMany(() => Suggestion, (s) => s.questProgress)
+  // suggestions?: Suggestion[];
+  //
+  // @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
+  // questCompletedTasks?: QuestCompletedTasks[];
+  //
+  // @OneToMany(() => QuestCompletedFulfilledTasks, (s) => s.questProgress)
+  // questCompletedFulfilledTasks?: QuestCompletedFulfilledTasks[];
+  //
+  // @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
+  // questCompletedTwitterUnlimitedTasks?: QuestCompletedTwitterUnlimitedTasks[];
 }

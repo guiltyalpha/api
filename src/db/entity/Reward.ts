@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
-import { LoyaltyProject } from './LoyaltyProject';
+import { QuestProject } from './QuestProject';
 import { TokenAmountReward } from './TokenAmountReward';
 
 @Entity()
@@ -23,9 +23,9 @@ export class Reward {
   })
   whitelisting!: boolean;
 
-  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => QuestProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyProject?: LoyaltyProject;
+  loyaltyProject?: QuestProject;
   @Column({ nullable: true })
   loyaltyProjectId?: number;
 

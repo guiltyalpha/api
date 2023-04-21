@@ -1,9 +1,9 @@
-import { LoyaltyTask } from '../../../../../db/entity';
+import { QuestTask } from '../../../../../db/entity';
 import { FollowTwitterLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
 
-export const isFollowTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
-  const loyaltyTaskBody = loyaltyTask.body as FollowTwitterLoyaltyTaskBody;
+export const isFollowTwitterLoyaltyTask = async (investorId: number, loyaltyTask: QuestTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as unknown as FollowTwitterLoyaltyTaskBody;
 
   if (loyaltyTaskBody.userId) {
     const usersFollowingIds = await twitterApiService.fetchFollowingIds(investorId);
