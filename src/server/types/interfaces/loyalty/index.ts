@@ -21,7 +21,7 @@ import {
 } from './tasks';
 import { IPagination } from '../common/common.types';
 
-export enum LoyaltyTaskType {
+export enum QuestTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
@@ -281,7 +281,7 @@ export interface LoyaltyTaskDashboard {
   points: number;
   startAt?: Date;
   endAt?: Date;
-  type: LoyaltyTaskType;
+  type: QuestTaskType;
   isOnboardingTask: boolean;
   body: any;
   status: LoyaltyTaskStatus;

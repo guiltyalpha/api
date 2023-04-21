@@ -15,7 +15,7 @@ import { createUser } from '../helpers/createUser';
 import { investors } from '../assets/referral/inverstorsReferral';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../assets/loyaltyTask';
-import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
+import { QuestTaskType } from '../../src/shared/types/interfaces/loyalty';
 import { questProgressModel } from '../../src/db/models';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../src/db/models/questCompletedTwitterUnlimitedTasksModel';
 import { purgeChangeProgramStatsUsers } from '../../src/admin/services/loyalty/updateProgress/purge';
@@ -62,11 +62,11 @@ describe('test index project progresses updating', () => {
     );
     const loyaltyTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const loyaltyTask2 = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
 
     const loyaltyProject2 = await db.save<QuestProject>(
@@ -75,11 +75,11 @@ describe('test index project progresses updating', () => {
     );
     const loyaltyTask3 = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
     );
     const loyaltyTask4 = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject2.id),
     );
 
     const questProgress = await db.save<QuestProgress>(QuestProgress, {

@@ -1,6 +1,6 @@
 import { BaseCreatingQuestTaskDto } from './questTaskBody.dto';
 import { IsNumber, IsString } from 'class-validator';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { QuestTaskType } from '../types/interfaces/loyalty';
 
 export class FollowTaskTwitterDto extends BaseCreatingQuestTaskDto {
   @IsNumber()
@@ -9,21 +9,21 @@ export class FollowTaskTwitterDto extends BaseCreatingQuestTaskDto {
   @IsString()
   username: string;
 
-  type!: LoyaltyTaskType.FollowTwitter;
+  type!: QuestTaskType.FollowTwitter;
 }
 
 export class RetweetTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
   tweetId: string;
 
-  type!: LoyaltyTaskType.ReTweetTwitter;
+  type!: QuestTaskType.ReTweetTwitter;
 }
 
 export class QuoteRetweetTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
   tweetId: string;
 
-  type!: LoyaltyTaskType.QuoteReTweetTwitter;
+  type!: QuestTaskType.QuoteReTweetTwitter;
 }
 
 export class AdditionalProgramDto {
@@ -39,7 +39,7 @@ export class MentionTwitterTaskDto extends BaseCreatingQuestTaskDto {
   @IsString()
   username: string;
 
-  type!: LoyaltyTaskType.MentionTwitter;
+  type!: QuestTaskType.MentionTwitter;
 
   additionalProgramDto: AdditionalProgramDto;
 }

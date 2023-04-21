@@ -4,7 +4,7 @@ import { Connection, In } from 'typeorm';
 import { User, QuestProject, QuestProjectProgress, QuestTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+import { QuestTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
@@ -53,7 +53,7 @@ describe('test server loyalty projects endpoint', () => {
     const res = await request(admin)
       .post(`/admin/loyalty-project/${activeLoyaltyProject.id}/loyalty-task`)
       .set('Authorization', 'bearer ' + adminBearer)
-      .send(createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active))
+      .send(createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active))
       .then(async () => {
         return request(server)
           .get(`/api/loyalty-project/${activeLoyaltyProject.linkTitle}`)
@@ -98,52 +98,52 @@ describe('test server loyalty projects endpoint', () => {
 
     const fulfilledAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const visitLinkAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const referralLinkAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const suggestionAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenAnswerTask, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenAnswerTask, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const followTwitterAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.FollowTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.FollowTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const mentionTwitterAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const reTweetTwitterAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const joinDiscordAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const roleDiscordAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const fulfilledExpiredTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Expired, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Expired, activeLoyaltyProject.id),
     );
 
     const res = await request(server)
@@ -204,13 +204,13 @@ describe('test server loyalty projects endpoint', () => {
 
     const fulfilledAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     // fulfilled InFuture Task
     await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.InFuture, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.InFuture, activeLoyaltyProject.id),
     );
 
     const res = await request(server)
@@ -250,47 +250,47 @@ describe('test server loyalty projects endpoint', () => {
 
     const fulfilledAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const visitLinkAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const referralLinkAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const suggestionAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenAnswerTask, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenAnswerTask, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const followTwitterAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.FollowTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.FollowTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const mentionTwitterAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const reTweetTwitterAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.ReTweetTwitter, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const joinDiscordAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.JoinDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const roleDiscordAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const investor = await db.save<User>(User, {
