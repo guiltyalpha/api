@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { encrypt } from '../helpers';
 
-import { Investor } from './Investor';
+import { User } from './User';
 
 @Entity()
 export class TwoFactorAuth {
@@ -16,9 +16,9 @@ export class TwoFactorAuth {
   })
   phoneNumber!: string;
 
-  @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @OneToOne(() => User, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  investor!: User;
   @Column({ nullable: false })
   investorId!: number;
 }

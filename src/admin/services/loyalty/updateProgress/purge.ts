@@ -1,10 +1,8 @@
 import { logger } from '../../logger';
-import { QuestCompletedTasks, QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../../db/entity';
+import { QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
-import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
-import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 const log = logger(__filename);
 
@@ -18,8 +16,8 @@ export const isTimeForPurge = () => {
 };
 
 const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
-  if (!questCompletedTasks.questCompletedTasks) return 0;
-  return questCompletedTasks.questCompletedTasks.reduce(
+  if (!questCompletedTasks.body.completedTasks) return 0;
+  return questCompletedTasks.body.completedTasks.reduce(
     (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
     0,
   );
@@ -44,9 +42,9 @@ export const purgeChangeProgramStatsUsers = async (activeCompletedTwitterQuests:
   await Promise.all(
     activeCompletedTwitterQuests.map(async (aCompletedTwitterQuest) => {
       if (!aCompletedTwitterQuest.earnedPoints) return;
-      if (!aCompletedTwitterQuest.questCompletedTwitterUnlimitedTasks) return;
+      if (!aCompletedTwitterQuest.body.completedTasks) return;
 
-      aCompletedTwitterQuest.questCompletedTwitterUnlimitedTasks.map(async (aCompletedTwitterQuestTask) => {
+      aCompletedTwitterQuest.body.completedTasks.forEach(async (aCompletedTwitterQuestTask) => {
         if (!aCompletedTwitterQuestTask.unlimitedEarnedPoints) return;
 
         await updateCompletedTwitterUnlimitedTasks(aCompletedTwitterQuestTask);

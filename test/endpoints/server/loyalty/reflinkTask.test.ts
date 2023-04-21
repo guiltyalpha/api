@@ -1,16 +1,16 @@
 import 'jest';
 import request from 'supertest';
 import { Connection, In } from 'typeorm';
-import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
+import { User, QuestProject, QuestProjectProgress, QuestTask } from '../../../../src/db/entity';
 import { getConfig } from '../../../../src/server/config';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/interfaces/loyalty';
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 
 import { dbConnection, TestDb } from '../../../testDb';
+import { LoyaltyTaskType } from '../../../../src/server/types/interfaces/loyalty';
 
 describe('test server loyalty projects endpoint', () => {
   let connection: Connection;
@@ -28,17 +28,17 @@ describe('test server loyalty projects endpoint', () => {
   });
 
   test('test reflinkTask successful completion and redirect on task link', async () => {
-    const investor = await db.save<Investor>(Investor, {
+    const investor = await db.save<User>(User, {
       wallet: testWallet,
     });
 
-    const loyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const loyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
 
-    const referralLinkAvailableTask = await db.save<LoyaltyTask>(
-      LoyaltyTask,
+    const referralLinkAvailableTask = await db.save<QuestTask>(
+      QuestTask,
       createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
 
@@ -53,10 +53,10 @@ describe('test server loyalty projects endpoint', () => {
       .get(`/reflink/${code}`)
       .set('Authorization', 'bearer ' + bearer);
 
-    const loyaltyProjectProgress = await db.findByCondition(LoyaltyProjectProgress, {
+    const loyaltyProjectProgress = await db.findByCondition(QuestProjectProgress, {
       where: {
-        investorId: investor.id,
-      } as LoyaltyProjectProgress,
+        userId: investor.id,
+      } as QuestProjectProgress,
     });
 
     expect(res.statusCode).toBe(302);
@@ -66,13 +66,13 @@ describe('test server loyalty projects endpoint', () => {
     );
 
     expect(loyaltyProjectProgress[0].earnedPoints).toBe(referralLinkAvailableTask.points);
-    expect(loyaltyProjectProgress[0].completedLoyaltyTasks[0].loyaltyTaskId).toBe(referralLinkAvailableTask.id);
+    expect(loyaltyProjectProgress[0].body.completedTasks[0].loyaltyTaskId).toBe(referralLinkAvailableTask.id);
 
-    await db.deleteByIds(LoyaltyProject, [loyaltyProject.id]);
-    await db.deleteByIds(LoyaltyProjectProgress, [loyaltyProjectProgress[0].id]);
-    await db.deleteByIds(LoyaltyTask, [referralLinkAvailableTask.id]);
+    await db.deleteByIds(QuestProject, [loyaltyProject.id]);
+    await db.deleteByIds(QuestProjectProgress, [loyaltyProjectProgress[0].id]);
+    await db.deleteByIds(QuestTask, [referralLinkAvailableTask.id]);
 
-    await db.deleteById(Investor, investor.id);
+    await db.deleteById(User, investor.id);
   });
 
   test('test reflinkTask redirect on main url if fake  code', async () => {

@@ -2,9 +2,9 @@ import 'jest';
 import { Connection } from 'typeorm';
 
 import { referralInfoModel } from '../../src/db/models/referralInfoModel';
-import { createInvestor } from '../helpers/createInvestor';
+import { createUser } from '../helpers/createUser';
 
-import { Investor, ReferralInfo } from '../../src/db/entity';
+import { User, ReferralInfo } from '../../src/db/entity';
 
 import { investors } from '../assets/referral/inverstorsReferral';
 
@@ -19,18 +19,18 @@ describe('test referralAdding', () => {
     db = new TestDb(connection);
 
     const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
-    const investorIds: number[] = await db.findAllIds(Investor);
+    const investorIds: number[] = await db.findAllIds(User);
 
     await db.deleteByIds(ReferralInfo, referralInfoIds);
-    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(User, investorIds);
   });
 
   afterEach(async () => {
     const referralInfoIds: number[] = await db.findAllIds(ReferralInfo);
-    const investorIds: number[] = await db.findAllIds(Investor);
+    const investorIds: number[] = await db.findAllIds(User);
 
     await db.deleteByIds(ReferralInfo, referralInfoIds);
-    await db.deleteByIds(Investor, investorIds);
+    await db.deleteByIds(User, investorIds);
   });
 
   afterAll(async () => {
@@ -38,9 +38,9 @@ describe('test referralAdding', () => {
   });
 
   test('successfully add referral', async () => {
-    const mainInvestorData = await createInvestor(investors.main);
+    const mainInvestorData = await createUser(investors.main);
 
-    const a1InvestorData = await createInvestor(investors.a1);
+    const a1InvestorData = await createUser(investors.a1);
 
     await referralInfoModel.addReferral(mainInvestorData.referralInfo, a1InvestorData.referralInfo);
     const checkedReferralInfo: ReferralInfo = await db.findOneById(ReferralInfo, a1InvestorData.referralInfo.id);
@@ -48,11 +48,11 @@ describe('test referralAdding', () => {
   });
 
   test('successfully add referral tree', async () => {
-    const mainInvestorData = await createInvestor(investors.main);
+    const mainInvestorData = await createUser(investors.main);
 
-    const a1InvestorData = await createInvestor(investors.a1);
-    const a2InvestorData = await createInvestor(investors.a2);
-    const a3InvestorData = await createInvestor(investors.a3);
+    const a1InvestorData = await createUser(investors.a1);
+    const a2InvestorData = await createUser(investors.a2);
+    const a3InvestorData = await createUser(investors.a3);
 
     await referralInfoModel.addReferral(mainInvestorData.referralInfo, a1InvestorData.referralInfo);
     await referralInfoModel.addReferral(a1InvestorData.referralInfo, a2InvestorData.referralInfo);
@@ -72,11 +72,11 @@ describe('test referralAdding', () => {
   });
 
   test('should not add referral with own tree', async () => {
-    const mainInvestorData = await createInvestor(investors.main);
+    const mainInvestorData = await createUser(investors.main);
 
-    const a1InvestorData = await createInvestor(investors.a1);
-    const a2InvestorData = await createInvestor(investors.a2);
-    const a3InvestorData = await createInvestor(investors.a3);
+    const a1InvestorData = await createUser(investors.a1);
+    const a2InvestorData = await createUser(investors.a2);
+    const a3InvestorData = await createUser(investors.a3);
 
     await referralInfoModel.addReferral(a1InvestorData.referralInfo, a2InvestorData.referralInfo);
     await referralInfoModel.addReferral(a2InvestorData.referralInfo, a3InvestorData.referralInfo);

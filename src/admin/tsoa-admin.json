@@ -4,7 +4,8 @@
   "controllerPathGlobs": [
     "src/admin/controllers/*.ts",
     "src/admin/controllers/*/*.ts",
-    "src/admin/controllers/*/*/*.ts"
+    "src/admin/controllers/*/*/*.ts",
+    "src/admin/*/*/*/*controller.ts"
   ],
   "spec": {
     "outputDirectory": "src/admin",

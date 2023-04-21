@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, OneToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
-import { Investor } from './Investor';
+import { User } from './User';
 import { TokensStorageHistory } from './TokensStorageHistory';
 
 @Entity()
@@ -11,9 +11,9 @@ export class TokensStorage {
   @Column('numeric', { default: 0 }) // TODO: Remove after rewards feature relise
   amount!: number;
 
-  @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @OneToOne(() => User, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor?: Investor;
+  investor?: User;
   @Column({ nullable: false })
   investorId?: number;
 

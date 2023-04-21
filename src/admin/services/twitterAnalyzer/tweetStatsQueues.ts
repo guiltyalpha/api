@@ -51,7 +51,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
 
   const { newUsers, paginationToken } = await getNewUsers(
     type,
-    handlerData.tweetAnalyzerData.investorId,
+    handlerData.tweetAnalyzerData.userId,
     checkingTweetData,
   );
 
@@ -67,7 +67,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
       (data) => !handlerData.checkedTweets.includes(data.tweetId),
     );
 
-    await saveNewUsersAndAddInCheckQueue(type, handlerData.tweetAnalyzerData.investorId, checkingTweetData, newUsers);
+    await saveNewUsersAndAddInCheckQueue(type, handlerData.tweetAnalyzerData.userId, checkingTweetData, newUsers);
 
     if (uncheckedTweets.length !== 0) {
       handlerData.onCheckingData = uncheckedTweets[0];
@@ -80,7 +80,7 @@ const tweetStatsHandler = async (type: TweetStatsTypeEnum, receiptHandle?: strin
   await addTaskInQueue(Queues[type], handlerData);
   await saveNewUsersAndAddInCheckQueue(
     type,
-    handlerData.tweetAnalyzerData.investorId,
+    handlerData.tweetAnalyzerData.userId,
     handlerData.onCheckingData,
     newUsers,
   );

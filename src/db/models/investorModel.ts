@@ -1,9 +1,9 @@
 import { getRepository } from 'typeorm';
 
-import { Investor } from '../entity';
+import { User } from '../entity';
 
 export const getInvestor = async (wallet: string) => {
-  return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
+  return getRepository(User).findOne({ where: { wallet: wallet.toLowerCase() } });
 };
 
 interface CreateInvestorData {
@@ -12,18 +12,18 @@ interface CreateInvestorData {
 
 class InvestorModel {
   getByWallet(wallet: string) {
-    return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
+    return getRepository(User).findOne({ where: { wallet: wallet.toLowerCase() } });
   }
   getByInvestorId(investorId: number | undefined) {
     if (!investorId) return undefined;
-    return getRepository(Investor).findOne(investorId);
+    return getRepository(User).findOne(investorId);
   }
 
   getByInvestorIdOrFail(investorId: number) {
-    return getRepository(Investor).findOneOrFail(investorId);
+    return getRepository(User).findOneOrFail(investorId);
   }
   getByInvestorIdOrFailWithRelations(investorId: number, relations: string[]) {
-    return getRepository(Investor).findOneOrFail({
+    return getRepository(User).findOneOrFail({
       where: {
         id: investorId,
       },
@@ -32,7 +32,7 @@ class InvestorModel {
   }
 
   getFullInvestor(investorId: number) {
-    return getRepository(Investor)
+    return getRepository(User)
       .createQueryBuilder('investor')
       .leftJoinAndSelect('investor.twitterTokens', 'twitterTokens')
       .leftJoinAndSelect('investor.discordTokens', 'discordTokens')
@@ -59,27 +59,27 @@ class InvestorModel {
   }
 
   getByUsername(username: string) {
-    return getRepository(Investor).findOne({ where: { username } });
+    return getRepository(User).findOne({ where: { username } });
   }
 
   async create(createInvestorData: CreateInvestorData) {
-    const investor = getRepository(Investor).create(createInvestorData);
-    return getRepository(Investor).save(investor);
+    const investor = getRepository(User).create(createInvestorData);
+    return getRepository(User).save(investor);
   }
 
-  update(investor: Investor) {
-    return getRepository(Investor).save(investor);
+  update(investor: User) {
+    return getRepository(User).save(investor);
   }
 
   async getByWalletOrCreate(wallet: string) {
     const investor = await this.getByWallet(wallet.toLocaleLowerCase());
     if (investor) return investor;
 
-    return getRepository(Investor).save({ wallet });
+    return getRepository(User).save({ wallet });
   }
 
-  delete(investor: Investor) {
-    return getRepository(Investor).remove(investor);
+  delete(investor: User) {
+    return getRepository(User).remove(investor);
   }
 }
 

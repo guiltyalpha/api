@@ -17,7 +17,7 @@ jest.mock('../../../src/server/services/apis/sendGridApiService.ts', () => {
   };
 });
 
-jest.mock('../../../src/shared/services/apis/twilioApiService.ts', () => {
+jest.mock('../../../src/server/services/apis/twilioApiService.ts', () => {
   return {
     TwilioApiService: {
       sendToken(phoneNumber: string) {
@@ -67,8 +67,8 @@ describe('test email/phone registration endpoint', () => {
     const res = await request(server)
       .post(`/api/entry/registration-phone`)
       .send({
-        'phone': '+996557996009',
-        'password': 'someRandom'
+        phone: '+996557996009',
+        password: 'someRandom',
       })
       .set('Accept', 'application/json');
 
@@ -79,8 +79,8 @@ describe('test email/phone registration endpoint', () => {
     const res = await request(server)
       .post(`/api/entry/registration-phone`)
       .send({
-        'phone': '+996557996009',
-        'password': 'someRandom'
+        phone: '+996557996009',
+        password: 'someRandom',
       })
       .set('Accept', 'application/json');
 

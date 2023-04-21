@@ -9,7 +9,7 @@ import {
   EmailRegistrationDto,
   EmailUserVerificationTokenDto,
 } from '../../types/dto/entry/emailEntryDto';
-import { createInvestor } from '../investor';
+import { createInvestor } from '../user';
 import { signEmailToken, verifyEmailToken, signEmailRegistrationToken, verifyEmailRegistrationToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';

@@ -13,8 +13,8 @@ import {
   updatedLoyaltyProject,
 } from '../../../assets/loyaltyProject';
 import { dbConnection, TestDb } from '../../../testDb';
-import { LoyaltyProject } from './../../../../src/db/entity/LoyaltyProject';
-import { LoyaltyTask } from '../../../../src/db/entity';
+import { QuestProject } from './../../../../src/db/entity/QuestProject';
+import { QuestTask } from '../../../../src/db/entity';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 import { server } from '../../../../src/server/app';
 import { getAuthToken } from '../../../assets/authToken';
@@ -39,13 +39,13 @@ describe('test admin loyalty project endpoints', () => {
 
   test('localize existing projects', async () => {
     const password = 'wkjehrw23';
-    const loyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const loyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
-    await db.save<LoyaltyTask>(
-      LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+    await db.save<QuestTask>(
+      QuestTask,
+      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
       .post(`/admin/loyalty-project/localize/`)
@@ -69,14 +69,14 @@ describe('test admin loyalty project endpoints', () => {
       .send(createLoyaltyProject(AssetLoyaltyProjectType.Active));
     expect(res.statusCode).toBe(200);
 
-    const loyaltyProject = await db.findOneById<LoyaltyProject>(LoyaltyProject, res.body.id);
+    const loyaltyProject = await db.findOneById<QuestProject>(QuestProject, res.body.id);
     expect(loyaltyProject.id).toBe(res.body.id);
-    await db.deleteById(LoyaltyProject, loyaltyProject.id);
+    await db.deleteById(QuestProject, loyaltyProject.id);
   });
 
   test('update LoyaltyProject', async () => {
-    const savedLoyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const savedLoyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
 
@@ -86,15 +86,15 @@ describe('test admin loyalty project endpoints', () => {
       .send(updatedLoyaltyProject);
     expect(res.statusCode).toBe(200);
 
-    const updLoyaltyProject = await db.findOneById<LoyaltyProject>(LoyaltyProject, savedLoyaltyProject.id);
+    const updLoyaltyProject = await db.findOneById<QuestProject>(QuestProject, savedLoyaltyProject.id);
     expect(updLoyaltyProject).toEqual(expect.objectContaining(updatedLoyaltyProject));
 
-    await db.deleteById(LoyaltyProject, updLoyaltyProject.id);
+    await db.deleteById(QuestProject, updLoyaltyProject.id);
   });
 
   test('get LoyaltyProject by Id', async () => {
-    const savedLoyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const savedLoyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
     const res = await request(admin)
@@ -109,12 +109,12 @@ describe('test admin loyalty project endpoints', () => {
         endAt: savedLoyaltyProject.endAt.toISOString(),
       }),
     );
-    await db.deleteById(LoyaltyProject, savedLoyaltyProject.id);
+    await db.deleteById(QuestProject, savedLoyaltyProject.id);
   });
 
   test('delete LoyaltyProject by Id', async () => {
-    const savedLoyaltyProject = await db.save<LoyaltyProject>(
-      LoyaltyProject,
+    const savedLoyaltyProject = await db.save<QuestProject>(
+      QuestProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
     const res = await request(admin)
@@ -123,7 +123,7 @@ describe('test admin loyalty project endpoints', () => {
 
     expect(res.statusCode).toBe(200);
 
-    const loyaltyProject = await db.findOneById<LoyaltyProject>(LoyaltyProject, savedLoyaltyProject.id);
+    const loyaltyProject = await db.findOneById<QuestProject>(QuestProject, savedLoyaltyProject.id);
 
     expect(loyaltyProject).toBe(undefined);
   });

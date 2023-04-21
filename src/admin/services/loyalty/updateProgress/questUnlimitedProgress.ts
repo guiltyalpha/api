@@ -1,6 +1,6 @@
 import { CheckedTwitterUsers, QuestCompletedTwitterUnlimitedTasks } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
-import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
+import { questTaskModel } from '../../../../db/models/questTaskModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
 import { logger } from '../../logger';
@@ -21,9 +21,9 @@ export const storeInProgressQuestUnlimitedStats = async (
   type: TweetStatsTypeEnum,
   checkedTwitterUsersList: CheckedTwitterUsers[],
 ) => {
-  const loyaltyTask = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
+  const loyaltyTask = await questTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
   if (!loyaltyTask) return;
-  const { additionalProgram } = loyaltyTask.body as AdditionalLoyaltyTaskBody;
+  const { additionalProgram } = loyaltyTask.body as unknown as AdditionalLoyaltyTaskBody;
   if (!additionalProgram) return;
 
   const activityType = activityTypes[type];
@@ -102,13 +102,13 @@ export const storeInProgressUsersCountQuestUnlimitedStats = async (
 export const groupProgressByInvestor = (
   aQuestProgress: QuestCompletedTwitterUnlimitedTasks[],
 ): {
-  investorId: number;
+  userId: number;
   analyzingData: AnalyzingData[];
 }[] => {
-  const progressGropedByInvestor: { investorId: number; analyzingData: AnalyzingData[] }[] = [];
+  const progressGropedByInvestor: { userId: number; analyzingData: AnalyzingData[] }[] = [];
 
   aQuestProgress.forEach((aQuestProgress) => {
-    const isInGropedList = progressGropedByInvestor.find((pgi) => pgi.investorId === aQuestProgress.investorId);
+    const isInGropedList = progressGropedByInvestor.find((pgi) => pgi.userId === aQuestProgress.userId);
     if (isInGropedList) {
       isInGropedList.analyzingData.push({
         questCompletedUnlimitedTaskId: aQuestProgress.id,
@@ -119,7 +119,7 @@ export const groupProgressByInvestor = (
     }
 
     progressGropedByInvestor.push({
-      investorId: aQuestProgress.investorId,
+      userId: aQuestProgress.userId,
       analyzingData: [
         {
           questCompletedUnlimitedTaskId: aQuestProgress.id,

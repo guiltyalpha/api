@@ -21,36 +21,29 @@ import {
 } from './tasks';
 
 export enum LoyaltyTaskType {
-  VisitLink = 'visitLink',
-  Medium = 'medium',
-  ReferralLink = 'referralLink',
-  Fulfilled = 'fulfilled',
-  Suggestion = 'suggestion',
-  MultipleSuggestion = 'multipleSuggestion',
-  Email = 'email',
-  FollowTwitter = 'followTwitter',
-  MentionTwitter = 'mentionTwitter',
-  TweetTwitter = 'tweetTwitter',
-  ReTweetTwitter = 'reTweetTwitter',
-  ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
-  CheckSpaceTwitter = 'checkSpaceTwitter',
-  JoinDiscord = 'joinDiscord',
-  RoleDiscord = 'roleDiscord',
-  Partner = 'partner',
-  JoinTelegram = 'joinTelegram',
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Email = 'email',
+  OpenAnswerTask = 'OpenAnswerTask',
+  VisitLink = 'visitLink',
+  ReferralLink = 'referralLink',
+  FollowTwitter = 'followTwitter',
+  ReTweetTwitter = 'reTweetTwitter',
+  QuoteReTweetTwitter = 'quoteReTweetTwitter',
+  MentionTwitter = 'mentionTwitter',
+  RoleDiscord = 'roleDiscord',
+  JoinDiscord = 'joinDiscord',
+  JoinTelegram = 'joinTelegram',
+  OpenQuiz = 'openQuiz',
+  PartnerQuest = 'partnerQuest',
 }
-
 
 export enum SuggestionStatus {
   OnReview = 'onReview',
   Confirmed = 'confirmed',
   Rejected = 'rejected',
 }
-
-
 
 export interface LoyaltyProject {
   previewImage: string;

@@ -11,7 +11,7 @@ import { logger } from '../../../shared/logger';
 const log = logger(__filename);
 import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
 import { twilioApiService } from '../apis/twilioApiService';
-import { createInvestor } from '../investor';
+import { createInvestor } from '../user';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { phoneHider } from '../../helpers';
 import { referralInfoModel } from '../../../db/models';
@@ -71,7 +71,7 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
     await phoneUserModel.update(phoneUser);
     log.info(`created investor: ${investor.id} for phoneUserId: ${phoneUserId}`);
 
-    return generateEntryResponse(phoneUser.investorId, 'create' as EntryFlowEnum);
+    return generateEntryResponse(phoneUser.investorId as number, 'create' as EntryFlowEnum);
   }
 
   if (!phoneUser) {

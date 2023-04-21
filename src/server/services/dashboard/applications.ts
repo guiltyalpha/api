@@ -1,10 +1,10 @@
 import { DashboardProject } from '../../types/interfaces';
 import { getCandidatesByInvestorId } from '../candidate';
-import { Investor, Participation, Project } from './../../../db/entity';
+import { User, Participation, Project } from './../../../db/entity';
 import { getProjectStatus, isSaleWithoutVesting } from './helpers';
 import { getParticipations } from './participation';
 
-export const getDashboardApplicationsProjects = async (investor: Investor) => {
+export const getDashboardApplicationsProjects = async (investor: User) => {
   const list: DashboardProject[] = [];
 
   const participations = await getParticipations(investor.id);
@@ -30,7 +30,7 @@ export const getDashboardApplicationsProjects = async (investor: Investor) => {
 };
 
 const generateApplicationProject = async (
-  investorId: Investor['id'],
+  investorId: User['id'],
   project: Project,
   participations: Participation[],
 ): Promise<DashboardProject> => {

@@ -2,9 +2,9 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGenerat
 import { SuggestionStatus } from '../../shared/types/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
-import { Investor } from './Investor';
-import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
-import { LoyaltyTask } from './LoyaltyTask';
+import { User } from './User';
+import { QuestProjectProgress } from './QuestProjectProgress';
+import { QuestTask } from './QuestTask';
 import { QuestProgress } from './QuestProgress';
 
 @Entity()
@@ -27,23 +27,23 @@ export class Suggestion {
   @Column({ nullable: true, type: 'enum', enum: SuggestionStatus })
   status!: SuggestionStatus;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor!: Investor;
+  investor!: User;
   @Column({ nullable: true })
   investorId!: number;
 
-  @ManyToOne(() => LoyaltyTask, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => QuestTask, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyTask!: LoyaltyTask;
+  loyaltyTask!: QuestTask;
   @Column({ nullable: true })
   loyaltyTaskId!: number;
 
-  @ManyToOne(() => LoyaltyProjectProgress, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => QuestProjectProgress, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyProjectProgress!: LoyaltyProjectProgress;
+  loyaltyProjectProgress: QuestProjectProgress;
   @Column({ nullable: true })
-  loyaltyProjectProgressId!: number;
+  loyaltyProjectProgressId: number;
 
   @ManyToOne(() => QuestProgress, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn()

@@ -1,4 +1,4 @@
-import { Investor } from './../../db/entity/Investor';
+import { User } from '../../db/entity/User';
 import { getRepository } from 'typeorm';
 
 import { Candidate } from '../../db/entity/Candidate';
@@ -19,7 +19,7 @@ export const createCandidate = async (addCandidateToWhitelistDto: AddCandidateTo
   await getRepository(Candidate).save(candidate);
 };
 
-export const getCandidatesByInvestorId = (investorId: Investor['id']) => {
+export const getCandidatesByInvestorId = (investorId: User['id']) => {
   return getRepository(Candidate)
     .createQueryBuilder('candidate')
     .leftJoinAndSelect('candidate.project', 'project')

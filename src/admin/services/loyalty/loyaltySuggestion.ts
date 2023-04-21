@@ -1,6 +1,6 @@
 import { getRepository, In } from 'typeorm';
 
-import { Suggestion, LoyaltyProjectProgress } from '../../../db/entity';
+import { Suggestion, QuestProjectProgress } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
 import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
 import { SuggestionStatus } from '../../types/interfaces/loyalty';
@@ -20,7 +20,7 @@ export const getLoyaltySuggestions = async () => {
     return {
       id: aSuggestion.id,
       wallet: aSuggestion.investor.wallet,
-      project: aSuggestion.loyaltyTask.loyaltyProject.projectName,
+      project: aSuggestion.loyaltyTask.project.projectName,
       email: aSuggestion.email,
       description: aSuggestion.description,
       status: aSuggestion.status,
@@ -61,28 +61,7 @@ export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSu
 
   await getRepository(Suggestion).save(updatedSuggestions);
 
-  const confirmedSuggestions = updatedSuggestions.filter((anSuggestion) =>
-    changeStatusDto.confirmed?.includes(anSuggestion.id),
-  );
+  const loyaltyProjectProgressList = [] as QuestProjectProgress[];
 
-  const loyaltyProjectProgressList = [] as LoyaltyProjectProgress[];
-
-  confirmedSuggestions.forEach((aConformedSuggestion) => {
-    const loyaltyTaskBody = aConformedSuggestion.loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-
-    let progressInList = loyaltyProjectProgressList.find(
-      (progress) => progress.id === aConformedSuggestion.loyaltyProjectProgressId,
-    );
-
-    if (!progressInList) {
-      progressInList = aConformedSuggestion.loyaltyProjectProgress;
-      progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-      loyaltyProjectProgressList.push(progressInList);
-      return;
-    }
-
-    progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-  });
-
-  await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgressList);
+  await getRepository(QuestProjectProgress).save(loyaltyProjectProgressList);
 };
