@@ -9,7 +9,7 @@ import {
   claimReferralTokens,
   deleteInvestor,
   deletingInvestorWith2FA,
-} from '../services/investor';
+} from '../services/user';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { userNameValidating } from '../middlewares/usernameValidating';

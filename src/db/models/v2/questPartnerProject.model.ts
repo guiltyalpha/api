@@ -1,5 +1,4 @@
-import { getRepository, In } from 'typeorm';
-import { Repository } from 'typeorm';
+import { getRepository, In, Repository } from 'typeorm';
 import { PartnerProject } from '../../entity';
 
 export class QuestPartnerProjectModel {

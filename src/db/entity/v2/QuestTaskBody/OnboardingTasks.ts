@@ -1,4 +1,4 @@
-import { IsBoolean, IsString, IsNotEmpty, IsOptional, IsUrl, IsNumber, ValidateNested } from 'class-validator';
+import { IsBoolean, IsString, IsNotEmpty } from 'class-validator';
 
 export class SignUpTask {
   @IsBoolean()

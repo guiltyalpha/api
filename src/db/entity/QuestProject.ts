@@ -40,14 +40,12 @@ export class QuestProject {
   projectName!: string;
 
   @Column('varchar', {
-    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })
   backgroundImage?: string | null;
 
   @Column('varchar', {
-    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })

@@ -72,11 +72,6 @@ export class QuestProgressModel {
       .createQueryBuilder('questProgress')
       .where('questProgress.questId = :projectId', { projectId: questId })
       .leftJoinAndSelect('questProgress.user', 'user')
-      //TODO change below properties to JSON body
-      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
-      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
-      .leftJoinAndSelect('questProgress.suggestions', 'suggestions')
-      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
       .orderBy('questProgress.earnedPoints', 'DESC')
       .addOrderBy('questProgress.updatedDate', 'ASC');
 

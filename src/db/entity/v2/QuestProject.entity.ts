@@ -22,7 +22,6 @@ export class QuestProjectEntity {
   title!: string;
 
   @Column('varchar', {
-    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })
@@ -40,14 +39,12 @@ export class QuestProjectEntity {
   projectName!: string;
 
   @Column('varchar', {
-    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })
   backgroundImage?: string | null;
 
   @Column('varchar', {
-    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })

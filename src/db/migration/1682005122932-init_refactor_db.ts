@@ -1,21 +1,10 @@
 import { MigrationInterface, QueryRunner} from "typeorm";
 
-export class initRefactorDb1682005122932 implements MigrationInterface {
-    name = 'initRefactorDb1682005122932'
+export class InitRefactorDb implements MigrationInterface {
+    name = 'InitRefactorDb'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "tokens_storage_history" DROP CONSTRAINT "FK_7c4ddccf486c15ccdae4c53acf9"`);
-        // await queryRunner.query(`ALTER TABLE "reward" DROP CONSTRAINT "FK_0ea592481b8d51493bdc7acf907"`);
-        // await queryRunner.query(`ALTER TABLE "trending_loyalty_projects" DROP CONSTRAINT "FK_343ea61a32a518941ff5cef0cef"`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" DROP CONSTRAINT "FK_a9cde202498df98cba9f65cf789"`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" DROP CONSTRAINT "FK_b498ad2ae7e413d0c244915f322"`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c45a4dcc1fce4d832321b6a1237"`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c3b849b4678fbfeaf1fbfae6b2c"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" DROP CONSTRAINT "FK_6221d374f6ea46431ca2cad44f8"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" DROP CONSTRAINT "FK_d8694642249b20038ad156ce655"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_tasks" DROP CONSTRAINT "FK_77851de67acd91d94488ea85a9e"`);
-        // await queryRunner.query(`ALTER TABLE "participation" DROP CONSTRAINT "IDX_0a493aaf87511dfdc3220389ef"`);
-        // await queryRunner.query(`ALTER TABLE "candidate" DROP CONSTRAINT "IDX_2420753f47474eb54a27befe25"`);
         await queryRunner.query(`CREATE TYPE "public"."quest_task_type_enum" AS ENUM('signUp', 'watchVideo', 'completedOnboarding', 'email', 'OpenAnswerTask', 'visitLink', 'referralLink', 'followTwitter', 'reTweetTwitter', 'quoteReTweetTwitter', 'mentionTwitter', 'roleDiscord', 'joinDiscord', 'joinTelegram', 'openQuiz', 'partnerQuest')`);
         await queryRunner.query(`CREATE TABLE "quest_task" ("id" SERIAL NOT NULL, "title" character varying NOT NULL, "points" numeric NOT NULL, "startAt" TIMESTAMP, "endAt" TIMESTAMP, "type" "public"."quest_task_type_enum" NOT NULL, "description" character varying, "body" jsonb NOT NULL, "projectId" integer NOT NULL, CONSTRAINT "PK_7c35dfd2f8deb2f9d8fdb029e8d" PRIMARY KEY ("id"))`);
         await queryRunner.query(`CREATE TABLE "quest_project" ("id" SERIAL NOT NULL, "linkTitle" character varying, "title" character varying, "shortDescription" character varying, "localizationId" character varying, "projectName" character varying NOT NULL, "backgroundImage" character varying, "previewImage" character varying, "projectDescription" character varying NOT NULL DEFAULT '', "socialDescription" character varying NOT NULL DEFAULT '', "sortOrder" numeric, "startAt" TIMESTAMP, "endAt" TIMESTAMP, "claimingStartAt" TIMESTAMP, "claimingEndAt" TIMESTAMP, "tokensAmount" numeric NOT NULL DEFAULT '0', "complited" boolean NOT NULL DEFAULT false, "featured" boolean NOT NULL DEFAULT true, "preview_img" character varying, "visible" boolean NOT NULL DEFAULT true, CONSTRAINT "UQ_3fa3a01275a53c933e9afd71991" UNIQUE ("linkTitle"), CONSTRAINT "UQ_3d4d5f9b65e51da8cb00e971ee1" UNIQUE ("sortOrder"), CONSTRAINT "PK_47e1a092079c761496efd03dd1b" PRIMARY KEY ("id"))`);
@@ -35,74 +24,13 @@ export class initRefactorDb1682005122932 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "body" jsonb NOT NULL`);
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questProjectId" integer NOT NULL`);
         await queryRunner.query(`ALTER TABLE "investor" ALTER COLUMN "analytics_id" DROP DEFAULT`);
-        // await queryRunner.query(`DROP SEQUENCE "investor_analytics_id_seq"`);
         await queryRunner.query(`ALTER TABLE "investor" ALTER COLUMN "analytics_id" SET DEFAULT uuid_generate_v4()`);
         await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" SET NOT NULL`);
-        // await queryRunner.query(`-- CREATE UNIQUE INDEX IF NOT EXISTS "IDX_0a493aaf87511dfdc3220389ef" ON "participation" ("saleId", "investorId") `);
-        // await queryRunner.query(`CREATE UNIQUE INDEX IF NOT EXISTS "IDX_2420753f47474eb54a27befe25" ON "candidate" ("projectId", "investorId") `);
-        // await queryRunner.query(`ALTER TABLE "quest_task" ADD CONSTRAINT "FK_4eee503484470041147d0ce8743" FOREIGN KEY ("projectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "tokens_storage_history" ADD CONSTRAINT "FK_7c4ddccf486c15ccdae4c53acf9" FOREIGN KEY ("loyaltyProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "reward" ADD CONSTRAINT "FK_0ea592481b8d51493bdc7acf907" FOREIGN KEY ("loyaltyProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "trending_loyalty_projects" ADD CONSTRAINT "FK_343ea61a32a518941ff5cef0cef" FOREIGN KEY ("loyaltyProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_progress" ADD CONSTRAINT "FK_07b3759540fceb2948ffeadef58" FOREIGN KEY ("questProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_progress" ADD CONSTRAINT "FK_610068a41253db306a38b7302d3" FOREIGN KEY ("userId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_progress" ADD CONSTRAINT "FK_3d6c52771286eed49877a3b6221" FOREIGN KEY ("taskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "twitter_user" ADD CONSTRAINT "FK_a06b29eca647894493219871ff2" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" ADD CONSTRAINT "FK_eea73369dab67c2fc8f6f32ff5f" FOREIGN KEY ("questProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" ADD CONSTRAINT "FK_e6bcb2d5aac8c60d38f67f32dec" FOREIGN KEY ("userId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" ADD CONSTRAINT "FK_10785cadc116b8b365706f273df" FOREIGN KEY ("taskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_3c3e6d88ccc72c68ca8573e82fa" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_c3b849b4678fbfeaf1fbfae6b2c" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_c45a4dcc1fce4d832321b6a1237" FOREIGN KEY ("loyaltyProjectProgressId") REFERENCES "quest_project_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_6081a5e3fd23bbca0cb5128f874" FOREIGN KEY ("questProgressId") REFERENCES "quest_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "twitter_token" ADD CONSTRAINT "FK_a485b28ac3c7f60dd86b2da9ba1" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "google_user" ADD CONSTRAINT "FK_cf95fe5995ab52157612b6fd988" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "email_user" ADD CONSTRAINT "FK_4a7c1146366a5066a71e5b87ce1" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" ADD CONSTRAINT "FK_dbee63f3eb30376e8570d33dcb5" FOREIGN KEY ("questProgressId") REFERENCES "quest_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" ADD CONSTRAINT "FK_6221d374f6ea46431ca2cad44f8" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" ADD CONSTRAINT "FK_f37db6ed87d7dbe64ff3fa5c3c0" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "phone_user" ADD CONSTRAINT "FK_593e759ff2381c92f61b118a392" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" ADD CONSTRAINT "FK_d8694642249b20038ad156ce655" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_tasks" ADD CONSTRAINT "FK_452316b7480bb582af6a523ec58" FOREIGN KEY ("questProgressId") REFERENCES "quest_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_tasks" ADD CONSTRAINT "FK_77851de67acd91d94488ea85a9e" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_partner_projects_partner_project" ADD CONSTRAINT "FK_77283dd1d33a13dce53966317bb" FOREIGN KEY ("questProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE CASCADE`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_partner_projects_partner_project" ADD CONSTRAINT "FK_284132ec8b1801a20c6563dba9b" FOREIGN KEY ("partnerProjectId") REFERENCES "partner_project"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        // await queryRunner.query(`ALTER TABLE "quest_project_partner_projects_partner_project" DROP CONSTRAINT "FK_284132ec8b1801a20c6563dba9b"`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_partner_projects_partner_project" DROP CONSTRAINT "FK_77283dd1d33a13dce53966317bb"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_tasks" DROP CONSTRAINT "FK_77851de67acd91d94488ea85a9e"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_tasks" DROP CONSTRAINT "FK_452316b7480bb582af6a523ec58"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" DROP CONSTRAINT "FK_d8694642249b20038ad156ce655"`);
-        // await queryRunner.query(`ALTER TABLE "phone_user" DROP CONSTRAINT "FK_593e759ff2381c92f61b118a392"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" DROP CONSTRAINT "FK_f37db6ed87d7dbe64ff3fa5c3c0"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" DROP CONSTRAINT "FK_6221d374f6ea46431ca2cad44f8"`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" DROP CONSTRAINT "FK_dbee63f3eb30376e8570d33dcb5"`);
-        // await queryRunner.query(`ALTER TABLE "email_user" DROP CONSTRAINT "FK_4a7c1146366a5066a71e5b87ce1"`);
-        // await queryRunner.query(`ALTER TABLE "google_user" DROP CONSTRAINT "FK_cf95fe5995ab52157612b6fd988"`);
-        // await queryRunner.query(`ALTER TABLE "twitter_token" DROP CONSTRAINT "FK_a485b28ac3c7f60dd86b2da9ba1"`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_6081a5e3fd23bbca0cb5128f874"`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c45a4dcc1fce4d832321b6a1237"`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c3b849b4678fbfeaf1fbfae6b2c"`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_3c3e6d88ccc72c68ca8573e82fa"`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" DROP CONSTRAINT "FK_10785cadc116b8b365706f273df"`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" DROP CONSTRAINT "FK_e6bcb2d5aac8c60d38f67f32dec"`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" DROP CONSTRAINT "FK_eea73369dab67c2fc8f6f32ff5f"`);
-        // await queryRunner.query(`ALTER TABLE "twitter_user" DROP CONSTRAINT "FK_a06b29eca647894493219871ff2"`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_progress" DROP CONSTRAINT "FK_3d6c52771286eed49877a3b6221"`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_progress" DROP CONSTRAINT "FK_610068a41253db306a38b7302d3"`);
-        // await queryRunner.query(`ALTER TABLE "quest_project_progress" DROP CONSTRAINT "FK_07b3759540fceb2948ffeadef58"`);
-        // await queryRunner.query(`ALTER TABLE "trending_loyalty_projects" DROP CONSTRAINT "FK_343ea61a32a518941ff5cef0cef"`);
-        // await queryRunner.query(`ALTER TABLE "reward" DROP CONSTRAINT "FK_0ea592481b8d51493bdc7acf907"`);
-        // await queryRunner.query(`ALTER TABLE "tokens_storage_history" DROP CONSTRAINT "FK_7c4ddccf486c15ccdae4c53acf9"`);
-        // await queryRunner.query(`ALTER TABLE "quest_task" DROP CONSTRAINT "FK_4eee503484470041147d0ce8743"`);
-        // await queryRunner.query(`DROP INDEX "public"."IDX_2420753f47474eb54a27befe25"`);
-        // await queryRunner.query(`DROP INDEX "public"."IDX_0a493aaf87511dfdc3220389ef"`);
         await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" DROP NOT NULL`);
         await queryRunner.query(`ALTER TABLE "investor" ALTER COLUMN "analytics_id" DROP DEFAULT`);
-        // await queryRunner.query(`CREATE SEQUENCE IF NOT EXISTS "investor_analytics_id_seq" OWNED BY "investor"."analytics_id"`);
-        // await queryRunner.query(`ALTER TABLE "investor" ALTER COLUMN "analytics_id" SET DEFAULT nextval('"investor_analytics_id_seq"')`);
         await queryRunner.query(`ALTER TABLE "investor" ALTER COLUMN "analytics_id" SET DEFAULT nextval('"investor_analytics_id_seq"')`);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "questProjectId"`);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "body"`);
@@ -122,18 +50,6 @@ export class initRefactorDb1682005122932 implements MigrationInterface {
         await queryRunner.query(`DROP TABLE "quest_project"`);
         await queryRunner.query(`DROP TABLE "quest_task"`);
         await queryRunner.query(`DROP TYPE "public"."quest_task_type_enum"`);
-        // await queryRunner.query(`ALTER TABLE "candidate" ADD CONSTRAINT "IDX_2420753f47474eb54a27befe25" UNIQUE ("investorId", "projectId")`);
-        // await queryRunner.query(`ALTER TABLE "participation" ADD CONSTRAINT "IDX_0a493aaf87511dfdc3220389ef" UNIQUE ("saleId", "investorId")`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_tasks" ADD CONSTRAINT "FK_77851de67acd91d94488ea85a9e" FOREIGN KEY ("loyaltyTaskId") REFERENCES "loyalty_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_fulfilled_tasks" ADD CONSTRAINT "FK_d8694642249b20038ad156ce655" FOREIGN KEY ("loyaltyTaskId") REFERENCES "loyalty_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" ADD CONSTRAINT "FK_6221d374f6ea46431ca2cad44f8" FOREIGN KEY ("loyaltyTaskId") REFERENCES "loyalty_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_c3b849b4678fbfeaf1fbfae6b2c" FOREIGN KEY ("loyaltyTaskId") REFERENCES "loyalty_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_c45a4dcc1fce4d832321b6a1237" FOREIGN KEY ("loyaltyProjectProgressId") REFERENCES "loyalty_project_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" ADD CONSTRAINT "FK_b498ad2ae7e413d0c244915f322" FOREIGN KEY ("loyaltyProjectId") REFERENCES "loyalty_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "quest_progress" ADD CONSTRAINT "FK_a9cde202498df98cba9f65cf789" FOREIGN KEY ("investorId") REFERENCES "investor"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "trending_loyalty_projects" ADD CONSTRAINT "FK_343ea61a32a518941ff5cef0cef" FOREIGN KEY ("loyaltyProjectId") REFERENCES "loyalty_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "reward" ADD CONSTRAINT "FK_0ea592481b8d51493bdc7acf907" FOREIGN KEY ("loyaltyProjectId") REFERENCES "loyalty_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        // await queryRunner.query(`ALTER TABLE "tokens_storage_history" ADD CONSTRAINT "FK_7c4ddccf486c15ccdae4c53acf9" FOREIGN KEY ("loyaltyProjectId") REFERENCES "loyalty_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     }
 
 }

@@ -4,7 +4,7 @@ import { referralInfoModel } from '../../db/models/referralInfoModel';
 import { BadRequestError, BadRequestTypes } from '../errors';
 import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
-import { isNewReferralInvestor } from '../services/investor';
+import { isNewReferralInvestor } from '../services/user';
 import { AddReferralDto } from '../types/dto/ReferralDto';
 
 export const referral = Router();
