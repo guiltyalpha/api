@@ -1,9 +1,11 @@
-import { IsInt, IsNotEmpty, validate, IsString, IsOptional } from 'class-validator';
-import { Expose, plainToClass } from 'class-transformer';
+import { IsInt, IsNotEmpty, validate, IsString, IsOptional, IsNumber } from 'class-validator';
+import { Expose, plainToClass, Type } from 'class-transformer';
+import 'reflect-metadata';
 
 class ConfigDto {
+  @Type(() => Number)
   @Expose()
-  @IsString()
+  @IsInt()
   @IsNotEmpty()
   APP_PORT!: number;
 
@@ -62,8 +64,9 @@ class ConfigDto {
   @IsNotEmpty()
   DB_USER!: string;
 
+  @Type(() => Number)
   @Expose()
-  @IsString()
+  @IsInt()
   @IsNotEmpty()
   DB_PORT!: number;
 
@@ -167,6 +170,26 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TWILIO_VERIFY_SERVICE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_EMAIL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_EMAIL_TEMPLATE_ID_CONFIRM_REGISTRATION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  MORALIS_WEB3_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {

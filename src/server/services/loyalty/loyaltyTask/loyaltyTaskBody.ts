@@ -23,6 +23,9 @@ import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
+import { NFTTokenTaskBody, TokenTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
+import { TNFTTokenTypes } from '../../../../shared/types/interfaces/common/blockchain.types';
+import { QuestCompletedOnChainTasks } from '../../../../db/entity/QuestCompletedOnChainTasks';
 
 const config = getConfig();
 
@@ -50,6 +53,26 @@ export const loyaltyTaskBodyMapper = async (
       return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
     case LoyaltyTaskType.Partner:
       return partnerTaskBody(loyaltyTask, completedTask as QuestCompletedTasks);
+    case LoyaltyTaskType.Token:
+      return baseTokenTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
+    case LoyaltyTaskType.NFTToken:
+      return baseTokenTaskBody(
+        loyaltyTask,
+        completedTask as QuestCompletedOnChainTasks,
+        (loyaltyTask.body as NFTTokenTaskBody).standard,
+      );
+    case LoyaltyTaskType.BlockchainUser:
+      return baseTokenTaskBody(
+        loyaltyTask,
+        completedTask as QuestCompletedOnChainTasks,
+        (loyaltyTask.body as NFTTokenTaskBody).standard,
+      );
+    case LoyaltyTaskType.ValueHolder:
+      return baseTokenTaskBody(
+        loyaltyTask,
+        completedTask as QuestCompletedOnChainTasks,
+        (loyaltyTask.body as NFTTokenTaskBody).standard,
+      );
     default:
       return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
   }
@@ -204,6 +227,25 @@ const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompleted
   return {
     description: loyaltyTaskBody.description,
     partnerProjectLink: loyaltyTaskBody.partnerTask.projectLink,
+  };
+};
+
+const baseTokenTaskBody = (
+  loyaltyTask: LoyaltyTask,
+  completedTask: QuestCompletedOnChainTasks | undefined,
+  standard?: TNFTTokenTypes | undefined,
+) => {
+  const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTokenTaskBody;
+  const body: TokenTaskBody & { standard?: TNFTTokenTypes } = { ...loyaltyTaskBody };
+
+  if (standard) body.standard = standard;
+
+  if (!completedTask) return body;
+
+  return {
+    ...body,
+    wallet: completedTask.wallet,
+    amount: completedTask.amount,
   };
 };
 

@@ -1,4 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
+import { TNetworks, TNFTTokenTypes } from '../../../../shared/types/interfaces/common/blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -108,4 +109,27 @@ export interface CompleteOnboardingLoyaltyTaskBody {
   isOnboardingTask: boolean;
   buttonText: string;
   linkTitle: string;
+}
+
+export interface ITokenBaseTaskBody {
+  chainId: number;
+  description: string;
+  address: string;
+  minTokenAmount: number;
+}
+
+export interface NFTTokenTaskBody extends ITokenBaseTaskBody {
+  standard: TNFTTokenTypes;
+}
+
+export interface BlockchainUserTaskBody {
+  description: string;
+  minTransactions: number;
+  chainId: number;
+}
+
+export interface ValueHolderTaskBody {
+  description: string;
+  minUSDValue: number;
+  chainId: number;
 }

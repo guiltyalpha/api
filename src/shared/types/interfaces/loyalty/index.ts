@@ -18,6 +18,10 @@ import {
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
   CompleteOnboardingLoyaltyTaskBody,
+  TokenTaskBody,
+  NFTTokenTaskBody,
+  BlockchainUserTaskBody,
+  ValueHolderTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
 
@@ -42,6 +46,10 @@ export enum LoyaltyTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Token = 'token',
+  NFTToken = 'nftToken',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -309,7 +317,7 @@ export interface LoyaltyProjectUsersScoreboard {
   place?: number;
 }
 
-export interface LoyaltyProjectsScoreboardResponse extends IPagination<any>{
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;
   page: number;
@@ -344,4 +352,8 @@ export type LoyaltyTaskBody =
   | JoinTelegramLoyaltyTaskBody
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
-  | CompleteOnboardingLoyaltyTaskBody;
+  | CompleteOnboardingLoyaltyTaskBody
+  | TokenTaskBody
+  | NFTTokenTaskBody
+  | BlockchainUserTaskBody
+  | ValueHolderTaskBody;
