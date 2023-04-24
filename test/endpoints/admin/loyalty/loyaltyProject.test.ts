@@ -18,7 +18,7 @@ import { QuestTask } from '../../../../src/db/entity';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 import { server } from '../../../../src/server/app';
 import { getAuthToken } from '../../../assets/authToken';
-import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+import { QuestTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 jest.setTimeout(100000);
 
 describe('test admin loyalty project endpoints', () => {
@@ -45,7 +45,7 @@ describe('test admin loyalty project endpoints', () => {
     );
     await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
       .post(`/admin/loyalty-project/localize/`)

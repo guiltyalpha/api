@@ -10,7 +10,7 @@ import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } fr
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 
 import { dbConnection, TestDb } from '../../../testDb';
-import { LoyaltyTaskType } from '../../../../src/server/types/interfaces/loyalty';
+import { QuestTaskType } from '../../../../src/server/types/interfaces/loyalty';
 
 describe('test server loyalty projects endpoint', () => {
   let connection: Connection;
@@ -39,7 +39,7 @@ describe('test server loyalty projects endpoint', () => {
 
     const referralLinkAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
 
     const loyaltyProjectRes = await request(server)
@@ -61,7 +61,7 @@ describe('test server loyalty projects endpoint', () => {
 
     expect(res.statusCode).toBe(302);
     expect(res.header.location).toEqual(
-      createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, referralLinkAvailableTask.id)
+      createAssetLoyaltyTask(QuestTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, referralLinkAvailableTask.id)
         .body.redirectLink,
     );
 

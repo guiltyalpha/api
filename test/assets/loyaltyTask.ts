@@ -1,5 +1,5 @@
 import { QuestTask } from '../../src/db/entity';
-import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
+import { QuestTaskType } from '../../src/shared/types/interfaces/loyalty';
 
 export enum AssetLoyaltyTaskStatus {
   Active,
@@ -10,7 +10,7 @@ export enum AssetLoyaltyTaskStatus {
 }
 
 export const createAssetLoyaltyTask = (
-  taskType: LoyaltyTaskType,
+  taskType: QuestTaskType,
   taskStatus: AssetLoyaltyTaskStatus,
   loyaltyProjectId?: number,
 ) => {
@@ -34,7 +34,7 @@ export const createAssetLoyaltyTask = (
 };
 
 export const updateAssetLoyaltyTask = (
-  taskType: LoyaltyTaskType,
+  taskType: QuestTaskType,
   taskStatus: AssetLoyaltyTaskStatus,
   loyaltyProjectId?: number,
 ) => {
@@ -57,14 +57,14 @@ export const doneAssetLoyaltyTask = (
     loyaltyTaskId: loyaltyTask.id,
   };
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case QuestTaskType.OpenQuiz:
       return {
         ...base,
         body: {
           answer: 'correctAnswer1',
         },
       };
-    case LoyaltyTaskType.ReferralLink:
+    case QuestTaskType.ReferralLink:
       return {
         ...base,
         body: {
@@ -72,7 +72,7 @@ export const doneAssetLoyaltyTask = (
           description: 'Test description ReferralLink Loyalty Task',
         },
       };
-    case LoyaltyTaskType.OpenAnswerTask:
+    case QuestTaskType.OpenAnswerTask:
       return {
         ...base,
         body: {
@@ -80,7 +80,7 @@ export const doneAssetLoyaltyTask = (
           description: 'Test description ReferralLink Loyalty Task',
         },
       };
-    case LoyaltyTaskType.Email:
+    case QuestTaskType.Email:
       return {
         ...base,
         body: {
@@ -93,35 +93,35 @@ export const doneAssetLoyaltyTask = (
   }
 };
 
-const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
+const getUniqueTaskInfo = (type: QuestTaskType, withBody?: boolean) => {
   let body: any;
   switch (type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case QuestTaskType.OpenQuiz:
       body = {
         description: 'Test description Fulfilled Loyalty Task',
         answers: ['correctAnswer1'],
       };
       break;
-    case LoyaltyTaskType.VisitLink:
+    case QuestTaskType.VisitLink:
       body = {
         link: 'https://google.com',
         description: 'Test description VisitLink Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.ReferralLink:
+    case QuestTaskType.ReferralLink:
       body = {
         redirectLink: 'https://google.com',
         description: 'Test description ReferralLink Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.FollowTwitter:
+    case QuestTaskType.FollowTwitter:
       body = {
         username: 'testTwitterUsername',
         userId: '123412341234',
         description: 'Test description FollowTwitter Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.MentionTwitter:
+    case QuestTaskType.MentionTwitter:
       body = {
         mentionUserName: 'testMentionUserName',
         mentionUserId: '123412341234',
@@ -129,30 +129,30 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
         additionalProgram: null,
       };
       break;
-    case LoyaltyTaskType.ReTweetTwitter:
+    case QuestTaskType.ReTweetTwitter:
       body = {
         tweetId: '123542324232',
         description: 'Test description ReTweetTwitter Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.OpenAnswerTask:
+    case QuestTaskType.OpenAnswerTask:
       body = {
         description: 'Test description Suggestion Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.Email:
+    case QuestTaskType.Email:
       body = {
         description: 'Test description Email Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.JoinDiscord:
+    case QuestTaskType.JoinDiscord:
       body = {
         serverId: '123123123123',
         inviteLink: 'https://somelink.com',
         description: 'Test description Email Loyalty Task',
       };
       break;
-    case LoyaltyTaskType.RoleDiscord:
+    case QuestTaskType.RoleDiscord:
       body = {
         serverId: '123123123123',
         roleId: '123123123123',

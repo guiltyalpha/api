@@ -3,17 +3,17 @@ import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCo
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { QuestTaskType } from '../../../types/interfaces/loyalty';
 
 export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: QuestTask) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case QuestTaskType.OpenQuiz:
       return fulfilledChecker(questProgressId, loyaltyTask);
-    case LoyaltyTaskType.OpenAnswerTask:
-    case LoyaltyTaskType.Email:
+    case QuestTaskType.OpenAnswerTask:
+    case QuestTaskType.Email:
       return emailAndSuggestionChecker(questProgressId, loyaltyTask);
-    case LoyaltyTaskType.QuoteReTweetTwitter:
-    case LoyaltyTaskType.MentionTwitter:
+    case QuestTaskType.QuoteReTweetTwitter:
+    case QuestTaskType.MentionTwitter:
       return unlimitedTwitterChecker(questProgressId, loyaltyTask);
 
     default:

@@ -22,7 +22,6 @@ export class QuestProject {
   title!: string;
 
   @Column('varchar', {
-    // TODO: Remove after rewards feature relise
     unique: false,
     nullable: true,
   })

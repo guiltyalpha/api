@@ -21,7 +21,7 @@ import {
 } from '../../src/db/entity';
 
 import { calculateProfitTable } from '../../src/shared/utils/loyaltyProjectTokensEarnRule';
-import { claimReferralTokens } from '../../src/server/services/investor';
+import { claimReferralTokens } from '../../src/server/services/user';
 
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
 import { investors } from '../assets/referral/inverstorsReferral';

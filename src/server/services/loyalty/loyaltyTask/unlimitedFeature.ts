@@ -1,7 +1,7 @@
 import { QuestTask } from '../../../../db/entity';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { addTaskInQueue, Queues } from '../../../../shared/services/aws/sqs';
-import { AdditionalProgram, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { AdditionalProgram, QuestTaskType } from '../../../types/interfaces/loyalty';
 import { QuoteRetweetTwitterTask } from '../../../../db/entity/v2/QuestTaskBody/TwitterTasks';
 
 export const getTwitterIdForCompletedTask = async (loyaltyTask: QuestTask, investorId: number) => {
@@ -14,7 +14,7 @@ export const getTwitterIdForCompletedTask = async (loyaltyTask: QuestTask, inves
   //   if (!taskMention) throw new Error('started additionalProgram without mention on twitter');
   //   return taskMention.tweetId;
   // }
-  if (loyaltyTask.type === LoyaltyTaskType.QuoteReTweetTwitter) {
+  if (loyaltyTask.type === QuestTaskType.QuoteReTweetTwitter) {
     const loyaltyTaskBody = loyaltyTask.body as QuoteRetweetTwitterTask;
     const quoteReTweets = await twitterApiService.fetchQuotReTweets(investorId, loyaltyTaskBody.tweetId);
 

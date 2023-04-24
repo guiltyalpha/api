@@ -7,47 +7,47 @@ import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { QuestTask } from '../../../../../db/entity';
-import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
+import { QuestTaskType } from '../../../../types/interfaces/loyalty';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: QuestTask, requestedBody: any | undefined) => {
   let status = false;
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case QuestTaskType.OpenQuiz:
       status = await isFulfilledLoyaltyTask(loyaltyTask, requestedBody);
       break;
-    case LoyaltyTaskType.VisitLink:
-    case LoyaltyTaskType.ReferralLink:
-    case LoyaltyTaskType.SignUp:
-    case LoyaltyTaskType.WatchVideo:
-    case LoyaltyTaskType.CompletedOnboarding:
+    case QuestTaskType.VisitLink:
+    case QuestTaskType.ReferralLink:
+    case QuestTaskType.SignUp:
+    case QuestTaskType.WatchVideo:
+    case QuestTaskType.CompletedOnboarding:
       status = true;
       break;
-    case LoyaltyTaskType.OpenAnswerTask:
+    case QuestTaskType.OpenAnswerTask:
       status = await isSuggestionLoyaltyTask(requestedBody);
       break;
-    case LoyaltyTaskType.Email:
+    case QuestTaskType.Email:
       status = isEmailLoyaltyTask(requestedBody);
       break;
-    case LoyaltyTaskType.FollowTwitter:
+    case QuestTaskType.FollowTwitter:
       status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.MentionTwitter:
+    case QuestTaskType.MentionTwitter:
       status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.ReTweetTwitter:
+    case QuestTaskType.ReTweetTwitter:
       status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.QuoteReTweetTwitter:
+    case QuestTaskType.QuoteReTweetTwitter:
       status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.JoinDiscord:
+    case QuestTaskType.JoinDiscord:
       status = await isJoinDiscordLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.RoleDiscord:
+    case QuestTaskType.RoleDiscord:
       status = await isRoleDiscordLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.JoinTelegram:
+    case QuestTaskType.JoinTelegram:
       status = await isJoinTelegramLoyaltyTask(investorId, loyaltyTask);
       break;
   }

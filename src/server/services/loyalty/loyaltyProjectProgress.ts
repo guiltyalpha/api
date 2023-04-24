@@ -1,7 +1,7 @@
 import { getRepository, In } from 'typeorm';
 
 import { QuestProjectProgress, User, QuestTask, QuestProgress } from '../../../db/entity';
-import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, QuestTaskType } from '../../types/interfaces/loyalty';
 import { questProgramProgressModel } from '../../../db/models/questProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from '../../helpers';
 
@@ -46,16 +46,16 @@ export const getCompletedTaskFromQuestProgress = (
   if (!questProgressByInvestor) return undefined;
 
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.OpenQuiz:
+    case QuestTaskType.OpenQuiz:
       return questProgressByInvestor.body.completedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
-    case LoyaltyTaskType.Email:
-    case LoyaltyTaskType.OpenAnswerTask:
+    case QuestTaskType.Email:
+    case QuestTaskType.OpenAnswerTask:
       return questProgressByInvestor.body.completedTasks?.find(
         (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
       );
 
-    case LoyaltyTaskType.MentionTwitter:
-    case LoyaltyTaskType.QuoteReTweetTwitter:
+    case QuestTaskType.MentionTwitter:
+    case QuestTaskType.QuoteReTweetTwitter:
       return questProgressByInvestor.body.completedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
 
     default:

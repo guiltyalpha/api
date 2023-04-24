@@ -14,7 +14,7 @@ import {
 } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+import { QuestTaskType } from '../../../../src/shared/types/interfaces/loyalty';
 import { getAuthToken } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
@@ -71,17 +71,17 @@ describe('test server loyalty projects endpoint', () => {
 
     const fulfilledAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.OpenQuiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const visitLinkAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.VisitLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const referralLinkAvailableTask = await db.save<QuestTask>(
       QuestTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(QuestTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const token = await db.save<Token>(Token, busdToken);

@@ -44,7 +44,7 @@ export class LoyaltyTaskController extends Controller {
     @Path() loyaltyTaskId: number,
     @Body() updateLoyaltyTaskDto: UpdateQuestTaskDto,
   ) {
-    await this.questTaskService.updateQuestTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto); //TODO Refactor
+    await this.questTaskService.updateQuestTask(projectId, loyaltyTaskId, updateLoyaltyTaskDto);
 
     return { success: true };
   }
