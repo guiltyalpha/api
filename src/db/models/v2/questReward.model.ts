@@ -2,7 +2,10 @@ import { getRepository, Repository } from 'typeorm';
 import { QuestRewardEntity } from '../../entity/v2/QuestReward.entity';
 
 export class RewardModel {
-  constructor(private readonly reward: Repository<QuestRewardEntity>) {}
+  private readonly reward: Repository<QuestRewardEntity>;
+  constructor() {
+    this.reward = getRepository(QuestRewardEntity);
+  }
   getAllByLoyaltyProjectId(questProjectId) {
     return this.reward.find({ where: { questProjectId }, relations: ['tokenAmountRewards'] });
   }
@@ -22,4 +25,4 @@ export class RewardModel {
   }
 }
 
-export const rewardModel = new RewardModel(getRepository(QuestRewardEntity));
+export const rewardModel = new RewardModel();

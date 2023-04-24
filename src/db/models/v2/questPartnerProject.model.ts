@@ -2,7 +2,10 @@ import { getRepository, In, Repository } from 'typeorm';
 import { PartnerProject } from '../../entity';
 
 export class QuestPartnerProjectModel {
-  constructor(private readonly questPartnerProject: Repository<PartnerProject>) {}
+  private readonly questPartnerProject: Repository<PartnerProject>;
+  constructor() {
+    this.questPartnerProject = getRepository(PartnerProject);
+  }
 
   getAll() {
     return this.questPartnerProject.find();
@@ -37,4 +40,4 @@ export class QuestPartnerProjectModel {
   }
 }
 
-export const questPartnerProjectModel = new QuestPartnerProjectModel(getRepository(PartnerProject));
+export const questPartnerProjectModel = new QuestPartnerProjectModel();

@@ -3,7 +3,12 @@ import { getRepository, Repository } from 'typeorm';
 import { User, QuestTask } from '../../db/entity';
 
 export class QuestTaskModel {
-  constructor(private readonly investor: Repository<User>, private readonly questTask: Repository<QuestTask>) {}
+  private readonly userRepository: Repository<User>;
+  private readonly questTask: Repository<QuestTask>;
+  constructor() {
+    this.userRepository = getRepository(User);
+    this.questTask = getRepository(QuestTask);
+  }
 
   getByLoyaltyTaskId(loyaltyTaskId: number) {
     return this.questTask.findOne({
@@ -12,9 +17,9 @@ export class QuestTaskModel {
   }
 
   async getAllLoyaltyTasksByInvestorId(investorId: number) {
-    const loyaltyProjects = await this.investor
+    const loyaltyProjects = await this.userRepository
       .createQueryBuilder('investor')
-      .leftJoinAndSelect('investor.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
+      .leftJoinAndSelect('userRepository.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
 
@@ -31,4 +36,4 @@ export class QuestTaskModel {
   }
 }
 
-export const questTaskModel = new QuestTaskModel(getRepository(User), getRepository(QuestTask));
+export const questTaskModel = new QuestTaskModel();

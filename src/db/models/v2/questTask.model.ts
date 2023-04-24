@@ -4,10 +4,12 @@ import { User } from '../../entity';
 import { QuestTaskEntity } from '../../entity/v2/QuestTask.entity';
 
 export class QuestTaskModel {
-  constructor(
-    private readonly investor: Repository<User>,
-    private readonly questTask: Repository<QuestTaskEntity>,
-  ) {}
+  private readonly investor: Repository<User>;
+  private readonly questTask: Repository<QuestTaskEntity>;
+  constructor() {
+    this.investor = getRepository(User);
+    this.questTask = getRepository(QuestTaskEntity);
+  }
 
   getByLoyaltyTaskId(loyaltyTaskId: number) {
     return this.questTask.findOne({
@@ -35,4 +37,4 @@ export class QuestTaskModel {
   }
 }
 
-export const questTaskModel = new QuestTaskModel(getRepository(User), getRepository(QuestTaskEntity));
+export const questTaskModel = new QuestTaskModel();
