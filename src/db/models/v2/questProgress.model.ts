@@ -7,7 +7,10 @@ interface CreateQuestProgress {
 }
 
 export class QuestProgressModel {
-  constructor(private readonly questProgress: Repository<QuestProgressEntity>) {}
+  private readonly questProgress: Repository<QuestProgressEntity>;
+  constructor() {
+    this.questProgress = getRepository(QuestProgressEntity);
+  }
 
   getByUserIdAndProjectId(userId: number, questId: number) {
     return this.questProgress.findOne({
@@ -126,4 +129,4 @@ export class QuestProgressModel {
   }
 }
 
-export const questProgressModel = new QuestProgressModel(getRepository(QuestProgressEntity));
+export const questProgressModel = new QuestProgressModel();

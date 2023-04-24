@@ -2,7 +2,10 @@ import { getRepository, Repository } from 'typeorm';
 import { QuestProjectProgress } from '../../db/entity';
 
 export class QuestProgramProgressModel {
-  constructor(private readonly questProjectProgressEntity: Repository<QuestProjectProgress>) {}
+  private readonly questProjectProgressEntity: Repository<QuestProjectProgress>;
+  constructor() {
+    this.questProjectProgressEntity = getRepository(QuestProjectProgress);
+  }
   getByInvestorId(investorId: number) {
     return this.questProjectProgressEntity.find({
       where: {
@@ -21,4 +24,4 @@ export class QuestProgramProgressModel {
   }
 }
 
-export const questProgramProgressModel = new QuestProgramProgressModel(getRepository(QuestProjectProgress));
+export const questProgramProgressModel = new QuestProgramProgressModel();

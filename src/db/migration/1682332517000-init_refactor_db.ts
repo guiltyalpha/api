@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner} from "typeorm";
 
-export class InitRefactorDb implements MigrationInterface {
-    name = 'InitRefactorDb'
+export class InitRefactorDb1682332517000 implements MigrationInterface {
+    name = 'InitRefactorDb1682332517000'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "tokens_storage_history" DROP CONSTRAINT "FK_7c4ddccf486c15ccdae4c53acf9"`);

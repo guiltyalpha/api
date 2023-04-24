@@ -2,7 +2,10 @@ import { getRepository, Repository } from 'typeorm';
 import { QuestProject } from '../../db/entity';
 
 export class QuestProjectModel {
-  constructor(private readonly questProject: Repository<QuestProject>) {}
+  private readonly questProject: Repository<QuestProject>;
+  constructor() {
+    this.questProject = getRepository(QuestProject);
+  }
   getActive() {
     return this.questProject
       .createQueryBuilder('questProject')
@@ -101,4 +104,4 @@ export class QuestProjectModel {
   }
 }
 
-export const questProjectModel = new QuestProjectModel(getRepository(QuestProject));
+export const questProjectModel = new QuestProjectModel();
