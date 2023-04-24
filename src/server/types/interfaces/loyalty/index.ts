@@ -42,6 +42,10 @@ export enum LoyaltyTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Token = 'token',
+  NFTToken = 'nftToken',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
 }
 
 enum CommonLoyaltyTaskTypeEnum {

@@ -17,8 +17,9 @@ import {
   VisitLinkLoyaltyTaskBody,
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
-  CompleteOnboardingLoyaltyTaskBody,
-} from './tasks';
+  CompleteOnboardingLoyaltyTaskBody, NFTTokenTaskBody, BlockchainUserTaskBody, ValueHolderTaskBody
+} from "./tasks";
+import { TokenTaskBody } from "../../../../shared/types/interfaces/loyalty/tasks";
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -41,6 +42,10 @@ export enum LoyaltyTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Token = 'token',
+  NFTToken = 'nftToken',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
 }
 
 
@@ -158,4 +163,8 @@ export type LoyaltyTaskBody =
   | JoinTelegramLoyaltyTaskBody
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
-  | CompleteOnboardingLoyaltyTaskBody;
+  | CompleteOnboardingLoyaltyTaskBody
+  | TokenTaskBody
+  | NFTTokenTaskBody
+  | BlockchainUserTaskBody
+  | ValueHolderTaskBody;

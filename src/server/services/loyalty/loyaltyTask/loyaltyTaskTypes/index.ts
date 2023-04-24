@@ -1,16 +1,16 @@
-import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
-import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
-import { isMentionTwitterLoyaltyTask } from './mentionTwitterLoyaltyTask';
-import { isReTweetTwitterLoyaltyTask, isReTweetQuoteTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
-import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
-import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
-import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
-import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
-import { isEmailLoyaltyTask } from './emailLoyaltyTask';
-import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
-import { LoyaltyTask } from '../../../../../db/entity';
-import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
-import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
+import { isFulfilledLoyaltyTask } from "./fulfilledLoyaltyTask";
+import { isFollowTwitterLoyaltyTask } from "./followTwitterLoyaltyTask";
+import { isMentionTwitterLoyaltyTask } from "./mentionTwitterLoyaltyTask";
+import { isReTweetQuoteTwitterLoyaltyTask, isReTweetTwitterLoyaltyTask } from "./reTweetTwitterLoyaltyTask";
+import { isSuggestionLoyaltyTask } from "./suggestionLoyaltyTask";
+import { isMultipleSuggestionLoyaltyTask } from "./multipleSuggestionLoyaltyTask";
+import { isJoinDiscordLoyaltyTask } from "./joinDiscordLoyaltyTask";
+import { isRoleDiscordLoyaltyTask } from "./roleDiscordLoyaltyTask";
+import { isEmailLoyaltyTask } from "./emailLoyaltyTask";
+import { isPartnerLoyaltyTask } from "./partnerLoyaltyTask";
+import { LoyaltyTask } from "../../../../../db/entity";
+import { isJoinTelegramLoyaltyTask } from "./joinTelegramLoyaltyTask";
+import { LoyaltyTaskType } from "../../../../../shared/types/interfaces/loyalty";
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -63,6 +63,8 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.Partner:
       status = await isPartnerLoyaltyTask(investorId, loyaltyTask);
       break;
+    case LoyaltyTaskType.Token:
+      status
   }
   return status;
 };

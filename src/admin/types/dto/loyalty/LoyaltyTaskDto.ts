@@ -1,9 +1,13 @@
 import {
+  CreateBlockchainUserLoyaltyTaskDto,
   CreateCompletedOnboardingLoyaltyTaskDto,
   CreateFulfilledLoyaltyTaskDto,
+  CreateNFTokenLoyaltyTaskDto,
   CreatePartnerLoyaltyTaskDto,
   CreateReferralLinkLoyaltyTaskDto,
   CreateSignUpLoyaltyTaskDto,
+  CreateTokenLoyaltyTaskDto,
+  CreateValueHolderTaskBodyLoyaltyTaskDto,
   CreateVisitLinkLoyaltyTaskDto,
   CreateWatchVideoLoyaltyTaskDto,
   UpdateCompletedOnboardingLoyaltyTaskDto,
@@ -65,7 +69,11 @@ export type CreateLoyaltyTaskDto =
   | CreateJoinTelegramLoyaltyTaskDto
   | CreateSignUpLoyaltyTaskDto
   | CreateWatchVideoLoyaltyTaskDto
-  | CreateCompletedOnboardingLoyaltyTaskDto;
+  | CreateCompletedOnboardingLoyaltyTaskDto
+  | CreateTokenLoyaltyTaskDto
+  | CreateNFTokenLoyaltyTaskDto
+  | CreateBlockchainUserLoyaltyTaskDto
+  | CreateValueHolderTaskBodyLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateVisitLinkLoyaltyTaskDto
