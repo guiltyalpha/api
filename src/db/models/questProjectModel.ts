@@ -16,7 +16,7 @@ export class QuestProjectModel {
   getById(id: number) {
     return getRepository(QuestProject)
       .createQueryBuilder('questProject')
-      .leftJoinAndSelect('questProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('questProject.tasks', 'loyaltyTasks')
       .leftJoinAndSelect('questProject.partnerProjects', 'partnerProjects')
       .leftJoinAndSelect('questProject.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
@@ -27,7 +27,7 @@ export class QuestProjectModel {
   getByLinkTitle(linkTitle: string) {
     return getRepository(QuestProject)
       .createQueryBuilder('questProject')
-      .leftJoinAndSelect('questProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('questProject.tasks', 'loyaltyTasks')
       .leftJoinAndSelect('questProject.partnerProjects', 'partnerProjects')
       .leftJoinAndSelect('questProject.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
@@ -76,7 +76,7 @@ export class QuestProjectModel {
   getAllFull() {
     return getRepository(QuestProject)
       .createQueryBuilder('questProject')
-      .leftJoinAndSelect('questProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('questProject.tasks', 'loyaltyTasks')
       .leftJoinAndSelect('questProject.partnerProjects', 'partnerProjects')
       .leftJoinAndSelect('questProject.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
