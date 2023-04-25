@@ -1,5 +1,5 @@
 import { logger } from '../../logger';
-import { questProgressModel } from '../../../../db/models/v2/questProgress.model';
+import { questProgressModel } from '../../../../db/models/questProgressModel';
 const log = logger(__filename);
 
 export const writeCreatingDate = async () => {

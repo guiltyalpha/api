@@ -1,7 +1,7 @@
 import { getRepository, In } from 'typeorm';
 import { DateTime } from 'luxon';
 
-import { QuestProject, User, QuestProgress, QuestProjectProgress } from '../../db/entity';
+import { QuestProject, User, QuestProgress } from '../../db/entity';
 
 import {
   LoyaltyProjectStatisticsDto,
@@ -169,7 +169,7 @@ const loyaltyProjectStatisticsGenerate = (
 
   return loyaltyProjecstData;
 };
-const checkActivity = (progress: QuestProgress | QuestProjectProgress, periods) => {
+const checkActivity = (progress: QuestProgress, periods) => {
   const activity = {
     todayRange: false,
     prevDayRange: false,
@@ -225,4 +225,4 @@ const generateDatesPeriods = () => {
   };
 };
 
-const getCompletedTasks = (qpps: QuestProjectProgress[]) => qpps.filter((qpp) => !!qpp.completedAt);
+const getCompletedTasks = (qpps: QuestProgress[]) => qpps.filter((qpp) => !!qpp.completedAt);

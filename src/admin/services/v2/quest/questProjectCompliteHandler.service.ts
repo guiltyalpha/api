@@ -1,7 +1,7 @@
 import { referralInfoModel } from '../../../../db/models/referralInfoModel';
 
 import { updateReferralRanks } from '../../referral/updateReferralRanks';
-import { questProjectModel, QuestProjectModel } from '../../../../db/models/v2/questProjectModel.model';
+import { questProjectModel, QuestProjectModel } from '../../../../db/models';
 class QuestProjectCompileHandlerService {
   constructor(private readonly questProjectModel: QuestProjectModel) {}
   async handleCompletedLoyaltyProjects() {

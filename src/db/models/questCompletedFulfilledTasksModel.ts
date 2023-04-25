@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { QuestCompletedFulfilledTasks } from '../entity';
+import { QuestProgress } from '../entity';
 
 interface CreateQuestCompletedFulfilledTasksData {
   loyaltyTaskId: number;
@@ -9,19 +9,23 @@ interface CreateQuestCompletedFulfilledTasksData {
 }
 
 class QuestCompletedFulfilledTasksModel {
-  create(createQuestCompletedFulfilledTask: CreateQuestCompletedFulfilledTasksData) {
-    const questCompletedFulfilledTask = getRepository(QuestCompletedFulfilledTasks).create({
-      ...createQuestCompletedFulfilledTask,
-      completedAt: createQuestCompletedFulfilledTask.completedAt || new Date(),
-    });
-    return getRepository(QuestCompletedFulfilledTasks).save(questCompletedFulfilledTask);
+  async create(createQuestCompletedFulfilledTask: CreateQuestCompletedFulfilledTasksData) {
+    await getRepository(QuestProgress).update(
+      {
+        taskId: createQuestCompletedFulfilledTask.loyaltyTaskId,
+      },
+      {
+        completedAt: createQuestCompletedFulfilledTask.completedAt || new Date(),
+      },
+    );
+    return getRepository(QuestProgress).findOne({ taskId: createQuestCompletedFulfilledTask.loyaltyTaskId });
   }
 
   getByQuestProgressIdAndLoyaltyTaskId(questProgressId: number, loyaltyTaskId: number) {
-    return getRepository(QuestCompletedFulfilledTasks).findOne({
+    return getRepository(QuestProgress).findOne({
       where: {
-        questProgressId,
-        loyaltyTaskId,
+        id: questProgressId,
+        taskId: loyaltyTaskId,
       },
     });
   }

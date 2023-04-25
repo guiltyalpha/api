@@ -79,7 +79,7 @@ export class QuestService {
     const savedProject = await questProjectModel.create(questProjectEntity);
     if (data?.tasks && data?.tasks.length > 0) {
       data.tasks.forEach((taskData) => {
-        questTaskService.createQuestTask(savedProject.id, taskData);
+        this.questTaskService.createQuestTask(savedProject.id, taskData);
       });
     }
 

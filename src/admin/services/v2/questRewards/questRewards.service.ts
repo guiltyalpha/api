@@ -1,7 +1,7 @@
 import { rewardModel, tokenModel, tokenAmountModel } from '../../../../db/models';
 
 import { WrongParameterError } from '../../../errors';
-import { questProjectModel, QuestProjectModel } from '../../../../db/models/v2/questProjectModel.model';
+import { questProjectModel, QuestProjectModel } from '../../../../db/models';
 
 export class QuestRewardsService {
   constructor(private readonly questProjectModel: QuestProjectModel) {}

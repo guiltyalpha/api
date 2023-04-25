@@ -2,12 +2,8 @@ import { getRepository, Repository } from 'typeorm';
 import { QuestProject } from '../../db/entity';
 
 export class QuestProjectModel {
-  private readonly questProject: Repository<QuestProject>;
-  constructor() {
-    this.questProject = getRepository(QuestProject);
-  }
   getActive() {
-    return this.questProject
+    return getRepository(QuestProject)
       .createQueryBuilder('questProject')
       .where('questProject.claimingEndAt <= now()')
       .andWhere('questProject.tokensAmount > 0')
@@ -18,7 +14,7 @@ export class QuestProjectModel {
   }
 
   getById(id: number) {
-    return this.questProject
+    return getRepository(QuestProject)
       .createQueryBuilder('questProject')
       .leftJoinAndSelect('questProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('questProject.partnerProjects', 'partnerProjects')
@@ -29,7 +25,7 @@ export class QuestProjectModel {
   }
 
   getByLinkTitle(linkTitle: string) {
-    return this.questProject
+    return getRepository(QuestProject)
       .createQueryBuilder('questProject')
       .leftJoinAndSelect('questProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('questProject.partnerProjects', 'partnerProjects')
@@ -41,14 +37,14 @@ export class QuestProjectModel {
   }
 
   getByLinkTitleShort(linkTitle: string) {
-    return this.questProject
+    return getRepository(QuestProject)
       .createQueryBuilder('questProject')
       .where('questProject.linkTitle = :linkTitle', { linkTitle })
       .getOneOrFail();
   }
 
   getBySortOrder(sortOrder: number) {
-    return this.questProject
+    return getRepository(QuestProject)
       .createQueryBuilder('questProject')
       .where('questProject.sortOrder = :sortOrder', { sortOrder })
       .getOne();
@@ -56,7 +52,7 @@ export class QuestProjectModel {
 
   async incrementSortOrderForQuestProjects(startValue: number, endValue: number) {
     for (let currSortOrder = endValue - 1; currSortOrder >= startValue; currSortOrder--) {
-      await this.questProject.query(
+      await getRepository(QuestProject).query(
         `
         UPDATE loyalty_project
         SET "sortOrder" = "sortOrder" + 1
@@ -67,7 +63,7 @@ export class QuestProjectModel {
   }
 
   getAll() {
-    return this.questProject
+    return getRepository(QuestProject)
       .createQueryBuilder('questProject')
       .leftJoinAndSelect('questProject.partnerProjects', 'partnerProjects')
       .leftJoinAndSelect('questProject.rewards', 'rewards')
@@ -78,7 +74,7 @@ export class QuestProjectModel {
   }
 
   getAllFull() {
-    return this.questProject
+    return getRepository(QuestProject)
       .createQueryBuilder('questProject')
       .leftJoinAndSelect('questProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('questProject.partnerProjects', 'partnerProjects')
@@ -90,15 +86,15 @@ export class QuestProjectModel {
   }
 
   create(questProject: QuestProject) {
-    return this.questProject.save(questProject);
+    return getRepository(QuestProject).save(questProject);
   }
 
   update(questProject: QuestProject) {
-    return this.questProject.save(questProject);
+    return getRepository(QuestProject).save(questProject);
   }
 
   delete(id: number) {
-    return this.questProject.delete({
+    return getRepository(QuestProject).delete({
       id,
     });
   }

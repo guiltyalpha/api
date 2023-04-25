@@ -15,7 +15,6 @@ import { Partner } from './Partner';
 import { Event } from './Event';
 import { LoyaltyEvent } from './LoyaltyEvent';
 import { QuestProject } from './QuestProject';
-import { QuestProjectProgress } from './QuestProjectProgress';
 import { AnalyticsEvent } from './AnalyticsEvent';
 import { BrowserData } from './BrowserData';
 import { PersonalData } from './PersonalData';
@@ -40,7 +39,6 @@ import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { PartnerProject } from './PartnerProject';
 import { QuestProgress } from './QuestProgress';
-import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
@@ -70,7 +68,6 @@ export const entities = [
   Event,
   LoyaltyEvent,
   QuestProject,
-  QuestProjectProgress,
   QuestTask,
   Localization,
   AnalyticsEvent,
@@ -94,7 +91,6 @@ export const entities = [
   TwoFactorCodeSendHistory,
   PartnerProject,
   QuestProgress,
-  QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
@@ -123,7 +119,6 @@ export {
   Partner,
   LoyaltyEvent,
   QuestProject,
-  QuestProjectProgress,
   QuestTask,
   Localization,
   AnalyticsEvent,
@@ -148,7 +143,6 @@ export {
   TwoFactorCodeSendHistory,
   PartnerProject,
   QuestProgress,
-  QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,

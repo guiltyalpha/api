@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { QuestTaskType, QuestTaskBody } from '../../shared/types/interfaces/loyalty';
 import { QuestProject } from './QuestProject';
-import { QuestProjectProgress } from './QuestProjectProgress';
+import { QuestProgress } from './QuestProgress';
 
 @Entity()
 export class QuestTask {
@@ -35,15 +35,24 @@ export class QuestTask {
   })
   body!: QuestTaskBody;
 
-  @OneToMany(() => QuestProjectProgress, (lpp) => lpp.questProject)
-  questProjectProgresses!: QuestProjectProgress[];
+  @OneToMany(() => QuestProgress, (lpp) => lpp.questProject)
+  questProjectProgresses!: QuestProgress[];
 
-  @OneToMany(() => QuestProjectProgress, (qp) => qp.questProject)
-  questProgresses!: QuestProjectProgress[];
+  @OneToMany(() => QuestProgress, (qp) => qp.questProject)
+  questProgresses!: QuestProgress[];
 
   @ManyToOne(() => QuestProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   project!: QuestProject;
   @Column({ nullable: false })
   projectId!: number;
+
+  // @OneToMany(() => Suggestion, (s) => s.investor)
+  // suggestions!: Suggestion[];
+  //
+  // @OneToMany(() => QuestCompletedFulfilledTasks, (s) => s.questProgress)
+  // questCompletedFulfilledTasks?: QuestCompletedFulfilledTasks[];
+  //
+  // @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
+  // questCompletedTwitterTasks?: QuestCompletedTwitterUnlimitedTasks[];
 }

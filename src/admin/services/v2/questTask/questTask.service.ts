@@ -1,22 +1,22 @@
 import { QuestTaskBody } from '../../../../db/entity/v2/QuestTaskBody';
-import { QuestTaskEntity } from '../../../../db/entity/v2/QuestTask.entity';
+import { QuestTask } from '../../../../db/entity/QuestTask';
 import { WrongParameterError } from '../../../errors';
 import { getRepository } from 'typeorm';
 import { Repository } from 'typeorm/repository/Repository';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
-import { QuestProjectEntity } from '../../../../db/entity/v2/QuestProject.entity';
+import { QuestProject } from '../../../../db/entity/QuestProject';
 import { CreateQuestTaskDto } from '../../../dto/questTaskBody.dto';
 import { questService, QuestService } from '../quest/quest.service';
 import { QuestTaskType } from '../../../types/interfaces/loyalty';
 
 export class QuestTaskService {
   constructor(
-    private readonly questTaskEntity: Repository<QuestTaskEntity>,
-    private readonly questProjectEntity: Repository<QuestProjectEntity>,
+    private readonly QuestTask: Repository<QuestTask>,
+    private readonly QuestProject: Repository<QuestProject>,
     private readonly questService: QuestService,
   ) {}
 
-  questTaskMapping(task: QuestTaskEntity, data) {
+  questTaskMapping(task: QuestTask, data) {
     task.title = data.title;
     task.points = data.points;
     task.startAt = data.startAt || null;
@@ -31,7 +31,7 @@ export class QuestTaskService {
     return task;
   }
 
-  questTaskBodyMapping(aTask: QuestTaskEntity) {
+  questTaskBodyMapping(aTask: QuestTask) {
     const fields = this.bodyMapping(aTask.type, aTask.body);
 
     return {
@@ -117,7 +117,7 @@ export class QuestTaskService {
     }
   }
 
-  async createQuestTask(questProjectId: QuestProjectEntity['id'], createTaskDto: CreateQuestTaskDto) {
+  async createQuestTask(questProjectId: QuestProject['id'], createTaskDto: CreateQuestTaskDto) {
     const questProject = await this.questService.getQuestProject(questProjectId);
     if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
@@ -138,24 +138,24 @@ export class QuestTaskService {
 
     const questTask = this.dataToquestTask(createTaskDto);
     questTask.projectId = questProjectId;
-    const savedLoyaltyProject = await this.questTaskEntity.save(questTask);
+    const savedLoyaltyProject = await this.QuestTask.save(questTask);
 
     return { taskId: savedLoyaltyProject.id };
   }
 
   async getPartnerLinkTitle(partnerId: number) {
-    const questProject = await this.questProjectEntity.findOne(partnerId);
+    const questProject = await this.QuestProject.findOne(partnerId);
     if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
     return questProject.linkTitle;
   }
 
   dataToquestTask(createTaskDto: CreateQuestTaskDto) {
-    return this.questTaskMapping(new QuestTaskEntity(), createTaskDto);
+    return this.questTaskMapping(new QuestTask(), createTaskDto);
   }
 
   async updateQuestTask(
-    questProjectId: QuestProjectEntity['id'],
-    questTasId: QuestTaskEntity['id'],
+    questProjectId: QuestProject['id'],
+    questTasId: QuestTask['id'],
     updateTaskDto: CreateQuestTaskDto,
   ) {
     const questTas = await this.getQuestTaskWithBody(questProjectId, questTasId);
@@ -172,14 +172,14 @@ export class QuestTaskService {
 
     const updatedquestTask = this.questTaskMapping(questTas, { ...questTas, ...questTas.body, ...updateTaskDto });
 
-    return this.questTaskEntity.save(updatedquestTask);
+    return this.QuestTask.save(updatedquestTask);
   }
 
-  async getQuestTasks(questProjectId: QuestProjectEntity['id']) {
+  async getQuestTasks(questProjectId: QuestProject['id']) {
     const questProject = await this.questService.getQuestProject(questProjectId);
     if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
-    const questTass = await this.questTaskEntity.find({
+    const questTass = await this.QuestTask.find({
       where: {
         questProjectId,
       },
@@ -188,17 +188,17 @@ export class QuestTaskService {
     return questTass.map((aTask) => this.questTaskBodyMapping(aTask));
   }
 
-  async getQuestTask(questProjectId: QuestProjectEntity['id'], questTasId: QuestTaskEntity['id']) {
+  async getQuestTask(questProjectId: QuestProject['id'], questTasId: QuestTask['id']) {
     const questTas = await this.getQuestTaskWithBody(questProjectId, questTasId);
 
     return this.questTaskBodyMapping(questTas);
   }
 
-  async getQuestTaskWithBody(questProjectId: QuestProjectEntity['id'], questTaskId: QuestTaskEntity['id']) {
+  async getQuestTaskWithBody(questProjectId: QuestProject['id'], questTaskId: QuestTask['id']) {
     const questProject = await this.questService.getQuestProject(questProjectId);
     if (!questProject) throw new WrongParameterError(`questProject doesn't exist`);
 
-    const questTas = await this.questTaskEntity.findOne({
+    const questTas = await this.QuestTask.findOne({
       where: {
         questProjectId,
         id: questTaskId,
@@ -225,14 +225,14 @@ export class QuestTaskService {
     return isValidBody;
   }
 
-  async deleteQuestTask(questProjectId: QuestProjectEntity['id'], questTaskId: QuestTaskEntity['id']) {
+  async deleteQuestTask(questProjectId: QuestProject['id'], questTaskId: QuestTask['id']) {
     const questTas = await this.getQuestTask(questProjectId, questTaskId);
-    return this.questTaskEntity.delete(questTas.id);
+    return this.QuestTask.delete(questTas.id);
   }
 }
 
 export const questTaskService = new QuestTaskService(
-  getRepository(QuestTaskEntity),
-  getRepository(QuestProjectEntity),
+  getRepository(QuestTask),
+  getRepository(QuestProject),
   questService,
 );

@@ -10,7 +10,7 @@ interface CreateSuggestion {
 }
 
 class SuggestionsModel {
-  create(createSuggestion: CreateSuggestion) {
+  async create(createSuggestion: CreateSuggestion) {
     const suggestion = getRepository(Suggestion).create(createSuggestion);
     return getRepository(Suggestion).save(suggestion);
   }

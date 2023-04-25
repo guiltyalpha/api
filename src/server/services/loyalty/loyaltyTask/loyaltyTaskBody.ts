@@ -2,11 +2,9 @@ import crypto from 'crypto';
 
 import {
   QuestTask,
-  QuestCompletedFulfilledTasks,
   QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
-  Suggestion,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import { AdditionalProgram, QuestTaskType } from '../../../types/interfaces/loyalty';
@@ -29,17 +27,17 @@ export class QuestTaskBodyService {
     switch (loyaltyTask.type) {
       case QuestTaskType.OpenAnswerTask:
         return {
-          ...this.fulfilledTaskBody(loyaltyTask.body, completedTask as QuestCompletedFulfilledTasks),
+          ...this.fulfilledTaskBody(loyaltyTask.body, completedTask),
           description: loyaltyTask.description,
         };
       case QuestTaskType.OpenQuiz:
         return {
-          ...(await this.suggestionTaskBody(loyaltyTask.body, completedTask as Suggestion)),
+          ...(await this.suggestionTaskBody(loyaltyTask.body, completedTask)),
           description: loyaltyTask.body,
         };
       case QuestTaskType.Email:
         return {
-          ...(await this.emailTaskBody(loyaltyTask.body, completedTask as Suggestion)),
+          ...(await this.emailTaskBody(loyaltyTask.body, completedTask)),
           description: loyaltyTask.body,
         };
       case QuestTaskType.ReferralLink:
@@ -62,7 +60,7 @@ export class QuestTaskBodyService {
     }
   }
 
-  fulfilledTaskBody(body: QuestTaskBody, completedTask: QuestCompletedFulfilledTasks | undefined) {
+  fulfilledTaskBody(body: QuestTaskBody, completedTask) {
     if (completedTask) {
       return {
         answer: completedTask.answer,
@@ -73,7 +71,7 @@ export class QuestTaskBodyService {
     return {};
   }
 
-  async suggestionTaskBody(body: QuestTaskBody, completedTask: Suggestion | undefined) {
+  async suggestionTaskBody(body: QuestTaskBody, completedTask) {
     if (!completedTask) {
       return {};
     }
@@ -85,7 +83,7 @@ export class QuestTaskBodyService {
     };
   }
 
-  async emailTaskBody(body: QuestTaskBody, completedTask: Suggestion | undefined) {
+  async emailTaskBody(body: QuestTaskBody, completedTask) {
     if (!completedTask) {
       return {};
     }

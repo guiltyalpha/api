@@ -2,7 +2,7 @@ import { logger } from '../../logger';
 import { QuestCompletedTwitterUnlimitedTasks } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
-import { questProgressModel, QuestProgressModel } from '../../../../db/models/v2/questProgress.model';
+import { questProgressModel, QuestProgressModel } from '../../../../db/models/questProgressModel';
 
 const log = logger(__filename);
 

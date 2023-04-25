@@ -1,6 +1,6 @@
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
-import { questProjectModel, QuestProjectModel } from '../../../db/models/v2/questProjectModel.model';
-import { questProgressModel } from '../../../db/models/v2/questProgress.model';
+import { questProjectModel, QuestProjectModel } from '../../../db/models/questProjectModel';
+import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
 import { QuestProject } from '../../../db/entity';
 
@@ -26,7 +26,7 @@ class QuestProjectScoreboardService {
     investorId: number | undefined,
     { usePagination, pageSize, page }: IPaginationQuery,
   ): Promise<LoyaltyProjectsScoreboardResponse> {
-    const questProgresses = await questProgressModel.getByProjectIdWithUserAndOrderWithPagination(
+    const questProgresses = await questProgressModel.getByProjectIdWithInvestorAndOrderWithPagination(
       QuestProject.id,
       page as number,
       pageSize as number,

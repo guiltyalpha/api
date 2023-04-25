@@ -10,10 +10,9 @@ import {
 
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
-import { QuestProjectProgress } from './QuestProjectProgress';
+import { QuestProgress } from './QuestProgress';
 import { TwitterUser } from './TwitterUser';
 import { encrypt } from '../helpers';
-import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
 import { ReferralInfo } from './ReferralInfo';
@@ -25,10 +24,9 @@ import { EmailUser } from './EmailUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
-import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
 
-@Entity()
+@Entity({ name: 'user' })
 export class User {
   @PrimaryGeneratedColumn()
   id!: number;
@@ -65,14 +63,8 @@ export class User {
   @OneToMany(() => Participation, (c) => c.investor)
   participation?: Participation[];
 
-  @OneToMany(() => QuestProjectProgress, (lpp) => lpp.user)
-  loyaltyProjectProgresses!: QuestProjectProgress[];
-
-  @OneToMany(() => QuestProgress, (qp) => qp.user)
-  questProgresses!: QuestProgress[];
-
-  @OneToMany(() => Suggestion, (s) => s.investor)
-  suggestions!: Suggestion[];
+  @OneToMany(() => QuestProgress, (lpp) => lpp.user)
+  loyaltyProjectProgresses!: QuestProgress[];
 
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
