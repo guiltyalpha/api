@@ -52,7 +52,7 @@ export class InitRefactor21682434084479 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questProjectId" integer`);
         await queryRunner.query(`ALTER TABLE "participation" ADD CONSTRAINT "FK_312794cb4d910fa6c7697f15382" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "quest_task" ADD CONSTRAINT "FK_4eee503484470041147d0ce8743" FOREIGN KEY ("projectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-        await queryRunner.query(`ALTER TABLE "tokens_storage" ADD CONSTRAINT "FK_3bf7a59c50b819a0c170f5548ea" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        // await queryRunner.query(`ALTER TABLE "tokens_storage" ADD CONSTRAINT "FK_3bf7a59c50b819a0c170f5548ea" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "tokens_storage_history" ADD CONSTRAINT "FK_7c4ddccf486c15ccdae4c53acf9" FOREIGN KEY ("loyaltyProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "reward" ADD CONSTRAINT "FK_0ea592481b8d51493bdc7acf907" FOREIGN KEY ("loyaltyProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "trending_loyalty_projects" ADD CONSTRAINT "FK_343ea61a32a518941ff5cef0cef" FOREIGN KEY ("loyaltyProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
