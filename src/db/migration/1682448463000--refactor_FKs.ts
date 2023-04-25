@@ -29,7 +29,7 @@ export class RefactorFKsDb1682441172889 implements MigrationInterface {
     await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c3b849b4678fbfeaf1fbfae6b2c"`);
     await queryRunner.query(`ALTER TABLE "suggestion" DROP CONSTRAINT "FK_c45a4dcc1fce4d832321b6a1237"`);
     await queryRunner.query(`ALTER TABLE "quest_completed_tasks" DROP CONSTRAINT "FK_77851de67acd91d94488ea85a9e"`);
-    await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" SET `);
+    // await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" SET `);
     await queryRunner.query(`ALTER TABLE "participation" ADD CONSTRAINT "FK_312794cb4d910fa6c7697f15382" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     // await queryRunner.query(`ALTER TABLE "quest_task" ADD CONSTRAINT "FK_4eee503484470041147d0ce8743" FOREIGN KEY ("projectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     await queryRunner.query(`ALTER TABLE "tokens_storage" ADD CONSTRAINT "FK_3bf7a59c50b819a0c170f5548ea" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
