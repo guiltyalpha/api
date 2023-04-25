@@ -41,9 +41,9 @@ export class InitRefactor21682434084479 implements MigrationInterface {
         await queryRunner.query(`CREATE INDEX "IDX_284132ec8b1801a20c6563dba9" ON "quest_project_partner_projects_partner_project" ("partnerProjectId") `);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "loyaltyProjectId"`);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "investorId"`);
-        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questId" integer NOT NULL`);
-        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "userId" integer NOT NULL`);
-        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "taskId" integer NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questId" integer`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "userId" integer`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "taskId" integer`);
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "earnedAdditionalPoints" numeric NOT NULL DEFAULT '0'`);
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "pointsPerLike" numeric NOT NULL DEFAULT '0'`);
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "pointsPerRetweet" numeric NOT NULL DEFAULT '0'`);
