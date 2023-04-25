@@ -62,9 +62,6 @@ export const getLoyaltyProjects = async (
 
   const questProgressByInvestor = investor
     ? await questProgressModel.getByInvestorIdWithRelations(investor.id, [
-        'questCompletedTasks',
-        'questCompletedFulfilledTasks',
-        'suggestions',
         'questCompletedTwitterUnlimitedTasks',
       ])
     : [];
@@ -152,7 +149,7 @@ export const getLoyaltyProject = async (
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
+      ['questCompletedTwitterUnlimitedTasks'],
     );
 
     const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);

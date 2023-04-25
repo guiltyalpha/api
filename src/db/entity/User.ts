@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -50,6 +51,10 @@ export class User {
     nullable: true,
   })
   username!: string | null;
+
+  @OneToMany(() => QuestProgress, (qp) => qp.userId)
+  @JoinColumn()
+  questProgresses: QuestProgress;
 
   @CreateDateColumn()
   createdAt!: Date;
