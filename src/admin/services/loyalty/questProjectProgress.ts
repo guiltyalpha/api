@@ -1,4 +1,4 @@
-import { getRepository, Repository } from 'typeorm';
+import { getRepository } from 'typeorm';
 
 import { QuestProgress } from '../../../db/entity';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
@@ -6,12 +6,10 @@ import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../../shared/crypto';
 
 export class QuestProjectProgressService {
-  constructor(private readonly questProgress: Repository<QuestProgress>) {}
-
   async getQuestProjectProgresses(id) {
     let users: any[] = [];
 
-    const progresses = await this.questProgress.find({
+    const progresses = await getRepository(QuestProgress).find({
       where: { loyaltyProjectId: id },
       relations: ['user', 'suggestions'],
     });
@@ -54,4 +52,4 @@ export class QuestProjectProgressService {
   }
 }
 
-export const questProjectProgressService = new QuestProjectProgressService(getRepository(QuestProgress));
+export const questProjectProgressService = new QuestProjectProgressService();
