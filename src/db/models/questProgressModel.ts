@@ -47,7 +47,6 @@ export class QuestProgressModel {
       .createQueryBuilder('questProgress')
       .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
       .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
-      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
       .where('twitterTasks.unlimitedEndAt > NOW()')
       .getMany();
@@ -58,13 +57,7 @@ export class QuestProgressModel {
       where: {
         loyaltyProjectId,
       },
-      relations: [
-        'investor',
-        'questCompletedTasks',
-        'questCompletedFulfilledTasks',
-        'suggestions',
-        'questCompletedTwitterUnlimitedTasks',
-      ],
+      relations: ['user'],
       order: {
         earnedPoints: 'DESC',
         updatedDate: 'ASC',
@@ -81,11 +74,7 @@ export class QuestProgressModel {
     const queryBuilder = getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
-      .leftJoinAndSelect('questProgress.investor', 'investor')
-      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
-      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
-      .leftJoinAndSelect('questProgress.suggestions', 'suggestions')
-      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .leftJoinAndSelect('questProgress.user', 'investor')
       .orderBy('questProgress.earnedPoints', 'DESC')
       .addOrderBy('questProgress.updatedDate', 'ASC');
 
@@ -115,7 +104,7 @@ export class QuestProgressModel {
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
-      .select('questProgress.loyaltyProjectId')
+      .select('questProgress.questProjectId')
       .addSelect('count(questProgress.id)')
       .where(`questProgress.loyaltyProjectId IN (${loyaltyProjectIds})`)
       .andWhere(`questProgress.createdDate > now() - interval '${days} DAYS'`)
@@ -124,12 +113,7 @@ export class QuestProgressModel {
   }
 
   getWithRelations() {
-    return getRepository(QuestProgress)
-      .createQueryBuilder('questProgress')
-      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
-      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
-      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
-      .getMany();
+    return getRepository(QuestProgress).createQueryBuilder('questProgress').getMany();
   }
 
   create(createQuestProgress: CreateQuestProgress) {

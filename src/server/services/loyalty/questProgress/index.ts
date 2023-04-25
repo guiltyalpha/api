@@ -17,8 +17,6 @@ export const saveQuestProgress = async (investor: User, loyaltyTask: QuestTask, 
 
   return await questProgressModel.getByInvestorIdAndProjectIdWithRelations(investor.id, loyaltyTask.projectId, [
     'questCompletedTasks',
-    'questCompletedFulfilledTasks',
-    'suggestions',
     'questCompletedTwitterUnlimitedTasks',
   ]);
 };

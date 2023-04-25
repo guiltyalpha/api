@@ -4,7 +4,6 @@ import { Connection, In } from 'typeorm';
 import {
   User,
   QuestProject,
-  QuestProjectProgress,
   QuestTask,
   Token,
   Reward,
