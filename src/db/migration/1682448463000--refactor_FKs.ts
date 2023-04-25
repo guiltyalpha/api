@@ -56,7 +56,7 @@ export class RefactorFKsDb1682441172889 implements MigrationInterface {
     // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_3c3e6d88ccc72c68ca8573e82fa" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_c3b849b4678fbfeaf1fbfae6b2c" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     // await queryRunner.query(`ALTER TABLE "suggestion" ADD CONSTRAINT "FK_c45a4dcc1fce4d832321b6a1237" FOREIGN KEY ("loyaltyProjectProgressId") REFERENCES "quest_progress"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-    await queryRunner.query(`ALTER TABLE "quest_completed_tasks" ADD CONSTRAINT "FK_77851de67acd91d94488ea85a9e" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+    // await queryRunner.query(`ALTER TABLE "quest_completed_tasks" ADD CONSTRAINT "FK_77851de67acd91d94488ea85a9e" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     // await queryRunner.query(`ALTER TABLE "quest_project_partner_projects_partner_project" ADD CONSTRAINT "FK_77283dd1d33a13dce53966317bb" FOREIGN KEY ("questProjectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE CASCADE`);
     // await queryRunner.query(`ALTER TABLE "quest_project_partner_projects_partner_project" ADD CONSTRAINT "FK_284132ec8b1801a20c6563dba9b" FOREIGN KEY ("partnerProjectId") REFERENCES "partner_project"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
   }
