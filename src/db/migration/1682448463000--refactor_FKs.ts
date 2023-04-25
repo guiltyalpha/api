@@ -49,7 +49,7 @@ export class RefactorFKsDb1682441172889 implements MigrationInterface {
     await queryRunner.query(`ALTER TABLE "email_user" ADD CONSTRAINT "FK_4a7c1146366a5066a71e5b87ce1" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     await queryRunner.query(`ALTER TABLE "two_factor_auth" ADD CONSTRAINT "FK_293b6d96f974a983b1a465f5f95" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     await queryRunner.query(`ALTER TABLE "two_factor_code_send_history" ADD CONSTRAINT "FK_f8f581ca11470b50f1efdc282ee" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
-    await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" ADD CONSTRAINT "FK_6221d374f6ea46431ca2cad44f8" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+    // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" ADD CONSTRAINT "FK_6221d374f6ea46431ca2cad44f8" FOREIGN KEY ("loyaltyTaskId") REFERENCES "quest_task"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     // await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" ADD CONSTRAINT "FK_418844a22b54b7e815f5ba589b1" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     await queryRunner.query(`ALTER TABLE "phone_user" ADD CONSTRAINT "FK_593e759ff2381c92f61b118a392" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
     await queryRunner.query(`ALTER TABLE "candidate" ADD CONSTRAINT "FK_ecdeaaeaacb36efd2f8c36b0640" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
