@@ -33,10 +33,10 @@ export class InitRefactorDb1682441172889 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "twitter_user" RENAME CONSTRAINT "REL_a06b29eca647894493219871ff" TO "UQ_7d673244a5384aa7a51f7fb22be"`);
         await queryRunner.query(`ALTER TABLE "quest_completed_twitter_unlimited_tasks" RENAME COLUMN "investorId" TO "userId"`);
         await queryRunner.query(`CREATE TYPE "public"."quest_task_type_enum" AS ENUM('signUp', 'watchVideo', 'completedOnboarding', 'email', 'OpenAnswerTask', 'visitLink', 'referralLink', 'followTwitter', 'reTweetTwitter', 'quoteReTweetTwitter', 'mentionTwitter', 'roleDiscord', 'joinDiscord', 'joinTelegram', 'openQuiz', 'partnerQuest')`);
-        await queryRunner.query(`CREATE TABLE "quest_task" ("id" SERIAL NOT NULL, "title" character varying NOT NULL, "points" numeric NOT NULL, "startAt" TIMESTAMP, "endAt" TIMESTAMP, "type" "public"."quest_task_type_enum" NOT NULL, "description" character varying, "body" jsonb NOT NULL, "projectId" integer NOT NULL, CONSTRAINT "PK_7c35dfd2f8deb2f9d8fdb029e8d" PRIMARY KEY ("id"))`);
-        await queryRunner.query(`CREATE TABLE "quest_project" ("id" SERIAL NOT NULL, "linkTitle" character varying, "title" character varying, "shortDescription" character varying, "localizationId" character varying, "projectName" character varying NOT NULL, "backgroundImage" character varying, "previewImage" character varying, "projectDescription" character varying NOT NULL DEFAULT '', "socialDescription" character varying NOT NULL DEFAULT '', "sortOrder" numeric, "startAt" TIMESTAMP, "endAt" TIMESTAMP, "claimingStartAt" TIMESTAMP, "claimingEndAt" TIMESTAMP, "tokensAmount" numeric NOT NULL DEFAULT '0', "complited" boolean NOT NULL DEFAULT false, "featured" boolean NOT NULL DEFAULT true, "preview_img" character varying, "visible" boolean NOT NULL DEFAULT true, CONSTRAINT "UQ_3fa3a01275a53c933e9afd71991" UNIQUE ("linkTitle"), CONSTRAINT "UQ_3d4d5f9b65e51da8cb00e971ee1" UNIQUE ("sortOrder"), CONSTRAINT "PK_47e1a092079c761496efd03dd1b" PRIMARY KEY ("id"))`);
-        await queryRunner.query(`CREATE TABLE "user" ("id" SERIAL NOT NULL, "analytics_id" character varying NOT NULL DEFAULT uuid_generate_v4(), "wallet" character varying, "username" character varying, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "UQ_23e622f18cec061f740c403ff75" UNIQUE ("analytics_id"), CONSTRAINT "UQ_5f6f511ea673346697a431de82a" UNIQUE ("wallet"), CONSTRAINT "UQ_78a916df40e02a9deb1c4b75edb" UNIQUE ("username"), CONSTRAINT "PK_cace4a159ff9f2512dd42373760" PRIMARY KEY ("id"))`);
-        await queryRunner.query(`CREATE TABLE "quest_project_partner_projects_partner_project" ("questProjectId" integer NOT NULL, "partnerProjectId" integer NOT NULL, CONSTRAINT "PK_58bd1023cea3aac017996e3fa6f" PRIMARY KEY ("questProjectId", "partnerProjectId"))`);
+        await queryRunner.query(`CREATE TABLE "quest_task" ("id" SERIAL, "title" character varying, "points" numeric, "startAt" TIMESTAMP, "endAt" TIMESTAMP, "type" "public"."quest_task_type_enum" , "description" character varying, "body" jsonb, "projectId" integer , CONSTRAINT "PK_7c35dfd2f8deb2f9d8fdb029e8d" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "quest_project" ("id" SERIAL, "linkTitle" character varying, "title" character varying, "shortDescription" character varying, "localizationId" character varying, "projectName" character varying, "backgroundImage" character varying, "previewImage" character varying, "projectDescription" character varying  DEFAULT '', "socialDescription" character varying  DEFAULT '', "sortOrder" numeric, "startAt" TIMESTAMP, "endAt" TIMESTAMP, "claimingStartAt" TIMESTAMP, "claimingEndAt" TIMESTAMP, "tokensAmount" numeric  DEFAULT '0', "complited" boolean  DEFAULT false, "featured" boolean  DEFAULT true, "preview_img" character varying, "visible" boolean  DEFAULT true, CONSTRAINT "UQ_3fa3a01275a53c933e9afd71991" UNIQUE ("linkTitle"), CONSTRAINT "UQ_3d4d5f9b65e51da8cb00e971ee1" UNIQUE ("sortOrder"), CONSTRAINT "PK_47e1a092079c761496efd03dd1b" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "user" ("id" SERIAL, "analytics_id" character varying  DEFAULT uuid_generate_v4(), "wallet" character varying, "username" character varying, "createdAt" TIMESTAMP  DEFAULT now(), "updatedAt" TIMESTAMP  DEFAULT now(), CONSTRAINT "UQ_23e622f18cec061f740c403ff75" UNIQUE ("analytics_id"), CONSTRAINT "UQ_5f6f511ea673346697a431de82a" UNIQUE ("wallet"), CONSTRAINT "UQ_78a916df40e02a9deb1c4b75edb" UNIQUE ("username"), CONSTRAINT "PK_cace4a159ff9f2512dd42373760" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "quest_project_partner_projects_partner_project" ("questProjectId" integer , "partnerProjectId" integer , CONSTRAINT "PK_58bd1023cea3aac017996e3fa6f" PRIMARY KEY ("questProjectId", "partnerProjectId"))`);
         await queryRunner.query(`CREATE INDEX "IDX_77283dd1d33a13dce53966317b" ON "quest_project_partner_projects_partner_project" ("questProjectId") `);
         await queryRunner.query(`CREATE INDEX "IDX_284132ec8b1801a20c6563dba9" ON "quest_project_partner_projects_partner_project" ("partnerProjectId") `);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "investorId"`);
@@ -48,9 +48,9 @@ export class InitRefactorDb1682441172889 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "pointsPerLike" numeric DEFAULT '0'`);
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "pointsPerRetweet" numeric DEFAULT '0'`);
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "completedAt" TIMESTAMP`);
-        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "body" jsonb NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "body" jsonb `);
         await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questProjectId" integer`);
-        // await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" SET NOT NULL`);
+        // await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" SET `);
         await queryRunner.query(`ALTER TABLE "participation" ADD CONSTRAINT "FK_312794cb4d910fa6c7697f15382" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "quest_task" ADD CONSTRAINT "FK_4eee503484470041147d0ce8743" FOREIGN KEY ("projectId") REFERENCES "quest_project"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
         await queryRunner.query(`ALTER TABLE "tokens_storage" ADD CONSTRAINT "FK_3bf7a59c50b819a0c170f5548ea" FOREIGN KEY ("investorId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
@@ -112,7 +112,7 @@ export class InitRefactorDb1682441172889 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "tokens_storage" DROP CONSTRAINT "FK_3bf7a59c50b819a0c170f5548ea"`);
         await queryRunner.query(`ALTER TABLE "quest_task" DROP CONSTRAINT "FK_4eee503484470041147d0ce8743"`);
         await queryRunner.query(`ALTER TABLE "participation" DROP CONSTRAINT "FK_312794cb4d910fa6c7697f15382"`);
-        await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" DROP NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "localization" ALTER COLUMN "fieldType" DROP `);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "questProjectId"`);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "body"`);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "completedAt"`);
@@ -122,8 +122,8 @@ export class InitRefactorDb1682441172889 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "taskId"`);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "userId"`);
         await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "questId"`);
-        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "loyaltyProjectId" integer NOT NULL`);
-        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "investorId" integer NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "loyaltyProjectId" integer `);
+        await queryRunner.query(`ALTER TABLE "quest_progress" ADD "investorId" integer `);
         await queryRunner.query(`DROP INDEX "public"."IDX_284132ec8b1801a20c6563dba9"`);
         await queryRunner.query(`DROP INDEX "public"."IDX_77283dd1d33a13dce53966317b"`);
         await queryRunner.query(`DROP TABLE "quest_project_partner_projects_partner_project"`);
