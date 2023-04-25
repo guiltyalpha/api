@@ -1,7 +1,7 @@
 import { getConfig } from '../../../config';
-import { questProgressModel } from '../../../../db/models/v2/questProgress.model';
+import { questProgressModel } from '../../../../db/models/questProgressModel';
 import { trendingLoyaltyProjectsModel } from '../../../../db/models/tradingLoyaltyProjectsModel';
-import { questProjectModel } from '../../../../db/models/v2/questProjectModel.model';
+import { questProjectModel } from '../../../../db/models/questProjectModel';
 
 const { TRENDING_DATES, TRENDING_TOP_RECORDS } = getConfig();
 

@@ -3,7 +3,6 @@ import { SuggestionStatus } from '../../shared/types/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
 import { User } from './User';
-import { QuestProjectProgress } from './QuestProjectProgress';
 import { QuestTask } from './QuestTask';
 import { QuestProgress } from './QuestProgress';
 
@@ -39,9 +38,9 @@ export class Suggestion {
   @Column({ nullable: true })
   loyaltyTaskId!: number;
 
-  @ManyToOne(() => QuestProjectProgress, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => QuestProgress, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  loyaltyProjectProgress: QuestProjectProgress;
+  loyaltyProjectProgress: QuestProgress;
   @Column({ nullable: true })
   loyaltyProjectProgressId: number;
 

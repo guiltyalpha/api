@@ -1,6 +1,6 @@
 import { getRepository, In } from 'typeorm';
 
-import { QuestProjectProgress, User, QuestTask, QuestProgress } from '../../../db/entity';
+import { User, QuestTask, QuestProgress } from '../../../db/entity';
 import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, QuestTaskType } from '../../types/interfaces/loyalty';
 import { questProgramProgressModel } from '../../../db/models/questProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from '../../helpers';
@@ -17,7 +17,7 @@ export const transferOldLoyaltyProgress = async (oldInvestor: User, newInvestor:
   });
 };
 
-export const undoneActiveTasksWithAdditionalProgram = async (progress: QuestProjectProgress) => {
+export const undoneActiveTasksWithAdditionalProgram = async (progress: QuestProgress) => {
   let isChanged = false;
   const progressWithTasksForUndone = progress.body.completedTasks.filter(
     (clt) => clt.body?.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),

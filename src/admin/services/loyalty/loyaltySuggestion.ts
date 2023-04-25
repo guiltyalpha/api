@@ -1,10 +1,9 @@
 import { getRepository, In } from 'typeorm';
 
-import { Suggestion, QuestProjectProgress } from '../../../db/entity';
+import { Suggestion, QuestProgress } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
 import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
 import { SuggestionStatus } from '../../types/interfaces/loyalty';
-import { MultipleSuggestionLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { convertToCSV } from '../../helpers';
 
 export const getLoyaltySuggestions = async () => {
@@ -47,7 +46,7 @@ export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSu
       id: In(ids),
       status: SuggestionStatus.OnReview,
     },
-    relations: ['loyaltyProjectProgress', 'loyaltyTask'],
+    relations: ['questProgress', 'loyaltyTask'],
   });
 
   const updatedSuggestions = suggestions.map((anSuggestion) => {
@@ -61,7 +60,7 @@ export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSu
 
   await getRepository(Suggestion).save(updatedSuggestions);
 
-  const loyaltyProjectProgressList = [] as QuestProjectProgress[];
+  const loyaltyProjectProgressList = [] as QuestProgress[];
 
-  await getRepository(QuestProjectProgress).save(loyaltyProjectProgressList);
+  await getRepository(QuestProgress).save(loyaltyProjectProgressList);
 };

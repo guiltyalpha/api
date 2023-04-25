@@ -49,7 +49,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     referralInfo: referralInfo,
     wallet: investor.wallet || null,
     investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: calculateActiveQuests(investor.questProgresses),
+    activeQuests: calculateActiveQuests(investor.loyaltyProjectProgresses),
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
@@ -64,7 +64,7 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
     isReferral: isReferal(investor.referralInfo),
     referralCode: investor.referralInfo.referrer?.code || null,
     investorId: investor.id,
-    totalQuests: calculateTotalQuests(investor.questProgresses),
+    totalQuests: calculateTotalQuests(investor.loyaltyProjectProgresses),
   };
 };
 
@@ -282,8 +282,8 @@ const investorReferralInfoResponce = async (investor: User) => {
     },
     alphaLoyaltyIncome: {
       alphaLoyalty,
-      totalProjects: investor.questProgresses.length,
-      totalTasks: investor.questProgresses.reduce(
+      totalProjects: investor.loyaltyProjectProgresses.length,
+      totalTasks: investor.loyaltyProjectProgresses.reduce(
         (previousValue, questProgress) => previousValue + calculateCountOfCompletedTasks(questProgress),
         0,
       ),

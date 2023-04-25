@@ -4,9 +4,9 @@ import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/
 import { logger } from '../../logger';
 import { AnalyzingData, TweetStatsTypeEnum } from '../../../types/interfaces';
 import { getPointsPerActivity } from './helpers';
-import { questTaskModel, QuestTaskModel } from '../../../../db/models/v2/questTask.model';
+import { questTaskModel, QuestTaskModel } from '../../../../db/models/questTaskModel';
 import { AdditionalQuestTaskBody } from '../../../../db/entity/v2/QuestTaskBody';
-import { questProgressModel, QuestProgressModel } from '../../../../db/models/v2/questProgress.model';
+import { questProgressModel, QuestProgressModel } from '../../../../db/models/questProgressModel';
 
 const log = logger(__filename);
 

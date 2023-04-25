@@ -1,26 +1,27 @@
-import { getRepository, Repository } from 'typeorm';
-import { QuestProjectProgress } from '../../db/entity';
+import { getRepository } from 'typeorm';
+import { QuestProgress } from '../../db/entity';
 
 export class QuestProgramProgressModel {
-  private readonly questProjectProgressEntity: Repository<QuestProjectProgress>;
-  constructor() {
-    this.questProjectProgressEntity = getRepository(QuestProjectProgress);
-  }
   getByInvestorId(investorId: number) {
-    return this.questProjectProgressEntity.find({
+    const questProjectProgressEntity = getRepository(QuestProgress);
+
+    return questProjectProgressEntity.find({
       where: {
         investorId,
       },
     });
   }
 
-  update(loyaltyProgresses: QuestProjectProgress) {
-    return this.questProjectProgressEntity.save(loyaltyProgresses);
+  update(loyaltyProgresses: QuestProgress) {
+    const questProjectProgressEntity = getRepository(QuestProgress);
+
+    return questProjectProgressEntity.save(loyaltyProgresses);
   }
 
   async removeByInvestorId(investorId: number) {
+    const questProjectProgressEntity = getRepository(QuestProgress);
     const progresses = await this.getByInvestorId(investorId);
-    if (progresses.length > 0) await this.questProjectProgressEntity.remove(progresses);
+    if (progresses.length > 0) await questProjectProgressEntity.remove(progresses);
   }
 }
 

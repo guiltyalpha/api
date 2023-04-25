@@ -6,7 +6,7 @@ interface CreateQuestProgress {
   questId: number;
 }
 
-class QuestProgressModel {
+export class QuestProgressModel {
   getByInvestorIdAndProjectId(investorId: number, loyaltyProjectId: number) {
     return getRepository(QuestProgress).findOne({
       where: {

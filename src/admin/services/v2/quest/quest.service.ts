@@ -1,17 +1,17 @@
 import { WrongParameterError } from '../../../errors';
-import { QuestProjectModel, questProjectModel } from '../../../../db/models/v2/questProjectModel.model';
+import { questProjectModel, QuestProjectModel } from '../../../../db/models/questProjectModel';
 import { CreateQuestProjectDto, UpdateQuestProjectDto } from '../../../dto/QuestProject.dto';
 import { updateEndUnlimitedProgramDate } from '../../loyalty/updateProgress/questUnlimitedProgress';
 import { createOrReplaceRewards, createRewards } from '../../loyalty/rewards';
 import { QuestTaskService, questTaskService } from '../questTask/questTask.service';
-import { questPartnerProjectModel, QuestPartnerProjectModel } from '../../../../db/models/v2/questPartnerProject.model';
+import { partnerProjectModel, PartnerProjectModel } from '../../../../db/models/partnerProjectModel';
 import { QuestProject } from '../../../../db/entity';
 
 export class QuestService {
   constructor(
     private readonly questTaskService: QuestTaskService,
     private readonly questProjectModel: QuestProjectModel,
-    private readonly questPartnerProjectModel: QuestPartnerProjectModel,
+    private readonly questPartnerProjectModel: PartnerProjectModel,
   ) {}
 
   private async dataToQuestProjectEntity(data: CreateQuestProjectDto): Promise<QuestProject> {
@@ -137,4 +137,4 @@ export class QuestService {
   }
 }
 
-export const questService = new QuestService(questTaskService, questProjectModel, questPartnerProjectModel);
+export const questService = new QuestService(questTaskService, questProjectModel, partnerProjectModel);
