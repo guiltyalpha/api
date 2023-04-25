@@ -1,23 +1,16 @@
-import { getRepository, Repository } from 'typeorm';
+import { getRepository } from 'typeorm';
 
 import { User, QuestTask } from '../../db/entity';
 
 export class QuestTaskModel {
-  private readonly userRepository: Repository<User>;
-  private readonly questTask: Repository<QuestTask>;
-  constructor() {
-    this.userRepository = getRepository(User);
-    this.questTask = getRepository(QuestTask);
-  }
-
   getByLoyaltyTaskId(loyaltyTaskId: number) {
-    return this.questTask.findOne({
+    return getRepository(QuestTask).findOne({
       where: { id: loyaltyTaskId },
     });
   }
 
   async getAllLoyaltyTasksByInvestorId(investorId: number) {
-    const loyaltyProjects = await this.userRepository
+    const loyaltyProjects = await getRepository(User)
       .createQueryBuilder('investor')
       .leftJoinAndSelect('userRepository.loyaltyProjectProgresses', 'loyaltyProjectProgresses')
       .where(`investor.id = ${investorId}`)
@@ -25,7 +18,7 @@ export class QuestTaskModel {
 
     const loyaltyProjectIds = loyaltyProjects.loyaltyProjectProgresses.map((progress) => progress.questId);
 
-    const allLoyaltyTasksByInvestorId = await this.questTask
+    const allLoyaltyTasksByInvestorId = await getRepository(QuestTask)
       .createQueryBuilder('loyaltyTask')
       .andWhere(loyaltyProjectIds.length > 0 ? 'loyaltyTask.loyaltyProjectId IN (:...loyaltyProjectIds)' : '1=1', {
         loyaltyProjectIds,
