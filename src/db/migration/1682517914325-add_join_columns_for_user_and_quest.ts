@@ -4,7 +4,6 @@ export class AddJoinColumnsForUserAndQuest1682517914325 implements MigrationInte
     name = 'AddJoinColumnsForUserAndQuest1682517914325'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`ALTER TABLE "quest_task" DROP CONSTRAINT "foreign_key_name"`);
         await queryRunner.query(`ALTER TABLE "user" ADD "twitterTokensId" integer`);
         await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "UQ_17d9fe93e8db55093c72853688c" UNIQUE ("twitterTokensId")`);
         await queryRunner.query(`ALTER TABLE "user" ADD "twitterUserId" integer`);
@@ -154,7 +153,6 @@ export class AddJoinColumnsForUserAndQuest1682517914325 implements MigrationInte
         await queryRunner.query(`ALTER TABLE "user" DROP COLUMN "twitterUserId"`);
         await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "UQ_17d9fe93e8db55093c72853688c"`);
         await queryRunner.query(`ALTER TABLE "user" DROP COLUMN "twitterTokensId"`);
-        await queryRunner.query(`ALTER TABLE "quest_task" ADD CONSTRAINT "foreign_key_name" FOREIGN KEY ("projectId") REFERENCES "quest_project"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
     }
 
 }
