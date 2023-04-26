@@ -6,7 +6,7 @@ export class ProjectJoinTasks1682515250413 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "twitter_user" DROP CONSTRAINT "FK_a06b29eca647894493219871ff2"`);
         await queryRunner.query(`DROP INDEX "IDX_0a493aaf87511dfdc3220389ef"`);
-        await queryRunner.query(`ALTER TABLE "candidate" DROP CONSTRAINT "IDX_2420753f47474eb54a27befe25"`);
+        await queryRunner.query(`DROP INDEX "IDX_2420753f47474eb54a27befe25"`);
         await queryRunner.query(`ALTER TABLE "user" ALTER COLUMN "analytics_id" DROP DEFAULT`);
         await queryRunner.query(`ALTER TABLE "user" ALTER COLUMN "analytics_id" SET DEFAULT uuid_generate_v4()`);
         await queryRunner.query(`CREATE UNIQUE INDEX "IDX_0a493aaf87511dfdc3220389ef" ON "participation" ("saleId", "investorId") `);
