@@ -830,6 +830,9 @@
 					"emailUser": {
 						"$ref": "#/components/schemas/EmailUser"
 					},
+					"phoneUser": {
+						"$ref": "#/components/schemas/PhoneUser"
+					},
 					"twoFactorAuth": {
 						"$ref": "#/components/schemas/TwoFactorAuth"
 					},
@@ -865,6 +868,7 @@
 					"referralInfo",
 					"googleUser",
 					"emailUser",
+					"phoneUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
 					"questCompletedTwitterUnlimitedTasks"
@@ -1507,6 +1511,16 @@
 					"complited": {
 						"type": "boolean"
 					},
+					"featured": {
+						"type": "boolean"
+					},
+					"preview_img": {
+						"type": "string",
+						"nullable": true
+					},
+					"visible": {
+						"type": "boolean"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -1566,6 +1580,9 @@
 					"claimingStartAt",
 					"claimingEndAt",
 					"tokensAmount",
+					"featured",
+					"preview_img",
+					"visible",
 					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
@@ -1795,6 +1812,10 @@
 						"type": "number",
 						"format": "double"
 					},
+					"lastCompletedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
@@ -1835,6 +1856,7 @@
 					"loyaltyProjectId",
 					"investor",
 					"investorId",
+					"lastCompletedAt",
 					"updatedDate",
 					"createdDate"
 				],
@@ -2867,6 +2889,9 @@
 					"confirmed": {
 						"type": "boolean"
 					},
+					"isResetPasswordVerified": {
+						"type": "boolean"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -2882,6 +2907,44 @@
 				"required": [
 					"id",
 					"email",
+					"password",
+					"confirmed",
+					"isResetPasswordVerified",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"PhoneUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string"
+					},
+					"confirmed": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"phone",
 					"password",
 					"confirmed",
 					"createdAt"
@@ -5382,6 +5445,15 @@
 							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
 						"type": "array"
+					},
+					"visible": {
+						"type": "boolean"
+					},
+					"featured": {
+						"type": "boolean"
+					},
+					"preview_img": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -7758,9 +7830,9 @@
 				]
 			}
 		},
-		"/admin/is-registered/google/{googleUsername}": {
+		"/admin/is-registered/email/{emailAddress}": {
 			"get": {
-				"operationId": "GetUserByGoogleUsername",
+				"operationId": "GetUserByEmailAddress",
 				"responses": {
 					"200": {
 						"description": "Ok",
@@ -7788,7 +7860,46 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "googleUsername",
+						"name": "emailAddress",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/admin/is-registered/phone/{phoneNumber}": {
+			"get": {
+				"operationId": "GetUserByPhoneNumber",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"registered": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"registered"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"is-registered-by-login-method"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "phoneNumber",
 						"required": true,
 						"schema": {
 							"type": "string"

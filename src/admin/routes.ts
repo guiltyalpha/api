@@ -311,6 +311,7 @@ const models: TsoaRoute.Models = {
             "referralInfo": {"ref":"ReferralInfo","required":true},
             "googleUser": {"ref":"GoogleUser","required":true},
             "emailUser": {"ref":"EmailUser","required":true},
+            "phoneUser": {"ref":"PhoneUser","required":true},
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
             "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"},"required":true},
@@ -561,6 +562,9 @@ const models: TsoaRoute.Models = {
             "claimingEndAt": {"dataType":"datetime","required":true},
             "tokensAmount": {"dataType":"double","required":true},
             "complited": {"dataType":"boolean"},
+            "featured": {"dataType":"boolean","required":true},
+            "preview_img": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "visible": {"dataType":"boolean","required":true},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyTask"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
             "questProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestProgress"},"required":true},
@@ -642,6 +646,7 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectId": {"dataType":"double","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
+            "lastCompletedAt": {"dataType":"datetime","required":true},
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"}},
@@ -996,6 +1001,21 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "email": {"dataType":"string","required":true},
+            "password": {"dataType":"string","required":true},
+            "confirmed": {"dataType":"boolean","required":true},
+            "isResetPasswordVerified": {"dataType":"boolean","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "PhoneUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "phone": {"dataType":"string","required":true},
             "password": {"dataType":"string","required":true},
             "confirmed": {"dataType":"boolean","required":true},
             "createdAt": {"dataType":"datetime","required":true},
@@ -1882,6 +1902,9 @@ const models: TsoaRoute.Models = {
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refAlias","ref":"CreateLoyaltyTaskDto"}},
             "partnerIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
             "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
+            "visible": {"dataType":"boolean"},
+            "featured": {"dataType":"boolean"},
+            "preview_img": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -3122,13 +3145,13 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/is-registered/google/:googleUsername',
+        app.get('/admin/is-registered/email/:emailAddress',
             ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod)),
-            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod.prototype.getUserByGoogleUsername)),
+            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod.prototype.getUserByEmailAddress)),
 
-            function IsRegisteredByLoginMethod_getUserByGoogleUsername(request: any, response: any, next: any) {
+            function IsRegisteredByLoginMethod_getUserByEmailAddress(request: any, response: any, next: any) {
             const args = {
-                    googleUsername: {"in":"path","name":"googleUsername","required":true,"dataType":"string"},
+                    emailAddress: {"in":"path","name":"emailAddress","required":true,"dataType":"string"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -3140,7 +3163,32 @@ export function RegisterRoutes(app: express.Router) {
                 const controller = new IsRegisteredByLoginMethod();
 
 
-              const promise = controller.getUserByGoogleUsername.apply(controller, validatedArgs as any);
+              const promise = controller.getUserByEmailAddress.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/is-registered/phone/:phoneNumber',
+            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod)),
+            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod.prototype.getUserByPhoneNumber)),
+
+            function IsRegisteredByLoginMethod_getUserByPhoneNumber(request: any, response: any, next: any) {
+            const args = {
+                    phoneNumber: {"in":"path","name":"phoneNumber","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new IsRegisteredByLoginMethod();
+
+
+              const promise = controller.getUserByPhoneNumber.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
