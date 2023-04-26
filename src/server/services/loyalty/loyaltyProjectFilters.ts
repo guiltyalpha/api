@@ -13,19 +13,6 @@ export const filterTrendingProjects = async (
 ): Promise<GetLoyaltyProjectShort[]> => {
   const result: GetLoyaltyProjectShort[] = [];
 
-  const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {
-    const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
-    const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
-    addInResult(filteredProjects);
-  };
-
-  const addNewestProjects = (projects: GetLoyaltyProjectShort[]) => {
-    const filteredProjects = projects.filter((aProject) =>
-      aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
-    );
-    addInResult(filteredProjects);
-  };
-
   const addInResult = (filteredProjects: GetLoyaltyProjectShort[]) => {
     let count = 0; // Counter for trending projects
     filteredProjects.forEach((aFilteredProject) => {
@@ -39,6 +26,20 @@ export const filterTrendingProjects = async (
       }
     });
   };
+
+  const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {
+    const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
+    const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
+    addInResult(filteredProjects);
+  };
+
+  const addNewestProjects = (projects: GetLoyaltyProjectShort[]) => {
+    const filteredProjects = projects.filter((aProject) =>
+      aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
+    );
+    addInResult(filteredProjects);
+  };
+
   for (const filterType of filterTypes) {
     if (filterType === LoyaltyProjectTrending.Trending) {
       await addTrendingProjects(projects);
