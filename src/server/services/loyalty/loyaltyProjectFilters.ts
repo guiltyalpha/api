@@ -9,9 +9,23 @@ import {
 export const filterTrendingProjects = async (
   projects: GetLoyaltyProjectShort[],
   filterTypes: LoyaltyProjectTrending[],
-) => {
-  const trendingLimit = 6;
+  trendingLimit = 6,
+): Promise<GetLoyaltyProjectShort[]> => {
   const result: GetLoyaltyProjectShort[] = [];
+
+  const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {
+    const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
+    const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
+    addInResult(filteredProjects);
+  };
+
+  const addNewestProjects = (projects: GetLoyaltyProjectShort[]) => {
+    const filteredProjects = projects.filter((aProject) =>
+      aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
+    );
+    addInResult(filteredProjects);
+  };
+
   const addInResult = (filteredProjects: GetLoyaltyProjectShort[]) => {
     let count = 0; // Counter for trending projects
     filteredProjects.forEach((aFilteredProject) => {
@@ -27,18 +41,14 @@ export const filterTrendingProjects = async (
   };
   for (const filterType of filterTypes) {
     if (filterType === LoyaltyProjectTrending.Trending) {
-      const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
-      const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
-      addInResult(filteredProjects);
+      await addTrendingProjects(projects);
     }
     if (filterType === LoyaltyProjectTrending.Newest) {
-      const filteredProjects = projects.filter((aProject) =>
-        aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
-      );
-      addInResult(filteredProjects);
+      addNewestProjects(projects);
     }
     if (result.length >= trendingLimit) break; // Break out of the loop when six trending projects have been added to the result array
   }
+
   return result;
 };
 
