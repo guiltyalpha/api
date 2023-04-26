@@ -13,5 +13,5 @@ export const bodyValidator = async <T>(validatingDto: ClassConstructor<T>, body)
   if (validationErrors.length) {
     throw validationErrors;
   }
-  return body;
+  return validatingDtoObject;
 };
