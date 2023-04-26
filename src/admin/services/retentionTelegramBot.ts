@@ -6,18 +6,14 @@ export const getTwitterUser = (username: string) => {
 };
 
 export const getEmailUser = (email: string) => {
-//   encryptedEmail = encrypt(email);
-//
-//   googleUser = getRepository(GoogleUser).findOne({ where: { email: encryptedEmail } });
-//   if (googleUser) {
-//     return googleUser;
-//   } else {
-//     return getRepository(EmailUser).findOne({ where: { email: encryptedEmail } });
-//   }
+  const googleUser = getRepository(GoogleUser).findOne({ where: { email: email } });
+  if (googleUser) {
+    return googleUser;
+  } else {
+    return getRepository(EmailUser).findOne({ where: { email: email } });
+  }
 };
 
 export const getPhoneUser = (phone: string) => {
-//   encryptedPhone = encrypt(phone);
-//
-//   return getRepository(PhoneUser).findOne({ where: { phone: encryptedPhone } });
+  return getRepository(PhoneUser).findOne({ where: { phone: phone } });
 };
