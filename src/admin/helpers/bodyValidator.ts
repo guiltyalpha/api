@@ -4,7 +4,6 @@ import { validate } from 'class-validator';
 export const bodyValidator = async <T>(validatingDto: ClassConstructor<T>, body) => {
   const validatingDtoObject = plainToClass(validatingDto, body, {
     enableImplicitConversion: true,
-    excludeExtraneousValues: true,
   });
 
   const validationErrors = await validate(validatingDtoObject as any, {
@@ -14,5 +13,5 @@ export const bodyValidator = async <T>(validatingDto: ClassConstructor<T>, body)
   if (validationErrors.length) {
     throw validationErrors;
   }
-  return validatingDtoObject;
+  return body;
 };
