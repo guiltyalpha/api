@@ -1,4 +1,4 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable, JoinColumn } from 'typeorm';
 import { QuestTask } from './QuestTask';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { Reward } from './Reward';
@@ -97,12 +97,15 @@ export class QuestProject {
   visible: boolean;
 
   @OneToMany(() => QuestTask, (lt) => lt.projectId)
+  @JoinColumn()
   tasks?: QuestTask[];
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
+  @JoinColumn()
   tokensStorageHistories!: TokensStorageHistory[];
 
   @OneToMany(() => TrendingLoyaltyProjects, (tsh) => tsh.loyaltyProject)
+  @JoinColumn()
   trendingLoyaltyProjects!: TrendingLoyaltyProjects[];
 
   @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.questProjects)
@@ -110,5 +113,6 @@ export class QuestProject {
   partnerProjects!: PartnerProject[];
 
   @OneToMany(() => Reward, (r) => r.loyaltyProject)
+  @JoinColumn()
   rewards!: Reward[];
 }
