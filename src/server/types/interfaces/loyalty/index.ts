@@ -246,6 +246,7 @@ export interface LoyaltyProjectFilterOptions {
 export interface GetLoyaltyProjectShort {
   id: number;
   linkTitle: string;
+  title: string;
   name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;

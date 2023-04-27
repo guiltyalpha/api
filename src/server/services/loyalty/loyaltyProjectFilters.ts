@@ -37,6 +37,8 @@ export const filterCampaignProjects = async (
         aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
       );
       addInResult(filteredProjects);
+    }
+  }
 
   const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {
     const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();

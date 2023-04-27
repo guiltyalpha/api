@@ -32,8 +32,9 @@ import {
   StickyMenuInvestorInfo,
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
-  LoyaltyProjectsScoreboardResponse, LoyaltyProjectCampaign
-} from "../../types/interfaces/loyalty";
+  LoyaltyProjectsScoreboardResponse,
+  LoyaltyProjectCampaign,
+} from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import {
@@ -182,7 +183,7 @@ export const getLoyaltyProject = async (
 function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
-) {
+): GetLoyaltyProjectShort {
   const partnerProjects: PartnerProject[] = [];
 
   const allTasksDoneStatus = calculateProjectTasksCount(
@@ -198,7 +199,7 @@ function getBaseProjectInfo(
     });
   });
 
-  const project = {
+  const project: GetLoyaltyProjectShort = {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     title: loyaltyProject.title,
@@ -209,6 +210,8 @@ function getBaseProjectInfo(
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
+    featured: loyaltyProject.featured,
+    visible: loyaltyProject.visible,
   };
 
   return project;
