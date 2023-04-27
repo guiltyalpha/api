@@ -33,6 +33,7 @@ import {
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectsScoreboardResponse,
+  LoyaltyProjectCampaign,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -40,11 +41,10 @@ import {
   filterFeaturedProject,
   filterRewardsProjects,
   filterStatusProjects,
-  filterTrendingProjects,
+  filterCampaignProjects,
   filterVisibleProject,
 } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
-import { ifError } from 'assert';
 
 const log = logger(__filename);
 
@@ -85,12 +85,21 @@ export const getLoyaltyProjects = async (
   let dashboardProjects = defaultSortingProjects(dashboardProjectsSource);
 
   if (filterOptions) {
-    if (filterOptions.trending.length)
-      dashboardProjects = await filterTrendingProjects(dashboardProjects, filterOptions.trending);
-    if (filterOptions.reward.length) dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
-    if (filterOptions.status.length) dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
-    dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
-    dashboardProjects = filterFeaturedProject(dashboardProjects, filterOptions.featured);
+    if (filterOptions.all) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
+    else {
+      if (filterOptions.campaign.length)
+        dashboardProjects = await filterCampaignProjects(dashboardProjects, filterOptions.campaign);
+
+      if (filterOptions.reward.length)
+        dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
+      if (filterOptions.status.length)
+        dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
+      if (filterOptions.featured) dashboardProjects = filterFeaturedProject(dashboardProjects, filterOptions.featured);
+      if (filterOptions.visible) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
+
+      if (filterOptions.trending)
+        dashboardProjects = await filterCampaignProjects(dashboardProjects, [LoyaltyProjectCampaign.Trending]);
+    }
   }
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
@@ -174,7 +183,7 @@ export const getLoyaltyProject = async (
 function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
-) {
+): GetLoyaltyProjectShort {
   const partnerProjects: PartnerProject[] = [];
 
   const allTasksDoneStatus = calculateProjectTasksCount(
@@ -190,7 +199,7 @@ function getBaseProjectInfo(
     });
   });
 
-  const project = {
+  const project: GetLoyaltyProjectShort = {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     title: loyaltyProject.title,
@@ -201,8 +210,8 @@ function getBaseProjectInfo(
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
-    visible: loyaltyProject.visible,
     featured: loyaltyProject.featured,
+    visible: loyaltyProject.visible,
     preview_img: loyaltyProject.preview_img,
   };
 

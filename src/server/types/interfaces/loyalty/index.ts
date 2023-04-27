@@ -228,22 +228,25 @@ export enum LoyaltyProjectRewards {
   NFT = 'nft',
   Whitelist = 'whitelist',
 }
-export enum LoyaltyProjectTrending {
+export enum LoyaltyProjectCampaign {
   Trending = 'trending',
   Newest = 'newest',
 }
 
 export interface LoyaltyProjectFilterOptions {
-  trending: LoyaltyProjectTrending[];
+  campaign: LoyaltyProjectCampaign[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
   visible: boolean;
   featured: boolean;
+  all: boolean;
+  trending: boolean;
 }
 
 export interface GetLoyaltyProjectShort {
   id: number;
   linkTitle: string;
+  title: string;
   name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
@@ -253,6 +256,7 @@ export interface GetLoyaltyProjectShort {
   endAt: Date | null;
   visible: boolean;
   featured: boolean;
+  preview_img: string | null;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
