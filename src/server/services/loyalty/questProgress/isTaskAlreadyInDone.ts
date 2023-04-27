@@ -3,7 +3,8 @@ import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCo
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
+import { questCompletedOnChainTasksModel } from '../../../../db/models/questCompletedOnChainTasks.model';
 
 export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
   switch (loyaltyTask.type) {
@@ -20,6 +21,9 @@ export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: 
     case LoyaltyTaskType.ReTweetQuoteTwitter:
     case LoyaltyTaskType.MentionTwitter:
       return unlimitedTwitterChecker(questProgressId, loyaltyTask);
+    case LoyaltyTaskType.Token:
+    case LoyaltyTaskType.NFT:
+      return onChainChecker(questProgressId, loyaltyTask);
 
     default:
       return defaultChecker(questProgressId, loyaltyTask);
@@ -52,6 +56,15 @@ const unlimitedTwitterChecker = async (questProgressId: number, loyaltyTask: Loy
 
 const defaultChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
   const completedTask = await questCompletedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
+    questProgressId,
+    loyaltyTask.id,
+  );
+
+  return !!completedTask;
+};
+
+const onChainChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
+  const completedTask = await questCompletedOnChainTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
     questProgressId,
     loyaltyTask.id,
   );

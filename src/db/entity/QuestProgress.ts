@@ -14,7 +14,7 @@ import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { Suggestion } from './Suggestion';
-import { QuestCompletedOnChainTasks } from "./QuestCompletedOnChainTasks";
+import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 
 @Entity()
 export class QuestProgress {

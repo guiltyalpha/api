@@ -19,7 +19,7 @@ import {
   WatchVideoLoyaltyTaskBody,
   CompleteOnboardingLoyaltyTaskBody,
   TokenTaskBody,
-  NFTTokenTaskBody,
+  NFTTaskBody,
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
 } from './tasks';
@@ -47,7 +47,7 @@ export enum LoyaltyTaskType {
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
   Token = 'token',
-  NFTToken = 'nftToken',
+  NFT = 'nft',
   BlockchainUser = 'blockchainUser',
   ValueHolder = 'valueHolder',
 }
@@ -354,6 +354,6 @@ export type LoyaltyTaskBody =
   | WatchVideoLoyaltyTaskBody
   | CompleteOnboardingLoyaltyTaskBody
   | TokenTaskBody
-  | NFTTokenTaskBody
+  | NFTTaskBody
   | BlockchainUserTaskBody
   | ValueHolderTaskBody;

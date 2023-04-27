@@ -10,4 +10,4 @@ export type TNetworks =
   | 'HARMONY'
   | 'HARMONY_TEST';
 
-export type TNFTTokenTypes = 'ERC721' | 'ERC1155';
+export type TNFTTypes = 'ERC721' | 'ERC1155';
