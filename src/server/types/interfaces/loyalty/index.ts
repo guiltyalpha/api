@@ -260,6 +260,7 @@ export interface GetLoyaltyProjectShort {
   endAt: Date | null;
   visible: boolean;
   featured: boolean;
+  preview_img: string | null;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
