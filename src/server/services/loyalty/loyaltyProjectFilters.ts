@@ -30,6 +30,25 @@ export const filterCampaignProjects = async (
       addInResult(filteredProjects);
     }
   }
+
+  const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {
+    const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
+    const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
+    addInResult(filteredProjects);
+  };
+
+  const addNewestProjects = (projects: GetLoyaltyProjectShort[]) => {
+    const filteredProjects = projects.filter((aProject) =>
+      aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
+    );
+    addInResult(filteredProjects);
+  };
+
+  for (const filterType of filterTypes) {
+    if (filterType === LoyaltyProjectCampaign.Trending) {
+      await addTrendingProjects(projects);
+    }
+  }
   return result;
 };
 
