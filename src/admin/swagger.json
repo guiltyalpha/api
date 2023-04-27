@@ -1511,6 +1511,16 @@
 					"complited": {
 						"type": "boolean"
 					},
+					"featured": {
+						"type": "boolean"
+					},
+					"preview_img": {
+						"type": "string",
+						"nullable": true
+					},
+					"visible": {
+						"type": "boolean"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -1570,6 +1580,9 @@
 					"claimingStartAt",
 					"claimingEndAt",
 					"tokensAmount",
+					"featured",
+					"preview_img",
+					"visible",
 					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
@@ -1799,10 +1812,6 @@
 						"type": "number",
 						"format": "double"
 					},
-					"lastCompletedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
@@ -1843,7 +1852,6 @@
 					"loyaltyProjectId",
 					"investor",
 					"investorId",
-					"lastCompletedAt",
 					"updatedDate",
 					"createdDate"
 				],
@@ -5432,6 +5440,15 @@
 							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
 						"type": "array"
+					},
+					"visible": {
+						"type": "boolean"
+					},
+					"featured": {
+						"type": "boolean"
+					},
+					"preview_img": {
+						"type": "string"
 					}
 				},
 				"required": [
