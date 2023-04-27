@@ -212,6 +212,7 @@ function getBaseProjectInfo(
     partnerProjects: partnerProjects,
     featured: loyaltyProject.featured,
     visible: loyaltyProject.visible,
+    preview_img: loyaltyProject.preview_img
   };
 
   return project;
