@@ -142,7 +142,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         minTokenAmount: data.minTokenAmount,
         chainId: data.chainId,
       };
-    case LoyaltyTaskType.NFTToken:
+    case LoyaltyTaskType.NFT:
       return {
         description: data.description,
         address: data.address,

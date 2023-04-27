@@ -17,9 +17,12 @@ import {
   VisitLinkLoyaltyTaskBody,
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
-  CompleteOnboardingLoyaltyTaskBody, NFTTokenTaskBody, BlockchainUserTaskBody, ValueHolderTaskBody
-} from "./tasks";
-import { TokenTaskBody } from "../../../../shared/types/interfaces/loyalty/tasks";
+  CompleteOnboardingLoyaltyTaskBody,
+  NFTTaskBody,
+  BlockchainUserTaskBody,
+  ValueHolderTaskBody,
+} from './tasks';
+import { TokenTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -43,19 +46,16 @@ export enum LoyaltyTaskType {
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
   Token = 'token',
-  NFTToken = 'nftToken',
+  NFT = 'nft',
   BlockchainUser = 'blockchainUser',
   ValueHolder = 'valueHolder',
 }
-
 
 export enum SuggestionStatus {
   OnReview = 'onReview',
   Confirmed = 'confirmed',
   Rejected = 'rejected',
 }
-
-
 
 export interface LoyaltyProject {
   previewImage: string;
@@ -165,6 +165,6 @@ export type LoyaltyTaskBody =
   | WatchVideoLoyaltyTaskBody
   | CompleteOnboardingLoyaltyTaskBody
   | TokenTaskBody
-  | NFTTokenTaskBody
+  | NFTTaskBody
   | BlockchainUserTaskBody
   | ValueHolderTaskBody;

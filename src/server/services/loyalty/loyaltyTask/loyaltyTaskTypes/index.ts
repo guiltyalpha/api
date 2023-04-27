@@ -1,16 +1,18 @@
-import { isFulfilledLoyaltyTask } from "./fulfilledLoyaltyTask";
-import { isFollowTwitterLoyaltyTask } from "./followTwitterLoyaltyTask";
-import { isMentionTwitterLoyaltyTask } from "./mentionTwitterLoyaltyTask";
-import { isReTweetQuoteTwitterLoyaltyTask, isReTweetTwitterLoyaltyTask } from "./reTweetTwitterLoyaltyTask";
-import { isSuggestionLoyaltyTask } from "./suggestionLoyaltyTask";
-import { isMultipleSuggestionLoyaltyTask } from "./multipleSuggestionLoyaltyTask";
-import { isJoinDiscordLoyaltyTask } from "./joinDiscordLoyaltyTask";
-import { isRoleDiscordLoyaltyTask } from "./roleDiscordLoyaltyTask";
-import { isEmailLoyaltyTask } from "./emailLoyaltyTask";
-import { isPartnerLoyaltyTask } from "./partnerLoyaltyTask";
-import { LoyaltyTask } from "../../../../../db/entity";
-import { isJoinTelegramLoyaltyTask } from "./joinTelegramLoyaltyTask";
-import { LoyaltyTaskType } from "../../../../../shared/types/interfaces/loyalty";
+import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
+import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
+import { isMentionTwitterLoyaltyTask } from './mentionTwitterLoyaltyTask';
+import { isReTweetQuoteTwitterLoyaltyTask, isReTweetTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
+import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
+import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
+import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
+import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
+import { isEmailLoyaltyTask } from './emailLoyaltyTask';
+import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
+import { LoyaltyTaskType } from '../../../../../shared/types/interfaces/loyalty';
+import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
+import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -64,7 +66,13 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isPartnerLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.Token:
-      status
+      status = await isTokenLoyaltyTask(requestedBody.wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.NFT:
+      status = await isTokenLoyaltyTask(requestedBody.wallet, loyaltyTask, true);
+      break;
+    // case LoyaltyTaskType.BlockchainUser:
+    //   status = await isBlockchainUserLoyaltyTask(requestedBody.wallet, loyaltyTask);
   }
   return status;
 };
