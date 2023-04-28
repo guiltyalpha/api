@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
+import { IsNotEmpty, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 class ConfigDto {
@@ -8,7 +8,7 @@ class ConfigDto {
   ANALYTICS_NODE_ENV!: string;
 
   @Expose()
-  @IsInt()
+  @IsString()
   @IsNotEmpty()
   ANALYTICS_APP_PORT!: number;
 
@@ -43,10 +43,11 @@ class ConfigDto {
   DB_USER!: string;
 
   @Expose()
-  @IsInt()
+  @IsString()
   @IsNotEmpty()
   DB_PORT!: number;
 
+  @Expose()
   @IsString()
   @IsNotEmpty()
   ANALYTICS_SECRET!: string;
