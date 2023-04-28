@@ -21,30 +21,30 @@ import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 import {
   GetLoyaltyProject,
   GetLoyaltyProjectShort,
+  GetLoyaltyProjectsResponse,
+  LoyaltyProjectCampaign,
+  LoyaltyProjectFilterOptions,
+  LoyaltyProjectsScoreboardResponse,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
-  LoyaltyTaskType,
   NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
-  LoyaltyProjectFilterOptions,
-  GetLoyaltyProjectsResponse,
-  LoyaltyProjectsScoreboardResponse,
-  LoyaltyProjectCampaign,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import {
+  filterCampaignProjects,
   filterFeaturedProject,
   filterRewardsProjects,
   filterStatusProjects,
-  filterCampaignProjects,
   filterVisibleProject,
 } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
+import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 
 const log = logger(__filename);
 
@@ -153,7 +153,13 @@ export const getLoyaltyProject = async (
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
+      [
+        'questCompletedTasks',
+        'questCompletedFulfilledTasks',
+        'suggestions',
+        'questCompletedTwitterUnlimitedTasks',
+        'questCompletedOnChainTasks',
+      ],
     );
 
     const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);

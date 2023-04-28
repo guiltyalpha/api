@@ -1,11 +1,7 @@
 import { getRepository, In } from 'typeorm';
 
 import { LoyaltyProjectProgress, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
-import {
-  AdditionalLoyaltyTaskBody,
-  CompletedLoyaltyTask,
-  LoyaltyTaskType,
-} from '../../types/interfaces/loyalty';
+import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from '../../helpers';
 
@@ -61,6 +57,11 @@ export const getCompletedTaskFromQuestProgress = (
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return questProgressByInvestor.questCompletedTwitterUnlimitedTasks?.find(
+        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
+      );
+    case LoyaltyTaskType.Token:
+    case LoyaltyTaskType.NFT:
+      return questProgressByInvestor.questCompletedOnChainTasks?.find(
         (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
       );
 
