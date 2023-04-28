@@ -1,9 +1,9 @@
-import { IsInt, IsNotEmpty, validate, IsString, IsOptional, IsNumber } from 'class-validator';
+import { IsInt, IsNotEmpty, validate, IsString, IsOptional } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 class ConfigDto {
   @Expose()
-  @IsInt()
+  @IsString()
   @IsNotEmpty()
   APP_PORT!: number;
 
@@ -33,7 +33,7 @@ class ConfigDto {
   REFLINK_ENCRYPTION_KEY!: string;
 
   @Expose()
-  @IsNumber()
+  @IsString()
   @IsOptional()
   NEW_USER_DAYES_RANGE!: number;
 
@@ -63,7 +63,7 @@ class ConfigDto {
   DB_USER!: string;
 
   @Expose()
-  @IsInt()
+  @IsString()
   @IsNotEmpty()
   DB_PORT!: number;
 
