@@ -1393,10 +1393,23 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Networks": {
+				"enum": [
+					"0x1",
+					"0x7a",
+					"0x38",
+					"0xa86a",
+					"0xa4b1",
+					"0xa",
+					"0x3",
+					"0x42"
+				],
+				"type": "string"
+			},
 			"ITokenBaseTaskBody": {
 				"properties": {
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					},
 					"description": {
 						"type": "string"
@@ -1431,7 +1444,7 @@
 			"NFTTaskBody": {
 				"properties": {
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					},
 					"description": {
 						"type": "string"
@@ -1467,7 +1480,7 @@
 						"format": "double"
 					},
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					}
 				},
 				"required": [
@@ -1488,7 +1501,7 @@
 						"format": "double"
 					},
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					}
 				},
 				"required": [
@@ -2250,11 +2263,6 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"unlimitedEarnedPoints": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
 					"questProgress": {
 						"$ref": "#/components/schemas/QuestProgress"
 					},
@@ -2282,7 +2290,6 @@
 					"wallet",
 					"amount",
 					"completedAt",
-					"unlimitedEarnedPoints",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
@@ -5498,7 +5505,7 @@
 						"format": "double"
 					},
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Token"
@@ -5522,7 +5529,7 @@
 				],
 				"type": "string"
 			},
-			"CreateNFTokenLoyaltyTaskDto": {
+			"CreateNFTLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -5558,7 +5565,7 @@
 						"format": "double"
 					},
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					},
 					"standard": {
 						"$ref": "#/components/schemas/TNFTTypes"
@@ -5619,7 +5626,7 @@
 						"format": "double"
 					},
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.BlockchainUser"
@@ -5642,7 +5649,7 @@
 				],
 				"type": "string"
 			},
-			"CreateValueHolderTaskBodyLoyaltyTaskDto": {
+			"CreateValueHolderLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -5675,7 +5682,7 @@
 						"format": "double"
 					},
 					"chainId": {
-						"type": "string"
+						"$ref": "#/components/schemas/Networks"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ValueHolder"
@@ -5758,13 +5765,13 @@
 						"$ref": "#/components/schemas/CreateTokenLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateNFTokenLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateNFTLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateBlockchainUserLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateValueHolderTaskBodyLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateValueHolderLoyaltyTaskDto"
 					}
 				]
 			},
@@ -9807,7 +9814,7 @@
 														"type": "string"
 													},
 													"chainId": {
-														"type": "string"
+														"$ref": "#/components/schemas/Networks"
 													}
 												},
 												"required": [
@@ -9859,7 +9866,7 @@
 														"type": "string"
 													},
 													"chainId": {
-														"type": "string"
+														"$ref": "#/components/schemas/Networks"
 													},
 													"standard": {
 														"$ref": "#/components/schemas/TNFTTypes"
@@ -9905,7 +9912,7 @@
 														"format": "double"
 													},
 													"chainId": {
-														"type": "string"
+														"$ref": "#/components/schemas/Networks"
 													},
 													"minTransactions": {
 														"type": "number",
@@ -9953,7 +9960,7 @@
 														"format": "double"
 													},
 													"chainId": {
-														"type": "string"
+														"$ref": "#/components/schemas/Networks"
 													},
 													"minUSDValue": {
 														"type": "number",
@@ -10997,7 +11004,7 @@
 													"type": "string"
 												},
 												"chainId": {
-													"type": "string"
+													"$ref": "#/components/schemas/Networks"
 												}
 											},
 											"required": [
@@ -11049,7 +11056,7 @@
 													"type": "string"
 												},
 												"chainId": {
-													"type": "string"
+													"$ref": "#/components/schemas/Networks"
 												},
 												"standard": {
 													"$ref": "#/components/schemas/TNFTTypes"
@@ -11095,7 +11102,7 @@
 													"format": "double"
 												},
 												"chainId": {
-													"type": "string"
+													"$ref": "#/components/schemas/Networks"
 												},
 												"minTransactions": {
 													"type": "number",
@@ -11143,7 +11150,7 @@
 													"format": "double"
 												},
 												"chainId": {
-													"type": "string"
+													"$ref": "#/components/schemas/Networks"
 												},
 												"minUSDValue": {
 													"type": "number",
