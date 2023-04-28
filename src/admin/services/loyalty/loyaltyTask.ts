@@ -150,18 +150,18 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chainId: data.chainId,
         standard: data.standard,
       };
-    case LoyaltyTaskType.BlockchainUser:
-      return {
-        description: data.description,
-        minTransactions: data.minTokenAmount,
-        chainId: data.chainId,
-      };
-    case LoyaltyTaskType.ValueHolder:
-      return {
-        description: data.description,
-        minUSDValue: data.minTokenAmount,
-        chainId: data.chainId,
-      };
+    // case LoyaltyTaskType.BlockchainUser:
+    //   return {
+    //     description: data.description,
+    //     minTransactions: data.minTokenAmount,
+    //     chainId: data.chainId,
+    //   };
+    // case LoyaltyTaskType.ValueHolder:
+    //   return {
+    //     description: data.description,
+    //     minUSDValue: data.minTokenAmount,
+    //     chainId: data.chainId,
+    //   };
   }
 };
 
