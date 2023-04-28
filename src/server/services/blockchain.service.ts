@@ -1,11 +1,13 @@
 import Moralis from 'moralis';
 import { getConfig } from '../config';
-import { computeMoralisChain } from '../helpers/blockchain.helper';
 import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
+import { logger } from './logger';
+import { LogErrors } from '../helpers/logError.decorator';
+import { Networks } from '../../shared/types/interfaces/common/blockchain.types';
 
 interface IBaseBlockchainParams {
   wallet: string;
-  chainId: string;
+  chainId: Networks;
 }
 
 interface IGetTokenBalanceOfWallet extends IBaseBlockchainParams {
@@ -13,22 +15,24 @@ interface IGetTokenBalanceOfWallet extends IBaseBlockchainParams {
   isNft?: boolean;
 }
 
+const log = logger(__filename);
+
 export class BlockchainService {
   constructor(moralisApiKey: string) {
     (async () => await this.initMoralis(moralisApiKey))();
   }
 
+  @LogErrors(log)
   private async initMoralis(apiKey) {
     return await Moralis.start({
       apiKey,
     });
   }
 
+  @LogErrors(log)
   async getERC20TokenBalanceOfWallet({ wallet, tokenAddress, chainId }: IGetTokenBalanceOfWallet): Promise<number> {
-    const chain = computeMoralisChain(chainId);
-
     const options: GetWalletTokenBalancesRequest = {
-      chain,
+      chain: chainId,
       address: wallet,
       tokenAddresses: [tokenAddress],
     };
@@ -37,6 +41,7 @@ export class BlockchainService {
     return this.fixNumber(tokenBalance[0].amount.toString(), tokenBalance[0].token?.decimals || DEFAULT_DECIMALS);
   }
 
+  @LogErrors(log)
   getTransactionCount({ wallet, chainId }: IBaseBlockchainParams): Promise<number> {
     return Moralis.EvmApi.transaction
       .getWalletTransactions({
@@ -61,6 +66,7 @@ export class BlockchainService {
     return totalValueInUSD;
   }
 
+  @LogErrors(log)
   private async getERC20TokensInWallet(walletAddress) {
     const options = {
       chain: 'ethereum',
@@ -70,6 +76,7 @@ export class BlockchainService {
     return await Moralis.EvmApi.token.getWalletTokenBalances(options).then((res) => res.raw);
   }
 
+  @LogErrors(log)
   private fixNumber(number: string | number, decimals = 18 as number): number {
     return +number / Math.pow(10, decimals);
   }

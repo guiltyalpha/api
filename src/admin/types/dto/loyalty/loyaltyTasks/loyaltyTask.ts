@@ -2,6 +2,7 @@ import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
 import { IsEthereumAddress, IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
 import { BlockchainUserTaskBody, NFTTaskBody, ValueHolderTaskBody } from '../../../interfaces/loyalty/tasks';
 import { TNFTTypes } from '../../../../../shared/types/interfaces/common/blockchain.types';
+import { Networks } from '../../../interfaces/blockchain.types';
 
 export abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -142,14 +143,14 @@ abstract class BaseTokenTask extends CreatingLoyaltyTaskDto {
 
   @IsNotEmpty()
   @IsString()
-  chainId: string;
+  chainId: Networks;
 }
 
 export class CreateTokenLoyaltyTaskDto extends BaseTokenTask {
   type: LoyaltyTaskType.Token;
 }
 
-export class CreateNFTokenLoyaltyTaskDto extends BaseTokenTask implements NFTTaskBody {
+export class CreateNFTLoyaltyTaskDto extends BaseTokenTask implements NFTTaskBody {
   @IsNotEmpty()
   standard: TNFTTypes;
 
@@ -167,7 +168,7 @@ export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto i
 
   @IsNotEmpty()
   @IsNumber()
-  chainId: string;
+  chainId: Networks;
 
   type: LoyaltyTaskType.BlockchainUser;
 }
@@ -183,7 +184,7 @@ export class CreateValueHolderTaskBodyLoyaltyTaskDto extends CreatingLoyaltyTask
 
   @IsNotEmpty()
   @IsNumber()
-  chainId: string;
+  chainId: Networks;
 
   type: LoyaltyTaskType.ValueHolder;
 }

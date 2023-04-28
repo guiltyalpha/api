@@ -12,7 +12,6 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 import { LoyaltyTaskType } from '../../../../../shared/types/interfaces/loyalty';
 import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
-import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
