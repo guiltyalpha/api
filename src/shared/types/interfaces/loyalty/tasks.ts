@@ -1,5 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
-import { Networks, TNFTTypes } from "../common/blockchain.types";
+import { Networks, NFTTypes } from "../common/blockchain.types";
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -121,7 +121,7 @@ export interface ITokenBaseTaskBody {
 export type TokenTaskBody = ITokenBaseTaskBody;
 
 export interface NFTTaskBody extends ITokenBaseTaskBody {
-  standard: TNFTTypes;
+  standard: NFTTypes;
 }
 
 export interface BlockchainUserTaskBody {

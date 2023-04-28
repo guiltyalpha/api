@@ -558,7 +558,7 @@ const models: TsoaRoute.Models = {
         "type": {"ref":"ITokenBaseTaskBody","validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TNFTTypes": {
+    "NFTTypes": {
         "dataType": "refAlias",
         "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["ERC721"]},{"dataType":"enum","enums":["ERC1155"]}],"validators":{}},
     },
@@ -570,7 +570,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "address": {"dataType":"string","required":true},
             "minTokenAmount": {"dataType":"double","required":true},
-            "standard": {"ref":"TNFTTypes","required":true},
+            "standard": {"ref":"NFTTypes","required":true},
         },
         "additionalProperties": false,
     },
@@ -1521,12 +1521,12 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.VisitLink": {
+    "LoyaltyTaskType.BlockchainUser": {
         "dataType": "refEnum",
-        "enums": ["visitLink"],
+        "enums": ["blockchainUser"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateVisitLinkLoyaltyTaskDto": {
+    "CreateBlockchainUserLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1534,19 +1534,80 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.VisitLink","required":true},
-            "link": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "minTransactions": {"dataType":"double","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "type": {"ref":"LoyaltyTaskType.BlockchainUser","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.CheckSpaceTwitter": {
+        "dataType": "refEnum",
+        "enums": ["checkSpaceTwitter"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateCheckSpaceTwitterLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.CheckSpaceTwitter","required":true},
+            "description": {"dataType":"string","required":true},
+            "redirectLink": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.CompletedOnboarding": {
+        "dataType": "refEnum",
+        "enums": ["completedOnboarding"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateCompletedOnboardingLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.CompletedOnboarding","required":true},
+            "description": {"dataType":"string","required":true},
+            "buttonText": {"dataType":"string","required":true},
+            "linkTitle": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.Email": {
+        "dataType": "refEnum",
+        "enums": ["email"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateEmailLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Email","required":true},
             "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.Medium": {
+    "LoyaltyTaskType.FollowTwitter": {
         "dataType": "refEnum",
-        "enums": ["medium"],
+        "enums": ["followTwitter"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateMediumLoyaltyTaskDto": {
+    "CreateFollowTwitterLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1554,8 +1615,9 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Medium","required":true},
-            "link": {"dataType":"string","required":true},
+            "type": {"ref":"LoyaltyTaskType.FollowTwitter","required":true},
+            "username": {"dataType":"string","required":true},
+            "userId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
@@ -1581,12 +1643,12 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.ReferralLink": {
+    "LoyaltyTaskType.JoinDiscord": {
         "dataType": "refEnum",
-        "enums": ["referralLink"],
+        "enums": ["joinDiscord"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateReferralLinkLoyaltyTaskDto": {
+    "CreateJoinDiscordLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1594,19 +1656,20 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.ReferralLink","required":true},
-            "redirectLink": {"dataType":"string","required":true},
+            "type": {"ref":"LoyaltyTaskType.JoinDiscord","required":true},
+            "serverId": {"dataType":"string","required":true,"validators":{"minLength":{"value":1}}},
+            "inviteLink": {"dataType":"string","required":true},
             "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.FollowTwitter": {
+    "LoyaltyTaskType.JoinTelegram": {
         "dataType": "refEnum",
-        "enums": ["followTwitter"],
+        "enums": ["joinTelegram"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateFollowTwitterLoyaltyTaskDto": {
+    "CreateJoinTelegramLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1614,9 +1677,29 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.FollowTwitter","required":true},
-            "username": {"dataType":"string","required":true},
-            "userId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.JoinTelegram","required":true},
+            "description": {"dataType":"string","required":true},
+            "chatId": {"dataType":"string","required":true},
+            "inviteLink": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.Medium": {
+        "dataType": "refEnum",
+        "enums": ["medium"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateMediumLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Medium","required":true},
+            "link": {"dataType":"string","required":true},
             "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
@@ -1644,12 +1727,12 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.TweetTwitter": {
+    "LoyaltyTaskType.MultipleSuggestion": {
         "dataType": "refEnum",
-        "enums": ["tweetTwitter"],
+        "enums": ["multipleSuggestion"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateTweetTwitterLoyaltyTaskDto": {
+    "CreateMultipleSuggestionLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1657,19 +1740,20 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.TweetTwitter","required":true},
-            "tweetText": {"dataType":"string","required":true},
+            "type": {"ref":"LoyaltyTaskType.MultipleSuggestion","required":true},
             "description": {"dataType":"string","required":true},
+            "attempts": {"dataType":"double","required":true},
+            "pointsPerConfirmed": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.ReTweetTwitter": {
+    "LoyaltyTaskType.NFT": {
         "dataType": "refEnum",
-        "enums": ["reTweetTwitter"],
+        "enums": ["nft"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateReTweetTwitterLoyaltyTaskDto": {
+    "CreateNFTLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1677,8 +1761,51 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.ReTweetTwitter","required":true},
-            "tweetId": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "address": {"dataType":"string","required":true},
+            "minTokenAmount": {"dataType":"double","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "standard": {"ref":"NFTTypes","required":true},
+            "type": {"ref":"LoyaltyTaskType.NFT","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.Partner": {
+        "dataType": "refEnum",
+        "enums": ["partner"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreatePartnerLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Partner","required":true},
+            "description": {"dataType":"string","required":true},
+            "partnerTask": {"ref":"PartnerTask","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.ReferralLink": {
+        "dataType": "refEnum",
+        "enums": ["referralLink"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateReferralLinkLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.ReferralLink","required":true},
+            "redirectLink": {"dataType":"string","required":true},
             "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
@@ -1705,12 +1832,12 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.CheckSpaceTwitter": {
+    "LoyaltyTaskType.ReTweetTwitter": {
         "dataType": "refEnum",
-        "enums": ["checkSpaceTwitter"],
+        "enums": ["reTweetTwitter"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateCheckSpaceTwitterLoyaltyTaskDto": {
+    "CreateReTweetTwitterLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1718,69 +1845,8 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "languages": {"dataType":"array","array":{"dataType":"string"}},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.CheckSpaceTwitter","required":true},
-            "description": {"dataType":"string","required":true},
-            "redirectLink": {"dataType":"string","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.Suggestion": {
-        "dataType": "refEnum",
-        "enums": ["suggestion"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateSuggestionLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Suggestion","required":true},
-            "description": {"dataType":"string","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.MultipleSuggestion": {
-        "dataType": "refEnum",
-        "enums": ["multipleSuggestion"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateMultipleSuggestionLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.MultipleSuggestion","required":true},
-            "description": {"dataType":"string","required":true},
-            "attempts": {"dataType":"double","required":true},
-            "pointsPerConfirmed": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.JoinDiscord": {
-        "dataType": "refEnum",
-        "enums": ["joinDiscord"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateJoinDiscordLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.JoinDiscord","required":true},
-            "serverId": {"dataType":"string","required":true,"validators":{"minLength":{"value":1}}},
-            "inviteLink": {"dataType":"string","required":true},
+            "type": {"ref":"LoyaltyTaskType.ReTweetTwitter","required":true},
+            "tweetId": {"dataType":"string","required":true},
             "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
@@ -1808,66 +1874,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.Email": {
-        "dataType": "refEnum",
-        "enums": ["email"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateEmailLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Email","required":true},
-            "description": {"dataType":"string","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.Partner": {
-        "dataType": "refEnum",
-        "enums": ["partner"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreatePartnerLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Partner","required":true},
-            "description": {"dataType":"string","required":true},
-            "partnerTask": {"ref":"PartnerTask","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.JoinTelegram": {
-        "dataType": "refEnum",
-        "enums": ["joinTelegram"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateJoinTelegramLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.JoinTelegram","required":true},
-            "description": {"dataType":"string","required":true},
-            "chatId": {"dataType":"string","required":true},
-            "inviteLink": {"dataType":"string","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskType.SignUp": {
         "dataType": "refEnum",
         "enums": ["signUp"],
@@ -1886,6 +1892,108 @@ const models: TsoaRoute.Models = {
             "onboardingTitle": {"dataType":"string","required":true},
             "onboardingDescription": {"dataType":"string","required":true},
             "isOnboardingTask": {"dataType":"boolean","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.Suggestion": {
+        "dataType": "refEnum",
+        "enums": ["suggestion"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateSuggestionLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Suggestion","required":true},
+            "description": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.Token": {
+        "dataType": "refEnum",
+        "enums": ["token"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateTokenLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"string","required":true},
+            "address": {"dataType":"string","required":true},
+            "minTokenAmount": {"dataType":"double","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "type": {"ref":"LoyaltyTaskType.Token","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.TweetTwitter": {
+        "dataType": "refEnum",
+        "enums": ["tweetTwitter"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateTweetTwitterLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.TweetTwitter","required":true},
+            "tweetText": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.ValueHolder": {
+        "dataType": "refEnum",
+        "enums": ["valueHolder"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateValueHolderLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"string","required":true},
+            "minUSDValue": {"dataType":"double","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "type": {"ref":"LoyaltyTaskType.ValueHolder","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.VisitLink": {
+        "dataType": "refEnum",
+        "enums": ["visitLink"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateVisitLinkLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.VisitLink","required":true},
+            "link": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
@@ -1913,117 +2021,9 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.CompletedOnboarding": {
-        "dataType": "refEnum",
-        "enums": ["completedOnboarding"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateCompletedOnboardingLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.CompletedOnboarding","required":true},
-            "description": {"dataType":"string","required":true},
-            "buttonText": {"dataType":"string","required":true},
-            "linkTitle": {"dataType":"string","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.Token": {
-        "dataType": "refEnum",
-        "enums": ["token"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateTokenLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "description": {"dataType":"string","required":true},
-            "address": {"dataType":"string","required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-            "chainId": {"ref":"Networks","required":true},
-            "type": {"ref":"LoyaltyTaskType.Token","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.NFT": {
-        "dataType": "refEnum",
-        "enums": ["nft"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateNFTLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "description": {"dataType":"string","required":true},
-            "address": {"dataType":"string","required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-            "chainId": {"ref":"Networks","required":true},
-            "standard": {"ref":"TNFTTypes","required":true},
-            "type": {"ref":"LoyaltyTaskType.NFT","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.BlockchainUser": {
-        "dataType": "refEnum",
-        "enums": ["blockchainUser"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateBlockchainUserLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "description": {"dataType":"string","required":true},
-            "minTransactions": {"dataType":"double","required":true},
-            "chainId": {"ref":"Networks","required":true},
-            "type": {"ref":"LoyaltyTaskType.BlockchainUser","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskType.ValueHolder": {
-        "dataType": "refEnum",
-        "enums": ["valueHolder"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateValueHolderLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "description": {"dataType":"string","required":true},
-            "minUSDValue": {"dataType":"double","required":true},
-            "chainId": {"ref":"Networks","required":true},
-            "type": {"ref":"LoyaltyTaskType.ValueHolder","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateLoyaltyTaskDto": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateMediumLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"CreateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateMultipleSuggestionLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"},{"ref":"CreateEmailLoyaltyTaskDto"},{"ref":"CreatePartnerLoyaltyTaskDto"},{"ref":"CreateJoinTelegramLoyaltyTaskDto"},{"ref":"CreateSignUpLoyaltyTaskDto"},{"ref":"CreateWatchVideoLoyaltyTaskDto"},{"ref":"CreateCompletedOnboardingLoyaltyTaskDto"},{"ref":"CreateTokenLoyaltyTaskDto"},{"ref":"CreateNFTLoyaltyTaskDto"},{"ref":"CreateBlockchainUserLoyaltyTaskDto"},{"ref":"CreateValueHolderLoyaltyTaskDto"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"CreateBlockchainUserLoyaltyTaskDto"},{"ref":"CreateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"CreateCompletedOnboardingLoyaltyTaskDto"},{"ref":"CreateEmailLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateJoinTelegramLoyaltyTaskDto"},{"ref":"CreateMediumLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateMultipleSuggestionLoyaltyTaskDto"},{"ref":"CreateNFTLoyaltyTaskDto"},{"ref":"CreatePartnerLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"},{"ref":"CreateSignUpLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateTokenLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateValueHolderLoyaltyTaskDto"},{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateWatchVideoLoyaltyTaskDto"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokenAmount": {
@@ -2102,29 +2102,58 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateVisitLinkLoyaltyTaskDto": {
+    "UpdateCheckSpaceTwitterLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.VisitLink"},
-            "link": {"dataType":"string"},
+            "type": {"ref":"LoyaltyTaskType.CheckSpaceTwitter"},
+            "description": {"dataType":"string"},
+            "redirectLink": {"dataType":"string"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateCompletedOnboardingLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.CompletedOnboarding"},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "buttonText": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "linkTitle": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateEmailLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Email"},
             "description": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateMediumLoyaltyTaskDto": {
+    "UpdateFollowTwitterLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Medium"},
-            "link": {"dataType":"string"},
+            "type": {"ref":"LoyaltyTaskType.FollowTwitter"},
+            "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "userId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string"},
         },
         "additionalProperties": false,
@@ -2144,30 +2173,45 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateReferralLinkLoyaltyTaskDto": {
+    "UpdateJoinDiscordLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.ReferralLink"},
-            "redirectLink": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.JoinDiscord"},
+            "serverId": {"dataType":"string","validators":{"minLength":{"value":1}}},
+            "inviteLink": {"dataType":"string"},
             "description": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateFollowTwitterLoyaltyTaskDto": {
+    "UpdateJoinTelegramLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.FollowTwitter"},
-            "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "userId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.JoinTelegram"},
+            "description": {"dataType":"string"},
+            "chatId": {"dataType":"string"},
+            "inviteLink": {"dataType":"string"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateMediumLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Medium"},
+            "link": {"dataType":"string"},
             "description": {"dataType":"string"},
         },
         "additionalProperties": false,
@@ -2189,29 +2233,62 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateTweetTwitterLoyaltyTaskDto": {
+    "UpdateMultipleSuggestionLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.TweetTwitter"},
-            "tweetText": {"dataType":"string"},
+            "type": {"ref":"LoyaltyTaskType.MultipleSuggestion"},
             "description": {"dataType":"string"},
+            "attempts": {"dataType":"double"},
+            "pointsPerConfirmed": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateReTweetTwitterLoyaltyTaskDto": {
+    "UpdateNFTLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"string","required":true},
+            "address": {"dataType":"string","required":true},
+            "minTokenAmount": {"dataType":"double","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "standard": {"ref":"NFTTypes","required":true},
+            "type": {"ref":"LoyaltyTaskType.NFT","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdatePartnerLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.ReTweetTwitter"},
-            "tweetId": {"dataType":"string"},
+            "type": {"ref":"LoyaltyTaskType.Partner"},
+            "description": {"dataType":"string"},
+            "partnerTask": {"ref":"PartnerTask"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateReferralLinkLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.ReferralLink"},
+            "redirectLink": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string"},
         },
         "additionalProperties": false,
@@ -2232,58 +2309,15 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateCheckSpaceTwitterLoyaltyTaskDto": {
+    "UpdateReTweetTwitterLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.CheckSpaceTwitter"},
-            "description": {"dataType":"string"},
-            "redirectLink": {"dataType":"string"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateSuggestionLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Suggestion"},
-            "description": {"dataType":"string"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateMultipleSuggestionLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.MultipleSuggestion"},
-            "description": {"dataType":"string"},
-            "attempts": {"dataType":"double"},
-            "pointsPerConfirmed": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateJoinDiscordLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.JoinDiscord"},
-            "serverId": {"dataType":"string","validators":{"minLength":{"value":1}}},
-            "inviteLink": {"dataType":"string"},
+            "type": {"ref":"LoyaltyTaskType.ReTweetTwitter"},
+            "tweetId": {"dataType":"string"},
             "description": {"dataType":"string"},
         },
         "additionalProperties": false,
@@ -2305,48 +2339,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateEmailLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Email"},
-            "description": {"dataType":"string"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdatePartnerLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.Partner"},
-            "description": {"dataType":"string"},
-            "partnerTask": {"ref":"PartnerTask"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateJoinTelegramLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.JoinTelegram"},
-            "description": {"dataType":"string"},
-            "chatId": {"dataType":"string"},
-            "inviteLink": {"dataType":"string"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "UpdateSignUpLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
@@ -2359,6 +2351,64 @@ const models: TsoaRoute.Models = {
             "onboardingTitle": {"dataType":"string"},
             "onboardingDescription": {"dataType":"string"},
             "isOnboardingTask": {"dataType":"boolean"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateSuggestionLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Suggestion"},
+            "description": {"dataType":"string"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateTokenLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"string","required":true},
+            "address": {"dataType":"string","required":true},
+            "minTokenAmount": {"dataType":"double","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "type": {"ref":"LoyaltyTaskType.Token","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateTweetTwitterLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.TweetTwitter"},
+            "tweetText": {"dataType":"string"},
+            "description": {"dataType":"string"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateVisitLinkLoyaltyTaskDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.VisitLink"},
+            "link": {"dataType":"string"},
+            "description": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -2380,24 +2430,9 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdateCompletedOnboardingLoyaltyTaskDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"LoyaltyTaskType.CompletedOnboarding"},
-            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "buttonText": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "linkTitle": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "UpdateLoyaltyTaskDto": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"UpdateVisitLinkLoyaltyTaskDto"},{"ref":"UpdateMediumLoyaltyTaskDto"},{"ref":"UpdateFulfilledLoyaltyTaskDto"},{"ref":"UpdateReferralLinkLoyaltyTaskDto"},{"ref":"UpdateFollowTwitterLoyaltyTaskDto"},{"ref":"UpdateMentionTwitterLoyaltyTaskDto"},{"ref":"UpdateTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"UpdateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"UpdateSuggestionLoyaltyTaskDto"},{"ref":"UpdateMultipleSuggestionLoyaltyTaskDto"},{"ref":"UpdateJoinDiscordLoyaltyTaskDto"},{"ref":"UpdateRoleDiscordLoyaltyTaskDto"},{"ref":"UpdateEmailLoyaltyTaskDto"},{"ref":"UpdatePartnerLoyaltyTaskDto"},{"ref":"UpdateJoinTelegramLoyaltyTaskDto"},{"ref":"UpdateSignUpLoyaltyTaskDto"},{"ref":"UpdateWatchVideoLoyaltyTaskDto"},{"ref":"UpdateCompletedOnboardingLoyaltyTaskDto"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"UpdateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"UpdateCompletedOnboardingLoyaltyTaskDto"},{"ref":"UpdateEmailLoyaltyTaskDto"},{"ref":"UpdateFollowTwitterLoyaltyTaskDto"},{"ref":"UpdateFulfilledLoyaltyTaskDto"},{"ref":"UpdateJoinDiscordLoyaltyTaskDto"},{"ref":"UpdateJoinTelegramLoyaltyTaskDto"},{"ref":"UpdateMediumLoyaltyTaskDto"},{"ref":"UpdateMentionTwitterLoyaltyTaskDto"},{"ref":"UpdateMultipleSuggestionLoyaltyTaskDto"},{"ref":"UpdateNFTLoyaltyTaskDto"},{"ref":"UpdatePartnerLoyaltyTaskDto"},{"ref":"UpdateReferralLinkLoyaltyTaskDto"},{"ref":"UpdateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateRoleDiscordLoyaltyTaskDto"},{"ref":"UpdateSignUpLoyaltyTaskDto"},{"ref":"UpdateSuggestionLoyaltyTaskDto"},{"ref":"UpdateTokenLoyaltyTaskDto"},{"ref":"UpdateTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateVisitLinkLoyaltyTaskDto"},{"ref":"UpdateWatchVideoLoyaltyTaskDto"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreatePartnerProjectDto": {

@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { BlockchainUserTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
 import { blockchainService } from '../../../blockchain.service';
+import { BlockchainUserTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
 export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as BlockchainUserTaskBody;

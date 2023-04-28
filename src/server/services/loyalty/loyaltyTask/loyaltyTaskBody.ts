@@ -19,13 +19,14 @@ import { getConfig } from '../../../config';
 import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
+  NFTTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
+  TokenTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
-import { NFTTaskBody, TokenTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
-import { TNFTTypes } from '../../../../shared/types/interfaces/common/blockchain.types';
-import { QuestCompletedOnChainTasks } from '../../../../db/entity/QuestCompletedOnChainTasks';
+import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
+import { QuestCompletedOnChainTasks } from '../../../../db/entity';
 
 const config = getConfig();
 
@@ -233,10 +234,10 @@ const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompleted
 const baseTokenTaskBody = (
   loyaltyTask: LoyaltyTask,
   completedTask: QuestCompletedOnChainTasks | undefined,
-  standard?: TNFTTypes | undefined,
+  standard?: NFTTypes | undefined,
 ) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
-  const body: TokenTaskBody & { standard?: TNFTTypes } = { ...loyaltyTaskBody };
+  const body: TokenTaskBody & { standard?: NFTTypes } = { ...loyaltyTaskBody };
 
   if (standard) body.standard = standard;
 

@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { TokenTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
 import { blockchainService } from '../../../blockchain.service';
+import { TokenTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
 export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, isNft?: boolean) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody;

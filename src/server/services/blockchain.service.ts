@@ -3,7 +3,7 @@ import { getConfig } from '../config';
 import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
 import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
-import { Networks } from '../../shared/types/interfaces/common/blockchain.types';
+import { Networks } from '../types/interfaces/common/blockchain.types';
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -51,6 +51,7 @@ export class BlockchainService {
       .then((res) => res.result.length);
   }
 
+  @LogErrors(log)
   async getTokenPriceInUSD(walletAddress) {
     const tokenAddresses = await this.getERC20TokensInWallet(walletAddress);
     let totalValueInUSD = 0;
