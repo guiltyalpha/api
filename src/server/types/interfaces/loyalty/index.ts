@@ -338,7 +338,6 @@ export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard
   id: number;
   place: number;
 }
-
 export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;

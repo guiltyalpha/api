@@ -66,21 +66,6 @@ enum CommonLoyaltyTaskTypeEnum {
   Onboarding = 'Onboarding',
 }
 
-// interface Media {
-//   discord?: string | null;
-//   telegram?: string | null;
-//   instagram?: string | null;
-//   twitter?: string | null;
-//   whitepaper?: string | null;
-//   projectSite?: string | null;
-//   facebook?: string | null;
-//   reddit?: string | null;
-//   youtube?: string | null;
-//   medium?: string | null;
-//   github?: string | null;
-//   linkedin?: string | null;
-// }
-
 export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
   [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
@@ -334,8 +319,6 @@ export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;
   place?: number;
-  // projectTasksCount: number;
-  // completedProjectTasksCount: number;
 }
 
 export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {

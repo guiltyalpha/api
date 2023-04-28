@@ -3,8 +3,6 @@ import { QuestCompletedTasks, QuestCompletedTwitterUnlimitedTasks, QuestProgress
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
-import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
-import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 const log = logger(__filename);
 
