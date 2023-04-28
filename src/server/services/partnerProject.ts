@@ -24,6 +24,10 @@ async function getPartnerProjectBaseInfo(
     name: partnerProject.name,
     logo: partnerProject.logo,
     verificationIcon: partnerProject.verificationIcon,
+    shortDescription: partnerProject.localizationId
+      ? (await getLocalization(partnerProject.localizationId, language, 'shortDescription')) ||
+        partnerProject.shortDescription
+      : partnerProject.shortDescription,
     projectDescription: partnerProject.localizationId
       ? (await getLocalization(partnerProject.localizationId, language, 'projectDescription')) ||
         partnerProject.projectDescription
