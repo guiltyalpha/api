@@ -10,7 +10,6 @@ export const createLoyaltyProject = (projectType: AssetLoyaltyProjectType, partn
     ...baseInfo,
     ...uniqueCreatingInfo(projectType),
     ...getDates(projectType),
-    partnerProjects: partners || [],
   };
 };
 
@@ -75,20 +74,10 @@ const uniqueCreatingInfo = (type: AssetLoyaltyProjectType) => {
 
 const baseInfo = {
   projectDescription: 'testLoyaltyProjectDescription',
-  backgroundImage: 'testBackgroundImage',
-  avatar: 'testAvatar',
-  localizationId: `${Date.now().toString(36)} - ${Math.random().toString(36).substring(2)}`,
-  media: [
-    {
-      telegram: 'string',
-      discord: 'string',
-      instagram: 'string',
-      twitter: 'string',
-    },
-  ],
+  socialDescription: 'testSocialDescription',
+  partnerIds: [1, 2],
   shortDescription: 'string',
-  previewImage: 'string',
-  complited: false,
+  rewards: [],
   tokensAmount: 1000,
 };
 
