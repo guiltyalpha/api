@@ -1,4 +1,4 @@
-import { SocialConnectionError } from '../../../shared/errors/SocialConnectionError';
+import { SocialConnectionError } from '../../errors';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
 import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';

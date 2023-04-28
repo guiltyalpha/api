@@ -1,6 +1,6 @@
 import { schedule } from 'node-cron';
 
-import { logger } from '../shared/logger';
+import { logger } from './services/logger';
 import { getConfig } from './config';
 import { removeOldBotometerRecords } from './services/twitterAnalyzer/botometerRequestCounter';
 import { tweetCheckUserWorker } from './services/twitterAnalyzer/tweetCheckUserQueue';

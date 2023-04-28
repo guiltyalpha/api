@@ -1,7 +1,7 @@
 import { referralInfoModel } from '../../../db/models/referralInfoModel';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 
-import { updateReferralRanks } from '../../../shared/services/referral/updateReferralRanks';
+import { updateReferralRanks } from '../referral/updateReferralRanks';
 
 export const handleCompletedLoyaltyProjects = async () => {
   const activeProjects = await updateTokenAmount();

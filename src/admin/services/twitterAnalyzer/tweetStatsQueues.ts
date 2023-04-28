@@ -1,15 +1,10 @@
 import { checkedTwitterUsersModel } from '../../../db/models/checkedTwitterUsersModel';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../db/models/questCompletedTwitterUnlimitedTasksModel';
-import { logger } from '../../../shared/logger';
+import { logger } from '../logger';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { addTaskInQueue, getAllTasksFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
-import {
-  AnalyzingData,
-  TweetAnalyzingProgress,
-  TweetStatsTypeEnum,
-  UserStatsObject,
-} from '../../../shared/types/interfaces';
+import { AnalyzingData, TweetAnalyzingProgress, TweetStatsTypeEnum, UserStatsObject } from '../../types/interfaces';
 
 import {
   storeInProgressQuestUnlimitedStats,

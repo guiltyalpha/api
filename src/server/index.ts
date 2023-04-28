@@ -1,5 +1,5 @@
 import { getConfig } from './config';
-import { logger } from './../shared/logger';
+import { logger } from './services/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
 

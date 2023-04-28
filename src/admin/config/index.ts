@@ -1,8 +1,7 @@
 import { IsInt, IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
-import { MainConfigDto } from '../../shared/config';
 
-class ConfigDto extends MainConfigDto {
+class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
@@ -71,6 +70,163 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   TRENDING_TOP_RECORDS!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_NAME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_PASSWORD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_USER!: string;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  DB_PORT!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  S3_BUCKET!: string;
+
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ADMIN_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ADMIN_LOGIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  PRIVATE_KEY_FOR_SIGN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CONSUMER_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CONSUMER_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_APP_BEARER_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_LOGIN_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_REDIRECT_URI!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_SCOPE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_NAME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_TOKEN!: string;
+
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_SID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_AUTH_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_VERIFY_SERVICE!: string;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  BOTOMETER_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  BOTOMETER_HEADER_HOST!: string;
 }
 
 export const getConfig = (): ConfigDto => {

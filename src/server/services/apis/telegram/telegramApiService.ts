@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 import { getConfig } from '../../../config';
-import { constants } from '../../../constants';
-import { logger } from '../../../logger';
+import { constants } from '../../../config/constants';
+import { logger } from '../../logger';
 
 const { TELEGRAM_API_KEY } = getConfig();
 

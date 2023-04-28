@@ -3,6 +3,7 @@ import { TranslationServiceClient } from '@google-cloud/translate';
 import { Localization } from '../../db/entity';
 import { getConfig } from '../config';
 import { CreateLocalizationDto } from '../types/dto/LozalizationDto';
+import { logger } from './logger';
 
 const loyaltyTaskMapping = (loyaltyTask: Localization, data: CreateLocalizationDto, text: string) => {
   loyaltyTask.body = text || null;
@@ -60,4 +61,27 @@ export const getTranslation = async (body: string, targetLanguage: string) => {
       }
     }
   });
+};
+
+const log = logger(__filename);
+export const getLocalization = async (objId: string, language?: string, fieldType?: string) => {
+  const $log = log.child({ traceId: objId, method: 'getLocalization' });
+  $log.trace('getLocalization');
+  if (language != 'en' && language != undefined) {
+    return await getRepository(Localization)
+      .findOne({
+        where: {
+          objId: objId,
+          lang: language,
+          fieldType: fieldType,
+        },
+      })
+      .then((data) => {
+        if (data != null) {
+          return data.body;
+        } else {
+          return;
+        }
+      });
+  }
 };

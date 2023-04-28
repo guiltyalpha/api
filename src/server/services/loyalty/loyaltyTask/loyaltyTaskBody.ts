@@ -14,14 +14,14 @@ import {
   LoyaltyTaskBody,
   LoyaltyTaskType,
   SuggestionStatus,
-} from '../../../../shared/types/interfaces/loyalty';
+} from '../../../types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../../shared/types/interfaces/loyalty/tasks';
+} from '../../../types/interfaces/loyalty/tasks';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 
 const config = getConfig();

@@ -1,5 +1,5 @@
 import express from 'express';
-import { bodyValidator } from '../../shared/helpers/bodyValidator';
+import { bodyValidator } from '../helpers';
 import {
   confirmResetPasswordVerificationCode,
   resendResetPasswordVerificationCode,

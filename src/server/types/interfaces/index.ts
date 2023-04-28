@@ -1,5 +1,4 @@
 import { Project } from '../../../db/entity/Project';
-import { SocialMedia } from '../../../shared/types/interfaces';
 
 export interface GetProjects {
   id: number;
@@ -17,12 +16,6 @@ export interface GetProjects {
   network: string | any;
   isNFT: boolean;
 }
-
-export enum EventTypes {
-  PageVisit = 'PageVisit',
-  // TODO: need to add all types
-}
-
 export enum ProjectStatus {
   OpenWhitelisting = 'Whitelisting Open',
   ClosedWhitelisting = 'Whitelisting Closed',
@@ -87,6 +80,17 @@ export interface GetProject {
   withWhitelist: boolean;
 }
 
+export enum SocialMedia {
+  facebook = 'facebook',
+  twitter = 'twitter',
+  instagram = 'instagram',
+  telegram = 'telegram',
+  discord = 'discord',
+  reddit = 'reddit',
+  youtube = 'youtube',
+  medium = 'medium',
+}
+
 export interface SocialTask {
   id: number;
   socialMedia: SocialMedia;
@@ -141,11 +145,6 @@ export interface DashboardProject {
   linkTitle: string | null;
 }
 
-export interface DashboardProjectStatuses {
-  projectId: number;
-  status: string | null;
-}
-
 export interface GetPartners {
   id: number;
   title: string;
@@ -167,4 +166,9 @@ export interface GetEvent {
 export enum EntryFlowEnum {
   Create = 'create',
   Login = 'login',
+}
+
+export enum TokensStorageHistoryTypes {
+  loyaltyProject = 'loyaltyProject',
+  referral = 'referral',
 }

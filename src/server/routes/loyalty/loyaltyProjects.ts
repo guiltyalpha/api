@@ -1,13 +1,13 @@
 import { Router } from 'express';
+
 import { ClaimDto } from '../../types/dto/loyalty/ClaimDto';
 
+import { parseAuthToken, bodyValidator } from '../../helpers';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
-import { parseAuthToken } from '../../../shared/helpers/parseAuthTorn';
-import { bodyValidator } from '../../../shared/helpers/bodyValidator';
 
 export const loyaltyProject = Router();
 

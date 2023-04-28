@@ -2,10 +2,9 @@ import { ValidationError } from 'class-validator';
 import { NextFunction, Request, Response } from 'express';
 import { ValidateError } from 'tsoa';
 
-import { logger } from '../../shared/logger';
+import { logger } from '../services/logger';
 import { getConfig } from '../config';
-import { WrongParameterError, WhitelistingError } from '../errors';
-import { AuthenticationError } from '../../shared/errors';
+import { WrongParameterError, WhitelistingError, AuthenticationError } from '../errors';
 
 const log = logger(__filename);
 const { ADMIN_NODE_ENV } = getConfig();

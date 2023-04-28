@@ -1,16 +1,14 @@
-import { IsInt, IsNotEmpty, IsString, validate } from 'class-validator';
+import { IsNotEmpty, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
-import { MainConfigDto } from '../../shared/config';
-
-class ConfigDto extends MainConfigDto {
+class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
   ANALYTICS_NODE_ENV!: string;
 
   @Expose()
-  @IsInt()
+  @IsString()
   @IsNotEmpty()
   ANALYTICS_APP_PORT!: number;
 
@@ -23,6 +21,51 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsNotEmpty()
   ANALYTICS_ALLOWED_ORIGINS!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_NAME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_PASSWORD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_USER!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_PORT!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_SALT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_PASSWORD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_LOGIN!: string;
 }
 
 export const getConfig = (): ConfigDto => {

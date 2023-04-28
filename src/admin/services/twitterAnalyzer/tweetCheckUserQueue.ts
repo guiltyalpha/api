@@ -1,6 +1,6 @@
-import { logger } from '../../../shared/logger';
+import { logger } from '../logger';
 import { addTaskInQueue, getAllTasksFromQueue, Queues, removeTaskFromQueue } from '../../../shared/services/aws/sqs';
-import { TweetCheckUserValue } from '../../../shared/types/interfaces';
+import { TweetCheckUserValue } from '../../types/interfaces';
 import { storeInProgressQuestUnlimitedStats } from '../loyalty/updateProgress/questUnlimitedProgress';
 import { getUserIsBotScore } from './botometer';
 

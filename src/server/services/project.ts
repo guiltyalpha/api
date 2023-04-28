@@ -26,8 +26,8 @@ import { getConfig } from '../config';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
 
-import { getChain } from '../../shared/services/chainId';
-import { logger } from '../../shared/logger';
+import { getChain } from './chainId';
+import { logger } from './logger';
 import { getPrecision } from '../../shared/getPrecision';
 
 import { generateS3Path } from './generateS3Path';

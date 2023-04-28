@@ -3,14 +3,14 @@ import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import { discordApiService } from '../../../shared/services/apis/discordApiService';
-import { googleApiService } from '../../../shared/services/apis/googleApiService';
+import { discordApiService } from '../apis/discordApiService';
+import { googleApiService } from '../apis/googleApiService';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
 import { discordEntryService } from './discordEntryService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
-import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
+import { BadRequestError, BadRequestTypes, ForbiddenError } from '../../errors';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
@@ -20,7 +20,6 @@ import {
   registrationEmailEntryService,
 } from './emailEntryService';
 import { loginPhoneEntryService } from './phoneEntryService';
-import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
 import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
 

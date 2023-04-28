@@ -2,7 +2,7 @@ import { Request } from 'express';
 import { verify } from 'jsonwebtoken';
 
 import { getConfig } from '../config';
-import { AuthenticationError } from '../../shared/errors';
+import { AuthenticationError } from '../errors';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function expressAuthentication(req: Request, securityName: string, scopes?: string[]) {
