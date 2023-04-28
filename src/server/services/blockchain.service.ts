@@ -1,0 +1,88 @@
+import Moralis from 'moralis';
+import { getConfig } from '../config';
+import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
+import { logger } from './logger';
+import { LogErrors } from '../helpers/logError.decorator';
+import { Networks } from '../types/interfaces/common/blockchain.types';
+
+interface IBaseBlockchainParams {
+  wallet: string;
+  chainId: Networks;
+}
+
+interface IGetTokenBalanceOfWallet extends IBaseBlockchainParams {
+  tokenAddress: string;
+  isNft?: boolean;
+}
+
+const log = logger(__filename);
+
+export class BlockchainService {
+  constructor(moralisApiKey: string) {
+    (async () => await this.initMoralis(moralisApiKey))();
+  }
+
+  @LogErrors(log)
+  private async initMoralis(apiKey) {
+    return await Moralis.start({
+      apiKey,
+    });
+  }
+
+  @LogErrors(log)
+  async getERC20TokenBalanceOfWallet({ wallet, tokenAddress, chainId }: IGetTokenBalanceOfWallet): Promise<number> {
+    const options: GetWalletTokenBalancesRequest = {
+      chain: chainId,
+      address: wallet,
+      tokenAddresses: [tokenAddress],
+    };
+
+    const tokenBalance = await Moralis.EvmApi.token.getWalletTokenBalances(options).then((res) => res.result);
+    return this.fixNumber(tokenBalance[0].amount.toString(), tokenBalance[0].token?.decimals || DEFAULT_DECIMALS);
+  }
+
+  @LogErrors(log)
+  getTransactionCount({ wallet, chainId }: IBaseBlockchainParams): Promise<number> {
+    return Moralis.EvmApi.transaction
+      .getWalletTransactions({
+        chain: chainId,
+        address: wallet,
+      })
+      .then((res) => res.result.length);
+  }
+
+  @LogErrors(log)
+  async getTokenPriceInUSD(walletAddress) {
+    const tokenAddresses = await this.getERC20TokensInWallet(walletAddress);
+    let totalValueInUSD = 0;
+    for (const tokenAddress of tokenAddresses) {
+      const tokenPrice = await Moralis.EvmApi.token.getTokenPrice({
+        chain: '0x1',
+        address: tokenAddress.token_address,
+      });
+      const tokenValueInUSD = this.fixNumber(tokenAddress.balance, tokenAddress.decimals) * tokenPrice.raw.usdPrice;
+      totalValueInUSD += tokenValueInUSD;
+    }
+
+    return totalValueInUSD;
+  }
+
+  @LogErrors(log)
+  private async getERC20TokensInWallet(walletAddress) {
+    const options = {
+      chain: 'ethereum',
+      address: walletAddress,
+    };
+
+    return await Moralis.EvmApi.token.getWalletTokenBalances(options).then((res) => res.raw);
+  }
+
+  @LogErrors(log)
+  private fixNumber(number: string | number, decimals = 18 as number): number {
+    return +number / Math.pow(10, decimals);
+  }
+}
+
+export const blockchainService = new BlockchainService(getConfig().MORALIS_WEB3_API_KEY);
+
+const DEFAULT_DECIMALS = 18;

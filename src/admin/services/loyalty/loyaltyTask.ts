@@ -135,6 +135,33 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         buttonText: data.buttonText,
         linkTitle: data.linkTitle,
       };
+    case LoyaltyTaskType.Token:
+      return {
+        description: data.description,
+        address: data.address,
+        minTokenAmount: data.minTokenAmount,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.NFT:
+      return {
+        description: data.description,
+        address: data.address,
+        minTokenAmount: data.minTokenAmount,
+        chainId: data.chainId,
+        standard: data.standard,
+      };
+    case LoyaltyTaskType.BlockchainUser:
+      return {
+        description: data.description,
+        minTransactions: data.minTokenAmount,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.ValueHolder:
+      return {
+        description: data.description,
+        minUSDValue: data.minTokenAmount,
+        chainId: data.chainId,
+      };
   }
 };
 

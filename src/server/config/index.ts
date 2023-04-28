@@ -184,6 +184,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   SENDGRID_EMAIL_TEMPLATE_ID_CONFIRM_REGISTRATION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  MORALIS_WEB3_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {
