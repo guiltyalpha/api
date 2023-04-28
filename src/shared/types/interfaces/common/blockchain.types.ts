@@ -9,4 +9,4 @@ export enum Networks {
   OKT = '0x42',
 }
 
-export type TNFTTypes = 'ERC721' | 'ERC1155';
+export type NFTTypes = 'ERC721' | 'ERC1155';

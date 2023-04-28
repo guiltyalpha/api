@@ -1,6 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
-import { TNFTTypes } from '../../../../shared/types/interfaces/common/blockchain.types';
-import { Networks } from '../blockchain.types';
+import { Networks, NFTTypes } from '../blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -119,8 +118,10 @@ export interface ITokenBaseTaskBody {
   minTokenAmount: number;
 }
 
+export type TokenTaskBody = ITokenBaseTaskBody;
+
 export interface NFTTaskBody extends ITokenBaseTaskBody {
-  standard: TNFTTypes;
+  standard: NFTTypes;
 }
 
 export interface BlockchainUserTaskBody {

@@ -12,9 +12,11 @@ import {
   CreateWatchVideoLoyaltyTaskDto,
   UpdateCompletedOnboardingLoyaltyTaskDto,
   UpdateFulfilledLoyaltyTaskDto,
+  UpdateNFTLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,
   UpdateReferralLinkLoyaltyTaskDto,
   UpdateSignUpLoyaltyTaskDto,
+  UpdateTokenLoyaltyTaskDto,
   UpdateVisitLinkLoyaltyTaskDto,
   UpdateWatchVideoLoyaltyTaskDto,
 } from './loyaltyTasks/loyaltyTask';
@@ -50,49 +52,51 @@ import {
 } from './loyaltyTasks/suggestions';
 
 export type CreateLoyaltyTaskDto =
-  | CreateVisitLinkLoyaltyTaskDto
-  | CreateMediumLoyaltyTaskDto
-  | CreateFulfilledLoyaltyTaskDto
-  | CreateReferralLinkLoyaltyTaskDto
-  | CreateFollowTwitterLoyaltyTaskDto
-  | CreateMentionTwitterLoyaltyTaskDto
-  | CreateTweetTwitterLoyaltyTaskDto
-  | CreateReTweetTwitterLoyaltyTaskDto
-  | CreateReTweetQuoteTwitterLoyaltyTaskDto
-  | CreateCheckSpaceTwitterLoyaltyTaskDto
-  | CreateSuggestionLoyaltyTaskDto
-  | CreateMultipleSuggestionLoyaltyTaskDto
-  | CreateJoinDiscordLoyaltyTaskDto
-  | CreateRoleDiscordLoyaltyTaskDto
-  | CreateEmailLoyaltyTaskDto
-  | CreatePartnerLoyaltyTaskDto
-  | CreateJoinTelegramLoyaltyTaskDto
-  | CreateSignUpLoyaltyTaskDto
-  | CreateWatchVideoLoyaltyTaskDto
-  | CreateCompletedOnboardingLoyaltyTaskDto
-  | CreateTokenLoyaltyTaskDto
-  | CreateNFTLoyaltyTaskDto
   | CreateBlockchainUserLoyaltyTaskDto
-  | CreateValueHolderLoyaltyTaskDto;
+  | CreateCheckSpaceTwitterLoyaltyTaskDto
+  | CreateCompletedOnboardingLoyaltyTaskDto
+  | CreateEmailLoyaltyTaskDto
+  | CreateFollowTwitterLoyaltyTaskDto
+  | CreateFulfilledLoyaltyTaskDto
+  | CreateJoinDiscordLoyaltyTaskDto
+  | CreateJoinTelegramLoyaltyTaskDto
+  | CreateMediumLoyaltyTaskDto
+  | CreateMentionTwitterLoyaltyTaskDto
+  | CreateMultipleSuggestionLoyaltyTaskDto
+  | CreateNFTLoyaltyTaskDto
+  | CreatePartnerLoyaltyTaskDto
+  | CreateReferralLinkLoyaltyTaskDto
+  | CreateReTweetQuoteTwitterLoyaltyTaskDto
+  | CreateReTweetTwitterLoyaltyTaskDto
+  | CreateRoleDiscordLoyaltyTaskDto
+  | CreateSignUpLoyaltyTaskDto
+  | CreateSuggestionLoyaltyTaskDto
+  | CreateTokenLoyaltyTaskDto
+  | CreateTweetTwitterLoyaltyTaskDto
+  | CreateValueHolderLoyaltyTaskDto
+  | CreateVisitLinkLoyaltyTaskDto
+  | CreateWatchVideoLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
-  | UpdateVisitLinkLoyaltyTaskDto
-  | UpdateMediumLoyaltyTaskDto
-  | UpdateFulfilledLoyaltyTaskDto
-  | UpdateReferralLinkLoyaltyTaskDto
-  | UpdateFollowTwitterLoyaltyTaskDto
-  | UpdateMentionTwitterLoyaltyTaskDto
-  | UpdateTweetTwitterLoyaltyTaskDto
-  | UpdateReTweetTwitterLoyaltyTaskDto
-  | UpdateReTweetQuoteTwitterLoyaltyTaskDto
   | UpdateCheckSpaceTwitterLoyaltyTaskDto
-  | UpdateSuggestionLoyaltyTaskDto
-  | UpdateMultipleSuggestionLoyaltyTaskDto
-  | UpdateJoinDiscordLoyaltyTaskDto
-  | UpdateRoleDiscordLoyaltyTaskDto
+  | UpdateCompletedOnboardingLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
-  | UpdatePartnerLoyaltyTaskDto
+  | UpdateFollowTwitterLoyaltyTaskDto
+  | UpdateFulfilledLoyaltyTaskDto
+  | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateJoinTelegramLoyaltyTaskDto
+  | UpdateMediumLoyaltyTaskDto
+  | UpdateMentionTwitterLoyaltyTaskDto
+  | UpdateMultipleSuggestionLoyaltyTaskDto
+  | UpdateNFTLoyaltyTaskDto
+  | UpdatePartnerLoyaltyTaskDto
+  | UpdateReferralLinkLoyaltyTaskDto
+  | UpdateReTweetQuoteTwitterLoyaltyTaskDto
+  | UpdateReTweetTwitterLoyaltyTaskDto
+  | UpdateRoleDiscordLoyaltyTaskDto
   | UpdateSignUpLoyaltyTaskDto
-  | UpdateWatchVideoLoyaltyTaskDto
-  | UpdateCompletedOnboardingLoyaltyTaskDto;
+  | UpdateSuggestionLoyaltyTaskDto
+  | UpdateTokenLoyaltyTaskDto
+  | UpdateTweetTwitterLoyaltyTaskDto
+  | UpdateVisitLinkLoyaltyTaskDto
+  | UpdateWatchVideoLoyaltyTaskDto;

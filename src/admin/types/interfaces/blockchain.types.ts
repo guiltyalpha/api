@@ -8,3 +8,5 @@ export enum Networks {
   KCC = '0x3',
   OKT = '0x42',
 }
+
+export type NFTTypes = 'ERC721' | 'ERC1155';

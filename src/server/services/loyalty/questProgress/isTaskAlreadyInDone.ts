@@ -3,7 +3,7 @@ import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCo
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
-import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { questCompletedOnChainTasksModel } from '../../../../db/models/questCompletedOnChainTasks.model';
 
 export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {

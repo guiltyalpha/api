@@ -18,11 +18,11 @@ import {
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
   CompleteOnboardingLoyaltyTaskBody,
+  TokenTaskBody,
   NFTTaskBody,
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
 } from './tasks';
-import { TokenTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
