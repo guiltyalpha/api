@@ -12,6 +12,15 @@ class PartnerProjectModel {
     });
   }
 
+  getByLinkTitle(linkTitle: string) {
+    return getRepository(PartnerProject)
+      .createQueryBuilder('partnerProject')
+      .leftJoinAndSelect('partnerProject.loyaltyProjects', 'loyaltyProjects')
+      .leftJoinAndSelect('loyaltyProjects.questProgresses', 'questProgresses')
+      .where('partnerProject.linkTitle = :linkTitle', { linkTitle })
+      .getOneOrFail();
+  }
+
   getByIds(ids: number[]) {
     return getRepository(PartnerProject).find({
       where: {

@@ -9,6 +9,7 @@ interface IGetFilterOptionsQuery {
   campaign?: string;
   reward?: string;
   status?: string;
+  partner?: string;
   visible?: string;
   featured?: string;
   all?: string;
@@ -20,6 +21,7 @@ export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectF
     campaign: [],
     reward: [],
     status: [],
+    partner: null,
     visible: !query.visible || query.visible === 'true',
     featured: query.featured === 'true',
     all: query.all === 'true',
@@ -38,6 +40,8 @@ export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectF
   if (query.reward) filterOptions.reward = addOptions<LoyaltyProjectRewards>(query.reward, LoyaltyProjectRewards);
 
   if (query.status) filterOptions.status = addOptions<LoyaltyProjectStatuses>(query.status, LoyaltyProjectStatuses);
+
+  if (query.partner) filterOptions.partner = query.partner;
 
   return filterOptions;
 };
