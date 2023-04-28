@@ -28,6 +28,8 @@ export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectF
     trending: query.trending === 'true',
   };
 
+  if (query.partner) filterOptions.partner = query.partner;
+
   if (query.all) {
     filterOptions.all = true;
     filterOptions.featured = false;
@@ -40,8 +42,6 @@ export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectF
   if (query.reward) filterOptions.reward = addOptions<LoyaltyProjectRewards>(query.reward, LoyaltyProjectRewards);
 
   if (query.status) filterOptions.status = addOptions<LoyaltyProjectStatuses>(query.status, LoyaltyProjectStatuses);
-
-  if (query.partner) filterOptions.partner = query.partner;
 
   return filterOptions;
 };
