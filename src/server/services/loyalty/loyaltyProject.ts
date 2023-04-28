@@ -25,6 +25,7 @@ import {
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
+  NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
@@ -32,7 +33,6 @@ import {
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectsScoreboardResponse,
-  NextPrizePool,
   LoyaltyProjectCampaign,
 } from '../../types/interfaces/loyalty';
 
@@ -153,7 +153,13 @@ export const getLoyaltyProject = async (
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
+      [
+        'questCompletedTasks',
+        'questCompletedFulfilledTasks',
+        'suggestions',
+        'questCompletedTwitterUnlimitedTasks',
+        'questCompletedOnChainTasks',
+      ],
     );
 
     const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
@@ -336,7 +342,7 @@ async function generateInvestorInfo(
     loyaltyProjectTokensEarnRules,
   );
 
-  const nextPrizePool = getRewardsNextPrizePool(loyaltyProject, scoreboardInfo, loyaltyProjectTokensEarnRules);
+  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, scoreboardInfo);
 
   let alreadyClaimed;
   if (investorId) {

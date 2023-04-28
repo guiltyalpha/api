@@ -7,6 +7,7 @@ interface CreateQuestCompletedOnChainTasksData {
   wallet: string;
   amount: number;
   completedAt?: Date;
+  investorId: number;
 }
 
 export class QuestCompletedOnChainTasksModel {
