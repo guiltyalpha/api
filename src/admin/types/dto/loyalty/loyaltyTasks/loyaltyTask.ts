@@ -1,5 +1,4 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
-import { IsEthereumAddress, IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
 import { BlockchainUserTaskBody, NFTTaskBody, ValueHolderTaskBody } from '../../../interfaces/loyalty/tasks';
 import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
@@ -128,66 +127,53 @@ export class UpdateCompletedOnboardingLoyaltyTaskDto extends UpdatingLoyaltyTask
 // CompletedOnboarding --------- END
 
 abstract class BaseTokenTask extends CreatingLoyaltyTaskDto {
-  @IsNotEmpty()
-  @IsString()
   description: string;
 
-  @IsEthereumAddress()
   address: string;
 
-  @IsNotEmpty()
-  @IsNumber()
-  @Min(0)
   minTokenAmount: number;
 
-  @IsNotEmpty()
-  @IsString()
   chainId: Networks;
 }
 
-export class CreateTokenLoyaltyTaskDto extends BaseTokenTask {
-  type: LoyaltyTaskType.Token;
+export class CreateTokenLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  description!: string;
+
+  address?: string;
+
+  minTokenAmount!: number;
+
+  chainId?: Networks;
+
+  type!: LoyaltyTaskType.Token;
 }
 
 export class UpdateTokenLoyaltyTaskDto extends CreateTokenLoyaltyTaskDto {}
 
 export class CreateNFTLoyaltyTaskDto extends BaseTokenTask implements NFTTaskBody {
-  @IsNotEmpty()
-  standard: NFTTypes;
+  standard!: NFTTypes;
 
-  type: LoyaltyTaskType.NFT;
+  type!: LoyaltyTaskType.NFT;
 }
 
 export class UpdateNFTLoyaltyTaskDto extends CreateNFTLoyaltyTaskDto {}
 
-export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements BlockchainUserTaskBody {
-  @IsNotEmpty()
-  @IsString()
-  description: string;
-
-  @IsNumber()
-  @Min(1)
-  minTransactions: number;
-
-  @IsNotEmpty()
-  @IsNumber()
-  chainId: Networks;
-
-  type: LoyaltyTaskType.BlockchainUser;
-}
-
-export class CreateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
-  @IsNotEmpty()
-  @IsString()
-  description: string;
-
-  @IsNumber()
-  @Min(1)
-  minUSDValue: number;
-
-  @IsNotEmpty()
-  @IsNumber()
-  chainId: Networks;
-
-  type: LoyaltyTaskType.ValueHolder;
-}
+// export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements BlockchainUserTaskBody {
+//   description: string;
+//
+//   minTransactions: number;
+//
+//   chainId: Networks;
+//
+//   type!: LoyaltyTaskType.BlockchainUser;
+// }
+//
+// export class CreateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
+//   description: string;
+//
+//   minUSDValue: number;
+//
+//   chainId: Networks;
+//
+//   type!: LoyaltyTaskType.ValueHolder;
+// }
