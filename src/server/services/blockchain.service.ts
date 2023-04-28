@@ -38,6 +38,7 @@ export class BlockchainService {
     };
 
     const tokenBalance = await Moralis.EvmApi.token.getWalletTokenBalances(options).then((res) => res.result);
+    if (!tokenBalance.length) return 0;
     return this.fixNumber(tokenBalance[0].amount.toString(), tokenBalance[0].token?.decimals || DEFAULT_DECIMALS);
   }
 

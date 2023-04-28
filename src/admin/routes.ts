@@ -539,7 +539,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Networks": {
         "dataType": "refEnum",
-        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x3","0x42","0x5","0x13881"],
+        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x42","0x5","0x13881"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ITokenBaseTaskBody": {
