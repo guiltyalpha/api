@@ -62,18 +62,6 @@ export const loyaltyTaskBodyMapper = async (
         completedTask as QuestCompletedOnChainTasks,
         (loyaltyTask.body as NFTTaskBody).standard,
       );
-    case LoyaltyTaskType.BlockchainUser:
-      return baseTokenTaskBody(
-        loyaltyTask,
-        completedTask as QuestCompletedOnChainTasks,
-        (loyaltyTask.body as NFTTaskBody).standard,
-      );
-    case LoyaltyTaskType.ValueHolder:
-      return baseTokenTaskBody(
-        loyaltyTask,
-        completedTask as QuestCompletedOnChainTasks,
-        (loyaltyTask.body as NFTTaskBody).standard,
-      );
     default:
       return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
   }
