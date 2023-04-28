@@ -537,10 +537,15 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Networks": {
+        "dataType": "refEnum",
+        "enums": ["0x1","0x7a","0x38","0xa86a","0xa4b1","0xa","0x3","0x42"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ITokenBaseTaskBody": {
         "dataType": "refObject",
         "properties": {
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
             "description": {"dataType":"string","required":true},
             "address": {"dataType":"string","required":true},
             "minTokenAmount": {"dataType":"double","required":true},
@@ -561,7 +566,7 @@ const models: TsoaRoute.Models = {
     "NFTTaskBody": {
         "dataType": "refObject",
         "properties": {
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
             "description": {"dataType":"string","required":true},
             "address": {"dataType":"string","required":true},
             "minTokenAmount": {"dataType":"double","required":true},
@@ -575,7 +580,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "description": {"dataType":"string","required":true},
             "minTransactions": {"dataType":"double","required":true},
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
         },
         "additionalProperties": false,
     },
@@ -585,7 +590,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "description": {"dataType":"string","required":true},
             "minUSDValue": {"dataType":"double","required":true},
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
         },
         "additionalProperties": false,
     },
@@ -798,7 +803,6 @@ const models: TsoaRoute.Models = {
             "wallet": {"dataType":"string","required":true},
             "amount": {"dataType":"double","required":true},
             "completedAt": {"dataType":"datetime","required":true},
-            "unlimitedEarnedPoints": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "questProgress": {"ref":"QuestProgress","required":true},
             "questProgressId": {"dataType":"double","required":true},
             "loyaltyTask": {"ref":"LoyaltyTask","required":true},
@@ -1946,7 +1950,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "address": {"dataType":"string","required":true},
             "minTokenAmount": {"dataType":"double","required":true},
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
             "type": {"ref":"LoyaltyTaskType.Token","required":true},
         },
         "additionalProperties": false,
@@ -1957,7 +1961,7 @@ const models: TsoaRoute.Models = {
         "enums": ["nft"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateNFTokenLoyaltyTaskDto": {
+    "CreateNFTLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -1968,7 +1972,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "address": {"dataType":"string","required":true},
             "minTokenAmount": {"dataType":"double","required":true},
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
             "standard": {"ref":"TNFTTypes","required":true},
             "type": {"ref":"LoyaltyTaskType.NFT","required":true},
         },
@@ -1990,7 +1994,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string","required":true},
             "minTransactions": {"dataType":"double","required":true},
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
             "type": {"ref":"LoyaltyTaskType.BlockchainUser","required":true},
         },
         "additionalProperties": false,
@@ -2001,7 +2005,7 @@ const models: TsoaRoute.Models = {
         "enums": ["valueHolder"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateValueHolderTaskBodyLoyaltyTaskDto": {
+    "CreateValueHolderLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
@@ -2011,7 +2015,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string","required":true},
             "minUSDValue": {"dataType":"double","required":true},
-            "chainId": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
             "type": {"ref":"LoyaltyTaskType.ValueHolder","required":true},
         },
         "additionalProperties": false,
@@ -2019,7 +2023,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateLoyaltyTaskDto": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateMediumLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"CreateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateMultipleSuggestionLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"},{"ref":"CreateEmailLoyaltyTaskDto"},{"ref":"CreatePartnerLoyaltyTaskDto"},{"ref":"CreateJoinTelegramLoyaltyTaskDto"},{"ref":"CreateSignUpLoyaltyTaskDto"},{"ref":"CreateWatchVideoLoyaltyTaskDto"},{"ref":"CreateCompletedOnboardingLoyaltyTaskDto"},{"ref":"CreateTokenLoyaltyTaskDto"},{"ref":"CreateNFTokenLoyaltyTaskDto"},{"ref":"CreateBlockchainUserLoyaltyTaskDto"},{"ref":"CreateValueHolderTaskBodyLoyaltyTaskDto"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateMediumLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"CreateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateMultipleSuggestionLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"},{"ref":"CreateEmailLoyaltyTaskDto"},{"ref":"CreatePartnerLoyaltyTaskDto"},{"ref":"CreateJoinTelegramLoyaltyTaskDto"},{"ref":"CreateSignUpLoyaltyTaskDto"},{"ref":"CreateWatchVideoLoyaltyTaskDto"},{"ref":"CreateCompletedOnboardingLoyaltyTaskDto"},{"ref":"CreateTokenLoyaltyTaskDto"},{"ref":"CreateNFTLoyaltyTaskDto"},{"ref":"CreateBlockchainUserLoyaltyTaskDto"},{"ref":"CreateValueHolderLoyaltyTaskDto"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokenAmount": {

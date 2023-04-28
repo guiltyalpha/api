@@ -173,7 +173,7 @@ export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto i
   type: LoyaltyTaskType.BlockchainUser;
 }
 
-export class CreateValueHolderTaskBodyLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
+export class CreateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
   @IsNotEmpty()
   @IsString()
   description: string;
