@@ -21,12 +21,6 @@ export class QuestCompletedOnChainTasks {
   @Column('timestamp', { nullable: false })
   completedAt!: Date;
 
-  @Column('numeric', {
-    unique: false,
-    nullable: true,
-  })
-  unlimitedEarnedPoints!: number | null;
-
   @ManyToOne(() => QuestProgress, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   questProgress!: QuestProgress;
