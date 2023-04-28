@@ -8392,9 +8392,9 @@
 				]
 			}
 		},
-		"/admin/is-registered/email/{emailAddress}": {
+		"/admin/is-registered/google/{googleUsername}": {
 			"get": {
-				"operationId": "GetUserByEmailAddress",
+				"operationId": "GetUserByGoogleUsername",
 				"responses": {
 					"200": {
 						"description": "Ok",
@@ -8422,46 +8422,7 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "emailAddress",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				]
-			}
-		},
-		"/admin/is-registered/phone/{phoneNumber}": {
-			"get": {
-				"operationId": "GetUserByPhoneNumber",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"registered": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"registered"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"is-registered-by-login-method"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "phoneNumber",
+						"name": "googleUsername",
 						"required": true,
 						"schema": {
 							"type": "string"
