@@ -1,0 +1,46 @@
+import { PartnerProject } from '../../db/entity';
+import * as correlator from 'correlation-id';
+import { logger } from './logger';
+import { partnerProjectModel } from '../../db/models';
+import { PartnerProjectBaseInfo } from '../types/interfaces/partnerProject';
+import { getLocalization } from './localization';
+
+const log = logger(__filename);
+
+export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], language: string | undefined) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
+  $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
+  const project = await partnerProjectModel.getByLinkTitle(linkTitle);
+
+  const response = await getPartnerProjectBaseInfo(project, language);
+
+  return response;
+};
+
+async function getPartnerProjectBaseInfo(
+  partnerProject: PartnerProject,
+  language: string | undefined,
+): Promise<PartnerProjectBaseInfo> {
+  const result: PartnerProjectBaseInfo = {
+    linkTitle: partnerProject.linkTitle,
+    name: partnerProject.name,
+    logo: partnerProject.logo,
+    verificationIcon: partnerProject.verificationIcon,
+    projectDescription: partnerProject.localizationId
+      ? (await getLocalization(partnerProject.localizationId, language, 'projectDescription')) ||
+        partnerProject.projectDescription
+      : partnerProject.projectDescription,
+    socialDescription: partnerProject.socialDescription,
+    participants: 0,
+    createdAt: null,
+  };
+
+  partnerProject.loyaltyProjects.forEach((loyaltyProject) => {
+    result.participants += loyaltyProject.questProgresses.length;
+    if (!result.createdAt || new Date(result.createdAt).getTime() > new Date(loyaltyProject.startAt).getTime()) {
+      result.createdAt = loyaltyProject.startAt;
+    }
+  });
+
+  return result;
+}

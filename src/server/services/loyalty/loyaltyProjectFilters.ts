@@ -114,3 +114,8 @@ export const filterVisibleProject = (projects: GetLoyaltyProjectShort[], visible
 
 export const filterFeaturedProject = (projects: GetLoyaltyProjectShort[], featured: boolean) =>
   projects.filter((project) => project.featured === featured);
+
+export const filterPartnerProjects = (projects: GetLoyaltyProjectShort[], partner: string) =>
+  projects.filter((project) =>
+    Boolean(project.partnerProjects.find((partnerProject) => partnerProject.linkTitle === partner)),
+  );
