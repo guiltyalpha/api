@@ -48,8 +48,8 @@ export enum LoyaltyTaskType {
   CompletedOnboarding = 'completedOnboarding',
   Token = 'token',
   NFT = 'nft',
-  BlockchainUser = 'blockchainUser',
-  ValueHolder = 'valueHolder',
+  // BlockchainUser = 'blockchainUser',
+  // ValueHolder = 'valueHolder',
 }
 
 enum CommonLoyaltyTaskTypeEnum {

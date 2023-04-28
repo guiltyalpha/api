@@ -1,5 +1,4 @@
 import {
-  CreateBlockchainUserLoyaltyTaskDto,
   CreateCompletedOnboardingLoyaltyTaskDto,
   CreateFulfilledLoyaltyTaskDto,
   CreateNFTLoyaltyTaskDto,
@@ -7,7 +6,6 @@ import {
   CreateReferralLinkLoyaltyTaskDto,
   CreateSignUpLoyaltyTaskDto,
   CreateTokenLoyaltyTaskDto,
-  CreateValueHolderLoyaltyTaskDto,
   CreateVisitLinkLoyaltyTaskDto,
   CreateWatchVideoLoyaltyTaskDto,
   UpdateCompletedOnboardingLoyaltyTaskDto,
@@ -52,7 +50,6 @@ import {
 } from './loyaltyTasks/suggestions';
 
 export type CreateLoyaltyTaskDto =
-  | CreateBlockchainUserLoyaltyTaskDto
   | CreateCheckSpaceTwitterLoyaltyTaskDto
   | CreateCompletedOnboardingLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
@@ -73,7 +70,6 @@ export type CreateLoyaltyTaskDto =
   | CreateSuggestionLoyaltyTaskDto
   | CreateTokenLoyaltyTaskDto
   | CreateTweetTwitterLoyaltyTaskDto
-  | CreateValueHolderLoyaltyTaskDto
   | CreateVisitLinkLoyaltyTaskDto
   | CreateWatchVideoLoyaltyTaskDto;
 
