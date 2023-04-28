@@ -12,9 +12,7 @@ export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], 
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
   const project = await partnerProjectModel.getByLinkTitle(linkTitle);
 
-  const response = await getPartnerProjectBaseInfo(project, language);
-
-  return response;
+  return await getPartnerProjectBaseInfo(project, language);
 };
 
 async function getPartnerProjectBaseInfo(
