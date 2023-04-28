@@ -5,7 +5,7 @@ export enum Networks {
   Avalanche = '0xa86a',
   Arbitrum = '0xa4b1',
   Optimism = '0xa',
-  KCC = '0x3',
+  KCC = '0x141',
   OKT = '0x42',
   Goerli = '0x5',
   Mumbai = '0x13881',
