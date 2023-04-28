@@ -342,7 +342,7 @@ async function generateInvestorInfo(
     loyaltyProjectTokensEarnRules,
   );
 
-  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, scoreboardInfo);
+  const nextPrizePool = getRewardsNextPrizePool(loyaltyProject, scoreboardInfo, loyaltyProjectTokensEarnRules);
 
   let alreadyClaimed;
   if (investorId) {
