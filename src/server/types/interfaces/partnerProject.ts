@@ -5,6 +5,7 @@ export interface PartnerProjectBaseInfo {
   name: PartnerProject['name'];
   logo: PartnerProject['logo'];
   verificationIcon: PartnerProject['verificationIcon'];
+  shortDescription: PartnerProject['shortDescription'];
   projectDescription: PartnerProject['projectDescription'];
   socialDescription: PartnerProject['socialDescription'];
   participants: number;

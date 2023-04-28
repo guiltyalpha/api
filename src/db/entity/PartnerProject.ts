@@ -33,6 +33,12 @@ export class PartnerProject {
 
   @Column('varchar', {
     unique: false,
+    nullable: true,
+  })
+  shortDescription!: string;
+
+  @Column('varchar', {
+    unique: false,
     default: '',
   })
   projectDescription!: string;
