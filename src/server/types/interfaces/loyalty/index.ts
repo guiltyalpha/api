@@ -241,6 +241,7 @@ export interface LoyaltyProjectFilterOptions {
   campaign: LoyaltyProjectCampaign[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
+  partner: string | null;
   visible: boolean;
   featured: boolean;
   all: boolean;
@@ -279,6 +280,7 @@ export interface PartnerProject {
   logo?: string | null | undefined;
   verificationIcon: boolean;
   name: string;
+  linkTitle?: string | null;
 }
 
 export interface GetLoyaltyProject {
@@ -332,7 +334,7 @@ export interface LoyaltyProjectUsersScoreboard {
   // completedProjectTasksCount: number;
 }
 
-export interface LoyaltyProjectsScoreboardResponse extends IPagination<any>{
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;
   page: number;

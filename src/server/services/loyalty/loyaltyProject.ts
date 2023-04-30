@@ -42,6 +42,7 @@ import {
   filterRewardsProjects,
   filterStatusProjects,
   filterVisibleProject,
+  filterPartnerProjects,
 } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
 import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
@@ -85,6 +86,8 @@ export const getLoyaltyProjects = async (
   let dashboardProjects = defaultSortingProjects(dashboardProjectsSource);
 
   if (filterOptions) {
+    if (filterOptions.partner) dashboardProjects = filterPartnerProjects(dashboardProjects, filterOptions.partner);
+
     if (filterOptions.all) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
     else {
       if (filterOptions.campaign.length)
@@ -199,6 +202,7 @@ function getBaseProjectInfo(
 
   loyaltyProject.partnerProjects.forEach((partnerProject) => {
     partnerProjects.push({
+      linkTitle: partnerProject.linkTitle,
       logo: generateS3Path(partnerProject.logo),
       verificationIcon: partnerProject.verificationIcon,
       name: partnerProject.name,

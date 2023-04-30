@@ -57,7 +57,7 @@ class LoyaltyProjectModel {
         UPDATE loyalty_project 
         SET "sortOrder" = "sortOrder" + 1 
         WHERE loyalty_project."sortOrder" = ${currSortOrder};
-        `
+        `,
       );
     }
   }
