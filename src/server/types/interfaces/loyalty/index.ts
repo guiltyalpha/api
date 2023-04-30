@@ -276,7 +276,7 @@ export interface PartnerProject {
   logo?: string | null | undefined;
   verificationIcon: boolean;
   name: string;
-  linkTitle?: string | null | undefined;
+  linkTitle?: string | null;
 }
 
 export interface GetLoyaltyProject {
