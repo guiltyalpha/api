@@ -4,14 +4,14 @@ import { loyaltyProjectModel } from '../../../../db/models/loyaltyProjectModel';
 import { mappingLoyaltyTasks } from '../loyaltyProject';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
 
-const dateForNewOnboardingProject = new Date('2023-04-01');
+const dateForNewOnboardingProject = new Date('2023-05-01');
 
 export const getOnboardingTasks = async (investorId: number | undefined, language: string | undefined) => {
   const investor = await investorModel.getByInvestorId(investorId);
   const loyaltyProject =
     new Date() >= dateForNewOnboardingProject
-      ? await loyaltyProjectModel.getByLinkTitle('alphaguilty-campaign')
-      : await loyaltyProjectModel.getByLinkTitle('alphaguilty');
+      ? await loyaltyProjectModel.getByLinkTitle('alphaguilty-campaign-3')
+      : await loyaltyProjectModel.getByLinkTitle('alphaguilty-campaign');
   const actualOnboardingLoyaltyTasks = loyaltyProject.loyaltyTasks?.filter((aTask) => isOnboardingTask(aTask)) || [];
 
   if (!investor) {
