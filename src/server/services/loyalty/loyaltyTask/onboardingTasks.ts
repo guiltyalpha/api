@@ -4,7 +4,7 @@ import { loyaltyProjectModel } from '../../../../db/models/loyaltyProjectModel';
 import { mappingLoyaltyTasks } from '../loyaltyProject';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
 
-const dateForNewOnboardingProject = new Date('2023-03-01');
+const dateForNewOnboardingProject = new Date('2023-04-01');
 
 export const getOnboardingTasks = async (investorId: number | undefined, language: string | undefined) => {
   const investor = await investorModel.getByInvestorId(investorId);
