@@ -64,6 +64,16 @@ export const doneAssetLoyaltyTask = (
           answer: 'correctAnswer1',
         },
       };
+    case LoyaltyTaskType.Token:
+      return {
+        ...base,
+        body: {
+          address: '0x6b175474e89094c44da98b954eedeac495271d0f',
+          chainId: '0x1',
+          description: 'blah blah blah',
+          minTokenAmount: 1000.1,
+        },
+      };
     case LoyaltyTaskType.ReferralLink:
       return {
         ...base,
@@ -112,6 +122,14 @@ const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
       body = {
         redirectLink: 'https://google.com',
         description: 'Test description ReferralLink Loyalty Task',
+      };
+      break;
+    case LoyaltyTaskType.Token:
+      body = {
+        address: '0x6b175474e89094c44da98b954eedeac495271d0f',
+        chainId: '0x1',
+        description: 'blah blah blah',
+        minTokenAmount: 1000.1,
       };
       break;
     case LoyaltyTaskType.FollowTwitter:

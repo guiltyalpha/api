@@ -51,6 +51,8 @@ export class QuestProgressModel {
       .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
+      .leftJoinAndSelect('questCompletedOnChainTasks.loyaltyTask', 'onChainTask')
       .where('twitterTasks.unlimitedEndAt > NOW()')
       .getMany();
   }
