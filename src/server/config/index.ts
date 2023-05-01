@@ -35,7 +35,7 @@ class ConfigDto {
   REFLINK_ENCRYPTION_KEY!: string;
 
   @Expose()
-  @IsString()
+  @IsNumber()
   @IsOptional()
   NEW_USER_DAYES_RANGE!: number;
 
