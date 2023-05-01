@@ -42,6 +42,10 @@ export enum LoyaltyTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Token = 'token',
+  NFT = 'nft',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -237,6 +241,7 @@ export interface LoyaltyProjectFilterOptions {
   campaign: LoyaltyProjectCampaign[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
+  partner: string | null;
   visible: boolean;
   featured: boolean;
   all: boolean;
@@ -246,6 +251,7 @@ export interface LoyaltyProjectFilterOptions {
 export interface GetLoyaltyProjectShort {
   id: number;
   linkTitle: string;
+  title: string;
   name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
@@ -255,6 +261,7 @@ export interface GetLoyaltyProjectShort {
   endAt: Date | null;
   visible: boolean;
   featured: boolean;
+  preview_img: string | null;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
@@ -273,6 +280,7 @@ export interface PartnerProject {
   logo?: string | null | undefined;
   verificationIcon: boolean;
   name: string;
+  linkTitle?: string | null;
 }
 
 export interface GetLoyaltyProject {
@@ -326,7 +334,7 @@ export interface LoyaltyProjectUsersScoreboard {
   // completedProjectTasksCount: number;
 }
 
-export interface LoyaltyProjectsScoreboardResponse extends IPagination<any>{
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;
   page: number;

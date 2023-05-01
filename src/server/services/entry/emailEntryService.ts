@@ -32,6 +32,10 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
   }
 
+  const googleUser = await googleUserModel.getByEmail(emailEntryDto.email);
+  if (googleUser) {
+    throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+  }
   if (!emailUser) {
     const password = await bcrypt.hash(emailEntryDto.password, 10);
     emailUser = await emailUserModel.create({

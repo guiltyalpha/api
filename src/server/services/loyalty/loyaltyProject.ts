@@ -21,30 +21,31 @@ import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 import {
   GetLoyaltyProject,
   GetLoyaltyProjectShort,
+  GetLoyaltyProjectsResponse,
+  LoyaltyProjectCampaign,
+  LoyaltyProjectFilterOptions,
+  LoyaltyProjectsScoreboardResponse,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
-  LoyaltyTaskType,
   NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
-  LoyaltyProjectFilterOptions,
-  GetLoyaltyProjectsResponse,
-  LoyaltyProjectsScoreboardResponse,
-  LoyaltyProjectCampaign,
-} from "../../types/interfaces/loyalty";
+} from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import {
+  filterCampaignProjects,
   filterFeaturedProject,
   filterRewardsProjects,
   filterStatusProjects,
-  filterCampaignProjects,
   filterVisibleProject,
+  filterPartnerProjects,
 } from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
+import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 
 const log = logger(__filename);
 
@@ -85,6 +86,8 @@ export const getLoyaltyProjects = async (
   let dashboardProjects = defaultSortingProjects(dashboardProjectsSource);
 
   if (filterOptions) {
+    if (filterOptions.partner) dashboardProjects = filterPartnerProjects(dashboardProjects, filterOptions.partner);
+
     if (filterOptions.all) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
     else {
       if (filterOptions.campaign.length)
@@ -153,7 +156,13 @@ export const getLoyaltyProject = async (
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
+      [
+        'questCompletedTasks',
+        'questCompletedFulfilledTasks',
+        'suggestions',
+        'questCompletedTwitterUnlimitedTasks',
+        'questCompletedOnChainTasks',
+      ],
     );
 
     const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
@@ -183,7 +192,7 @@ export const getLoyaltyProject = async (
 function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
-) {
+): GetLoyaltyProjectShort {
   const partnerProjects: PartnerProject[] = [];
 
   const allTasksDoneStatus = calculateProjectTasksCount(
@@ -193,13 +202,14 @@ function getBaseProjectInfo(
 
   loyaltyProject.partnerProjects.forEach((partnerProject) => {
     partnerProjects.push({
+      linkTitle: partnerProject.linkTitle,
       logo: generateS3Path(partnerProject.logo),
       verificationIcon: partnerProject.verificationIcon,
       name: partnerProject.name,
     });
   });
 
-  const project = {
+  const project: GetLoyaltyProjectShort = {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     title: loyaltyProject.title,
@@ -210,8 +220,8 @@ function getBaseProjectInfo(
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
-    visible: loyaltyProject.visible,
     featured: loyaltyProject.featured,
+    visible: loyaltyProject.visible,
     preview_img: loyaltyProject.preview_img,
   };
 
