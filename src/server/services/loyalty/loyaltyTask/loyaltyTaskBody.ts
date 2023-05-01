@@ -7,6 +7,7 @@ import {
   QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
   Suggestion,
+  QuestCompletedOnChainTasks,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import {
@@ -19,10 +20,13 @@ import { getConfig } from '../../../config';
 import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
+  NFTTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
+  TokenTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
+import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
 
 const config = getConfig();
 
@@ -50,6 +54,14 @@ export const loyaltyTaskBodyMapper = async (
       return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
     case LoyaltyTaskType.Partner:
       return partnerTaskBody(loyaltyTask, completedTask as QuestCompletedTasks);
+    case LoyaltyTaskType.Token:
+      return baseTokenTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
+    case LoyaltyTaskType.NFT:
+      return baseTokenTaskBody(
+        loyaltyTask,
+        completedTask as QuestCompletedOnChainTasks,
+        (loyaltyTask.body as NFTTaskBody).standard,
+      );
     default:
       return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
   }
@@ -204,6 +216,25 @@ const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompleted
   return {
     description: loyaltyTaskBody.description,
     partnerProjectLink: loyaltyTaskBody.partnerTask.projectLink,
+  };
+};
+
+const baseTokenTaskBody = (
+  loyaltyTask: LoyaltyTask,
+  completedTask: QuestCompletedOnChainTasks | undefined,
+  standard?: NFTTypes | undefined,
+) => {
+  const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
+  const body: TokenTaskBody & { standard?: NFTTypes } = { ...loyaltyTaskBody };
+
+  if (standard) body.standard = standard;
+
+  if (!completedTask) return body;
+
+  return {
+    ...body,
+    wallet: completedTask.wallet,
+    amount: completedTask.amount,
   };
 };
 

@@ -1,4 +1,6 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
+import { NFTTaskBody } from '../../../interfaces/loyalty/tasks';
+import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
 export abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -123,3 +125,55 @@ export class UpdateCompletedOnboardingLoyaltyTaskDto extends UpdatingLoyaltyTask
   linkTitle?: string | null;
 }
 // CompletedOnboarding --------- END
+
+abstract class BaseTokenTask extends CreatingLoyaltyTaskDto {
+  description: string;
+
+  address: string;
+
+  minTokenAmount: number;
+
+  chainId: Networks;
+}
+
+export class CreateTokenLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  description!: string;
+
+  address?: string;
+
+  minTokenAmount!: number;
+
+  chainId?: Networks;
+
+  type!: LoyaltyTaskType.Token;
+}
+
+export class UpdateTokenLoyaltyTaskDto extends CreateTokenLoyaltyTaskDto {}
+
+export class CreateNFTLoyaltyTaskDto extends BaseTokenTask implements NFTTaskBody {
+  standard!: NFTTypes;
+
+  type!: LoyaltyTaskType.NFT;
+}
+
+export class UpdateNFTLoyaltyTaskDto extends CreateNFTLoyaltyTaskDto {}
+
+// export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements BlockchainUserTaskBody {
+//   description: string;
+//
+//   minTransactions: number;
+//
+//   chainId: Networks;
+//
+//   type!: LoyaltyTaskType.BlockchainUser;
+// }
+//
+// export class CreateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
+//   description: string;
+//
+//   minUSDValue: number;
+//
+//   chainId: Networks;
+//
+//   type!: LoyaltyTaskType.ValueHolder;
+// }

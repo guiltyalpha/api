@@ -25,6 +25,7 @@ import {
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
+  NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
@@ -32,7 +33,6 @@ import {
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectsScoreboardResponse,
-  NextPrizePool,
   LoyaltyProjectCampaign,
 } from '../../types/interfaces/loyalty';
 
@@ -153,7 +153,13 @@ export const getLoyaltyProject = async (
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      ['questCompletedTasks', 'questCompletedFulfilledTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
+      [
+        'questCompletedTasks',
+        'questCompletedFulfilledTasks',
+        'suggestions',
+        'questCompletedTwitterUnlimitedTasks',
+        'questCompletedOnChainTasks',
+      ],
     );
 
     const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
@@ -183,7 +189,7 @@ export const getLoyaltyProject = async (
 function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
-) {
+): GetLoyaltyProjectShort {
   const partnerProjects: PartnerProject[] = [];
 
   const allTasksDoneStatus = calculateProjectTasksCount(
@@ -199,7 +205,7 @@ function getBaseProjectInfo(
     });
   });
 
-  const project = {
+  const project: GetLoyaltyProjectShort = {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     title: loyaltyProject.title,
@@ -210,8 +216,8 @@ function getBaseProjectInfo(
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
     rewards: getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
-    visible: loyaltyProject.visible,
     featured: loyaltyProject.featured,
+    visible: loyaltyProject.visible,
     preview_img: loyaltyProject.preview_img,
   };
 

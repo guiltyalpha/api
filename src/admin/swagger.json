@@ -948,7 +948,9 @@
 					"joinTelegram",
 					"signUp",
 					"watchVideo",
-					"completedOnboarding"
+					"completedOnboarding",
+					"token",
+					"nft"
 				],
 				"type": "string"
 			},
@@ -1389,6 +1391,127 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Networks": {
+				"enum": [
+					"0x1",
+					"0x89",
+					"0x38",
+					"0xa86a",
+					"0xa4b1",
+					"0xa",
+					"0x141",
+					"0x42",
+					"0x5",
+					"0x13881"
+				],
+				"type": "string"
+			},
+			"ITokenBaseTaskBody": {
+				"properties": {
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"description": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"chainId",
+					"description",
+					"address",
+					"minTokenAmount"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TokenTaskBody": {
+				"$ref": "#/components/schemas/ITokenBaseTaskBody"
+			},
+			"NFTTypes": {
+				"type": "string",
+				"enum": [
+					"ERC721",
+					"ERC1155"
+				]
+			},
+			"NFTTaskBody": {
+				"properties": {
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"description": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"standard": {
+						"$ref": "#/components/schemas/NFTTypes"
+					}
+				},
+				"required": [
+					"chainId",
+					"description",
+					"address",
+					"minTokenAmount",
+					"standard"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"BlockchainUserTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"minTransactions": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					}
+				},
+				"required": [
+					"description",
+					"minTransactions",
+					"chainId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ValueHolderTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"minUSDValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					}
+				},
+				"required": [
+					"description",
+					"minUSDValue",
+					"chainId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1447,6 +1570,18 @@
 					},
 					{
 						"$ref": "#/components/schemas/CompleteOnboardingLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/TokenTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/NFTTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/BlockchainUserTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/ValueHolderTaskBody"
 					}
 				]
 			},
@@ -1655,6 +1790,12 @@
 							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
 						},
 						"type": "array"
+					},
+					"questCompletedOnChainTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1845,6 +1986,12 @@
 					"questCompletedTwitterUnlimitedTasks": {
 						"items": {
 							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedOnChainTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
 						},
 						"type": "array"
 					}
@@ -2094,6 +2241,60 @@
 					"unlimitedLikesCount",
 					"unlimitedReTweetsCount",
 					"unlimitedEndAt",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedOnChainTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"wallet": {
+						"type": "string"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"wallet",
+					"amount",
+					"completedAt",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
@@ -4180,13 +4381,13 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.VisitLink": {
+			"LoyaltyTaskType.CheckSpaceTwitter": {
 				"enum": [
-					"visitLink"
+					"checkSpaceTwitter"
 				],
 				"type": "string"
 			},
-			"CreateVisitLinkLoyaltyTaskDto": {
+			"CreateCheckSpaceTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4212,10 +4413,113 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
-					"link": {
+					"description": {
 						"type": "string"
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"redirectLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.CompletedOnboarding": {
+				"enum": [
+					"completedOnboarding"
+				],
+				"type": "string"
+			},
+			"CreateCompletedOnboardingLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
+					},
+					"description": {
+						"type": "string"
+					},
+					"buttonText": {
+						"type": "string"
+					},
+					"linkTitle": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"buttonText",
+					"linkTitle"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.Email": {
+				"enum": [
+					"email"
+				],
+				"type": "string"
+			},
+			"CreateEmailLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
 					"description": {
 						"type": "string"
@@ -4225,19 +4529,18 @@
 					"title",
 					"points",
 					"type",
-					"link",
 					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.Medium": {
+			"LoyaltyTaskType.FollowTwitter": {
 				"enum": [
-					"medium"
+					"followTwitter"
 				],
 				"type": "string"
 			},
-			"CreateMediumLoyaltyTaskDto": {
+			"CreateFollowTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4263,10 +4566,14 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
+						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
 					},
-					"link": {
+					"username": {
 						"type": "string"
+					},
+					"userId": {
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
 						"type": "string"
@@ -4276,7 +4583,7 @@
 					"title",
 					"points",
 					"type",
-					"link",
+					"username",
 					"description"
 				],
 				"type": "object",
@@ -4336,13 +4643,13 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.ReferralLink": {
+			"LoyaltyTaskType.JoinDiscord": {
 				"enum": [
-					"referralLink"
+					"joinDiscord"
 				],
 				"type": "string"
 			},
-			"CreateReferralLinkLoyaltyTaskDto": {
+			"CreateJoinDiscordLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4368,9 +4675,13 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
+						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
-					"redirectLink": {
+					"serverId": {
+						"type": "string",
+						"minLength": 1
+					},
+					"inviteLink": {
 						"type": "string"
 					},
 					"description": {
@@ -4381,19 +4692,20 @@
 					"title",
 					"points",
 					"type",
-					"redirectLink",
+					"serverId",
+					"inviteLink",
 					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.FollowTwitter": {
+			"LoyaltyTaskType.JoinTelegram": {
 				"enum": [
-					"followTwitter"
+					"joinTelegram"
 				],
 				"type": "string"
 			},
-			"CreateFollowTwitterLoyaltyTaskDto": {
+			"CreateJoinTelegramLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4419,14 +4731,65 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
-					"username": {
+					"description": {
 						"type": "string"
 					},
-					"userId": {
+					"chatId": {
+						"type": "string"
+					},
+					"inviteLink": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"chatId",
+					"inviteLink"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.Medium": {
+				"enum": [
+					"medium"
+				],
+				"type": "string"
+			},
+			"CreateMediumLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
 						"type": "string",
+						"format": "date-time",
 						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
+					},
+					"link": {
+						"type": "string"
 					},
 					"description": {
 						"type": "string"
@@ -4436,7 +4799,7 @@
 					"title",
 					"points",
 					"type",
-					"username",
+					"link",
 					"description"
 				],
 				"type": "object",
@@ -4505,13 +4868,13 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.TweetTwitter": {
+			"LoyaltyTaskType.MultipleSuggestion": {
 				"enum": [
-					"tweetTwitter"
+					"multipleSuggestion"
 				],
 				"type": "string"
 			},
-			"CreateTweetTwitterLoyaltyTaskDto": {
+			"CreateMultipleSuggestionLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4537,32 +4900,102 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
-					},
-					"tweetText": {
-						"type": "string"
+						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
 					},
 					"description": {
 						"type": "string"
+					},
+					"attempts": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerConfirmed": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"tweetText",
-					"description"
+					"description",
+					"attempts",
+					"pointsPerConfirmed"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.ReTweetTwitter": {
+			"LoyaltyTaskType.NFT": {
 				"enum": [
-					"reTweetTwitter"
+					"nft"
 				],
 				"type": "string"
 			},
-			"CreateReTweetTwitterLoyaltyTaskDto": {
+			"CreateNFTLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"standard": {
+						"$ref": "#/components/schemas/NFTTypes"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"address",
+					"minTokenAmount",
+					"chainId",
+					"standard",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.Partner": {
+				"enum": [
+					"partner"
+				],
+				"type": "string"
+			},
+			"CreatePartnerLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4588,9 +5021,60 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
-					"tweetId": {
+					"description": {
+						"type": "string"
+					},
+					"partnerTask": {
+						"$ref": "#/components/schemas/PartnerTask"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"partnerTask"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.ReferralLink": {
+				"enum": [
+					"referralLink"
+				],
+				"type": "string"
+			},
+			"CreateReferralLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
+					},
+					"redirectLink": {
 						"type": "string"
 					},
 					"description": {
@@ -4601,7 +5085,7 @@
 					"title",
 					"points",
 					"type",
-					"tweetId",
+					"redirectLink",
 					"description"
 				],
 				"type": "object",
@@ -4666,13 +5150,13 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.CheckSpaceTwitter": {
+			"LoyaltyTaskType.ReTweetTwitter": {
 				"enum": [
-					"checkSpaceTwitter"
+					"reTweetTwitter"
 				],
 				"type": "string"
 			},
-			"CreateCheckSpaceTwitterLoyaltyTaskDto": {
+			"CreateReTweetTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4698,168 +5182,9 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
-					"description": {
-						"type": "string"
-					},
-					"redirectLink": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description",
-					"redirectLink"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyTaskType.Suggestion": {
-				"enum": [
-					"suggestion"
-				],
-				"type": "string"
-			},
-			"CreateSuggestionLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
-					},
-					"description": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyTaskType.MultipleSuggestion": {
-				"enum": [
-					"multipleSuggestion"
-				],
-				"type": "string"
-			},
-			"CreateMultipleSuggestionLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
-					},
-					"description": {
-						"type": "string"
-					},
-					"attempts": {
-						"type": "number",
-						"format": "double"
-					},
-					"pointsPerConfirmed": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description",
-					"attempts",
-					"pointsPerConfirmed"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyTaskType.JoinDiscord": {
-				"enum": [
-					"joinDiscord"
-				],
-				"type": "string"
-			},
-			"CreateJoinDiscordLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
-					},
-					"serverId": {
-						"type": "string",
-						"minLength": 1
-					},
-					"inviteLink": {
+					"tweetId": {
 						"type": "string"
 					},
 					"description": {
@@ -4870,8 +5195,7 @@
 					"title",
 					"points",
 					"type",
-					"serverId",
-					"inviteLink",
+					"tweetId",
 					"description"
 				],
 				"type": "object",
@@ -4937,159 +5261,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.Email": {
-				"enum": [
-					"email"
-				],
-				"type": "string"
-			},
-			"CreateEmailLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
-					},
-					"description": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyTaskType.Partner": {
-				"enum": [
-					"partner"
-				],
-				"type": "string"
-			},
-			"CreatePartnerLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
-					},
-					"description": {
-						"type": "string"
-					},
-					"partnerTask": {
-						"$ref": "#/components/schemas/PartnerTask"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description",
-					"partnerTask"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyTaskType.JoinTelegram": {
-				"enum": [
-					"joinTelegram"
-				],
-				"type": "string"
-			},
-			"CreateJoinTelegramLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
-					},
-					"description": {
-						"type": "string"
-					},
-					"chatId": {
-						"type": "string"
-					},
-					"inviteLink": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description",
-					"chatId",
-					"inviteLink"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"LoyaltyTaskType.SignUp": {
 				"enum": [
 					"signUp"
@@ -5145,6 +5316,213 @@
 					"onboardingTitle",
 					"onboardingDescription",
 					"isOnboardingTask"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.Suggestion": {
+				"enum": [
+					"suggestion"
+				],
+				"type": "string"
+			},
+			"CreateSuggestionLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.Token": {
+				"enum": [
+					"token"
+				],
+				"type": "string"
+			},
+			"CreateTokenLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Token"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minTokenAmount",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.TweetTwitter": {
+				"enum": [
+					"tweetTwitter"
+				],
+				"type": "string"
+			},
+			"CreateTweetTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
+					},
+					"tweetText": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"tweetText",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.VisitLink": {
+				"enum": [
+					"visitLink"
+				],
+				"type": "string"
+			},
+			"CreateVisitLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+					},
+					"link": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"link",
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5212,122 +5590,73 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.CompletedOnboarding": {
-				"enum": [
-					"completedOnboarding"
-				],
-				"type": "string"
-			},
-			"CreateCompletedOnboardingLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
-					},
-					"description": {
-						"type": "string"
-					},
-					"buttonText": {
-						"type": "string"
-					},
-					"linkTitle": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description",
-					"buttonText",
-					"linkTitle"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
-					{
-						"$ref": "#/components/schemas/CreateVisitLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateMediumLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateFulfilledLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateReferralLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateFollowTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateMentionTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateReTweetQuoteTwitterLoyaltyTaskDto"
-					},
 					{
 						"$ref": "#/components/schemas/CreateCheckSpaceTwitterLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateSuggestionLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateMultipleSuggestionLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateJoinDiscordLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/CreateRoleDiscordLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateCompletedOnboardingLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateEmailLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreatePartnerLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateFollowTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateFulfilledLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateJoinDiscordLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateJoinTelegramLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateMediumLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateMentionTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateMultipleSuggestionLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateNFTLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreatePartnerLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateReferralLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateReTweetQuoteTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateRoleDiscordLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateSignUpLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateWatchVideoLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateSuggestionLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateCompletedOnboardingLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateTokenLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateWatchVideoLoyaltyTaskDto"
 					}
 				]
 			},
@@ -5556,7 +5885,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateVisitLinkLoyaltyTaskDto": {
+			"UpdateCheckSpaceTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -5578,10 +5907,81 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
-					"link": {
+					"description": {
 						"type": "string"
+					},
+					"redirectLink": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateCompletedOnboardingLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"buttonText": {
+						"type": "string",
+						"nullable": true
+					},
+					"linkTitle": {
+						"type": "string",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateEmailLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
 					"description": {
 						"type": "string"
@@ -5590,7 +5990,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateMediumLoyaltyTaskDto": {
+			"UpdateFollowTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -5612,10 +6012,15 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
+						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
 					},
-					"link": {
-						"type": "string"
+					"username": {
+						"type": "string",
+						"nullable": true
+					},
+					"userId": {
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
 						"type": "string"
@@ -5662,7 +6067,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateReferralLinkLoyaltyTaskDto": {
+			"UpdateJoinDiscordLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -5684,11 +6089,14 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
+						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
-					"redirectLink": {
+					"serverId": {
 						"type": "string",
-						"nullable": true
+						"minLength": 1
+					},
+					"inviteLink": {
+						"type": "string"
 					},
 					"description": {
 						"type": "string"
@@ -5697,7 +6105,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateFollowTwitterLoyaltyTaskDto": {
+			"UpdateJoinTelegramLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -5719,15 +6127,47 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
-					"username": {
+					"description": {
+						"type": "string"
+					},
+					"chatId": {
+						"type": "string"
+					},
+					"inviteLink": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateMediumLoyaltyTaskDto": {
+				"properties": {
+					"title": {
 						"type": "string",
 						"nullable": true
 					},
-					"userId": {
-						"type": "string",
+					"points": {
+						"type": "number",
+						"format": "double",
 						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
+					},
+					"link": {
+						"type": "string"
 					},
 					"description": {
 						"type": "string"
@@ -5783,7 +6223,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateTweetTwitterLoyaltyTaskDto": {
+			"UpdateMultipleSuggestionLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -5805,19 +6245,119 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
-					},
-					"tweetText": {
-						"type": "string"
+						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
 					},
 					"description": {
 						"type": "string"
+					},
+					"attempts": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerConfirmed": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"pointsPerConfirmed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateNFTLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"standard": {
+						"$ref": "#/components/schemas/NFTTypes"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"address",
+					"minTokenAmount",
+					"chainId",
+					"standard",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdatePartnerLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
+					},
+					"description": {
+						"type": "string"
+					},
+					"partnerTask": {
+						"$ref": "#/components/schemas/PartnerTask"
 					}
 				},
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateReTweetTwitterLoyaltyTaskDto": {
+			"UpdateReferralLinkLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -5839,10 +6379,11 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
 					},
-					"tweetId": {
-						"type": "string"
+					"redirectLink": {
+						"type": "string",
+						"nullable": true
 					},
 					"description": {
 						"type": "string"
@@ -5893,7 +6434,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateCheckSpaceTwitterLoyaltyTaskDto": {
+			"UpdateReTweetTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -5915,120 +6456,9 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
-					"description": {
-						"type": "string"
-					},
-					"redirectLink": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateSuggestionLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
-					},
-					"description": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateMultipleSuggestionLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
-					},
-					"description": {
-						"type": "string"
-					},
-					"attempts": {
-						"type": "number",
-						"format": "double"
-					},
-					"pointsPerConfirmed": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"pointsPerConfirmed"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateJoinDiscordLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
-					},
-					"serverId": {
-						"type": "string",
-						"minLength": 1
-					},
-					"inviteLink": {
+					"tweetId": {
 						"type": "string"
 					},
 					"description": {
@@ -6079,108 +6509,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateEmailLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
-					},
-					"description": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdatePartnerLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
-					},
-					"description": {
-						"type": "string"
-					},
-					"partnerTask": {
-						"$ref": "#/components/schemas/PartnerTask"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateJoinTelegramLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
-					},
-					"description": {
-						"type": "string"
-					},
-					"chatId": {
-						"type": "string"
-					},
-					"inviteLink": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
 			"UpdateSignUpLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -6216,6 +6544,157 @@
 					},
 					"isOnboardingTask": {
 						"type": "boolean"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateSuggestionLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateTokenLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Token"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minTokenAmount",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateTweetTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
+					},
+					"tweetText": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateVisitLinkLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
+					},
+					"link": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -6264,107 +6743,73 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateCompletedOnboardingLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"buttonText": {
-						"type": "string",
-						"nullable": true
-					},
-					"linkTitle": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
-					{
-						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateFulfilledLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
-					},
 					{
 						"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMultipleSuggestionLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateRoleDiscordLoyaltyTaskDto"
+						"$ref": "#/components/schemas/UpdateCompletedOnboardingLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateEmailLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/UpdatePartnerLoyaltyTaskDto"
+						"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateFulfilledLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateMultipleSuggestionLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateNFTLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdatePartnerLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateRoleDiscordLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/UpdateSignUpLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
+						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/UpdateCompletedOnboardingLoyaltyTaskDto"
+						"$ref": "#/components/schemas/UpdateTokenLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
 					}
 				]
 			},
@@ -9359,6 +9804,114 @@
 														"type": "number",
 														"format": "double"
 													},
+													"minTokenAmount": {
+														"type": "number",
+														"format": "double"
+													},
+													"address": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"standard": {
+														"$ref": "#/components/schemas/NFTTypes"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"minTokenAmount",
+													"address",
+													"description",
+													"chainId",
+													"standard"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"minTokenAmount": {
+														"type": "number",
+														"format": "double"
+													},
+													"address": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"minTokenAmount",
+													"address",
+													"description",
+													"chainId"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"description": {
 														"type": "string"
 													},
@@ -10226,6 +10779,102 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minTransactions": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minTransactions",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minUSDValue": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minUSDValue",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -10321,6 +10970,114 @@
 							"application/json": {
 								"schema": {
 									"anyOf": [
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"minTokenAmount": {
+													"type": "number",
+													"format": "double"
+												},
+												"address": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"standard": {
+													"$ref": "#/components/schemas/NFTTypes"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"minTokenAmount",
+												"address",
+												"description",
+												"chainId",
+												"standard"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"minTokenAmount": {
+													"type": "number",
+													"format": "double"
+												},
+												"address": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"minTokenAmount",
+												"address",
+												"description",
+												"chainId"
+											],
+											"type": "object"
+										},
 										{
 											"properties": {
 												"type": {
@@ -11209,6 +11966,102 @@
 												"linkTitle",
 												"buttonText",
 												"isOnboardingTask",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minTransactions": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minTransactions",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minUSDValue": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minUSDValue",
 												"description"
 											],
 											"type": "object"

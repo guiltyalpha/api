@@ -42,6 +42,10 @@ export enum LoyaltyTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Token = 'token',
+  NFT = 'nft',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -246,6 +250,7 @@ export interface LoyaltyProjectFilterOptions {
 export interface GetLoyaltyProjectShort {
   id: number;
   linkTitle: string;
+  title: string;
   name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
@@ -255,6 +260,7 @@ export interface GetLoyaltyProjectShort {
   endAt: Date | null;
   visible: boolean;
   featured: boolean;
+  preview_img: string | null;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];

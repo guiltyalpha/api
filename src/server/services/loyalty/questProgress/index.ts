@@ -21,6 +21,7 @@ export const saveQuestProgress = async (investor: Investor, loyaltyTask: Loyalty
     'questCompletedFulfilledTasks',
     'suggestions',
     'questCompletedTwitterUnlimitedTasks',
+    'questCompletedOnChainTasks',
   ]);
 };
 

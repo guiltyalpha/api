@@ -18,6 +18,10 @@ import {
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
   CompleteOnboardingLoyaltyTaskBody,
+  TokenTaskBody,
+  NFTTaskBody,
+  BlockchainUserTaskBody,
+  ValueHolderTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -41,16 +45,15 @@ export enum LoyaltyTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Token = 'token',
+  NFT = 'nft',
 }
-
 
 export enum SuggestionStatus {
   OnReview = 'onReview',
   Confirmed = 'confirmed',
   Rejected = 'rejected',
 }
-
-
 
 export interface LoyaltyProject {
   previewImage: string;
@@ -158,4 +161,8 @@ export type LoyaltyTaskBody =
   | JoinTelegramLoyaltyTaskBody
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
-  | CompleteOnboardingLoyaltyTaskBody;
+  | CompleteOnboardingLoyaltyTaskBody
+  | TokenTaskBody
+  | NFTTaskBody
+  | BlockchainUserTaskBody
+  | ValueHolderTaskBody;
