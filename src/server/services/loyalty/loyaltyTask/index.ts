@@ -1,10 +1,13 @@
 import { getRepository } from 'typeorm';
+import { twitterTokenModel } from '../../../../db/models';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
+import { sendMessage } from '../../../../db/helpers/rabitmq';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -109,4 +112,32 @@ export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
   }
 
   return false;
+};
+
+export const enqueueMessage = async (investorId, loyaltyTaskId) => {
+  const oauth = await twitterTokenModel.getByInvestorId(investorId as number);
+  const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
+
+  if (oauth && loyaltyTask) {
+    const message = {
+      investorId,
+      loyaltyTaskId,
+      tweetId: oauth.twitterId,
+      unlimitedEndAt: loyaltyTask.endAt,
+      pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
+      pointsPerReTweet: loyaltyTask.body.additionalProgram.pointsPerReTweet,
+      oauth: {
+        oauthAccessToken: oauth.oauthAccessToken,
+        oauthAccessTokenSecret: oauth.oauthAccessTokenSecret,
+        results: {
+          user_id: oauth.twitterId,
+          screen_name: oauth.twitterUsername,
+        },
+      },
+    };
+
+    await sendMessage(message);
+  } else {
+    return null;
+  }
 };
