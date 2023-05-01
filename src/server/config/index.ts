@@ -5,7 +5,7 @@ import 'reflect-metadata';
 class ConfigDto {
   @Type(() => Number)
   @Expose()
-  @IsString()
+  @IsInt()
   @IsNotEmpty()
   APP_PORT!: number;
 
@@ -35,7 +35,7 @@ class ConfigDto {
   REFLINK_ENCRYPTION_KEY!: string;
 
   @Expose()
-  @IsString()
+  @IsNumber()
   @IsOptional()
   NEW_USER_DAYES_RANGE!: number;
 
