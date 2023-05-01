@@ -6,7 +6,7 @@ interface CreateQuestProgress {
   loyaltyProjectId: number;
 }
 
-class QuestProgressModel {
+export class QuestProgressModel {
   getByInvestorIdAndProjectId(investorId: number, loyaltyProjectId: number) {
     return getRepository(QuestProgress).findOne({
       where: {
@@ -139,6 +139,15 @@ class QuestProgressModel {
 
   update(questProgress: QuestProgress) {
     return getRepository(QuestProgress).save(questProgress);
+  }
+
+  updateEarnedPoints(id: number, points) {
+    return getRepository(QuestProgress).update(
+      { id },
+      {
+        earnedPoints: points,
+      },
+    );
   }
 }
 
