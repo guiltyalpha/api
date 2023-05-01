@@ -7,7 +7,7 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
-import { sendMessage } from '../../../../db/helpers/rabitmq';
+import { sendMessage } from '../../../../db/helpers/rabbitmq';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -156,6 +156,6 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
 
     await sendMessage(message);
   } else {
-    return null;
+    throw new Error('RabbitMq issue when enqueue a message');
   }
 };
