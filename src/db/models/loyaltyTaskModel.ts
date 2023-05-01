@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyTask, QuestProgress } from '../../db/entity';
-class LoyaltyTaskModel {
-  getByLoyaltyTaskId(loyaltyTaskId: number) {
+export class LoyaltyTaskModel {
+  getByLoyaltyTaskId(loyaltyTaskId: number): Promise<LoyaltyTask | undefined> {
     return getRepository(LoyaltyTask).findOne({
       where: { id: loyaltyTaskId },
     });
@@ -19,7 +19,7 @@ class LoyaltyTaskModel {
 
     const allLoyaltyTasksByInvestorId = await getRepository(LoyaltyTask)
       .createQueryBuilder('loyaltyTask')
-      .andWhere(loyaltyProjectIds.length > 0 ? 'loyaltyTask.loyaltyProjectId IN (:...loyaltyProjectIds)' : '1!=1', {
+      .andWhere(loyaltyProjectIds.length > 0 ? 'loyaltyTask.loyaltyProjectId IN (:...loyaltyProjectIds)' : '1=1', {
         loyaltyProjectIds,
       })
       .getMany();
