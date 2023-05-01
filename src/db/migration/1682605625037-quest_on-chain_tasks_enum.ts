@@ -1,7 +1,7 @@
 import {MigrationInterface, QueryRunner} from "typeorm";
 
-export class questOnChainTasksEnum1682605625037 implements MigrationInterface {
-    name = 'questOnChainTasksEnum1682605625037'
+export class QuestOnChainTasksEnum1682605625037 implements MigrationInterface {
+    name = 'QuestOnChainTasksEnum1682605625037'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TYPE "public"."loyalty_task_type_enum" RENAME TO "loyalty_task_type_enum_old"`);
