@@ -1,5 +1,5 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
-import { BlockchainUserTaskBody, NFTTaskBody, ValueHolderTaskBody } from '../../../interfaces/loyalty/tasks';
+import { NFTTaskBody } from '../../../interfaces/loyalty/tasks';
 import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
 export abstract class CreatingLoyaltyTaskDto {
