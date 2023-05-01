@@ -189,6 +189,16 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   MORALIS_WEB3_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RABBITMQ_URL: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_SERVICE_RABBITMQ_QUEUE_NAME: string;
 }
 
 export const getConfig = (): ConfigDto => {
