@@ -10,7 +10,7 @@ interface CreateInvestorData {
   username: string;
 }
 
-class InvestorModel {
+export class InvestorModel {
   getByWallet(wallet: string) {
     return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
   }
