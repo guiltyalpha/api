@@ -1,9 +1,10 @@
 import { getRepository, In } from 'typeorm';
 
-import { LoyaltyProjectProgress, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
-import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { Investor, LoyaltyProjectProgress, LoyaltyTask, QuestProgress } from '../../../db/entity';
+import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask } from '../../types/interfaces/loyalty';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from '../../helpers';
+import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 
 export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
   // remove current investor progress
@@ -61,6 +62,9 @@ export const getCompletedTaskFromQuestProgress = (
       );
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
+    case LoyaltyTaskType.BlockchainUser:
+    case LoyaltyTaskType.ValueHolder:
+    case LoyaltyTaskType.NativeHolder:
       return questProgressByInvestor.questCompletedOnChainTasks?.find(
         (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
       );

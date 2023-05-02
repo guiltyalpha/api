@@ -74,6 +74,7 @@
     "@types/crypto-js": "^4.1.1",
     "@types/node-cron": "^3.0.4",
     "@typescript-eslint/eslint-plugin": "^5.45.0",
+    "amqplib": "^0.10.3",
     "awesome-phonenumber": "^4.3.0",
     "aws-sdk": "^2.1073.0",
     "axios": "^0.26.0",
