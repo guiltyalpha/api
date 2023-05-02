@@ -1,4 +1,4 @@
-import { getRepository, Repository } from 'typeorm';
+import { getRepository, ILike, Repository } from 'typeorm';
 import { QuestCompletedOnChainTasks } from '../entity';
 import { loyaltyTaskModel, LoyaltyTaskModel } from './loyaltyTaskModel';
 import { investorModel, InvestorModel } from './investorModel';
@@ -41,7 +41,7 @@ export class QuestCompletedOnChainTasksModel {
     const model = this.getModel();
     const completedTasks = await model.find({
       where: {
-        wallet,
+        wallet: ILike(`%${wallet.toLowerCase()}%`),
       },
       join: {
         alias: 'c',
