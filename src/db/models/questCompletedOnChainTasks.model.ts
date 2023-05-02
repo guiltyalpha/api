@@ -34,7 +34,6 @@ export class QuestCompletedOnChainTasksModel {
         questProgressId,
         loyaltyTaskId,
       },
-      withDeleted: false,
     });
   }
 
@@ -51,14 +50,12 @@ export class QuestCompletedOnChainTasksModel {
           loyaltyTask: 'c.loyaltyTask',
         },
       },
-      withDeleted: false,
     });
 
     await Promise.all(
       completedTasks.map(async (completedTask) => {
         const task = await this.loyaltyTaskModel.getByLoyaltyTaskId(completedTask.loyaltyTaskId);
-        completedTask.deletedAt = new Date();
-        await model.softDelete(completedTask.id);
+        await model.delete(completedTask.id);
         if (task?.points) {
           completedTask.questProgress.earnedPoints -= task?.points as number;
           await this.questProgressModel.updateEarnedPoints(

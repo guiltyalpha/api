@@ -38,7 +38,4 @@ export class QuestCompletedOnChainTasks {
   investor!: Investor;
   @Column({ nullable: false })
   investorId!: number;
-
-  @DeleteDateColumn({ name: 'deleted_at' })
-  deletedAt: Date;
 }
