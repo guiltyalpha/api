@@ -1,5 +1,10 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
-import { BlockchainUserTaskBody, NFTTaskBody, ValueHolderTaskBody } from '../../../interfaces/loyalty/tasks';
+import {
+  BlockchainUserTaskBody,
+  NativeHolderTaskBody,
+  NFTTaskBody,
+  ValueHolderTaskBody
+} from '../../../interfaces/loyalty/tasks';
 import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
 export abstract class CreatingLoyaltyTaskDto {
@@ -158,22 +163,54 @@ export class CreateNFTLoyaltyTaskDto extends BaseTokenTask implements NFTTaskBod
 
 export class UpdateNFTLoyaltyTaskDto extends CreateNFTLoyaltyTaskDto {}
 
-// export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements BlockchainUserTaskBody {
-//   description: string;
-//
-//   minTransactions: number;
-//
-//   chainId: Networks;
-//
-//   type!: LoyaltyTaskType.BlockchainUser;
-// }
-//
-// export class CreateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
-//   description: string;
-//
-//   minUSDValue: number;
-//
-//   chainId: Networks;
-//
-//   type!: LoyaltyTaskType.ValueHolder;
-// }
+export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements BlockchainUserTaskBody {
+  description: string;
+
+  minTransactions: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.BlockchainUser;
+}
+
+export class UpdateBlockchainUserLoyaltyTaskDto extends CreateBlockchainUserLoyaltyTaskDto {}
+
+export class CreateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
+  description: string;
+
+  minUSDValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.ValueHolder;
+}
+
+export class UpdateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
+  description: string;
+
+  minUSDValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.ValueHolder;
+}
+
+export class CreateNativeHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements NativeHolderTaskBody {
+  description: string;
+
+  minValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.NativeHolder;
+}
+
+export class UpdateNativeHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements NativeHolderTaskBody {
+  description: string;
+
+  minValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.NativeHolder;
+}

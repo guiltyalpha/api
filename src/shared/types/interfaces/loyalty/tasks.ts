@@ -1,5 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
-import { Networks, NFTTypes } from "../common/blockchain.types";
+import { Networks, NFTTypes } from '../common/blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -133,5 +133,11 @@ export interface BlockchainUserTaskBody {
 export interface ValueHolderTaskBody {
   description: string;
   minUSDValue: number;
+  chainId: Networks;
+}
+
+export interface NativeHolderTaskBody {
+  description: string;
+  minValue: number;
   chainId: Networks;
 }
