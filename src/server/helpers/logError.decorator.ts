@@ -11,6 +11,7 @@ export function LogErrors(logger: pino.Logger) {
         return originalMethod.apply(this, args);
       } catch (e) {
         $log.error(e, `Failed in ${propertyKey}`);
+        throw e;
       }
     };
   };
