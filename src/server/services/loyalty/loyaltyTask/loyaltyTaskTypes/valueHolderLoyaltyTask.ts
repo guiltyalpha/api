@@ -5,11 +5,11 @@ import { ValueHolderTaskBody } from '../../../../types/interfaces/loyalty/tasks'
 export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ValueHolderTaskBody;
 
-  const walletTransactions = await blockchainService.getValuesInUsd({
+  const usdValue = await blockchainService.getValuesInUsd({
     wallet,
     chainId: loyaltyTaskBody.chainId,
   });
 
-  const isRightTransacitionsCount = walletTransactions >= loyaltyTaskBody.minUSDValue;
+  const isRightTransacitionsCount = usdValue >= loyaltyTaskBody.minUSDValue;
   return isRightTransacitionsCount;
 };
