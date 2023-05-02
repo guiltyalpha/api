@@ -22,7 +22,6 @@ import {
   GetLoyaltyProject,
   GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
-  LoyaltyProjectCampaign,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectsScoreboardResponse,
   LoyaltyProjectStatuses,
@@ -36,16 +35,9 @@ import {
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
-import {
-  filterCampaignProjects,
-  filterFeaturedProject,
-  filterRewardsProjects,
-  filterStatusProjects,
-  filterVisibleProject,
-  filterPartnerProjects,
-} from './loyaltyProjectFilters';
 import { isClaimed } from './loyaltyProjectClaim';
 import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
+import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 
 const log = logger(__filename);
 
@@ -58,7 +50,15 @@ export const getLoyaltyProjects = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
 
-  const loyaltyProjects = await loyaltyProjectModel.getAll();
+  const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
+
+  const loyaltyProjects = await loyaltyProjectModel.getAllFiltered({
+    filterOptions,
+    page,
+    searchTitle,
+    trendingProjectIds,
+    investorId,
+  });
 
   const investor = await investorModel.getByInvestorId(investorId);
 
@@ -71,11 +71,7 @@ export const getLoyaltyProjects = async (
       ])
     : [];
 
-  const dashboardProjectsSource: GetLoyaltyProjectShort[] = (
-    searchTitle
-      ? loyaltyProjects.filter((aProject) => aProject.title.toLowerCase().includes(searchTitle.toLowerCase()))
-      : loyaltyProjects
-  ).map((loyaltyProject) => {
+  const dashboardProjectsSource: GetLoyaltyProjectShort[] = loyaltyProjects.result.map((loyaltyProject) => {
     const questProgressByInvestorProject = questProgressByInvestor.find(
       (aQuestProgress) => aQuestProgress.loyaltyProjectId === loyaltyProject.id,
     );
@@ -83,39 +79,15 @@ export const getLoyaltyProjects = async (
     return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
   });
 
-  let dashboardProjects = defaultSortingProjects(dashboardProjectsSource);
-
-  if (filterOptions) {
-    if (filterOptions.partner) dashboardProjects = filterPartnerProjects(dashboardProjects, filterOptions.partner);
-
-    if (filterOptions.all) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
-    else {
-      if (filterOptions.campaign.length)
-        dashboardProjects = await filterCampaignProjects(dashboardProjects, filterOptions.campaign);
-
-      if (filterOptions.reward.length)
-        dashboardProjects = filterRewardsProjects(dashboardProjects, filterOptions.reward);
-      if (filterOptions.status.length)
-        dashboardProjects = filterStatusProjects(dashboardProjects, filterOptions.status);
-      if (filterOptions.featured) dashboardProjects = filterFeaturedProject(dashboardProjects, filterOptions.featured);
-      if (filterOptions.visible) dashboardProjects = filterVisibleProject(dashboardProjects, filterOptions.visible);
-
-      if (filterOptions.trending)
-        dashboardProjects = await filterCampaignProjects(dashboardProjects, [LoyaltyProjectCampaign.Trending]);
-    }
-  }
+  const resultLoyaltyProjects = defaultSortingProjects(dashboardProjectsSource);
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
 
-  let resultLoyaltyProjects = dashboardProjects.slice(paginationIndex, paginationIndex + 9);
-
-  if (resultLoyaltyProjects.length === 0) resultLoyaltyProjects = dashboardProjects.slice(-9);
-
   return {
     loyaltyProjects: resultLoyaltyProjects,
-    isShowMore: dashboardProjects.length - paginationIndex - 9 > 0,
-    projectsTitle: loyaltyProjects.filter((aProject) => aProject.title).map((aProject) => aProject.title),
-    searchCount: searchTitle ? dashboardProjects.length : null,
+    isShowMore: loyaltyProjects.total - paginationIndex - 9 > 0,
+    projectsTitle: loyaltyProjects.result.filter((aProject) => aProject.title).map((aProject) => aProject.title),
+    searchCount: searchTitle ? loyaltyProjects.total : null,
   };
 };
 

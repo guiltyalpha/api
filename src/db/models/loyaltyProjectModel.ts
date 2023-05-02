@@ -1,5 +1,11 @@
-import { getRepository } from 'typeorm';
+import { Brackets, getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
+import {
+  LoyaltyProjectCampaign,
+  LoyaltyProjectFilterOptions,
+  LoyaltyProjectRewards,
+} from '../../server/types/interfaces/loyalty';
+import { LoyaltyProjectStatuses } from '../../shared/types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getActive() {
@@ -71,6 +77,118 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
       .orderBy('loyaltyProject.startAt', 'DESC')
       .getMany();
+  }
+
+  async getAllFiltered({
+    filterOptions,
+    page,
+    searchTitle,
+    trendingProjectIds,
+    investorId,
+  }: {
+    filterOptions: LoyaltyProjectFilterOptions;
+    page: number;
+    searchTitle: string | undefined;
+    trendingProjectIds: number[];
+    investorId?: number;
+  }) {
+    const PER_PAGE = 9;
+    const skip = (page - 1) * PER_PAGE;
+
+    const request = getRepository(LoyaltyProject)
+      .createQueryBuilder('loyaltyProject')
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
+      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
+      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
+      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .where('loyaltyProject.visible=:visible', { visible: filterOptions.visible })
+      .andWhere(`LOWER(loyaltyProject.title) LIKE '%' || LOWER(:searchTitle) || '%'`, {
+        searchTitle: searchTitle || '',
+      });
+
+    if (filterOptions.featured) {
+      request.andWhere('loyaltyProject.featured=TRUE');
+    }
+
+    if (filterOptions.partner) {
+      request.andWhere('partnerProjects.linkTitle = :partner', { partner: filterOptions.partner });
+    }
+
+    if (filterOptions.trending) {
+      request.andWhere('loyaltyProject.id IN (:...trendingProjectIds)', {
+        trendingProjectIds,
+      });
+    }
+
+    const campaignQueries = {
+      [LoyaltyProjectCampaign.Trending]: 'loyaltyProject.id IN (:...trendingProjectIds)',
+      [LoyaltyProjectCampaign.Newest]: 'loyaltyProject.startAt > :minDate',
+    };
+
+    const campaignParams = {
+      [LoyaltyProjectCampaign.Trending]: {
+        trendingProjectIds,
+      },
+      [LoyaltyProjectCampaign.Newest]: {
+        minDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
+      },
+    };
+
+    if (filterOptions.campaign.length > 0) {
+      request.andWhere(
+        new Brackets((qb) => {
+          filterOptions.campaign.forEach((campaignOption) =>
+            qb.orWhere(campaignQueries[campaignOption], campaignParams[campaignOption]),
+          );
+
+          return qb;
+        }),
+      );
+    }
+
+    const rewardQueries = {
+      [LoyaltyProjectRewards.Whitelist]: 'rewards.whitelisting = TRUE',
+      [LoyaltyProjectRewards.NFT]: `LOWER(token.symbol) LIKE '%nft%'`,
+      [LoyaltyProjectRewards.Token]: `(EXISTS(SELECT * FROM token WHERE id = tokenAmountRewards.tokenId) AND LOWER(token.symbol) NOT LIKE '%nft%' AND LOWER(token.symbol) NOT LIKE '%aq%')`,
+    };
+
+    if (filterOptions.reward.length > 0) {
+      request.andWhere(
+        new Brackets((qb) => {
+          filterOptions.reward.forEach((rewardOption) => qb.orWhere(rewardQueries[rewardOption]));
+
+          return qb;
+        }),
+      );
+    }
+
+    const statusQueries = {
+      [LoyaltyProjectStatuses.Active]:
+        '(loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND NOT EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id))',
+      [LoyaltyProjectStatuses.Expired]: '(loyaltyProject.endAt <= NOW())',
+      [LoyaltyProjectStatuses.Participating]: `(loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id))`,
+      [LoyaltyProjectStatuses.Soon]: '(loyaltyProject.startAt IS NULL OR loyaltyProject.startAt > NOW())',
+    };
+
+    if (filterOptions.status.length > 0) {
+      request.andWhere(
+        new Brackets((qb) => {
+          filterOptions.status.forEach((statusOption) =>
+            qb.orWhere(statusQueries[statusOption], { investorId: investorId || null }),
+          );
+
+          return qb;
+        }),
+      );
+    }
+
+    const total = await request.getCount();
+
+    request.take(PER_PAGE).skip(skip).orderBy('loyaltyProject.startAt', 'DESC');
+
+    const result = await request.getMany();
+
+    return { result, total };
   }
 
   getAllFull() {
