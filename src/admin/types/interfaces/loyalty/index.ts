@@ -47,6 +47,9 @@ export enum LoyaltyTaskType {
   CompletedOnboarding = 'completedOnboarding',
   Token = 'token',
   NFT = 'nft',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
+  NativeHolder = 'nativeHolder',
 }
 
 export enum SuggestionStatus {

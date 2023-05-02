@@ -53,12 +53,12 @@ export class BlockchainService {
   }
 
   @LogErrors(log)
-  async getTokenPriceInUSD(walletAddress) {
-    const tokenAddresses = await this.getERC20TokensInWallet(walletAddress);
+  async getValuesInUsd({ wallet, chainId }: IBaseBlockchainParams) {
+    const tokenAddresses = await this.getERC20TokensInWallet(wallet);
     let totalValueInUSD = 0;
     for (const tokenAddress of tokenAddresses) {
       const tokenPrice = await Moralis.EvmApi.token.getTokenPrice({
-        chain: '0x1',
+        chain: chainId,
         address: tokenAddress.token_address,
       });
       const tokenValueInUSD = this.fixNumber(tokenAddress.balance, tokenAddress.decimals) * tokenPrice.raw.usdPrice;
@@ -66,6 +66,16 @@ export class BlockchainService {
     }
 
     return totalValueInUSD;
+  }
+
+  @LogErrors(log)
+  getCoinsOfWallet({ wallet, chainId }: IBaseBlockchainParams): Promise<number> {
+    return Moralis.EvmApi.balance
+      .getNativeBalance({
+        chain: chainId,
+        address: wallet,
+      })
+      .then((res) => this.fixNumber(res.raw.balance));
   }
 
   @LogErrors(log)

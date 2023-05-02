@@ -17,6 +17,12 @@ import {
   UpdateTokenLoyaltyTaskDto,
   UpdateVisitLinkLoyaltyTaskDto,
   UpdateWatchVideoLoyaltyTaskDto,
+  CreateNativeHolderLoyaltyTaskDto,
+  CreateValueHolderLoyaltyTaskDto,
+  CreateBlockchainUserLoyaltyTaskDto,
+  UpdateBlockchainUserLoyaltyTaskDto,
+  UpdateValueHolderLoyaltyTaskDto,
+  UpdateNativeHolderLoyaltyTaskDto,
 } from './loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
@@ -50,6 +56,7 @@ import {
 } from './loyaltyTasks/suggestions';
 
 export type CreateLoyaltyTaskDto =
+  | CreateBlockchainUserLoyaltyTaskDto
   | CreateCheckSpaceTwitterLoyaltyTaskDto
   | CreateCompletedOnboardingLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
@@ -60,6 +67,7 @@ export type CreateLoyaltyTaskDto =
   | CreateMediumLoyaltyTaskDto
   | CreateMentionTwitterLoyaltyTaskDto
   | CreateMultipleSuggestionLoyaltyTaskDto
+  | CreateNativeHolderLoyaltyTaskDto
   | CreateNFTLoyaltyTaskDto
   | CreatePartnerLoyaltyTaskDto
   | CreateReferralLinkLoyaltyTaskDto
@@ -70,10 +78,12 @@ export type CreateLoyaltyTaskDto =
   | CreateSuggestionLoyaltyTaskDto
   | CreateTokenLoyaltyTaskDto
   | CreateTweetTwitterLoyaltyTaskDto
+  | CreateValueHolderLoyaltyTaskDto
   | CreateVisitLinkLoyaltyTaskDto
   | CreateWatchVideoLoyaltyTaskDto;
 
 export type UpdateLoyaltyTaskDto =
+  | UpdateBlockchainUserLoyaltyTaskDto
   | UpdateCheckSpaceTwitterLoyaltyTaskDto
   | UpdateCompletedOnboardingLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
@@ -84,6 +94,7 @@ export type UpdateLoyaltyTaskDto =
   | UpdateMediumLoyaltyTaskDto
   | UpdateMentionTwitterLoyaltyTaskDto
   | UpdateMultipleSuggestionLoyaltyTaskDto
+  | UpdateNativeHolderLoyaltyTaskDto
   | UpdateNFTLoyaltyTaskDto
   | UpdatePartnerLoyaltyTaskDto
   | UpdateReferralLinkLoyaltyTaskDto
@@ -94,5 +105,6 @@ export type UpdateLoyaltyTaskDto =
   | UpdateSuggestionLoyaltyTaskDto
   | UpdateTokenLoyaltyTaskDto
   | UpdateTweetTwitterLoyaltyTaskDto
+  | UpdateValueHolderLoyaltyTaskDto
   | UpdateVisitLinkLoyaltyTaskDto
   | UpdateWatchVideoLoyaltyTaskDto;

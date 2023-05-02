@@ -11,7 +11,12 @@ import {
 } from '../loyaltyTask/unlimitedFeature';
 import { questCompletedOnChainTasksModel } from '../../../../db/models/questCompletedOnChainTasks.model';
 import { blockchainService } from '../../blockchain.service';
-import { TokenTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import {
+  BlockchainUserTaskBody,
+  NativeHolderTaskBody,
+  TokenTaskBody,
+  ValueHolderTaskBody,
+} from '../../../types/interfaces/loyalty/tasks';
 
 export const scoringTask = (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   switch (loyaltyTask.type) {
@@ -28,7 +33,13 @@ export const scoringTask = (questProgress: QuestProgress, loyaltyTask: LoyaltyTa
       return scoringTwitterUnlimitedQuestTask(questProgress, loyaltyTask);
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
-      return scoringOnChainTasks(questProgress, loyaltyTask, requestBody);
+      return scoringOnChainTokenTasks(questProgress, loyaltyTask, requestBody);
+    case LoyaltyTaskType.BlockchainUser:
+      return scoringBlockchainTasks(questProgress, loyaltyTask, requestBody);
+    case LoyaltyTaskType.ValueHolder:
+      return scoringValueHolderTasks(questProgress, loyaltyTask, requestBody);
+    case LoyaltyTaskType.NativeHolder:
+      return scoringNativeHolderTasks(questProgress, loyaltyTask, requestBody);
     default:
       return scoringQuestTask(questProgress, loyaltyTask);
   }
@@ -129,11 +140,53 @@ const scoringMultipleSuggestionsTasks = async (questProgress: QuestProgress, loy
   });
 };
 
-const scoringOnChainTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody) => {
+const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody) => {
   const amount = await blockchainService.getERC20TokenBalanceOfWallet({
     chainId: (loyaltyTask.body as TokenTaskBody).chainId,
     wallet: requestBody.wallet,
     tokenAddress: (loyaltyTask.body as TokenTaskBody).address,
+  });
+  await questCompletedOnChainTasksModel.create({
+    loyaltyTaskId: loyaltyTask.id,
+    questProgressId: questProgress.id,
+    wallet: requestBody.wallet,
+    amount,
+    investorId: questProgress.investorId,
+  });
+};
+
+const scoringBlockchainTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody) => {
+  const amount = await blockchainService.getTransactionCount({
+    chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
+    wallet: requestBody.wallet,
+  });
+  await questCompletedOnChainTasksModel.create({
+    loyaltyTaskId: loyaltyTask.id,
+    questProgressId: questProgress.id,
+    wallet: requestBody.wallet,
+    amount,
+    investorId: questProgress.investorId,
+  });
+};
+
+const scoringValueHolderTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody) => {
+  const amount = await blockchainService.getValuesInUsd({
+    chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
+    wallet: requestBody.wallet,
+  });
+  await questCompletedOnChainTasksModel.create({
+    loyaltyTaskId: loyaltyTask.id,
+    questProgressId: questProgress.id,
+    wallet: requestBody.wallet,
+    amount,
+    investorId: questProgress.investorId,
+  });
+};
+
+const scoringNativeHolderTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody) => {
+  const amount = await blockchainService.getCoinsOfWallet({
+    chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
+    wallet: requestBody.wallet,
   });
   await questCompletedOnChainTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,

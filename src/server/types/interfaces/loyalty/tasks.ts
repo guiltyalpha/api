@@ -135,3 +135,9 @@ export interface ValueHolderTaskBody {
   minUSDValue: number;
   chainId: Networks;
 }
+
+export interface NativeHolderTaskBody {
+  description: string;
+  minValue: number;
+  chainId: Networks;
+}

@@ -62,6 +62,10 @@ export const loyaltyTaskBodyMapper = async (
         completedTask as QuestCompletedOnChainTasks,
         (loyaltyTask.body as NFTTaskBody).standard,
       );
+    case LoyaltyTaskType.BlockchainUser:
+    case LoyaltyTaskType.ValueHolder:
+    case LoyaltyTaskType.NativeHolder:
+      return onChainTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
     default:
       return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
   }
@@ -245,4 +249,17 @@ const defaultTaskBody = (body, completedTask: QuestCompletedTasks | undefined) =
       completedAt: completedTask.completedAt,
     };
   return body;
+};
+
+const onChainTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompletedOnChainTasks | undefined) => {
+  const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
+  const body = { ...loyaltyTaskBody };
+
+  if (!completedTask) return body;
+
+  return {
+    ...body,
+    wallet: completedTask.wallet,
+    amount: completedTask.amount,
+  };
 };
