@@ -54,15 +54,20 @@ export class BlockchainService {
 
   @LogErrors(log)
   async getValuesInUsd({ wallet, chainId }: IBaseBlockchainParams) {
-    const tokenAddresses = await this.getERC20TokensInWallet(wallet);
+    const tokenAddresses = await this.getERC20TokensInWallet({ wallet, chainId });
     let totalValueInUSD = 0;
     for (const tokenAddress of tokenAddresses) {
-      const tokenPrice = await Moralis.EvmApi.token.getTokenPrice({
-        chain: chainId,
-        address: tokenAddress.token_address,
-      });
-      const tokenValueInUSD = this.fixNumber(tokenAddress.balance, tokenAddress.decimals) * tokenPrice.raw.usdPrice;
-      totalValueInUSD += tokenValueInUSD;
+      let tokenPrice;
+      try {
+        tokenPrice = await Moralis.EvmApi.token.getTokenPrice({
+          chain: chainId,
+          address: tokenAddress.token_address,
+        });
+        const tokenValueInUSD = this.fixNumber(tokenAddress.balance, tokenAddress.decimals) * tokenPrice.raw.usdPrice;
+        totalValueInUSD += tokenValueInUSD;
+      } catch (e) {
+        console.log('Token Price not found');
+      }
     }
 
     return totalValueInUSD;
@@ -79,10 +84,10 @@ export class BlockchainService {
   }
 
   @LogErrors(log)
-  private async getERC20TokensInWallet(walletAddress) {
+  private async getERC20TokensInWallet({ wallet, chainId }: IBaseBlockchainParams) {
     const options = {
-      chain: 'ethereum',
-      address: walletAddress,
+      chain: chainId,
+      address: wallet,
     };
 
     return await Moralis.EvmApi.token.getWalletTokenBalances(options).then((res) => res.raw);

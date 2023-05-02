@@ -5,11 +5,11 @@ import { NativeHolderTaskBody } from '../../../../types/interfaces/loyalty/tasks
 export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as NativeHolderTaskBody;
 
-  const walletTransactions = await blockchainService.getCoinsOfWallet({
+  const value = await blockchainService.getCoinsOfWallet({
     wallet,
     chainId: loyaltyTaskBody.chainId,
   });
 
-  const isRightTransacitionsCount = walletTransactions >= loyaltyTaskBody.minValue;
+  const isRightTransacitionsCount = value >= loyaltyTaskBody.minValue;
   return isRightTransacitionsCount;
 };

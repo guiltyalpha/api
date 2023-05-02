@@ -150,18 +150,24 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chainId: data.chainId,
         standard: data.standard,
       };
-    // case LoyaltyTaskType.BlockchainUser:
-    //   return {
-    //     description: data.description,
-    //     minTransactions: data.minTokenAmount,
-    //     chainId: data.chainId,
-    //   };
-    // case LoyaltyTaskType.ValueHolder:
-    //   return {
-    //     description: data.description,
-    //     minUSDValue: data.minTokenAmount,
-    //     chainId: data.chainId,
-    //   };
+    case LoyaltyTaskType.BlockchainUser:
+      return {
+        description: data.description,
+        minTransactions: data.minTransactions,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.ValueHolder:
+      return {
+        description: data.description,
+        minUSDValue: data.minUSDValue,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.NativeHolder:
+      return {
+        description: data.description,
+        minValue: data.minValue,
+        chainId: data.chainId,
+      };
   }
 };
 
@@ -192,6 +198,7 @@ export const createLoyaltyTask = async (
   loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
 
+  console.log(loyaltyTask);
   return { taskId: savedLoyaltyProject.id, localizationId: loyaltyTask.localizationId };
 };
 

@@ -22,6 +22,7 @@ import {
   NFTTaskBody,
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
+  NativeHolderTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -168,4 +169,5 @@ export type LoyaltyTaskBody =
   | TokenTaskBody
   | NFTTaskBody
   | BlockchainUserTaskBody
-  | ValueHolderTaskBody;
+  | ValueHolderTaskBody
+  | NativeHolderTaskBody;
