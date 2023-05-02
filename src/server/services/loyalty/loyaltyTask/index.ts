@@ -21,12 +21,25 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) return result;
 
-  result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
-  if (result.status) {
-    const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
-    await enqueueMessage(investorId, loyaltyTaskId);
+  let error: any = null;
+
+  try {
+    result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
+  } catch (e) {
+    error = e.message;
   }
+
+  if (result.status) {
+    try {
+      const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
+      result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+      await enqueueMessage(investorId, loyaltyTaskId);
+    } catch (e) {
+      error = e;
+    }
+  }
+
+  if (error) result.body = error;
   return result;
 };
 
