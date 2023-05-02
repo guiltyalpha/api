@@ -22,6 +22,7 @@ import {
   NFTTaskBody,
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
+  NativeHolderTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
 
@@ -48,8 +49,9 @@ export enum LoyaltyTaskType {
   CompletedOnboarding = 'completedOnboarding',
   Token = 'token',
   NFT = 'nft',
-  // BlockchainUser = 'blockchainUser',
-  // ValueHolder = 'valueHolder',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
+  NativeHolder = 'nativeHolder',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -367,4 +369,5 @@ export type LoyaltyTaskBody =
   | TokenTaskBody
   | NFTTaskBody
   | BlockchainUserTaskBody
-  | ValueHolderTaskBody;
+  | ValueHolderTaskBody
+  | NativeHolderTaskBody;
