@@ -1,5 +1,5 @@
 import { Json } from 'aws-sdk/clients/robomaker';
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class BrowserData {
