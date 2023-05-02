@@ -8,6 +8,7 @@ import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
+import { saveTaskProgress } from '../taskProgress/taskProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -34,9 +35,11 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
       if (loyaltyTask.type == 'daily') {
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+        await enqueueMessage(investorId, loyaltyTaskId);
       } else {
         const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
+        await enqueueMessage(investorId, loyaltyTaskId);
       }
     } catch (e) {
       error = e;
@@ -155,7 +158,8 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
     };
 
     await sendMessage(message);
+    return true;
   } else {
-    throw new Error('RabbitMq issue when enqueue a message');
+    return false;
   }
 };
