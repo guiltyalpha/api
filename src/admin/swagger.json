@@ -1515,6 +1515,27 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"NativeHolderTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"minValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					}
+				},
+				"required": [
+					"description",
+					"minValue",
+					"chainId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1585,6 +1606,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ValueHolderTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/NativeHolderTaskBody"
 					}
 				]
 			},
@@ -1956,6 +1980,10 @@
 						"type": "number",
 						"format": "double"
 					},
+					"lastCompletedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
@@ -2002,6 +2030,7 @@
 					"loyaltyProjectId",
 					"investor",
 					"investorId",
+					"lastCompletedAt",
 					"updatedDate",
 					"createdDate"
 				],
@@ -4379,6 +4408,62 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.BlockchainUser": {
+				"enum": [
+					"blockchainUser"
+				],
+				"type": "string"
+			},
+			"CreateBlockchainUserLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"minTransactions": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.BlockchainUser"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minTransactions",
+					"chainId",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.CheckSpaceTwitter": {
 				"enum": [
 					"checkSpaceTwitter"
@@ -4919,6 +5004,62 @@
 					"description",
 					"attempts",
 					"pointsPerConfirmed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.NativeHolder": {
+				"enum": [
+					"nativeHolder"
+				],
+				"type": "string"
+			},
+			"CreateNativeHolderLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"minValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.NativeHolder"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minValue",
+					"chainId",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5474,6 +5615,62 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.ValueHolder": {
+				"enum": [
+					"valueHolder"
+				],
+				"type": "string"
+			},
+			"CreateValueHolderLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"minUSDValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ValueHolder"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minUSDValue",
+					"chainId",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.VisitLink": {
 				"enum": [
 					"visitLink"
@@ -5591,6 +5788,9 @@
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
+						"$ref": "#/components/schemas/CreateBlockchainUserLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateCheckSpaceTwitterLoyaltyTaskDto"
 					},
 					{
@@ -5621,6 +5821,9 @@
 						"$ref": "#/components/schemas/CreateMultipleSuggestionLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateNativeHolderLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateNFTLoyaltyTaskDto"
 					},
 					{
@@ -5649,6 +5852,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateValueHolderLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateVisitLinkLoyaltyTaskDto"
@@ -5880,6 +6086,56 @@
 						"type": "array"
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateBlockchainUserLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"minTransactions": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.BlockchainUser"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minTransactions",
+					"chainId",
+					"type"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -6259,6 +6515,56 @@
 				},
 				"required": [
 					"pointsPerConfirmed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateNativeHolderLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"minValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.NativeHolder"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minValue",
+					"chainId",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6664,6 +6970,56 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateValueHolderLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"minUSDValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ValueHolder"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"minUSDValue",
+					"chainId",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateVisitLinkLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -6744,6 +7100,9 @@
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
+						"$ref": "#/components/schemas/UpdateBlockchainUserLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
 					},
 					{
@@ -6774,6 +7133,9 @@
 						"$ref": "#/components/schemas/UpdateMultipleSuggestionLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/UpdateNativeHolderLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/UpdateNFTLoyaltyTaskDto"
 					},
 					{
@@ -6802,6 +7164,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateValueHolderLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
@@ -8273,9 +8638,9 @@
 				]
 			}
 		},
-		"/admin/is-registered/google/{googleUsername}": {
+		"/admin/is-registered/email/{emailAddress}": {
 			"get": {
-				"operationId": "GetUserByGoogleUsername",
+				"operationId": "GetUserByEmailAddress",
 				"responses": {
 					"200": {
 						"description": "Ok",
@@ -8303,7 +8668,46 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "googleUsername",
+						"name": "emailAddress",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/admin/is-registered/phone/{phoneNumber}": {
+			"get": {
+				"operationId": "GetUserByPhoneNumber",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"registered": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"registered"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"is-registered-by-login-method"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "phoneNumber",
 						"required": true,
 						"schema": {
 							"type": "string"
@@ -9763,6 +10167,102 @@
 														"type": "number",
 														"format": "double"
 													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minTransactions": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minTransactions",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minValue": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minValue",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"minTokenAmount": {
 														"type": "number",
 														"format": "double"
@@ -9844,6 +10344,54 @@
 													"address",
 													"description",
 													"chainId"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minUSDValue": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minUSDValue",
+													"description"
 												],
 												"type": "object"
 											},
@@ -10738,102 +11286,6 @@
 													"description"
 												],
 												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"minTransactions": {
-														"type": "number",
-														"format": "double"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"chainId",
-													"minTransactions",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"minUSDValue": {
-														"type": "number",
-														"format": "double"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"chainId",
-													"minUSDValue",
-													"description"
-												],
-												"type": "object"
 											}
 										]
 									},
@@ -10953,6 +11405,102 @@
 													"type": "number",
 													"format": "double"
 												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minTransactions": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minTransactions",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minValue": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minValue",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
 												"minTokenAmount": {
 													"type": "number",
 													"format": "double"
@@ -11034,6 +11582,54 @@
 												"address",
 												"description",
 												"chainId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minUSDValue": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minUSDValue",
+												"description"
 											],
 											"type": "object"
 										},
@@ -11925,102 +12521,6 @@
 												"linkTitle",
 												"buttonText",
 												"isOnboardingTask",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"minTransactions": {
-													"type": "number",
-													"format": "double"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"chainId",
-												"minTransactions",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"minUSDValue": {
-													"type": "number",
-													"format": "double"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"chainId",
-												"minUSDValue",
 												"description"
 											],
 											"type": "object"
