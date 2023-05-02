@@ -22,10 +22,10 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
   if (!taskActive) return result;
 
   result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
-
   if (result.status) {
     const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
     result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+    await enqueueMessage(investorId, loyaltyTaskId);
   }
   return result;
 };
@@ -137,7 +137,8 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
     };
 
     await sendMessage(message);
+    return true;
   } else {
-    throw new Error('RabbitMq issue when enqueue a message');
+    return false;
   }
 };

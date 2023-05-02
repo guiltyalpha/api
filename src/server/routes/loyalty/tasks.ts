@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { completeLoyaltyTask, enqueueMessage } from '../../services/loyalty/loyaltyTask';
+import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
@@ -23,9 +23,8 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
 
 loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, async (req, res, next) => {
   try {
-    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
-    await enqueueMessage(investorId, loyaltyTaskId);
+
     const language = req.header('language');
     if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
 
