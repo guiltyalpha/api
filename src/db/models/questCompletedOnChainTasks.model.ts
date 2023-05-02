@@ -57,11 +57,7 @@ export class QuestCompletedOnChainTasksModel {
         const task = await this.loyaltyTaskModel.getByLoyaltyTaskId(completedTask.loyaltyTaskId);
         await model.delete(completedTask.id);
         if (task?.points) {
-          completedTask.questProgress.earnedPoints -= task?.points as number;
-          await this.questProgressModel.updateEarnedPoints(
-            completedTask.questProgressId,
-            completedTask.questProgress.earnedPoints,
-          );
+          await this.questProgressModel.decrementEarnedPoints(completedTask.questProgressId, task?.points as number);
         }
       }),
     );

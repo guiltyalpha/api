@@ -141,11 +141,12 @@ export class QuestProgressModel {
     return getRepository(QuestProgress).save(questProgress);
   }
 
-  updateEarnedPoints(id: number, points) {
+  async decrementEarnedPoints(id: number, points) {
+    const oldValue = await getRepository(QuestProgress).findOne({ id });
     return getRepository(QuestProgress).update(
       { id },
       {
-        earnedPoints: points,
+        earnedPoints: oldValue?.earnedPoints ? oldValue?.earnedPoints - points : oldValue?.earnedPoints,
       },
     );
   }
