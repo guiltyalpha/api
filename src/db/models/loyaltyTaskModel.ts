@@ -2,8 +2,8 @@ import { getRepository } from 'typeorm';
 
 import { Investor, LoyaltyTask } from '../../db/entity';
 
-class LoyaltyTaskModel {
-  getByLoyaltyTaskId(loyaltyTaskId: number) {
+export class LoyaltyTaskModel {
+  getByLoyaltyTaskId(loyaltyTaskId: number): Promise<LoyaltyTask | undefined> {
     return getRepository(LoyaltyTask).findOne({
       where: { id: loyaltyTaskId },
     });

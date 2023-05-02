@@ -7,6 +7,7 @@ import {
   QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
   Suggestion,
+  QuestCompletedOnChainTasks,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import {
@@ -26,7 +27,6 @@ import {
 } from '../../../types/interfaces/loyalty/tasks';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
-import { QuestCompletedOnChainTasks } from '../../../../db/entity';
 
 const config = getConfig();
 
