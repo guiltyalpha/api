@@ -11,7 +11,7 @@ server.use(helmet());
 server.use(
   cors({
     credentials: true,
-    origin: [/\.alphaguilty\.io$/],
+    origin: [/\alphaguilty\.io$/],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     preflightContinue: true,
     optionsSuccessStatus: 204,
