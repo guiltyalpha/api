@@ -11,6 +11,7 @@ import {
   getResult,
   getTotalCount,
   paginate,
+  sort,
 } from '../helpers/loyaltyProjectFilters';
 import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
 
@@ -114,6 +115,8 @@ class LoyaltyProjectModel {
     filterStatus({ request, status: filterOptions.status, investorId: investorId || null });
 
     const total = await getTotalCount({ request });
+
+    sort({ request, investorId: investorId || null });
 
     paginate({ request, page });
 
