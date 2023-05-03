@@ -22,7 +22,6 @@ import {
   GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
-  LoyaltyProjectsScoreboardResponse,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
@@ -31,9 +30,6 @@ import {
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
-  LoyaltyProjectFilterOptions,
-  GetLoyaltyProjectsResponse,
-  LoyaltyProjectUsersScoreboard,
   PersonalisedQuestScoreboard,
 } from '../../types/interfaces/loyalty';
 
@@ -604,60 +600,3 @@ function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
-
-const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[]) => {
-  const activeDashboardProjects = dashboardProjectsSource
-    .filter(
-      (aProject) =>
-        aProject.status === LoyaltyProjectStatuses.Active || aProject.status === LoyaltyProjectStatuses.Participating,
-    )
-    .sort((projectA, projectB) => {
-      let projectADiff = 0;
-      let projectBDiff = 0;
-      if (projectA.endAt && projectA.startAt) {
-        projectADiff = projectA.endAt.getTime() - Date.now();
-      }
-      if (projectB.endAt && projectB.startAt) {
-        projectBDiff = projectB.endAt.getTime() - Date.now();
-      }
-
-      return projectADiff - projectBDiff;
-    });
-  const soonWithDatesDashboardProjects = dashboardProjectsSource
-    .filter((aProject) => aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
-    .sort((projectA, projectB) => {
-      return (projectA.startAt?.getTime() || 0) - (projectB.startAt?.getTime() || 0);
-    });
-  const soonWithOutDatesDashboardProjects = dashboardProjectsSource
-    .filter((aProject) => !aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
-    .sort((projectA, projectB) => {
-      return projectA.id - projectB.id;
-    });
-
-  const expiredDashboardProjects = dashboardProjectsSource
-    .filter((aProject) => aProject.status === LoyaltyProjectStatuses.Expired)
-    .sort((projectA, projectB) => {
-      return (projectB.endAt?.getTime() || 0) - (projectA.endAt?.getTime() || 0);
-    });
-
-  const orderedDashboardProjects = [
-    ...activeDashboardProjects,
-    ...soonWithDatesDashboardProjects,
-    ...soonWithOutDatesDashboardProjects,
-    ...expiredDashboardProjects,
-  ];
-
-  orderedDashboardProjects.sort((projectA, projectB) => {
-    if (projectA.sortOrder === null && projectB.sortOrder !== null) {
-      return 1;
-    } else if (projectA.sortOrder !== null && projectB.sortOrder === null) {
-      return -1;
-    } else if (typeof projectA.sortOrder === 'number' && typeof projectB.sortOrder === 'number') {
-      return projectA.sortOrder - projectB.sortOrder;
-    } else {
-      return 0;
-    }
-  });
-
-  return orderedDashboardProjects;
-};
