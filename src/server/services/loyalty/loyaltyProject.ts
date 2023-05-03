@@ -14,7 +14,6 @@ import {
 import { LoyaltyProject, LoyaltyProjectTokensEarnRule, LoyaltyTask, QuestProgress, Reward } from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
-import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
@@ -32,6 +31,10 @@ import {
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
+  LoyaltyProjectFilterOptions,
+  GetLoyaltyProjectsResponse,
+  LoyaltyProjectUsersScoreboard,
+  PersonalisedQuestScoreboard,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -252,6 +255,11 @@ export function calculateTotalQuests(questProgresses: QuestProgress[]) {
   return questProgresses.length;
 }
 
+export function calculateTotalTasks(questProgresses: QuestProgress[]) {
+  return questProgresses.reduce((prevVal, progress) => {
+    return prevVal + (progress.loyaltyProject.loyaltyTasks?.length || 0);
+  }, 0);
+}
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
@@ -293,10 +301,6 @@ async function generateInvestorInfo(
   loyaltyProject: LoyaltyProject,
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
-  const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId, {
-    usePagination: false,
-  });
-
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   let rewardsTable: RewardTable[];
@@ -310,26 +314,26 @@ async function generateInvestorInfo(
     );
   }
 
+  const investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
+
   const currentPrizePool = getRewardsCurrentPrizePool(
     loyaltyProject,
-    scoreboardInfo.userInfo?.place || 0,
+    investorProgress.place,
     loyaltyProjectTokensEarnRules,
   );
 
-  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, scoreboardInfo);
+  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, investorProgress);
 
   let alreadyClaimed;
   if (investorId) {
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
-
     alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
   }
 
   return {
-    scoreboard: scoreboardInfo.scoreboard,
     rewardsTable,
-    place: scoreboardInfo.userInfo?.place || 0,
-    earnedPoints: scoreboardInfo.userInfo?.earnedPoints || 0,
+    place: investorProgress.place,
+    earnedPoints: investorProgress.earnedPoints,
     currentPrizePool,
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
@@ -516,14 +520,15 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
 
 function getRewardsNextPrizePool(
   rewardsTable: RewardTable[],
-  scoreboardInfo: LoyaltyProjectsScoreboardResponse,
+  investorProgress: PersonalisedQuestScoreboard,
 ): NextPrizePool {
   const nextPrizePool: NextPrizePool = {
     pointsToNextLevel: '',
     rewards: '',
   };
-  if (scoreboardInfo.userInfo && scoreboardInfo.userInfo?.place && scoreboardInfo.userInfo?.place > 1) {
-    const currentPlace = scoreboardInfo.userInfo?.place || 0;
+
+  const currentPlace = investorProgress.place;
+  if (currentPlace > 1) {
     const currentRewardIndex = rewardsTable.findIndex((reward) => {
       if (reward.place.includes('-'))
         return (
@@ -535,14 +540,12 @@ function getRewardsNextPrizePool(
     if (currentRewardIndex > -1) {
       const nextReward = rewardsTable[currentRewardIndex - 1];
       if (nextReward) {
-        const pointsToNextLevel = scoreboardInfo.scoreboard.find((scoreboardField) => {
+        const pointsToNextLevel = investorProgress.scoreboard.find((scoreboardField) => {
           if (nextReward.place.includes('-')) return scoreboardField.place === parseInt(nextReward.place.split('-')[1]);
           else return scoreboardField.place === parseInt(nextReward.place);
         });
         if (pointsToNextLevel) {
-          nextPrizePool.pointsToNextLevel = `${
-            pointsToNextLevel?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints + 1
-          }`;
+          nextPrizePool.pointsToNextLevel = `${pointsToNextLevel?.earnedPoints - investorProgress.earnedPoints + 1}`;
           nextPrizePool.rewards = `${nextReward.placeRewards.replace(/\+/g, '|')}`;
         }
       }
@@ -601,3 +604,60 @@ function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
+
+const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[]) => {
+  const activeDashboardProjects = dashboardProjectsSource
+    .filter(
+      (aProject) =>
+        aProject.status === LoyaltyProjectStatuses.Active || aProject.status === LoyaltyProjectStatuses.Participating,
+    )
+    .sort((projectA, projectB) => {
+      let projectADiff = 0;
+      let projectBDiff = 0;
+      if (projectA.endAt && projectA.startAt) {
+        projectADiff = projectA.endAt.getTime() - Date.now();
+      }
+      if (projectB.endAt && projectB.startAt) {
+        projectBDiff = projectB.endAt.getTime() - Date.now();
+      }
+
+      return projectADiff - projectBDiff;
+    });
+  const soonWithDatesDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
+    .sort((projectA, projectB) => {
+      return (projectA.startAt?.getTime() || 0) - (projectB.startAt?.getTime() || 0);
+    });
+  const soonWithOutDatesDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => !aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
+    .sort((projectA, projectB) => {
+      return projectA.id - projectB.id;
+    });
+
+  const expiredDashboardProjects = dashboardProjectsSource
+    .filter((aProject) => aProject.status === LoyaltyProjectStatuses.Expired)
+    .sort((projectA, projectB) => {
+      return (projectB.endAt?.getTime() || 0) - (projectA.endAt?.getTime() || 0);
+    });
+
+  const orderedDashboardProjects = [
+    ...activeDashboardProjects,
+    ...soonWithDatesDashboardProjects,
+    ...soonWithOutDatesDashboardProjects,
+    ...expiredDashboardProjects,
+  ];
+
+  orderedDashboardProjects.sort((projectA, projectB) => {
+    if (projectA.sortOrder === null && projectB.sortOrder !== null) {
+      return 1;
+    } else if (projectA.sortOrder !== null && projectB.sortOrder === null) {
+      return -1;
+    } else if (typeof projectA.sortOrder === 'number' && typeof projectB.sortOrder === 'number') {
+      return projectA.sortOrder - projectB.sortOrder;
+    } else {
+      return 0;
+    }
+  });
+
+  return orderedDashboardProjects;
+};
