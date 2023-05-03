@@ -79,12 +79,10 @@ export const getLoyaltyProjects = async (
     return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
   });
 
-  const resultLoyaltyProjects = defaultSortingProjects(dashboardProjectsSource);
-
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
 
   return {
-    loyaltyProjects: resultLoyaltyProjects,
+    loyaltyProjects: dashboardProjectsSource,
     isShowMore: loyaltyProjects.total - paginationIndex - 9 > 0,
     projectsTitle: loyaltyProjects.result.filter((aProject) => aProject.title).map((aProject) => aProject.title),
     searchCount: searchTitle ? loyaltyProjects.total : null,
@@ -603,61 +601,3 @@ function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
-
-const defaultSortingProjects = (dashboardProjectsSource: GetLoyaltyProjectShort[]) => {
-  const activeDashboardProjects = dashboardProjectsSource
-    .filter(
-      (aProject) =>
-        aProject.status === LoyaltyProjectStatuses.Active || aProject.status === LoyaltyProjectStatuses.Participating,
-    )
-    .sort((projectA, projectB) => {
-      let projectADiff = 0;
-      let projectBDiff = 0;
-      if (projectA.endAt && projectA.startAt) {
-        projectADiff = projectA.endAt.getTime() - Date.now();
-      }
-      if (projectB.endAt && projectB.startAt) {
-        projectBDiff = projectB.endAt.getTime() - Date.now();
-      }
-
-      return projectADiff - projectBDiff;
-    });
-
-  const soonWithDatesDashboardProjects = dashboardProjectsSource
-    .filter((aProject) => aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
-    .sort((projectA, projectB) => {
-      return (projectA.startAt?.getTime() || 0) - (projectB.startAt?.getTime() || 0);
-    });
-  const soonWithOutDatesDashboardProjects = dashboardProjectsSource
-    .filter((aProject) => !aProject.startAt && aProject.status === LoyaltyProjectStatuses.Soon)
-    .sort((projectA, projectB) => {
-      return projectA.id - projectB.id;
-    });
-
-  const expiredDashboardProjects = dashboardProjectsSource
-    .filter((aProject) => aProject.status === LoyaltyProjectStatuses.Expired)
-    .sort((projectA, projectB) => {
-      return (projectB.endAt?.getTime() || 0) - (projectA.endAt?.getTime() || 0);
-    });
-
-  const orderedDashboardProjects = [
-    ...activeDashboardProjects,
-    ...soonWithDatesDashboardProjects,
-    ...soonWithOutDatesDashboardProjects,
-    ...expiredDashboardProjects,
-  ];
-
-  orderedDashboardProjects.sort((projectA, projectB) => {
-    if (projectA.sortOrder === null && projectB.sortOrder !== null) {
-      return 1;
-    } else if (projectA.sortOrder !== null && projectB.sortOrder === null) {
-      return -1;
-    } else if (typeof projectA.sortOrder === 'number' && typeof projectB.sortOrder === 'number') {
-      return projectA.sortOrder - projectB.sortOrder;
-    } else {
-      return 0;
-    }
-  });
-
-  return orderedDashboardProjects;
-};
