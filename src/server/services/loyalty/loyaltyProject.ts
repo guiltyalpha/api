@@ -312,7 +312,47 @@ async function generateInvestorInfo(
     );
   }
 
-  const investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
+  let investorProgress;
+
+  if (!investorId) {
+    investorProgress = {
+      wallet: '',
+      earnedPoints: 0,
+      place: 0,
+      scoreboard: [],
+    };
+  } else {
+    const scoreboard = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id);
+    const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
+
+    if (rowIndex < 0) {
+      investorProgress = {
+        place: 0,
+        earnedPoints: 0,
+        wallet: '',
+        scoreboard: [],
+      };
+    } else {
+      const preparedScoreboard: QuestScoreboardRow[] = [];
+      for (const [index, row] of scoreboard.entries()) {
+        preparedScoreboard.push({
+          place: index + 1,
+          earnedPoints: row.earnedPoints,
+          wallet: row.investor.wallet || '',
+        });
+
+        if (row.investor.id === investorId) {
+          break;
+        }
+      }
+
+      investorProgress = {
+        place: rowIndex + 1,
+        earnedPoints: scoreboard[rowIndex].earnedPoints,
+        wallet: scoreboard[rowIndex].investor.wallet || '',
+        scoreboard: preparedScoreboard,
+      };
+  }
 
   const currentPrizePool = getRewardsCurrentPrizePool(
     loyaltyProject,
