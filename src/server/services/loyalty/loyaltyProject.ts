@@ -346,7 +346,8 @@ async function generateInvestorInfo(
         wallet: scoreboard[rowIndex].investor.wallet || '',
         scoreboard: preparedScoreboard,
       };
-  }
+  };
+}
 
   const currentPrizePool = getRewardsCurrentPrizePool(
     loyaltyProject,
