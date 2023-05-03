@@ -31,7 +31,6 @@ import {
   LoyaltyProjectFilterOptions,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectUsersScoreboard,
-  PersonalisedQuestScoreboard,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
