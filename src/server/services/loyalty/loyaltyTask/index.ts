@@ -74,8 +74,8 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 
   if (!isProjectActive) return false;
 
-  loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
-  loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;
+  loyaltyTask.startAt = loyaltyTask.startAt ?? loyaltyProject.startAt;
+  loyaltyTask.endAt = loyaltyTask.endAt ?? loyaltyProject.endAt;
 
   return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };

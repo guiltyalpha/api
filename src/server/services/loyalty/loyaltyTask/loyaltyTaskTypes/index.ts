@@ -17,7 +17,7 @@ import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
 import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 
-export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
+export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any) => {
   let status = false;
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
