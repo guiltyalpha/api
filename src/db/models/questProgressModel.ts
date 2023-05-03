@@ -1,10 +1,5 @@
 import { getRepository, In, Raw } from 'typeorm';
 import { QuestProgress } from '../entity';
-import {
-  PersonalisedQuestScoreboard,
-  QuestScoreboardRow,
-  StickyMenuInvestorInfo,
-} from '../../server/types/interfaces/loyalty';
 
 interface CreateQuestProgress {
   investorId: number;
@@ -114,18 +109,9 @@ export class QuestProgressModel {
   }
 
   async getStatsByProjectIdAndInvestorId(
-    loyaltyProjectId: number,
-    investorId: number | undefined,
-  ): Promise<PersonalisedQuestScoreboard> {
-    if (!investorId) {
-      return {
-        wallet: '',
-        earnedPoints: 0,
-        place: 0,
-        scoreboard: [],
-      };
-    }
-
+    loyaltyProjectId: number
+  ) {
+    
     const queryBuilder = getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
@@ -134,37 +120,7 @@ export class QuestProgressModel {
       .addOrderBy('questProgress.lastCompletedAt', 'ASC')
       .select(['questProgress.pointsEarned', 'investor.wallet', 'investor.id']);
 
-    const scoreboard = await queryBuilder.getMany();
-    const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
-
-    if (rowIndex < 0) {
-      return {
-        place: 0,
-        earnedPoints: 0,
-        wallet: '',
-        scoreboard: [],
-      };
-    } else {
-      const preparedScoreboard: QuestScoreboardRow[] = [];
-      for (const [index, row] of scoreboard.entries()) {
-        preparedScoreboard.push({
-          place: index + 1,
-          earnedPoints: row.earnedPoints,
-          wallet: row.investor.wallet || '',
-        });
-
-        if (row.investor.id === investorId) {
-          break;
-        }
-      }
-
-      return {
-        place: rowIndex + 1,
-        earnedPoints: scoreboard[rowIndex].earnedPoints,
-        wallet: scoreboard[rowIndex].investor.wallet || '',
-        scoreboard: preparedScoreboard,
-      };
-    }
+    return await queryBuilder.getMany();
   }
 
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
