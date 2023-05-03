@@ -426,6 +426,11 @@ export function calculateTotalQuests(questProgresses: QuestProgress[]) {
   return questProgresses.length;
 }
 
+export function calculateTotalTasks(questProgresses: QuestProgress[]) {
+  return questProgresses.reduce((prevVal, progress) => {
+    return prevVal + (progress.loyaltyProject.loyaltyTasks?.length || 0);
+  }, 0);
+}
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
@@ -789,3 +794,4 @@ function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
+
