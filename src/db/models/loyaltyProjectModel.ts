@@ -1,6 +1,5 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
-import { LoyaltyProjectFilterOptions } from '../../server/types/interfaces/loyalty';
 import {
   createBaseRequest,
   filterCampaign,
@@ -13,6 +12,7 @@ import {
   getTotalCount,
   paginate,
 } from '../helpers/loyaltyProjectFilters';
+import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getActive() {
