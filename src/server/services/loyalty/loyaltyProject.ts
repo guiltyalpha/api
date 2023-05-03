@@ -316,7 +316,7 @@ async function generateInvestorInfo(
   let investorProgress;
 
   if (!investorId) {
-    investorProgress = { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
+    investorProgress = { place: 0, earnedPoints: 0, wallet: '' };
   } else {
     investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
   }
