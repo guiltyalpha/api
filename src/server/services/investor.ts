@@ -36,6 +36,10 @@ import { twitterApiService } from '../../shared/services/apis/twitter/twitterApi
 import { discordApiService } from './apis/discordApiService';
 
 import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
+import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
+import { logger } from './logger';
+
+const $log = logger(__filename);
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
@@ -93,6 +97,12 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     }
 
     updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
+  } else if (investor.wallet && !updatedInvestorDto.wallet) {
+    try {
+      await questCompletedOnChainTasksModel.removeProgress(investor.wallet);
+    } catch (e) {
+      $log.error(e, 'Failed in questCompletedOnChainTasksModel.removeProgress');
+    }
   }
 
   const updatedInvestor = { ...investor, ...updatedInvestorDto };

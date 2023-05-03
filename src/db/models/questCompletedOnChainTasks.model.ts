@@ -1,5 +1,8 @@
-import { getRepository } from 'typeorm';
+import { getRepository, ILike, Repository } from 'typeorm';
 import { QuestCompletedOnChainTasks } from '../entity';
+import { loyaltyTaskModel, LoyaltyTaskModel } from './loyaltyTaskModel';
+import { investorModel, InvestorModel } from './investorModel';
+import { questProgressModel, QuestProgressModel } from './questProgressModel';
 
 interface CreateQuestCompletedOnChainTasksData {
   loyaltyTaskId: number;
@@ -11,6 +14,12 @@ interface CreateQuestCompletedOnChainTasksData {
 }
 
 export class QuestCompletedOnChainTasksModel {
+  constructor(
+    private readonly loyaltyTaskModel: LoyaltyTaskModel,
+    private readonly investorModel: InvestorModel,
+    private readonly questProgressModel: QuestProgressModel,
+  ) {}
+
   create(data: CreateQuestCompletedOnChainTasksData) {
     const task = getRepository(QuestCompletedOnChainTasks).create({
       ...data,
@@ -27,6 +36,39 @@ export class QuestCompletedOnChainTasksModel {
       },
     });
   }
+
+  async removeProgress(wallet) {
+    const model = this.getModel();
+    const completedTasks = await model.find({
+      where: {
+        wallet: ILike(`%${wallet.toLowerCase()}%`),
+      },
+      join: {
+        alias: 'c',
+        leftJoinAndSelect: {
+          questProgress: 'c.questProgress',
+          loyaltyTask: 'c.loyaltyTask',
+        },
+      },
+    });
+
+    for (const completedTask of completedTasks) {
+      const task = await this.loyaltyTaskModel.getByLoyaltyTaskId(completedTask.loyaltyTaskId);
+      await model.delete(completedTask.id);
+      if (task?.points) {
+        await this.questProgressModel.decrementEarnedPoints(completedTask.questProgressId, task?.points as number);
+      }
+    }
+    return completedTasks;
+  }
+
+  private getModel(): Repository<QuestCompletedOnChainTasks> {
+    return getRepository(QuestCompletedOnChainTasks);
+  }
 }
 
-export const questCompletedOnChainTasksModel = new QuestCompletedOnChainTasksModel();
+export const questCompletedOnChainTasksModel = new QuestCompletedOnChainTasksModel(
+  loyaltyTaskModel,
+  investorModel,
+  questProgressModel,
+);

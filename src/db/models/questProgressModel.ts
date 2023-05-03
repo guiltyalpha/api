@@ -6,7 +6,7 @@ interface CreateQuestProgress {
   loyaltyProjectId: number;
 }
 
-class QuestProgressModel {
+export class QuestProgressModel {
   getByInvestorIdAndProjectId(investorId: number, loyaltyProjectId: number) {
     return getRepository(QuestProgress).findOne({
       where: {
@@ -168,6 +168,17 @@ class QuestProgressModel {
 
   update(questProgress: QuestProgress) {
     return getRepository(QuestProgress).save(questProgress);
+  }
+
+  async decrementEarnedPoints(id: number, points) {
+    const oldValue = await getRepository(QuestProgress).findOne({ id });
+    const computedPoints = oldValue!.earnedPoints - points >= 0 ? oldValue!.earnedPoints - points : 0;
+    return await getRepository(QuestProgress).update(
+      { id },
+      {
+        earnedPoints: oldValue!.earnedPoints >= 0 ? computedPoints : oldValue?.earnedPoints,
+      },
+    );
   }
 }
 
