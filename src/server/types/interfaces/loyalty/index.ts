@@ -342,16 +342,6 @@ export interface PersonalisedQuestScoreboard extends QuestScoreboardRow {
   scoreboard: QuestScoreboardRow[];
 }
 
-export interface QuestScoreboardRow {
-  place: number;
-  earnedPoints: number;
-  wallet: string;
-}
-
-export interface PersonalisedQuestScoreboard extends QuestScoreboardRow {
-  scoreboard: QuestScoreboardRow[];
-}
-
 export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;

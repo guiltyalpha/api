@@ -113,16 +113,32 @@ class QuestProgressModel {
   }
 
   async getStatsByProjectIdAndInvestorId(
-    loyaltyProjectId: number
+    loyaltyProjectId: number,
+    investorId: number | undefined
   ) {
-    const queryBuilder = getRepository(QuestProgress)
+    if (!investorId) {
+      return { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
+    } else {
+      const queryBuilder = getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .leftJoinAndSelect('questProgress.investor', 'investor')
       .orderBy('questProgress.earnedPoints', 'DESC')
       .addOrderBy('questProgress.lastCompletedAt', 'ASC');
 
-    return await queryBuilder.getMany();
+      const scoreboard = await queryBuilder.getMany();
+      const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
+  
+      if (rowIndex < 0) {
+        return { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
+      } else {
+        return {
+          place: rowIndex + 1,
+          earnedPoints: scoreboard[rowIndex].earnedPoints,
+          wallet: scoreboard[rowIndex].investor.wallet || ''
+        };
+      };
+    };
   }
 
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
