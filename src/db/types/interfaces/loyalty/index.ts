@@ -1,0 +1,35 @@
+export enum LoyaltyTaskStatus {
+  Active = 'active',
+  Done = 'done',
+  Expired = 'expired',
+  AdditionalProgram = 'additionalProgram',
+  MultipleDone = 'multipleDone',
+}
+
+export enum LoyaltyProjectStatuses {
+  Soon = 'soon',
+  Expired = 'expired',
+  Participating = 'participating',
+  Active = 'active',
+}
+
+export enum LoyaltyProjectRewards {
+  Token = 'token',
+  NFT = 'nft',
+  Whitelist = 'whitelist',
+}
+export enum LoyaltyProjectCampaign {
+  Trending = 'trending',
+  Newest = 'newest',
+}
+
+export interface LoyaltyProjectFilterOptions {
+  campaign: LoyaltyProjectCampaign[];
+  reward: LoyaltyProjectRewards[];
+  status: LoyaltyProjectStatuses[];
+  partner: string | null;
+  visible: boolean;
+  featured: boolean;
+  all: boolean;
+  trending: boolean;
+}

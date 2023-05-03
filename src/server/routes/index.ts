@@ -25,6 +25,7 @@ import { entry } from './entry';
 import { investor } from './investor';
 import { twoFactorAuth } from './2fa';
 import { resetPassword } from './resetPassword';
+import { partnerProject } from './partnerProjects';
 
 const log = logger(__filename);
 
@@ -87,6 +88,7 @@ api.use(event);
 api.use(loyaltyEvent);
 api.use(loyaltyTasks);
 api.use(loyaltyProject);
+api.use(partnerProject);
 api.use(referral);
 api.use(investor);
 api.use(socials);

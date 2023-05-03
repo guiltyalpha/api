@@ -108,6 +108,7 @@ export class LoyaltyProject {
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 
   @OneToMany(() => QuestProgress, (qp) => qp.loyaltyProject)
+  @JoinTable()
   questProgresses!: QuestProgress[];
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
