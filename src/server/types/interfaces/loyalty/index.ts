@@ -46,6 +46,7 @@ export enum LoyaltyTaskType {
   NFT = 'nft',
   BlockchainUser = 'blockchainUser',
   ValueHolder = 'valueHolder',
+  NativeHolder = 'nativeHolder',
 }
 
 enum CommonLoyaltyTaskTypeEnum {

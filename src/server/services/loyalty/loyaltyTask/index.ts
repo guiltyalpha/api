@@ -18,12 +18,24 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) return result;
 
-  result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
+  let error: any = null;
+
+  try {
+    result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
+  } catch (e) {
+    error = e.message;
+  }
 
   if (result.status) {
-    const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-    result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+    try {
+      const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
+      result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+    } catch (e) {
+      error = e;
+    }
   }
+
+  if (error) result.body = error;
   return result;
 };
 
@@ -50,8 +62,8 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 
   if (!isProjectActive) return false;
 
-  loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
-  loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;
+  loyaltyTask.startAt = loyaltyTask.startAt ?? loyaltyProject.startAt;
+  loyaltyTask.endAt = loyaltyTask.endAt ?? loyaltyProject.endAt;
 
   return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };

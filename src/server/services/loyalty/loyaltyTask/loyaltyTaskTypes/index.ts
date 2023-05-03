@@ -12,8 +12,11 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 import { LoyaltyTaskType } from '../../../../../shared/types/interfaces/loyalty';
 import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
+import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
+import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
+import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 
-export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
+export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any) => {
   let status = false;
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
@@ -70,8 +73,15 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.NFT:
       status = await isTokenLoyaltyTask(requestedBody.wallet, loyaltyTask, true);
       break;
-    // case LoyaltyTaskType.BlockchainUser:
-    //   status = await isBlockchainUserLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    case LoyaltyTaskType.BlockchainUser:
+      status = await isBlockchainUserLoyaltyTask(requestedBody.wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ValueHolder:
+      status = await isValueHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.NativeHolder:
+      status = await isNativeHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
+      break;
   }
   return status;
 };

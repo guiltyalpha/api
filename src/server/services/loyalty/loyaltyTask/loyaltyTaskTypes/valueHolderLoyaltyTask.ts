@@ -1,0 +1,16 @@
+import { LoyaltyTask } from '../../../../../db/entity';
+import { blockchainService } from '../../../blockchain.service';
+import { ValueHolderTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+
+export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as ValueHolderTaskBody;
+
+  const usdValue = await blockchainService.getValuesInUsd({
+    wallet,
+    chainId: loyaltyTaskBody.chainId,
+  });
+
+  if (usdValue < loyaltyTaskBody.minUSDValue)
+    throw new Error(`Not enough value in USD. Your wallet: ${wallet}, your balance: ${usdValue}`);
+  return true;
+};
