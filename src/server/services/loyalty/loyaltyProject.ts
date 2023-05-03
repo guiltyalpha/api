@@ -29,9 +29,7 @@ import {
   PartnerProject,
   Rewards,
   RewardTable,
-  StickyMenuInvestorInfo,
-  PersonalisedQuestScoreboard,
-  QuestScoreboardRow,
+  StickyMenuInvestorInfo
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -296,6 +294,7 @@ async function generateInvestorInfo(
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   let rewardsTable: RewardTable[];
+  
   if (loyaltyProject.tokensAmount == 0) {
     rewardsTable = getRewardsTable(loyaltyProject.rewards);
   } else {
@@ -307,35 +306,11 @@ async function generateInvestorInfo(
   }
 
   let investorProgress;
+
   if (!investorId) {
     investorProgress = { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
   } else {
-    const scoreboard = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id);
-    const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
-
-    if (rowIndex < 0) {
-      investorProgress = { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
-    } else {
-      const preparedScoreboard: QuestScoreboardRow[] = [];
-      for (const [index, row] of scoreboard.entries()) {
-        preparedScoreboard.push({
-          place: index + 1,
-          earnedPoints: row.earnedPoints,
-          wallet: row.investor.wallet || '',
-        });
-
-        if (row.investor.id === investorId) {
-          break;
-        }
-      }
-
-      investorProgress = {
-        place: rowIndex + 1,
-        earnedPoints: scoreboard[rowIndex].earnedPoints,
-        wallet: scoreboard[rowIndex].investor.wallet || '',
-        scoreboard: preparedScoreboard,
-      };
-    };
+    investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
   }
 
   const currentPrizePool = getRewardsCurrentPrizePool(
@@ -344,9 +319,10 @@ async function generateInvestorInfo(
     loyaltyProjectTokensEarnRules,
   );
 
-  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, investorProgress);
+  const nextPrizePool = { pointsToNextLevel: '', rewards: '' }
 
   let alreadyClaimed;
+
   if (investorId) {
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
     alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
@@ -538,42 +514,6 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
       rewardTable.push({ place, placeRewards });
     });
   return rewardTable;
-}
-
-function getRewardsNextPrizePool(
-  rewardsTable: RewardTable[],
-  investorProgress: PersonalisedQuestScoreboard,
-): NextPrizePool {
-  const nextPrizePool: NextPrizePool = {
-    pointsToNextLevel: '',
-    rewards: '',
-  };
-
-  const currentPlace = investorProgress.place;
-  if (currentPlace > 1) {
-    const currentRewardIndex = rewardsTable.findIndex((reward) => {
-      if (reward.place.includes('-'))
-        return (
-          parseInt(reward.place.split('-')[0]) <= currentPlace && parseInt(reward.place.split('-')[1]) >= currentPlace
-        );
-      else return parseInt(reward.place) === currentPlace;
-    }, {});
-
-    if (currentRewardIndex > -1) {
-      const nextReward = rewardsTable[currentRewardIndex - 1];
-      if (nextReward) {
-        const pointsToNextLevel = investorProgress.scoreboard.find((scoreboardField) => {
-          if (nextReward.place.includes('-')) return scoreboardField.place === parseInt(nextReward.place.split('-')[1]);
-          else return scoreboardField.place === parseInt(nextReward.place);
-        });
-        if (pointsToNextLevel) {
-          nextPrizePool.pointsToNextLevel = `${pointsToNextLevel?.earnedPoints - investorProgress.earnedPoints + 1}`;
-          nextPrizePool.rewards = `${nextReward.placeRewards.replace(/\+/g, '|')}`;
-        }
-      }
-    }
-  }
-  return nextPrizePool;
 }
 
 function getRewardsCurrentPrizePool(
