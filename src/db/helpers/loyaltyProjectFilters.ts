@@ -1,10 +1,6 @@
 import { Brackets, SelectQueryBuilder, getRepository } from 'typeorm';
 import { LoyaltyProject } from '../entity';
-import {
-  LoyaltyProjectCampaign,
-  LoyaltyProjectRewards,
-  LoyaltyProjectStatuses,
-} from '../../server/types/interfaces/loyalty';
+import { LoyaltyProjectCampaign, LoyaltyProjectRewards, LoyaltyProjectStatuses } from '../types/interfaces/loyalty';
 
 export const createBaseRequest = ({ searchTitle, visible }: { searchTitle?: string; visible: boolean }) =>
   getRepository(LoyaltyProject)
