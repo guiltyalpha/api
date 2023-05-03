@@ -42,14 +42,15 @@ const $log = logger(__filename);
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
-  const referralInfo = await investorReferralInfoResponce(investor);
+  //const referralInfo = await investorReferralInfoResponce(investor);
 
-  const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
+  //const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
   return {
-    isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
+    //isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
+    isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt),
     analytics_id: investor.analytics_id,
-    referralInfo: referralInfo,
+    referralInfo: { code: investor.referralInfo.code },
     wallet: investor.wallet || null,
     investorCreatingTime: new Date(investor.createdAt).getTime(),
     activeQuests: calculateActiveQuests(investor.questProgresses),
