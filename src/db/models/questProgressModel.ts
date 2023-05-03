@@ -111,14 +111,12 @@ export class QuestProgressModel {
   async getStatsByProjectIdAndInvestorId(
     loyaltyProjectId: number
   ) {
-    
     const queryBuilder = getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .leftJoinAndSelect('questProgress.investor', 'investor')
       .orderBy('questProgress.earnedPoints', 'DESC')
-      .addOrderBy('questProgress.lastCompletedAt', 'ASC')
-      .select(['questProgress.pointsEarned', 'investor.wallet', 'investor.id']);
+      .addOrderBy('questProgress.lastCompletedAt', 'ASC');
 
     return await queryBuilder.getMany();
   }

@@ -305,27 +305,16 @@ async function generateInvestorInfo(
       loyaltyProject.tokensAmount,
     );
   }
-  
-  let investorProgress;
 
+  let investorProgress;
   if (!investorId) {
-    investorProgress = {
-      wallet: '',
-      earnedPoints: 0,
-      place: 0,
-      scoreboard: [],
-    };
+    investorProgress = { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
   } else {
     const scoreboard = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id);
     const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
 
     if (rowIndex < 0) {
-      investorProgress = {
-        place: 0,
-        earnedPoints: 0,
-        wallet: '',
-        scoreboard: [],
-      };
+      investorProgress = { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
     } else {
       const preparedScoreboard: QuestScoreboardRow[] = [];
       for (const [index, row] of scoreboard.entries()) {
@@ -346,8 +335,8 @@ async function generateInvestorInfo(
         wallet: scoreboard[rowIndex].investor.wallet || '',
         scoreboard: preparedScoreboard,
       };
-  };
-}
+    };
+  }
 
   const currentPrizePool = getRewardsCurrentPrizePool(
     loyaltyProject,
