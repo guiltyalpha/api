@@ -1,5 +1,18 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
+import {
+  createBaseRequest,
+  filterCampaign,
+  filterFeatured,
+  filterPartner,
+  filterReward,
+  filterStatus,
+  filterTrending,
+  getResult,
+  getTotalCount,
+  paginate,
+} from '../helpers/loyaltyProjectFilters';
+import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getActive() {
@@ -57,7 +70,7 @@ class LoyaltyProjectModel {
         UPDATE loyalty_project 
         SET "sortOrder" = "sortOrder" + 1 
         WHERE loyalty_project."sortOrder" = ${currSortOrder};
-        `
+        `,
       );
     }
   }
@@ -71,6 +84,42 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
       .orderBy('loyaltyProject.startAt', 'DESC')
       .getMany();
+  }
+
+  async getAllFiltered({
+    filterOptions,
+    page,
+    searchTitle,
+    trendingProjectIds,
+    investorId,
+  }: {
+    filterOptions: LoyaltyProjectFilterOptions;
+    page: number;
+    searchTitle?: string;
+    trendingProjectIds: number[];
+    investorId?: number;
+  }) {
+    const request = createBaseRequest({ searchTitle, visible: filterOptions.visible });
+
+    filterFeatured({ request, featured: filterOptions.featured });
+
+    filterPartner({ request, partner: filterOptions.partner });
+
+    filterTrending({ request, trendingProjectIds, trending: filterOptions.trending });
+
+    filterCampaign({ request, trendingProjectIds, campaign: filterOptions.campaign });
+
+    filterReward({ request, reward: filterOptions.reward });
+
+    filterStatus({ request, status: filterOptions.status, investorId: investorId || null });
+
+    const total = await getTotalCount({ request });
+
+    paginate({ request, page });
+
+    const result = await getResult({ request });
+
+    return { result, total };
   }
 
   getAllFull() {
