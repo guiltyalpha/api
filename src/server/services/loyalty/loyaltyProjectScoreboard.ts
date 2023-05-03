@@ -57,7 +57,6 @@ export const getLoyaltyProjectsScoreboardByProject = async (
 
   if (investorId) {
     const investorProgress = questProgresses.results.find((progress) => progress.investorId === investorId);
-
     if (investorProgress) {
       response.userInfo = {
         wallet:

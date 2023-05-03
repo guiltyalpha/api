@@ -14,7 +14,6 @@ import {
 import { LoyaltyProject, LoyaltyProjectTokensEarnRule, LoyaltyTask, QuestProgress, Reward } from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
-import { getLoyaltyProjectsScoreboardByProject } from './loyaltyProjectScoreboard';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
@@ -23,7 +22,6 @@ import {
   GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
-  LoyaltyProjectsScoreboardResponse,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
@@ -32,6 +30,7 @@ import {
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
+  PersonalisedQuestScoreboard,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -293,10 +292,6 @@ async function generateInvestorInfo(
   loyaltyProject: LoyaltyProject,
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
-  const scoreboardInfo = await getLoyaltyProjectsScoreboardByProject(loyaltyProject, investorId, {
-    usePagination: false,
-  });
-
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   let rewardsTable: RewardTable[];
@@ -310,26 +305,26 @@ async function generateInvestorInfo(
     );
   }
 
+  const investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
+
   const currentPrizePool = getRewardsCurrentPrizePool(
     loyaltyProject,
-    scoreboardInfo.userInfo?.place || 0,
+    investorProgress.place,
     loyaltyProjectTokensEarnRules,
   );
 
-  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, scoreboardInfo);
+  const nextPrizePool = getRewardsNextPrizePool(rewardsTable, investorProgress);
 
   let alreadyClaimed;
   if (investorId) {
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
-
     alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
   }
 
   return {
-    scoreboard: scoreboardInfo.scoreboard,
     rewardsTable,
-    place: scoreboardInfo.userInfo?.place || 0,
-    earnedPoints: scoreboardInfo.userInfo?.earnedPoints || 0,
+    place: investorProgress.place,
+    earnedPoints: investorProgress.earnedPoints,
     currentPrizePool,
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
@@ -516,14 +511,15 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
 
 function getRewardsNextPrizePool(
   rewardsTable: RewardTable[],
-  scoreboardInfo: LoyaltyProjectsScoreboardResponse,
+  investorProgress: PersonalisedQuestScoreboard,
 ): NextPrizePool {
   const nextPrizePool: NextPrizePool = {
     pointsToNextLevel: '',
     rewards: '',
   };
-  if (scoreboardInfo.userInfo && scoreboardInfo.userInfo?.place && scoreboardInfo.userInfo?.place > 1) {
-    const currentPlace = scoreboardInfo.userInfo?.place || 0;
+
+  const currentPlace = investorProgress.place;
+  if (currentPlace > 1) {
     const currentRewardIndex = rewardsTable.findIndex((reward) => {
       if (reward.place.includes('-'))
         return (
@@ -535,14 +531,12 @@ function getRewardsNextPrizePool(
     if (currentRewardIndex > -1) {
       const nextReward = rewardsTable[currentRewardIndex - 1];
       if (nextReward) {
-        const pointsToNextLevel = scoreboardInfo.scoreboard.find((scoreboardField) => {
+        const pointsToNextLevel = investorProgress.scoreboard.find((scoreboardField) => {
           if (nextReward.place.includes('-')) return scoreboardField.place === parseInt(nextReward.place.split('-')[1]);
           else return scoreboardField.place === parseInt(nextReward.place);
         });
         if (pointsToNextLevel) {
-          nextPrizePool.pointsToNextLevel = `${
-            pointsToNextLevel?.earnedPoints - scoreboardInfo.userInfo?.earnedPoints + 1
-          }`;
+          nextPrizePool.pointsToNextLevel = `${pointsToNextLevel?.earnedPoints - investorProgress.earnedPoints + 1}`;
           nextPrizePool.rewards = `${nextReward.placeRewards.replace(/\+/g, '|')}`;
         }
       }

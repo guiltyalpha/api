@@ -125,7 +125,6 @@ export interface RewardTable {
 }
 
 export interface StickyMenuInvestorInfo {
-  scoreboard: LoyaltyProjectsScoreboard[];
   rewardsTable: RewardTable[];
   place: number;
   earnedPoints: number;
@@ -327,12 +326,23 @@ export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard
   id: number;
   place: number;
 }
+
 export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;
   place?: number;
   // projectTasksCount: number;
   // completedProjectTasksCount: number;
+}
+
+export interface QuestScoreboardRow {
+  place: number;
+  earnedPoints: number;
+  wallet: string;
+}
+
+export interface PersonalisedQuestScoreboard extends QuestScoreboardRow {
+  scoreboard: QuestScoreboardRow[];
 }
 
 export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
