@@ -10,7 +10,7 @@ export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: L
     chainId: loyaltyTaskBody.chainId,
   });
 
-  if (!(walletTransactions >= loyaltyTaskBody.minTransactions))
+  if (walletTransactions < loyaltyTaskBody.minTransactions)
     throw new Error(
       `Not enough blockchain transactions. Your wallet: ${wallet}, your transactions: ${walletTransactions}`,
     );

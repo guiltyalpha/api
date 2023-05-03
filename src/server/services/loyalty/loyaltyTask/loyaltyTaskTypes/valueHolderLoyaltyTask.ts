@@ -10,7 +10,7 @@ export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loya
     chainId: loyaltyTaskBody.chainId,
   });
 
-  if (!(usdValue >= loyaltyTaskBody.minUSDValue))
+  if (usdValue < loyaltyTaskBody.minUSDValue)
     throw new Error(`Not enough value in USD. Your wallet: ${wallet}, your balance: ${usdValue}`);
   return true;
 };
