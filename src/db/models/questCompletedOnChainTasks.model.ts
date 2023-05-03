@@ -52,15 +52,13 @@ export class QuestCompletedOnChainTasksModel {
       },
     });
 
-    await Promise.all(
-      completedTasks.map(async (completedTask) => {
-        const task = await this.loyaltyTaskModel.getByLoyaltyTaskId(completedTask.loyaltyTaskId);
-        await model.delete(completedTask.id);
-        if (task?.points) {
-          await this.questProgressModel.decrementEarnedPoints(completedTask.questProgressId, task?.points as number);
-        }
-      }),
-    );
+    for (const completedTask of completedTasks) {
+      const task = await this.loyaltyTaskModel.getByLoyaltyTaskId(completedTask.loyaltyTaskId);
+      await model.delete(completedTask.id);
+      if (task?.points) {
+        await this.questProgressModel.decrementEarnedPoints(completedTask.questProgressId, task?.points as number);
+      }
+    }
     return completedTasks;
   }
 
