@@ -18,30 +18,30 @@ import {
   ValueHolderTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 
-export const scoringTask = (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+export const scoringTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
       return scoringFulfilledQuestTask(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.Email:
-      return scoringEmailSuggestion(questProgress, loyaltyTask, requestBody);
+      return await scoringEmailSuggestion(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.Suggestion:
-      return scoringSuggestion(questProgress, loyaltyTask, requestBody);
+      return await scoringSuggestion(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.MultipleSuggestion:
-      return scoringMultipleSuggestionsTasks(questProgress, loyaltyTask, requestBody);
+      return await scoringMultipleSuggestionsTasks(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return scoringTwitterUnlimitedQuestTask(questProgress, loyaltyTask);
+      return await scoringTwitterUnlimitedQuestTask(questProgress, loyaltyTask);
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
-      return scoringOnChainTokenTasks(questProgress, loyaltyTask, requestBody);
+      return await scoringOnChainTokenTasks(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.BlockchainUser:
-      return scoringBlockchainTasks(questProgress, loyaltyTask, requestBody);
+      return await scoringBlockchainTasks(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.ValueHolder:
-      return scoringValueHolderTasks(questProgress, loyaltyTask, requestBody);
+      return await scoringValueHolderTasks(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.NativeHolder:
-      return scoringNativeHolderTasks(questProgress, loyaltyTask, requestBody);
+      return await scoringNativeHolderTasks(questProgress, loyaltyTask, requestBody);
     default:
-      return scoringQuestTask(questProgress, loyaltyTask);
+      return await scoringQuestTask(questProgress, loyaltyTask);
   }
 };
 
