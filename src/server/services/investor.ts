@@ -1,7 +1,7 @@
 import { getConfig } from '../config';
 import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
-import { Investor, ReferralInfo, TokensStorageHistory } from '../../db/entity/';
+import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
 import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
@@ -255,9 +255,8 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     return previousValue;
   }, 0);
 
-  const loyaltyProjects: any[] = [];
-  for (let i = 0; i < investor.tokensStorage.tokensStorageHistory.length; i++) {
-    const tsh = investor.tokensStorage.tokensStorageHistory[i];
+  let loyaltyProjects: any[] = [];
+  for (const tsh of investor.tokensStorage.tokensStorageHistory) {
     if (tsh.type === TokensStorageHistoryTypes.loyaltyProject) {
       let loyaltyProjectsName = '';
       if (tsh.loyaltyProject) {
@@ -266,7 +265,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
       loyaltyProjects.push({ amount: tsh.amount, loyaltyProjectsName });
     }
   }
-  loyaltyProjects.sort((a, b) => b.amount - a.amount).slice(0, 3);
+  loyaltyProjects = loyaltyProjects.sort((a, b) => b.amount - a.amount).slice(0, 3);
 
   const response = {
     ...referralInfoMock,
