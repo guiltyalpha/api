@@ -1,7 +1,7 @@
 import { getConfig } from '../config';
 import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
-import { Investor, ReferralInfo, TokensStorageHistory } from '../../db/entity/';
+import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
 import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
@@ -260,29 +260,25 @@ const investorReferralInfoResponce = async (investor: Investor) => {
   console.log('investor.referralInfo.id: ', investor.referralInfo.id);
   const gropByRanks = gropByRank(investor.referralInfo.referrals);
 
-  const alphaLoyalty = investor.tokensStorage.tokensStorageHistory.reduce((previousValue, tsh) => {
-    if (tsh.type === TokensStorageHistoryTypes.loyaltyProject) {
-      previousValue += tsh.amount;
-    }
-    return previousValue;
-  }, 0);
+  const alphaLoyalty = investor.tokensStorage.tokensStorageHistory
+    .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
+    .reduce((previousValue, tsh) => previousValue + tsh.amount, 0);
 
   const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
     return { amount: item.amount, createdAt: item.createdAt };
   });
 
-  const loyaltyProjects: any[] = [];
-  for (let i = 0; i < investor.tokensStorage.tokensStorageHistory.length; i++) {
-    const tsh = investor.tokensStorage.tokensStorageHistory[i];
-    if (tsh.type === TokensStorageHistoryTypes.loyaltyProject) {
+  const loyaltyProjects = investor.tokensStorage.tokensStorageHistory
+    .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 3)
+    .map((tsh) => {
       let loyaltyProjectsName = '';
       if (tsh.loyaltyProject) {
         loyaltyProjectsName = tsh.loyaltyProject.projectName;
       }
-      loyaltyProjects.push({ amount: tsh.amount, loyaltyProjectsName });
-    }
-  }
-  loyaltyProjects.sort((a, b) => b.amount - a.amount).slice(0, 3);
+      return { amount: tsh.amount, loyaltyProjectsName };
+    });
 
   const response = {
     code: investor.referralInfo.code,
@@ -375,13 +371,15 @@ const formatCurrentRank = (referralRanksRule: ReferralRanksRule) => {
 };
 
 const defineNextRanks = (allRanks: ReferralRanksRule[], tokensFrom?: any) => {
-  const nextRanks = allRanks.reduce((acc, rank) => {
-    if (rank.tokensFrom > tokensFrom && acc.length < 3) {
-      acc.push({ tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit });
-    }
-    return acc;
-  }, [] as ReferralRanksRule[]);
-  return nextRanks;
+  let nextRanks = [] as ReferralRanksRule[];
+  nextRanks = allRanks.map((rank) => {
+    return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
+  });
+  if (!tokensFrom) {
+    tokensFrom = 0;
+  }
+  nextRanks = nextRanks.filter((rank) => rank.tokensFrom > tokensFrom);
+  return nextRanks.slice(0, 3);
 };
 
 const generateUniqueRandomUsername = async () => {
