@@ -49,6 +49,7 @@ export class InvestorModel {
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
       .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
       .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
+      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
       .leftJoinAndSelect('referralInfo.referrer', 'referrer')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
