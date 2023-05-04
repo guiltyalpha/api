@@ -1,5 +1,6 @@
 import * as express from 'express';
 import bodyParser from 'body-parser';
+import cors from 'cors';
 import * as correlator from 'correlation-id';
 
 import { logger } from '../services/logger';
@@ -31,6 +32,7 @@ const log = logger(__filename);
 
 export const router = express.Router();
 
+router.use(cors({ origin: '*' }));
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
 
