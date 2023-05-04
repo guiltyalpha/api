@@ -34,7 +34,6 @@ import { discordApiService } from './apis/discordApiService';
 import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
 import { logger } from './logger';
-import { referralInfoMock } from '../mocks/investor.mocks';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
@@ -42,12 +41,9 @@ const $log = logger(__filename);
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
-  const referralInfo = {
-    ...referralInfoMock,
-    code: investor.referralInfo.code,
-  };
+  const referralInfo = await investorReferralInfoResponce(investor);
 
-  const investorHasNotReferrals = true;
+  const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
