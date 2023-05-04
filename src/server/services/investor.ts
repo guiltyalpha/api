@@ -1,10 +1,6 @@
 import { getConfig } from '../config';
-
-const { NEW_USER_DAYES_RANGE } = getConfig();
-
 import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
-
 import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
 import { telegramUserModel } from '../../db/models/telegramUserModel';
@@ -38,14 +34,20 @@ import { discordApiService } from './apis/discordApiService';
 import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
 import { logger } from './logger';
+import { referralInfoMock } from '../mocks/investor.mocks';
+
+const { NEW_USER_DAYES_RANGE } = getConfig();
 
 const $log = logger(__filename);
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
-  const referralInfo = await investorReferralInfoResponce(investor);
+  const referralInfo = {
+    ...referralInfoMock,
+    code: investor.referralInfo.code,
+  };
 
-  const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
+  const investorHasNotReferrals = true;
 
   return {
     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
