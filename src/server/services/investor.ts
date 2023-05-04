@@ -34,6 +34,7 @@ import { discordApiService } from './apis/discordApiService';
 import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
 import { logger } from './logger';
+import { referralInfoMock } from '../mocks/investor.mocks';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
@@ -247,22 +248,9 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
   });
 
-  const allRanks = await referralRanksRuleModel.getAll();
-
-  const currentRule = investor.referralInfo.referralRanksRule ? investor.referralInfo.referralRanksRule : allRanks[0];
-
-  const nextRanks = defineNextRanks(allRanks, currentRule.tokensFrom);
-
-  console.log('investor.referralInfo.id: ', investor.referralInfo.id);
-  const gropByRanks = gropByRank(investor.referralInfo.referrals);
-
   const alphaLoyalty = investor.tokensStorage.tokensStorageHistory
     .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
     .reduce((previousValue, tsh) => previousValue + tsh.amount, 0);
-
-  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
-    return { amount: item.amount, createdAt: item.createdAt };
-  });
 
   const loyaltyProjects = investor.tokensStorage.tokensStorageHistory
     .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
@@ -277,6 +265,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     });
 
   const response = {
+    ...referralInfoMock,
     code: investor.referralInfo.code,
     alphaGultyIncome: {
       totalTokens: investor.tokensStorage.amount,
@@ -297,32 +286,31 @@ const investorReferralInfoResponce = async (investor: Investor) => {
       ),
       loyaltyProjects: loyaltyProjects,
     },
-    referralIncomeByMounth: {
-      avarageByMounth:
-        (referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length) |
-        0,
-      referralIncomeByMounth,
-    },
+    // referralIncomeByMounth: {
+    //   avarageByMounth:
+    //     (referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length) |
+    //     0,
+    //   referralIncomeByMounth,
+    // },
     availableReferralIncome: {
       availableToClaim: investor.referralInfo.availableToClaim,
-      referralIncomesLastMounth:
-        referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1].amount : 0,
+      referralIncomesLastMounth: 0,
     },
-    currentReferralRank: {
-      nextRanks,
-      allRanks,
-      referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
-      currentRank: formatCurrentRank(currentRule),
-      volumeForNextRank: nextRanks[0] ? nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume : 0,
-    },
-    monthlyReferralVolume: {
-      monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
-      currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
-      monthlyGroupVolume: investor.referralInfo.groupVolume,
-      referralTotal: investor.referralInfo.referrals.length,
-      ranksTotal: Object.keys(gropByRanks).length,
-      referralsByRanks: gropByRanks,
-    },
+    // currentReferralRank: {
+    //   nextRanks,
+    //   allRanks,
+    //   referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
+    //   currentRank: formatCurrentRank(currentRule),
+    //   volumeForNextRank: nextRanks[0] ? nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume : 0,
+    // },
+    // monthlyReferralVolume: {
+    //   monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
+    //   currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
+    //   monthlyGroupVolume: investor.referralInfo.groupVolume,
+    //   referralTotal: investor.referralInfo.referrals.length,
+    //   ranksTotal: Object.keys(gropByRanks).length,
+    //   referralsByRanks: gropByRanks,
+    // },
   };
   return response;
 };
