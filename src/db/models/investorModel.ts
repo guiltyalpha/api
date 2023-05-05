@@ -1,10 +1,5 @@
 import { getRepository } from 'typeorm';
-
 import { Investor } from '../entity';
-
-export const getInvestor = async (wallet: string) => {
-  return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
-};
 
 interface CreateInvestorData {
   username: string;
@@ -51,6 +46,65 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
       .leftJoinAndSelect('referralInfo.referrals', 'referrals')
       .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
+      .where(`investor.id = ${investorId}`)
+      .getOneOrFail();
+  }
+
+  getInvestorMetaInfo(investorId: number) {
+    return getRepository(Investor)
+      .createQueryBuilder('investor')
+      .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
+      .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
+      .leftJoinAndSelect('questProgresses.loyaltyProject', 'progressLoyaltyProject')
+      .leftJoinAndSelect('progressLoyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
+      .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
+      .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
+      .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
+      .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
+      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
+      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
+      .where(`investor.id = ${investorId}`)
+      .getOneOrFail();
+  }
+
+  getInvestorReferralInfo(investorId: number) {
+    return getRepository(Investor)
+      .createQueryBuilder('investor')
+      .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
+      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
+      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
+      .where(`investor.id = ${investorId}`)
+      .getOneOrFail();
+  }
+
+  getInvestorProfileInfo(investorId: number) {
+    return getRepository(Investor)
+      .createQueryBuilder('investor')
+      .leftJoinAndSelect('investor.twitterTokens', 'twitterTokens')
+      .leftJoinAndSelect('investor.discordTokens', 'discordTokens')
+      .leftJoinAndSelect('investor.telegramUser', 'telegramUser')
+      .leftJoinAndSelect('investor.emailUser', 'emailUser')
+      .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
+      .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
+      .leftJoinAndSelect('questProgresses.loyaltyProject', 'progressLoyaltyProject')
+      .leftJoinAndSelect('progressLoyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
+      .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
+      .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
+      .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
+      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
+      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }
