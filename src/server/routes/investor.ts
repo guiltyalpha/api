@@ -10,7 +10,8 @@ import {
   deleteInvestor,
   deletingInvestorWith2FA,
   getInvestorMetaInfo,
-  getInvestorProfileInfo, getInvestorReferralInfo,
+  getInvestorProfileInfo,
+  getInvestorReferralInfo,
 } from '../services/investor';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
@@ -27,7 +28,7 @@ investor.get('/investor', authMiddleware, async (req, res, next) => {
   }
 });
 
-investor.get('/investor-meta-info', authMiddleware, async (req, res, next) => {
+investor.get('/investor/analytics', authMiddleware, async (req, res, next) => {
   try {
     const result = await getInvestorMetaInfo(req['investorId']);
     res.send(result);
@@ -36,7 +37,7 @@ investor.get('/investor-meta-info', authMiddleware, async (req, res, next) => {
   }
 });
 
-investor.get('/investor-profile-info', authMiddleware, async (req, res, next) => {
+investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
   try {
     const result = await getInvestorProfileInfo(req['investorId']);
     res.send(result);
@@ -45,7 +46,7 @@ investor.get('/investor-profile-info', authMiddleware, async (req, res, next) =>
   }
 });
 
-investor.get('/investor-referral-info', authMiddleware, async (req, res, next) => {
+investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
   try {
     const result = await getInvestorReferralInfo(req['investorId']);
     res.send(result);
