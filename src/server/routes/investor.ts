@@ -66,6 +66,33 @@ investor.get('/investor/partner-projects', authMiddleware, async (req, res, next
   }
 });
 
+investor.get('/investor/analytics', authMiddleware, async (req, res, next) => {
+  try {
+    const result = await getInvestorMetaInfo(req['investorId']);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
+  try {
+    const result = await getInvestorProfileInfo(req['investorId']);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
+  try {
+    const result = await getInvestorReferralInfo(req['investorId']);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
 investor.put('/investor', authMiddleware, userNameValidating, async (req, res, next) => {
   try {
     const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
