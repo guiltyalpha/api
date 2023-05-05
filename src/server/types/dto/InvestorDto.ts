@@ -46,7 +46,7 @@ export interface ResponseInvestorDto {
   };
 }
 
-export interface ResponseInvestorMetaInfo {
+export interface ResponseInvestorMetaInfoDto {
   analytics_id: string;
   wallet: string | null;
   currentLevel: string;
