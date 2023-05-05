@@ -108,7 +108,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     },
     referralCode: investor.referralInfo.referrer?.code || null,
     referralInfo: referralInfo,
-    code: investor.referralInfo.code,
   };
 };
 
@@ -147,6 +146,7 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
       currentRank: formatCurrentRank(currentRule),
       volumeForNextRank: nextRanks[0] ? nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume : 0,
     },
+    code: investor.referralInfo.code,
   };
   return response;
 };
@@ -449,6 +449,7 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
       availableToClaim: investor.referralInfo.availableToClaim,
       referralIncomesLastMounth: 0,
     },
+    code: investor.referralInfo.code,
   };
   return response;
 };
