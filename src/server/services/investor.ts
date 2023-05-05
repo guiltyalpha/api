@@ -39,7 +39,6 @@ import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedO
 import { logger } from './logger';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { referralInfoMock } from '../mocks/investor.mocks';
-import { investor } from '../routes/investor';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 

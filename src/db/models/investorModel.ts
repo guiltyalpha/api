@@ -1,11 +1,5 @@
 import { getRepository } from 'typeorm';
-
 import { Investor } from '../entity';
-import {getInvestorMetaInfo, getInvestorProfileInfo, getInvestorReferralInfo} from "../../server/services/investor";
-
-export const getInvestor = async (wallet: string) => {
-  return getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
-};
 
 interface CreateInvestorData {
   username: string;
