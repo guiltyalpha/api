@@ -34,51 +34,101 @@ export interface ResponseInvestorDto {
     twoFactorAuth: boolean;
     phoneNumber: string | null;
   };
-  connectedAccounts: {
-    twitter: string | null;
-    discord: string | null;
-    telegram: string | null;
-    email: string | null;
-  };
+  connectedAccounts: ConnectedAccounts;
   referralInfo: {
     code: string;
-    alphaGultyIncome: {
-      totalTokens: number;
-      currentLevel: Level;
-      levels: Level[];
-      namedLevels: NamedLevel[];
-      referralIncome: number;
-      alphaLoyalty: number;
-    };
-    alphaLoyaltyIncome: {
-      alphaLoyalty: number;
-      totalProjects: number;
-      totalTasks: number;
-      loyaltyProjects: LoyaltyProjects[];
-    };
-    referralIncomeByMounth: {
-      avarageByMounth: number;
-      referralIncomeByMounth: ReferralInfoHistory[];
-    };
-    availableReferralIncome: {
-      availableToClaim: number;
-      referralIncomesLastMounth: number;
-    };
-    currentReferralRank: {
-      currentRank: ReferralRanksRule;
-      nextRanks: ReferralRanksRule[];
-      referralRankReachedVolume: number;
-      volumeForNextRank: number;
-    };
-    monthlyReferralVolume: {
-      monthlyReferralVolume: number;
-      referralTotal: number;
-      ranksTotal: number;
-      currentProfit: number;
-      monthlyGroupVolume: number;
-      referralsByRanks: ReferralByRanksRule[];
-    };
+    alphaGultyIncome: AlphaGuiltyIncome;
+    alphaLoyaltyIncome: AlphaLoyaltyIncome;
+    referralIncomeByMounth: ReferralIncomeByMounth
+    availableReferralIncome: AvailableReferralIncome;
+    currentReferralRank: CurrentReferralRank;
+    monthlyReferralVolume: MonthlyReferralVolume;
   };
+}
+
+export interface ResponseInvestorMetaInfoDto {
+  analytics_id: string;
+  wallet: string | null;
+  currentLevel: string;
+  activeQuests: number;
+  totalQuests: number;
+  investorCreatingTime: number;
+  investorId: number;
+  isReferral: boolean;
+  username: string;
+}
+
+export interface ResponseInvestorProfileDto {
+  connectedAccounts: ConnectedAccounts;
+  isAbilityToBeReferrer: boolean;
+  referralInfo: {
+    alphaGultyIncome: AlphaGuiltyIncome;
+    alphaLoyaltyIncome: AlphaLoyaltyIncome;
+    availableReferralIncome: AvailableReferralIncome;
+  };
+  referralCode: string | null;
+  code: string;
+}
+
+export interface ResponseInvestorReferralDto {
+  referralIncomeByMounth: ReferralIncomeByMounth;
+  currentReferralRank: CurrentReferralRank;
+  monthlyReferralVolume: MonthlyReferralVolume;
+}
+
+interface ConnectedAccounts {
+  twitter: string | null;
+  discord: string | null;
+  telegram: string | null;
+  email: string | null;
+}
+
+export interface InvestorProfileReferralInfo {
+  alphaGultyIncome: AlphaGuiltyIncome;
+  alphaLoyaltyIncome: AlphaLoyaltyIncome;
+  availableReferralIncome: AvailableReferralIncome;
+};
+
+interface ReferralIncomeByMounth {
+  avarageByMounth: number;
+  referralIncomeByMounth: ReferralInfoHistory[];
+};
+
+interface CurrentReferralRank {
+  currentRank: ReferralRanksRule;
+  nextRanks: ReferralRanksRule[];
+  referralRankReachedVolume: number;
+  volumeForNextRank: number;
+};
+
+interface MonthlyReferralVolume {
+  monthlyReferralVolume: number;
+  referralTotal: number;
+  ranksTotal: number;
+  currentProfit: number;
+  monthlyGroupVolume: number;
+  referralsByRanks: ReferralByRanksRule[];
+};
+
+interface AlphaGuiltyIncome {
+  totalTokens: number;
+  currentLevel: Level;
+  levels: Level[];
+  namedLevels: NamedLevel[];
+  referralIncome: number;
+  alphaLoyalty: number;
+}
+
+interface AlphaLoyaltyIncome {
+  alphaLoyalty: number;
+  totalProjects: number;
+  totalTasks: number;
+  loyaltyProjects: LoyaltyProjects[];
+}
+
+interface AvailableReferralIncome {
+  availableToClaim: number;
+  referralIncomesLastMounth: number;
 }
 
 interface Level {
