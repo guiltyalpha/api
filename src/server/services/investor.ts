@@ -20,7 +20,7 @@ import {
   ReferralByRanksRule,
   ReferralRanksRule,
   ResponseInvestorDto,
-  ResponseInvestorMetaInfo,
+  ResponseInvestorMetaInfoDto,
   ResponseInvestorProfileDto,
   ResponseInvestorReferralDto,
   UpdateInvestorDto,
@@ -76,8 +76,8 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
   };
 };
 
-export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseInvestorMetaInfo> => {
-  const investor = await investorModel.getFullInvestor(investorId);
+export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseInvestorMetaInfoDto> => {
+  const investor = await investorModel.getInvestorMetaInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
 
   return {
@@ -94,7 +94,7 @@ export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseI
 };
 
 export const getInvestorProfileInfo = async (investorId: number): Promise<ResponseInvestorProfileDto> => {
-  const investor = await investorModel.getFullInvestor(investorId);
+  const investor = await investorModel.getInvestorProfileInfo(investorId);
   const referralInfo = await getInvestorProfileReferralInfo(investor);
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
@@ -113,14 +113,13 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   };
 };
 
-export const getInvestorReferralInfo = async (investor: Investor): Promise<ResponseInvestorReferralDto> => {
+export const getInvestorReferralInfo = async (investorId): Promise<ResponseInvestorReferralDto> => {
+  const investor = await investorModel.getInvestorReferralInfo(investorId);
   const allRanks = await referralRanksRuleModel.getAll();
-
   const currentRule = investor.referralInfo.referralRanksRule ? investor.referralInfo.referralRanksRule : allRanks[0];
 
   const nextRanks = defineNextRanks(allRanks, currentRule.tokensFrom);
 
-  console.log('investor.referralInfo.id: ', investor.referralInfo.id);
   const gropByRanks = gropByRank(investor.referralInfo.referrals);
 
   const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {

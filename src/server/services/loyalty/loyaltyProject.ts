@@ -254,7 +254,8 @@ export function calculateCountOfCompletedTasks(questProgress: QuestProgress | un
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
     (questProgress?.questCompletedFulfilledTasks?.length || 0) +
-    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0)
+    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0) +
+    (questProgress?.questCompletedOnChainTasks?.length || 0)
   );
 }
 
@@ -294,7 +295,7 @@ async function generateInvestorInfo(
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   let rewardsTable: RewardTable[];
-  
+
   if (loyaltyProject.tokensAmount == 0) {
     rewardsTable = getRewardsTable(loyaltyProject.rewards);
   } else {
