@@ -422,6 +422,10 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
   }
   loyaltyProjects = loyaltyProjects.sort((a, b) => b.amount - a.amount).slice(0, 3);
 
+  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
+    return { amount: item.amount, createdAt: item.createdAt };
+  });
+
   const response = {
     alphaGultyIncome: {
       totalTokens: investor.tokensStorage.amount,
@@ -447,7 +451,8 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
     },
     availableReferralIncome: {
       availableToClaim: investor.referralInfo.availableToClaim,
-      referralIncomesLastMounth: 0,
+      referralIncomesLastMounth:
+        referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1].amount : 0,
     },
     code: investor.referralInfo.code,
   };
