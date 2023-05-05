@@ -422,7 +422,7 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
   }
   loyaltyProjects = loyaltyProjects.sort((a, b) => b.amount - a.amount).slice(0, 3);
 
-  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
+  const referralIncomeByMounth = (investor.referralInfo.referralInfoHistory ?? []).map((item) => {
     return { amount: item.amount, createdAt: item.createdAt };
   });
 
