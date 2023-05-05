@@ -39,6 +39,8 @@ import { SocialTaskController } from './controllers/admin/socialTask';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { TokenController } from './controllers/admin/token';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { TwitterController } from './controllers/admin/twitter';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltyEventsController } from './controllers/admin/loyalty/loyaltyEvent';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltyProjectController } from './controllers/admin/loyalty/loyaltyProject';
@@ -3867,6 +3869,31 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.deleteTokenById.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/twitter',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(TwitterController)),
+            ...(fetchMiddlewares<RequestHandler>(TwitterController.prototype.sendAllCompletedTasksToTwitterService)),
+
+            function TwitterController_sendAllCompletedTasksToTwitterService(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new TwitterController();
+
+
+              const promise = controller.sendAllCompletedTasksToTwitterService.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
