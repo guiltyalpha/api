@@ -39,7 +39,6 @@ import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQu
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
 import { logger } from './logger';
 import { referralInfoMock } from '../mocks/investor.mocks';
-import { investor } from '../routes/investor';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 

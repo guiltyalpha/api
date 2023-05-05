@@ -23,7 +23,6 @@ import {
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
-  NextPrizePool,
   PartnerProject,
   Rewards,
   RewardTable,
