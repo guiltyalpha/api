@@ -89,6 +89,7 @@ export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseI
     isReferral: isReferal(investor.referralInfo),
     investorId: investor.id,
     totalQuests: calculateTotalQuests(investor.questProgresses),
+    referralCode: investor.referralInfo.referrer?.code || null,
   };
 };
 
@@ -120,7 +121,7 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
 
   const gropByRanks = gropByRank(investor.referralInfo.referrals);
 
-  const referralIncomeByMounth = (investor.referralInfo.referralInfoHistory ?? []).map((item) => {
+  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
     return { amount: item.amount, createdAt: item.createdAt };
   });
 

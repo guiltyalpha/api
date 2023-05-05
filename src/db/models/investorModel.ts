@@ -46,6 +46,7 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
       .leftJoinAndSelect('referralInfo.referrals', 'referrals')
       .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }
@@ -67,6 +68,7 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
       .leftJoinAndSelect('referralInfo.referrals', 'referrals')
       .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }
@@ -77,6 +79,7 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
       .leftJoinAndSelect('referralInfo.referrals', 'referrals')
       .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }
@@ -101,6 +104,7 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
       .leftJoinAndSelect('referralInfo.referrals', 'referrals')
       .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }

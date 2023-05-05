@@ -56,6 +56,7 @@ export interface ResponseInvestorMetaInfoDto {
   investorId: number;
   isReferral: boolean;
   username: string;
+  referralCode: string | null;
 }
 
 export interface ResponseInvestorProfileDto {
