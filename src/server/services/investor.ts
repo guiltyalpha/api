@@ -13,7 +13,6 @@ import {
   taskProgressModel,
   questCompletedOnChainTasksModel,
 } from '../../db/models/';
-
 import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,

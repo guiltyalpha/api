@@ -146,6 +146,7 @@ interface ReferralIncomeByMounth {
 interface CurrentReferralRank {
   currentRank: ReferralRanksRule;
   nextRanks: ReferralRanksRule[];
+  allRanks: ReferralRanksRule[];
   referralRankReachedVolume: number;
   volumeForNextRank: number;
 };
