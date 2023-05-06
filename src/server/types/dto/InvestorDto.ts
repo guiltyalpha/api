@@ -93,7 +93,7 @@ export interface InvestorProfileReferralInfo {
 };
 
 interface ReferralIncomeByMounth {
-  avarageByMounth: number;
+  averageByMonth: number;
   referralIncomeByMonth: ReferralInfoHistory[];
 };
 

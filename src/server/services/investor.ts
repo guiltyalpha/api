@@ -118,9 +118,8 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
     return { amount: item.amount, createdAt: item.createdAt };
   });
 
-  const response = {
     referralIncomeByMonth: {
-      avarageByMounth:
+      averageByMonth:
         (referralIncomeByMonth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMonth.length) |
         0,
       referralIncomeByMonth,
@@ -142,7 +141,6 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
     },
     code: investor.referralInfo.code,
   };
-  return response;
 };
 
 export const isReferal = (referralInfo: ReferralInfo) => {
@@ -278,7 +276,7 @@ const investorReferralInfoResponse = async (investor: Investor) => {
   }
   loyaltyProjects = loyaltyProjects.sort((a, b) => b.amount - a.amount).slice(0, 3);
 
-  const response = {
+  return {
     ...referralInfoMock,
     code: investor.referralInfo.code,
     alphaGultyIncome: {
@@ -301,7 +299,7 @@ const investorReferralInfoResponse = async (investor: Investor) => {
       loyaltyProjects: loyaltyProjects,
     },
     // referralIncomeByMonth: {
-    //   avarageByMounth:
+    //   averageByMonth:
     //     (referralIncomeByMonth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMonth.length) |
     //     0,
     //   referralIncomeByMonth,
@@ -326,7 +324,6 @@ const investorReferralInfoResponse = async (investor: Investor) => {
     //   referralsByRanks: groupByRanks,
     // },
   };
-  return response;
 };
 
 export const getInvestorProfileReferralInfo = async (investor: Investor): Promise<InvestorProfileReferralInfo> => {
@@ -357,7 +354,7 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
     return { amount: item.amount, createdAt: item.createdAt };
   });
 
-  const response = {
+  return {
     alphaGultyIncome: {
       totalTokens: investor.tokensStorage.amount,
       currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
@@ -387,7 +384,6 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
     },
     code: investor.referralInfo.code,
   };
-  return response;
 };
 
 export const getCurrentLevelByInvestor = async (investor: Investor) => {
@@ -427,23 +423,20 @@ const groupByRank = (referrals: ReferralInfo[]) => {
 };
 
 const formatCurrentRank = (referralRanksRule: ReferralRanksRule) => {
-  const currentRank = {
+  return {
     tokensFrom: referralRanksRule.tokensFrom,
     name: referralRanksRule.name,
     profit: referralRanksRule.profit,
   };
-
-  return currentRank;
 };
 
 const defineNextRanks = (allRanks: ReferralRanksRule[], tokensFrom?: any) => {
-  const nextRanks = allRanks.reduce((acc, rank) => {
+  return allRanks.reduce((acc, rank) => {
     if (rank.tokensFrom > tokensFrom && acc.length < 3) {
       acc.push({ tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit });
     }
     return acc;
   }, [] as ReferralRanksRule[]);
-  return nextRanks;
 };
 
 const generateUniqueRandomUsername = async () => {
