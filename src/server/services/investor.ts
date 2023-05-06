@@ -39,7 +39,7 @@ const $log = logger(__filename);
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
-  const referralInfo = await investorReferralInfoResponce(investor);
+  const referralInfo = await investorReferralInfoResponse(investor);
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
@@ -112,7 +112,7 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
 
   const nextRanks = defineNextRanks(allRanks, currentRule.tokensFrom);
 
-  const gropByRanks = gropByRank(investor.referralInfo.referrals);
+  const groupByRanks = groupByRank(investor.referralInfo.referrals);
 
   const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
     return { amount: item.amount, createdAt: item.createdAt };
@@ -130,8 +130,8 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
       currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
       monthlyGroupVolume: investor.referralInfo.groupVolume,
       referralTotal: investor.referralInfo.referrals.length,
-      ranksTotal: Object.keys(gropByRanks).length,
-      referralsByRanks: gropByRanks,
+      ranksTotal: Object.keys(groupByRanks).length,
+      referralsByRanks: groupByRanks,
     },
     currentReferralRank: {
       nextRanks,
@@ -254,7 +254,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
   };
 };
 
-const investorReferralInfoResponce = async (investor: Investor) => {
+const investorReferralInfoResponse = async (investor: Investor) => {
   const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
     return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
   });
@@ -322,8 +322,8 @@ const investorReferralInfoResponce = async (investor: Investor) => {
     //   currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
     //   monthlyGroupVolume: investor.referralInfo.groupVolume,
     //   referralTotal: investor.referralInfo.referrals.length,
-    //   ranksTotal: Object.keys(gropByRanks).length,
-    //   referralsByRanks: gropByRanks,
+    //   ranksTotal: Object.keys(groupByRanks).length,
+    //   referralsByRanks: groupByRanks,
     // },
   };
   return response;
@@ -397,7 +397,7 @@ export const getCurrentLevelByInvestor = async (investor: Investor) => {
   return defineCurrentLevel(levels, investor.tokensStorage.amount);
 };
 
-const gropByRank = (referrals: ReferralInfo[]) => {
+const groupByRank = (referrals: ReferralInfo[]) => {
   const ranks: ReferralByRanksRule[] = [];
   referrals.forEach(function (referral) {
     if (referral.referralRanksRule) {
