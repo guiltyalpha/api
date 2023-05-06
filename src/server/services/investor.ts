@@ -3,18 +3,14 @@ import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-g
 import { isAddress } from 'web3-utils';
 import { Investor, ReferralInfo } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
-import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
-  discordTokenModel,
+  investorLevelsRuleModel,
+  investorModel,
   referralInfoModel,
   referralRanksRuleModel,
-  investorModel,
   tokensStorageHistoryModel,
-  investorLevelsRuleModel,
   tokensStorageModel,
 } from '../../db/models/';
-
-import { twitterTokenModel } from '../../db/models';
 import {
   InvestorProfileReferralInfo,
   ReferralByRanksRule,
@@ -25,15 +21,12 @@ import {
   ResponseInvestorReferralDto,
   UpdateInvestorDto,
 } from '../types/dto/InvestorDto';
-import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
 import { BadRequestError, BadRequestTypes } from '../errors';
 import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { phoneHider } from '../helpers/phoneHider';
 import { confirmingVerificationCode } from './2fa';
 import { sign, verify } from 'jsonwebtoken';
-import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
-import { discordApiService } from './apis/discordApiService';
 
 import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
@@ -173,7 +166,6 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     if (investor.username && !investor.wallet && storedInvestor && !storedInvestor.username) {
       storedInvestor.wallet = null;
       await investorModel.update(storedInvestor);
-      await transferOldProgress(storedInvestor, investor);
     }
 
     updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
@@ -231,88 +223,27 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
   };
 };
 
-const transferOldProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
-  await transferOldLoyaltyProgress(oldInvestor, newInvestor);
-
-  // move or remove old tokens
-  await moveOrRemoveTwitterOldToken(oldInvestor, newInvestor);
-  await moveOrRemoveDiscordOldToken(oldInvestor, newInvestor);
-  await moveOrRemoveTelegramOldToken(oldInvestor, newInvestor);
-};
-
-const moveOrRemoveTwitterOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldTwitterToken = await twitterTokenModel.getByInvestorId(oldInvestor.id);
-  if (oldTwitterToken) {
-    const thisInvestorTwitterToken = await twitterTokenModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorTwitterToken) {
-      await twitterTokenModel.delete(oldTwitterToken);
-      return;
-    }
-
-    const username = await twitterApiService.fetchUsernameByTwitterId(oldTwitterToken.twitterId);
-    oldTwitterToken.investor = newInvestor;
-    oldTwitterToken.twitterUsername = username;
-
-    await twitterTokenModel.update(oldTwitterToken);
-  }
-};
-
-const moveOrRemoveDiscordOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldDiscordToken = await discordTokenModel.getByInvestorId(oldInvestor.id);
-  if (oldDiscordToken) {
-    const thisInvestorDiscordToken = await discordTokenModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorDiscordToken) {
-      await discordTokenModel.delete(oldDiscordToken);
-      return;
-    }
-
-    const { username } = await discordApiService.fetchUserInfo(oldDiscordToken.accessToken);
-    oldDiscordToken.investor = newInvestor;
-    oldDiscordToken.discordUsername = username;
-
-    await discordTokenModel.update(oldDiscordToken);
-  }
-};
-
-const moveOrRemoveTelegramOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldTelegramToken = await telegramUserModel.getByInvestorId(oldInvestor.id);
-  if (oldTelegramToken) {
-    const thisInvestorTelegramToken = await telegramUserModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorTelegramToken) {
-      await telegramUserModel.delete(oldTelegramToken);
-      return;
-    }
-
-    oldTelegramToken.investor = newInvestor;
-
-    await telegramUserModel.update(oldTelegramToken);
-  }
-};
-
 export const claimReferralTokens = async (investorId: Investor['id']) => {
   const referralInfo = await referralInfoModel.getByInvestorId(investorId);
-  const tokenSotrage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
+  const tokenStorage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
 
   if (referralInfo.availableToClaim > 0) {
     await tokensStorageHistoryModel.updateTokensHistory(
       referralInfo.availableToClaim,
-      tokenSotrage.id,
+      tokenStorage.id,
       TokensStorageHistoryTypes.referral,
     );
     referralInfo.availableToClaim = 0;
     await referralInfoModel.update(referralInfo);
   }
-  const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenSotrage.id);
+  const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenStorage.id);
 
   const levels = await investorLevelsRuleModel.getAll();
 
-  const response = {
+  return {
     alphaGultyIncome: {
-      totalTokens: tokenSotrage.amount,
-      currentLevel: defineCurrentLevel(levels, tokenSotrage.amount),
+      totalTokens: tokenStorage.amount,
+      currentLevel: defineCurrentLevel(levels, tokenStorage.amount),
       referralIncome: tokensStorageHistory
         .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
         .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
@@ -321,7 +252,6 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
       availableToClaim: 0,
     },
   };
-  return response;
 };
 
 const investorReferralInfoResponce = async (investor: Investor) => {
