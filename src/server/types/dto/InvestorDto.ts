@@ -39,7 +39,7 @@ export interface ResponseInvestorDto {
     code: string;
     alphaGultyIncome: AlphaGuiltyIncome;
     alphaLoyaltyIncome: AlphaLoyaltyIncome;
-    referralIncomeByMounth: ReferralIncomeByMounth
+    referralIncomeByMonth: ReferralIncomeByMounth
     availableReferralIncome: AvailableReferralIncome;
     currentReferralRank: CurrentReferralRank;
     monthlyReferralVolume: MonthlyReferralVolume;
@@ -72,7 +72,7 @@ export interface ResponseInvestorProfileDto {
 }
 
 export interface ResponseInvestorReferralDto {
-  referralIncomeByMounth: ReferralIncomeByMounth;
+  referralIncomeByMonth: ReferralIncomeByMounth;
   currentReferralRank: CurrentReferralRank;
   monthlyReferralVolume: MonthlyReferralVolume;
   code: string;
@@ -94,7 +94,7 @@ export interface InvestorProfileReferralInfo {
 
 interface ReferralIncomeByMounth {
   avarageByMounth: number;
-  referralIncomeByMounth: ReferralInfoHistory[];
+  referralIncomeByMonth: ReferralInfoHistory[];
 };
 
 interface CurrentReferralRank {
@@ -132,7 +132,7 @@ interface AlphaLoyaltyIncome {
 
 interface AvailableReferralIncome {
   availableToClaim: number;
-  referralIncomesLastMounth: number;
+  referralIncomesLastMonth: number;
 }
 
 interface Level {

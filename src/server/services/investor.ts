@@ -114,16 +114,16 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
 
   const groupByRanks = groupByRank(investor.referralInfo.referrals);
 
-  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
+  const referralIncomeByMonth = investor.referralInfo.referralInfoHistory.map((item) => {
     return { amount: item.amount, createdAt: item.createdAt };
   });
 
   const response = {
-    referralIncomeByMounth: {
+    referralIncomeByMonth: {
       avarageByMounth:
-        (referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length) |
+        (referralIncomeByMonth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMonth.length) |
         0,
-      referralIncomeByMounth,
+      referralIncomeByMonth,
     },
     monthlyReferralVolume: {
       monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
@@ -300,15 +300,15 @@ const investorReferralInfoResponse = async (investor: Investor) => {
       ),
       loyaltyProjects: loyaltyProjects,
     },
-    // referralIncomeByMounth: {
+    // referralIncomeByMonth: {
     //   avarageByMounth:
-    //     (referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length) |
+    //     (referralIncomeByMonth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMonth.length) |
     //     0,
-    //   referralIncomeByMounth,
+    //   referralIncomeByMonth,
     // },
     availableReferralIncome: {
       availableToClaim: investor.referralInfo.availableToClaim,
-      referralIncomesLastMounth: 0,
+      referralIncomesLastMonth: 0,
     },
     // currentReferralRank: {
     //   nextRanks,
@@ -353,7 +353,7 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
   }
   loyaltyProjects = loyaltyProjects.sort((a, b) => b.amount - a.amount).slice(0, 3);
 
-  const referralIncomeByMounth = (investor.referralInfo.referralInfoHistory ?? []).map((item) => {
+  const referralIncomeByMonth = (investor.referralInfo.referralInfoHistory ?? []).map((item) => {
     return { amount: item.amount, createdAt: item.createdAt };
   });
 
@@ -382,8 +382,8 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
     },
     availableReferralIncome: {
       availableToClaim: investor.referralInfo.availableToClaim,
-      referralIncomesLastMounth:
-        referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1].amount : 0,
+      referralIncomesLastMonth:
+        referralIncomeByMonth.length > 0 ? referralIncomeByMonth[referralIncomeByMonth.length - 1].amount : 0,
     },
     code: investor.referralInfo.code,
   };
