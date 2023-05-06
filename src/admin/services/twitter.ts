@@ -1,0 +1,42 @@
+import { sendMessage } from '../../db/helpers/rabbitmq';
+import { twitterTokenModel } from '../../db/models';
+import { questCompletedTwitterUnlimitedTasksModel } from '../../db/models/questCompletedTwitterUnlimitedTasksModel';
+
+export const sendAllCompletedTasksToTwitterService = async () => {
+  const completedUnlimitedTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+
+  for (const completedUnlimitedTask of completedUnlimitedTasks) {
+    const twitterToken = await twitterTokenModel.getByInvestorId(completedUnlimitedTask.investorId);
+
+    const oauth = {
+      oauthAccessToken: '',
+      oauthAccessTokenSecret: '',
+      results: {},
+    };
+
+    if (twitterToken) {
+      oauth.oauthAccessToken = twitterToken?.oauthAccessToken;
+      oauth.oauthAccessTokenSecret = twitterToken?.oauthAccessTokenSecret;
+      oauth.results = {
+        user_id: twitterToken?.twitterId,
+        screen_name: twitterToken?.twitterUsername,
+      };
+    }
+
+    const message = {
+      investorId: completedUnlimitedTask.investorId,
+      loyaltyTaskId: completedUnlimitedTask.loyaltyTaskId,
+      tweetId: completedUnlimitedTask.tweetId,
+      unlimitedEndAt: completedUnlimitedTask.unlimitedEndAt,
+      pointsPerLike: 1,
+      pointsPerReTweet: 1,
+      oauth,
+    };
+
+    await sendMessage({ message });
+  }
+
+  return {
+    completedUnlimitedTasksCount: completedUnlimitedTasks.length,
+  };
+};
