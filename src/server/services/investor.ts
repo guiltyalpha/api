@@ -118,6 +118,7 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
     return { amount: item.amount, createdAt: item.createdAt };
   });
 
+  return {
     referralIncomeByMonth: {
       averageByMonth:
         (referralIncomeByMonth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMonth.length) |
@@ -239,7 +240,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
   const levels = await investorLevelsRuleModel.getAll();
 
   return {
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: tokenStorage.amount,
       currentLevel: defineCurrentLevel(levels, tokenStorage.amount),
       referralIncome: tokensStorageHistory
@@ -279,7 +280,7 @@ const investorReferralInfoResponse = async (investor: Investor) => {
   return {
     ...referralInfoMock,
     code: investor.referralInfo.code,
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: investor.tokensStorage.amount,
       currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
       levels,
@@ -355,7 +356,7 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
   });
 
   return {
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: investor.tokensStorage.amount,
       currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
       levels,
@@ -401,18 +402,18 @@ const groupByRank = (referrals: ReferralInfo[]) => {
         return rank.name == referral.referralRanksRule?.name;
       });
       if (rankIndex > -1) {
-        console.log('ranks[rankIndex].gropVolume', ranks[rankIndex].gropVolume);
+        console.log('ranks[rankIndex].groupVolume', ranks[rankIndex].groupVolume);
         console.log('referral.groupVolume', referral.groupVolume);
         console.log('referral.personalVolume', referral.personalVolume);
         ranks[rankIndex].total += 1;
-        ranks[rankIndex].gropVolume = Number(
-          (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolume).toFixed(2),
+        ranks[rankIndex].groupVolume = Number(
+          (ranks[rankIndex].groupVolume + referral.groupVolume + referral.personalVolume).toFixed(2),
         );
       } else {
         ranks.push({
           name: referral.referralRanksRule.name,
           total: 1,
-          gropVolume: (referral.groupVolume + referral.personalVolume) | 0,
+          groupVolume: (referral.groupVolume + referral.personalVolume) | 0,
         });
       }
     }
