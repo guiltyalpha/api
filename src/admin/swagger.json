@@ -9439,6 +9439,42 @@
 				]
 			}
 		},
+		"/admin/twitter": {
+			"post": {
+				"operationId": "SendAllCompletedTasksToTwitterService",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"completedUnlimitedTasksCount": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"completedUnlimitedTasksCount"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "get all tokens",
+				"tags": [
+					"twitter"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-event": {
 			"get": {
 				"operationId": "GetLoyaltyEvents",
