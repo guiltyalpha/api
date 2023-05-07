@@ -7,10 +7,11 @@ import { questProgressModel } from '../../../../db/models/questProgressModel';
 const log = logger(__filename);
 
 export const isTimeForPurge = () => {
-  const NOW = new Date();
-  const hoursNow = NOW.getHours();
-  const minNow = NOW.getMinutes();
-  return [0].includes(hoursNow) && minNow === 0;
+  // const NOW = new Date();
+  // const hoursNow = NOW.getHours();
+  // const minNow = NOW.getMinutes();
+  // return [0].includes(hoursNow) && minNow === 0;
+  return false;
 };
 
 export const getSumOfPoints = (questProgress: QuestProgress) => {
