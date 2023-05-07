@@ -53,20 +53,20 @@ export const runCronJobs = () => {
       log.error(error, 'happen error: removeOldBotometerRecords');
     }
   });
-  schedule(EVERY_12_SECONDS, async () => {
-    try {
-      await tweetStatsWorker();
-    } catch (error) {
-      log.error(error, 'happen error: tweetStatsWorker');
-    }
-  });
-  schedule(EVERY_5_SECONDS, async () => {
-    try {
-      await tweetCheckUserWorker();
-    } catch (error) {
-      log.error(error, 'happen error: tweetCheckUserWorker');
-    }
-  });
+  // schedule(EVERY_12_SECONDS, async () => {
+  //   try {
+  //     await tweetStatsWorker();
+  //   } catch (error) {
+  //     log.error(error, 'happen error: tweetStatsWorker');
+  //   }
+  // });
+  // schedule(EVERY_5_SECONDS, async () => {
+  //   try {
+  //     await tweetCheckUserWorker();
+  //   } catch (error) {
+  //     log.error(error, 'happen error: tweetCheckUserWorker');
+  //   }
+  // });
   schedule(UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD, async () => {
     try {
       await updateTrendingLoyaltyProjects();
