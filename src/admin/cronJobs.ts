@@ -9,6 +9,7 @@ import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './
 import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 import { updateTrendingLoyaltyProjects } from './services/loyalty/loyaltyProjectTrending';
+import { handleMessageFromTwitterService } from './services/twitterAnalyzer/twitterService';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
@@ -82,5 +83,13 @@ export const runCronJobs = () => {
 
   schedule(SET_AG_TOKENS_AVAILABLE_TO_CLAIM || START_OF_THE_MOUNTH, async () => {
     setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
+  });
+
+  schedule(EVERY_5_MINUTE, async () => {
+    try {
+      await handleMessageFromTwitterService();
+    } catch (error) {
+      log.error(error, 'happen error: pullMessageFromTwitterServiceAndupdateTable');
+    }
   });
 };
