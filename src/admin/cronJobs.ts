@@ -32,13 +32,13 @@ const {
 } = getConfig();
 
 export const runCronJobs = () => {
-  schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
-    try {
-      await updateAdditionalProgramProgress();
-    } catch (error) {
-      log.error(error, 'happen error: updateAdditionalProgramProgress');
-    }
-  });
+  // schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
+  //   try {
+  //     await updateAdditionalProgramProgress();
+  //   } catch (error) {
+  //     log.error(error, 'happen error: updateAdditionalProgramProgress');
+  //   }
+  // });
 
   if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
     schedule(EVERY_MINUTE, async () => {
