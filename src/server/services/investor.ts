@@ -28,7 +28,7 @@ import { phoneHider } from '../helpers/phoneHider';
 import { confirmingVerificationCode } from './2fa';
 import { sign, verify } from 'jsonwebtoken';
 
-import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
+import { calculateActiveQuests, calculateCountOfCompletedTasks } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
 import { logger } from './logger';
 import { referralInfoMock } from '../mocks/investor.mocks';
@@ -61,10 +61,10 @@ export const getInvestorInfo = async (investorId: number): Promise<ResponseInves
       telegram: investor.telegramUser?.telegramUsername || null,
       email: investor.emailUser?.email || null,
     },
-    isReferral: isReferal(investor.referralInfo),
+    isReferral: isReferral(investor.referralInfo),
     referralCode: investor.referralInfo.referrer?.code || null,
     investorId: investor.id,
-    totalQuests: calculateTotalQuests(investor.questProgresses),
+    totalQuests: investor.questProgresses.length,
   };
 };
 
@@ -79,9 +79,9 @@ export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseI
     activeQuests: calculateActiveQuests(investor.questProgresses),
     currentLevel,
     username: investor.username || `default_${investor.id}`, // imposable for new users
-    isReferral: isReferal(investor.referralInfo),
+    isReferral: isReferral(investor.referralInfo),
     investorId: investor.id,
-    totalQuests: calculateTotalQuests(investor.questProgresses),
+    totalQuests: investor.questProgresses.length,
     referralCode: investor.referralInfo.referrer?.code || null,
   };
 };
@@ -144,7 +144,7 @@ export const getInvestorReferralInfo = async (investorId): Promise<ResponseInves
   };
 };
 
-export const isReferal = (referralInfo: ReferralInfo) => {
+export const isReferral = (referralInfo: ReferralInfo) => {
   return !!referralInfo.referrer;
 };
 

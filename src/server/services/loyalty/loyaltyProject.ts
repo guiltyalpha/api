@@ -230,24 +230,14 @@ export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgre
 }
 
 export function calculateActiveQuests(questProgresses: QuestProgress[]) {
-  return questProgresses.reduce((prevVal, progress) => {
-    const allTasksDoneStatus = calculateProjectTasksCount(progress.loyaltyProject.loyaltyTasks || [], progress);
-
-    const projectStatus = defineProjectStatus(progress.loyaltyProject, allTasksDoneStatus);
-
-    if (
-      progress.loyaltyProject.loyaltyTasks?.length === allTasksDoneStatus.done ||
-      projectStatus === LoyaltyProjectStatuses.Expired ||
-      projectStatus === LoyaltyProjectStatuses.Soon
-    ) {
-      return prevVal;
+  let activeQuestsCount = 0;
+  for (const progress of questProgresses) {
+    if (!progress.loyaltyProject.complited) {
+      activeQuestsCount += 1;
     }
-    return prevVal + 1;
-  }, 0);
-}
+  }
 
-export function calculateTotalQuests(questProgresses: QuestProgress[]) {
-  return questProgresses.length;
+  return activeQuestsCount;
 }
 
 export function calculateTotalTasks(questProgresses: QuestProgress[]) {
