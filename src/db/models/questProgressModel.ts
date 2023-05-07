@@ -112,33 +112,30 @@ export class QuestProgressModel {
     }
   }
 
-  async getStatsByProjectIdAndInvestorId(
-    loyaltyProjectId: number,
-    investorId: number | undefined
-  ) {
+  async getStatsByProjectIdAndInvestorId(loyaltyProjectId: number, investorId: number | undefined) {
     if (!investorId) {
       return { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
     } else {
       const queryBuilder = getRepository(QuestProgress)
-      .createQueryBuilder('questProgress')
-      .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
-      .leftJoinAndSelect('questProgress.investor', 'investor')
-      .orderBy('questProgress.earnedPoints', 'DESC')
-      .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+        .createQueryBuilder('questProgress')
+        .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
+        .leftJoinAndSelect('questProgress.investor', 'investor')
+        .orderBy('questProgress.earnedPoints', 'DESC');
+      //.addOrderBy('questProgress.lastCompletedAt', 'ASC');
 
       const scoreboard = await queryBuilder.getMany();
       const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
-  
+
       if (rowIndex < 0) {
         return { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
       } else {
         return {
           place: rowIndex + 1,
           earnedPoints: scoreboard[rowIndex].earnedPoints,
-          wallet: scoreboard[rowIndex].investor.wallet || ''
+          wallet: scoreboard[rowIndex].investor.wallet || '',
         };
-      };
-    };
+      }
+    }
   }
 
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
@@ -179,6 +176,17 @@ export class QuestProgressModel {
         earnedPoints: oldValue!.earnedPoints >= 0 ? computedPoints : oldValue?.earnedPoints,
       },
     );
+  }
+
+  async setEarnedPoints(id: number, earnedPoints) {
+    return await getRepository(QuestProgress)
+      .createQueryBuilder()
+      .update(QuestProgress)
+      .set({
+        earnedPoints,
+      })
+      .where('id = :id', { id })
+      .execute();
   }
 }
 
