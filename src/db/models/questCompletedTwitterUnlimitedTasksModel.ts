@@ -94,6 +94,26 @@ class QuestCompletedTwitterUnlimitedTasksModel {
   updateMany(questCompletedTwitterUnlimitedTasks: QuestCompletedTwitterUnlimitedTasks[]) {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).save(questCompletedTwitterUnlimitedTasks);
   }
+
+  async patch(tweetId, loyaltyTaskId, investorId, propertiesToUpdate) {
+    const { affected } = await getRepository(QuestCompletedTwitterUnlimitedTasks)
+      .createQueryBuilder()
+      .update(QuestCompletedTwitterUnlimitedTasks)
+      .set(propertiesToUpdate)
+      .where('tweetId = :tweetId', { tweetId })
+      .andWhere('loyaltyTaskId = :loyaltyTaskId', { loyaltyTaskId })
+      .andWhere('investorId = :investorId', { investorId })
+      .execute();
+
+    if (affected === 0) {
+      return null;
+    }
+
+    const updatedEntity = await getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
+      where: { tweetId, loyaltyTaskId, investorId },
+    });
+    return updatedEntity;
+  }
 }
 
 export const questCompletedTwitterUnlimitedTasksModel = new QuestCompletedTwitterUnlimitedTasksModel();
