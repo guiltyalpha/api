@@ -3,7 +3,7 @@ import { twitterTokenModel } from '../../db/models';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../db/models/questCompletedTwitterUnlimitedTasksModel';
 
 export const sendAllCompletedTasksToTwitterService = async () => {
-  const completedUnlimitedTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+  const completedUnlimitedTasks: any = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
 
   for (const completedUnlimitedTask of completedUnlimitedTasks) {
     const twitterToken = await twitterTokenModel.getByInvestorId(completedUnlimitedTask.investorId);
@@ -32,6 +32,15 @@ export const sendAllCompletedTasksToTwitterService = async () => {
       pointsPerReTweet: 1,
       oauth,
     };
+
+    if (
+      completedUnlimitedTask &&
+      completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerLike &&
+      completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerReTweet
+    ) {
+      message.pointsPerLike = completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerLike;
+      message.pointsPerReTweet = completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerReTweet;
+    }
 
     await sendMessage({ message });
   }
