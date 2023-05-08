@@ -9792,10 +9792,7 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"completedUnlimitedTasksCount": {
-											"type": "number",
-											"format": "double"
-										}
+										"completedUnlimitedTasksCount": {}
 									},
 									"required": [
 										"completedUnlimitedTasksCount"
