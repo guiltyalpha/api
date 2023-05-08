@@ -199,6 +199,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TWITTER_SERVICE_RABBITMQ_QUEUE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  DEFAULT_PARTNER_PROJECT_LOGO!: string;
 }
 
 export const getConfig = (): ConfigDto => {

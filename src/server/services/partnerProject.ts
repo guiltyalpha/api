@@ -4,8 +4,25 @@ import { logger } from './logger';
 import { partnerProjectModel } from '../../db/models';
 import { PartnerProjectBaseInfo } from '../types/interfaces/partnerProject';
 import { getLocalization } from './localization';
+import { getConfig } from '../config';
+import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../types/dto/PartnerProjectDto';
+import { WrongParameterError } from '../../admin/errors';
 
 const log = logger(__filename);
+
+const dataToPartnerProject = (data: CreatePartnerProjectDto, investorId: number) => {
+  const project = new PartnerProject();
+  const config = getConfig();
+  project.logo = data.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
+  project.name = data.name;
+  project.linkTitle = data.linkTitle;
+  project.shortDescription = data.shortDescription || '';
+  project.projectDescription = data.projectDescription || '';
+  project.socialDescription = data.socialDescription || ':abbr[]';
+  project.investorId = investorId;
+
+  return project;
+};
 
 export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], language: string | undefined) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
@@ -13,6 +30,32 @@ export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], 
   const project = await partnerProjectModel.getByLinkTitle(linkTitle);
 
   return await getPartnerProjectBaseInfo(project, language);
+};
+
+export const createPartnerProject = async (data: CreatePartnerProjectDto, investorId: number) => {
+  const partnerProject = dataToPartnerProject(data, investorId);
+  const savedProject = await partnerProjectModel.create(partnerProject);
+
+  return savedProject;
+};
+
+export const updatePartnerProject = async (data: UpdatePartnerProjectDto, investorId: number, linkTitle: string) => {
+  const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
+
+  if (!partnerProject) throw new WrongParameterError(`project doesn't exist`);
+
+  const updatedData = { ...partnerProject } as PartnerProject;
+
+  const config = getConfig();
+
+  updatedData.logo = data.logo || updatedData.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
+  updatedData.shortDescription = data.shortDescription || updatedData.shortDescription || '';
+  updatedData.projectDescription = data.projectDescription || updatedData.projectDescription || '';
+  updatedData.socialDescription = data.socialDescription || updatedData.socialDescription || ':abbr[]';
+
+  const updatedProject = await partnerProjectModel.update(updatedData);
+
+  return updatedProject;
 };
 
 async function getPartnerProjectBaseInfo(
