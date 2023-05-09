@@ -25,7 +25,7 @@ export const sendAllCompletedTasksToTwitterService = async () => {
 
     const message = {
       investorId: completedUnlimitedTask.investorId,
-      loyaltyTaskId: completedUnlimitedTask.loyaltyTaskId,
+      taskId: completedUnlimitedTask.loyaltyTaskId,
       tweetId: completedUnlimitedTask.tweetId,
       unlimitedEndAt: completedUnlimitedTask.unlimitedEndAt,
       pointsPerLike: 1,
