@@ -7,7 +7,7 @@ export const handleMessageFromTwitterService = async () => {
 
   const questCompletedTwitterUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.patch(
     message.tweetId,
-    message.loyaltyTaskId,
+    message.taskId,
     message.investorId,
     {
       unlimitedEarnedPoints: message.unlimitedEarnedPoints,

@@ -16,7 +16,7 @@ export const pullMessage = async () => {
   try {
     const connection = await amqp.connect(process.env.RABBITMQ_URL);
     const channel = await connection.createChannel();
-    const queueName = process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME;
+    const queueName = process.env.COMPLETED_TASKS_RABBITMQ_QUEUE_NAME;
 
     await channel.assertQueue(queueName);
     const message = await channel.get(queueName);
