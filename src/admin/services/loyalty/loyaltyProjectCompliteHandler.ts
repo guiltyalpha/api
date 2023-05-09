@@ -13,7 +13,7 @@ const makeCompleted = async () => {
   const loyaltyProjects = await loyaltyProjectModel.getCompleted();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
-      loyaltyProject.complited = true;
+      loyaltyProject.completed = true;
       await loyaltyProjectModel.update(loyaltyProject);
     }
   }
