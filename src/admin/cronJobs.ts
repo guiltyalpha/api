@@ -20,6 +20,7 @@ const EVERY_12_SECONDS = '*/12 * * * * *';
 const EVERY_5_SECONDS = '*/5 * * * * *';
 
 const EVERY_5_MINUTE = '*/5 * * * *';
+const EVERY_3_MINUTE = '*/3 * * * *';
 
 const {
   UPDATE_LOYALTY_PROGRESS_PERIOD,
@@ -85,11 +86,11 @@ export const runCronJobs = () => {
     setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
   });
 
-  // schedule(EVERY_5_MINUTE, async () => {
-  //   try {
-  //     await handleMessageFromTwitterService();
-  //   } catch (error) {
-  //     log.error(error, 'happen error: pullMessageFromTwitterServiceAndupdateTable');
-  //   }
-  // });
+  schedule(EVERY_3_MINUTE, async () => {
+    try {
+      await handleMessageFromTwitterService();
+    } catch (error) {
+      log.error(error, 'happen error: pullMessageFromTwitterServiceAndupdateTable');
+    }
+  });
 };
