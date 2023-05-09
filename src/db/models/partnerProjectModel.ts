@@ -21,6 +21,14 @@ class PartnerProjectModel {
       .getOneOrFail();
   }
 
+  getByLinkTitleAndInvestorId(linkTitle: string, investorId: number) {
+    return getRepository(PartnerProject)
+      .createQueryBuilder('partnerProject')
+      .where('partnerProject.linkTitle = :linkTitle', { linkTitle })
+      .andWhere('partnerProject.investorId = :investorId', { investorId })
+      .getOneOrFail();
+  }
+
   getByIds(ids: number[]) {
     return getRepository(PartnerProject).find({
       where: {

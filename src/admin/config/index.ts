@@ -101,7 +101,6 @@ class ConfigDto {
   @IsNotEmpty()
   S3_BUCKET!: string;
 
-
   @Expose()
   @IsString()
   @IsNotEmpty()
@@ -181,7 +180,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TELEGRAM_BOT_TOKEN!: string;
-
 
   @Expose()
   @IsString()

@@ -204,6 +204,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   COMPLETED_TASKS_RABBITMQ_QUEUE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  DEFAULT_PARTNER_PROJECT_LOGO!: string;
 }
 
 export const getConfig = (): ConfigDto => {
