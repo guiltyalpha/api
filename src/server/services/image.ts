@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
 import { getConfig } from '../config';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { ImageDto } from '../types/dto/imageDto';
+import { ImageDto } from '../types/dto/ImageDto';
 import sharp from 'sharp';
 
 export const saveImage = async (saveImageDto: ImageDto) => {

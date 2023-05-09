@@ -4,7 +4,7 @@ import { authMiddleware } from '../middlewares/authValidating';
 import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
 import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../types/dto/PartnerProjectDto';
 import { plainToClass } from 'class-transformer';
-import { ImageDto } from '../types/dto/imageDto';
+import { ImageDto } from '../types/dto/ImageDto';
 import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../services/image';
 import { fileUpload } from '../middlewares/fileUpload';
