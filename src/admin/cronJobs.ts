@@ -22,7 +22,6 @@ const EVERY_5_SECONDS = '*/5 * * * * *';
 const EVERY_5_MINUTE = '*/5 * * * *';
 const EVERY_3_MINUTE = '*/3 * * * *';
 
-
 const {
   UPDATE_LOYALTY_PROGRESS_PERIOD,
   REMOVE_BOTOMETER_REQUEST_PERIOD,
