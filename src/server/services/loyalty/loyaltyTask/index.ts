@@ -129,3 +129,35 @@ export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
 
   return false;
 };
+<<<<<<< HEAD
+=======
+
+export const enqueueMessage = async (investorId, loyaltyTaskId) => {
+  const oauth = await twitterTokenModel.getByInvestorId(investorId as number);
+  const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
+
+  if (oauth && loyaltyTask) {
+    const message = {
+      investorId,
+      taskId: loyaltyTaskId,
+      tweetId: oauth.twitterId,
+      unlimitedEndAt: loyaltyTask.endAt,
+      pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
+      pointsPerReTweet: loyaltyTask.body.additionalProgram.pointsPerReTweet,
+      oauth: {
+        oauthAccessToken: oauth.oauthAccessToken,
+        oauthAccessTokenSecret: oauth.oauthAccessTokenSecret,
+        results: {
+          user_id: oauth.twitterId,
+          screen_name: oauth.twitterUsername,
+        },
+      },
+    };
+
+    await sendMessage(message);
+    return true;
+  } else {
+    return false;
+  }
+};
+>>>>>>> a758fba8 (Merge pull request #1186 from guiltyalpha/fix/AGT-346-update-patch-values)
