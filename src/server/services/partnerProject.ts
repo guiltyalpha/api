@@ -25,14 +25,16 @@ const dataToPartnerProject = (data: CreatePartnerProjectDto, investorId: number)
 };
 
 export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], language: string | undefined) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
-  $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
+  const $log = log.child({ traceId: correlator.getId(), method: 'getPartnerProject' });
+  $log.trace({ props: { linkTitle } }, 'getPartnerProject');
   const project = await partnerProjectModel.getByLinkTitle(linkTitle);
 
   return await getPartnerProjectBaseInfo(project, language);
 };
 
 export const createPartnerProject = async (data: CreatePartnerProjectDto, investorId: number) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'createPartnerProject' });
+  $log.trace({ props: { data, investorId } }, 'createPartnerProject');
   const partnerProject = dataToPartnerProject(data, investorId);
   const savedProject = await partnerProjectModel.create(partnerProject);
 
@@ -40,6 +42,8 @@ export const createPartnerProject = async (data: CreatePartnerProjectDto, invest
 };
 
 export const updatePartnerProject = async (data: UpdatePartnerProjectDto, investorId: number, linkTitle: string) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'updatePartnerProject' });
+  $log.trace({ props: { data, investorId, linkTitle } }, 'updatePartnerProject');
   const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
 
   if (!partnerProject) throw new WrongParameterError(`project doesn't exist`);
