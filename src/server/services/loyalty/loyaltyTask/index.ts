@@ -142,7 +142,7 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
   if (oauth && loyaltyTask) {
     const message = {
       investorId,
-      loyaltyTaskId,
+      taskId: loyaltyTaskId,
       tweetId: oauth.twitterId,
       unlimitedEndAt: loyaltyTask.endAt,
       pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
