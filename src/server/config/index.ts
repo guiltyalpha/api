@@ -200,6 +200,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TWITTER_SERVICE_RABBITMQ_QUEUE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  COMPLETED_TASKS_RABBITMQ_QUEUE_NAME: string;
 }
 
 export const getConfig = (): ConfigDto => {
