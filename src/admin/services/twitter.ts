@@ -42,7 +42,7 @@ export const sendAllCompletedTasksToTwitterService = async () => {
       message.pointsPerReTweet = completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerReTweet;
     }
 
-    await sendMessage({ message });
+    await sendMessage(message);
   }
 
   return {
