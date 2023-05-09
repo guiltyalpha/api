@@ -10,9 +10,9 @@ export const handleMessageFromTwitterService = async () => {
     message.taskId,
     message.investorId,
     {
-      unlimitedEarnedPoints: message.unlimitedEarnedPoints,
-      unlimitedLikesCount: message.unlimitedLikesCount,
-      unlimitedReTweetsCount: message.unlimitedReTweetsCount,
+      unlimitedEarnedPoints: message.score,
+      unlimitedLikesCount: message.likesCount,
+      unlimitedReTweetsCount: message.reTweetCount,
     },
   );
 
