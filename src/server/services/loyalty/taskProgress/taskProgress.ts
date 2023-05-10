@@ -12,7 +12,7 @@ export const saveTaskProgress = async (investor: Investor, loyaltyTask: LoyaltyT
   if (taskAlreadyInDone) return;
 
   if (taskProgress.completedAt) {
-    questProgress.earnedPoints += loyaltyTask.points;
+    questProgress.earnedPoints += taskProgress.earnedAdditionalPoints;
 
     await questProgressModel.update(questProgress);
   }

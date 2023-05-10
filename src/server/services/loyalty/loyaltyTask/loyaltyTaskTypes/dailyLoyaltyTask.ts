@@ -8,5 +8,5 @@ export const isDailyLoyaltyTask = (loyaltyTask: LoyaltyTask, requestBody: DailyT
     return new RegExp(subTask.regex).test(requestBody.answer);
   }
 
-  return false;
+  return true;
 };
