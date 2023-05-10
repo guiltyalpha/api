@@ -32,7 +32,6 @@ export class TaskProgressModel {
     loyaltyTask: LoyaltyTask,
     requestBody: any,
   ): Promise<TaskProgress> {
-    console.log('loyaltyTask', loyaltyTask);
     const taskProgress = await getRepository(TaskProgress).findOne({
       where: {
         investorId,
@@ -48,12 +47,12 @@ export class TaskProgressModel {
 
     if (taskProgress) {
       if (loyaltyTask.type === 'daily') {
-        (requestBody as DailyTaskProgressBody).status = SuggestionStatus.OnReview;
+        (requestBody as DailyTaskProgressBody).status = SuggestionStatus.Confirmed;
         taskProgress.json = [
           ...taskProgress.json,
           {
             ...requestBody,
-            status: SuggestionStatus.OnReview,
+            status: SuggestionStatus.Confirmed,
           },
         ];
       }
