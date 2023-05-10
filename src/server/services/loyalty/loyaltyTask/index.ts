@@ -2,12 +2,13 @@ import { getRepository } from 'typeorm';
 import { twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
-import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
+import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
+import { saveTaskProgress } from '../taskProgress/taskProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -31,9 +32,15 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-      result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
-      await enqueueMessage(investorId, loyaltyTaskId);
+      if (loyaltyTask.type == 'daily') {
+        const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
+        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+        await enqueueMessage(investorId, loyaltyTaskId);
+      } else {
+        const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
+        result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+        await enqueueMessage(investorId, loyaltyTaskId);
+      }
     } catch (e) {
       error = e;
     }
@@ -76,6 +83,7 @@ export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
   questProgressByInvestor: QuestProgress | undefined,
+  taskProgress: TaskProgress | undefined,
   language?: string,
 ) => {
   if (language != 'en' && language != undefined) {
@@ -104,7 +112,7 @@ export const getTasksBody = async (
       }
     }
   }
-  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
+  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor, taskProgress);
 };
 
 export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
