@@ -107,17 +107,6 @@ export class TaskProgressModel {
   update({ id, json }: UpdateTaskProgress) {
     return getRepository(TaskProgress).update(id, { json });
   }
-
-  async addDailyTask({ id, json }: AddDailyTask) {
-    const getAllDailyTasks = await getRepository(TaskProgress).findOne(id);
-    return getRepository(TaskProgress).update(id, { json: [...getAllDailyTasks!.json, json] });
-  }
-
-  async updateDailyTask({ id, json }: UpdateDailyTask) {
-    return getRepository(TaskProgress).update(id, {
-      json,
-    });
-  }
 }
 
 export const taskProgressModel = new TaskProgressModel();
