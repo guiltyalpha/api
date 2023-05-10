@@ -29,7 +29,7 @@ interface UpdateDailyTask {
 }
 
 export class TaskProgressModel {
-  async findOrCreateTaskProgress(
+  async updateOrCreateTaskProgress(
     investorId: number,
     loyaltyTask: LoyaltyTask,
     requestBody: any,
@@ -54,16 +54,16 @@ export class TaskProgressModel {
     if (taskProgress) {
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
-        taskProgress.json = [
-          ...taskProgress.json,
-          {
-            ...requestBody,
-            status: DailyStatus.Confirmed,
-          },
-        ];
+        taskProgress.json.push({
+          ...requestBody,
+          status: DailyStatus.Confirmed,
+        });
         taskProgress.earnedAdditionalPoints += subTask!.points;
       }
-      await repository.update(taskProgress.id, taskProgress);
+      await repository.update(taskProgress.id, {
+        json: taskProgress.json,
+        earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
+      });
       return taskProgress;
     }
 
