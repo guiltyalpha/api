@@ -66,12 +66,14 @@ export class TaskProgressModel {
         taskProgress.json.filter((subTask) => subTask.status === DailyStatus.Confirmed).length
       ) {
         taskProgress.completedAt = new Date();
+        taskProgress.earnedPoints = taskProgress.earnedAdditionalPoints;
       }
 
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
         earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
         completedAt: taskProgress.completedAt ? taskProgress.completedAt : null,
+        earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
       return taskProgress;
     }
