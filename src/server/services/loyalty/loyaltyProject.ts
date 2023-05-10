@@ -11,7 +11,14 @@ import {
   loyaltyProjectTokensEarnRuleModel,
   questProgressModel,
 } from '../../../db/models';
-import { LoyaltyProject, LoyaltyProjectTokensEarnRule, LoyaltyTask, QuestProgress, Reward } from '../../../db/entity';
+import {
+  LoyaltyProject,
+  LoyaltyProjectTokensEarnRule,
+  LoyaltyTask,
+  QuestProgress,
+  Reward,
+  TaskProgress,
+} from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
@@ -28,13 +35,14 @@ import {
   PartnerProject,
   Rewards,
   RewardTable,
-  StickyMenuInvestorInfo
+  StickyMenuInvestorInfo,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
 import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
+import { taskProgressModel } from '../../../db/models/taskProgressModel';
 
 const log = logger(__filename);
 
@@ -131,6 +139,8 @@ export const getLoyaltyProject = async (
         'questCompletedOnChainTasks',
       ],
     );
+
+    const taskProgressByInvestor = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProject.id);
 
     const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
 
@@ -262,6 +272,7 @@ export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   questProgressByInvestor: QuestProgress | undefined,
   investorId?: number,
+  taskProgress?: TaskProgress | undefined,
   language?: string,
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
@@ -319,7 +330,7 @@ async function generateInvestorInfo(
     loyaltyProjectTokensEarnRules,
   );
 
-  const nextPrizePool = { pointsToNextLevel: '', rewards: '' }
+  const nextPrizePool = { pointsToNextLevel: '', rewards: '' };
 
   let alreadyClaimed;
 

@@ -50,6 +50,7 @@ import { TokenAmountReward } from './TokenAmountReward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { PhoneUser } from './PhoneUser';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
+import { TaskProgress } from './TaskProgress';
 
 export const entities = [
   AuthToken,
@@ -104,6 +105,7 @@ export const entities = [
   TrendingLoyaltyProjects,
   PhoneUser,
   QuestCompletedOnChainTasks,
+  TaskProgress,
 ];
 
 export {
@@ -158,4 +160,5 @@ export {
   TrendingLoyaltyProjects,
   PhoneUser,
   QuestCompletedOnChainTasks,
+  TaskProgress,
 };
