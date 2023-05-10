@@ -6,7 +6,6 @@ import { PartnerProjectBaseInfo } from '../types/interfaces/partnerProject';
 import { getLocalization } from './localization';
 import { getConfig } from '../config';
 import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../types/dto/PartnerProjectDto';
-import { WrongParameterError } from '../../admin/errors';
 
 const log = logger(__filename);
 
@@ -46,7 +45,7 @@ export const updatePartnerProject = async (data: UpdatePartnerProjectDto, invest
   $log.trace({ props: { data, investorId, linkTitle } }, 'updatePartnerProject');
   const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
 
-  if (!partnerProject) throw new WrongParameterError(`project doesn't exist`);
+  if (!partnerProject) throw new Error(`Project doesn't exist`);
 
   const updatedData = { ...partnerProject } as PartnerProject;
 
