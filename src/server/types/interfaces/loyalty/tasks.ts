@@ -148,14 +148,17 @@ export interface DailyTaskBody {
 }
 
 interface DailyTask {
+  id: number;
   title: string;
   description: string;
   type: DailyTaskTypes;
   startAt: Date;
   endAt: Date;
+  points: number;
 }
 
 export enum DailyTaskTypes {
   tiktok = 'TikTok',
   instagram = 'Instagram',
+  youtube = 'Youtube',
 }

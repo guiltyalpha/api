@@ -171,7 +171,10 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Daily:
       return {
         description: data.description,
-        subTasks: data.subTasks,
+        subTasks: data.subTasks.map((subTask, id) => ({
+          ...subTask,
+          id,
+        })),
       };
   }
 };

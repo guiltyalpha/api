@@ -1,8 +1,10 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { TaskProgressBody } from '../types/interfaces/taskProgress';
-import { DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
-import { SuggestionStatus } from '../../shared/types/interfaces/loyalty';
+import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
+import { LoyaltyTaskType } from '../../shared/types/interfaces/loyalty';
+import { DailyTaskBody } from '../../shared/types/interfaces/loyalty/tasks';
+import { Repository } from 'typeorm/repository/Repository';
 
 interface CreateTaskProgress {
   investorId: number;
@@ -25,14 +27,16 @@ interface UpdateDailyTask {
   id: number;
   json: DailyTaskProgressBody[];
 }
-TaskProgress;
+
 export class TaskProgressModel {
   async findOrCreateTaskProgress(
     investorId: number,
     loyaltyTask: LoyaltyTask,
     requestBody: any,
   ): Promise<TaskProgress> {
-    const taskProgress = await getRepository(TaskProgress).findOne({
+    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
+
+    const taskProgress = await repository.findOne({
       where: {
         investorId,
         loyaltyTaskId: loyaltyTask.id,
@@ -45,41 +49,37 @@ export class TaskProgressModel {
       },
     });
 
+    const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
+
     if (taskProgress) {
-      if (loyaltyTask.type === 'daily') {
-        (requestBody as DailyTaskProgressBody).status = SuggestionStatus.Confirmed;
+      if (loyaltyTask.type === LoyaltyTaskType.Daily) {
+        (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
         taskProgress.json = [
           ...taskProgress.json,
           {
             ...requestBody,
-            status: SuggestionStatus.Confirmed,
+            status: DailyStatus.Confirmed,
           },
         ];
+        taskProgress.earnedAdditionalPoints += subTask!.points;
       }
+      await repository.update(taskProgress.id, taskProgress);
       return taskProgress;
     }
 
-    if (loyaltyTask.type === 'daily') {
-      (requestBody as DailyTaskProgressBody).status = SuggestionStatus.OnReview;
+    if (loyaltyTask.type === LoyaltyTaskType.Daily) {
+      (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
     }
 
-    const taskProgressNew: any = await getRepository(TaskProgress).save({
+    const taskProgressNew: any = await repository.save({
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
+      earnedAdditionalPoints: subTask!.points,
     });
 
     return taskProgressNew;
-  }
-
-  getByInvestorIdAndTaskId(investorId: number, loyaltyTaskId: number) {
-    return getRepository(TaskProgress).findOne({
-      where: {
-        investorId,
-        loyaltyTaskId,
-      },
-    });
   }
 
   getByInvestorAndProjectId(investorId, loyaltyProjectId): Promise<TaskProgress | undefined> {

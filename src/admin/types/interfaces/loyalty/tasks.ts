@@ -148,6 +148,7 @@ export interface DailyTaskBody {
 }
 
 export interface DailyTask {
+  id: number;
   title: string;
   description: string;
   type: DailyTaskTypes;

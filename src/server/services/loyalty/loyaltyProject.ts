@@ -44,6 +44,8 @@ import { isClaimed } from './loyaltyProjectClaim';
 import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
+import { DailyTaskBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskProgressBody } from '../../../db/types/interfaces/taskProgress/dailyTask.types';
 
 const log = logger(__filename);
 
@@ -365,6 +367,19 @@ function getStatus(
   if (task.type === LoyaltyTaskType.MultipleSuggestion) {
     if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
     return LoyaltyTaskStatus.MultipleDone;
+  }
+
+  if (task.type === LoyaltyTaskType.Daily) {
+    if (
+      completedTask &&
+      (task.body as DailyTaskBody).subTasks.length ===
+        (completedTask as any as DailyTaskProgressBody[]).filter((task) => task.status === 'confirmed').length
+    ) {
+      return LoyaltyTaskStatus.Done;
+    }
+    if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
+
+    return LoyaltyTaskStatus.Active;
   }
 
   if (completedTask) {
