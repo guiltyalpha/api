@@ -151,14 +151,8 @@ interface DailyTask {
   id: number;
   title: string;
   description: string;
-  type: DailyTaskTypes;
+  regex: string;
   startAt: Date;
   endAt: Date;
   points: number;
-}
-
-export enum DailyTaskTypes {
-  tiktok = 'TikTok',
-  instagram = 'Instagram',
-  youtube = 'Youtube',
 }
