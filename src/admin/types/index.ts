@@ -10,6 +10,8 @@ declare global {
   namespace Express {
     export interface Request {
       context: Record<string, any> & { formData: Record<string, any> };
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
       file: { buffer: Buffer };
     }
   }
