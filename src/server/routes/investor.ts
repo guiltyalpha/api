@@ -16,6 +16,7 @@ import {
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { userNameValidating } from '../middlewares/usernameValidating';
+import { getInvestorPartnerProjects } from '../services/partnerProject';
 
 export const investor = Router();
 
@@ -49,6 +50,18 @@ investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
 investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
   try {
     const result = await getInvestorReferralInfo(req['investorId']);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+investor.get('/investor/partner-projects', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const result = await getInvestorPartnerProjects(investorId);
+
     res.send(result);
   } catch (error) {
     next(error);

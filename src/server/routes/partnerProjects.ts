@@ -9,6 +9,7 @@ import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../services/image';
 import { fileUpload } from '../middlewares/fileUpload';
 import { ImageMimeType } from '../types/interfaces/image';
+import { getConfig } from '../config';
 
 export const partnerProject = Router();
 
@@ -109,3 +110,23 @@ partnerProject.put(
     }
   },
 );
+
+partnerProject.delete('/partner-projects/:link/logo', authMiddleware, async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    if (!projectLinkTitle) throw new Error('no link');
+    const investorId = req['investorId'];
+
+    const config = getConfig();
+
+    const partnerProject = await updatePartnerProject(
+      { logo: config.DEFAULT_PARTNER_PROJECT_LOGO },
+      investorId,
+      projectLinkTitle,
+    );
+
+    res.send({ project: partnerProject });
+  } catch (error) {
+    next(error);
+  }
+});
