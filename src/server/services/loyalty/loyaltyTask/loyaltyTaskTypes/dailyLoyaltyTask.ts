@@ -4,8 +4,9 @@ import { DailyTaskProgressBody } from '../../../../../db/types/interfaces/taskPr
 
 export const isDailyLoyaltyTask = (loyaltyTask: LoyaltyTask, requestBody: DailyTaskProgressBody) => {
   const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
-  if (subTask!.type === 'TikTok') return /tiktok\.com/.test(requestBody.answer);
-  if (subTask!.type === 'Instagram') return /instagram\.com/.test(requestBody.answer);
-  if (subTask!.type === 'Youtube') return /youtube\.com/.test(requestBody.answer);
+  if (subTask?.regex) {
+    return new RegExp(subTask.regex).test(requestBody.answer);
+  }
+
   return false;
 };

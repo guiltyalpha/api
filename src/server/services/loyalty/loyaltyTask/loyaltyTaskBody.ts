@@ -278,7 +278,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, completedSubTasks: DailyTaskPro
     if (!completedSubTask)
       return {
         ...subTask,
-        status: new Date() >= subTask.endAt ? DailyStatus.Expired : DailyStatus.Active,
+        status: new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired,
       };
     return {
       ...subTask,
