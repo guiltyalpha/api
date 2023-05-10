@@ -83,8 +83,8 @@ export class TaskProgressModel {
     });
   }
 
-  getByInvestorAndProjectId(investorId, loyaltyProjectId) {
-    return getRepository(TaskProgress).find({
+  getByInvestorAndProjectId(investorId, loyaltyProjectId): Promise<TaskProgress | undefined> {
+    return getRepository(TaskProgress).findOne({
       where: {
         investorId,
         loyaltyProjectId,

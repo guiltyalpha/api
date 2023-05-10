@@ -142,7 +142,12 @@ export const getLoyaltyProject = async (
 
     const taskProgressByInvestor = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProject.id);
 
-    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
+    const loyaltyTasks = await mappingLoyaltyTasks(
+      actualLoyaltyTasks,
+      questProgressByInvestor,
+      investor?.id,
+      taskProgressByInvestor,
+    );
 
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, questProgressByInvestor),
@@ -291,8 +296,8 @@ export async function mappingLoyaltyTasks(
         endAt: aTask.endAt,
         type: aTask.type,
         isOnboardingTask: isOnboardingTask(aTask),
-        body: await getTasksBody(aTask, investorId, questProgressByInvestor, language),
-        status: getStatus(aTask, questProgressByInvestor),
+        body: await getTasksBody(aTask, investorId, questProgressByInvestor, taskProgress, language),
+        status: getStatus(aTask, questProgressByInvestor, taskProgress),
       };
     }),
   );
@@ -349,10 +354,17 @@ async function generateInvestorInfo(
   };
 }
 
-function getStatus(task: LoyaltyTask, questProgressByInvestor: QuestProgress | undefined) {
+function getStatus(
+  task: LoyaltyTask,
+  questProgressByInvestor: QuestProgress | undefined,
+  taskProgress: TaskProgress | undefined,
+) {
   const NOW = new Date();
 
-  const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
+  const completedTask =
+    task.type === 'daily'
+      ? getCompletedTaskFromQuestProgress(task, taskProgress)
+      : getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
 
   if (task.type === LoyaltyTaskType.MultipleSuggestion) {
     if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;

@@ -34,7 +34,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
     try {
       if (loyaltyTask.type == 'daily') {
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
         await enqueueMessage(investorId, loyaltyTaskId);
       } else {
         const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
@@ -82,7 +82,8 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
-  questProgressByInvestor: QuestProgress | TaskProgress | undefined,
+  questProgressByInvestor: QuestProgress | undefined,
+  taskProgress: TaskProgress | undefined,
   language?: string,
 ) => {
   if (language != 'en' && language != undefined) {
@@ -111,7 +112,7 @@ export const getTasksBody = async (
       }
     }
   }
-  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor);
+  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor, taskProgress);
 };
 
 export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
