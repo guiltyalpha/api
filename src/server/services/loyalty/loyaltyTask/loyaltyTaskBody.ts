@@ -25,7 +25,6 @@ import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
 import { DailyTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
-import { TaskProgressBody } from '../../../../db/types/interfaces/taskProgress';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 
 const config = getConfig();
@@ -274,9 +273,17 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, completedSubTasks: DailyTaskPro
   const loyaltyTaskBody = loyaltyTask.body as DailyTaskBody;
   const body = { ...loyaltyTaskBody };
 
-  if (loyaltyTaskBody.subTasks.length !== completedSubTasks.length) return body;
+  if (!completedSubTasks.length) return body;
 
-  return {
-    ...body,
-  };
+  body.subTasks = body.subTasks.map((subTask, index) => {
+    const completedSubTask = completedSubTasks[index];
+    if (!completedSubTask) return subTask;
+    return {
+      ...subTask,
+      answer: completedSubTask.answer,
+      email: completedSubTask.email,
+      status: completedSubTask.status,
+    };
+  });
+  return body;
 };

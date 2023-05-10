@@ -61,7 +61,7 @@ export const getCompletedTaskFromQuestProgress = (
         (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
       );
     case LoyaltyTaskType.Daily:
-      return (questProgressByInvestor as TaskProgress).json.filter((progress) => progress.status === 'confirmed');
+      return (questProgressByInvestor as TaskProgress).json;
 
     default:
       return (questProgressByInvestor as QuestProgress).questCompletedTasks?.find(
