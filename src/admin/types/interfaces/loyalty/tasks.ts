@@ -141,3 +141,22 @@ export interface NativeHolderTaskBody {
   minValue: number;
   chainId: Networks;
 }
+
+export interface DailyTaskBody {
+  description: string;
+  subTasks: DailyTask[];
+}
+
+export interface DailyTask {
+  title: string;
+  description: string;
+  type: DailyTaskTypes;
+  startAt: string | Date;
+  endAt: string | Date;
+  points: number;
+}
+
+export enum DailyTaskTypes {
+  tiktok = 'TikTok',
+  instagram = 'Instagram',
+}

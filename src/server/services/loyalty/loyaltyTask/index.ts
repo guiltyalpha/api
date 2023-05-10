@@ -1,10 +1,12 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress } from '../../../../db/entity';
+import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
+import { sendMessage } from '../../../../db/helpers/rabbitmq';
+import { saveTaskProgress } from '../taskProgress/taskProgress';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -28,8 +30,13 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-      result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+      if (loyaltyTask.type == 'daily') {
+        const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
+        result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+      } else {
+        const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
+        result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+      }
     } catch (e) {
       error = e;
     }
@@ -71,7 +78,7 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
-  questProgressByInvestor: QuestProgress | undefined,
+  questProgressByInvestor: QuestProgress | TaskProgress | undefined,
   language?: string,
 ) => {
   if (language != 'en' && language != undefined) {

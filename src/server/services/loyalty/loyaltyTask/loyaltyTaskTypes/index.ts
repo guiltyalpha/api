@@ -82,6 +82,8 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.NativeHolder:
       status = await isNativeHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
       break;
+    case LoyaltyTaskType.Daily:
+      status = true;
   }
   return status;
 };

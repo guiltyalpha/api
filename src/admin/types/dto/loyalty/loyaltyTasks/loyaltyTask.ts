@@ -1,9 +1,10 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
 import {
   BlockchainUserTaskBody,
+  DailyTask,
   NativeHolderTaskBody,
   NFTTaskBody,
-  ValueHolderTaskBody
+  ValueHolderTaskBody,
 } from '../../../interfaces/loyalty/tasks';
 import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
@@ -214,3 +215,12 @@ export class UpdateNativeHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto imp
 
   type!: LoyaltyTaskType.NativeHolder;
 }
+
+// Create Daily Tasks
+export class CreateDailyTasksDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Daily;
+  description!: string;
+  subTasks!: any[];
+}
+
+export class UpdateDailyTasksDto extends CreateDailyTasksDto {}
