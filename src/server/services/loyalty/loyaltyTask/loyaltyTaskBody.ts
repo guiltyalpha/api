@@ -25,7 +25,7 @@ import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
 import { DailyTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
-import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
+import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 
 const config = getConfig();
 
@@ -273,11 +273,13 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, completedSubTasks: DailyTaskPro
   const loyaltyTaskBody = loyaltyTask.body as DailyTaskBody;
   const body = { ...loyaltyTaskBody };
 
-  if (!completedSubTasks.length) return body;
-
-  body.subTasks = body.subTasks.map((subTask, index) => {
-    const completedSubTask = completedSubTasks[index];
-    if (!completedSubTask) return subTask;
+  body.subTasks = body.subTasks.map((subTask) => {
+    const completedSubTask = completedSubTasks && completedSubTasks.find((completed) => subTask.id === completed.id);
+    if (!completedSubTask)
+      return {
+        ...subTask,
+        status: new Date() >= subTask.endAt ? DailyStatus.Expired : DailyStatus.Active,
+      };
     return {
       ...subTask,
       answer: completedSubTask.answer,

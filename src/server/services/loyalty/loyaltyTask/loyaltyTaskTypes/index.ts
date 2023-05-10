@@ -15,6 +15,7 @@ import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
 import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
 import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
 import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
+import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -83,7 +84,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isNativeHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.Daily:
-      status = true;
+      status = isDailyLoyaltyTask(loyaltyTask, requestedBody);
   }
   return status;
 };

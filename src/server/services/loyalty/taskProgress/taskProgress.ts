@@ -11,7 +11,7 @@ export const saveTaskProgress = async (investor: Investor, loyaltyTask: LoyaltyT
   const taskAlreadyInDone = await isTaskAlreadyInDone(taskProgress.id, loyaltyTask);
   if (taskAlreadyInDone) return;
 
-  if (taskProgress.loyaltyTask.type !== 'daily') {
+  if (taskProgress.completedAt) {
     questProgress.earnedPoints += loyaltyTask.points;
 
     await questProgressModel.update(questProgress);
