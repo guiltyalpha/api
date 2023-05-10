@@ -27,7 +27,7 @@ export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyPr
 
 export const getCompletedTaskFromQuestProgress = (
   loyaltyTask: LoyaltyTask,
-  questProgressByInvestor: QuestProgress | TaskProgress[] | undefined,
+  questProgressByInvestor: QuestProgress | TaskProgress | undefined,
 ) => {
   if (!questProgressByInvestor) return undefined;
 
@@ -60,6 +60,8 @@ export const getCompletedTaskFromQuestProgress = (
       return (questProgressByInvestor as QuestProgress).questCompletedOnChainTasks?.find(
         (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
       );
+    case LoyaltyTaskType.Daily:
+      return (questProgressByInvestor as TaskProgress).json.filter((progress) => progress.status === 'confirmed');
 
     default:
       return (questProgressByInvestor as QuestProgress).questCompletedTasks?.find(
