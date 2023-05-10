@@ -1,7 +1,6 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
 import {
   BlockchainUserTaskBody,
-  DailyTask,
   NativeHolderTaskBody,
   NFTTaskBody,
   ValueHolderTaskBody,
