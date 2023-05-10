@@ -60,9 +60,18 @@ export class TaskProgressModel {
         });
         taskProgress.earnedAdditionalPoints += subTask!.points;
       }
+
+      if (
+        (taskProgress.loyaltyTask.body as DailyTaskBody).subTasks.length ===
+        taskProgress.json.filter((subTask) => subTask.status === DailyStatus.Confirmed).length
+      ) {
+        taskProgress.completedAt = new Date();
+      }
+
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
         earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
+        completedAt: taskProgress.completedAt ? taskProgress.completedAt : null,
       });
       return taskProgress;
     }
