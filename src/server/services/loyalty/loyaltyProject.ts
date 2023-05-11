@@ -557,6 +557,7 @@ function getStatus(
     } else if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
       return LoyaltyTaskStatus.Expired;
     }
+    if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
 
     return LoyaltyTaskStatus.Active;
   }
