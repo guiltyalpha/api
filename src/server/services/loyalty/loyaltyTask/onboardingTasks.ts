@@ -15,7 +15,7 @@ export const getOnboardingTasks = async (investorId: number | undefined, languag
   const actualOnboardingLoyaltyTasks = loyaltyProject.loyaltyTasks?.filter((aTask) => isOnboardingTask(aTask)) || [];
 
   if (!investor) {
-    return await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, undefined, undefined, language);
+    return await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, undefined, undefined, undefined, language);
   }
 
   const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -24,5 +24,11 @@ export const getOnboardingTasks = async (investorId: number | undefined, languag
     ['questCompletedTasks'],
   );
 
-  return await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, questProgressByInvestor, investor.id, language);
+  return await mappingLoyaltyTasks(
+    actualOnboardingLoyaltyTasks,
+    questProgressByInvestor,
+    investor.id,
+    undefined,
+    language,
+  );
 };

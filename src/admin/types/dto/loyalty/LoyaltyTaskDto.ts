@@ -23,6 +23,8 @@ import {
   UpdateBlockchainUserLoyaltyTaskDto,
   UpdateValueHolderLoyaltyTaskDto,
   UpdateNativeHolderLoyaltyTaskDto,
+  CreateDailyTasksDto,
+  UpdateDailyTasksDto,
 } from './loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
@@ -80,7 +82,8 @@ export type CreateLoyaltyTaskDto =
   | CreateTweetTwitterLoyaltyTaskDto
   | CreateValueHolderLoyaltyTaskDto
   | CreateVisitLinkLoyaltyTaskDto
-  | CreateWatchVideoLoyaltyTaskDto;
+  | CreateWatchVideoLoyaltyTaskDto
+  | CreateDailyTasksDto;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateBlockchainUserLoyaltyTaskDto
@@ -107,4 +110,5 @@ export type UpdateLoyaltyTaskDto =
   | UpdateTweetTwitterLoyaltyTaskDto
   | UpdateValueHolderLoyaltyTaskDto
   | UpdateVisitLinkLoyaltyTaskDto
-  | UpdateWatchVideoLoyaltyTaskDto;
+  | UpdateWatchVideoLoyaltyTaskDto
+  | UpdateDailyTasksDto;

@@ -11,7 +11,14 @@ import {
   loyaltyProjectTokensEarnRuleModel,
   questProgressModel,
 } from '../../../db/models';
-import { LoyaltyProject, LoyaltyProjectTokensEarnRule, LoyaltyTask, QuestProgress, Reward } from '../../../db/entity';
+import {
+  LoyaltyProject,
+  LoyaltyProjectTokensEarnRule,
+  LoyaltyTask,
+  QuestProgress,
+  Reward,
+  TaskProgress,
+} from '../../../db/entity';
 
 import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
@@ -36,6 +43,9 @@ import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
 import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
+import { taskProgressModel } from '../../../db/models/taskProgressModel';
+import { DailyTaskBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskProgressBody } from '../../../db/types/interfaces/taskProgress/dailyTask.types';
 
 const log = logger(__filename);
 
@@ -133,7 +143,14 @@ export const getLoyaltyProject = async (
       ],
     );
 
-    const loyaltyTasks = await mappingLoyaltyTasks(actualLoyaltyTasks, questProgressByInvestor, investor?.id);
+    const taskProgressByInvestor = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProject.id);
+
+    const loyaltyTasks = await mappingLoyaltyTasks(
+      actualLoyaltyTasks,
+      questProgressByInvestor,
+      investor?.id,
+      taskProgressByInvestor,
+    );
 
     const response: GetLoyaltyProject = {
       ...getBaseProjectInfo(loyaltyProject, questProgressByInvestor),
@@ -258,6 +275,7 @@ export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   questProgressByInvestor: QuestProgress | undefined,
   investorId?: number,
+  taskProgress?: TaskProgress | undefined,
   language?: string,
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
@@ -276,8 +294,8 @@ export async function mappingLoyaltyTasks(
         endAt: aTask.endAt,
         type: aTask.type,
         isOnboardingTask: isOnboardingTask(aTask),
-        body: await getTasksBody(aTask, investorId, questProgressByInvestor, language),
-        status: getStatus(aTask, questProgressByInvestor),
+        body: await getTasksBody(aTask, investorId, questProgressByInvestor, taskProgress, language),
+        status: getStatus(aTask, questProgressByInvestor, taskProgress),
       };
     }),
   );
@@ -315,7 +333,7 @@ async function generateInvestorInfo(
     loyaltyProjectTokensEarnRules,
   );
 
-  const nextPrizePool = { pointsToNextLevel: '', rewards: '' }
+  const nextPrizePool = { pointsToNextLevel: '', rewards: '' };
 
   let alreadyClaimed;
 
@@ -334,14 +352,34 @@ async function generateInvestorInfo(
   };
 }
 
-function getStatus(task: LoyaltyTask, questProgressByInvestor: QuestProgress | undefined) {
+function getStatus(
+  task: LoyaltyTask,
+  questProgressByInvestor: QuestProgress | undefined,
+  taskProgress: TaskProgress | undefined,
+) {
   const NOW = new Date();
 
-  const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
+  const completedTask =
+    task.type === 'daily'
+      ? getCompletedTaskFromQuestProgress(task, taskProgress)
+      : getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
 
   if (task.type === LoyaltyTaskType.MultipleSuggestion) {
     if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
     return LoyaltyTaskStatus.MultipleDone;
+  }
+
+  if (task.type === LoyaltyTaskType.Daily) {
+    if (
+      completedTask &&
+      (task.body as DailyTaskBody).subTasks.length ===
+        (completedTask as any as DailyTaskProgressBody[]).filter((task) => task.status === 'confirmed').length
+    ) {
+      return LoyaltyTaskStatus.Done;
+    }
+    if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
+
+    return LoyaltyTaskStatus.Active;
   }
 
   if (completedTask) {
