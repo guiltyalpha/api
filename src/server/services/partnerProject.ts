@@ -37,7 +37,9 @@ export const createPartnerProject = async (data: CreatePartnerProjectDto, invest
   const partnerProject = dataToPartnerProject(data, investorId);
   const savedProject = await partnerProjectModel.create(partnerProject);
 
-  return getPartnerProjectBaseInfo(savedProject);
+  const newPartnerProject = await partnerProjectModel.getByLinkTitle(savedProject.linkTitle);
+
+  return getPartnerProjectBaseInfo(newPartnerProject);
 };
 
 export const updatePartnerProject = async (data: UpdatePartnerProjectDto, investorId: number, linkTitle: string) => {
@@ -52,13 +54,16 @@ export const updatePartnerProject = async (data: UpdatePartnerProjectDto, invest
   const config = getConfig();
 
   updatedData.logo = data.logo || updatedData.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
+  updatedData.name = data.name || updatedData.name;
   updatedData.shortDescription = data.shortDescription || updatedData.shortDescription || '';
   updatedData.projectDescription = data.projectDescription || updatedData.projectDescription || '';
   updatedData.socialDescription = data.socialDescription || updatedData.socialDescription || ':abbr[]';
 
   const updatedProject = await partnerProjectModel.update(updatedData);
 
-  return getPartnerProjectBaseInfo(updatedProject);
+  const newPartnerProject = await partnerProjectModel.getByLinkTitle(updatedProject.linkTitle);
+
+  return getPartnerProjectBaseInfo(newPartnerProject);
 };
 
 export const getInvestorPartnerProjects = async (investorId: number) => {
