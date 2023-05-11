@@ -29,6 +29,13 @@ class PartnerProjectModel {
       .getOneOrFail();
   }
 
+  getByInvestorId(investorId: number) {
+    return getRepository(PartnerProject)
+      .createQueryBuilder('partnerProject')
+      .where('partnerProject.investorId = :investorId', { investorId })
+      .getMany();
+  }
+
   getByIds(ids: number[]) {
     return getRepository(PartnerProject).find({
       where: {

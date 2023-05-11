@@ -37,7 +37,7 @@ export const createPartnerProject = async (data: CreatePartnerProjectDto, invest
   const partnerProject = dataToPartnerProject(data, investorId);
   const savedProject = await partnerProjectModel.create(partnerProject);
 
-  return savedProject;
+  return getPartnerProjectBaseInfo(savedProject);
 };
 
 export const updatePartnerProject = async (data: UpdatePartnerProjectDto, investorId: number, linkTitle: string) => {
@@ -58,12 +58,25 @@ export const updatePartnerProject = async (data: UpdatePartnerProjectDto, invest
 
   const updatedProject = await partnerProjectModel.update(updatedData);
 
-  return updatedProject;
+  return getPartnerProjectBaseInfo(updatedProject);
+};
+
+export const getInvestorPartnerProjects = async (investorId: number) => {
+  const partnerProjects = await partnerProjectModel.getByInvestorId(investorId);
+
+  const result: PartnerProjectBaseInfo[] = [];
+
+  for (const item of partnerProjects) {
+    const partnerProject = await getPartnerProjectBaseInfo(item);
+    result.push(partnerProject);
+  }
+
+  return result;
 };
 
 async function getPartnerProjectBaseInfo(
   partnerProject: PartnerProject,
-  language: string | undefined,
+  language?: string,
 ): Promise<PartnerProjectBaseInfo> {
   const result: PartnerProjectBaseInfo = {
     linkTitle: partnerProject.linkTitle,
