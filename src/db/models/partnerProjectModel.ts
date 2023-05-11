@@ -32,6 +32,8 @@ class PartnerProjectModel {
   getByInvestorId(investorId: number) {
     return getRepository(PartnerProject)
       .createQueryBuilder('partnerProject')
+      .leftJoinAndSelect('partnerProject.loyaltyProjects', 'loyaltyProjects')
+      .leftJoinAndSelect('loyaltyProjects.questProgresses', 'questProgresses')
       .where('partnerProject.investorId = :investorId', { investorId })
       .getMany();
   }
