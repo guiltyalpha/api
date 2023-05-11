@@ -2187,6 +2187,26 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.Daily": {
+        "dataType": "refEnum",
+        "enums": ["daily"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateDailyTasksDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"LoyaltyTaskType.Daily","required":true},
+            "description": {"dataType":"string","required":true},
+            "subTasks": {"dataType":"array","array":{"dataType":"any"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateLoyaltyTaskDto": {
         "dataType": "refAlias",
         "type": {"dataType":"union","subSchemas":[{"ref":"CreateBlockchainUserLoyaltyTaskDto"},{"ref":"CreateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"CreateCompletedOnboardingLoyaltyTaskDto"},{"ref":"CreateEmailLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateJoinTelegramLoyaltyTaskDto"},{"ref":"CreateMediumLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateMultipleSuggestionLoyaltyTaskDto"},{"ref":"CreateNativeHolderLoyaltyTaskDto"},{"ref":"CreateNFTLoyaltyTaskDto"},{"ref":"CreatePartnerLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"},{"ref":"CreateSignUpLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateTokenLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateValueHolderLoyaltyTaskDto"},{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateWatchVideoLoyaltyTaskDto"},{"ref":"CreateDailyTasksDto"}],"validators":{}},

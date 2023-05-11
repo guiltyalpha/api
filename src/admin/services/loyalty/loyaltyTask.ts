@@ -207,7 +207,6 @@ export const createLoyaltyTask = async (
   loyaltyTask.taskProgress = [];
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
 
-  console.log(loyaltyTask);
   return { taskId: savedLoyaltyProject.id, localizationId: loyaltyTask.localizationId };
 };
 

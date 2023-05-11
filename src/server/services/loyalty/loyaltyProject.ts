@@ -522,7 +522,10 @@ function getStatus(
 ) {
   const NOW = new Date();
 
-  const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
+  const completedTask =
+    task.type === 'daily'
+      ? getCompletedTaskFromQuestProgress(task, taskProgress)
+      : getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
 
   if (task.type === LoyaltyTaskType.MultipleSuggestion) {
     if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
