@@ -44,7 +44,8 @@ import { isClaimed } from './loyaltyProjectClaim';
 import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
-import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskProgressBody } from '../../../db/types/interfaces/taskProgress/dailyTask.types';
 
 const log = logger(__filename);
 
@@ -358,7 +359,10 @@ function getStatus(
 ) {
   const NOW = new Date();
 
-  const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
+  const completedTask =
+    task.type === 'daily'
+      ? getCompletedTaskFromQuestProgress(task, taskProgress)
+      : getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
 
   if (task.type === LoyaltyTaskType.MultipleSuggestion) {
     if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
@@ -366,25 +370,14 @@ function getStatus(
   }
 
   if (task.type === LoyaltyTaskType.Daily) {
-    const lastSubTask = (task.body as DailyTaskBody).subTasks[(task.body as DailyTaskBody).subTasks.length - 1];
-    const lastProgressSubTask = (taskProgress?.json as DailyTaskProgressBody[])[
-      (taskProgress?.json as DailyTaskProgressBody[]).length - 1
-    ];
-
     if (
-      (lastProgressSubTask && lastProgressSubTask.id === lastSubTask.id) ||
-      (taskProgress?.json as DailyTaskProgressBody[]).length === (task.body as DailyTaskBody).subTasks.length
+      completedTask &&
+      (task.body as DailyTaskBody).subTasks.length ===
+        (completedTask as any as DailyTaskProgressBody[]).filter((task) => task.status === 'confirmed').length
     ) {
-      return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
-        ? LoyaltyTaskStatus.Done
-        : LoyaltyTaskStatus.Expired;
+      return LoyaltyTaskStatus.Done;
     }
-
-    if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
-      return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
-        ? LoyaltyTaskStatus.Done
-        : LoyaltyTaskStatus.Expired;
-    }
+    if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
 
     return LoyaltyTaskStatus.Active;
   }
