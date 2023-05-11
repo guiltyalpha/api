@@ -18,7 +18,7 @@ export const handleMessageFromTwitterService = async () => {
 
   if (questCompletedTwitterUnlimitedTask) {
     await questProgressModel.setEarnedPoints(
-      questCompletedTwitterUnlimitedTask.id,
+      questCompletedTwitterUnlimitedTask.questProgressId,
       questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
     );
   } else {
