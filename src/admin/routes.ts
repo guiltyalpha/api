@@ -317,6 +317,7 @@ const models: TsoaRoute.Models = {
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
             "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"},"required":true},
+            "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -607,18 +608,16 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "DailyTaskTypes": {
-        "dataType": "refEnum",
-        "enums": ["TikTok","Instagram"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DailyTask": {
         "dataType": "refObject",
         "properties": {
+            "id": {"dataType":"double","required":true},
+            "title": {"dataType":"string","required":true},
             "description": {"dataType":"string","required":true},
-            "type": {"ref":"DailyTaskTypes","required":true},
+            "regex": {"dataType":"string","required":true},
             "startAt": {"dataType":"datetime","required":true},
             "endAt": {"dataType":"datetime","required":true},
+            "points": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -851,20 +850,26 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DailyStatus": {
+        "dataType": "refEnum",
+        "enums": ["onReview","confirmed","rejected","expired","active"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DailyTaskProgressBody": {
         "dataType": "refObject",
         "properties": {
+            "id": {"dataType":"double","required":true},
             "answer": {"dataType":"string","required":true},
             "email": {"dataType":"string","required":true},
-            "type": {"ref":"DailyTaskTypes","required":true},
             "day": {"dataType":"double","required":true},
+            "status": {"ref":"DailyStatus","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressBody": {
         "dataType": "refAlias",
-        "type": {"ref":"DailyTaskProgressBody","validators":{}},
+        "type": {"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgress": {
@@ -872,7 +877,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "earnedPoints": {"dataType":"double","required":true},
-            "earnedAdditionalPoints": {"dataType":"any","required":true},
+            "earnedAdditionalPoints": {"dataType":"double","required":true},
             "pointsPerLike": {"dataType":"double","required":true},
             "pointsPerRetweet": {"dataType":"double","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
@@ -882,6 +887,7 @@ const models: TsoaRoute.Models = {
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
             "json": {"ref":"TaskProgressBody","required":true},
+            "completedAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
             "loyaltyTask": {"ref":"LoyaltyTask","required":true},
             "loyaltyTaskId": {"dataType":"double","required":true},
         },
@@ -943,6 +949,8 @@ const models: TsoaRoute.Models = {
             "shortDescription": {"dataType":"string","required":true},
             "projectDescription": {"dataType":"string","required":true},
             "socialDescription": {"dataType":"string","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
             "loyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProject"},"required":true},
         },
         "additionalProperties": false,
