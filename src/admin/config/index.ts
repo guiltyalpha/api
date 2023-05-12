@@ -225,6 +225,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   BOTOMETER_HEADER_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_MESSAGE_CONSUMPTION_RATE!: string;
 }
 
 export const getConfig = (): ConfigDto => {

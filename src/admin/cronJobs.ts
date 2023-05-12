@@ -20,7 +20,6 @@ const EVERY_12_SECONDS = '*/12 * * * * *';
 const EVERY_5_SECONDS = '*/5 * * * * *';
 
 const EVERY_5_MINUTE = '*/5 * * * *';
-const EVERY_10_SECONDS = '*/10 * * * * *';
 
 const {
   UPDATE_LOYALTY_PROGRESS_PERIOD,
@@ -28,6 +27,7 @@ const {
   LOYALTY_HANDLER_PERIOD,
   SET_AG_TOKENS_AVAILABLE_TO_CLAIM,
   UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD,
+  TWITTER_MESSAGE_CONSUMPTION_RATE,
 } = getConfig();
 
 export const runCronJobs = () => {
@@ -86,7 +86,7 @@ export const runCronJobs = () => {
     setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
   });
 
-  schedule(EVERY_10_SECONDS, async () => {
+  schedule(TWITTER_MESSAGE_CONSUMPTION_RATE, async () => {
     try {
       await handleMessageFromTwitterService();
     } catch (error) {
