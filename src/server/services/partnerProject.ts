@@ -19,6 +19,7 @@ const dataToPartnerProject = (data: CreatePartnerProjectDto, investorId: number)
   project.projectDescription = data.projectDescription || '';
   project.socialDescription = data.socialDescription || ':abbr[]';
   project.investorId = investorId;
+  project.verificationIcon = false;
 
   return project;
 };
