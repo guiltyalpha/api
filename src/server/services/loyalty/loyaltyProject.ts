@@ -274,7 +274,7 @@ export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   questProgressByInvestor: QuestProgress | undefined,
   investorId?: number,
-  taskProgress?: TaskProgress | undefined,
+  taskProgress?: TaskProgress[] | undefined,
   language?: string,
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
@@ -285,6 +285,10 @@ export async function mappingLoyaltyTasks(
             else return aTask.title;
           })
         : aTask.title;
+      const taskProgressOfTask = taskProgress
+        ? taskProgress.find((taskProgress) => taskProgress.loyaltyTaskId === aTask.id)
+        : undefined;
+
       return {
         id: aTask.id,
         title: title,
@@ -293,8 +297,8 @@ export async function mappingLoyaltyTasks(
         endAt: aTask.endAt,
         type: aTask.type,
         isOnboardingTask: isOnboardingTask(aTask),
-        body: await getTasksBody(aTask, investorId, questProgressByInvestor, taskProgress, language),
-        status: getStatus(aTask, questProgressByInvestor, taskProgress),
+        body: await getTasksBody(aTask, investorId, questProgressByInvestor, taskProgressOfTask, language),
+        status: getStatus(aTask, questProgressByInvestor, taskProgressOfTask),
       };
     }),
   );
@@ -365,7 +369,7 @@ function getStatus(
     return LoyaltyTaskStatus.MultipleDone;
   }
 
-  if (task.type === LoyaltyTaskType.Daily) {
+  if (task.type === LoyaltyTaskType.Daily && taskProgress) {
     const lastSubTask = (task.body as DailyTaskBody).subTasks[(task.body as DailyTaskBody).subTasks.length - 1];
     const lastProgressSubTask = (taskProgress?.json as DailyTaskProgressBody[])[
       (taskProgress?.json as DailyTaskProgressBody[]).length - 1
@@ -607,4 +611,3 @@ function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
-
