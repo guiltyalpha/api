@@ -69,6 +69,10 @@ export interface ResponseInvestorProfileDto {
     code: string;
   };
   referralCode: string | null;
+  security: {
+    twoFactorAuth: boolean;
+    phoneNumber: string | null;
+  };
 }
 
 export interface ResponseInvestorReferralDto {
