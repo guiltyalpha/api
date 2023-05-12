@@ -35,10 +35,7 @@ export const loyaltyTaskBodyMapper = async (
   questProgressByInvestor: QuestProgress | undefined,
   taskProgress?: TaskProgress | undefined,
 ) => {
-  const completedTask =
-    loyaltyTask.type === LoyaltyTaskType.Daily
-      ? getCompletedTaskFromQuestProgress(loyaltyTask, taskProgress)
-      : getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
+  const completedTask = getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
@@ -70,7 +67,7 @@ export const loyaltyTaskBodyMapper = async (
     case LoyaltyTaskType.NativeHolder:
       return onChainTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
     case LoyaltyTaskType.Daily:
-      return dailyTaskBody(loyaltyTask, completedTask as DailyTaskProgressBody[]);
+      return dailyTaskBody(loyaltyTask, taskProgress as TaskProgress);
     default:
       return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
   }
@@ -269,23 +266,26 @@ const onChainTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompleted
   };
 };
 
-const dailyTaskBody = (loyaltyTask: LoyaltyTask, completedSubTasks: DailyTaskProgressBody[]) => {
+const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as DailyTaskBody;
   const body = { ...loyaltyTaskBody };
 
-  body.subTasks = body.subTasks.map((subTask) => {
-    const completedSubTask = completedSubTasks && completedSubTasks.find((completed) => subTask.id === completed.id);
-    if (!completedSubTask)
+  if (taskProgress && loyaltyTask.id === taskProgress.id) {
+    const completedSubTasks = taskProgress.json;
+    body.subTasks = body.subTasks.map((subTask) => {
+      const completedSubTask = completedSubTasks && completedSubTasks.find((completed) => subTask.id === completed.id);
+      if (!completedSubTask)
+        return {
+          ...subTask,
+          status: new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired,
+        };
       return {
         ...subTask,
-        status: new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired,
+        answer: completedSubTask.answer,
+        email: completedSubTask.email,
+        status: completedSubTask.status,
       };
-    return {
-      ...subTask,
-      answer: completedSubTask.answer,
-      email: completedSubTask.email,
-      status: completedSubTask.status,
-    };
-  });
+    });
+  }
   return body;
 };

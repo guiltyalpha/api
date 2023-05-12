@@ -38,7 +38,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
         await enqueueMessage(investorId, loyaltyTaskId);
       } else {
         const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, language);
+        result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
         await enqueueMessage(investorId, loyaltyTaskId);
       }
     } catch (e) {
