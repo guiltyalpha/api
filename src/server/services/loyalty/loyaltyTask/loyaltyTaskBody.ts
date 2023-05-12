@@ -270,7 +270,12 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
   const loyaltyTaskBody = loyaltyTask.body as DailyTaskBody;
   const body = { ...loyaltyTaskBody };
 
-  if (taskProgress && loyaltyTask.id === taskProgress.id) {
+  body.subTasks = body.subTasks.map((subTask) => ({
+    ...subTask,
+    status: new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired,
+  }));
+
+  if (taskProgress && loyaltyTask.id === taskProgress.loyaltyTaskId) {
     const completedSubTasks = taskProgress.json;
     body.subTasks = body.subTasks.map((subTask) => {
       const completedSubTask = completedSubTasks && completedSubTasks.find((completed) => subTask.id === completed.id);

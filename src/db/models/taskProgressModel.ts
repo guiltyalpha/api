@@ -90,7 +90,7 @@ export class TaskProgressModel {
       earnedAdditionalPoints: subTask!.points,
     });
 
-    return taskProgressNew;
+    return await taskProgressNew;
   }
 
   getByInvestorAndProjectId(investorId, loyaltyProjectId): Promise<TaskProgress[] | undefined> {

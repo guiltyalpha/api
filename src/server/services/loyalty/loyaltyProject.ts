@@ -369,25 +369,30 @@ function getStatus(
     return LoyaltyTaskStatus.MultipleDone;
   }
 
-  if (task.type === LoyaltyTaskType.Daily && taskProgress) {
+  if (task.type === LoyaltyTaskType.Daily) {
     const lastSubTask = (task.body as DailyTaskBody).subTasks[(task.body as DailyTaskBody).subTasks.length - 1];
-    const lastProgressSubTask = (taskProgress?.json as DailyTaskProgressBody[])[
-      (taskProgress?.json as DailyTaskProgressBody[]).length - 1
-    ];
 
-    if (
-      (lastProgressSubTask && lastProgressSubTask.id === lastSubTask.id) ||
-      (taskProgress?.json as DailyTaskProgressBody[]).length === (task.body as DailyTaskBody).subTasks.length
-    ) {
-      return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
-        ? LoyaltyTaskStatus.Done
-        : LoyaltyTaskStatus.Expired;
-    }
+    if (taskProgress) {
+      const lastProgressSubTask = (taskProgress?.json as DailyTaskProgressBody[])[
+        (taskProgress?.json as DailyTaskProgressBody[]).length - 1
+      ];
 
-    if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
-      return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
-        ? LoyaltyTaskStatus.Done
-        : LoyaltyTaskStatus.Expired;
+      if (
+        (lastProgressSubTask && lastProgressSubTask.id === lastSubTask.id) ||
+        (taskProgress?.json as DailyTaskProgressBody[]).length === (task.body as DailyTaskBody).subTasks.length
+      ) {
+        return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
+          ? LoyaltyTaskStatus.Done
+          : LoyaltyTaskStatus.Expired;
+      }
+
+      if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
+        return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
+          ? LoyaltyTaskStatus.Done
+          : LoyaltyTaskStatus.Expired;
+      }
+    } else if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
+      return LoyaltyTaskStatus.Expired;
     }
 
     return LoyaltyTaskStatus.Active;
