@@ -847,6 +847,12 @@
 							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
 						},
 						"type": "array"
+					},
+					"partnerProjects": {
+						"items": {
+							"$ref": "#/components/schemas/PartnerProject"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -871,7 +877,8 @@
 					"phoneUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
-					"questCompletedTwitterUnlimitedTasks"
+					"questCompletedTwitterUnlimitedTasks",
+					"partnerProjects"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1537,20 +1544,20 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"DailyTaskTypes": {
-				"enum": [
-					"TikTok",
-					"Instagram"
-				],
-				"type": "string"
-			},
 			"DailyTask": {
 				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string"
 					},
-					"type": {
-						"$ref": "#/components/schemas/DailyTaskTypes"
+					"regex": {
+						"type": "string"
 					},
 					"startAt": {
 						"type": "string",
@@ -1559,13 +1566,20 @@
 					"endAt": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
+					"id",
+					"title",
 					"description",
-					"type",
+					"regex",
 					"startAt",
-					"endAt"
+					"endAt",
+					"points"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2389,33 +2403,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"DailyStatus": {
+				"enum": [
+					"onReview",
+					"confirmed",
+					"rejected",
+					"expired",
+					"active"
+				],
+				"type": "string"
+			},
 			"DailyTaskProgressBody": {
 				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
 					"answer": {
 						"type": "string"
 					},
 					"email": {
 						"type": "string"
 					},
-					"type": {
-						"$ref": "#/components/schemas/DailyTaskTypes"
-					},
 					"day": {
 						"type": "number",
 						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DailyStatus"
 					}
 				},
 				"required": [
+					"id",
 					"answer",
 					"email",
-					"type",
-					"day"
+					"day",
+					"status"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
 			"TaskProgressBody": {
-				"$ref": "#/components/schemas/DailyTaskProgressBody"
+				"items": {
+					"$ref": "#/components/schemas/DailyTaskProgressBody"
+				},
+				"type": "array"
 			},
 			"TaskProgress": {
 				"properties": {
@@ -2427,7 +2459,10 @@
 						"type": "number",
 						"format": "double"
 					},
-					"earnedAdditionalPoints": {},
+					"earnedAdditionalPoints": {
+						"type": "number",
+						"format": "double"
+					},
 					"pointsPerLike": {
 						"type": "number",
 						"format": "double"
@@ -2461,6 +2496,11 @@
 					"json": {
 						"$ref": "#/components/schemas/TaskProgressBody"
 					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
 					"loyaltyTask": {
 						"$ref": "#/components/schemas/LoyaltyTask"
 					},
@@ -2482,6 +2522,7 @@
 					"updatedDate",
 					"createdDate",
 					"json",
+					"completedAt",
 					"loyaltyTask",
 					"loyaltyTaskId"
 				],
@@ -2625,6 +2666,13 @@
 					"socialDescription": {
 						"type": "string"
 					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"loyaltyProjects": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProject"
@@ -2642,6 +2690,8 @@
 					"shortDescription",
 					"projectDescription",
 					"socialDescription",
+					"investor",
+					"investorId",
 					"loyaltyProjects"
 				],
 				"type": "object",
