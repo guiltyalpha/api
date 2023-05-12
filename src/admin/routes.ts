@@ -848,11 +848,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "DailyTaskTypes": {
-        "dataType": "refEnum",
-        "enums": ["TikTok","Instagram"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DailyStatus": {
         "dataType": "refEnum",
         "enums": ["onReview","confirmed","rejected","expired","active"],
@@ -864,7 +859,6 @@ const models: TsoaRoute.Models = {
             "id": {"dataType":"double","required":true},
             "answer": {"dataType":"string","required":true},
             "email": {"dataType":"string","required":true},
-            "type": {"ref":"DailyTaskTypes","required":true},
             "day": {"dataType":"double","required":true},
             "status": {"ref":"DailyStatus","required":true},
         },
