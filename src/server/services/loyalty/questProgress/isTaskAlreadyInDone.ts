@@ -29,7 +29,7 @@ export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: Loyal
     case LoyaltyTaskType.NativeHolder:
       return onChainChecker(progressId, loyaltyTask);
     case LoyaltyTaskType.Daily:
-      return dailyChecker(progressId);
+      return false;
 
     default:
       return defaultChecker(progressId, loyaltyTask);
@@ -75,12 +75,5 @@ const onChainChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask)
     loyaltyTask.id,
   );
 
-  return !!completedTask;
-};
-
-const dailyChecker = async (questProgressId: number) => {
-  const completedTask = await taskProgressModel.findById(questProgressId);
-
-  if (completedTask?.completedAt) return true;
   return !!completedTask;
 };
