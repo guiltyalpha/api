@@ -278,7 +278,7 @@ export async function mappingLoyaltyTasks(
   actualLoyaltyTasks: LoyaltyTask[],
   questProgressByInvestor: QuestProgress | undefined,
   investorId?: number,
-  taskProgress?: TaskProgress | undefined,
+  taskProgress?: TaskProgress[] | undefined,
   language?: string,
 ): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
@@ -289,6 +289,10 @@ export async function mappingLoyaltyTasks(
             else return aTask.title;
           })
         : aTask.title;
+      const taskProgressOfTask = taskProgress
+        ? taskProgress.find((taskProgress) => taskProgress.loyaltyTaskId === aTask.id)
+        : undefined;
+
       return {
         id: aTask.id,
         title: title,
@@ -297,8 +301,8 @@ export async function mappingLoyaltyTasks(
         endAt: aTask.endAt,
         type: aTask.type,
         isOnboardingTask: isOnboardingTask(aTask),
-        body: await getTasksBody(aTask, investorId, questProgressByInvestor, taskProgress, language),
-        status: getStatus(aTask, questProgressByInvestor, taskProgress),
+        body: await getTasksBody(aTask, investorId, questProgressByInvestor, taskProgressOfTask, language),
+        status: getStatus(aTask, questProgressByInvestor, taskProgressOfTask),
       };
     }),
   );
@@ -371,23 +375,28 @@ function getStatus(
 
   if (task.type === LoyaltyTaskType.Daily) {
     const lastSubTask = (task.body as DailyTaskBody).subTasks[(task.body as DailyTaskBody).subTasks.length - 1];
-    const lastProgressSubTask = (taskProgress?.json as DailyTaskProgressBody[])[
-      (taskProgress?.json as DailyTaskProgressBody[]).length - 1
-    ];
 
-    if (
-      (lastProgressSubTask && lastProgressSubTask.id === lastSubTask.id) ||
-      (taskProgress?.json as DailyTaskProgressBody[]).length === (task.body as DailyTaskBody).subTasks.length
-    ) {
-      return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
-        ? LoyaltyTaskStatus.Done
-        : LoyaltyTaskStatus.Expired;
-    }
+    if (taskProgress) {
+      const lastProgressSubTask = (taskProgress?.json as DailyTaskProgressBody[])[
+        (taskProgress?.json as DailyTaskProgressBody[]).length - 1
+      ];
 
-    if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
-      return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
-        ? LoyaltyTaskStatus.Done
-        : LoyaltyTaskStatus.Expired;
+      if (
+        (lastProgressSubTask && lastProgressSubTask.id === lastSubTask.id) ||
+        (taskProgress?.json as DailyTaskProgressBody[]).length === (task.body as DailyTaskBody).subTasks.length
+      ) {
+        return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
+          ? LoyaltyTaskStatus.Done
+          : LoyaltyTaskStatus.Expired;
+      }
+
+      if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
+        return (taskProgress?.json as DailyTaskProgressBody[]).some((subTask) => subTask.status === 'confirmed')
+          ? LoyaltyTaskStatus.Done
+          : LoyaltyTaskStatus.Expired;
+      }
+    } else if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
+      return LoyaltyTaskStatus.Expired;
     }
 
     return LoyaltyTaskStatus.Active;

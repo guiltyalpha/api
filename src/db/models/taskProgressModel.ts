@@ -90,11 +90,11 @@ export class TaskProgressModel {
       earnedAdditionalPoints: subTask!.points,
     });
 
-    return taskProgressNew;
+    return await taskProgressNew;
   }
 
-  getByInvestorAndProjectId(investorId, loyaltyProjectId): Promise<TaskProgress | undefined> {
-    return getRepository(TaskProgress).findOne({
+  getByInvestorAndProjectId(investorId, loyaltyProjectId): Promise<TaskProgress[] | undefined> {
+    return getRepository(TaskProgress).find({
       where: {
         investorId,
         loyaltyProjectId,
@@ -102,6 +102,15 @@ export class TaskProgressModel {
     });
   }
 
+
+  getByInvestorAndTaskId(investorId, loyaltyTaskId): Promise<TaskProgress | undefined> {
+    return getRepository(TaskProgress).findOne({
+      where: {
+        investorId,
+        loyaltyTaskId,
+      },
+    });
+  }
   findById(id: number) {
     return getRepository(TaskProgress).findOne(id);
   }
