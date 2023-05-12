@@ -2401,13 +2401,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"DailyTaskTypes": {
-				"enum": [
-					"TikTok",
-					"Instagram"
-				],
-				"type": "string"
-			},
 			"DailyStatus": {
 				"enum": [
 					"onReview",
@@ -2430,9 +2423,6 @@
 					"email": {
 						"type": "string"
 					},
-					"type": {
-						"$ref": "#/components/schemas/DailyTaskTypes"
-					},
 					"day": {
 						"type": "number",
 						"format": "double"
@@ -2445,7 +2435,6 @@
 					"id",
 					"answer",
 					"email",
-					"type",
 					"day",
 					"status"
 				],
