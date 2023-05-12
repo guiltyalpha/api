@@ -36,10 +36,7 @@ export const loyaltyTaskBodyMapper = async (
   questProgressByInvestor: QuestProgress | undefined,
   taskProgress?: TaskProgress | undefined,
 ) => {
-  const completedTask =
-    loyaltyTask.type === LoyaltyTaskType.Daily
-      ? getCompletedTaskFromQuestProgress(loyaltyTask, taskProgress)
-      : getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
+  const completedTask = getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:

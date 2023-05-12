@@ -788,4 +788,3 @@ function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
-
