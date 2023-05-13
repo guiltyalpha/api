@@ -10,6 +10,8 @@ import { AddReferralDto } from '../types/dto/ReferralDto';
 export const referral = Router();
 
 referral.post('/referral', authMiddleware, async (req, res, next) => {
+  //TODO createProfile + JOINReferral
+  //TODO getReferrerCode
   try {
     const validatedAddReferralDtoData = await bodyValidator(AddReferralDto, req.body);
 

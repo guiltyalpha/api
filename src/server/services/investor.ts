@@ -46,6 +46,8 @@ const $log = logger(__filename);
 
 export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
   const investor = await investorModel.getFullInvestor(investorId);
+
+  //
   const referralInfo = await investorReferralInfoResponce(investor);
 
   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
@@ -310,14 +312,16 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
   const levels = await investorLevelsRuleModel.getAll();
 
   const response = {
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: tokenSotrage.amount,
       currentLevel: defineCurrentLevel(levels, tokenSotrage.amount),
+      //TODO getReferralStats
       referralIncome: tokensStorageHistory
         .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
         .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
     },
     availableReferralIncome: {
+      // TODO getClaimableAmount
       availableToClaim: 0,
     },
   };
@@ -325,6 +329,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
 };
 
 const investorReferralInfoResponce = async (investor: Investor) => {
+  //TODO getReferralProfile + getReferralStats
   const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
     return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
   });

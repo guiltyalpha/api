@@ -2,6 +2,7 @@ import { referralRanksRuleModel } from '../../../db/models/referralRanksRuleMode
 import { referralInfoModel } from '../../../db/models/referralInfoModel';
 
 export const updateReferralRanks = async () => {
+  //TODO updateQuestProfits
   const referralRules = await referralRanksRuleModel.getAll();
   const referralInfos = await referralInfoModel.getAll();
   for (const referralInfo of referralInfos) {

@@ -48,6 +48,7 @@ investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
 
 investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
   try {
+    //TODO gerReferralProfile
     const result = await getInvestorReferralInfo(req['investorId']);
     res.send(result);
   } catch (error) {
