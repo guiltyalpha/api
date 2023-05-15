@@ -37,7 +37,7 @@ export interface ResponseInvestorDto {
   connectedAccounts: ConnectedAccounts;
   referralInfo: {
     code: string;
-    alphaGultyIncome: AlphaGuiltyIncome;
+    alphaGuiltyIncome: AlphaGuiltyIncome;
     alphaLoyaltyIncome: AlphaLoyaltyIncome;
     referralIncomeByMounth: ReferralIncomeByMounth;
     availableReferralIncome: AvailableReferralIncome;
@@ -63,7 +63,7 @@ export interface ResponseInvestorProfileDto {
   connectedAccounts: ConnectedAccounts;
   isAbilityToBeReferrer: boolean;
   referralInfo: {
-    alphaGultyIncome: AlphaGuiltyIncome;
+    alphaGuiltyIncome: AlphaGuiltyIncome;
     alphaLoyaltyIncome: AlphaLoyaltyIncome;
     availableReferralIncome: AvailableReferralIncome;
     code: string;
@@ -90,7 +90,7 @@ interface ConnectedAccounts {
 }
 
 export interface InvestorProfileReferralInfo {
-  alphaGultyIncome: AlphaGuiltyIncome;
+  alphaGuiltyIncome: AlphaGuiltyIncome;
   alphaLoyaltyIncome: AlphaLoyaltyIncome;
   availableReferralIncome: AvailableReferralIncome;
   code: string;

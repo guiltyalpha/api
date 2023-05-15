@@ -314,7 +314,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
   const levels = await investorLevelsRuleModel.getAll();
 
   const response = {
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: tokenSotrage.amount,
       currentLevel: defineCurrentLevel(levels, tokenSotrage.amount),
       referralIncome: tokensStorageHistory
@@ -355,7 +355,7 @@ const investorReferralInfoResponce = async (investor: Investor) => {
   const response = {
     ...referralInfoMock,
     code: investor.referralInfo.code,
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: investor.tokensStorage.amount,
       currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
       levels,
@@ -432,7 +432,7 @@ export const getInvestorProfileReferralInfo = async (investor: Investor): Promis
   });
 
   const response = {
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: investor.tokensStorage.amount,
       currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
       levels,
