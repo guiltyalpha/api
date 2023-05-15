@@ -4,7 +4,7 @@ import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { questProgressModel } from '../../../../db/models';
 import { getQuestProgress } from '../questProgress';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import {DailyTaskBody} from "../../../../shared/types/interfaces/loyalty/tasks";
+import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 
 export const saveTaskProgress = async (investor: Investor, loyaltyTask: LoyaltyTask, requestBody: any) => {
   const taskProgress = await taskProgressModel.findOrCreateTaskProgress(investor.id, loyaltyTask);
@@ -13,7 +13,7 @@ export const saveTaskProgress = async (investor: Investor, loyaltyTask: LoyaltyT
   const taskAlreadyInDone = await isTaskAlreadyInDone(taskProgress.id, requestBody);
   if (taskAlreadyInDone) return taskProgress;
 
-  const updatedTaskProgress = await taskProgressModel.updateOrCreateTaskProgress(investor.id, loyaltyTask, requestBody);
+  await taskProgressModel.updateOrCreateTaskProgress(investor.id, loyaltyTask, requestBody);
 
   if (loyaltyTask.type === LoyaltyTaskType.Daily) {
     const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
