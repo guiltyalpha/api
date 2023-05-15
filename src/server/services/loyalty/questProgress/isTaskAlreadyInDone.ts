@@ -6,8 +6,9 @@ import { suggestionsModel } from '../../../../db/models/suggestionsModel';
 import { questCompletedOnChainTasksModel } from '../../../../db/models/questCompletedOnChainTasks.model';
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models/taskProgressModel';
+import { DailyStatus } from '../../../types/interfaces/loyalty/tasks';
 
-export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: LoyaltyTask) => {
+export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: LoyaltyTask, requestBody?: any) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
       return fulfilledChecker(progressId, loyaltyTask);
@@ -29,7 +30,7 @@ export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: Loyal
     case LoyaltyTaskType.NativeHolder:
       return onChainChecker(progressId, loyaltyTask);
     case LoyaltyTaskType.Daily:
-      return false;
+      return onDailyTaskChecker(progressId, requestBody);
 
     default:
       return defaultChecker(progressId, loyaltyTask);
@@ -76,4 +77,12 @@ const onChainChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask)
   );
 
   return !!completedTask;
+};
+
+const onDailyTaskChecker = async (taskProgressId: number, requestBody: any) => {
+  const taskProgress = await taskProgressModel.findById(taskProgressId);
+
+  if (!taskProgress) return false;
+
+  return taskProgress.json.find((subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id);
 };
