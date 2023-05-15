@@ -34,7 +34,6 @@ export const sendAllCompletedTasksToTwitterService = async () => {
     };
 
     if (
-      completedUnlimitedTask &&
       completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerLike &&
       completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerReTweet
     ) {
