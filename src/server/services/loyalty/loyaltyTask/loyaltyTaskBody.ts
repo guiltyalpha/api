@@ -25,7 +25,8 @@ import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
 import { DailyTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
-import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
+import { DailyStatus } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
+import { DailyTask } from '../../../../admin/types/interfaces/loyalty/tasks';
 
 const config = getConfig();
 
@@ -269,20 +270,21 @@ const onChainTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompleted
 const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as DailyTaskBody;
   const body = { ...loyaltyTaskBody };
+  const getStatusOfSubTask = (subTask: DailyTask) =>
+    new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired;
 
   body.subTasks = body.subTasks.map((subTask) => ({
     ...subTask,
-    status: new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired,
+    status: getStatusOfSubTask(subTask),
   }));
 
   if (taskProgress && loyaltyTask.id === taskProgress.loyaltyTaskId) {
-    const completedSubTasks = taskProgress.json;
     body.subTasks = body.subTasks.map((subTask) => {
-      const completedSubTask = completedSubTasks && completedSubTasks.find((completed) => subTask.id === completed.id);
+      const completedSubTask = taskProgress.json && taskProgress.json.find((completed) => subTask.id === completed.id);
       if (!completedSubTask)
         return {
           ...subTask,
-          status: new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired,
+          status: getStatusOfSubTask(subTask),
         };
       return {
         ...subTask,
