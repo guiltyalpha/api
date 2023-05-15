@@ -147,7 +147,7 @@ export interface DailyTaskBody {
   subTasks: DailyTask[];
 }
 
-interface DailyTask {
+export interface DailyTask {
   id: number;
   title: string;
   description: string;

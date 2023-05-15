@@ -26,7 +26,7 @@ import { DailyTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { DailyStatus } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import { DailyTask } from '../../../../admin/types/interfaces/loyalty/tasks';
+import { DailyTask } from '../../../types/interfaces/loyalty/tasks';
 
 const config = getConfig();
 
