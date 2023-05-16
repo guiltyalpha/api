@@ -1740,7 +1740,7 @@
 						"type": "number",
 						"format": "double"
 					},
-					"complited": {
+					"completed": {
 						"type": "boolean"
 					},
 					"featured": {
@@ -2686,12 +2686,9 @@
 					"name",
 					"logo",
 					"verificationIcon",
-					"localizationId",
 					"shortDescription",
 					"projectDescription",
 					"socialDescription",
-					"investor",
-					"investorId",
 					"loyaltyProjects"
 				],
 				"type": "object",
@@ -7511,6 +7508,9 @@
 					"name": {
 						"type": "string"
 					},
+					"linkTitle": {
+						"type": "string"
+					},
 					"logo": {
 						"type": "string",
 						"nullable": true
@@ -7518,10 +7518,27 @@
 					"verificationIcon": {
 						"type": "boolean",
 						"nullable": true
+					},
+					"localizationId": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"socialDescription": {
+						"type": "string"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
-					"name"
+					"name",
+					"linkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7535,9 +7552,27 @@
 						"type": "string",
 						"nullable": true
 					},
+					"linkTitle": {
+						"type": "string"
+					},
 					"verificationIcon": {
 						"type": "boolean",
 						"nullable": true
+					},
+					"localizationId": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"socialDescription": {
+						"type": "string"
+					},
+					"investorId": {
+						"type": "string"
 					}
 				},
 				"type": "object",
