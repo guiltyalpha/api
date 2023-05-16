@@ -68,12 +68,18 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId: number) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'createLoyaltyProject' });
+  $log.trace({ props: { data, partnerProjectId } }, 'createLoyaltyProject');
+
   const loyaltyProject = await dataToLoyaltyProject(data, partnerProjectId);
   const savedProject = await loyaltyProjectModel.create(loyaltyProject);
   return getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(savedProject.linkTitle));
 };
 
 export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTitle: string) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProject' });
+  $log.trace({ props: { data, linkTitle } }, 'updateLoyaltyProject');
+
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
   if (!loyaltyProject) throw new Error('Project does not exist');

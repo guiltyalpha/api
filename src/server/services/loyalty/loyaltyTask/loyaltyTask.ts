@@ -4,6 +4,10 @@ import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { logger } from '../../logger';
+import * as correlator from 'correlation-id';
+
+const log = logger(__filename);
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.title = data.title;
@@ -181,6 +185,9 @@ export const createLoyaltyTask = async (
   loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
   createTaskDto: CreateLoyaltyTaskDto,
 ) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'createLoyaltyProject' });
+  $log.trace({ props: { loyaltyProjectLinkTitle, createTaskDto } }, 'createLoyaltyProject');
+
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
 
@@ -210,6 +217,9 @@ export const createLoyaltyTask = async (
 };
 
 export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], updateTaskDto: UpdateLoyaltyTaskDto) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyTask' });
+  $log.trace({ props: { loyaltyTaskId, updateTaskDto } }, 'updateLoyaltyTask');
+
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new Error('Task does not exist');
 

@@ -1,8 +1,15 @@
 import { LoyaltyProject } from '../../../db/entity';
 import { rewardModel, tokenAmountModel, tokenModel } from '../../../db/models';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
+import * as correlator from 'correlation-id';
+import { logger } from '../logger';
+
+const log = logger(__filename);
 
 export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyaltyProjectId: LoyaltyProject['id']) => {
+  const $log = log.child({ traceId: correlator.getId(), method: 'createRewards' });
+  $log.trace({ props: { rewards, loyaltyProjectId } }, 'createRewards');
+
   await rewardModel.deleteAllByLoyaltyProjectId(loyaltyProjectId);
 
   for (const reward of rewards) {
