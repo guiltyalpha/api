@@ -7,7 +7,6 @@ export const handleMessageFromTwitterService = async () => {
 
   if (!message) {
     console.log('nothing to consume from twitter service');
-    return;
   } else {
     const questCompletedTwitterUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.patch(
       message.tweetId,
