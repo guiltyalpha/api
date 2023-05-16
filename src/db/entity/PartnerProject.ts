@@ -30,7 +30,7 @@ export class PartnerProject {
     unique: false,
     nullable: true,
   })
-  localizationId!: string;
+  localizationId?: string;
 
   @Column('varchar', {
     unique: false,
@@ -52,9 +52,9 @@ export class PartnerProject {
 
   @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor: Investor;
+  investor?: Investor;
   @Column({ nullable: true })
-  investorId: number;
+  investorId?: number;
 
   @ManyToMany(() => LoyaltyProject, (loyaltyProject) => loyaltyProject.partnerProjects)
   @JoinTable()
