@@ -29,6 +29,57 @@ interface UpdateDailyTask {
 }
 
 export class TaskProgressModel {
+  async findOrCreateTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
+    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
+
+    const taskProgress = await repository.findOne({
+      where: {
+        investorId,
+        loyaltyTaskId: loyaltyTask.id,
+      },
+    });
+
+    if (taskProgress) return taskProgress;
+
+    return await repository.save({
+      investorId,
+      loyaltyTaskId: loyaltyTask.id,
+      loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      json: [],
+      earnedAdditionalPoints: 0,
+    });
+  }
+
+  async completeTask(taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) {
+    const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
+    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
+
+    if (loyaltyTask.type === LoyaltyTaskType.Daily) {
+      (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
+      taskProgress.json.push({
+        ...requestBody,
+        status: DailyStatus.Confirmed,
+      });
+      taskProgress.earnedAdditionalPoints += subTask!.points;
+    }
+
+    if (
+      (taskProgress.loyaltyTask.body as DailyTaskBody).subTasks.length ===
+      taskProgress.json.filter((subTask) => subTask.status === DailyStatus.Confirmed).length
+    ) {
+      taskProgress.completedAt = new Date();
+      taskProgress.earnedPoints = taskProgress.earnedAdditionalPoints;
+    }
+
+    await repository.update(taskProgress.id, {
+      json: taskProgress.json,
+      earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
+      completedAt: taskProgress.completedAt ? taskProgress.completedAt : null,
+      earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
+    });
+    return taskProgress;
+  }
+
   async updateOrCreateTaskProgress(
     investorId: number,
     loyaltyTask: LoyaltyTask,
@@ -102,7 +153,6 @@ export class TaskProgressModel {
     });
   }
 
-
   getByInvestorAndTaskId(investorId, loyaltyTaskId): Promise<TaskProgress | undefined> {
     return getRepository(TaskProgress).findOne({
       where: {
@@ -113,19 +163,6 @@ export class TaskProgressModel {
   }
   findById(id: number) {
     return getRepository(TaskProgress).findOne(id);
-  }
-
-  create({ loyaltyProjectId, loyaltyTaskId, investorId, json }: CreateTaskProgress) {
-    return getRepository(TaskProgress).save({
-      loyaltyProjectId,
-      loyaltyTaskId,
-      investorId,
-      json,
-    });
-  }
-
-  update({ id, json }: UpdateTaskProgress) {
-    return getRepository(TaskProgress).update(id, { json });
   }
 }
 
