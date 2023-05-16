@@ -5,6 +5,11 @@ import { authMiddleware } from '../../middlewares/authValidating';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
 import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardingTasks';
+import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
+import { UpdateLoyaltyTaskDto, UpdateLoyaltyTaskDtoTypes } from '../../types/dto/loyalty/LoyaltyTaskDto';
+import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
+import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
+import { updateLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 
 const { APP_SECRET } = getConfig();
 
@@ -31,6 +36,59 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, asy
     const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, req.body, language);
 
     res.send({ success });
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyTasks.put('/loyalty-tasks/:id', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as UpdateLoyaltyTaskDto;
+
+    const loyaltyTaskId = req.params.id;
+
+    const loyaltyTask = await loyaltyTaskModel.getById(Number(loyaltyTaskId));
+    if (!loyaltyTask) throw new Error('Task does not exist');
+
+    const loyaltyProject = await loyaltyProjectModel.getById(loyaltyTask.loyaltyProjectId);
+    if (!loyaltyProject) throw new Error('Loyalty project does not exist');
+
+    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+    if (!partnerProject) throw new Error('Partner project not found');
+
+    const newLoyaltyTask = await updateLoyaltyTask(Number(loyaltyTaskId), data);
+    res.send(newLoyaltyTask);
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyTasks.delete('/loyalty-tasks/:id', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const loyaltyTaskId = req.params.id;
+
+    const loyaltyTask = await loyaltyTaskModel.getById(Number(loyaltyTaskId));
+    if (!loyaltyTask) throw new Error('Task does not exist');
+
+    const loyaltyProject = await loyaltyProjectModel.getById(loyaltyTask.loyaltyProjectId);
+    if (!loyaltyProject) throw new Error('Loyalty project does not exist');
+
+    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+    if (!partnerProject) throw new Error('Partner project not found');
+
+    await loyaltyTaskModel.delete(Number(loyaltyTaskId));
+
+    res.send({ success: true });
   } catch (error) {
     next(error);
   }

@@ -17,8 +17,14 @@ import {
   VisitLinkLoyaltyTaskBody,
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
-  CompleteOnboardingLoyaltyTaskBody, DailyTaskBody
-} from "./tasks";
+  CompleteOnboardingLoyaltyTaskBody,
+  DailyTaskBody,
+  TokenTaskBody,
+  NFTTaskBody,
+  BlockchainUserTaskBody,
+  ValueHolderTaskBody,
+  NativeHolderTaskBody,
+} from './tasks';
 import { IPagination } from '../common/common.types';
 
 export enum LoyaltyTaskType {
@@ -372,4 +378,9 @@ export type LoyaltyTaskBody =
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
   | CompleteOnboardingLoyaltyTaskBody
+  | TokenTaskBody
+  | NFTTaskBody
+  | BlockchainUserTaskBody
+  | ValueHolderTaskBody
+  | NativeHolderTaskBody
   | DailyTaskBody;

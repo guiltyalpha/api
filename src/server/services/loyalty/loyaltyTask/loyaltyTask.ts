@@ -1,0 +1,246 @@
+import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
+import { loyaltyProjectModel } from '../../../../db/models';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
+import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+
+const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
+  loyaltyTask.title = data.title;
+  loyaltyTask.points = data.points;
+  loyaltyTask.startAt = data.startAt || null;
+  loyaltyTask.endAt = data.endAt || null;
+  loyaltyTask.type = data.type;
+  loyaltyTask.body = bodyMapping(data.type, data);
+
+  return loyaltyTask;
+};
+
+const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
+  return loyaltyTaskMapping(new LoyaltyTask(), createTaskDto);
+};
+
+const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
+  switch (type) {
+    case LoyaltyTaskType.VisitLink:
+    case LoyaltyTaskType.Medium:
+      return {
+        link: data.link,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.ReferralLink:
+      return {
+        redirectLink: data.redirectLink,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.Fulfilled:
+      return {
+        description: data.description,
+        answers: data.answers,
+        languages: data.languages,
+      };
+    case LoyaltyTaskType.FollowTwitter:
+      return {
+        username: data.username,
+        userId: data.userId,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.MentionTwitter:
+      return {
+        mentionUserId: data.mentionUserId,
+        mentionUserName: data.mentionUserName,
+        description: data.description || null,
+        additionalProgram: data.additionalProgram || null,
+      };
+    case LoyaltyTaskType.TweetTwitter:
+      return {
+        tweetText: data.tweetText,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.ReTweetTwitter:
+      return {
+        tweetId: data.tweetId,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.ReTweetQuoteTwitter:
+      return {
+        tweetId: data.tweetId,
+        description: data.description || null,
+        additionalProgram: data.additionalProgram || null,
+      };
+    case LoyaltyTaskType.Suggestion:
+      return {
+        description: data.description,
+      };
+    case LoyaltyTaskType.MultipleSuggestion:
+      return {
+        description: data.description,
+        attempts: data.attempts,
+        pointsPerConfirmed: data.pointsPerConfirmed,
+      };
+    case LoyaltyTaskType.Email:
+      return {
+        description: data.description,
+      };
+    case LoyaltyTaskType.JoinDiscord:
+      return {
+        serverId: data.serverId,
+        inviteLink: data.inviteLink,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.RoleDiscord:
+      return {
+        serverId: data.serverId,
+        roleId: data.roleId,
+        roleName: data.roleName,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.Partner:
+      return {
+        partnerTask: data.partnerTask,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.CheckSpaceTwitter:
+      return {
+        redirectLink: data.redirectLink,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.JoinTelegram:
+      return {
+        description: data.description || null,
+        chatId: data.chatId,
+        inviteLink: data.inviteLink,
+      };
+    case LoyaltyTaskType.SignUp:
+      return {
+        description: data.description,
+        isOnboardingTask: data.isOnboardingTask,
+        onboardingTitle: data.onboardingTitle,
+        onboardingDescription: data.onboardingDescription,
+      };
+    case LoyaltyTaskType.WatchVideo:
+      return {
+        description: data.description,
+        videoId: data.videoId,
+        onboardingTitle: data.onboardingTitle,
+        onboardingDescription: data.onboardingDescription,
+        isOnboardingTask: data.isOnboardingTask,
+      };
+    case LoyaltyTaskType.CompletedOnboarding:
+      return {
+        description: data.description,
+        isOnboardingTask: true,
+        buttonText: data.buttonText,
+        linkTitle: data.linkTitle,
+      };
+    case LoyaltyTaskType.Token:
+      return {
+        description: data.description,
+        address: data.address,
+        minTokenAmount: data.minTokenAmount,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.NFT:
+      return {
+        description: data.description,
+        address: data.address,
+        minTokenAmount: data.minTokenAmount,
+        chainId: data.chainId,
+        standard: data.standard,
+      };
+    case LoyaltyTaskType.BlockchainUser:
+      return {
+        description: data.description,
+        minTransactions: data.minTransactions,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.ValueHolder:
+      return {
+        description: data.description,
+        minUSDValue: data.minUSDValue,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.NativeHolder:
+      return {
+        description: data.description,
+        minValue: data.minValue,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.Daily:
+      return {
+        description: data.description,
+        subTasks: data.subTasks.map((subTask, id) => ({
+          ...subTask,
+          id,
+        })),
+      };
+  }
+};
+
+export const createLoyaltyTask = async (
+  loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
+  createTaskDto: CreateLoyaltyTaskDto,
+) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+  if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
+
+  if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
+    createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
+  }
+
+  if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
+    createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
+  }
+
+  if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
+    const partnerLoyaltyProject = await loyaltyProjectModel.getById(createTaskDto.partnerTask.projectId);
+    if (!partnerLoyaltyProject) throw new Error('Partner project does not exist');
+    createTaskDto.partnerTask.projectLink = partnerLoyaltyProject.linkTitle;
+  }
+  if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
+    createTaskDto.points = 0;
+  }
+
+  const loyaltyTask = dataToLoyaltyTask(createTaskDto);
+  loyaltyTask.loyaltyProjectId = loyaltyProject.id;
+  loyaltyTask.taskProgress = [];
+  const savedLoyaltyTask = await loyaltyTaskModel.create(loyaltyTask);
+
+  return loyaltyTaskModel.getById(savedLoyaltyTask.id);
+};
+
+export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], updateTaskDto: UpdateLoyaltyTaskDto) => {
+  const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
+  if (!loyaltyTask) throw new Error('Task does not exist');
+
+  if (
+    updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
+    !updateTaskDto.mentionUserId &&
+    updateTaskDto.mentionUserName
+  ) {
+    updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.mentionUserName);
+  }
+
+  if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+    updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
+  }
+  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
+    throw new Error(`body doesn't have required fields with this type`);
+
+  const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
+
+  return loyaltyTaskModel.update(updatedLoyaltyTask);
+};
+
+const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
+  if (!updateTaskDto.type) return false;
+
+  let isValidBody = true;
+  const newBody = bodyMapping(updateTaskDto.type, updateTaskDto);
+
+  Object.keys(newBody).forEach((aKey) => {
+    if (newBody[aKey] === undefined) isValidBody = false;
+  });
+
+  return isValidBody;
+};

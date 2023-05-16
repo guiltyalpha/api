@@ -16,7 +16,7 @@ import {
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { userNameValidating } from '../middlewares/usernameValidating';
-import { getInvestorPartnerProjects } from '../services/partnerProject';
+import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';
 
 export const investor = Router();
 
@@ -81,7 +81,6 @@ investor.put('/investor', authMiddleware, userNameValidating, async (req, res, n
 
 investor.put('/claim-referral-tokens', authMiddleware, async (req, res, next) => {
   try {
-    console.log(`req['investorId']`, req['investorId']);
     const response = await claimReferralTokens(req['investorId']);
     res.send(response);
   } catch (err) {

@@ -9,6 +9,7 @@ import {
   investorModel,
   loyaltyProjectModel,
   loyaltyProjectTokensEarnRuleModel,
+  partnerProjectModel,
   questProgressModel,
 } from '../../../db/models';
 import {
@@ -44,8 +45,49 @@ import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import { createRewards } from './rewards';
 
 const log = logger(__filename);
+
+const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId?: number) => {
+  const project = new LoyaltyProject();
+  project.projectName = data.projectName;
+  project.projectDescription = data.projectDescription;
+  project.shortDescription = data.shortDescription;
+  project.socialDescription = data.socialDescription;
+  project.linkTitle = data.linkTitle;
+  project.startAt = data.startAt;
+  project.endAt = data.endAt;
+
+  if (partnerProjectId) {
+    project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
+  }
+
+  return project;
+};
+
+export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId: number) => {
+  const loyaltyProject = await dataToLoyaltyProject(data, partnerProjectId);
+  const savedProject = await loyaltyProjectModel.create(loyaltyProject);
+  return getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(savedProject.linkTitle));
+};
+
+export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTitle: string) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+
+  if (!loyaltyProject) throw new Error('Project does not exist');
+
+  const updatedProject = { ...loyaltyProject, ...data } as LoyaltyProject;
+
+  await loyaltyProjectModel.update(updatedProject);
+
+  if (data.rewards && data.rewards.length) {
+    await createRewards(data.rewards, loyaltyProject.id);
+  }
+
+  return getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(loyaltyProject.linkTitle));
+};
 
 export const getLoyaltyProjects = async (
   investorId: number | undefined,

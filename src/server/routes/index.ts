@@ -26,7 +26,7 @@ import { entry } from './entry';
 import { investor } from './investor';
 import { twoFactorAuth } from './2fa';
 import { resetPassword } from './resetPassword';
-import { partnerProject } from './partnerProjects';
+import { partnerProject } from './loyalty/partnerProjects';
 
 const log = logger(__filename);
 

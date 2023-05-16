@@ -27,6 +27,22 @@ export class LoyaltyTaskModel {
 
     return allLoyaltyTasksByInvestorId;
   }
+
+  async create(loyaltyTask: LoyaltyTask) {
+    return getRepository(LoyaltyTask).save(loyaltyTask);
+  }
+
+  async getById(id: number) {
+    return getRepository(LoyaltyTask).findOne(id);
+  }
+
+  async update(loyaltyTask: LoyaltyTask) {
+    return getRepository(LoyaltyTask).save(loyaltyTask);
+  }
+
+  async delete(id: LoyaltyTask['id']) {
+    return getRepository(LoyaltyTask).delete({ id });
+  }
 }
 
 export const loyaltyTaskModel = new LoyaltyTaskModel();
