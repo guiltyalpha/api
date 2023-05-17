@@ -70,6 +70,10 @@ export interface ResponseInvestorProfileDto {
     loyaltyProjects: LoyaltyProjects[];
     code: string;
   };
+  security: {
+    twoFactorAuth: boolean;
+    phoneNumber: string | null;
+  };
   referralCode: string | null;
 }
 

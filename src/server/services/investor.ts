@@ -9,7 +9,6 @@ import {
   investorLevelsRuleModel,
   investorModel,
   referralInfoModel,
-  referralRanksRuleModel,
   tokensStorageHistoryModel,
   tokensStorageModel,
 } from '../../db/models/';
@@ -19,10 +18,8 @@ import {
   InvestorProfileReferralInfo,
   ReferralByRanksRule,
   ReferralRanksRule,
-  ResponseInvestorDto,
   ResponseInvestorMetaInfoDto,
   ResponseInvestorProfileDto,
-  ResponseInvestorReferralDto,
   UpdateInvestorDto,
 } from '../types/dto/InvestorDto';
 import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
@@ -45,38 +42,38 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 
 const $log = logger(__filename);
 
-export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
-  const investor = await investorModel.getFullInvestor(investorId);
-
-  //
-  const referralInfo = await investorReferralInfoResponse(investor);
-
-  const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
-
-  return {
-    isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
-    analytics_id: investor.analytics_id,
-    referralInfo: referralInfo,
-    wallet: investor.wallet || null,
-    investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: calculateActiveQuests(investor.questProgresses),
-    security: {
-      twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
-      phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
-    },
-    username: investor.username || `default_${investor.id}`, // imposable for new users
-    connectedAccounts: {
-      twitter: investor.twitterTokens?.twitterUsername || null,
-      discord: investor.discordTokens?.discordUsername || null,
-      telegram: investor.telegramUser?.telegramUsername || null,
-      email: investor.emailUser?.email || null,
-    },
-    isReferral: isReferal(investor.referralInfo),
-    referralCode: investor.referralInfo.referrer?.code || null,
-    investorId: investor.id,
-    totalQuests: calculateTotalQuests(investor.questProgresses),
-  };
-};
+// export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
+//   const investor = await investorModel.getFullInvestor(investorId);
+//
+//   //
+//   const referralInfo = await investorReferralInfoResponse(investor);
+//
+//   const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
+//
+//   return {
+//     isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
+//     analytics_id: investor.analytics_id,
+//     referralInfo: referralInfo,
+//     wallet: investor.wallet || null,
+//     investorCreatingTime: new Date(investor.createdAt).getTime(),
+//     activeQuests: calculateActiveQuests(investor.questProgresses),
+//     security: {
+//       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
+//       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
+//     },
+//     username: investor.username || `default_${investor.id}`, // imposable for new users
+//     connectedAccounts: {
+//       twitter: investor.twitterTokens?.twitterUsername || null,
+//       discord: investor.discordTokens?.discordUsername || null,
+//       telegram: investor.telegramUser?.telegramUsername || null,
+//       email: investor.emailUser?.email || null,
+//     },
+//     isReferral: isReferal(investor.referralInfo),
+//     referralCode: investor.referralInfo.referrer?.code || null,
+//     investorId: investor.id,
+//     totalQuests: calculateTotalQuests(investor.questProgresses),
+//   };
+// };
 
 export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseInvestorMetaInfoDto> => {
   const investor = await investorModel.getInvestorMetaInfo(investorId);
