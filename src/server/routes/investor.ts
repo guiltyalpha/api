@@ -3,7 +3,6 @@ import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { sendVerificationCode } from '../services/2fa';
 import {
-  getInvestorInfo,
   updateInvestor,
   claimReferralTokens,
   deleteInvestor,
@@ -20,12 +19,13 @@ import { getInvestorPartnerProjects } from '../services/partnerProject';
 export const investor = Router();
 
 investor.get('/investor', authMiddleware, async (req, res, next) => {
-  try {
-    const result = await getInvestorInfo(req['investorId']);
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
+  res.send({ success: true });
+  // try {
+  //   const result = await getInvestorInfo(req['investorId']);
+  //   res.send(result);
+  // } catch (error) {
+  //   next(error);
+  // }
 });
 
 investor.get('/investor/analytics', authMiddleware, async (req, res, next) => {
