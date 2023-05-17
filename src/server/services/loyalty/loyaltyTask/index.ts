@@ -140,10 +140,9 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
   const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
 
   if (oauth && loyaltyTask) {
-    const message = {
+    const message: any = {
       investorId,
       taskId: loyaltyTaskId,
-      tweetId: oauth.twitterId,
       unlimitedEndAt: loyaltyTask.endAt,
       pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
       pointsPerReTweet: loyaltyTask.body.additionalProgram.pointsPerReTweet,
@@ -156,6 +155,12 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
         },
       },
     };
+
+    if (loyaltyTask.type == 'reTweetQuoteTwitter') {
+      message.tweetId = loyaltyTask.body.tweetId;
+    } else if (loyaltyTask.type == 'reTweetTwitter') {
+      message.tweetId = loyaltyTask.body.tweetId;
+    }
 
     await sendMessage(message);
     return true;
