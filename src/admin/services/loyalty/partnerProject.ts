@@ -7,6 +7,7 @@ import { getConfig } from '../../config';
 const dataToPartnerProject = (data: CreatePartnerProjectDto) => {
   const project = new PartnerProject();
   const config = getConfig();
+  project.linkTitle = data.linkTitle;
   project.logo = data.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
   project.name = data.name;
 
@@ -20,6 +21,11 @@ const dataToPartnerProject = (data: CreatePartnerProjectDto) => {
   if (data.verificationIcon) {
     project.verificationIcon = data.verificationIcon;
   }
+
+  project.shortDescription = data.shortDescription || '';
+  project.projectDescription = data.projectDescription || '';
+  project.socialDescription = data.socialDescription || ':abbr[]';
+  project.localizationId = data.localizationId || '';
 
   return project;
 };
