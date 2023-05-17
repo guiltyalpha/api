@@ -131,12 +131,29 @@ class TwitterApiRequests {
   > {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiUserTimeline}?user_id=${twitterId}&count=200&include_rts=true`,
+        `https://api.twitter.com/2/users/${twitterId}/tweets?tweet.fields=created_at,entities,referenced_tweets`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
+
+          const result = JSON.parse(data.toString());
+          const timeline = result.data.map((tweet) => ({
+            id_str: tweet.id,
+            created_at: tweet.created_at,
+            quoted_status_id_str: tweet.referenced_tweets?.[0]?.id,
+            entities: {
+              user_mentions:
+                tweet.entities?.mentions?.map((mention) => ({
+                  id_str: mention.id,
+                  screen_name: mention.username,
+                })) || [],
+            },
+            user: { id_str: tweet.author_id },
+            retweeted: tweet.referenced_tweets?.some((rt) => rt.type === 'retweeted'),
+            in_reply_to_user_id_str: tweet.in_reply_to_user_id || '',
+          }));
+          resolve(timeline);
         },
       );
     });
