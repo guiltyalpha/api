@@ -199,6 +199,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TWITTER_SERVICE_RABBITMQ_QUEUE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFERRAL_SERVICE_HOST: string;
 }
 
 export const getConfig = (): ConfigDto => {
