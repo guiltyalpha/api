@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
-import { ReferralByRanksRule, ReferralRanksRule } from '../../types/dto/InvestorDto';
 
 const config = getConfig();
 export const getReferralProfile = async (investorId: number) => {
