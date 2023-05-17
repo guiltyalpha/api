@@ -54,11 +54,17 @@ export class InvestorModel {
   getInvestorMetaInfo(investorId: number) {
     return getRepository(Investor)
       .createQueryBuilder('investor')
-      .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
-      .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
+      .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
+      .leftJoinAndSelect('questProgresses.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
       .leftJoinAndSelect('questProgresses.loyaltyProject', 'progressLoyaltyProject')
-      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
+      .leftJoinAndSelect('progressLoyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
+      .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
+      .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
+      .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }
@@ -91,10 +97,6 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
       .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
-      .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
-      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
-      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
-      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }

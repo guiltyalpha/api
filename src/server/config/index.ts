@@ -205,6 +205,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   COMPLETED_TASKS_RABBITMQ_QUEUE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFERRAL_SERVICE_HOST: string;
 }
 
 export const getConfig = (): ConfigDto => {
