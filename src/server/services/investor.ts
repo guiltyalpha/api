@@ -107,7 +107,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       telegram: investor.telegramUser?.telegramUsername || null,
       email: investor.emailUser?.email || null,
     },
-    referralCode: investor.referralInfo.referrer?.code || null,
+    referralCode: referralInfo.code,
     referralInfo: referralInfo,
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
