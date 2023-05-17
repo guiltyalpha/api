@@ -39,10 +39,10 @@ export interface ResponseInvestorDto {
     code: string;
     alphaGuiltyIncome: AlphaGuiltyIncome;
     alphaLoyaltyIncome: AlphaLoyaltyIncome;
-    referralIncomeByMounth: ReferralIncomeByMounth;
+    referralIncomeByMonth: ReferralProfitByMonth;
     availableReferralIncome: AvailableReferralIncome;
     currentReferralRank: CurrentReferralRank;
-    monthlyReferralVolume: MonthlyReferralVolume;
+    monthlyReferralVolume: ReferralProfit;
   };
 }
 
@@ -63,22 +63,24 @@ export interface ResponseInvestorProfileDto {
   connectedAccounts: ConnectedAccounts;
   isAbilityToBeReferrer: boolean;
   referralInfo: {
-    alphaGuiltyIncome: AlphaGuiltyIncome;
-    alphaLoyaltyIncome: AlphaLoyaltyIncome;
-    availableReferralIncome: AvailableReferralIncome;
+    levels: Level[];
+    referralProfit: number;
+    claimableReferralProfit: number;
+    questProfit: number;
+    loyaltyProjects: LoyaltyProjects[];
     code: string;
   };
-  referralCode: string | null;
   security: {
     twoFactorAuth: boolean;
     phoneNumber: string | null;
   };
+  referralCode: string | null;
 }
 
 export interface ResponseInvestorReferralDto {
-  referralIncomeByMounth: ReferralIncomeByMounth;
+  referralProfitByMonth: ReferralProfitByMonth;
   currentReferralRank: CurrentReferralRank;
-  monthlyReferralVolume: MonthlyReferralVolume;
+  referralProfit: ReferralProfit;
   code: string;
 }
 
@@ -90,30 +92,31 @@ interface ConnectedAccounts {
 }
 
 export interface InvestorProfileReferralInfo {
-  alphaGuiltyIncome: AlphaGuiltyIncome;
-  alphaLoyaltyIncome: AlphaLoyaltyIncome;
-  availableReferralIncome: AvailableReferralIncome;
+  levels: Level[];
+  referralProfit: number;
+  claimableReferralProfit: number;
+  questProfit: number;
+  loyaltyProjects: LoyaltyProjects[];
   code: string;
 }
 
-interface ReferralIncomeByMounth {
-  avarageByMounth: number;
-  referralIncomeByMounth: ReferralInfoHistory[];
+interface ReferralProfitByMonth {
+  averageByMonth: number; // средний профит в месяц за последние 12 месяцев
+  referralProfitByMonth: ReferralInfoHistory[]; // профит за месяц в течение последних 12 месяцев
 }
 
 interface CurrentReferralRank {
   currentRank: ReferralRanksRule;
   nextRanks: ReferralRanksRule[];
-  referralRankReachedVolume: number;
-  volumeForNextRank: number;
+  groupVolume: number;
+  groupVolumeForNextRank: number;
 }
 
-interface MonthlyReferralVolume {
-  monthlyReferralVolume: number;
-  referralTotal: number;
-  ranksTotal: number;
-  currentProfit: number;
-  monthlyGroupVolume: number;
+interface ReferralProfit {
+  referralProfit: number;
+  referralsCount: number;
+  referralsRanksCount: number;
+  groupVolume: number;
   referralsByRanks: ReferralByRanksRule[];
 }
 
@@ -169,5 +172,5 @@ export interface ReferralRanksRule {
 export interface ReferralByRanksRule {
   name: string;
   total: number;
-  gropVolume: number;
+  groupVolume: number;
 }
