@@ -170,12 +170,16 @@ class TwitterApiRequests {
   > {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiTweetReTweet}/${tweetId}.json?&count=100`,
+        `https://api.twitter.com/2/tweets/${tweetId}/retweeted_by`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
+          const result = JSON.parse(data.toString());
+          const retweets = result.data.map((retweet) => ({
+            user: { id_str: retweet.id },
+          }));
+          resolve(retweets);
         },
       );
     });
@@ -273,12 +277,14 @@ class TwitterApiRequests {
   }> {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiTweetSearch}?q=%40${accountName}&count=100`,
+        `https://api.twitter.com/2/tweets/search/recent?query=${accountName}&max_results=100`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
+          const result = JSON.parse(data.toString());
+
+          resolve({ statuses: result.data });
         },
       );
     });
