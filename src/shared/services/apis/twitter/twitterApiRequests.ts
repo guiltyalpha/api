@@ -66,13 +66,15 @@ class TwitterApiRequests {
     oauthAccessTokenSecret: string,
     twitterId: string,
   ): Promise<{
-    users: {
-      screen_name: string;
+    data: {
+      id: string;
+      name: string;
+      username: string;
     }[];
   }> {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiFriendsList}?user_id=${twitterId}&count=200`,
+        `https://api.twitter.com/2/users/${twitterId}/following?max_results=200`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
@@ -88,11 +90,15 @@ class TwitterApiRequests {
     oauthAccessTokenSecret: string,
     twitterId: string,
   ): Promise<{
-    ids: string[];
+    data: {
+      id: string;
+      name: string;
+      username: string;
+    }[];
   }> {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiFriendsIds}?user_id=${twitterId}&count=5000&stringify_ids=true`,
+        `https://api.twitter.com/2/users/${twitterId}/following?max_results=200`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {

@@ -31,8 +31,8 @@ class TwitterApiService {
         oauthAccessTokenSecret,
         twitterId,
       );
-      return result.users.map((aUser) => {
-        return { username: aUser.screen_name };
+      return result.data.map((aUser) => {
+        return { username: aUser.username };
       });
     } catch (error) {
       log.error(error, 'Error twitter api get friends');
@@ -44,7 +44,7 @@ class TwitterApiService {
     const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchFollowersIds(oauthAccessToken, oauthAccessTokenSecret, twitterId);
-      return result.ids;
+      return result.data.map((aUser) => aUser.id);
     } catch (error) {
       log.error(error, 'Error twitter api get Followers Ids');
       return [];
