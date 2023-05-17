@@ -5,7 +5,7 @@ import { ReferralByRanksRule, ReferralRanksRule } from '../../types/dto/Investor
 const config = getConfig();
 export const getReferralProfile = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
-    investorId,
+    investor_id: investorId,
     fields: ['available_to_claim', 'referral_level'],
   });
   const result = await response.data;
@@ -51,13 +51,17 @@ export const getReferralStats = async (investorId: number) => {
     return acc + item.referrals_count;
   });
 
+  const profile = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
+    investor_id: investorId,
+    fields: ['group_volume', 'referral_code'],
+  });
+
   return {
     ReferralProfit: {
       referralProfit: response.data.referral_profit,
       referralsCount,
       referralsRanksCount: response.data.referral_statistics.length,
-      //TODO from referralProfile
-      //groupVolume: response.data
+      groupVolume: profile.data.group_volume,
       referralsByRanks: response.data.referral_statistics,
     },
     CurrentReferralRank: {
@@ -66,8 +70,7 @@ export const getReferralStats = async (investorId: number) => {
         levelPercentage: response.data.referral_level_percentage,
       },
       nextRanks: response.data.next_levels,
-      //TODO from referralProfile
-      //   groupVolume: number;
+      groupVolume: profile.data.group_volume,
       groupVolumeForNextRank: response.data.current_level.max_value,
     },
     ReferralProfitByMonth: {
@@ -75,8 +78,7 @@ export const getReferralStats = async (investorId: number) => {
       //   referralProfitByMonth: ReferralInfoHistory[]; // профит за месяц в течение последних 12 месяцев
     },
     // referralProfit: ReferralProfit;
-    //TODO for getReferrerProfile
-    //code: response.data.
+    code: profile.data.referral_code,
   };
 };
 
