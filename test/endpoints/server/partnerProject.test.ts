@@ -8,6 +8,9 @@ import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../assets/loya
 import { testWallet } from '../../assets/authToken';
 import { earnedPoints, loyaltyProjectProgressTemplate } from '../../assets/referral/loyaltyProjectsProgreses';
 import { server } from '../../../src/server/app';
+import { getConfig } from '../../../src/server/config';
+import { sign } from 'jsonwebtoken';
+import { constants } from '../../../src/server/config/constants';
 
 describe('test server partner projects endpoint', () => {
   let connection: Connection;
@@ -33,16 +36,20 @@ describe('test server partner projects endpoint', () => {
   });
 
   test('test partnerProject response', async () => {
-    const partner = await db.save<PartnerProject>(PartnerProject, { ...projectPartner, linkTitle: 'test' });
+    const investor = await db.save<Investor>(Investor, {
+      wallet: testWallet,
+      username: 'testUsername',
+    });
+
+    const partner = await db.save<PartnerProject>(PartnerProject, {
+      ...projectPartner,
+      linkTitle: 'test',
+      investorId: investor.id,
+    });
 
     const activeLoyaltyProject = await db.save<LoyaltyProject>(LoyaltyProject, {
       ...createLoyaltyProject(AssetLoyaltyProjectType.Active, [partner]),
       id: 1,
-    });
-
-    const investor = await db.save<Investor>(Investor, {
-      wallet: testWallet,
-      username: 'testUsername',
     });
 
     await db.save<QuestProgress>(
@@ -51,6 +58,32 @@ describe('test server partner projects endpoint', () => {
     );
 
     const res = await request(server).get(`/api/partner-projects/${partner.linkTitle}`);
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  test('test partnerProject update endpoint', async () => {
+    const { APP_SECRET } = getConfig();
+
+    const investor = await db.save<Investor>(Investor, {
+      username: 'testUsername1',
+    });
+    const investorToken = sign({ investorId: investor.id }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn });
+
+    const partner = await db.save<PartnerProject>(PartnerProject, {
+      ...projectPartner,
+      linkTitle: 'test1',
+      investorId: investor.id,
+    });
+
+    const res = await request(server)
+      .put(`/api/partner-projects/${partner.linkTitle}`)
+      .set('Authorization', `bearer' ` + investorToken)
+      .send({
+        shortDescription: 'test',
+        projectDescription: 'test',
+        name: 'test',
+      });
 
     expect(res.statusCode).toBe(200);
   });

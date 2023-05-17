@@ -1,5 +1,6 @@
-import { Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { LoyaltyProject } from './LoyaltyProject';
+import { Investor } from './Investor';
 
 @Entity()
 export class PartnerProject {
@@ -29,7 +30,7 @@ export class PartnerProject {
     unique: false,
     nullable: true,
   })
-  localizationId!: string;
+  localizationId?: string;
 
   @Column('varchar', {
     unique: false,
@@ -48,6 +49,12 @@ export class PartnerProject {
     default: '',
   })
   socialDescription!: string;
+
+  @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
+  @JoinColumn()
+  investor?: Investor;
+  @Column({ nullable: true })
+  investorId?: number;
 
   @ManyToMany(() => LoyaltyProject, (loyaltyProject) => loyaltyProject.partnerProjects)
   @JoinTable()

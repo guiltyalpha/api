@@ -6,6 +6,7 @@ import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { Suggestion } from './Suggestion';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
+import { TaskProgress } from './TaskProgress';
 
 @Entity()
 export class LoyaltyTask {
@@ -59,4 +60,7 @@ export class LoyaltyTask {
 
   @OneToMany(() => QuestCompletedOnChainTasks, (s) => s.questProgress)
   questCompletedOnChainTasks?: QuestCompletedOnChainTasks[];
+
+  @OneToMany(() => TaskProgress, (s) => s.investor, { onDelete: 'CASCADE' })
+  taskProgress?: TaskProgress[];
 }

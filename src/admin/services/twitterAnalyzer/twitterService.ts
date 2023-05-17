@@ -5,23 +5,27 @@ import { questCompletedTwitterUnlimitedTasksModel } from '../../../db/models/que
 export const handleMessageFromTwitterService = async () => {
   const message = await pullMessage();
 
-  const questCompletedTwitterUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.patch(
-    message.tweetId,
-    message.loyaltyTaskId,
-    message.investorId,
-    {
-      unlimitedEarnedPoints: message.unlimitedEarnedPoints,
-      unlimitedLikesCount: message.unlimitedLikesCount,
-      unlimitedReTweetsCount: message.unlimitedReTweetsCount,
-    },
-  );
-
-  if (questCompletedTwitterUnlimitedTask) {
-    await questProgressModel.setEarnedPoints(
-      questCompletedTwitterUnlimitedTask.id,
-      questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
-    );
+  if (!message) {
+    console.log('nothing to consume from twitter service');
   } else {
-    throw new Error('Error while consuming message from twitter service');
+    const questCompletedTwitterUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.patch(
+      message.tweetId,
+      message.taskId,
+      message.investorId,
+      {
+        unlimitedEarnedPoints: message.score,
+        unlimitedLikesCount: message.likesCount,
+        unlimitedReTweetsCount: message.reTweetCount,
+      },
+    );
+
+    if (questCompletedTwitterUnlimitedTask) {
+      await questProgressModel.setEarnedPoints(
+        questCompletedTwitterUnlimitedTask.questProgressId,
+        questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
+      );
+    } else {
+      throw new Error('Error while consuming message from twitter service');
+    }
   }
 };

@@ -112,6 +112,10 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     },
     referralCode: investor.referralInfo.referrer?.code || null,
     referralInfo: referralInfo,
+    security: {
+      twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
+      phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
+    },
   };
 };
 
@@ -356,7 +360,7 @@ const investorReferralInfoResponse = async (investor: Investor) => {
   const response = {
     ...referralInfoMock,
     code: investor.referralInfo.code,
-    alphaGultyIncome: {
+    alphaGuiltyIncome: {
       totalTokens: investor.tokensStorage.amount,
       currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
       levels,

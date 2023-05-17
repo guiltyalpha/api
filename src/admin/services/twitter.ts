@@ -25,7 +25,7 @@ export const sendAllCompletedTasksToTwitterService = async () => {
 
     const message = {
       investorId: completedUnlimitedTask.investorId,
-      loyaltyTaskId: completedUnlimitedTask.loyaltyTaskId,
+      taskId: completedUnlimitedTask.loyaltyTaskId,
       tweetId: completedUnlimitedTask.tweetId,
       unlimitedEndAt: completedUnlimitedTask.unlimitedEndAt,
       pointsPerLike: 1,
@@ -42,7 +42,7 @@ export const sendAllCompletedTasksToTwitterService = async () => {
       message.pointsPerReTweet = completedUnlimitedTask?.loyaltyTask?.body?.additionalProgram?.pointsPerReTweet;
     }
 
-    await sendMessage({ message });
+    await sendMessage(message);
   }
 
   return {

@@ -847,6 +847,12 @@
 							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
 						},
 						"type": "array"
+					},
+					"partnerProjects": {
+						"items": {
+							"$ref": "#/components/schemas/PartnerProject"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -871,7 +877,8 @@
 					"phoneUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
-					"questCompletedTwitterUnlimitedTasks"
+					"questCompletedTwitterUnlimitedTasks",
+					"partnerProjects"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -953,7 +960,8 @@
 					"nft",
 					"blockchainUser",
 					"valueHolder",
-					"nativeHolder"
+					"nativeHolder",
+					"daily"
 				],
 				"type": "string"
 			},
@@ -1536,6 +1544,65 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"DailyTask": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"regex": {
+						"type": "string"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"description",
+					"regex",
+					"startAt",
+					"endAt",
+					"points"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DailyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"subTasks": {
+						"items": {
+							"$ref": "#/components/schemas/DailyTask"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"description",
+					"subTasks"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1609,6 +1676,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/NativeHolderTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/DailyTaskBody"
 					}
 				]
 			},
@@ -1670,7 +1740,7 @@
 						"type": "number",
 						"format": "double"
 					},
-					"complited": {
+					"completed": {
 						"type": "boolean"
 					},
 					"featured": {
@@ -1821,6 +1891,12 @@
 					"questCompletedOnChainTasks": {
 						"items": {
 							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
+						},
+						"type": "array"
+					},
+					"taskProgress": {
+						"items": {
+							"$ref": "#/components/schemas/TaskProgress"
 						},
 						"type": "array"
 					}
@@ -2327,6 +2403,132 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"DailyStatus": {
+				"enum": [
+					"onReview",
+					"confirmed",
+					"rejected",
+					"expired",
+					"active"
+				],
+				"type": "string"
+			},
+			"DailyTaskProgressBody": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"answer": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"day": {
+						"type": "number",
+						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/DailyStatus"
+					}
+				},
+				"required": [
+					"id",
+					"answer",
+					"email",
+					"day",
+					"status"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TaskProgressBody": {
+				"items": {
+					"$ref": "#/components/schemas/DailyTaskProgressBody"
+				},
+				"type": "array"
+			},
+			"TaskProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedAdditionalPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerLike": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsPerRetweet": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"json": {
+						"$ref": "#/components/schemas/TaskProgressBody"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"earnedAdditionalPoints",
+					"pointsPerLike",
+					"pointsPerRetweet",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"updatedDate",
+					"createdDate",
+					"json",
+					"completedAt",
+					"loyaltyTask",
+					"loyaltyTaskId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TokensStorageHistoryTypes": {
 				"enum": [
 					"loyaltyProject",
@@ -2464,6 +2666,13 @@
 					"socialDescription": {
 						"type": "string"
 					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"loyaltyProjects": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProject"
@@ -2477,7 +2686,6 @@
 					"name",
 					"logo",
 					"verificationIcon",
-					"localizationId",
 					"shortDescription",
 					"projectDescription",
 					"socialDescription",
@@ -5800,6 +6008,58 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Daily": {
+				"enum": [
+					"daily"
+				],
+				"type": "string"
+			},
+			"CreateDailyTasksDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
+					},
+					"description": {
+						"type": "string"
+					},
+					"subTasks": {
+						"items": {},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"subTasks"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -5876,6 +6136,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateWatchVideoLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateDailyTasksDto"
 					}
 				]
 			},
@@ -7112,6 +7375,52 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateDailyTasksDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
+					},
+					"description": {
+						"type": "string"
+					},
+					"subTasks": {
+						"items": {},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"subTasks"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7188,12 +7497,18 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateDailyTasksDto"
 					}
 				]
 			},
 			"CreatePartnerProjectDto": {
 				"properties": {
 					"name": {
+						"type": "string"
+					},
+					"linkTitle": {
 						"type": "string"
 					},
 					"logo": {
@@ -7203,10 +7518,27 @@
 					"verificationIcon": {
 						"type": "boolean",
 						"nullable": true
+					},
+					"localizationId": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"socialDescription": {
+						"type": "string"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
-					"name"
+					"name",
+					"linkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7220,9 +7552,27 @@
 						"type": "string",
 						"nullable": true
 					},
+					"linkTitle": {
+						"type": "string"
+					},
 					"verificationIcon": {
 						"type": "boolean",
 						"nullable": true
+					},
+					"localizationId": {
+						"type": "string"
+					},
+					"shortDescription": {
+						"type": "string"
+					},
+					"projectDescription": {
+						"type": "string"
+					},
+					"socialDescription": {
+						"type": "string"
+					},
+					"investorId": {
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -11295,6 +11645,52 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"subTasks": {
+														"items": {
+															"$ref": "#/components/schemas/DailyTask"
+														},
+														"type": "array"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"subTasks",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -12530,6 +12926,52 @@
 												"linkTitle",
 												"buttonText",
 												"isOnboardingTask",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"subTasks": {
+													"items": {
+														"$ref": "#/components/schemas/DailyTask"
+													},
+													"type": "array"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"subTasks",
 												"description"
 											],
 											"type": "object"

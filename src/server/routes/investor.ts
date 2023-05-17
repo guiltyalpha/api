@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import axios from 'axios';
 import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { sendVerificationCode } from '../services/2fa';
@@ -16,6 +15,7 @@ import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
 import { userNameValidating } from '../middlewares/usernameValidating';
 import { getReferralStats } from '../services/referral/referralProfile';
+import { getInvestorPartnerProjects } from '../services/partnerProject';
 
 export const investor = Router();
 
@@ -49,6 +49,18 @@ investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
 investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
   try {
     const result = await getReferralStats(req['investorId']);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+investor.get('/investor/partner-projects', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const result = await getInvestorPartnerProjects(investorId);
+
     res.send(result);
   } catch (error) {
     next(error);

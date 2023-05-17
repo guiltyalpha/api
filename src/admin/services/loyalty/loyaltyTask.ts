@@ -168,6 +168,14 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         minValue: data.minValue,
         chainId: data.chainId,
       };
+    case LoyaltyTaskType.Daily:
+      return {
+        description: data.description,
+        subTasks: data.subTasks.map((subTask, id) => ({
+          ...subTask,
+          id,
+        })),
+      };
   }
 };
 
@@ -196,9 +204,9 @@ export const createLoyaltyTask = async (
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
   loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
+  loyaltyTask.taskProgress = [];
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
 
-  console.log(loyaltyTask);
   return { taskId: savedLoyaltyProject.id, localizationId: loyaltyTask.localizationId };
 };
 

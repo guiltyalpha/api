@@ -27,6 +27,7 @@ import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
+import { PartnerProject } from './PartnerProject';
 
 @Entity()
 export class Investor {
@@ -112,4 +113,7 @@ export class Investor {
 
   @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (tfa) => tfa.investor)
   questCompletedTwitterUnlimitedTasks!: QuestCompletedTwitterUnlimitedTasks[];
+
+  @OneToMany(() => PartnerProject, (partnerProject) => partnerProject.investor)
+  partnerProjects!: PartnerProject[];
 }

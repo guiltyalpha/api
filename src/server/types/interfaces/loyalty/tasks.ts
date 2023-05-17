@@ -141,3 +141,34 @@ export interface NativeHolderTaskBody {
   minValue: number;
   chainId: Networks;
 }
+
+export interface DailyTaskBody {
+  description: string;
+  subTasks: DailyTask[];
+}
+
+export interface DailyTask {
+  id: number;
+  title: string;
+  description: string;
+  regex: string;
+  startAt: Date;
+  endAt: Date;
+  points: number;
+}
+
+export interface DailyTaskProgressBody {
+  id: number;
+  answer: string;
+  email: string;
+  day: number;
+  status: DailyStatus;
+}
+
+export enum DailyStatus {
+  OnReview = 'onReview',
+  Confirmed = 'confirmed',
+  Rejected = 'rejected',
+  Expired = 'expired',
+  Active = 'active',
+}
