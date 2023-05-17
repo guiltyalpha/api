@@ -96,11 +96,11 @@ export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseI
 export const getInvestorProfileInfo = async (investorId: number): Promise<ResponseInvestorProfileDto> => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
   const referralInfo = await getInvestorProfileReferralInfo(investor);
-
-  const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
+  //return referralInfo.referrals.length === 0 && !referralInfo.referrer;
+  //const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
   return {
-    isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
+    isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt),
     connectedAccounts: {
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
