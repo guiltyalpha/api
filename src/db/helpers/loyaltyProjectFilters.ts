@@ -22,10 +22,11 @@ const getStatusesParams = (investorId?: number | null) => ({
 
 const SORT_COEFFICIENT_QUERY = `(
   CASE
-    WHEN (${STATUSES_QUERY} = :active OR ${STATUSES_QUERY} = :participating) THEN 10000000000 + (CASE WHEN (loyaltyProject.endAt IS NULL) THEN 0 ELSE (SELECT EXTRACT(EPOCH FROM loyaltyProject.endAt)) END) - (SELECT EXTRACT(EPOCH FROM NOW()))
-    WHEN (${STATUSES_QUERY} = :soon AND loyaltyProject.startAt IS NOT NULL) THEN 20000000000 + (SELECT EXTRACT(EPOCH FROM loyaltyProject.startAt))
-    WHEN (${STATUSES_QUERY} = :soon AND loyaltyProject.startAt IS NULL) THEN 30000000000 + loyaltyProject.id
-    WHEN (${STATUSES_QUERY} = :expired) THEN 40000000000 - (SELECT EXTRACT(EPOCH FROM loyaltyProject.endAt))
+    WHEN (loyaltyProject.sortOrder IS NOT NULL) THEN 10000000000 + loyaltyProject.sortOrder
+    WHEN (${STATUSES_QUERY} = :active OR ${STATUSES_QUERY} = :participating) THEN 20000000000 + (CASE WHEN (loyaltyProject.endAt IS NULL) THEN 0 ELSE (SELECT EXTRACT(EPOCH FROM loyaltyProject.endAt)) END) - (SELECT EXTRACT(EPOCH FROM NOW()))
+    WHEN (${STATUSES_QUERY} = :soon AND loyaltyProject.startAt IS NOT NULL) THEN 30000000000 + (SELECT EXTRACT(EPOCH FROM loyaltyProject.startAt))
+    WHEN (${STATUSES_QUERY} = :soon AND loyaltyProject.startAt IS NULL) THEN 40000000000 + loyaltyProject.id
+    WHEN (${STATUSES_QUERY} = :expired) THEN 50000000000 - (SELECT EXTRACT(EPOCH FROM loyaltyProject.endAt))
     ELSE 50000000000
   END
 )`;
@@ -181,8 +182,7 @@ export const sort = ({
   request
     .setParameters(getStatusesParams(investorId))
     .addSelect(SORT_COEFFICIENT_QUERY, 'custom_sort_order')
-    .orderBy('custom_sort_order', 'ASC')
-    .addOrderBy('loyaltyProject.sortOrder', 'ASC');
+    .orderBy('custom_sort_order', 'ASC');
 };
 
 export const paginate = ({ request, page }: { request: SelectQueryBuilder<LoyaltyProject>; page: number }) => {
