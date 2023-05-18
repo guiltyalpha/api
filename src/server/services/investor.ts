@@ -77,7 +77,12 @@ const $log = logger(__filename);
 export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseInvestorMetaInfoDto> => {
   const investor = await investorModel.getInvestorMetaInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
-  const referralCode = await getReferrerCode(investor.id);
+  let referralCode = null;
+  try {
+    referralCode = await getReferrerCode(investor.id);
+  } catch (e) {
+    $log.error('Failed in getInvestorMetaInfo.referralCode => ', e);
+  }
   return {
     analytics_id: investor.analytics_id,
     wallet: investor.wallet || null,
