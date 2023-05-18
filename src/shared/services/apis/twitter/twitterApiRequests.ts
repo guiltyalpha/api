@@ -61,31 +61,7 @@ class TwitterApiRequests {
     });
   }
 
-  fetchFollowersUsername(
-    oauthAccessToken: string,
-    oauthAccessTokenSecret: string,
-    twitterId: string,
-  ): Promise<{
-    data: {
-      id: string;
-      name: string;
-      username: string;
-    }[];
-  }> {
-    return new Promise((resolve, reject) => {
-      this.oauthConsumer.get(
-        `https://api.twitter.com/2/users/${twitterId}/following?max_results=200`,
-        oauthAccessToken,
-        oauthAccessTokenSecret,
-        (error, data, res) => {
-          if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
-        },
-      );
-    });
-  }
-
-  fetchFollowersIds(
+  fetchFollowers(
     oauthAccessToken: string,
     oauthAccessTokenSecret: string,
     twitterId: string,

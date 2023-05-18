@@ -156,9 +156,7 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       },
     };
 
-    if (loyaltyTask.type == 'reTweetQuoteTwitter') {
-      message.tweetId = loyaltyTask.body.tweetId;
-    } else if (loyaltyTask.type == 'reTweetTwitter') {
+    if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'reTweetTwitter') {
       message.tweetId = loyaltyTask.body.tweetId;
     }
 
