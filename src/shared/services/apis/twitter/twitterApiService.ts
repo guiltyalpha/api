@@ -26,11 +26,7 @@ class TwitterApiService {
   async fetchFollowersUsername(investorId: number) {
     const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
-      const result = await twitterApiRequests.fetchFollowersUsername(
-        oauthAccessToken,
-        oauthAccessTokenSecret,
-        twitterId,
-      );
+      const result = await twitterApiRequests.fetchFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result.data.map((aUser) => {
         return { username: aUser.username };
       });
@@ -43,7 +39,7 @@ class TwitterApiService {
   async fetchFollowingIds(investorId: number) {
     const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
-      const result = await twitterApiRequests.fetchFollowersIds(oauthAccessToken, oauthAccessTokenSecret, twitterId);
+      const result = await twitterApiRequests.fetchFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result.data.map((aUser) => aUser.id);
     } catch (error) {
       log.error(error, 'Error twitter api get Followers Ids');
