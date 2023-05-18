@@ -46,7 +46,7 @@ export const getReferralStats = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralStats/`, {
     investor_id: investorId,
   });
-  const referralsCount = response.data.referral_statistics.reduce((acc, item) => {
+  const referralsCount = (response.data.referral_statistics ?? []).reduce((acc, item) => {
     return acc + item.referrals_count;
   });
 
