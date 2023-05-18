@@ -9,6 +9,7 @@ import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress } from '../taskProgress/taskProgress';
+import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -156,8 +157,17 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       },
     };
 
-    if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'reTweetTwitter') {
+    if (loyaltyTask.type == 'reTweetQuoteTwitter') {
       message.tweetId = loyaltyTask.body.tweetId;
+    } else if (loyaltyTask.type == 'mentionTwitter') {
+      const mentions = await twitterApiService.fetchMentions(investorId);
+
+      for (const mention of mentions) {
+        if (mention.mentionTwitterUserIds.includes(loyaltyTask.body.mentionUserId)) {
+          message.tweetId = mention.tweetId;
+          break;
+        }
+      }
     }
 
     await sendMessage(message);
