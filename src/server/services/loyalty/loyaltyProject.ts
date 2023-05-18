@@ -59,6 +59,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
+  project.visible = false;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -73,7 +74,12 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
 
   const loyaltyProject = await dataToLoyaltyProject(data, partnerProjectId);
   const savedProject = await loyaltyProjectModel.create(loyaltyProject);
-  return getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(savedProject.linkTitle));
+  return {
+    ...getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(savedProject.linkTitle)),
+    shortDescription: savedProject.shortDescription,
+    projectDescription: savedProject.projectDescription,
+    loyaltyTasks: savedProject.loyaltyTasks,
+  };
 };
 
 export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTitle: string) => {
@@ -92,7 +98,14 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     await createRewards(data.rewards, loyaltyProject.id);
   }
 
-  return getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(loyaltyProject.linkTitle));
+  const savedProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+
+  return {
+    ...getBaseProjectInfo(savedProject),
+    shortDescription: savedProject.shortDescription,
+    projectDescription: savedProject.projectDescription,
+    loyaltyTasks: savedProject.loyaltyTasks,
+  };
 };
 
 export const getLoyaltyProjects = async (
@@ -153,7 +166,7 @@ export const getLoyaltyProject = async (
 
   try {
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
-    if (!loyaltyProject) throw new Error(`project doesn't exist`);
+    if (!loyaltyProject || !loyaltyProject.visible) throw new Error(`project doesn't exist`);
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
@@ -220,7 +233,7 @@ export const getLoyaltyProject = async (
   }
 };
 
-function getBaseProjectInfo(
+export function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
 ): GetLoyaltyProjectShort {

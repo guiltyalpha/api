@@ -10,6 +10,7 @@ import { UpdateLoyaltyTaskDto, UpdateLoyaltyTaskDtoTypes } from '../../types/dto
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { updateLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { getBaseProjectInfo } from '../../services/loyalty/loyaltyProject';
 
 const { APP_SECRET } = getConfig();
 
@@ -61,8 +62,16 @@ loyaltyTasks.put('/loyalty-tasks/:id', authMiddleware, async (req, res, next) =>
     const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
     if (!partnerProject) throw new Error('Partner project not found');
 
-    const newLoyaltyTask = await updateLoyaltyTask(Number(loyaltyTaskId), data);
-    res.send(newLoyaltyTask);
+    await updateLoyaltyTask(Number(loyaltyTaskId), data);
+
+    const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProject.linkTitle);
+
+    res.send({
+      ...getBaseProjectInfo(newLoyaltyProject),
+      shortDescription: newLoyaltyProject.shortDescription,
+      projectDescription: newLoyaltyProject.projectDescription,
+      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+    });
   } catch (error) {
     next(error);
   }
@@ -88,7 +97,14 @@ loyaltyTasks.delete('/loyalty-tasks/:id', authMiddleware, async (req, res, next)
 
     await loyaltyTaskModel.delete(Number(loyaltyTaskId));
 
-    res.send({ success: true });
+    const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProject.linkTitle);
+
+    res.send({
+      ...getBaseProjectInfo(newLoyaltyProject),
+      shortDescription: newLoyaltyProject.shortDescription,
+      projectDescription: newLoyaltyProject.projectDescription,
+      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+    });
   } catch (error) {
     next(error);
   }

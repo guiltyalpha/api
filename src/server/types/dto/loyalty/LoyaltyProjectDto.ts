@@ -1,4 +1,4 @@
-import { IsArray, IsDateString, IsOptional, IsString } from 'class-validator';
+import { IsArray, IsBoolean, IsDateString, IsNumber, IsOptional, IsString } from 'class-validator';
 import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
 
 export class CreateLoyaltyProjectDto {
@@ -55,4 +55,12 @@ export class UpdateLoyaltyProjectDto {
   @IsOptional()
   @IsArray()
   rewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  visible?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  tokensAmount?: number;
 }

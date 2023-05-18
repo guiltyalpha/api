@@ -9,6 +9,7 @@ import {
   getLoyaltyProject,
   createLoyaltyProject,
   updateLoyaltyProject,
+  getBaseProjectInfo,
 } from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
@@ -117,6 +118,38 @@ loyaltyProject.delete('/loyalty-project/:link', authMiddleware, async (req, res,
   }
 });
 
+loyaltyProject.post('/loyalty-projects/:link/task', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as CreateLoyaltyTaskDto;
+
+    const projectLinkTitle = req.params.link;
+
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+    if (!loyaltyProject) throw new Error('Project does not exist');
+
+    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+    if (!partnerProject) throw new Error('Partner project not found');
+
+    await createLoyaltyTask(projectLinkTitle, data);
+
+    const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+
+    res.send({
+      ...getBaseProjectInfo(newLoyaltyProject),
+      shortDescription: newLoyaltyProject.shortDescription,
+      projectDescription: newLoyaltyProject.projectDescription,
+      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 loyaltyProject.post('/loyalty-projects/:link/tasks', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
@@ -140,7 +173,12 @@ loyaltyProject.post('/loyalty-projects/:link/tasks', authMiddleware, async (req,
 
     const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
 
-    res.send(newLoyaltyProject);
+    res.send({
+      ...getBaseProjectInfo(newLoyaltyProject),
+      shortDescription: newLoyaltyProject.shortDescription,
+      projectDescription: newLoyaltyProject.projectDescription,
+      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+    });
   } catch (error) {
     next(error);
   }
