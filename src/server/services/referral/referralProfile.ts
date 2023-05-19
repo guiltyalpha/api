@@ -63,7 +63,7 @@ export const getReferralStats = async (investorId: number) => {
       referralProfit: response.data.referral_profit,
       referralsCount,
       referralsRanksCount: response.data.referral_statistics.length,
-      groupVolume: profile.data.group_volume,
+      groupVolume: profile.data.fields.group_volume,
       referralsByRanks: response.data.referral_statistics,
     },
     CurrentReferralRank: {
@@ -72,7 +72,7 @@ export const getReferralStats = async (investorId: number) => {
         levelPercentage: response.data.referral_level_percentage,
       },
       nextRanks: response.data.next_levels,
-      groupVolume: profile.data.group_volume,
+      groupVolume: profile.data.fields.group_volume,
       groupVolumeForNextRank: response.data.current_level.max_value,
     },
     ReferralProfitByMonth: {
@@ -80,7 +80,7 @@ export const getReferralStats = async (investorId: number) => {
       //   referralProfitByMonth: ReferralInfoHistory[]; // профит за месяц в течение последних 12 месяцев
     },
     // referralProfit: ReferralProfit;
-    code: profile.data.referral_code,
+    code: profile.data.fields.referral_code,
   };
 };
 
