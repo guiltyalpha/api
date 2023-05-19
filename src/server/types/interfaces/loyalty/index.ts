@@ -17,9 +17,16 @@ import {
   VisitLinkLoyaltyTaskBody,
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
-  CompleteOnboardingLoyaltyTaskBody, DailyTaskBody
-} from "./tasks";
+  CompleteOnboardingLoyaltyTaskBody,
+  DailyTaskBody,
+  TokenTaskBody,
+  NFTTaskBody,
+  BlockchainUserTaskBody,
+  ValueHolderTaskBody,
+  NativeHolderTaskBody,
+} from './tasks';
 import { IPagination } from '../common/common.types';
+import { Reward } from '../../../../db/entity';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -247,6 +254,8 @@ export interface LoyaltyProjectFilterOptions {
   featured: boolean;
   all: boolean;
   trending: boolean;
+  paginate: boolean;
+  full: boolean;
 }
 
 export interface GetLoyaltyProjectShort {
@@ -300,6 +309,8 @@ export interface GetLoyaltyProject {
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
+  fullRewards?: Reward[];
+  tokensAmount?: number;
   // tasks: {
   //   total: number;
   //   done: number;
@@ -372,4 +383,9 @@ export type LoyaltyTaskBody =
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
   | CompleteOnboardingLoyaltyTaskBody
+  | TokenTaskBody
+  | NFTTaskBody
+  | BlockchainUserTaskBody
+  | ValueHolderTaskBody
+  | NativeHolderTaskBody
   | DailyTaskBody;
