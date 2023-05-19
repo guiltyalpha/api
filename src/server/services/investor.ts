@@ -98,6 +98,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
     },
+    referralCode: referralInfo ? referralInfo.code : null,
     referralInfo: referralInfo,
     questInfo: {
       questProfit: investor.tokensStorage.amount,
