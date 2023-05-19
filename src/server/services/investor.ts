@@ -100,7 +100,12 @@ export const getInvestorMetaInfo = async (investorId: number): Promise<ResponseI
 
 export const getInvestorProfileInfo = async (investorId: number): Promise<ResponseInvestorProfileDto> => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
-  const referralInfo = await getInvestorProfileReferralInfo(investor);
+  let referralInfo: null | InvestorProfileReferralInfo = null;
+  try {
+    referralInfo = await getInvestorProfileReferralInfo(investor);
+  } catch (e) {
+    $log.error('Failed in getInvestorProfileInfo.getInvestorProfileReferralInfo => ', e);
+  }
   //return referralInfo.referrals.length === 0 && !referralInfo.referrer;
   //const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
 
@@ -112,7 +117,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       telegram: investor.telegramUser?.telegramUsername || null,
       email: investor.emailUser?.email || null,
     },
-    referralCode: referralInfo.code,
+    referralCode: referralInfo ? referralInfo.code : null,
     referralInfo: referralInfo,
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
