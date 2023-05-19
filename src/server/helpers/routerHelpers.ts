@@ -14,6 +14,8 @@ interface IGetFilterOptionsQuery {
   featured?: string;
   all?: string;
   trending?: string;
+  paginate?: string;
+  full?: string;
 }
 
 export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectFilterOptions => {
@@ -26,6 +28,8 @@ export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectF
     featured: query.featured === 'true',
     all: query.all === 'true',
     trending: query.trending === 'true',
+    paginate: !query.paginate || query.paginate === 'true',
+    full: query.full === 'true',
   };
 
   if (query.partner) filterOptions.partner = query.partner;

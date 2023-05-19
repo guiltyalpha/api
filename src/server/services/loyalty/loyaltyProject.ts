@@ -79,6 +79,8 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
+    fullRewards: savedProject.rewards,
+    tokensAmount: savedProject.tokensAmount,
   };
 };
 
@@ -105,6 +107,8 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
+    fullRewards: savedProject.rewards,
+    tokensAmount: savedProject.tokensAmount,
   };
 };
 
@@ -143,7 +147,14 @@ export const getLoyaltyProjects = async (
       (aQuestProgress) => aQuestProgress.loyaltyProjectId === loyaltyProject.id,
     );
 
-    return getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
+    return filterOptions.full
+      ? {
+          ...getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject),
+          shortDescription: loyaltyProject.shortDescription,
+          projectDescription: loyaltyProject.projectDescription,
+          loyaltyTasks: loyaltyProject.loyaltyTasks,
+        }
+      : getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
   });
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
@@ -160,13 +171,23 @@ export const getLoyaltyProject = async (
   linkTitle: LoyaltyProject['linkTitle'],
   investorId: number | undefined,
   language: string | undefined,
+  full?: boolean,
 ) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
-    if (!loyaltyProject || !loyaltyProject.visible) throw new Error(`project doesn't exist`);
+    if (!loyaltyProject) throw new Error(`project doesn't exist`);
+
+    if (full && investorId) {
+      const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+      if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+      const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+      if (!partnerProject) throw new Error('Partner project not found');
+    } else if (!loyaltyProject.visible) throw new Error(`project doesn't exist`);
+
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 
     const investor = await investorModel.getByInvestorId(investorId);
@@ -225,6 +246,11 @@ export const getLoyaltyProject = async (
       loyaltyTasks,
       projectInvestorInfo,
     };
+
+    if (full) {
+      response.fullRewards = loyaltyProject.rewards;
+      response.tokensAmount = loyaltyProject.tokensAmount;
+    }
 
     return response;
   } catch (e) {

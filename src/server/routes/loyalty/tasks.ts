@@ -71,6 +71,8 @@ loyaltyTasks.put('/loyalty-tasks/:id', authMiddleware, async (req, res, next) =>
       shortDescription: newLoyaltyProject.shortDescription,
       projectDescription: newLoyaltyProject.projectDescription,
       loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+      fullRewards: newLoyaltyProject.rewards,
+      tokensAmount: newLoyaltyProject.tokensAmount,
     });
   } catch (error) {
     next(error);
@@ -104,6 +106,8 @@ loyaltyTasks.delete('/loyalty-tasks/:id', authMiddleware, async (req, res, next)
       shortDescription: newLoyaltyProject.shortDescription,
       projectDescription: newLoyaltyProject.projectDescription,
       loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+      fullRewards: newLoyaltyProject.rewards,
+      tokensAmount: newLoyaltyProject.tokensAmount,
     });
   } catch (error) {
     next(error);

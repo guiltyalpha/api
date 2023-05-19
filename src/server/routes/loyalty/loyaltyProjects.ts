@@ -144,6 +144,8 @@ loyaltyProject.post('/loyalty-projects/:link/task', authMiddleware, async (req, 
       shortDescription: newLoyaltyProject.shortDescription,
       projectDescription: newLoyaltyProject.projectDescription,
       loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+      fullRewards: newLoyaltyProject.rewards,
+      tokensAmount: newLoyaltyProject.tokensAmount,
     });
   } catch (error) {
     next(error);
@@ -178,6 +180,8 @@ loyaltyProject.post('/loyalty-projects/:link/tasks', authMiddleware, async (req,
       shortDescription: newLoyaltyProject.shortDescription,
       projectDescription: newLoyaltyProject.projectDescription,
       loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+      fullRewards: newLoyaltyProject.rewards,
+      tokensAmount: newLoyaltyProject.tokensAmount,
     });
   } catch (error) {
     next(error);
@@ -188,10 +192,11 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
     const language = req.header('language');
+    const full = req.query.full === 'true';
     if (!projectLinkTitle) throw new Error('no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language);
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language, full);
 
     res.send(loyaltyProject);
   } catch (err) {
