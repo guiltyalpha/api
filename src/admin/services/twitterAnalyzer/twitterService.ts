@@ -1,4 +1,5 @@
-import { pullMessage } from '../../../db/helpers/rabbitmq';
+import { QuestCompletedTwitterUnlimitedTasks } from '../../../db/entity';
+import { pullMessage, sendMessage } from '../../../db/helpers/rabbitmq';
 import { questProgressModel } from '../../../db/models';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 
@@ -28,4 +29,11 @@ export const handleMessageFromTwitterService = async () => {
       throw new Error('Error while consuming message from twitter service');
     }
   }
+};
+
+export const getTweetIdsAndEnqueue = async () => {
+  const questCompletedTwitterUnlimitedTask: QuestCompletedTwitterUnlimitedTasks[] =
+    await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+  const tweetIds = questCompletedTwitterUnlimitedTask.map((elem) => elem.tweetId);
+  await sendMessage(tweetIds, process.env.TWEET_IDS_QUEUE_NAME);
 };

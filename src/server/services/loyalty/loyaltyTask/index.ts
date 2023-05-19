@@ -170,7 +170,7 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       }
     }
 
-    await sendMessage(message);
+    await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
     return true;
   } else {
     return false;
