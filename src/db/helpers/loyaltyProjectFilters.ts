@@ -39,7 +39,7 @@ export const createBaseRequest = ({ searchTitle }: { searchTitle?: string }) =>
     .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
     .leftJoinAndSelect('tokenAmountRewards.token', 'token')
     .where(
-      `LOWER(loyaltyProject.projectName) LIKE '%' || LOWER(:searchTitle) || '%' OR LOWER(loyaltyProject.title) LIKE '%' || LOWER(:searchTitle) || '%'`,
+      `(LOWER(loyaltyProject.projectName) LIKE '%' || LOWER(:searchTitle) || '%' OR LOWER(loyaltyProject.title) LIKE '%' || LOWER(:searchTitle) || '%')`,
       {
         searchTitle: searchTitle || '',
       },
