@@ -2,8 +2,6 @@ import { referralRanksRuleModel } from '../../db/models/referralRanksRuleModel';
 
 import { CreateOrReplaceReferralRanksRuleDto, ReferralRanksRuleDto } from '../types/dto/ReferralRanksRuleDto';
 
-import { updateReferralRanks } from './referral/updateReferralRanks';
-
 import { WrongParameterError } from '../errors';
 
 export const getReferralRanksRules = async () => {
@@ -16,7 +14,6 @@ export const createOrReplaceReferralRanksRule = async (createRulesDto: CreateOrR
   for (const rule of createRulesDto.rules) {
     await referralRanksRuleModel.insert(rule);
   }
-  await updateReferralRanks();
   return await referralRanksRuleModel.getAll();
 };
 

@@ -90,7 +90,7 @@ export class LoyaltyProject {
   tokensAmount!: number;
 
   @Column('boolean', { default: false })
-  complited?: boolean;
+  completed?: boolean;
 
   @Column('boolean', { default: true })
   featured: boolean;

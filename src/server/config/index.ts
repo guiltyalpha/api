@@ -209,6 +209,11 @@ class ConfigDto {
   @IsString()
   @IsOptional()
   DEFAULT_PARTNER_PROJECT_LOGO!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFERRAL_SERVICE_HOST: string;
 }
 
 export const getConfig = (): ConfigDto => {

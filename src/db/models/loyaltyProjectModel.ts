@@ -17,14 +17,13 @@ import {
 import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
-  getActive() {
+  getCompleted() {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .where('loyaltyProject.claimingEndAt <= now()')
       .andWhere('loyaltyProject.tokensAmount > 0')
-      .andWhere('loyaltyProject.complited = :complited', { complited: false })
-      .leftJoinAndSelect('loyaltyProject.questProgresses', 'qp')
-      .orderBy('loyaltyProject.startAt', 'DESC')
+      .andWhere('loyaltyProject.endAt >= now()')
+      .andWhere('loyaltyProject.completed = :completed', { complited: false })
       .getMany();
   }
 
@@ -69,8 +68,8 @@ class LoyaltyProjectModel {
     for (let currSortOrder = endValue - 1; currSortOrder >= startValue; currSortOrder--) {
       await getRepository(LoyaltyProject).query(
         `
-        UPDATE loyalty_project 
-        SET "sortOrder" = "sortOrder" + 1 
+        UPDATE loyalty_project
+        SET "sortOrder" = "sortOrder" + 1
         WHERE loyalty_project."sortOrder" = ${currSortOrder};
         `,
       );
