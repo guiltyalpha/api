@@ -59,9 +59,6 @@ export const getReferralStats = async (investorId: number) => {
     investor_id: investorId,
     fields: ['group_volume', 'referral_code'],
   });
-  const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
-    return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
-  });
 
   return {
     ReferralProfit: {
