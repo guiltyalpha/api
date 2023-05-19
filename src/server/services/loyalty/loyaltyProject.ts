@@ -96,7 +96,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   await loyaltyProjectModel.update(updatedProject);
 
-  if (data.rewards && data.rewards.length) {
+  if (data.rewards?.length) {
     await createRewards(data.rewards, loyaltyProject.id);
   }
 

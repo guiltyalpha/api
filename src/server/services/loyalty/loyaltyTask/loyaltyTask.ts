@@ -33,6 +33,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description || null,
       };
     case LoyaltyTaskType.ReferralLink:
+    case LoyaltyTaskType.CheckSpaceTwitter:
       return {
         redirectLink: data.redirectLink,
         description: data.description || null,
@@ -73,6 +74,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         additionalProgram: data.additionalProgram || null,
       };
     case LoyaltyTaskType.Suggestion:
+    case LoyaltyTaskType.Email:
       return {
         description: data.description,
       };
@@ -81,10 +83,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         attempts: data.attempts,
         pointsPerConfirmed: data.pointsPerConfirmed,
-      };
-    case LoyaltyTaskType.Email:
-      return {
-        description: data.description,
       };
     case LoyaltyTaskType.JoinDiscord:
       return {
@@ -102,11 +100,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Partner:
       return {
         partnerTask: data.partnerTask,
-        description: data.description || null,
-      };
-    case LoyaltyTaskType.CheckSpaceTwitter:
-      return {
-        redirectLink: data.redirectLink,
         description: data.description || null,
       };
     case LoyaltyTaskType.JoinTelegram:
