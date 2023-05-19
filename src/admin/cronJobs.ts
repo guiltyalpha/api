@@ -9,7 +9,7 @@ import { endAdditionalProgramHandler, updateAdditionalProgramProgress } from './
 import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { setTokensAvailableToClaim } from './services/loyalty/setTokensAvailableToClaim';
 import { updateTrendingLoyaltyProjects } from './services/loyalty/loyaltyProjectTrending';
-import { handleMessageFromTwitterService } from './services/twitterAnalyzer/twitterService';
+import { getTweetIdsAndEnqueue, handleMessageFromTwitterService } from './services/twitterAnalyzer/twitterService';
 
 const log = logger(__filename);
 const EVERY_MINUTE = '* * * * *';
@@ -28,6 +28,7 @@ const {
   SET_AG_TOKENS_AVAILABLE_TO_CLAIM,
   UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD,
   TWITTER_MESSAGE_CONSUMPTION_RATE,
+  UPDATE_TWEET_IDS_PERIOD,
 } = getConfig();
 
 export const runCronJobs = () => {
@@ -91,6 +92,14 @@ export const runCronJobs = () => {
       await handleMessageFromTwitterService();
     } catch (error) {
       log.error(error, 'happen error: pullMessageFromTwitterServiceAndupdateTable');
+    }
+  });
+
+  schedule(UPDATE_TWEET_IDS_PERIOD, async () => {
+    try {
+      await getTweetIdsAndEnqueue();
+    } catch (error) {
+      log.error(error, 'happen error: getTweetIdsAndEnqueue');
     }
   });
 };

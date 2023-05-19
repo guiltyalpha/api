@@ -232,6 +232,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TWITTER_MESSAGE_CONSUMPTION_RATE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  UPDATE_TWEET_IDS_PERIOD!: string;
 }
 
 export const getConfig = (): ConfigDto => {
