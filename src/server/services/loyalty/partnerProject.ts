@@ -1,11 +1,11 @@
-import { PartnerProject } from '../../db/entity';
+import { PartnerProject } from '../../../db/entity';
 import * as correlator from 'correlation-id';
-import { logger } from './logger';
-import { partnerProjectModel } from '../../db/models';
-import { PartnerProjectBaseInfo } from '../types/interfaces/partnerProject';
-import { getLocalization } from './localization';
-import { getConfig } from '../config';
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../types/dto/PartnerProjectDto';
+import { logger } from '../logger';
+import { partnerProjectModel } from '../../../db/models';
+import { PartnerProjectBaseInfo } from '../../types/interfaces/partnerProject';
+import { getLocalization } from '../localization';
+import { getConfig } from '../../config';
+import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../types/dto/loyalty/PartnerProjectDto';
 
 const log = logger(__filename);
 

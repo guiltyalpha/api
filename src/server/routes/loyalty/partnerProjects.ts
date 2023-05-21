@@ -1,15 +1,15 @@
 import { Router } from 'express';
-import { createPartnerProject, getPartnerProject, updatePartnerProject } from '../services/partnerProject';
-import { authMiddleware } from '../middlewares/authValidating';
-import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../types/dto/PartnerProjectDto';
+import { createPartnerProject, getPartnerProject, updatePartnerProject } from '../../services/loyalty/partnerProject';
+import { authMiddleware } from '../../middlewares/authValidating';
+import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
+import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../types/dto/loyalty/PartnerProjectDto';
 import { plainToClass } from 'class-transformer';
-import { ImageDto } from '../types/dto/ImageDto';
+import { ImageDto } from '../../types/dto/ImageDto';
 import { validate } from 'class-validator';
-import { compressImage, saveImage } from '../services/image';
-import { fileUpload } from '../middlewares/fileUpload';
-import { ImageMimeType } from '../types/interfaces/image';
-import { getConfig } from '../config';
+import { compressImage, saveImage } from '../../services/image';
+import { fileUpload } from '../../middlewares/fileUpload';
+import { ImageMimeType } from '../../types/interfaces/image';
+import { getConfig } from '../../config';
 
 export const partnerProject = Router();
 

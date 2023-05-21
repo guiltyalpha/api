@@ -8,6 +8,7 @@ import {
   filterReward,
   filterStatus,
   filterTrending,
+  filterVisible,
   getResult,
   getTotalCount,
   paginate,
@@ -99,7 +100,9 @@ class LoyaltyProjectModel {
     trendingProjectIds: number[];
     investorId?: number;
   }) {
-    const request = createBaseRequest({ searchTitle, visible: filterOptions.visible });
+    const request = createBaseRequest({ searchTitle });
+
+    filterVisible({ request, visible: filterOptions.visible });
 
     filterFeatured({ request, featured: filterOptions.featured });
 
@@ -117,7 +120,7 @@ class LoyaltyProjectModel {
 
     sort({ request, investorId: investorId || null });
 
-    paginate({ request, page });
+    paginate({ request, page, paginate: filterOptions.paginate });
 
     const result = await getResult({ request });
 

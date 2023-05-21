@@ -69,7 +69,7 @@ export interface ResponseInvestorProfileDto {
     questProfit: number;
     loyaltyProjects: LoyaltyProjects[];
     code: string;
-  };
+  } | null;
   security: {
     twoFactorAuth: boolean;
     phoneNumber: string | null;

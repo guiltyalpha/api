@@ -4,10 +4,22 @@ import { ClaimDto } from '../../types/dto/loyalty/ClaimDto';
 
 import { parseAuthToken, bodyValidator } from '../../helpers';
 import { getConfig } from '../../config';
-import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
+import {
+  getLoyaltyProjects,
+  getLoyaltyProject,
+  createLoyaltyProject,
+  updateLoyaltyProject,
+  getBaseProjectInfo,
+} from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
+import { authMiddleware } from '../../middlewares/authValidating';
+import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
+import { CreateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
+import { createLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 
 export const loyaltyProject = Router();
 
@@ -32,14 +44,159 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   }
 });
 
+loyaltyProject.post(
+  '/loyalty-projects',
+  authMiddleware,
+  dtoValidationMiddleware(CreateLoyaltyProjectDto),
+  async (req, res, next) => {
+    try {
+      const investorId = req['investorId'];
+
+      const data = req.body as CreateLoyaltyProjectDto;
+
+      const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(data.partnerLinkTitle, investorId);
+      if (!partnerProject) throw new Error('Partner project not found');
+
+      const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
+
+      res.send(loyaltyProject);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+loyaltyProject.put(
+  '/loyalty-projects/:link',
+  authMiddleware,
+  dtoValidationMiddleware(UpdateLoyaltyProjectDto),
+  async (req, res, next) => {
+    try {
+      const investorId = req['investorId'];
+
+      const data = req.body as UpdateLoyaltyProjectDto;
+
+      const projectLinkTitle = req.params.link;
+
+      const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+      if (!loyaltyProject) throw new Error('Project does not exist');
+
+      const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+      if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+      const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+      if (!partnerProject) throw new Error('Partner project not found');
+
+      const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
+
+      res.send(newLoyaltyProject);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+loyaltyProject.delete('/loyalty-project/:link', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const projectLinkTitle = req.params.link;
+
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+    if (!loyaltyProject) throw new Error('Project does not exist');
+
+    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+    if (!partnerProject) throw new Error('Partner project not found');
+
+    await loyaltyProjectModel.delete(loyaltyProject.id);
+
+    res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyProject.post('/loyalty-projects/:link/task', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as CreateLoyaltyTaskDto;
+
+    const projectLinkTitle = req.params.link;
+
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+    if (!loyaltyProject) throw new Error('Project does not exist');
+
+    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+    if (!partnerProject) throw new Error('Partner project not found');
+
+    await createLoyaltyTask(projectLinkTitle, data);
+
+    const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+
+    res.send({
+      ...getBaseProjectInfo(newLoyaltyProject),
+      shortDescription: newLoyaltyProject.shortDescription,
+      projectDescription: newLoyaltyProject.projectDescription,
+      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+      fullRewards: newLoyaltyProject.rewards,
+      tokensAmount: newLoyaltyProject.tokensAmount,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyProject.post('/loyalty-projects/:link/tasks', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as CreateLoyaltyTaskDto[];
+
+    const projectLinkTitle = req.params.link;
+
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+    if (!loyaltyProject) throw new Error('Project does not exist');
+
+    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+    if (!partnerProject) throw new Error('Partner project not found');
+
+    for (const taskData of data) {
+      await createLoyaltyTask(projectLinkTitle, taskData);
+    }
+
+    const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+
+    res.send({
+      ...getBaseProjectInfo(newLoyaltyProject),
+      shortDescription: newLoyaltyProject.shortDescription,
+      projectDescription: newLoyaltyProject.projectDescription,
+      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
+      fullRewards: newLoyaltyProject.rewards,
+      tokensAmount: newLoyaltyProject.tokensAmount,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
     const language = req.header('language');
+    const full = req.query.full === 'true';
     if (!projectLinkTitle) throw new Error('no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language);
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language, full);
 
     res.send(loyaltyProject);
   } catch (err) {

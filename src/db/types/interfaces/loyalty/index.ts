@@ -32,4 +32,5 @@ export interface LoyaltyProjectFilterOptions {
   featured: boolean;
   all: boolean;
   trending: boolean;
+  paginate: boolean;
 }

@@ -46,10 +46,12 @@ export const getReferralStats = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralStats/`, {
     investor_id: investorId,
   });
-  const stats = response.data;
-  const referralsCount = response.data.referral_statistics.reduce((acc, item) => {
-    return acc + item.referrals_count;
-  });
+  const referralsCount =
+    Array.isArray(response.data.referral_statistics) && response.data.referral_statistics.length
+      ? response.data.referral_statistics.length.reduce((acc, item) => {
+          return acc + item.referrals_count;
+        })
+      : 0;
 
   const profile = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
     investor_id: investorId,
@@ -61,7 +63,7 @@ export const getReferralStats = async (investorId: number) => {
       referralProfit: response.data.referral_profit,
       referralsCount,
       referralsRanksCount: response.data.referral_statistics.length,
-      groupVolume: profile.data.group_volume,
+      groupVolume: profile.data.fields.group_volume,
       referralsByRanks: response.data.referral_statistics,
     },
     CurrentReferralRank: {
@@ -70,12 +72,12 @@ export const getReferralStats = async (investorId: number) => {
         levelPercentage: response.data.referral_level_percentage,
       },
       nextRanks: response.data.next_levels,
-      groupVolume: profile.data.group_volume,
+      groupVolume: profile.data.fields.group_volume,
       groupVolumeForNextRank: response.data.current_level.max_value,
     },
     ReferralProfitByMonth: getReferralInfoHistory(response.data.profit_statistics),
     // referralProfit: ReferralProfit;
-    code: profile.data.referral_code,
+    code: profile.data.fields.referral_code,
   };
 };
 
