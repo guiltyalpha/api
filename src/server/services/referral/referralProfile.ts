@@ -21,7 +21,7 @@ export const getReferralProfile = async (investorId: number) => {
 };
 
 export const addReferrerProfile = async (referrerCode, investorId: string) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/createProfile/`, {
+  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/joinReferral/`, {
     investor_id: Number(investorId),
     referrer_code: referrerCode,
   });
@@ -46,6 +46,7 @@ export const getReferralStats = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralStats/`, {
     investor_id: investorId,
   });
+  const stats = response.data;
   const referralsCount = response.data.referral_statistics.reduce((acc, item) => {
     return acc + item.referrals_count;
   });
@@ -72,12 +73,31 @@ export const getReferralStats = async (investorId: number) => {
       groupVolume: profile.data.group_volume,
       groupVolumeForNextRank: response.data.current_level.max_value,
     },
-    ReferralProfitByMonth: {
-      //   averageByMonth: number; // средний профит в месяц за последние 12 месяцев
-      //   referralProfitByMonth: ReferralInfoHistory[]; // профит за месяц в течение последних 12 месяцев
-    },
+    ReferralProfitByMonth: getReferralInfoHistory(response.data.profit_statistics),
     // referralProfit: ReferralProfit;
     code: profile.data.referral_code,
+  };
+};
+
+const getReferralInfoHistory = async (profitStats: any): Promise<any> => {
+  const currentDate = new Date();
+  const twelveMonthsAgo = new Date();
+  twelveMonthsAgo.setFullYear(currentDate.getFullYear() - 1);
+
+  const recentProfitFields = Object.entries(profitStats)
+    .filter(([date]) => {
+      const [month, year] = date.split('.');
+      const dateValue = new Date(Number(year), Number(month) - 1);
+      return dateValue >= twelveMonthsAgo && dateValue <= currentDate;
+    })
+    .map(([date, points]) => ({ date, points }));
+
+  const totalPoints = recentProfitFields.reduce((sum, { points }) => sum + (points as number), 0);
+  const averagePoints = totalPoints / recentProfitFields.length;
+
+  return {
+    referralProfitByMonth: recentProfitFields, // профит за месяц в течение последних 12 месяцев
+    averageByMonth: averagePoints, // средний профит в месяц за последние 12 месяцев
   };
 };
 

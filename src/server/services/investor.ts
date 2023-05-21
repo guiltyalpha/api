@@ -31,12 +31,16 @@ import { sign, verify } from 'jsonwebtoken';
 import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
 import { discordApiService } from './apis/discordApiService';
 
-import { calculateActiveQuests, calculateCountOfCompletedTasks, calculateTotalQuests } from './loyalty/loyaltyProject';
+import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
 import { logger } from './logger';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
-import { referralInfoMock } from '../mocks/investor.mocks';
-import { createReferralProfile, getReferralProfile, getReferrerCode } from './referral/referralProfile';
+import {
+  createReferralProfile,
+  getClaimableAmount,
+  getReferralProfile,
+  getReferrerCode,
+} from './referral/referralProfile';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
@@ -155,10 +159,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
 //   };
 //   return response;
 // };
-
-export const isReferal = (referralInfo: ReferralInfo) => {
-  return !!referralInfo.referrer;
-};
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);
@@ -316,14 +316,12 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
     alphaGuiltyIncome: {
       totalTokens: tokenStorage.amount,
       currentLevel: defineCurrentLevel(levels, tokenStorage.amount),
-      //TODO getReferralStats
       referralIncome: tokensStorageHistory
         .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
         .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
     },
     availableReferralIncome: {
-      // TODO getClaimableAmount
-      availableToClaim: 0,
+      availableToClaim: await getClaimableAmount(investorId),
     },
   };
 };
