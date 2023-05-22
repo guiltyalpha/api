@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { bodyValidator } from '../helpers';
 import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '../services/2fa';
 import {
-  checkEntryAction,
+  entryLogin,
+  entrySignUp,
   entryConfirmRegistrationAction,
   entryRefreshToken,
   entryRegistrationAction,
@@ -150,7 +151,7 @@ entry.get('/entry/verify-email/:emailToken', async (req, res, next) => {
   }
 });
 
-entry.post('/entry/:entryType', async (req, res, next) => {
+entry.post('/entry/login/:entryType', async (req, res, next) => {
   try {
     if (
       !req.params.entryType ||
@@ -161,7 +162,25 @@ entry.post('/entry/:entryType', async (req, res, next) => {
 
     const validatedBody = await validatorHelper(req.params.entryType as EntryTypesEnum, req.body);
 
-    const result = await checkEntryAction(req.params.entryType as EntryTypesEnum, validatedBody);
+    const result = await entryLogin(req.params.entryType as EntryTypesEnum, validatedBody);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+entry.post('/entry/signUp/:entryType', async (req, res, next) => {
+  try {
+    if (
+      !req.params.entryType ||
+      !Object.values(EntryTypesEnum).includes(req.params.entryType as unknown as EntryTypesEnum)
+    ) {
+      throw new Error('Wrong parameter');
+    }
+
+    const validatedBody = await validatorHelper(req.params.entryType as EntryTypesEnum, req.body);
+
+    const result = await entrySignUp(req.params.entryType as EntryTypesEnum, validatedBody);
     res.send(result);
   } catch (error) {
     next(error);
