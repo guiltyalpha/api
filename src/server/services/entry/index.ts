@@ -6,6 +6,7 @@ import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { discordApiService } from '../apis/discordApiService';
 import { googleApiService } from '../apis/googleApiService';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { discordEntryService } from './discordEntryService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
@@ -21,6 +22,7 @@ import {
 import { loginPhoneEntryService } from './phoneEntryService';
 import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
+
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
