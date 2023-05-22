@@ -23,7 +23,6 @@ import { loginPhoneEntryService } from './phoneEntryService';
 import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
 
-
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
     case EntryTypesEnum.Twitter:
@@ -34,28 +33,6 @@ export const getEntryUrl = async (entryType: EntryTypesEnum) => {
 
     case EntryTypesEnum.Google:
       return googleApiService.getAuthUrl();
-    default:
-      throw new Error(`entryType: ${entryType} is not implemented`);
-  }
-};
-
-export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
-  switch (entryType) {
-    case EntryTypesEnum.Twitter:
-      return twitterEntryService(entryBodyDto as TwitterEntryDto);
-
-    case EntryTypesEnum.Discord:
-      return discordEntryService(entryBodyDto as DiscordEntryDto);
-
-    case EntryTypesEnum.Google:
-      return googleEntryService(entryBodyDto as GoogleEntryDto);
-
-    case EntryTypesEnum.Email:
-      return loginEmailEntryService(entryBodyDto as EmailEntryDto);
-
-    case EntryTypesEnum.Phone:
-      return loginPhoneEntryService(entryBodyDto as PhoneEntryDto);
-
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
   }
@@ -84,4 +61,42 @@ export const entryRegistrationAction = async (entryDto: EmailRegistrationDto | P
 
 export const entryConfirmRegistrationAction = async (emailToken: string | undefined) => {
   return registrationEmailConfirmEntryService(emailToken);
+};
+
+export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
+  switch (entryType) {
+    case EntryTypesEnum.Twitter:
+      return twitterEntryService.login(entryBodyDto as TwitterEntryDto);
+
+    case EntryTypesEnum.Discord:
+      return discordEntryService.login(entryBodyDto as DiscordEntryDto);
+
+    case EntryTypesEnum.Google:
+      return googleEntryService.login(entryBodyDto as GoogleEntryDto);
+
+    case EntryTypesEnum.Email:
+      return loginEmailEntryService(entryBodyDto as EmailEntryDto);
+
+    case EntryTypesEnum.Phone:
+      return loginPhoneEntryService(entryBodyDto as PhoneEntryDto);
+
+    default:
+      throw new Error(`entryType: ${entryType} is not implemented`);
+  }
+};
+
+export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
+  switch (entryType) {
+    case EntryTypesEnum.Twitter:
+      return twitterEntryService.signUp(entryBodyDto as TwitterEntryDto);
+
+    case EntryTypesEnum.Discord:
+      return discordEntryService.signUp(entryBodyDto as DiscordEntryDto);
+
+    case EntryTypesEnum.Google:
+      return googleEntryService.signUp(entryBodyDto as GoogleEntryDto);
+
+    default:
+      throw new Error(`entryType: ${entryType} is not implemented`);
+  }
 };
