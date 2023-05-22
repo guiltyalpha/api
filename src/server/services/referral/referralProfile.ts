@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
-import { investorLevelsRuleModel } from '../../../db/models';
-import { logger } from "../logger";
+import { logger } from '../logger';
 
 const config = getConfig();
 const $log = logger(__filename);
