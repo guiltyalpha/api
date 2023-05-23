@@ -1,12 +1,10 @@
 import { EntryTypesEnum } from '../../types/dto/entry';
-import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { discordApiService } from '../apis/discordApiService';
 import { googleApiService } from '../apis/googleApiService';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { discordEntryService } from './discordEntryService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
@@ -70,7 +68,7 @@ export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryD
       return twitterEntryService(entryBodyDto as TwitterEntryDto);
 
     case EntryTypesEnum.Google:
-      return googleEntryService(entryBodyDto as GoogleEntryDto);
+      return googleEntryService.login(entryBodyDto as GoogleEntryDto);
 
     case EntryTypesEnum.Email:
       return loginEmailEntryService(entryBodyDto as EmailEntryDto);
@@ -86,10 +84,10 @@ export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryD
 export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
   switch (entryType) {
     case EntryTypesEnum.Twitter:
-      return twitterEntryService(entryBodyDto as TwitterEntryDto);
+      return twitterEntryService.signUp(entryBodyDto as TwitterEntryDto);
 
     case EntryTypesEnum.Google:
-      return googleEntryService(entryBodyDto as GoogleEntryDto);
+      return googleEntryService.signUp(entryBodyDto as GoogleEntryDto);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);
