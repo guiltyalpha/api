@@ -109,28 +109,6 @@ const getReferralInfoHistory = async (profitStats: any): Promise<any> => {
   };
 };
 
-const getReferralInfoHistory = async (profitStats: any): Promise<any> => {
-  const currentDate = new Date();
-  const twelveMonthsAgo = new Date();
-  twelveMonthsAgo.setFullYear(currentDate.getFullYear() - 1);
-
-  const recentProfitFields = Object.entries(profitStats)
-    .filter(([date]) => {
-      const [month, year] = date.split('.');
-      const dateValue = new Date(Number(year), Number(month) - 1);
-      return dateValue >= twelveMonthsAgo && dateValue <= currentDate;
-    })
-    .map(([date, points]) => ({ date, points }));
-
-  const totalPoints = recentProfitFields.reduce((sum, { points }) => sum + (points as number), 0);
-  const averagePoints = totalPoints / recentProfitFields.length;
-
-  return {
-    referralProfitByMonth: recentProfitFields, // профит за месяц в течение последних 12 месяцев
-    averageByMonth: averagePoints, // средний профит в месяц за последние 12 месяцев
-  };
-};
-
 export const getReferrerCode = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferrerCode/`, {
     investor_id: investorId,
