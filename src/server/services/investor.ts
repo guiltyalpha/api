@@ -529,7 +529,7 @@ const isHasNoReferralsOrReferrer = (referralInfo: ReferralInfo) => {
   return referralInfo.referrals.length === 0 && !referralInfo.referrer;
 };
 
-const getNamedLevels = (levels) => {
+export const getNamedLevels = (levels) => {
   const namedLevels = [
     {
       name: levels[0].name,

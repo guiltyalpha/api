@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
+import { investorLevelsRuleModel } from '../../../db/models';
+import { getNamedLevels } from '../investor';
 
 const config = getConfig();
 export const getReferralProfile = async (investorId: number) => {
@@ -57,6 +59,9 @@ export const getReferralStats = async (investorId: number) => {
     investor_id: investorId,
     fields: ['group_volume', 'referral_code'],
   });
+  const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
+    return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
+  });
 
   return {
     ReferralProfit: {
@@ -78,6 +83,29 @@ export const getReferralStats = async (investorId: number) => {
     ReferralProfitByMonth: getReferralInfoHistory(response.data.profit_statistics),
     // referralProfit: ReferralProfit;
     code: profile.data.fields.referral_code,
+    namedLevels: getNamedLevels(levels),
+  };
+};
+
+const getReferralInfoHistory = async (profitStats: any): Promise<any> => {
+  const currentDate = new Date();
+  const twelveMonthsAgo = new Date();
+  twelveMonthsAgo.setFullYear(currentDate.getFullYear() - 1);
+
+  const recentProfitFields = Object.entries(profitStats)
+    .filter(([date]) => {
+      const [month, year] = date.split('.');
+      const dateValue = new Date(Number(year), Number(month) - 1);
+      return dateValue >= twelveMonthsAgo && dateValue <= currentDate;
+    })
+    .map(([date, points]) => ({ date, points }));
+
+  const totalPoints = recentProfitFields.reduce((sum, { points }) => sum + (points as number), 0);
+  const averagePoints = totalPoints / recentProfitFields.length;
+
+  return {
+    referralProfitByMonth: recentProfitFields, // профит за месяц в течение последних 12 месяцев
+    averageByMonth: averagePoints, // средний профит в месяц за последние 12 месяцев
   };
 };
 
