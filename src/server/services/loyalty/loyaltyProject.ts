@@ -248,7 +248,7 @@ export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgre
 export function calculateActiveQuests(questProgresses: QuestProgress[]) {
   let activeQuestsCount = 0;
   for (const progress of questProgresses) {
-    if (!progress.loyaltyProject.complited) {
+    if (!progress.loyaltyProject.completed) {
       activeQuestsCount += 1;
     }
   }
@@ -616,3 +616,7 @@ function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
+
+export function calculateTotalQuests(questProgresses: QuestProgress[]) {
+  return questProgresses.length;
+};
