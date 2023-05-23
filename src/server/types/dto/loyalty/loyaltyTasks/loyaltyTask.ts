@@ -99,10 +99,10 @@ export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateWatchVideoLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.WatchVideo;
   description!: string;
-  onboardingTitle!: string;
-  onboardingDescription!: string;
+  onboardingTitle?: string;
+  onboardingDescription?: string;
   videoId!: string;
-  isOnboardingTask!: boolean;
+  isOnboardingTask?: boolean;
 }
 
 export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {

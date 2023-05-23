@@ -20,6 +20,12 @@ import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dt
 import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { CreateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { fileUpload } from '../../middlewares/fileUpload';
+import { plainToClass } from 'class-transformer';
+import { ImageDto } from '../../types/dto/ImageDto';
+import { validate } from 'class-validator';
+import { compressImage, saveImage } from '../../services/image';
+import { ImageMimeType } from '../../types/interfaces/image';
 
 export const loyaltyProject = Router();
 
@@ -88,6 +94,64 @@ loyaltyProject.put(
       if (!partnerProject) throw new Error('Partner project not found');
 
       const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
+
+      res.send(newLoyaltyProject);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+loyaltyProject.put(
+  '/loyalty-projects/:link/preview',
+  authMiddleware,
+  fileUpload.single('preview'),
+  async (req, res, next) => {
+    try {
+      const investorId = req['investorId'];
+
+      const projectLinkTitle = req.params.link;
+
+      if (!req.file) throw new Error("File doesn't exist");
+
+      const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+      if (!loyaltyProject) throw new Error('Project does not exist');
+
+      const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+      if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+      const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+      if (!partnerProject) throw new Error('Partner project not found');
+
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+
+      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+      if (validationErrors.length) {
+        throw validationErrors[0];
+      }
+
+      const compressedBuffer = await compressImage(saveImageDto.data, 345);
+
+      const compressedSize = compressedBuffer.toString().length;
+
+      const imageUrl = await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      const newLoyaltyProject = await updateLoyaltyProject({ previewImage: imageUrl }, loyaltyProject.linkTitle);
 
       res.send(newLoyaltyProject);
     } catch (error) {
