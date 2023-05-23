@@ -6,7 +6,6 @@ import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { discordApiService } from '../apis/discordApiService';
 import { googleApiService } from '../apis/googleApiService';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { discordEntryService } from './discordEntryService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
@@ -68,9 +67,6 @@ export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryD
     case EntryTypesEnum.Twitter:
       return twitterEntryService.login(entryBodyDto as TwitterEntryDto);
 
-    case EntryTypesEnum.Discord:
-      return discordEntryService.login(entryBodyDto as DiscordEntryDto);
-
     case EntryTypesEnum.Google:
       return googleEntryService.login(entryBodyDto as GoogleEntryDto);
 
@@ -89,9 +85,6 @@ export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: Entry
   switch (entryType) {
     case EntryTypesEnum.Twitter:
       return twitterEntryService.signUp(entryBodyDto as TwitterEntryDto);
-
-    case EntryTypesEnum.Discord:
-      return discordEntryService.signUp(entryBodyDto as DiscordEntryDto);
 
     case EntryTypesEnum.Google:
       return googleEntryService.signUp(entryBodyDto as GoogleEntryDto);
