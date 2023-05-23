@@ -4,6 +4,7 @@ import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { twitterUserModel } from '../../../db/models/twitterUserModel';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -37,7 +38,9 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
 
 export const twitterDisconnectUserService = async (investorId: number) => {
   const twitterToken = await twitterTokenModel.getByInvestorId(investorId);
-  if (!twitterToken) throw new Error('User does not have twitter token');
+  const twitterUser = await twitterUserModel.getByInvestorId(investorId);
+
+  if (!twitterToken || !twitterUser) throw new Error('User does not have twitter token or twitter user');
 
   const loyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(investorId);
 
@@ -47,4 +50,5 @@ export const twitterDisconnectUserService = async (investorId: number) => {
   });
 
   await twitterTokenModel.delete(twitterToken);
+  await twitterUserModel.delete(twitterUser);
 };
