@@ -80,7 +80,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards: savedProject.rewards,
-    tokensAmount: savedProject.tokensAmount,
+    tokensAmount: savedProject.body.minTokenAmount,
   };
 };
 
@@ -108,7 +108,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards: savedProject.rewards,
-    tokensAmount: savedProject.tokensAmount,
+    tokensAmount: savedProject.body.minTokenAmount,
   };
 };
 
@@ -249,7 +249,7 @@ export const getLoyaltyProject = async (
 
     if (full) {
       response.fullRewards = loyaltyProject.rewards;
-      response.tokensAmount = loyaltyProject.tokensAmount;
+      response.tokensAmount = loyaltyProject.body.minTokenAmount;
     }
 
     return response;
@@ -403,13 +403,13 @@ async function generateInvestorInfo(
 
   let rewardsTable: RewardTable[];
 
-  if (loyaltyProject.tokensAmount == 0) {
+  if (loyaltyProject.body.minTokenAmount == 0) {
     rewardsTable = getRewardsTable(loyaltyProject.rewards);
   } else {
     rewardsTable = getRewardsTableWithAQ(
       loyaltyProject.rewards,
       loyaltyProjectTokensEarnRules,
-      loyaltyProject.tokensAmount,
+      loyaltyProject.body.minTokenAmount,
     );
   }
 
@@ -507,8 +507,12 @@ function getProjectRewards(loyaltyProject) {
     tokens: [],
   };
 
-  if (loyaltyProject.tokensAmount > 0) {
-    rewards.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: loyaltyProject.tokensAmount, logo: null });
+  if (loyaltyProject.body.minTokenAmount > 0) {
+    rewards.tokens.push({
+      symbol: constants.defaultAQtoken.symbol,
+      amount: loyaltyProject.body.minTokenAmount,
+      logo: null,
+    });
   }
 
   loyaltyProject.rewards.forEach((reward) => {
@@ -700,8 +704,12 @@ function getRewardsCurrentPrizePool(
     });
   }
 
-  if (loyaltyProject.tokensAmount > 0) {
-    const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
+  if (loyaltyProject.body.minTokenAmount > 0) {
+    const aqAmount = getAQTokenRewardByPlace(
+      loyaltyProjectTokensEarnRules,
+      currentPlace,
+      loyaltyProject.body.minTokenAmount,
+    );
     initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
   }
 

@@ -34,3 +34,8 @@ export interface LoyaltyProjectFilterOptions {
   trending: boolean;
   paginate: boolean;
 }
+
+export interface LoyaltyProjectBody {
+  minTokenAmount: number;
+  rewards: [];
+}

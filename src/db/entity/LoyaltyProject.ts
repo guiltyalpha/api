@@ -6,6 +6,7 @@ import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { Reward } from './Reward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
+import { LoyaltyProjectBody } from '../types/interfaces/loyalty';
 
 @Entity()
 export class LoyaltyProject {
@@ -100,6 +101,11 @@ export class LoyaltyProject {
 
   @Column('boolean', { default: true })
   visible: boolean;
+
+  @Column('jsonb', {
+    unique: false,
+  })
+  body: LoyaltyProjectBody;
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];

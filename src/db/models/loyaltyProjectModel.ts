@@ -21,7 +21,7 @@ class LoyaltyProjectModel {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .where('loyaltyProject.claimingEndAt <= now()')
-      .andWhere('loyaltyProject.tokensAmount > 0')
+      .andWhere('COALESCE(loyaltyProject.body ->> "minTokenAmount", 0) > 0')
       .andWhere('loyaltyProject.endAt >= now()')
       .andWhere('loyaltyProject.completed = :completed', { complited: false })
       .getMany();
