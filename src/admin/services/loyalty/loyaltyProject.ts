@@ -32,7 +32,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   }
 
   if (data.tokensAmount) {
-    project.tokensAmount = data.tokensAmount;
+    project.body.minTokenAmount = data.tokensAmount;
   }
 
   if (data.claimingStartAt) {
