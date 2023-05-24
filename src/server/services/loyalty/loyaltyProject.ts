@@ -143,8 +143,8 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
     shortDescription: loyaltyProject.shortDescription,
     projectDescription: loyaltyProject.projectDescription,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
-    fullRewards: loyaltyProject.rewards,
-    tokensAmount: loyaltyProject.tokensAmount,
+    fullRewards: loyaltyProject.body.scoreboardRewards,
+    tokensAmount: loyaltyProject.body.minTokenAmount,
   };
 };
 
