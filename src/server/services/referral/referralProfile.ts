@@ -67,10 +67,7 @@ export const getReferralStats = async (investorId: number) => {
       referralsByRanks: response.data.referral_statistics,
     },
     CurrentReferralRank: {
-      currentRank: {
-        level: response.data.referral_level,
-        levelPercentage: response.data.referral_level_percentage,
-      },
+      currentRank: response.data.current_level,
       nextRanks: response.data.next_levels,
       groupVolume: profile.data.fields.group_volume,
       groupVolumeForNextRank: response.data.current_level.max_value,
