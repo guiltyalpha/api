@@ -18,6 +18,8 @@ import { saveLocalization, getLocalization } from '../../../services/localizatio
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { getRepository } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
+import { bodyValidator } from '../../../helpers/bodyValidator';
+import { RewardsEtl } from '../../../../db/etl/rewards.etl';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -27,6 +29,14 @@ export class LoyaltyProjectController extends Controller {
   public getLoyaltyProjects() {
     return getLoyaltyProjects();
   }
+
+  @Get('migrate-rewards')
+  public async migrateRewardsByProjectId() {
+    await RewardsEtl.migrateAllMinTokenAmount().catch(console.error);
+    await RewardsEtl.migrateAllScoreboardRewards().catch(console.error);
+    return getLoyaltyProjects();
+  }
+
   /**
    * Get project by projectId
    */
@@ -117,7 +127,8 @@ export class LoyaltyProjectController extends Controller {
    */
   @Post()
   public async createLoyaltyProject(@Body() createProjectDto: CreateLoyaltyProjectDto) {
-    const project = await createLoyaltyProject(createProjectDto);
+    const validatedBody = await bodyValidator(CreateLoyaltyProjectDto, createProjectDto);
+    const project = await createLoyaltyProject(validatedBody);
     const projectDescriptionLocalization = plainToClass(CreateLocalizationDto, {
       objId: project.localizationId,
       body: createProjectDto.projectDescription,
@@ -182,5 +193,12 @@ export class LoyaltyProjectController extends Controller {
     const rewardsResp = await getLoyaltyProjectRewards(projectId);
 
     return rewardsResp;
+  }
+
+  @Get('{projectId}/migrate-reward')
+  public async migrateRewards(@Path() projectId: number) {
+    await RewardsEtl.minTokenAmount(projectId).catch(console.error);
+    await RewardsEtl.scoreboardRewards(projectId).catch(console.error);
+    return await getLoyaltyProject(projectId);
   }
 }

@@ -144,7 +144,7 @@ loyaltyProject.post('/loyalty-projects/:link/task', authMiddleware, async (req, 
       shortDescription: newLoyaltyProject.shortDescription,
       projectDescription: newLoyaltyProject.projectDescription,
       loyaltyTasks: newLoyaltyProject.loyaltyTasks,
-      fullRewards: newLoyaltyProject.rewards,
+      fullRewards: newLoyaltyProject.body.scoreboardRewards,
       tokensAmount: newLoyaltyProject.body.minTokenAmount,
     });
   } catch (error) {
@@ -180,7 +180,7 @@ loyaltyProject.post('/loyalty-projects/:link/tasks', authMiddleware, async (req,
       shortDescription: newLoyaltyProject.shortDescription,
       projectDescription: newLoyaltyProject.projectDescription,
       loyaltyTasks: newLoyaltyProject.loyaltyTasks,
-      fullRewards: newLoyaltyProject.rewards,
+      fullRewards: newLoyaltyProject.body.scoreboardRewards,
       tokensAmount: newLoyaltyProject.body.minTokenAmount,
     });
   } catch (error) {
