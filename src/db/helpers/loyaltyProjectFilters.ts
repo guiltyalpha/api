@@ -3,7 +3,7 @@ import { LoyaltyProject } from '../entity';
 import { LoyaltyProjectCampaign, LoyaltyProjectRewards, LoyaltyProjectStatuses } from '../types/interfaces/loyalty';
 
 const STATUSES_QUERY = `(
-  CASE 
+  CASE
     WHEN (loyaltyProject.startAt IS NULL OR loyaltyProject.startAt > NOW()) THEN :soon
     WHEN (loyaltyProject.endAt <= NOW()) THEN :expired
     WHEN ((loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id))) THEN :participating
@@ -35,9 +35,6 @@ export const createBaseRequest = ({ searchTitle }: { searchTitle?: string }) =>
   getRepository(LoyaltyProject)
     .createQueryBuilder('loyaltyProject')
     .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-    .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
-    .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
-    .leftJoinAndSelect('tokenAmountRewards.token', 'token')
     .where(
       `(LOWER(loyaltyProject.projectName) LIKE '%' || LOWER(:searchTitle) || '%' OR LOWER(loyaltyProject.title) LIKE '%' || LOWER(:searchTitle) || '%')`,
       {
