@@ -64,7 +64,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.startAt = data.startAt;
   project.endAt = data.endAt;
   project.visible = false;
-  project.preview_img = config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
+  project.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
