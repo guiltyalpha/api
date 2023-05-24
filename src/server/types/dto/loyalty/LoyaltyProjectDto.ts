@@ -28,6 +28,10 @@ export class CreateLoyaltyProjectDto {
 
   @IsString()
   partnerLinkTitle!: string;
+
+  @IsOptional()
+  @IsString()
+  previewImage?: string;
 }
 
 export class UpdateLoyaltyProjectDto {
