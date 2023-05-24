@@ -18,6 +18,10 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.visible = !!data.visible;
   project.featured = !!data.featured;
   project.preview_img = data.preview_img || null;
+  project.body = {
+    minTokenAmount: data.tokensAmount || 0,
+    scoreboardRewards: (data.rewards as any) || [],
+  };
 
   if (data.sortOrder) {
     project.sortOrder = data.sortOrder;
