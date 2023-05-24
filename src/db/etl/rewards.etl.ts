@@ -35,6 +35,7 @@ export class RewardsEtl {
         leftJoinAndSelect: {
           rewards: 'p.rewards',
           tokenAmountRewards: 'rewards.tokenAmountRewards',
+          token: 'tokenAmountRewards.token',
         },
       },
     });
