@@ -48,6 +48,7 @@ import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loy
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { createRewards } from './rewards';
 import { getConfig } from '../../config';
+import { checkPartnerProjectOwnership } from './partnerProject';
 
 const log = logger(__filename);
 
@@ -117,6 +118,33 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards: savedProject.rewards,
     tokensAmount: savedProject.tokensAmount,
+  };
+};
+
+export const checkLoyaltyProjectOwnership = async (loyaltyProjectLinkTitle: string, investorId: number) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+  if (!loyaltyProject) throw new Error('Project does not exist');
+
+  const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+  if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+  const partnerProject = await checkPartnerProjectOwnership(partnerProjectLinkTitle, investorId);
+
+  return { loyaltyProject, partnerProject };
+};
+
+export const deleteById = (id: number) => loyaltyProjectModel.delete(id);
+
+export const getFullByLinkTitle = async (linkTitle: string) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+
+  return {
+    ...getBaseProjectInfo(loyaltyProject),
+    shortDescription: loyaltyProject.shortDescription,
+    projectDescription: loyaltyProject.projectDescription,
+    loyaltyTasks: loyaltyProject.loyaltyTasks,
+    fullRewards: loyaltyProject.rewards,
+    tokensAmount: loyaltyProject.tokensAmount,
   };
 };
 
