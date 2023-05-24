@@ -50,7 +50,7 @@ export class PartnerProject {
   })
   socialDescription!: string;
 
-  @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => Investor, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn()
   investor?: Investor;
   @Column({ nullable: true })

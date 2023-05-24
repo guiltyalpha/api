@@ -72,6 +72,59 @@ loyaltyProject.post(
   },
 );
 
+loyaltyProject.get('/loyalty-projects/preview-image', authMiddleware, async (req, res, next) => {
+  try {
+    const config = getConfig();
+
+    res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyProject.put(
+  '/loyalty-projects/preview-image',
+  authMiddleware,
+  fileUpload.single('preview'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw new Error("File doesn't exist");
+
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+
+      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+      if (validationErrors.length) {
+        throw validationErrors[0];
+      }
+
+      const compressedBuffer = await compressImage(saveImageDto.data, 345);
+
+      const compressedSize = compressedBuffer.toString().length;
+
+      const imageUrl = await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      res.send(imageUrl);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
 loyaltyProject.put(
   '/loyalty-projects/:link',
   authMiddleware,
@@ -103,7 +156,7 @@ loyaltyProject.put(
 );
 
 loyaltyProject.put(
-  '/loyalty-projects/:link/preview',
+  '/loyalty-projects/:link/preview-image',
   authMiddleware,
   fileUpload.single('preview'),
   async (req, res, next) => {
@@ -177,6 +230,35 @@ loyaltyProject.delete('/loyalty-project/:link', authMiddleware, async (req, res,
     await loyaltyProjectModel.delete(loyaltyProject.id);
 
     res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyProject.delete('/loyalty-project/:link/preview-image', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const projectLinkTitle = req.params.link;
+
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+    if (!loyaltyProject) throw new Error('Project does not exist');
+
+    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+    if (!partnerProject) throw new Error('Partner project not found');
+
+    const config = getConfig();
+
+    const newLoyaltyProject = await updateLoyaltyProject(
+      {
+        previewImage: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE,
+      },
+      projectLinkTitle,
+    );
+
+    res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
   }

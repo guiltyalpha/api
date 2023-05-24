@@ -47,11 +47,14 @@ import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { createRewards } from './rewards';
+import { getConfig } from '../../config';
 
 const log = logger(__filename);
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId?: number) => {
   const project = new LoyaltyProject();
+  const config = getConfig();
+
   project.projectName = data.projectName;
   project.projectDescription = data.projectDescription;
   project.shortDescription = data.shortDescription;
@@ -60,6 +63,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.startAt = data.startAt;
   project.endAt = data.endAt;
   project.visible = false;
+  project.preview_img = config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -88,11 +92,15 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProject' });
   $log.trace({ props: { data, linkTitle } }, 'updateLoyaltyProject');
 
+  const config = getConfig();
+
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
   const updatedProject = { ...loyaltyProject, ...data } as LoyaltyProject;
+
+  updatedProject.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   await loyaltyProjectModel.update(updatedProject);
 
