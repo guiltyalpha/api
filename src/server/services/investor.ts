@@ -306,17 +306,15 @@ const moveOrRemoveTelegramOldToken = async (oldInvestor: Investor, newInvestor: 
 };
 
 export const claimReferralTokens = async (investorId: Investor['id']) => {
-  const referralInfo = await referralInfoModel.getByInvestorId(investorId);
-  const tokenStorage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
-
-  if (referralInfo.availableToClaim > 0) {
+  const referralInfo = await getClaimableAmount(investorId);
+  const tokenStorage = await updateTokensStorage(investorId, referralInfo.claimed_amount);
+  if (referralInfo.claimed_amount > 0) {
     await tokensStorageHistoryModel.updateTokensHistory(
-      referralInfo.availableToClaim,
+      referralInfo.claimed_amount,
       tokenStorage.id,
       TokensStorageHistoryTypes.referral,
     );
-    referralInfo.availableToClaim = 0;
-    await referralInfoModel.update(referralInfo);
+    referralInfo.claimed_amount = 0;
   }
   const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenStorage.id);
 
@@ -331,7 +329,7 @@ export const claimReferralTokens = async (investorId: Investor['id']) => {
         .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
     },
     availableReferralIncome: {
-      availableToClaim: await getClaimableAmount(investorId),
+      availableToClaim: referralInfo.claimed_amount,
     },
   };
 };
