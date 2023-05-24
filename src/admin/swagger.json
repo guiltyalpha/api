@@ -934,6 +934,97 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyProjectTokenAmountReward": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"token": {},
+					"tokenId": {
+						"type": "number",
+						"format": "double"
+					},
+					"reward": {},
+					"rewardId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"token",
+					"tokenId",
+					"reward",
+					"rewardId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectScoreboardReward": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"startPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"whitelisting": {
+						"type": "boolean"
+					},
+					"loyaltyProject": {},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokenAmountRewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"startPlace",
+					"endPlace",
+					"whitelisting",
+					"tokenAmountRewards"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectBody": {
+				"properties": {
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"scoreboardRewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"minTokenAmount",
+					"scoreboardRewards"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType": {
 				"enum": [
 					"visitLink",
@@ -1753,6 +1844,9 @@
 					"visible": {
 						"type": "boolean"
 					},
+					"body": {
+						"$ref": "#/components/schemas/LoyaltyProjectBody"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -1815,6 +1909,7 @@
 					"featured",
 					"preview_img",
 					"visible",
+					"body",
 					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
@@ -10067,6 +10162,35 @@
 				}
 			}
 		},
+		"/admin/loyalty-project/migrate-rewards": {
+			"get": {
+				"operationId": "MigrateRewardsByProjectId",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProject"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-project/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
@@ -10329,6 +10453,42 @@
 					}
 				},
 				"description": "Get rewards for project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project/{projectId}/migrate-reward": {
+			"get": {
+				"operationId": "MigrateRewards",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LoyaltyProject"
+								}
+							}
+						}
+					}
+				},
 				"tags": [
 					"loyalty-project"
 				],
