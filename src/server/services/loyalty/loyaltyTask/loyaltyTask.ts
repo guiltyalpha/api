@@ -184,6 +184,11 @@ export const createLoyaltyTask = async (
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
 
+  const oldTask = loyaltyProject.loyaltyTasks?.find((item) => item.type === createTaskDto.type);
+  if (oldTask) {
+    return updateLoyaltyTask(oldTask.id, createTaskDto);
+  }
+
   if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
     createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
   }

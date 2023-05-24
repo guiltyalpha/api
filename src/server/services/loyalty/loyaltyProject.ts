@@ -47,11 +47,15 @@ import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { createRewards } from './rewards';
+import { getConfig } from '../../config';
+import { checkPartnerProjectOwnership } from './partnerProject';
 
 const log = logger(__filename);
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId?: number) => {
   const project = new LoyaltyProject();
+  const config = getConfig();
+
   project.projectName = data.projectName;
   project.projectDescription = data.projectDescription;
   project.shortDescription = data.shortDescription;
@@ -60,6 +64,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.startAt = data.startAt;
   project.endAt = data.endAt;
   project.visible = false;
+  project.preview_img = config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -88,11 +93,15 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProject' });
   $log.trace({ props: { data, linkTitle } }, 'updateLoyaltyProject');
 
+  const config = getConfig();
+
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
   const updatedProject = { ...loyaltyProject, ...data } as LoyaltyProject;
+
+  updatedProject.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   await loyaltyProjectModel.update(updatedProject);
 
@@ -109,6 +118,33 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards: savedProject.body.scoreboardRewards,
     tokensAmount: savedProject.body.minTokenAmount,
+  };
+};
+
+export const checkLoyaltyProjectOwnership = async (loyaltyProjectLinkTitle: string, investorId: number) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+  if (!loyaltyProject) throw new Error('Project does not exist');
+
+  const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+  if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+  const partnerProject = await checkPartnerProjectOwnership(partnerProjectLinkTitle, investorId);
+
+  return { loyaltyProject, partnerProject };
+};
+
+export const deleteById = (id: number) => loyaltyProjectModel.delete(id);
+
+export const getFullByLinkTitle = async (linkTitle: string) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+
+  return {
+    ...getBaseProjectInfo(loyaltyProject),
+    shortDescription: loyaltyProject.shortDescription,
+    projectDescription: loyaltyProject.projectDescription,
+    loyaltyTasks: loyaltyProject.loyaltyTasks,
+    fullRewards: loyaltyProject.body.scoreboardRewards,
+    tokensAmount: loyaltyProject.body.minTokenAmount,
   };
 };
 
