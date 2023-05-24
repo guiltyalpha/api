@@ -6,6 +6,9 @@ export class CreateLoyaltyProjectDto {
   projectName!: string;
 
   @IsString()
+  title!: string;
+
+  @IsString()
   projectDescription!: string;
 
   @IsString()
@@ -25,12 +28,24 @@ export class CreateLoyaltyProjectDto {
 
   @IsString()
   partnerLinkTitle!: string;
+
+  @IsOptional()
+  @IsString()
+  previewImage?: string;
 }
 
 export class UpdateLoyaltyProjectDto {
   @IsOptional()
   @IsString()
   projectName?: string;
+
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  previewImage?: string;
 
   @IsOptional()
   @IsString()

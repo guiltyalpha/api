@@ -212,6 +212,11 @@ class ConfigDto {
 
   @Expose()
   @IsString()
+  @IsOptional()
+  DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE!: string;
+
+  @Expose()
+  @IsString()
   @IsNotEmpty()
   REFERRAL_SERVICE_HOST: string;
 }

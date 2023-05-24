@@ -67,6 +67,13 @@ export const updatePartnerProject = async (data: UpdatePartnerProjectDto, invest
   return getPartnerProjectBaseInfo(newPartnerProject);
 };
 
+export const checkPartnerProjectOwnership = async (partnerProjectLinkTitle: string, investorId: number) => {
+  const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
+  if (!partnerProject) throw new Error('Partner project not found');
+
+  return partnerProject;
+};
+
 export const getInvestorPartnerProjects = async (investorId: number) => {
   const partnerProjects = await partnerProjectModel.getByInvestorId(investorId);
 

@@ -22,6 +22,9 @@ export const saveImage = async (saveImageDto: ImageDto) => {
   return false;
 };
 
-export const compressImage = async (buffer: Buffer) => {
-  return await sharp(buffer).resize({ width: 96 }).png({ quality: 50 }).toBuffer();
+export const compressImage = async (buffer: Buffer, width?: number) => {
+  return await sharp(buffer)
+    .resize({ width: width || 96 })
+    .png({ quality: 50 })
+    .toBuffer();
 };

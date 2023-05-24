@@ -9,7 +9,9 @@ import {
   getLoyaltyProject,
   createLoyaltyProject,
   updateLoyaltyProject,
-  getBaseProjectInfo,
+  checkLoyaltyProjectOwnership,
+  deleteById,
+  getFullByLinkTitle,
 } from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
@@ -17,9 +19,15 @@ import { getFilterOptions } from '../../helpers/routerHelpers';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
-import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { CreateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { fileUpload } from '../../middlewares/fileUpload';
+import { plainToClass } from 'class-transformer';
+import { ImageDto } from '../../types/dto/ImageDto';
+import { validate } from 'class-validator';
+import { compressImage, saveImage } from '../../services/image';
+import { ImageMimeType } from '../../types/interfaces/image';
+import { checkPartnerProjectOwnership } from '../../services/loyalty/partnerProject';
 
 export const loyaltyProject = Router();
 
@@ -54,14 +62,66 @@ loyaltyProject.post(
 
       const data = req.body as CreateLoyaltyProjectDto;
 
-      const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(data.partnerLinkTitle, investorId);
-      if (!partnerProject) throw new Error('Partner project not found');
+      const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
 
       const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
       res.send(loyaltyProject);
     } catch (err) {
       next(err);
+    }
+  },
+);
+
+loyaltyProject.get('/loyalty-projects/preview-image', authMiddleware, async (req, res, next) => {
+  try {
+    const config = getConfig();
+
+    res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyProject.put(
+  '/loyalty-projects/preview-image',
+  authMiddleware,
+  fileUpload.single('preview'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw new Error("File doesn't exist");
+
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+
+      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+      if (validationErrors.length) {
+        throw validationErrors[0];
+      }
+
+      const compressedBuffer = await compressImage(saveImageDto.data, 345);
+
+      const compressedSize = compressedBuffer.toString().length;
+
+      const imageUrl = await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      res.send(imageUrl);
+    } catch (error) {
+      next(error);
     }
   },
 );
@@ -78,16 +138,60 @@ loyaltyProject.put(
 
       const projectLinkTitle = req.params.link;
 
-      const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
-      if (!loyaltyProject) throw new Error('Project does not exist');
-
-      const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
-      if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
-
-      const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
-      if (!partnerProject) throw new Error('Partner project not found');
+      const { loyaltyProject } = await checkLoyaltyProjectOwnership(projectLinkTitle, investorId);
 
       const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
+
+      res.send(newLoyaltyProject);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+loyaltyProject.put(
+  '/loyalty-projects/:link/preview-image',
+  authMiddleware,
+  fileUpload.single('preview'),
+  async (req, res, next) => {
+    try {
+      const investorId = req['investorId'];
+
+      const projectLinkTitle = req.params.link;
+
+      if (!req.file) throw new Error("File doesn't exist");
+
+      const { loyaltyProject } = await checkLoyaltyProjectOwnership(projectLinkTitle, investorId);
+
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+
+      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+      if (validationErrors.length) {
+        throw validationErrors[0];
+      }
+
+      const compressedBuffer = await compressImage(saveImageDto.data, 345);
+
+      const compressedSize = compressedBuffer.toString().length;
+
+      const imageUrl = await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      const newLoyaltyProject = await updateLoyaltyProject({ previewImage: imageUrl }, loyaltyProject.linkTitle);
 
       res.send(newLoyaltyProject);
     } catch (error) {
@@ -101,18 +205,33 @@ loyaltyProject.delete('/loyalty-project/:link', authMiddleware, async (req, res,
     const investorId = req['investorId'];
     const projectLinkTitle = req.params.link;
 
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
-    if (!loyaltyProject) throw new Error('Project does not exist');
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership(projectLinkTitle, investorId);
 
-    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
-    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
-
-    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
-    if (!partnerProject) throw new Error('Partner project not found');
-
-    await loyaltyProjectModel.delete(loyaltyProject.id);
+    await deleteById(loyaltyProject.id);
 
     res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyProject.delete('/loyalty-project/:link/preview-image', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const projectLinkTitle = req.params.link;
+
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership(projectLinkTitle, investorId);
+
+    const config = getConfig();
+
+    const newLoyaltyProject = await updateLoyaltyProject(
+      {
+        previewImage: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE,
+      },
+      loyaltyProject.linkTitle,
+    );
+
+    res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
   }
@@ -126,27 +245,13 @@ loyaltyProject.post('/loyalty-projects/:link/task', authMiddleware, async (req, 
 
     const projectLinkTitle = req.params.link;
 
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
-    if (!loyaltyProject) throw new Error('Project does not exist');
-
-    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
-    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
-
-    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
-    if (!partnerProject) throw new Error('Partner project not found');
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership(projectLinkTitle, investorId);
 
     await createLoyaltyTask(projectLinkTitle, data);
 
-    const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+    const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
 
-    res.send({
-      ...getBaseProjectInfo(newLoyaltyProject),
-      shortDescription: newLoyaltyProject.shortDescription,
-      projectDescription: newLoyaltyProject.projectDescription,
-      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
-      fullRewards: newLoyaltyProject.rewards,
-      tokensAmount: newLoyaltyProject.tokensAmount,
-    });
+    res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
   }
@@ -160,29 +265,15 @@ loyaltyProject.post('/loyalty-projects/:link/tasks', authMiddleware, async (req,
 
     const projectLinkTitle = req.params.link;
 
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
-    if (!loyaltyProject) throw new Error('Project does not exist');
-
-    const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
-    if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
-
-    const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
-    if (!partnerProject) throw new Error('Partner project not found');
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership(projectLinkTitle, investorId);
 
     for (const taskData of data) {
-      await createLoyaltyTask(projectLinkTitle, taskData);
+      await createLoyaltyTask(loyaltyProject.linkTitle, taskData);
     }
 
-    const newLoyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+    const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
 
-    res.send({
-      ...getBaseProjectInfo(newLoyaltyProject),
-      shortDescription: newLoyaltyProject.shortDescription,
-      projectDescription: newLoyaltyProject.projectDescription,
-      loyaltyTasks: newLoyaltyProject.loyaltyTasks,
-      fullRewards: newLoyaltyProject.rewards,
-      tokensAmount: newLoyaltyProject.tokensAmount,
-    });
+    res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
   }

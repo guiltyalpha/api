@@ -65,10 +65,10 @@ export const entryConfirmRegistrationAction = async (emailToken: string | undefi
 export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
   switch (entryType) {
     case EntryTypesEnum.Twitter:
-      return twitterEntryService.login(entryBodyDto as TwitterEntryDto);
+      return twitterEntryService(entryBodyDto as TwitterEntryDto);
 
     case EntryTypesEnum.Google:
-      return googleEntryService.login(entryBodyDto as GoogleEntryDto);
+      return googleEntryService(entryBodyDto as GoogleEntryDto);
 
     case EntryTypesEnum.Email:
       return loginEmailEntryService(entryBodyDto as EmailEntryDto);
@@ -84,10 +84,10 @@ export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryD
 export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
   switch (entryType) {
     case EntryTypesEnum.Twitter:
-      return twitterEntryService.signUp(entryBodyDto as TwitterEntryDto);
+      return twitterEntryService(entryBodyDto as TwitterEntryDto);
 
     case EntryTypesEnum.Google:
-      return googleEntryService.signUp(entryBodyDto as GoogleEntryDto);
+      return googleEntryService(entryBodyDto as GoogleEntryDto);
 
     default:
       throw new Error(`entryType: ${entryType} is not implemented`);

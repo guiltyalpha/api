@@ -47,11 +47,15 @@ import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { createRewards } from './rewards';
+import { getConfig } from '../../config';
+import { checkPartnerProjectOwnership } from './partnerProject';
 
 const log = logger(__filename);
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId?: number) => {
   const project = new LoyaltyProject();
+  const config = getConfig();
+
   project.projectName = data.projectName;
   project.projectDescription = data.projectDescription;
   project.shortDescription = data.shortDescription;
@@ -60,6 +64,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.startAt = data.startAt;
   project.endAt = data.endAt;
   project.visible = false;
+  project.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -79,8 +84,8 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards: savedProject.rewards,
-    tokensAmount: savedProject.tokensAmount,
+    fullRewards: savedProject.body.scoreboardRewards,
+    tokensAmount: savedProject.body.minTokenAmount,
   };
 };
 
@@ -88,11 +93,15 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProject' });
   $log.trace({ props: { data, linkTitle } }, 'updateLoyaltyProject');
 
+  const config = getConfig();
+
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
   const updatedProject = { ...loyaltyProject, ...data } as LoyaltyProject;
+
+  updatedProject.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   await loyaltyProjectModel.update(updatedProject);
 
@@ -107,8 +116,35 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards: savedProject.rewards,
-    tokensAmount: savedProject.tokensAmount,
+    fullRewards: savedProject.body.scoreboardRewards,
+    tokensAmount: savedProject.body.minTokenAmount,
+  };
+};
+
+export const checkLoyaltyProjectOwnership = async (loyaltyProjectLinkTitle: string, investorId: number) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+  if (!loyaltyProject) throw new Error('Project does not exist');
+
+  const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
+  if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+
+  const partnerProject = await checkPartnerProjectOwnership(partnerProjectLinkTitle, investorId);
+
+  return { loyaltyProject, partnerProject };
+};
+
+export const deleteById = (id: number) => loyaltyProjectModel.delete(id);
+
+export const getFullByLinkTitle = async (linkTitle: string) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+
+  return {
+    ...getBaseProjectInfo(loyaltyProject),
+    shortDescription: loyaltyProject.shortDescription,
+    projectDescription: loyaltyProject.projectDescription,
+    loyaltyTasks: loyaltyProject.loyaltyTasks,
+    fullRewards: loyaltyProject.body.scoreboardRewards,
+    tokensAmount: loyaltyProject.body.minTokenAmount,
   };
 };
 
@@ -248,8 +284,8 @@ export const getLoyaltyProject = async (
     };
 
     if (full) {
-      response.fullRewards = loyaltyProject.rewards;
-      response.tokensAmount = loyaltyProject.tokensAmount;
+      response.fullRewards = loyaltyProject.body.scoreboardRewards;
+      response.tokensAmount = loyaltyProject.body.minTokenAmount;
     }
 
     return response;
@@ -403,13 +439,13 @@ async function generateInvestorInfo(
 
   let rewardsTable: RewardTable[];
 
-  if (loyaltyProject.tokensAmount == 0) {
-    rewardsTable = getRewardsTable(loyaltyProject.rewards);
+  if (loyaltyProject.body.minTokenAmount == 0) {
+    rewardsTable = getRewardsTable(loyaltyProject.body.scoreboardRewards);
   } else {
     rewardsTable = getRewardsTableWithAQ(
-      loyaltyProject.rewards,
+      loyaltyProject.body.scoreboardRewards,
       loyaltyProjectTokensEarnRules,
-      loyaltyProject.tokensAmount,
+      loyaltyProject.body.minTokenAmount,
     );
   }
 
@@ -507,11 +543,15 @@ function getProjectRewards(loyaltyProject) {
     tokens: [],
   };
 
-  if (loyaltyProject.tokensAmount > 0) {
-    rewards.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: loyaltyProject.tokensAmount, logo: null });
+  if (loyaltyProject.body.minTokenAmount > 0) {
+    rewards.tokens.push({
+      symbol: constants.defaultAQtoken.symbol,
+      amount: loyaltyProject.body.minTokenAmount,
+      logo: null,
+    });
   }
 
-  loyaltyProject.rewards.forEach((reward) => {
+  loyaltyProject.body.scoreboardRewards.forEach((reward) => {
     if (reward.whitelisting === true) {
       rewards.whitelisting = true;
     }
@@ -668,8 +708,8 @@ function getRewardsCurrentPrizePool(
 
   const projectEnded = loyaltyProject.endAt < new Date(Date.now());
 
-  if (loyaltyProject.rewards.length > 0) {
-    loyaltyProject.rewards.forEach((reward) => {
+  if (loyaltyProject.body.scoreboardRewards.length > 0) {
+    loyaltyProject.body.scoreboardRewards.forEach((reward) => {
       if (!projectEnded && reward.whitelisting) {
         initRewardPool.whitelisting = true;
       }
@@ -685,7 +725,7 @@ function getRewardsCurrentPrizePool(
       });
     });
   }
-  const currentReward = loyaltyProject.rewards.find(
+  const currentReward = loyaltyProject.body.scoreboardRewards.find(
     (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
   );
   if (currentReward) {
@@ -700,8 +740,12 @@ function getRewardsCurrentPrizePool(
     });
   }
 
-  if (loyaltyProject.tokensAmount > 0) {
-    const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, loyaltyProject.tokensAmount);
+  if (loyaltyProject.body.minTokenAmount > 0) {
+    const aqAmount = getAQTokenRewardByPlace(
+      loyaltyProjectTokensEarnRules,
+      currentPlace,
+      loyaltyProject.body.minTokenAmount,
+    );
     initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
   }
 
