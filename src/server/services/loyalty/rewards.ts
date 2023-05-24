@@ -19,7 +19,8 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       whitelisting: reward.whitelisting,
       loyaltyProjectId: loyaltyProjectId,
     };
-    const createdReward = await rewardModel.create(rewardData);
+    await rewardModel.create(rewardData);
+    const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
     for (const token of reward.tokens) {
       const exToken = await tokenModel.getById(token.id);
       if (!exToken) {
@@ -28,11 +29,12 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       const tokenRewadData = {
         amount: token.amount,
         tokenId: exToken.id,
-        rewardId: createdReward.id,
+        rewardId: createdReward?.id,
       };
       await tokenAmountModel.create(tokenRewadData);
+      await tokenAmountModel.createInLoyaltyProject(tokenRewadData, createdReward!.id, loyaltyProjectId);
     }
   }
 
-  return rewardModel.getAllByLoyaltyProjectId(loyaltyProjectId);
+  return rewardModel.getAllByLoyaltyProjectIdFromLoyaltyProject(loyaltyProjectId);
 };
