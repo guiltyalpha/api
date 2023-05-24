@@ -9,6 +9,7 @@ import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress } from '../taskProgress/taskProgress';
+import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
@@ -140,10 +141,9 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
   const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
 
   if (oauth && loyaltyTask) {
-    const message = {
+    const message: any = {
       investorId,
       taskId: loyaltyTaskId,
-      tweetId: oauth.twitterId,
       unlimitedEndAt: loyaltyTask.endAt,
       pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
       pointsPerReTweet: loyaltyTask.body.additionalProgram.pointsPerReTweet,
@@ -157,7 +157,20 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       },
     };
 
-    await sendMessage(message);
+    if (loyaltyTask.type == 'reTweetQuoteTwitter') {
+      message.tweetId = loyaltyTask.body.tweetId;
+    } else if (loyaltyTask.type == 'mentionTwitter') {
+      const mentions = await twitterApiService.fetchMentions(investorId);
+
+      for (const mention of mentions) {
+        if (mention.mentionTwitterUserIds.includes(loyaltyTask.body.mentionUserId)) {
+          message.tweetId = mention.tweetId;
+          break;
+        }
+      }
+    }
+
+    await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
     return true;
   } else {
     return false;
