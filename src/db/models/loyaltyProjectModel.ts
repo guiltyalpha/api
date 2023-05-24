@@ -21,7 +21,7 @@ class LoyaltyProjectModel {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .where('loyaltyProject.claimingEndAt <= now()')
-      .andWhere('loyaltyProject.tokensAmount > 0')
+      .andWhere('COALESCE(loyaltyProject.body ->> "minTokenAmount", 0) > 0')
       .andWhere('loyaltyProject.endAt >= now()')
       .andWhere('loyaltyProject.completed = :completed', { complited: false })
       .getMany();
@@ -32,8 +32,6 @@ class LoyaltyProjectModel {
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
-      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
       .where(`loyaltyProject.id = ${id}`)
       .getOne();
   }
@@ -43,9 +41,6 @@ class LoyaltyProjectModel {
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
-      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
-      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
       .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
       .getOneOrFail();
   }
@@ -80,9 +75,6 @@ class LoyaltyProjectModel {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
-      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
-      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
       .orderBy('loyaltyProject.startAt', 'DESC')
       .getMany();
   }
@@ -132,9 +124,6 @@ class LoyaltyProjectModel {
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-      .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
-      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
-      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
       .orderBy('loyaltyProject.startAt', 'DESC')
       .getMany();
   }
