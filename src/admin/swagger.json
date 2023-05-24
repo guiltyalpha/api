@@ -10423,7 +10423,7 @@
 							"application/json": {
 								"schema": {
 									"items": {
-										"$ref": "#/components/schemas/Reward"
+										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
 									},
 									"type": "array"
 								}
@@ -10474,7 +10474,7 @@
 							"application/json": {
 								"schema": {
 									"items": {
-										"$ref": "#/components/schemas/Reward"
+										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
 									},
 									"type": "array"
 								}

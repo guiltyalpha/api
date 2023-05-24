@@ -5,7 +5,7 @@ import { WrongParameterError } from '../../errors';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
 
 export const getLoyaltyProjectRewards = async (loyaltyProjectId) => {
-  const rules = await rewardModel.getAllByLoyaltyProjectId(loyaltyProjectId);
+  const rules = await rewardModel.getAllByLoyaltyProjectIdFromLoyaltyProject(loyaltyProjectId);
   return rules;
 };
 
@@ -20,6 +20,7 @@ export const createOrReplaceRewards = async (
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
   await rewardModel.deleteAllByLoyaltyProjectId(loyaltyProjectId);
+  await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId);
 
   const createdRewards = await createRewards(rewards, loyaltyProjectId);
   return createdRewards;
@@ -40,20 +41,22 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       whitelisting: reward.whitelisting,
       loyaltyProjectId: loyaltyProjectId,
     };
-    const createdReward = await rewardModel.create(rewardData);
+    await rewardModel.create(rewardData);
+    const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
     for (const token of reward.tokens) {
       const exToken = await tokenModel.getById(token.id);
       if (!exToken) {
         throw new WrongParameterError(`Token with token.id = ${token.id} doesn't exist `);
       }
-      const tokenRewadData = {
+      const tokenRewardData = {
         amount: token.amount,
         tokenId: exToken.id,
-        rewardId: createdReward.id,
+        rewardId: createdReward?.id,
       };
-      await tokenAmountModel.create(tokenRewadData);
+      await tokenAmountModel.create(tokenRewardData);
+      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
     }
   }
 
-  return rewardModel.getAllByLoyaltyProjectId(loyaltyProjectId);
+  return rewardModel.getAllByLoyaltyProjectIdFromLoyaltyProject(loyaltyProjectId);
 };
