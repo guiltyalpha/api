@@ -26,32 +26,25 @@ export class RewardsEtl {
   static async scoreboardRewards(id: number) {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
 
-    const project = await repository.findOne({
-      where: {
-        id,
-      },
-      join: {
-        alias: 'p',
-        leftJoinAndSelect: {
-          rewards: 'p.rewards',
-          tokenAmountRewards: 'rewards.tokenAmountRewards',
-          token: 'tokenAmountRewards.token',
-        },
-      },
-    });
+    const project = await repository
+      .createQueryBuilder('project')
+      .leftJoinAndSelect('project.rewards', 'rewards')
+      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
+      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .getOne();
 
     if (!project) throw new Error(`Project with id: ${id} was not found`);
 
     const updatedJsonBody = project.body || {};
 
-    updatedJsonBody.scoreboardRewards = project.rewards;
+    updatedJsonBody.scoreboardRewards = JSON.parse(JSON.stringify(project.rewards));
 
-    return await repository.update(
-      { id: project.id },
-      {
-        body: updatedJsonBody,
-      },
-    );
+    return await repository
+      .createQueryBuilder('p')
+      .update(LoyaltyProject)
+      .set({ body: updatedJsonBody })
+      .where('id = :id', { id })
+      .execute();
   }
 
   static async migrateAllMinTokenAmount() {
