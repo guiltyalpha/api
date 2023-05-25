@@ -14,7 +14,7 @@ import {
 
 import { twitterTokenModel } from '../../db/models';
 import {
-  ResponseInvestorMetaInfoDto,
+  ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
   UpdateInvestorDto,
 } from '../types/dto/InvestorDto';
@@ -43,25 +43,27 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 const $log = logger(__filename);
 
 
-export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorMetaInfoDto> => {
+export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorMetaInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
+
   let referrerCode = null;
   try {
     referrerCode = await getReferrerCode(investor.id);
   } catch (e) {
-    $log.error('Failed in getInvestorMetaInfo.referrerCode => ', e);
+    $log.error('Failed in getInvestorAnalyticsInfo.referrerCode => ', e);
   }
+
   return {
     analytics_id: investor.analytics_id,
     wallet: investor.wallet || null,
-    investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: calculateActiveQuests(investor.questProgresses),
     currentLevel,
-    username: investor.username || `default_${investor.id}`, // imposable for new users
-    isReferral: !!referrerCode,
-    investorId: investor.id,
+    activeQuests: calculateActiveQuests(investor.questProgresses),
     totalQuests: calculateTotalQuests(investor.questProgresses),
+    investorCreatingTime: new Date(investor.createdAt).getTime(),
+    investorId: investor.id,
+    isReferral: !!referrerCode,
+    username: investor.username,
     referrerCode: referrerCode || null,
   };
 };
@@ -129,7 +131,6 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     if (investor.username && !investor.wallet && storedInvestor && !storedInvestor.username) {
       storedInvestor.wallet = null;
       await investorModel.update(storedInvestor);
-      await transferOldProgress(storedInvestor, investor);
     }
 
     updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
@@ -151,6 +152,7 @@ export const createInvestor = async () => {
   const investor = await investorModel.create({ username });
   await createReferralProfile(investor.id);
   await tokensStorageModel.create(investor.id);
+
   return investor;
 };
 
@@ -186,67 +188,7 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
   };
 };
 
-const transferOldProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
-  await transferOldLoyaltyProgress(oldInvestor, newInvestor);
-
-  // move or remove old tokens
-  await moveOrRemoveTwitterOldToken(oldInvestor, newInvestor);
-  await moveOrRemoveDiscordOldToken(oldInvestor, newInvestor);
-  await moveOrRemoveTelegramOldToken(oldInvestor, newInvestor);
-};
-
-const moveOrRemoveTwitterOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldTwitterToken = await twitterTokenModel.getByInvestorId(oldInvestor.id);
-  if (oldTwitterToken) {
-    const thisInvestorTwitterToken = await twitterTokenModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorTwitterToken) {
-      await twitterTokenModel.delete(oldTwitterToken);
-      return;
-    }
-
-    const username = await twitterApiService.fetchUsernameByTwitterId(oldTwitterToken.twitterId);
-    oldTwitterToken.investor = newInvestor;
-    oldTwitterToken.twitterUsername = username;
-
-    await twitterTokenModel.update(oldTwitterToken);
-  }
-};
-
-const moveOrRemoveDiscordOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldDiscordToken = await discordTokenModel.getByInvestorId(oldInvestor.id);
-  if (oldDiscordToken) {
-    const thisInvestorDiscordToken = await discordTokenModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorDiscordToken) {
-      await discordTokenModel.delete(oldDiscordToken);
-      return;
-    }
-
-    const { username } = await discordApiService.fetchUserInfo(oldDiscordToken.accessToken);
-    oldDiscordToken.investor = newInvestor;
-    oldDiscordToken.discordUsername = username;
-
-    await discordTokenModel.update(oldDiscordToken);
-  }
-};
-
-const moveOrRemoveTelegramOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldTelegramToken = await telegramUserModel.getByInvestorId(oldInvestor.id);
-  if (oldTelegramToken) {
-    const thisInvestorTelegramToken = await telegramUserModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorTelegramToken) {
-      await telegramUserModel.delete(oldTelegramToken);
-      return;
-    }
-
-    oldTelegramToken.investor = newInvestor;
-
-    await telegramUserModel.update(oldTelegramToken);
-  }
-};
-
+// TODO: check this out!
 export const claimReferralTokens = async (investorId: Investor['id']) => {
   const referralInfo = await getClaimableAmount(investorId);
   const tokenStorage = await updateTokensStorage(investorId, referralInfo.claimed_amount);
