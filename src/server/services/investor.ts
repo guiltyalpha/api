@@ -31,6 +31,7 @@ import {
   getReferralProfile,
   getReferrerCode,
 } from './referral/referralProfile';
+import { taskProgressModel } from "../../db/models/taskProgressModel";
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
@@ -38,7 +39,7 @@ const $log = logger(__filename);
 
 // TODO: I guess we can optimize DB query here
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
-  const investor = await investorModel.getInvestorMetaInfo(investorId);
+  const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
 
   let referrerCode = null;
@@ -86,6 +87,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   }
   completedQuests = completedQuests.sort((a, b) => b.amount - a.amount);
 
+  let completedTasks = await taskProgressModel.getByInvestor(investorId) || [];
 
   return {
     canBeReferral: canBeReferral(investor.createdAt),
@@ -97,7 +99,8 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     referralInfo: referralInfo,
     questInfo: {
       questProfit: investor.tokensStorage.amount,
-      completedQuests: completedQuests
+      completedQuests: completedQuests,
+      completedTasksNumber: completedTasks.length
     },
     namedLevels: getNamedLevels(levels),
     security: {
