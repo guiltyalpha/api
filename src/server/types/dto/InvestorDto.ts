@@ -19,7 +19,7 @@ export class DeleteInvestorDto {
   deleteToken?: string;
 }
 
-export interface ResponseInvestorMetaInfoDto {
+export interface ResponseInvestorAnalyticsInfoDto {
   analytics_id: string;
   wallet: string | null;
   currentLevel: string;
@@ -28,7 +28,7 @@ export interface ResponseInvestorMetaInfoDto {
   investorCreatingTime: number;
   investorId: number;
   isReferral: boolean;
-  username: string;
+  username: string | null;
   referrerCode: string | null;
 }
 

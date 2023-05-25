@@ -10,7 +10,7 @@ import {
   tokensStorageModel,
 } from '../../db/models/';
 import {
-  ResponseInvestorMetaInfoDto,
+  ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
   UpdateInvestorDto,
 } from '../types/dto/InvestorDto';
@@ -35,25 +35,27 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 const $log = logger(__filename);
 
 
-export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorMetaInfoDto> => {
+export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorMetaInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
+
   let referrerCode = null;
   try {
     referrerCode = await getReferrerCode(investor.id);
   } catch (e) {
-    $log.error('Failed in getInvestorMetaInfo.referrerCode => ', e);
+    $log.error('Failed in getInvestorAnalyticsInfo.referrerCode => ', e);
   }
+
   return {
     analytics_id: investor.analytics_id,
     wallet: investor.wallet || null,
-    investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: calculateActiveQuests(investor.questProgresses),
     currentLevel,
-    username: investor.username || `default_${investor.id}`, // imposable for new users
-    isReferral: !!referrerCode,
-    investorId: investor.id,
+    activeQuests: calculateActiveQuests(investor.questProgresses),
     totalQuests: calculateTotalQuests(investor.questProgresses),
+    investorCreatingTime: new Date(investor.createdAt).getTime(),
+    investorId: investor.id,
+    isReferral: !!referrerCode,
+    username: investor.username,
     referrerCode: referrerCode || null,
   };
 };
@@ -141,6 +143,7 @@ export const createInvestor = async () => {
   const investor = await investorModel.create({ username });
   await createReferralProfile(investor.id);
   await tokensStorageModel.create(investor.id);
+
   return investor;
 };
 
