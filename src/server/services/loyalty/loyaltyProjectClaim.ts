@@ -35,19 +35,6 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
 };
 
 export const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number) => {
-  const sotrage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
-  return sotrage.length > 0 ? true : false;
+  const storage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
+  return storage.length > 0;
 };
-
-// const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
-//   const referralInfo = await referralInfoModel.getByInvestorId(investorId);
-//   referralInfo.personalVolume = parseFloat((referralInfo.personalVolume + tokenAmount).toFixed(2));
-//   await referralInfoModel.update(referralInfo);
-//   if (referralInfo.referrersGroupIds.length > 0) {
-//     const referrersGroup = await referralInfoModel.getByReferrersIds(referralInfo.referrersGroupIds);
-//     for (const referrer of referrersGroup) {
-//       referrer.groupVolume = parseFloat((referrer.groupVolume + tokenAmount).toFixed(2));
-//       await referralInfoModel.update(referrer);
-//     }
-//   }
-// };

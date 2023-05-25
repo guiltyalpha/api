@@ -3,9 +3,9 @@ import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCo
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
-import { questCompletedOnChainTasksModel } from '../../../../db/models/questCompletedOnChainTasks.model';
+import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
-import { taskProgressModel } from '../../../../db/models/taskProgressModel';
+import { taskProgressModel } from '../../../../db/models';
 import { DailyStatus } from '../../../types/interfaces/loyalty/tasks';
 
 export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: LoyaltyTask, requestBody?: any) => {

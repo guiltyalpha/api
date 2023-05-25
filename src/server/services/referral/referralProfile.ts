@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
 import { investorLevelsRuleModel } from '../../../db/models';
-import { getNamedLevels } from '../investor';
 import { logger } from "../logger";
 
 const config = getConfig();
@@ -75,7 +74,6 @@ export const getReferralStats = async (investorId: number) => {
     ReferralProfitByMonth: getReferralInfoHistory(response.data.profit_statistics),
     // referralProfit: ReferralProfit;
     code: profile.data.fields.referral_code,
-    namedLevels: getNamedLevels(levels),
   };
 };
 
@@ -108,8 +106,8 @@ export const getReferrerCode = async (investorId: number) => {
   return response.data;
 };
 
-export const getClaimableAmount = async (investorId: number) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getClaimableAmount/`, {
+export const claimProfit = async (investorId: number) => {
+  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/claimReferralProfit/`, {
     investor_id: investorId,
   });
   return response.data;
