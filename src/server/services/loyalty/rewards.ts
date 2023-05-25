@@ -30,6 +30,7 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
         amount: token.amount,
         tokenId: exToken.id,
         rewardId: createdReward?.id,
+        token: exToken,
       };
       await tokenAmountModel.create(tokenRewadData);
       await tokenAmountModel.createInLoyaltyProject(tokenRewadData, createdReward!.id, loyaltyProjectId);
