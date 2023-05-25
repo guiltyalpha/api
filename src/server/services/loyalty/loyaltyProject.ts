@@ -99,7 +99,11 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
-  const updatedProject = { ...loyaltyProject, ...data } as LoyaltyProject;
+  const updatedProject = {
+    ...loyaltyProject,
+    ...data,
+    body: { ...loyaltyProject.body, minTokenAmount: data.tokensAmount || loyaltyProject.body.minTokenAmount || 0 },
+  } as LoyaltyProject;
 
   updatedProject.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
