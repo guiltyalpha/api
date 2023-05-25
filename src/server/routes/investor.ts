@@ -4,7 +4,7 @@ import { authMiddleware } from '../middlewares/authValidating';
 import { sendVerificationCode } from '../services/2fa';
 import {
   updateInvestor,
-  claimReferralTokens,
+  claimReferralProfit,
   deleteInvestor,
   deletingInvestorWith2FA,
   getInvestorAnalyticsInfo,
@@ -45,6 +45,15 @@ investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
   }
 });
 
+investor.post('/investor/referral/claim', authMiddleware, async (req, res, next) => {
+  try {
+    const response = await claimReferralProfit(req['investorId']);
+    res.send(response);
+  } catch (err) {
+    next(err);
+  }
+});
+
 investor.get('/investor/partner-projects', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
@@ -65,15 +74,6 @@ investor.put('/investor', authMiddleware, userNameValidating, async (req, res, n
     res.send({ success: true });
   } catch (error) {
     next(error);
-  }
-});
-
-investor.put('/claim-referral-tokens', authMiddleware, async (req, res, next) => {
-  try {
-    const response = await claimReferralTokens(req['investorId']);
-    res.send(response);
-  } catch (err) {
-    next(err);
   }
 });
 
