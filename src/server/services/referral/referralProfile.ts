@@ -49,8 +49,8 @@ export const getReferralStats = async (investorId: number) => {
   });
 
   let referralsCount = 0;
-  for (const element of response.data.referral_statistics) {
-    referralsCount += response.data.referral_statistics[element];
+  for (const element of Object.values(response.data.referral_statistics)) {
+    referralsCount += element as number;
   }
   
   const referralsRanksCount = Object.keys(response.data.referral_statistics).length
