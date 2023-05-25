@@ -144,7 +144,7 @@ export const checkLoyaltyProjectOwnership = async ({
   loyaltyProjectLinkTitle?: string;
   loyaltyProjectId?: number;
 }) => {
-  if (loyaltyProjectLinkTitle && !loyaltyProjectId) throw new Error('Project does not exist');
+  if (!loyaltyProjectLinkTitle && !loyaltyProjectId) throw new Error('Project does not exist');
 
   let loyaltyProject: LoyaltyProject | undefined;
 
