@@ -15,7 +15,7 @@ import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { phoneHider } from '../../helpers';
 import { referralInfoModel } from '../../../db/models';
-import { addReferrerProfile } from '../referral/referralProfile';
+import { becomeReferral } from '../referral/referralProfile';
 import { Investor } from '../../../db/entity';
 import { InvestorModel } from '../../../db/models/investorModel';
 
@@ -38,7 +38,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   log.info(`created new account via phone number, phoneUserId: ${phoneUser.id}`);
   const phoneSingToken = signPhoneToken(phoneUser.id);
   log.info(`send verification code to phoneUserId: ${phoneUser.id}`);
-  const referral = await addReferrerProfile(phoneEntryDto.referralCode, String(investor.id));
+  const referral = await becomeReferral(phoneEntryDto.referralCode, String(investor.id));
   log.info(`join referral profile to referrer ${investor.id}`);
   if (referral !== 'Referral was successfully joined') {
     throw new BadRequestError({ errorCode: 400, message: referral });
