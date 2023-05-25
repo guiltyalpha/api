@@ -138,9 +138,14 @@ export const filterReward = ({
   reward: LoyaltyProjectRewards[];
 }) => {
   const rewardQueries = {
-    [LoyaltyProjectRewards.Whitelist]: 'rewards.whitelisting = TRUE',
-    [LoyaltyProjectRewards.NFT]: `LOWER(token.symbol) LIKE '%nft%'`,
-    [LoyaltyProjectRewards.Token]: `(EXISTS(SELECT * FROM token WHERE id = tokenAmountRewards.tokenId) AND LOWER(token.symbol) NOT LIKE '%nft%' AND LOWER(token.symbol) NOT LIKE '%aq%')`,
+    [LoyaltyProjectRewards.Whitelist]: `("loyaltyProject".body->'scoreboardRewards' @> '${JSON.stringify([
+      { whitelisting: true },
+    ])}'::jsonb)`,
+    [LoyaltyProjectRewards.NFT]: `(LOWER("loyaltyProject".body ->> 'scoreboardRewards') LIKE '%nft%')`,
+    [LoyaltyProjectRewards.Token]: `
+    ("loyaltyProject".body ->> 'scoreboardRewards' LIKE '%tokenAmountRewards%' 
+    AND LOWER("loyaltyProject".body ->> 'scoreboardRewards') NOT LIKE '%nft%'
+    AND LOWER("loyaltyProject".body ->> 'scoreboardRewards') NOT LIKE '%aq%')`,
   };
 
   if (reward.length > 0) {
