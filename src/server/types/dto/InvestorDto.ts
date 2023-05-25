@@ -46,7 +46,8 @@ export interface ResponseInvestorProfileDto {
   } | null;
   questInfo: {
     questProfit: number,
-    completedQuests: CompletedQuest[]
+    completedQuests: CompletedQuest[],
+    completedTasksNumber: number
   };
   namedLevels: NamedLevel[];
   security: {
