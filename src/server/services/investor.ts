@@ -1,23 +1,19 @@
 import { getConfig } from '../config';
 import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
-import { Investor, ReferralInfo } from '../../db/entity/';
+import { Investor } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
 import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
   discordTokenModel,
   investorLevelsRuleModel,
   investorModel,
-  referralInfoModel,
   tokensStorageHistoryModel,
   tokensStorageModel,
 } from '../../db/models/';
 
 import { twitterTokenModel } from '../../db/models';
 import {
-  InvestorProfileReferralInfo,
-  ReferralByRanksRule,
-  ReferralRanksRule,
   ResponseInvestorMetaInfoDto,
   ResponseInvestorProfileDto,
   UpdateInvestorDto,

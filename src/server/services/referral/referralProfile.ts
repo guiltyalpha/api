@@ -2,8 +2,10 @@ import axios from 'axios';
 import { getConfig } from '../../config';
 import { investorLevelsRuleModel } from '../../../db/models';
 import { getNamedLevels } from '../investor';
+import { logger } from "../logger";
 
 const config = getConfig();
+const $log = logger(__filename);
 
 export const createReferralProfile = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/createProfile/`, {
@@ -22,15 +24,15 @@ export const updateReferralProfile = async (investorId: number, increasedBy: num
 export const getReferralProfile = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
     investor_id: investorId,
-    fields: ['available_to_claim', 'referral_level'],
+    fields: ['available_to_claim', 'referral_profit', 'referral_code'],
   });
 
   const result = await response.data;
 
   return {
-    referralProfit: result.referral_profit,
-    claimableReferralProfit: result.available_to_claim < 0.01 ? 0 : result.available_to_claim,
-    referralCode: result.referral_code,
+    referralProfit: result.fields.referral_profit,
+    claimableReferralProfit: result.fields.available_to_claim < 0.01 ? 0 : result.fields.available_to_claim,
+    referralCode: result.fields.referral_code,
   };
 };
 
