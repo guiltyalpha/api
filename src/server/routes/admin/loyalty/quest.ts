@@ -22,6 +22,59 @@ import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyalty
 
 export const quest = Router();
 
+quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res, next) => {
+  try {
+    const config = getConfig();
+
+    res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.put(
+  '/admin/loyalty/quest/preview-image',
+  authMiddleware,
+  fileUpload.single('preview'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw new Error("File doesn't exist");
+
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+
+      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+      if (validationErrors.length) {
+        throw validationErrors[0];
+      }
+
+      const compressedBuffer = await compressImage(saveImageDto.data, 345);
+
+      const compressedSize = compressedBuffer.toString().length;
+
+      const imageUrl = await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      res.send(imageUrl);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
 quest.post(
   '/admin/loyalty/quest',
   authMiddleware,
@@ -86,59 +139,6 @@ quest.delete('/admin/loyalty/quest/:link', authMiddleware, async (req, res, next
     next(error);
   }
 });
-
-quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res, next) => {
-  try {
-    const config = getConfig();
-
-    res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
-  } catch (error) {
-    next(error);
-  }
-});
-
-quest.put(
-  '/admin/loyalty/quest/preview-image',
-  authMiddleware,
-  fileUpload.single('preview'),
-  async (req, res, next) => {
-    try {
-      if (!req.file) throw new Error("File doesn't exist");
-
-      const saveImageDto = plainToClass(
-        ImageDto,
-        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
-        {
-          enableImplicitConversion: true,
-          excludeExtraneousValues: true,
-        },
-      );
-
-      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
-
-      if (validationErrors.length) {
-        throw validationErrors[0];
-      }
-
-      const compressedBuffer = await compressImage(saveImageDto.data, 345);
-
-      const compressedSize = compressedBuffer.toString().length;
-
-      const imageUrl = await saveImage({
-        ...saveImageDto,
-        size: compressedSize,
-        data: compressedBuffer,
-        mimeType: ImageMimeType.PNG,
-      });
-
-      if (!imageUrl) throw new Error('Image upload failed');
-
-      res.send(imageUrl);
-    } catch (error) {
-      next(error);
-    }
-  },
-);
 
 quest.put(
   '/admin/loyalty/quest/:link/preview-image',
