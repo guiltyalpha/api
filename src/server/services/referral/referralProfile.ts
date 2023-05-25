@@ -106,8 +106,8 @@ export const getReferrerCode = async (investorId: number) => {
   return response.data;
 };
 
-export const getClaimableAmount = async (investorId: number) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getClaimableAmount/`, {
+export const claimProfit = async (investorId: number) => {
+  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/claimReferralProfit/`, {
     investor_id: investorId,
   });
   return response.data;

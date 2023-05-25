@@ -2,11 +2,9 @@ import { getConfig } from '../config';
 import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 import { isAddress } from 'web3-utils';
 import { Investor } from '../../db/entity/';
-import { updateTokensStorage } from './tokenStorage';
 import {
   investorLevelsRuleModel,
   investorModel,
-  tokensStorageHistoryModel,
   tokensStorageModel,
 } from '../../db/models/';
 
@@ -27,7 +25,7 @@ import { logger } from './logger';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import {
   createReferralProfile,
-  getClaimableAmount,
+  claimProfit,
   getReferralProfile,
   getReferrerCode,
 } from './referral/referralProfile';
@@ -182,34 +180,11 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
   };
 };
 
-// TODO: check this out!
-export const claimReferralTokens = async (investorId: Investor['id']) => {
-  const referralInfo = await getClaimableAmount(investorId);
-  const tokenStorage = await updateTokensStorage(investorId, referralInfo.claimed_amount);
-  if (referralInfo.claimed_amount > 0) {
-    await tokensStorageHistoryModel.updateTokensHistory(
-      referralInfo.claimed_amount,
-      tokenStorage.id,
-      TokensStorageHistoryTypes.referral,
-    );
-    referralInfo.claimed_amount = 0;
-  }
-  const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenStorage.id);
+export const claimReferralProfit = async (investorId: Investor['id']) => {
+  await claimProfit(investorId);
+  const referralProfile = await getReferralProfile(investorId);
 
-  const levels = await investorLevelsRuleModel.getAll();
-
-  return {
-    alphaGuiltyIncome: {
-      totalTokens: tokenStorage.amount,
-      currentLevel: defineCurrentLevel(levels, tokenStorage.amount),
-      referralIncome: tokensStorageHistory
-        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
-        .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
-    },
-    availableReferralIncome: {
-      availableToClaim: referralInfo.claimed_amount,
-    },
-  };
+  return { referralProfit: referralProfile.referralProfit };
 };
 
 export const getCurrentLevelByInvestor = async (investor: Investor) => {
