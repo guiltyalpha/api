@@ -13,10 +13,10 @@ export const createReferralProfile = async (investorId: number) => {
   return response.data;
 };
 
-export const updateReferralProfile = async (investorId: number, increasedBy: number) => {
+export const updateReferralProfile = async (investorId: number, increaseBy: number) => {
   await axios.post(`${config.REFERRAL_SERVICE_HOST}/updateQuestProfits/`, {
-    investorId: investorId,
-    increased_by: increasedBy,
+    investor_id: investorId,
+    increase_by: increaseBy,
   });
 };
 
@@ -52,7 +52,7 @@ export const getReferralStats = async (investorId: number) => {
   for (const element of Object.values(response.data.referral_statistics)) {
     referralsCount += element as number;
   }
-  
+
   const referralsRanksCount = Object.keys(response.data.referral_statistics).length
 
   const profile = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
