@@ -20,9 +20,8 @@ import {
   InvestorLevelsRule,
 } from '../../src/db/entity';
 
-import { calculateProfitTable } from '../../src/shared/services/loyaltyProjectTokensEarnRule';
-import { claimReferralTokens } from '../../src/server/services/investor';
-
+import { calculateProfitTable } from '../../src/shared/utils/loyaltyProjectTokensEarnRule';
+import { claimReferralProfit } from '../../src/server/services/investor';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../assets/loyaltyProject';
 import { investors } from '../assets/referral/inverstorsReferral';
 import { loyaltyProjectProgressTemplate, earnedPoints } from '../assets/referral/loyaltyProjectsProgreses';
@@ -206,6 +205,6 @@ describe('test loyaltyProjectCompliteHandler', () => {
       expect(updatedAvailableMainReferalInfo.personalVolume).toEqual(0);
     }
 
-    claimReferralTokens(mainInvestorData.investor.id);
+    claimReferralProfit(mainInvestorData.investor.id);
   });
 });
