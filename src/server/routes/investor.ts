@@ -7,7 +7,7 @@ import {
   claimReferralTokens,
   deleteInvestor,
   deletingInvestorWith2FA,
-  getInvestorMetaInfo,
+  getInvestorAnalyticsInfo,
   getInvestorProfileInfo,
 } from '../services/investor';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
@@ -17,19 +17,9 @@ import { getReferralStats } from '../services/referral/referralProfile';
 
 export const investor = Router();
 
-investor.get('/investor', authMiddleware, async (req, res, next) => {
-  res.send({ success: true });
-  // try {
-  //   const result = await getInvestorInfo(req['investorId']);
-  //   res.send(result);
-  // } catch (error) {
-  //   next(error);
-  // }
-});
-
 investor.get('/investor/analytics', authMiddleware, async (req, res, next) => {
   try {
-    const result = await getInvestorMetaInfo(req['investorId']);
+    const result = await getInvestorAnalyticsInfo(req['investorId']);
     res.send(result);
   } catch (error) {
     next(error);
