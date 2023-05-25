@@ -9,7 +9,7 @@ import {
   getAdditionalProgramEnd,
   getTwitterIdForCompletedTask,
 } from '../loyaltyTask/unlimitedFeature';
-import { questCompletedOnChainTasksModel } from '../../../../db/models/questCompletedOnChainTasks.model';
+import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { blockchainService } from '../../blockchain.service';
 import {
   BlockchainUserTaskBody,
