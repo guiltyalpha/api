@@ -14,10 +14,7 @@ import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { phoneHider } from '../../helpers';
-import { referralInfoModel } from '../../../db/models';
 import { becomeReferral } from '../referral/referralProfile';
-import { Investor } from '../../../db/entity';
-import { InvestorModel } from '../../../db/models/investorModel';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
