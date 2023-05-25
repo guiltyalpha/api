@@ -4,28 +4,10 @@ import { investorLevelsRuleModel } from '../../../db/models';
 import { getNamedLevels } from '../investor';
 
 const config = getConfig();
-export const getReferralProfile = async (investorId: number) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
+
+export const createReferralProfile = async (investorId: number) => {
+  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/createProfile/`, {
     investor_id: investorId,
-    fields: ['available_to_claim', 'referral_level'],
-  });
-  const result = await response.data;
-  if (result.available_to_claim < 0.01) {
-    result.available_to_claim = 0;
-  }
-
-  return {
-    referralProfit: result.referral_profit,
-    claimableReferralProfit: result.available_to_claim,
-    questProfit: result.quest_profit,
-    referralCode: result.referral_code,
-  };
-};
-
-export const addReferrerProfile = async (referrerCode, investorId: string) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/joinReferral/`, {
-    investor_id: Number(investorId),
-    referrer_code: referrerCode,
   });
   return response.data;
 };
@@ -37,9 +19,25 @@ export const updateReferralProfile = async (investorId: number, increasedBy: num
   });
 };
 
-export const createReferralProfile = async (investorId: number) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/createProfile/`, {
+export const getReferralProfile = async (investorId: number) => {
+  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
     investor_id: investorId,
+    fields: ['available_to_claim', 'referral_level'],
+  });
+
+  const result = await response.data;
+
+  return {
+    referralProfit: result.referral_profit,
+    claimableReferralProfit: result.available_to_claim < 0.01 ? 0 : result.available_to_claim,
+    referralCode: result.referral_code,
+  };
+};
+
+export const becomeReferral = async (referrerCode, investorId: string) => {
+  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/joinReferral/`, {
+    investor_id: Number(investorId),
+    referrer_code: referrerCode,
   });
   return response.data;
 };
