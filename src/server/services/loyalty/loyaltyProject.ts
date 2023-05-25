@@ -64,7 +64,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.startAt = data.startAt;
   project.endAt = data.endAt;
   project.visible = false;
-  project.preview_img = config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
+  project.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -121,8 +121,41 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   };
 };
 
-export const checkLoyaltyProjectOwnership = async (loyaltyProjectLinkTitle: string, investorId: number) => {
+export const checkLoyaltyProjectExistsByLinkTitle = async (loyaltyProjectLinkTitle: string) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+  if (!loyaltyProject) throw new Error('Project does not exist');
+
+  return loyaltyProject;
+};
+
+export const checkLoyaltyProjectExistsById = async (loyaltyProjectId: number) => {
+  const loyaltyProject = await loyaltyProjectModel.getById(loyaltyProjectId);
+  if (!loyaltyProject) throw new Error('Project does not exist');
+
+  return loyaltyProject;
+};
+
+export const checkLoyaltyProjectOwnership = async ({
+  investorId,
+  loyaltyProjectLinkTitle,
+  loyaltyProjectId,
+}: {
+  investorId: number;
+  loyaltyProjectLinkTitle?: string;
+  loyaltyProjectId?: number;
+}) => {
+  if (loyaltyProjectLinkTitle && !loyaltyProjectId) throw new Error('Project does not exist');
+
+  let loyaltyProject: LoyaltyProject | undefined;
+
+  if (loyaltyProjectLinkTitle) {
+    loyaltyProject = await checkLoyaltyProjectExistsByLinkTitle(loyaltyProjectLinkTitle);
+  }
+
+  if (loyaltyProjectId) {
+    loyaltyProject = await checkLoyaltyProjectExistsById(loyaltyProjectId);
+  }
+
   if (!loyaltyProject) throw new Error('Project does not exist');
 
   const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;

@@ -87,7 +87,7 @@ export const filterTrending = ({
   trendingProjectIds: number[];
   trending: boolean;
 }) => {
-  if (trending) {
+  if (trending && trendingProjectIds.length) {
     request.andWhere('loyaltyProject.id IN (:...trendingProjectIds)', {
       trendingProjectIds,
     });

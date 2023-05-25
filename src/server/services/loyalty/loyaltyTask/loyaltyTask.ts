@@ -174,6 +174,15 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   }
 };
 
+export const checkLoyaltyTaskExists = async (id: number) => {
+  const loyaltyTask = await loyaltyTaskModel.getById(Number(id));
+  if (!loyaltyTask) throw new Error('Task does not exist');
+
+  return loyaltyTask;
+};
+
+export const deleteById = (id: number) => loyaltyTaskModel.delete(id);
+
 export const createLoyaltyTask = async (
   loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
   createTaskDto: CreateLoyaltyTaskDto,

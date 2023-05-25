@@ -6095,10 +6095,7 @@
 					"points",
 					"type",
 					"description",
-					"onboardingTitle",
-					"onboardingDescription",
-					"videoId",
-					"isOnboardingTask"
+					"videoId"
 				],
 				"type": "object",
 				"additionalProperties": false
