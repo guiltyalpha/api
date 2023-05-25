@@ -9,6 +9,7 @@ import {
   tokensStorageHistoryModel,
   tokensStorageModel,
 } from '../../db/models/';
+
 import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
@@ -19,7 +20,7 @@ import { BadRequestError, BadRequestTypes } from '../errors';
 import { phoneHider } from '../helpers/phoneHider';
 import { confirmingVerificationCode } from './2fa';
 import { sign, verify } from 'jsonwebtoken';
-import { calculateActiveQuests } from './loyalty/loyaltyProject';
+import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
 import { logger } from './logger';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
@@ -34,7 +35,7 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 
 const $log = logger(__filename);
 
-
+// TODO: I guess we can optimize DB query here
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorMetaInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
