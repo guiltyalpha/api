@@ -46,11 +46,11 @@ const $log = logger(__filename);
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorMetaInfoDto> => {
   const investor = await investorModel.getInvestorMetaInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
-  let referralCode = null;
+  let referrerCode = null;
   try {
-    referralCode = await getReferrerCode(investor.id);
+    referrerCode = await getReferrerCode(investor.id);
   } catch (e) {
-    $log.error('Failed in getInvestorMetaInfo.referralCode => ', e);
+    $log.error('Failed in getInvestorMetaInfo.referrerCode => ', e);
   }
   return {
     analytics_id: investor.analytics_id,
@@ -59,10 +59,10 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     activeQuests: calculateActiveQuests(investor.questProgresses),
     currentLevel,
     username: investor.username || `default_${investor.id}`, // imposable for new users
-    isReferral: !!referralCode,
+    isReferral: !!referrerCode,
     investorId: investor.id,
     totalQuests: calculateTotalQuests(investor.questProgresses),
-    referralCode: referralCode || null,
+    referrerCode: referrerCode || null,
   };
 };
 
