@@ -3,29 +3,23 @@ import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-g
 import { isAddress } from 'web3-utils';
 import { Investor } from '../../db/entity/';
 import { updateTokensStorage } from './tokenStorage';
-import { telegramUserModel } from '../../db/models/telegramUserModel';
 import {
-  discordTokenModel,
   investorLevelsRuleModel,
   investorModel,
   tokensStorageHistoryModel,
   tokensStorageModel,
 } from '../../db/models/';
 
-import { twitterTokenModel } from '../../db/models';
 import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
   UpdateInvestorDto,
 } from '../types/dto/InvestorDto';
-import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
 
 import { BadRequestError, BadRequestTypes } from '../errors';
 import { phoneHider } from '../helpers/phoneHider';
 import { confirmingVerificationCode } from './2fa';
 import { sign, verify } from 'jsonwebtoken';
-import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
-import { discordApiService } from './apis/discordApiService';
 
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
@@ -42,7 +36,7 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 
 const $log = logger(__filename);
 
-
+// TODO: I guess we can optimize DB query here
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorMetaInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
