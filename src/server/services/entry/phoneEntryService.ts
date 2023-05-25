@@ -13,23 +13,18 @@ import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verify
 import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
-import { phoneHider } from '../../helpers/phoneHider';
-import { referralInfoModel } from '../../../db/models';
+import { phoneHider } from '../../helpers';
 import { becomeReferral } from '../referral/referralProfile';
-import { Investor } from '../../../db/entity';
-import { InvestorModel } from '../../../db/models/investorModel';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
-<<<<<<< HEAD
-=======
   if (phoneUser && phoneUser.confirmed) {
     throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
   }
   const investor = await createInvestor();
   log.info(`create investor and referral profile  ${investor.id}`);
->>>>>>> 135610f6 (Release preparation)
+
   if (!phoneUser) {
     const password = await bcrypt.hash(phoneEntryDto.password, 10);
     phoneUser = await phoneUserModel.create({
