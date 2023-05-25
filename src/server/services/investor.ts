@@ -17,7 +17,7 @@ import {
 } from '../types/dto/InvestorDto';
 
 import { BadRequestError, BadRequestTypes } from '../errors';
-import { phoneHider } from '../helpers/phoneHider';
+import { phoneHider } from '../helpers';
 import { confirmingVerificationCode } from './2fa';
 import { sign, verify } from 'jsonwebtoken';
 
@@ -37,7 +37,8 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 
 const $log = logger(__filename);
 
-// TODO: I guess we can optimize DB query here
+// TODO: I guess we can optimize DB query her
+//  + currentLevel -> questProfit + referralProfit and handle this on the front-end side
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
@@ -63,6 +64,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
   };
 };
 
+// TODO: I guess we can optimize DB query here as well
 export const getInvestorProfileInfo = async (investorId: number): Promise<ResponseInvestorProfileDto> => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
 
@@ -72,10 +74,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   } catch (e) {
     $log.error('Failed on getInvestorProfileInfo.getReferralProfile => ', e);
   }
-
-  const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
-    return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
-  });
 
   let completedQuests: any[] = [];
   for (const tsh of investor.tokensStorage.tokensStorageHistory) {
@@ -102,7 +100,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       completedQuests: completedQuests,
       completedTasksNumber: completedTasks.length
     },
-    namedLevels: getNamedLevels(levels),
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
       phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
@@ -250,39 +247,6 @@ export const canBeReferral = (createdAt: Date) => {
   const today = new Date();
   // TODO: return referralInfo.referrals.length === 0 && !referralInfo.referrer;
   return investorCreatedWithDelay > today;
-};
-
-export const getNamedLevels = (levels) => {
-  const namedLevels = [
-    {
-      name: levels[0].name,
-      tokensFrom: levels[0].tokensFrom,
-      place: `${levels[0].number}`,
-      avatar: levels[0].avatar,
-    },
-  ];
-
-  let lastPlace = levels[0].number;
-  levels.forEach((level, index) => {
-    if (level.name != namedLevels[namedLevels.length - 1].name) {
-      if (levels[index - 1].number != lastPlace) {
-        namedLevels[namedLevels.length - 1].place = `${namedLevels[namedLevels.length - 1].place}-${
-          levels[index - 1].number
-        }`;
-      }
-      lastPlace = level.number;
-      namedLevels.push({
-        name: level.name,
-        tokensFrom: level.tokensFrom,
-        place: `${level.number}`,
-        avatar: level.avatar,
-      });
-    }
-  });
-  namedLevels[namedLevels.length - 1].place = `${namedLevels[namedLevels.length - 1].place}-${
-    levels[levels.length - 1].number
-  }`;
-  return namedLevels;
 };
 
 const defineCurrentLevel = (levels, tokenAmount: number) => {

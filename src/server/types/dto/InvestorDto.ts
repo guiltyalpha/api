@@ -49,7 +49,6 @@ export interface ResponseInvestorProfileDto {
     completedQuests: CompletedQuest[],
     completedTasksNumber: number
   };
-  namedLevels: NamedLevel[];
   security: {
     twoFactorAuth: boolean;
     phoneNumber: string | null;
@@ -96,12 +95,6 @@ interface Level {
   number: number;
   tokensFrom: number;
   name: string;
-}
-
-interface NamedLevel {
-  tokensFrom: number;
-  name: string;
-  place: string;
 }
 
 interface CompletedQuest {
