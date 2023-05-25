@@ -12,6 +12,8 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
 
   await rewardModel.deleteAllByLoyaltyProjectId(loyaltyProjectId);
 
+  await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId);
+
   for (const reward of rewards) {
     const rewardData = {
       startPlace: reward.startPlace,
@@ -26,14 +28,14 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       if (!exToken) {
         throw new Error(`Token with token.id = ${token.id} doesn't exist `);
       }
-      const tokenRewadData = {
+      const tokenRewardData = {
         amount: token.amount,
         tokenId: exToken.id,
         rewardId: createdReward?.id,
         token: exToken,
       };
-      await tokenAmountModel.create(tokenRewadData);
-      await tokenAmountModel.createInLoyaltyProject(tokenRewadData, createdReward!.id, loyaltyProjectId);
+      await tokenAmountModel.create(tokenRewardData);
+      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
     }
   }
 
