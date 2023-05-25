@@ -1,11 +1,21 @@
 import { getConfig } from '../config';
-import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+import { logger } from './logger';
 import { isAddress } from 'web3-utils';
+import { sign, verify } from 'jsonwebtoken';
+
+import {
+  NumberDictionary,
+  starWars,
+  uniqueNamesGenerator
+} from 'unique-names-generator';
+
 import { Investor } from '../../db/entity/';
 import {
   investorLevelsRuleModel,
   investorModel,
   tokensStorageModel,
+  taskProgressModel,
+  questCompletedOnChainTasksModel
 } from '../../db/models/';
 
 import {
@@ -17,18 +27,15 @@ import {
 import { BadRequestError, BadRequestTypes } from '../errors';
 import { phoneHider } from '../helpers';
 import { confirmingVerificationCode } from './2fa';
-import { sign, verify } from 'jsonwebtoken';
-import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { questCompletedOnChainTasksModel } from '../../db/models/questCompletedOnChainTasks.model';
-import { logger } from './logger';
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
+import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import {
   createReferralProfile,
   claimProfit,
   getReferralProfile,
   getReferrerCode,
 } from './referral/referralProfile';
-import { taskProgressModel } from "../../db/models/taskProgressModel";
+
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
