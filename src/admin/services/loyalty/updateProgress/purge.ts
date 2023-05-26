@@ -10,19 +10,32 @@ const log = logger(__filename);
 
 export const isTimeForPurge = () => {
   const NOW = new Date();
-  const daysNow = NOW.getDay();
   const hoursNow = NOW.getHours();
   const minNow = NOW.getMinutes();
-  if (daysNow % 3 === 0) return [0].includes(hoursNow) && minNow === 0;
-  return false;
+  return [0].includes(hoursNow) && minNow === 0;
 };
 
-const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
-  if (!questCompletedTasks.questCompletedTasks) return 0;
-  return questCompletedTasks.questCompletedTasks.reduce(
-    (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
-    0,
-  );
+export const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
+  let newPoints = 0;
+  if (questCompletedTasks.questCompletedTwitterUnlimitedTasks) {
+    newPoints = questCompletedTasks.questCompletedTwitterUnlimitedTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  if (questCompletedTasks.questCompletedFulfilledTasks) {
+    newPoints = questCompletedTasks.questCompletedFulfilledTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  if (questCompletedTasks.questCompletedTasks) {
+    newPoints = questCompletedTasks.questCompletedTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  return newPoints;
 };
 
 const updateCompletedTwitterUnlimitedTasks = async (
