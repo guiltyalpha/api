@@ -1,7 +1,6 @@
 import { emailUserModel } from '../../db/models/emailUserModel';
 import { phoneUserModel } from '../../db/models/phoneUserModel';
 import * as bcrypt from 'bcrypt';
-
 import { BadRequestError, BadRequestTypes } from '../errors';
 import { twilioApiService } from './apis/twilioApiService';
 import { phoneHider } from '../helpers/phoneHider';

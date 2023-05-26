@@ -45,6 +45,8 @@ export class QuestProgressModel {
   getQuestProgressWithCheckingTwitterTasks() {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
+      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'fulfilledTasks')
+      .leftJoinAndSelect('fulfilledTasks.loyaltyTask', 'fulfilledTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
       .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
@@ -83,7 +85,7 @@ export class QuestProgressModel {
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .leftJoinAndSelect('questProgress.investor', 'investor')
       .orderBy('questProgress.earnedPoints', 'DESC')
-      .addOrderBy('questProgress.updatedDate', 'ASC');
+      .addOrderBy('questProgress.lastCompletedAt', 'ASC');
 
     if (usePagination) {
       const skip = (page - 1) * pageSize;
