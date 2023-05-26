@@ -21,10 +21,10 @@ const { FRONTEND_DOMAIN } = getConfig();
 const log = logger(__filename);
 
 export const registrationEmailEntryService = async (emailEntryDto: EmailRegistrationDto) => {
-  const referrerRefInfo = await referralInfoModel.getbyCode(emailEntryDto.referralCode);
-  if (emailEntryDto.referralCode != '' && !referrerRefInfo) {
-    throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
-  }
+  // const referrerRefInfo = await referralInfoModel.getbyCode(emailEntryDto.referralCode);
+  // if (emailEntryDto.referralCode != '' && !referrerRefInfo) {
+  //   throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
+  // }
 
   let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 

@@ -58,7 +58,6 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
       .leftJoinAndSelect('questProgresses.loyaltyProject', 'progressLoyaltyProject')
-      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }
@@ -91,10 +90,6 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
       .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
-      .leftJoinAndSelect('investor.referralInfo', 'referralInfo')
-      .leftJoinAndSelect('referralInfo.referrals', 'referrals')
-      .leftJoinAndSelect('referralInfo.referrer', 'referrer')
-      .leftJoinAndSelect('referralInfo.referralInfoHistory', 'referralInfoHistory')
       .where(`investor.id = ${investorId}`)
       .getOneOrFail();
   }

@@ -1,21 +1,15 @@
-import { referralInfoModel } from '../../../db/models/referralInfoModel';
-import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
-
-import { updateReferralRanks } from '../referral/updateReferralRanks';
+import { referralInfoModel } from '../../../db/models';
+import { loyaltyProjectModel } from '../../../db/models';
 
 export const handleCompletedLoyaltyProjects = async () => {
-  const activeProjects = await updateTokenAmount();
-  if (activeProjects.length > 0) {
-    await updateReferralRanks();
-    await updateMonthlyReferralValue();
-  }
+  await updateTokenAmount();
+  await updateMonthlyReferralValue();
 };
 
 const updateTokenAmount = async () => {
   const loyaltyProjects = await loyaltyProjectModel.getActive();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
-
       loyaltyProject.complited = true;
       await loyaltyProjectModel.update(loyaltyProject);
     }

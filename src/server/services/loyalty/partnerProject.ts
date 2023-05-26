@@ -1,9 +1,9 @@
-import { PartnerProject } from '../../db/entity';
+import { PartnerProject } from '../../../db/entity';
 import * as correlator from 'correlation-id';
-import { logger } from './logger';
-import { partnerProjectModel } from '../../db/models';
-import { PartnerProjectBaseInfo } from '../types/interfaces/partnerProject';
-import { getLocalization } from './localization';
+import { getLocalization } from '../localization';
+import { PartnerProjectBaseInfo } from '../../types/interfaces/partnerProject';
+import { partnerProjectModel } from '../../../db/models';
+import { logger } from '../logger';
 
 const log = logger(__filename);
 
@@ -14,7 +14,6 @@ export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], 
 
   return await getPartnerProjectBaseInfo(project, language);
 };
-
 async function getPartnerProjectBaseInfo(
   partnerProject: PartnerProject,
   language: string | undefined,
