@@ -45,14 +45,10 @@ export class QuestProgressModel {
   getQuestProgressWithCheckingTwitterTasks() {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
-      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'fulfilledTasks')
-      .leftJoinAndSelect('fulfilledTasks.loyaltyTask', 'fulfilledTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
       .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
-      .leftJoinAndSelect('questProgress.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
-      .leftJoinAndSelect('questCompletedOnChainTasks.loyaltyTask', 'onChainTask')
       .where('twitterTasks.unlimitedEndAt > NOW()')
       .getMany();
   }
@@ -87,7 +83,7 @@ export class QuestProgressModel {
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .leftJoinAndSelect('questProgress.investor', 'investor')
       .orderBy('questProgress.earnedPoints', 'DESC')
-      .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+      .addOrderBy('questProgress.updatedDate', 'ASC');
 
     if (usePagination) {
       const skip = (page - 1) * pageSize;

@@ -6,8 +6,6 @@ import {
   Investor,
   LoyaltyProject,
   LoyaltyTask,
-  QuestCompletedFulfilledTasks,
-  QuestCompletedOnChainTasks,
   QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
@@ -20,8 +18,7 @@ import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../assets/loyalt
 import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
 import { questProgressModel } from '../../src/db/models';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../src/db/models/questCompletedTwitterUnlimitedTasksModel';
-import { getSumOfPoints, purgeChangeProgramStatsUsers } from '../../src/admin/services/loyalty/updateProgress/purge';
-import { formatDateToTimestamp } from '../helpers/formatDate';
+import { purgeChangeProgramStatsUsers } from '../../src/admin/services/loyalty/updateProgress/purge';
 
 describe('test index project progresses updating', () => {
   let connection: Connection;
@@ -58,32 +55,20 @@ describe('test index project progresses updating', () => {
   });
 
   test('12 hours purge of unlimited twitter quests score', async () => {
-    const completed = new Date(Date.now() - 86400000);
-    const completedTimestamp = `'${formatDateToTimestamp(completed)}'`;
-
-    const endAt = new Date(Date.now() + 86400000);
-    console.log(new Date(Date.now() + 86400000).getDate());
-    const endAtTimestamp = `'${formatDateToTimestamp(endAt)}'`;
-
-    console.log('endAtTimestamp', endAtTimestamp);
     const investor = await createInvestor(investors.main);
     const loyaltyProject = await db.save<LoyaltyProject>(
       LoyaltyProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
-    const loyaltyTaskTwitter = await db.save<LoyaltyTask>(
+    const loyaltyTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
       createAssetLoyaltyTask(LoyaltyTaskType.MentionTwitter, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
-    const loyaltyTaskFulfilled = await db.save<LoyaltyTask>(
+    const loyaltyTask2 = await db.save<LoyaltyTask>(
       LoyaltyTask,
       createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
 
-    const loyaltyTaskOnChain = await db.save<LoyaltyTask>(
-      LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Token, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
-    );
     const loyaltyProject2 = await db.save<LoyaltyProject>(
       LoyaltyProject,
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
@@ -117,30 +102,26 @@ describe('test index project progresses updating', () => {
       createdAt: new Date(),
     });
 
-    await db.save<QuestCompletedFulfilledTasks>(QuestCompletedFulfilledTasks, {
-      answer: 'answer',
-      completedAt: completedTimestamp,
+    await db.save<QuestCompletedTasks>(QuestCompletedTasks, {
+      completedAt: '2023-02-02 16:21:55.094',
       questProgressId: questProgress.id,
-      loyaltyTaskId: loyaltyTaskFulfilled.id,
-    });
-    await db.save<QuestCompletedOnChainTasks>(QuestCompletedOnChainTasks, {
-      wallet: 'wallet',
-      amount: 100,
-      unlimitedEarnedPoints: 20,
-      completedAt: completedTimestamp,
-      questProgressId: questProgress.id,
-      loyaltyTaskId: loyaltyTaskOnChain.id,
-      investorId: investor.investor.id,
+      loyaltyTaskId: loyaltyTask.id,
     });
 
     await db.save<QuestCompletedTasks>(QuestCompletedTasks, {
-      completedAt: completedTimestamp,
+      completedAt: '2023-02-02 16:21:55.094',
+      questProgressId: questProgress.id,
+      loyaltyTaskId: loyaltyTask2.id,
+    });
+
+    await db.save<QuestCompletedTasks>(QuestCompletedTasks, {
+      completedAt: '2023-02-02 16:21:55.094',
       questProgressId: questProgress2.id,
       loyaltyTaskId: loyaltyTask3.id,
     });
 
     await db.save<QuestCompletedTasks>(QuestCompletedTasks, {
-      completedAt: completedTimestamp,
+      completedAt: '2023-02-02 16:21:55.094',
       questProgressId: questProgress2.id,
       loyaltyTaskId: loyaltyTask4.id,
     });
@@ -149,14 +130,14 @@ describe('test index project progresses updating', () => {
       QuestCompletedTwitterUnlimitedTasks,
       {
         tweetId: '123',
-        completedAt: completedTimestamp,
+        completedAt: new Date(),
         unlimitedEarnedPoints: 200,
         unlimitedQuestProgressId: questProgress.id,
         unlimitedLikesCount: 1,
         unlimitedReTweetsCount: 1,
-        unlimitedEndAt: endAtTimestamp,
+        unlimitedEndAt: '2023-04-01 00:00:00',
         questProgressId: questProgress.id,
-        loyaltyTaskId: loyaltyTaskTwitter.id,
+        loyaltyTaskId: loyaltyTask.id,
         investorId: investor.investor.id,
       },
     );
@@ -175,6 +156,6 @@ describe('test index project progresses updating', () => {
     expect(updatedQuestProgress).toBeDefined();
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    expect(updatedQuestProgress.earnedPoints).toEqual(450);
+    expect(updatedQuestProgress.earnedPoints).toEqual(300);
   });
 });

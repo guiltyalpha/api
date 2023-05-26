@@ -3,7 +3,11 @@ import { logger } from './logger';
 import { isAddress } from 'web3-utils';
 import { sign, verify } from 'jsonwebtoken';
 
-import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+import {
+  NumberDictionary,
+  starWars,
+  uniqueNamesGenerator
+} from 'unique-names-generator';
 
 import { Investor } from '../../db/entity/';
 import {
@@ -11,8 +15,9 @@ import {
   investorModel,
   tokensStorageModel,
   taskProgressModel,
-  questCompletedOnChainTasksModel,
+  questCompletedOnChainTasksModel
 } from '../../db/models/';
+
 import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
@@ -25,7 +30,13 @@ import { confirmingVerificationCode } from './2fa';
 
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
+import {
+  createReferralProfile,
+  claimProfit,
+  getReferralProfile,
+  getReferrerCode,
+} from './referral/referralProfile';
+
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
@@ -79,7 +90,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   }
   completedQuests = completedQuests.sort((a, b) => b.amount - a.amount);
 
-  let completedTasks = (await taskProgressModel.getByInvestor(investorId)) || [];
+  let completedTasks = await taskProgressModel.getByInvestor(investorId) || [];
 
   return {
     canBeReferral: canBeReferral(investor.createdAt),
@@ -87,13 +98,12 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
-      email: investor.emailUser?.email || null,
     },
     referralInfo: referralInfo,
     questInfo: {
       questProfit: investor.tokensStorage.amount,
       completedQuests: completedQuests,
-      completedTasksNumber: completedTasks.length,
+      completedTasksNumber: completedTasks.length
     },
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
@@ -102,48 +112,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   };
 };
 
-export const getInvestorReferralInfo = async (investorId): Promise<ResponseInvestorReferralDto> => {
-  const investor = await investorModel.getInvestorReferralInfo(investorId);
-  const allRanks = await referralRanksRuleModel.getAll();
-  const currentRule = investor.referralInfo.referralRanksRule ? investor.referralInfo.referralRanksRule : allRanks[0];
-
-  const nextRanks = defineNextRanks(allRanks, currentRule.tokensFrom);
-
-  const groupByRanks = groupByRank(investor.referralInfo.referrals);
-
-  const referralIncomeByMonth = investor.referralInfo.referralInfoHistory.map((item) => {
-    return { amount: item.amount, createdAt: item.createdAt };
-  });
-
-  return {
-    referralIncomeByMonth: {
-      averageByMonth:
-        (referralIncomeByMonth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMonth.length) |
-        0,
-      referralIncomeByMonth,
-    },
-    monthlyReferralVolume: {
-      monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
-      currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
-      monthlyGroupVolume: investor.referralInfo.groupVolume,
-      referralTotal: investor.referralInfo.referrals.length,
-      ranksTotal: Object.keys(groupByRanks).length,
-      referralsByRanks: groupByRanks,
-    },
-    currentReferralRank: {
-      nextRanks,
-      allRanks,
-      referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
-      currentRank: formatCurrentRank(currentRule),
-      volumeForNextRank: nextRanks[0] ? nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume : 0,
-    },
-    code: investor.referralInfo.code,
-  };
-};
-
-export const isReferral = (referralInfo: ReferralInfo) => {
-  return !!referralInfo.referrer;
-};
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);

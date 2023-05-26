@@ -3,33 +3,26 @@ import { QuestCompletedTasks, QuestCompletedTwitterUnlimitedTasks, QuestProgress
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
+import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 const log = logger(__filename);
 
 export const isTimeForPurge = () => {
-  // const NOW = new Date();
-  // const hoursNow = NOW.getHours();
-  // const minNow = NOW.getMinutes();
-  // return [0].includes(hoursNow) && minNow === 0;
+  const NOW = new Date();
+  const daysNow = NOW.getDay();
+  const hoursNow = NOW.getHours();
+  const minNow = NOW.getMinutes();
+  if (daysNow % 3 === 0) return [0].includes(hoursNow) && minNow === 0;
   return false;
 };
 
-export const getSumOfPoints = (questProgress: QuestProgress) => {
-  const {
-    questCompletedTwitterUnlimitedTasks = [],
-    questCompletedFulfilledTasks = [],
-    questCompletedTasks = [],
-    questCompletedOnChainTasks = [],
-  } = questProgress || {};
-
-  const tasks = [
-    ...questCompletedTwitterUnlimitedTasks,
-    ...questCompletedFulfilledTasks,
-    ...questCompletedTasks,
-    ...questCompletedOnChainTasks,
-  ];
-
-  return tasks.reduce((sum, task) => sum + task.loyaltyTask.points, 0);
+const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
+  if (!questCompletedTasks.questCompletedTasks) return 0;
+  return questCompletedTasks.questCompletedTasks.reduce(
+    (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+    0,
+  );
 };
 
 const updateCompletedTwitterUnlimitedTasks = async (

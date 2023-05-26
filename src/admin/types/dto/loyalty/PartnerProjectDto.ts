@@ -1,5 +1,4 @@
 export class CreatePartnerProjectDto {
-  linkTitle!: string;
   name!: string;
   linkTitle!: string;
   logo?: string | null;
@@ -11,7 +10,6 @@ export class CreatePartnerProjectDto {
   investorId?: number;
 }
 export class UpdatePartnerProjectDto {
-  linkTitle?: string;
   name?: string;
   logo?: string | null;
   linkTitle?: string;

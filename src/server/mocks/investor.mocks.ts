@@ -1,8 +1,8 @@
-//to Mock referralIncomeByMonth,currentReferralRank, monthlyReferralVolume
+//to Mock referralIncomeByMounth,currentReferralRank, monthlyReferralVolume
 export const referralInfoMock = {
-  referralIncomeByMonth: {
-    averageByMonth: 0,
-    referralIncomeByMonth: [],
+  referralIncomeByMounth: {
+    avarageByMounth: 0,
+    referralIncomeByMounth: [],
   },
   currentReferralRank: {
     nextRanks: [

@@ -26,28 +26,18 @@ export const filterCampaignProjects = async (
       }
     });
   };
-
-  const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {
-    const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
-    const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
-    addInResult(filteredProjects);
-  };
-
-  const addNewestProjects = (projects: GetLoyaltyProjectShort[]) => {
-    const filteredProjects = projects.filter((aProject) =>
-      aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
-    );
-    addInResult(filteredProjects);
-  };
-
   for (const filterType of filterTypes) {
     if (filterType === LoyaltyProjectCampaign.Trending) {
-      await addTrendingProjects(projects);
+      const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
+      const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
+      addInResult(filteredProjects);
     }
     if (filterType === LoyaltyProjectCampaign.Newest) {
-      addNewestProjects(projects);
+      const filteredProjects = projects.filter((aProject) =>
+        aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
+      );
+      addInResult(filteredProjects);
     }
-    if (result.length >= trendingLimit) break; // Break out of the loop when six trending projects have been added to the result array
   }
 
   const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {

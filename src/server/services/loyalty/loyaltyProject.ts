@@ -29,7 +29,6 @@ import {
   GetLoyaltyProject,
   GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
-  LoyaltyProjectCampaign,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
@@ -406,21 +405,26 @@ export function calculateTotalCountOfCompletedTasks(questProgresses: QuestProgre
 }
 
 export function calculateActiveQuests(questProgresses: QuestProgress[]) {
-  let activeQuestsCount = 0;
-  for (const progress of questProgresses) {
-    if (!progress.loyaltyProject.complited) {
-      activeQuestsCount += 1;
-    }
-  }
-
-  return activeQuestsCount;
-}
-
-export function calculateTotalTasks(questProgresses: QuestProgress[]) {
   return questProgresses.reduce((prevVal, progress) => {
-    return prevVal + (progress.loyaltyProject.loyaltyTasks?.length || 0);
+    const allTasksDoneStatus = calculateProjectTasksCount(progress.loyaltyProject.loyaltyTasks || [], progress);
+
+    const projectStatus = defineProjectStatus(progress.loyaltyProject, allTasksDoneStatus);
+
+    if (
+      progress.loyaltyProject.loyaltyTasks?.length === allTasksDoneStatus.done ||
+      projectStatus === LoyaltyProjectStatuses.Expired ||
+      projectStatus === LoyaltyProjectStatuses.Soon
+    ) {
+      return prevVal;
+    }
+    return prevVal + 1;
   }, 0);
 }
+
+export function calculateTotalQuests(questProgresses: QuestProgress[]) {
+  return questProgresses.length;
+}
+
 export function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
@@ -522,10 +526,7 @@ function getStatus(
 ) {
   const NOW = new Date();
 
-  const completedTask =
-    task.type === 'daily'
-      ? getCompletedTaskFromQuestProgress(task, taskProgress)
-      : getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
+  const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
 
   if (task.type === LoyaltyTaskType.MultipleSuggestion) {
     if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
@@ -557,7 +558,6 @@ function getStatus(
     } else if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
       return LoyaltyTaskStatus.Expired;
     }
-    if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
 
     return LoyaltyTaskStatus.Active;
   }

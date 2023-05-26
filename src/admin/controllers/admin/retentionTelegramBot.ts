@@ -1,5 +1,5 @@
 import { Controller, Get, Route, Tags } from 'tsoa';
-import { getTwitterUser, getEmailUser, getPhoneUser } from '../../services/retentionTelegramBot';
+import { getTwitterUser, getGoogleUser } from '../../services/retentionTelegramBot';
 
 @Route('admin/is-registered/')
 @Tags('is-registered-by-login-method')
@@ -12,13 +12,8 @@ export class IsRegisteredByLoginMethod extends Controller {
     return (await getTwitterUser(twitterUsername)) ? { registered: true } : { registered: false };
   }
 
-  @Get('email/{emailAddress}')
-  public async getUserByEmailAddress(emailAddress: string) {
-    return (await getEmailUser(emailAddress)) ? { registered: true } : { registered: false };
-  }
-
-  @Get('phone/{phoneNumber}')
-  public async getUserByPhoneNumber(phoneNumber: string) {
-    return (await getPhoneUser(phoneNumber)) ? { registered: true } : { registered: false };
+  @Get('google/{googleUsername}')
+  public async getUserByGoogleUsername(googleUsername: string) {
+    return (await getGoogleUser(googleUsername)) ? { registered: true } : { registered: false };
   }
 }

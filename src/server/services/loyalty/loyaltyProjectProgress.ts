@@ -99,7 +99,7 @@ const calculateAdditionalProgramTaskPoints = async (progressForUndone: Completed
       return;
     }
 
-    sum += taskProgress.body.additionalProgram?.earnedPoints ?? 0;
+    sum += taskProgress.body.additionalProgram?.earnedPoints || 0;
   });
 
   return sum;
