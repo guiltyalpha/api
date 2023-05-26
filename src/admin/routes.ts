@@ -779,6 +779,7 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectId": {"dataType":"double","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
+            "lastCompletedAt": {"dataType":"datetime","required":true},
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"}},
@@ -3604,13 +3605,13 @@ export function RegisterRoutes(app: express.Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/is-registered/google/:googleUsername',
+        app.get('/admin/is-registered/email/:emailAddress',
             ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod)),
-            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod.prototype.getUserByGoogleUsername)),
+            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod.prototype.getUserByEmailAddress)),
 
-            function IsRegisteredByLoginMethod_getUserByGoogleUsername(request: any, response: any, next: any) {
+            function IsRegisteredByLoginMethod_getUserByEmailAddress(request: any, response: any, next: any) {
             const args = {
-                    googleUsername: {"in":"path","name":"googleUsername","required":true,"dataType":"string"},
+                    emailAddress: {"in":"path","name":"emailAddress","required":true,"dataType":"string"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -3622,7 +3623,32 @@ export function RegisterRoutes(app: express.Router) {
                 const controller = new IsRegisteredByLoginMethod();
 
 
-              const promise = controller.getUserByGoogleUsername.apply(controller, validatedArgs as any);
+              const promise = controller.getUserByEmailAddress.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/is-registered/phone/:phoneNumber',
+            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod)),
+            ...(fetchMiddlewares<RequestHandler>(IsRegisteredByLoginMethod.prototype.getUserByPhoneNumber)),
+
+            function IsRegisteredByLoginMethod_getUserByPhoneNumber(request: any, response: any, next: any) {
+            const args = {
+                    phoneNumber: {"in":"path","name":"phoneNumber","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new IsRegisteredByLoginMethod();
+
+
+              const promise = controller.getUserByPhoneNumber.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
