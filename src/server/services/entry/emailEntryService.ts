@@ -113,10 +113,7 @@ export const checkEmailVerificationStatus = async (data: EmailUserVerificationTo
   }
 
   let emailUserId;
-  if (data.confirmToken) {
-    const { emailUserId: userId } = verifyEmailRegistrationToken(data.confirmToken);
-    emailUserId = userId;
-  } else if (data.emailToken) {
+  if (data.emailToken) {
     const { emailUserId: userId } = verifyEmailToken(data.emailToken);
     emailUserId = userId;
   } else {
@@ -129,7 +126,7 @@ export const checkEmailVerificationStatus = async (data: EmailUserVerificationTo
     throw new BadRequestError(BadRequestTypes.UserWithEmailDoesNotExist);
   }
 
-  if (emailUser && emailUser.confirmed && emailUser.investor && emailUser.investorId) {
+  if (emailUser && emailUser.confirmed && emailUser.investorId) {
     return {
       isVerified: true,
       ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create),
