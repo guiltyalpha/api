@@ -83,7 +83,7 @@ export class QuestProgressModel {
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .leftJoinAndSelect('questProgress.investor', 'investor')
       .orderBy('questProgress.earnedPoints', 'DESC')
-      .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+      .addOrderBy('"questProgress"."lastCompletedAt"', 'ASC');
 
     if (usePagination) {
       const skip = (page - 1) * pageSize;
@@ -117,7 +117,7 @@ export class QuestProgressModel {
         .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
         .leftJoinAndSelect('questProgress.investor', 'investor')
         .orderBy('questProgress.earnedPoints', 'DESC')
-        .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+        .addOrderBy('"questProgress"."lastCompletedAt"', 'ASC');
 
       const scoreboard = await queryBuilder.getMany();
       const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
