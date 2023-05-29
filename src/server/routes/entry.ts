@@ -122,15 +122,15 @@ entry.post('/entry/verify-phone/retry', async (req, res, next) => {
   }
 });
 
-entry.post('/entry/registration-email/verification-status', async (req, res, next) => {
-  try {
-    const validatedBody = await bodyValidator(EmailUserVerificationTokenDto, req.body);
-    const result = await checkEmailVerificationStatus(validatedBody);
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
+// entry.post('/entry/registration-email/verification-status', async (req, res, next) => {
+//   try {
+//     const validatedBody = await bodyValidator(EmailUserVerificationTokenDto, req.body);
+//     const result = await checkEmailVerificationStatus(validatedBody);
+//     res.send(result);
+//   } catch (error) {
+//     next(error);
+//   }
+// });
 
 entry.post('/entry/verify-phone', async (req, res, next) => {
   try {
