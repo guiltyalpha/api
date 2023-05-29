@@ -38,12 +38,6 @@ export class LoyaltyProjectController extends Controller {
     return getLoyaltyProjects();
   }
 
-  @Get('questProgressRestore')
-  public async questProgressRestore() {
-    await progressesRestore.restoreTaskProgress();
-    return await progressesRestore.restoreQuestProgress();
-  }
-
   /**
    * Get project by projectId
    */
@@ -207,5 +201,13 @@ export class LoyaltyProjectController extends Controller {
     await RewardsEtl.minTokenAmount(projectId).catch(console.error);
     await RewardsEtl.scoreboardRewards(projectId).catch(console.error);
     return await getLoyaltyProject(projectId);
+  }
+
+  @Get('{projectId}/questProgressRestore')
+  public async questProgressRestore(@Path() projectId: number) {
+    const errors: any[] = [];
+    await progressesRestore.restoreTaskProgress(projectId).catch((e: any) => errors.push(e.message));
+    await progressesRestore.restoreQuestProgress(projectId).catch((e: any) => errors.push(e.message));
+    return errors.length ? { errors } : { success: true };
   }
 }
