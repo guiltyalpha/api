@@ -206,7 +206,6 @@ export class LoyaltyProjectController extends Controller {
   @Get('{projectId}/questProgressRestore')
   public async questProgressRestore(@Path() projectId: number) {
     const errors: any[] = [];
-    await progressesRestore.restoreTaskProgress(projectId).catch((e: any) => errors.push(e.message));
     await progressesRestore.restoreQuestProgress(projectId).catch((e: any) => errors.push(e.message));
     return errors.length ? { errors } : { success: true };
   }
