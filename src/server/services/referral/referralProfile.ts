@@ -24,7 +24,7 @@ export const getReferralProfile = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
     investor_id: investorId,
     fields: ['available_to_claim', 'referral_profit', 'referral_code'],
-  });
+  }, { timeout: 1000 });
 
   const result = await response.data;
 
@@ -107,7 +107,7 @@ const getReferralInfoHistory = async (profitStats: any): Promise<any> => {
 export const getReferrerCode = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferrerCode/`, {
     investor_id: investorId,
-  });
+  }, { timeout: 1000 });
   return response.data;
 };
 

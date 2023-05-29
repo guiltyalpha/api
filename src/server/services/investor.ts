@@ -48,11 +48,12 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
 
-  let referrerCode = null;
+  let referrerCode;
   try {
     referrerCode = await getReferrerCode(investor.id);
   } catch (e) {
-    $log.error('Failed in getInvestorAnalyticsInfo.referrerCode => ', e);
+    $log.error(`Failed on getInvestorProfileInfo.getReferrerCode for investor ${investorId} => ${e}`);
+    referrerCode = 'NO-CODE';
   }
 
   return {
@@ -78,7 +79,11 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     referralInfo = await getReferralProfile(investorId);
   } catch (e) {
     $log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
-    referralInfo = null;
+    referralInfo = {
+      'referralProfit': 0,
+      'claimableReferralProfit': 0,
+      'referralCode': 'NO-CODE'
+    };
   }
 
   let completedQuests: any[] = [];
