@@ -20,7 +20,7 @@ import { getRepository } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { bodyValidator } from '../../../helpers/bodyValidator';
 import { RewardsEtl } from '../../../../db/etl/rewards.etl';
-import { questProgressRestore } from '../../../../db/restore/questProgress.restore';
+import { progressesRestore } from '../../../../db/restore/progresses.restore';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -40,7 +40,8 @@ export class LoyaltyProjectController extends Controller {
 
   @Get('questProgressRestore')
   public async questProgressRestore() {
-    return questProgressRestore();
+    await progressesRestore.restoreTaskProgress();
+    return await progressesRestore.restoreQuestProgress();
   }
 
   /**
