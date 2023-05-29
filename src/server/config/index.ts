@@ -219,6 +219,16 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   REFERRAL_SERVICE_HOST: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DATADOG_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DATADOG_SERVICE_NAME: string;
 }
 
 export const getConfig = (): ConfigDto => {

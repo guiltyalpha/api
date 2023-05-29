@@ -32,6 +32,8 @@ import { twitter } from './twitter';
 import { quest } from './admin/loyalty/quest';
 import { task } from './admin/loyalty/task';
 import { project as loyaltyPartnerProject } from './admin/loyalty/project';
+import { Logger } from '../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 const log = logger(__filename);
 
@@ -78,7 +80,10 @@ router.get('/:redirect', async (req, res, next) => {
     next(err);
   }
 });
-
+router.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
+  dataDogLogger.logRequest(req);
+  next();
+});
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
