@@ -65,7 +65,7 @@ export class ProgressesRestore {
     const repository = getRepository(TaskProgress);
     const taskProgresses = await repository.find({ relations: ['loyaltyTask'] });
     taskProgresses.map(async (taskProgress) => {
-      taskProgress.earnedPoints = 0;
+      taskProgress.earnedAdditionalPoints = 0;
       taskProgress.json?.forEach((task) => {
         const subTask = (taskProgress.loyaltyTask.body as DailyTaskBody).subTasks.find(
           (subTask) => subTask.id === task.id,
