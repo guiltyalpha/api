@@ -779,6 +779,7 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectId": {"dataType":"double","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
+            "lastCompletedAt": {"dataType":"datetime","required":true},
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"}},
@@ -4203,6 +4204,31 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.migrateRewardsByProjectId.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/loyalty-project/questProgressRestore',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController.prototype.questProgressRestore)),
+
+            function LoyaltyProjectController_questProgressRestore(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyProjectController();
+
+
+              const promise = controller.questProgressRestore.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
