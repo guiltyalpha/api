@@ -1,4 +1,5 @@
 import { getRepository } from 'typeorm';
+import { logger } from "../../logger";
 import { twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
@@ -11,44 +12,53 @@ import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress } from '../taskProgress/taskProgress';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 
+const $log = logger(__filename);
+
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
-  const investor = await getRepository(Investor).findOneOrFail(investorId);
   const result = {
     status: false,
     body: {},
   };
-  const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
-  if (!loyaltyTask) return result;
-
-  const taskActive = await isTaskActive(loyaltyTask);
-  if (!taskActive) return result;
-
-  let error: any = null;
 
   try {
-    result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
-  } catch (e) {
-    error = e.message;
-  }
+    const investor = await getRepository(Investor).findOneOrFail(investorId);
 
-  if (result.status) {
+    const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
+    if (!loyaltyTask) return result;
+
+    const taskActive = await isTaskActive(loyaltyTask);
+    if (!taskActive) return result;
+
+    let error: any = null;
+
     try {
-      if (loyaltyTask.type == 'daily') {
-        const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
-        await enqueueMessage(investorId, loyaltyTaskId);
-      } else {
-        const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
-        await enqueueMessage(investorId, loyaltyTaskId);
-      }
+      result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
     } catch (e) {
-      error = e;
+      error = e.message;
     }
-  }
 
-  if (error) result.body = error;
-  return result;
+    if (result.status) {
+      try {
+        if (loyaltyTask.type == 'daily') {
+          const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
+          result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+          await enqueueMessage(investorId, loyaltyTaskId);
+        } else {
+          const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
+          result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
+          await enqueueMessage(investorId, loyaltyTaskId);
+        }
+      } catch (e) {
+        error = e;
+      }
+    }
+
+    if (error) result.body = error;
+    return result;
+  } catch (e) {
+    $log.error(`Failed on completeLoyaltyTask for investor ${investorId}, task ${loyaltyTaskId}, body ${requestBody} => ${e}`);
+    return result;
+  }
 };
 
 const getLoyaltyTask = async (loyaltyTaskId: number) => {
