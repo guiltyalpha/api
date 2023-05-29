@@ -31,6 +31,7 @@ export class RewardsEtl {
       .leftJoinAndSelect('project.rewards', 'rewards')
       .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
       .leftJoinAndSelect('tokenAmountRewards.token', 'token')
+      .where('project.id = :id', { id })
       .getOne();
 
     if (!project) throw new Error(`Project with id: ${id} was not found`);
