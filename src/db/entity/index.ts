@@ -16,6 +16,8 @@ import { Event } from './Event';
 import { LoyaltyEvent } from './LoyaltyEvent';
 import { LoyaltyProject } from './LoyaltyProject';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
+import { BrowserData } from './BrowserData';
+import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
 import { TwitterUser } from './TwitterUser';
 import { DiscordUser } from './DiscordUser';
@@ -72,6 +74,8 @@ export const entities = [
   LoyaltyProjectProgress,
   LoyaltyTask,
   Localization,
+  BrowserData,
+  PersonalData,
   TwitterUser,
   TwitterToken,
   DiscordUser,
@@ -124,6 +128,8 @@ export {
   LoyaltyProjectProgress,
   LoyaltyTask,
   Localization,
+  BrowserData,
+  PersonalData,
   TwitterUser,
   TwitterToken,
   DiscordUser,

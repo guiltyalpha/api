@@ -20,5 +20,13 @@ class TwitterUserModel {
     const twitterUser = getRepository(TwitterUser).create(createTwitterUserData);
     return getRepository(TwitterUser).save(twitterUser);
   }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(TwitterUser).findOne({ where: { investorId } });
+  }
+
+  delete(twitterUser: TwitterUser) {
+    return getRepository(TwitterUser).remove(twitterUser);
+  }
 }
 export const twitterUserModel = new TwitterUserModel();

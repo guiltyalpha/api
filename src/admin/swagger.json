@@ -847,6 +847,12 @@
 							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
 						},
 						"type": "array"
+					},
+					"partnerProjects": {
+						"items": {
+							"$ref": "#/components/schemas/PartnerProject"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -871,7 +877,8 @@
 					"phoneUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
-					"questCompletedTwitterUnlimitedTasks"
+					"questCompletedTwitterUnlimitedTasks",
+					"partnerProjects"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -923,6 +930,97 @@
 					"investorId",
 					"createdAt",
 					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectTokenAmountReward": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"token": {},
+					"tokenId": {
+						"type": "number",
+						"format": "double"
+					},
+					"reward": {},
+					"rewardId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"token",
+					"tokenId",
+					"reward",
+					"rewardId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectScoreboardReward": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"startPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double"
+					},
+					"whitelisting": {
+						"type": "boolean"
+					},
+					"loyaltyProject": {},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokenAmountRewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"startPlace",
+					"endPlace",
+					"whitelisting",
+					"tokenAmountRewards"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectBody": {
+				"properties": {
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"scoreboardRewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"minTokenAmount",
+					"scoreboardRewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1746,6 +1844,9 @@
 					"visible": {
 						"type": "boolean"
 					},
+					"body": {
+						"$ref": "#/components/schemas/LoyaltyProjectBody"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -1808,6 +1909,7 @@
 					"featured",
 					"preview_img",
 					"visible",
+					"body",
 					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
@@ -2049,10 +2151,6 @@
 						"type": "number",
 						"format": "double"
 					},
-					"lastCompletedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
@@ -2099,7 +2197,6 @@
 					"loyaltyProjectId",
 					"investor",
 					"investorId",
-					"lastCompletedAt",
 					"updatedDate",
 					"createdDate"
 				],
@@ -2663,6 +2760,13 @@
 					},
 					"socialDescription": {
 						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					},
 					"loyaltyProjects": {
 						"items": {
@@ -5991,10 +6095,7 @@
 					"points",
 					"type",
 					"description",
-					"onboardingTitle",
-					"onboardingDescription",
-					"videoId",
-					"isOnboardingTask"
+					"videoId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -8994,9 +9095,9 @@
 				]
 			}
 		},
-		"/admin/is-registered/email/{emailAddress}": {
+		"/admin/is-registered/google/{googleUsername}": {
 			"get": {
-				"operationId": "GetUserByEmailAddress",
+				"operationId": "GetUserByGoogleUsername",
 				"responses": {
 					"200": {
 						"description": "Ok",
@@ -9024,46 +9125,7 @@
 				"parameters": [
 					{
 						"in": "path",
-						"name": "emailAddress",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				]
-			}
-		},
-		"/admin/is-registered/phone/{phoneNumber}": {
-			"get": {
-				"operationId": "GetUserByPhoneNumber",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"registered": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"registered"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"is-registered-by-login-method"
-				],
-				"security": [],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "phoneNumber",
+						"name": "googleUsername",
 						"required": true,
 						"schema": {
 							"type": "string"
@@ -10097,6 +10159,35 @@
 				}
 			}
 		},
+		"/admin/loyalty-project/migrate-rewards": {
+			"get": {
+				"operationId": "MigrateRewardsByProjectId",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyProject"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-project/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
@@ -10299,7 +10390,7 @@
 							"application/json": {
 								"schema": {
 									"items": {
-										"$ref": "#/components/schemas/Reward"
+										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
 									},
 									"type": "array"
 								}
@@ -10350,7 +10441,7 @@
 							"application/json": {
 								"schema": {
 									"items": {
-										"$ref": "#/components/schemas/Reward"
+										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
 									},
 									"type": "array"
 								}
@@ -10359,6 +10450,42 @@
 					}
 				},
 				"description": "Get rewards for project",
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project/{projectId}/migrate-reward": {
+			"get": {
+				"operationId": "MigrateRewards",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LoyaltyProject"
+								}
+							}
+						}
+					}
+				},
 				"tags": [
 					"loyalty-project"
 				],

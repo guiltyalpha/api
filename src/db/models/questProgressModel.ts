@@ -51,8 +51,6 @@ export class QuestProgressModel {
       .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
-      .leftJoinAndSelect('questProgress.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
-      .leftJoinAndSelect('questCompletedOnChainTasks.loyaltyTask', 'onChainTask')
       .where('twitterTasks.unlimitedEndAt > NOW()')
       .getMany();
   }
@@ -121,7 +119,7 @@ export class QuestProgressModel {
         .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
         .leftJoinAndSelect('questProgress.investor', 'investor')
         .orderBy('questProgress.earnedPoints', 'DESC')
-        .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+        .addOrderBy('questProgress.updatedDate', 'ASC');
 
       const scoreboard = await queryBuilder.getMany();
       const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);

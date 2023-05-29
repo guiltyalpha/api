@@ -22,6 +22,7 @@ class SendGridApiService {
 
     return sendGridClient.send(msg);
   }
+
   async sendEmail(to: string, subject: string, messageHtml: string, message?: string) {
     const msg = {
       to,

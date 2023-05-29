@@ -3,7 +3,7 @@ import { LoyaltyProject } from '../entity';
 import { LoyaltyProjectCampaign, LoyaltyProjectRewards, LoyaltyProjectStatuses } from '../types/interfaces/loyalty';
 
 const STATUSES_QUERY = `(
-  CASE 
+  CASE
     WHEN (loyaltyProject.startAt IS NULL OR loyaltyProject.startAt > NOW()) THEN :soon
     WHEN (loyaltyProject.endAt <= NOW()) THEN :expired
     WHEN ((loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id))) THEN :participating
@@ -31,17 +31,28 @@ const SORT_COEFFICIENT_QUERY = `(
   END
 )`;
 
-export const createBaseRequest = ({ searchTitle, visible }: { searchTitle?: string; visible: boolean }) =>
+export const createBaseRequest = ({ searchTitle }: { searchTitle?: string }) =>
   getRepository(LoyaltyProject)
     .createQueryBuilder('loyaltyProject')
     .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-    .leftJoinAndSelect('loyaltyProject.rewards', 'rewards')
-    .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
-    .leftJoinAndSelect('tokenAmountRewards.token', 'token')
-    .where('loyaltyProject.visible=:visible', { visible })
-    .andWhere(`LOWER(loyaltyProject.title) LIKE '%' || LOWER(:searchTitle) || '%'`, {
-      searchTitle: searchTitle || '',
-    });
+    .where(
+      `(LOWER(loyaltyProject.projectName) LIKE '%' || LOWER(:searchTitle) || '%' OR LOWER(loyaltyProject.title) LIKE '%' || LOWER(:searchTitle) || '%')`,
+      {
+        searchTitle: searchTitle || '',
+      },
+    );
+
+export const filterVisible = ({
+  request,
+  visible,
+}: {
+  request: SelectQueryBuilder<LoyaltyProject>;
+  visible: boolean;
+}) => {
+  if (visible) {
+    request.andWhere('loyaltyProject.visible=TRUE');
+  }
+};
 
 export const filterFeatured = ({
   request,
@@ -76,7 +87,7 @@ export const filterTrending = ({
   trendingProjectIds: number[];
   trending: boolean;
 }) => {
-  if (trending) {
+  if (trending && trendingProjectIds.length) {
     request.andWhere('loyaltyProject.id IN (:...trendingProjectIds)', {
       trendingProjectIds,
     });
@@ -127,9 +138,14 @@ export const filterReward = ({
   reward: LoyaltyProjectRewards[];
 }) => {
   const rewardQueries = {
-    [LoyaltyProjectRewards.Whitelist]: 'rewards.whitelisting = TRUE',
-    [LoyaltyProjectRewards.NFT]: `LOWER(token.symbol) LIKE '%nft%'`,
-    [LoyaltyProjectRewards.Token]: `(EXISTS(SELECT * FROM token WHERE id = tokenAmountRewards.tokenId) AND LOWER(token.symbol) NOT LIKE '%nft%' AND LOWER(token.symbol) NOT LIKE '%aq%')`,
+    [LoyaltyProjectRewards.Whitelist]: `("loyaltyProject".body->'scoreboardRewards' @> '${JSON.stringify([
+      { whitelisting: true },
+    ])}'::jsonb)`,
+    [LoyaltyProjectRewards.NFT]: `(LOWER("loyaltyProject".body ->> 'scoreboardRewards') LIKE '%nft%')`,
+    [LoyaltyProjectRewards.Token]: `
+    ("loyaltyProject".body ->> 'scoreboardRewards' LIKE '%tokenAmountRewards%' 
+    AND LOWER("loyaltyProject".body ->> 'scoreboardRewards') NOT LIKE '%nft%'
+    AND LOWER("loyaltyProject".body ->> 'scoreboardRewards') NOT LIKE '%aq%')`,
   };
 
   if (reward.length > 0) {
@@ -185,11 +201,22 @@ export const sort = ({
     .orderBy('custom_sort_order', 'ASC');
 };
 
-export const paginate = ({ request, page }: { request: SelectQueryBuilder<LoyaltyProject>; page: number }) => {
+export const paginate = ({
+  request,
+  page,
+  paginate,
+}: {
+  request: SelectQueryBuilder<LoyaltyProject>;
+  page: number;
+  paginate?: boolean;
+}) => {
+  if (!paginate) return;
   const PER_PAGE = 9;
   const skip = (page - 1) * PER_PAGE;
 
   request.take(PER_PAGE).skip(skip);
 };
 
-export const getResult = ({ request }: { request: SelectQueryBuilder<LoyaltyProject> }) => request.getMany();
+export const getResult = ({ request }: { request: SelectQueryBuilder<LoyaltyProject> }) => {
+  return request.getMany();
+};

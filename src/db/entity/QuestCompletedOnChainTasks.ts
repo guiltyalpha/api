@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';

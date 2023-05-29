@@ -2,8 +2,7 @@ import { constants } from '../../config/constants';
 
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
-import { referralInfoModel } from '../../../db/models/referralInfoModel';
-
+import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
 import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
 import { TokensStorageHistoryTypes } from '../../types/interfaces';
@@ -28,26 +27,14 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
       TokensStorageHistoryTypes.loyaltyProject,
       loyaltyProject.id,
     );
-    await updateReferralInfo(investorId, aqTokenReward.amount);
+
+    await updateReferralProfile(investorId, aqTokenReward.amount);
   }
 
   return true;
 };
 
 export const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number) => {
-  const sotrage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
-  return sotrage.length > 0 ? true : false;
-};
-
-const updateReferralInfo = async (investorId: number, tokenAmount: number) => {
-  const referralInfo = await referralInfoModel.getByInvestorId(investorId);
-  referralInfo.personalVolume = parseFloat((referralInfo.personalVolume + tokenAmount).toFixed(2));
-  await referralInfoModel.update(referralInfo);
-  if (referralInfo.referrersGroupIds.length > 0) {
-    const referrersGroup = await referralInfoModel.getByReferrersIds(referralInfo.referrersGroupIds);
-    for (const referrer of referrersGroup) {
-      referrer.groupVolume = parseFloat((referrer.groupVolume + tokenAmount).toFixed(2));
-      await referralInfoModel.update(referrer);
-    }
-  }
+  const storage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
+  return storage.length > 0;
 };

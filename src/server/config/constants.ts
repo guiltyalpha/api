@@ -3,6 +3,7 @@ export const constants = {
     accessExpiresIn: '1h',
     refreshExpiresIn: '7d',
   },
+  maxImageSize: Math.floor(2 * 1024 * 1024),
   reflinkAlgorithm: 'aes-256-cbc',
   smsRequestsLimit: 10,
   authTokenBufferLength: 24,

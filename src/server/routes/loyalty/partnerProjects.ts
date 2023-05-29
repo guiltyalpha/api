@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getPartnerProject } from '../services/partnerProject';
+import { getPartnerProject } from '../../services/loyalty/partnerProject';
 
 export const partnerProject = Router();
 

@@ -144,6 +144,14 @@ export class TaskProgressModel {
     return await taskProgressNew;
   }
 
+  getByInvestor(investorId): Promise<TaskProgress[] | undefined> {
+    return getRepository(TaskProgress).find({
+      where: {
+        investorId
+      },
+    });
+  }
+
   getByInvestorAndProjectId(investorId, loyaltyProjectId): Promise<TaskProgress[] | undefined> {
     return getRepository(TaskProgress).find({
       where: {

@@ -4,8 +4,9 @@ import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
-import { Reward } from './Reward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
+import { LoyaltyProjectBody } from '../types/interfaces/loyalty';
+import { Reward } from './Reward';
 
 @Entity()
 export class LoyaltyProject {
@@ -90,7 +91,7 @@ export class LoyaltyProject {
   tokensAmount!: number;
 
   @Column('boolean', { default: false })
-  complited?: boolean;
+  completed?: boolean;
 
   @Column('boolean', { default: true })
   featured: boolean;
@@ -100,6 +101,15 @@ export class LoyaltyProject {
 
   @Column('boolean', { default: true })
   visible: boolean;
+
+  @Column('jsonb', {
+    unique: false,
+    default: {
+      minTokenAmount: 0,
+      scoreboardRewards: [],
+    },
+  })
+  body: LoyaltyProjectBody;
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];

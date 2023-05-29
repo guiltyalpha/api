@@ -32,4 +32,29 @@ export interface LoyaltyProjectFilterOptions {
   featured: boolean;
   all: boolean;
   trending: boolean;
+  paginate: boolean;
+}
+
+export interface LoyaltyProjectBody {
+  minTokenAmount: number;
+  scoreboardRewards: LoyaltyProjectScoreboardReward[];
+}
+
+interface LoyaltyProjectScoreboardReward {
+  id: number;
+  startPlace: number;
+  endPlace: number;
+  whitelisting: boolean;
+  loyaltyProject?: any;
+  loyaltyProjectId?: number;
+  tokenAmountRewards: LoyaltyProjectTokenAmountReward[];
+}
+
+interface LoyaltyProjectTokenAmountReward {
+  id: number;
+  amount: number;
+  token: any;
+  tokenId: number;
+  reward: any;
+  rewardId: number;
 }

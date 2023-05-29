@@ -26,7 +26,12 @@ import { entry } from './entry';
 import { investor } from './investor';
 import { twoFactorAuth } from './2fa';
 import { resetPassword } from './resetPassword';
-import { partnerProject } from './partnerProjects';
+import { partnerProject } from './loyalty/partnerProjects';
+import { token } from './token';
+import { twitter } from './twitter';
+import { quest } from './admin/loyalty/quest';
+import { task } from './admin/loyalty/task';
+import { project as loyaltyPartnerProject } from './admin/loyalty/project';
 
 const log = logger(__filename);
 
@@ -97,3 +102,8 @@ api.use(socials);
 api.use(twoFactorAuth);
 api.use(resetPassword);
 api.use(errorRequestHandler);
+api.use(token);
+api.use(twitter);
+api.use(loyaltyPartnerProject);
+api.use(quest);
+api.use(task);

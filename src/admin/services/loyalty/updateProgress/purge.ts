@@ -1,35 +1,41 @@
 import { logger } from '../../logger';
-import { QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../../db/entity';
+import { QuestCompletedTasks, QuestCompletedTwitterUnlimitedTasks, QuestProgress } from '../../../../db/entity';
 import { checkedTwitterUsersStatsHistoryModel } from '../../../../db/models/checkedTwitterUsersStatsHistoryModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
+import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 const log = logger(__filename);
 
 export const isTimeForPurge = () => {
-  // const NOW = new Date();
-  // const hoursNow = NOW.getHours();
-  // const minNow = NOW.getMinutes();
-  // return [0].includes(hoursNow) && minNow === 0;
-  return false;
+  const NOW = new Date();
+  const hoursNow = NOW.getHours();
+  const minNow = NOW.getMinutes();
+  return [0].includes(hoursNow) && minNow === 0;
 };
 
-export const getSumOfPoints = (questProgress: QuestProgress) => {
-  const {
-    questCompletedTwitterUnlimitedTasks = [],
-    questCompletedFulfilledTasks = [],
-    questCompletedTasks = [],
-    questCompletedOnChainTasks = [],
-  } = questProgress || {};
-
-  const tasks = [
-    ...questCompletedTwitterUnlimitedTasks,
-    ...questCompletedFulfilledTasks,
-    ...questCompletedTasks,
-    ...questCompletedOnChainTasks,
-  ];
-
-  return tasks.reduce((sum, task) => sum + task.loyaltyTask.points, 0);
+export const getSumOfPoints = (questCompletedTasks: QuestProgress) => {
+  let newPoints = 0;
+  if (questCompletedTasks.questCompletedTwitterUnlimitedTasks) {
+    newPoints = questCompletedTasks.questCompletedTwitterUnlimitedTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  if (questCompletedTasks.questCompletedFulfilledTasks) {
+    newPoints = questCompletedTasks.questCompletedFulfilledTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  if (questCompletedTasks.questCompletedTasks) {
+    newPoints = questCompletedTasks.questCompletedTasks.reduce(
+      (sum, aCompletedTask) => sum + aCompletedTask.loyaltyTask.points,
+      newPoints,
+    );
+  }
+  return newPoints;
 };
 
 const updateCompletedTwitterUnlimitedTasks = async (

@@ -26,6 +26,19 @@ export const filterCampaignProjects = async (
       }
     });
   };
+  for (const filterType of filterTypes) {
+    if (filterType === LoyaltyProjectCampaign.Trending) {
+      const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
+      const filteredProjects = projects.filter((aProject) => trendingProjectIds.includes(aProject.id));
+      addInResult(filteredProjects);
+    }
+    if (filterType === LoyaltyProjectCampaign.Newest) {
+      const filteredProjects = projects.filter((aProject) =>
+        aProject.startAt ? aProject.startAt > new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) : false,
+      );
+      addInResult(filteredProjects);
+    }
+  }
 
   const addTrendingProjects = async (projects: GetLoyaltyProjectShort[]) => {
     const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();

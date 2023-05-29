@@ -5,6 +5,7 @@ import { PhoneUser } from '../entity';
 interface CreatePhoneUserDto {
   phone: string;
   password: string;
+  investorId: number;
 }
 
 class PhoneUserModel {

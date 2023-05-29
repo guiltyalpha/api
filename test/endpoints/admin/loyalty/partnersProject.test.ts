@@ -2,7 +2,8 @@ import { dbClear, dbConnection, TestDb } from '../../../testDb';
 import { generateToken } from '../../../../src/shared/services/generateToken';
 import { loginCredentials } from '../../../assets/login';
 import { constants } from '../../../../src/admin/config/constants';
-import { PartnerProject } from '../../../../src/db/entity';
+import { Partner, PartnerProject } from '../../../../src/db/entity';
+import { createPartner } from '../../../assets/partner';
 import { admin } from '../../../../src/admin/app';
 import request from 'supertest';
 

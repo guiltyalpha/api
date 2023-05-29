@@ -23,4 +23,5 @@ export const getLocalization = async (objId: string, language?: string, fieldTyp
         }
       });
   }
+  return;
 };

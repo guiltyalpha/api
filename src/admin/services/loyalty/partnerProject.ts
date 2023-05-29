@@ -7,17 +7,19 @@ import { getConfig } from '../../config';
 const dataToPartnerProject = (data: CreatePartnerProjectDto) => {
   const project = new PartnerProject();
   const config = getConfig();
-  project.linkTitle = data.linkTitle;
   project.logo = data.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
   project.name = data.name;
-  if (data.verificationIcon) {
-    project.verificationIcon = data.verificationIcon;
-  }
 
+  project.linkTitle = data.linkTitle;
   project.shortDescription = data.shortDescription || '';
   project.projectDescription = data.projectDescription || '';
   project.socialDescription = data.socialDescription || ':abbr[]';
-  project.localizationId = data.localizationId || '';
+  project.investorId = data.investorId;
+  project.localizationId = data.localizationId;
+
+  if (data.verificationIcon) {
+    project.verificationIcon = data.verificationIcon;
+  }
 
   return project;
 };

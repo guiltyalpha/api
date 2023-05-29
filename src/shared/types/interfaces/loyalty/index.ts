@@ -65,6 +65,21 @@ enum CommonLoyaltyTaskTypeEnum {
   Onboarding = 'Onboarding',
 }
 
+// interface Media {
+//   discord?: string | null;
+//   telegram?: string | null;
+//   instagram?: string | null;
+//   twitter?: string | null;
+//   whitepaper?: string | null;
+//   projectSite?: string | null;
+//   facebook?: string | null;
+//   reddit?: string | null;
+//   youtube?: string | null;
+//   medium?: string | null;
+//   github?: string | null;
+//   linkedin?: string | null;
+// }
+
 export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
   [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
@@ -224,19 +239,15 @@ export enum LoyaltyProjectRewards {
   NFT = 'nft',
   Whitelist = 'whitelist',
 }
-export enum LoyaltyProjectCampaign {
+export enum LoyaltyProjectTrending {
   Trending = 'trending',
   Newest = 'newest',
 }
 
 export interface LoyaltyProjectFilterOptions {
-  campaign: LoyaltyProjectCampaign[];
+  trending: LoyaltyProjectTrending[];
   reward: LoyaltyProjectRewards[];
   status: LoyaltyProjectStatuses[];
-  visible: boolean;
-  featured: boolean;
-  all: boolean;
-  trending: boolean;
 }
 
 export interface GetLoyaltyProjectShort {
@@ -249,8 +260,6 @@ export interface GetLoyaltyProjectShort {
   rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
-  visible: boolean;
-  featured: boolean;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
@@ -318,6 +327,8 @@ export interface LoyaltyProjectUsersScoreboard {
   wallet: string;
   earnedPoints: number;
   place?: number;
+  // projectTasksCount: number;
+  // completedProjectTasksCount: number;
 }
 
 export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {

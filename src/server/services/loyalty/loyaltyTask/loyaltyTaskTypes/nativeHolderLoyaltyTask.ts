@@ -10,7 +10,7 @@ export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loy
     chainId: loyaltyTaskBody.chainId,
   });
 
-  if (value < loyaltyTaskBody.minValue)
+  if (!(value >= loyaltyTaskBody.minValue))
     throw new Error(`Not enough native tokens. Your wallet: ${wallet}, your balance: ${value}`);
   return true;
 };

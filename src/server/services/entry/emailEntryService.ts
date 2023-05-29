@@ -1,8 +1,8 @@
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
 import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../errors';
-import { logger } from '../../../shared/logger';
-import { sendGridApiService } from '../../../shared/services/apis/sendGridApiService';
+import { logger } from '../logger';
+import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
 import {
   EmailEntryDto,
@@ -21,10 +21,10 @@ const { FRONTEND_DOMAIN } = getConfig();
 const log = logger(__filename);
 
 export const registrationEmailEntryService = async (emailEntryDto: EmailRegistrationDto) => {
-  const referrerRefInfo = await referralInfoModel.getbyCode(emailEntryDto.referralCode);
-  if (emailEntryDto.referralCode != '' && !referrerRefInfo) {
-    throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
-  }
+  // const referrerRefInfo = await referralInfoModel.getbyCode(emailEntryDto.referralCode);
+  // if (emailEntryDto.referralCode != '' && !referrerRefInfo) {
+  //   throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
+  // }
 
   let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
@@ -113,7 +113,10 @@ export const checkEmailVerificationStatus = async (data: EmailUserVerificationTo
   }
 
   let emailUserId;
-  if (data.emailToken) {
+  if (data.confirmToken) {
+    const { emailUserId: userId } = verifyEmailRegistrationToken(data.confirmToken);
+    emailUserId = userId;
+  } else if (data.emailToken) {
     const { emailUserId: userId } = verifyEmailToken(data.emailToken);
     emailUserId = userId;
   } else {
@@ -126,7 +129,7 @@ export const checkEmailVerificationStatus = async (data: EmailUserVerificationTo
     throw new BadRequestError(BadRequestTypes.UserWithEmailDoesNotExist);
   }
 
-  if (emailUser && emailUser.confirmed && emailUser.investorId) {
+  if (emailUser && emailUser.confirmed && emailUser.investor && emailUser.investorId) {
     return {
       isVerified: true,
       ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create),
