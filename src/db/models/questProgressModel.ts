@@ -119,7 +119,7 @@ export class QuestProgressModel {
         .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
         .leftJoinAndSelect('questProgress.investor', 'investor')
         .orderBy('questProgress.earnedPoints', 'DESC')
-        .addOrderBy('questProgress.updatedDate', 'ASC');
+        .addOrderBy('questProgress.lastCompletedAt', 'ASC');
 
       const scoreboard = await queryBuilder.getMany();
       const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
