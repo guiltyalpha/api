@@ -49,7 +49,7 @@ export class ProgressesRestore {
 
           if (taskProgress?.length) {
             taskProgress.forEach((task) => {
-              questProgress.earnedPoints += task.earnedPoints;
+              questProgress.earnedPoints += task.earnedAdditionalPoints;
             });
           }
 
