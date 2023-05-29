@@ -2151,6 +2151,10 @@
 						"type": "number",
 						"format": "double"
 					},
+					"lastCompletedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
@@ -2197,6 +2201,7 @@
 					"loyaltyProjectId",
 					"investor",
 					"investorId",
+					"lastCompletedAt",
 					"updatedDate",
 					"createdDate"
 				],
@@ -10481,6 +10486,68 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/LoyaltyProject"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project/{projectId}/questProgressRestore": {
+			"get": {
+				"operationId": "QuestProgressRestore",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"anyOf": [
+										{
+											"properties": {
+												"success": {},
+												"errors": {
+													"items": {},
+													"type": "array"
+												}
+											},
+											"required": [
+												"errors"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"errors": {},
+												"success": {
+													"type": "boolean"
+												}
+											},
+											"required": [
+												"success"
+											],
+											"type": "object"
+										}
+									]
 								}
 							}
 						}
