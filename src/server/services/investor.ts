@@ -77,7 +77,8 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   try {
     referralInfo = await getReferralProfile(investorId);
   } catch (e) {
-    $log.error('Failed on getInvestorProfileInfo.getReferralProfile => ', e);
+    $log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
+    referralInfo = null;
   }
 
   let completedQuests: any[] = [];
