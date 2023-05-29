@@ -10,6 +10,7 @@ export const questProgressRestore = async () => {
     .leftJoinAndSelect('questProgress.suggestions', 'suggestions')
     .leftJoinAndSelect('suggestions.loyaltyTask', 'suggestionsLoyaltyTask')
     .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+    .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
     .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
     .leftJoinAndSelect('questCompletedFulfilledTasks.loyaltyTask', 'fulfilledTasksLoyaltyTask')
     .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
@@ -18,9 +19,8 @@ export const questProgressRestore = async () => {
     .leftJoinAndSelect('questCompletedOnChainTasks.loyaltyTask', 'onChainTasksLoyaltyTask')
     .getMany();
 
-  const onlyWithZeroValue = questProgresses.filter((questProgress) => !questProgress.earnedPoints);
   await Promise.all(
-    onlyWithZeroValue.map(async (questProgress) => {
+    questProgresses.map(async (questProgress) => {
       try {
         questProgress.earnedPoints = 0;
         questProgress.questCompletedTasks?.forEach((questCompletedTask) => {
