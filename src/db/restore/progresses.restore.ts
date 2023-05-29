@@ -4,7 +4,7 @@ import { DailyTaskBody } from '../../shared/types/interfaces/loyalty/tasks';
 import { taskProgressModel } from '../models';
 
 export class ProgressesRestore {
-  async restoreQuestProgress() {
+  async restoreQuestProgress(loyaltyProjectId: number) {
     const questProgressRepository = getRepository(QuestProgress);
     const questProgresses = await getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
@@ -20,6 +20,7 @@ export class ProgressesRestore {
       .leftJoinAndSelect('questCompletedTwitterUnlimitedTasks.loyaltyTask', 'twitterUnlimitedTasksLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
       .leftJoinAndSelect('questCompletedOnChainTasks.loyaltyTask', 'onChainTasksLoyaltyTask')
+      .where('questProgress.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
       .getMany();
 
     await Promise.all(
@@ -61,9 +62,9 @@ export class ProgressesRestore {
     );
   }
 
-  async restoreTaskProgress() {
+  async restoreTaskProgress(loyaltyProjectId) {
     const repository = getRepository(TaskProgress);
-    const taskProgresses = await repository.find({ relations: ['loyaltyTask'] });
+    const taskProgresses = await repository.find({ where: { loyaltyProjectId }, relations: ['loyaltyTask'] });
     taskProgresses.map(async (taskProgress) => {
       taskProgress.earnedAdditionalPoints = 0;
       taskProgress.json?.forEach((task) => {
