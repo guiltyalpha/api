@@ -15,50 +15,55 @@ import { twitterApiService } from '../../../../shared/services/apis/twitter/twit
 const $log = logger(__filename);
 
 export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
+  const investor = await getRepository(Investor).findOneOrFail(investorId);
+
   const result = {
     status: false,
     body: {},
   };
-  
-  try {
-    const investor = await getRepository(Investor).findOneOrFail(investorId);
 
-    const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
-    if (!loyaltyTask) return result;
-
-    const taskActive = await isTaskActive(loyaltyTask);
-    if (!taskActive) return result;
-
-    let error: any = null;
-
-    try {
-      result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
-    } catch (e) {
-      error = e.message;
-    }
-
-    if (result.status) {
-      try {
-        if (loyaltyTask.type == 'daily') {
-          const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
-          result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
-          await enqueueMessage(investorId, loyaltyTaskId);
-        } else {
-          const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-          result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
-          await enqueueMessage(investorId, loyaltyTaskId);
-        }
-      } catch (e) {
-        error = e;
-      }
-    }
-
-    if (error) result.body = error;
-    return result;
-  } catch (e) {
-    $log.error(`Failed on completeLoyaltyTask for investor ${investorId}, task ${loyaltyTaskId}, body ${requestBody} => ${e}`);
+  const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
+  if (!loyaltyTask) {
+    $log.error(`can't find loyaltyTask ${loyaltyTaskId}`);
     return result;
   }
+
+  const taskActive = await isTaskActive(loyaltyTask);
+  if (!taskActive) {
+    $log.error(`loyaltyTask ${loyaltyTaskId} isn't active`);
+    return result;
+  }
+
+  let error: any = null;
+
+  try {
+    result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
+  } catch (e) {
+    error = e.message;
+    $log.error(`error while completing loyaltyTask ${loyaltyTaskId}: ${error}`);
+  }
+
+  if (result.status) {
+    try {
+      if (loyaltyTask.type == 'daily') {
+        const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
+        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+      } else {
+        const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
+        result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
+
+        if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
+          await enqueueMessage(investorId, loyaltyTaskId);
+        }
+      }
+    } catch (e) {
+      error = e;
+      $log.error(`error while calling ${loyaltyTask.type == 'daily' ? 'saveTaskProgress': 'saveQuestProgress'} for loyaltyTask  ${loyaltyTaskId}: ${error}`);
+    }
+  }
+
+  if (error) result.body = error;
+  return result;
 };
 
 const getLoyaltyTask = async (loyaltyTaskId: number) => {
