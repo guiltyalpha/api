@@ -20,6 +20,7 @@ import { getRepository } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { bodyValidator } from '../../../helpers/bodyValidator';
 import { RewardsEtl } from '../../../../db/etl/rewards.etl';
+import { questProgressRestore } from '../../../../db/restore/questProgress.restore';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -35,6 +36,11 @@ export class LoyaltyProjectController extends Controller {
     await RewardsEtl.migrateAllMinTokenAmount().catch(console.error);
     await RewardsEtl.migrateAllScoreboardRewards().catch(console.error);
     return getLoyaltyProjects();
+  }
+
+  @Get('questProgressRestore')
+  public async questProgressRestore() {
+    return questProgressRestore();
   }
 
   /**
