@@ -2151,6 +2151,10 @@
 						"type": "number",
 						"format": "double"
 					},
+					"lastCompletedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
 					"updatedDate": {
 						"type": "string",
 						"format": "date-time"
@@ -2197,6 +2201,7 @@
 					"loyaltyProjectId",
 					"investor",
 					"investorId",
+					"lastCompletedAt",
 					"updatedDate",
 					"createdDate"
 				],
@@ -10175,6 +10180,25 @@
 								}
 							}
 						}
+					}
+				},
+				"tags": [
+					"loyalty-project"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
+		"/admin/loyalty-project/questProgressRestore": {
+			"get": {
+				"operationId": "QuestProgressRestore",
+				"responses": {
+					"204": {
+						"description": "No content"
 					}
 				},
 				"tags": [
