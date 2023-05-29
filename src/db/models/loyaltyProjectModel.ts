@@ -23,7 +23,7 @@ class LoyaltyProjectModel {
       .where('loyaltyProject.claimingEndAt <= now()')
       .andWhere('COALESCE(loyaltyProject.body ->> "minTokenAmount", 0) > 0')
       .andWhere('loyaltyProject.endAt >= now()')
-      .andWhere('loyaltyProject.completed = :completed', { complited: false })
+      .andWhere('loyaltyProject.completed = :completed', { completed: false })
       .getMany();
   }
 
