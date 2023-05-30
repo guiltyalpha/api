@@ -4,8 +4,7 @@ import {
   QuestCompletedTasks,
   QuestCompletedOnChainTasks,
   QuestCompletedFulfilledTasks,
-  QuestCompletedTwitterUnlimitedTasks,
-  Suggestion
+  QuestCompletedTwitterUnlimitedTasks
 } from '../entity';
 
 export class ProgressesRestore {
@@ -48,13 +47,6 @@ export class ProgressesRestore {
           .getMany();
         console.log(`found ${completedTwitterUnlimitedTasks.length} completedTwitterUnlimitedTasks for questProgress ${questProgressId}`);
 
-        const completedSuggestionTasks = await getRepository(Suggestion)
-          .createQueryBuilder('questCompletedSuggestionTasks')
-          .leftJoinAndSelect('questCompletedSuggestionTasks.loyaltyTask', 'loyaltyTask')
-          .where('questCompletedSuggestionTasks.questProgressId = :questProgressId', { questProgressId })
-          .getMany();
-        console.log(`found ${completedSuggestionTasks.length} completedSuggestionTasks for questProgress ${questProgressId}`);
-
         questProgress.earnedPoints = 0;
         console.log(`set questProgress.earnedPoints to ${questProgress.earnedPoints}`);
 
@@ -77,11 +69,6 @@ export class ProgressesRestore {
           // questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
           questProgress.earnedPoints += twitterUnlimitedTask.loyaltyTask.points;
           console.log(`added ${twitterUnlimitedTask.loyaltyTask.points} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`);
-        }
-
-        for (const suggestionTask of completedSuggestionTasks) {
-          questProgress.earnedPoints += suggestionTask.loyaltyTask.points;
-          console.log(`added ${suggestionTask.loyaltyTask.points} points for the suggestionTask ${suggestionTask.id}`);
         }
 
         console.log(`new questProgress.earnedPoints equals ${questProgress.earnedPoints}`);
