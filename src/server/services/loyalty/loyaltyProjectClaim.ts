@@ -19,6 +19,8 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
     return token.symbol === constants.defaultAQtoken.symbol;
   }) || { amount: 0 };
   if (!alreadyClaimed && aqTokenReward) {
+    await updateReferralProfile(investorId, aqTokenReward.amount);
+
     const tokenStorage = await updateTokensStorage(investorId, aqTokenReward.amount);
 
     await tokensStorageHistoryModel.updateTokensHistory(
@@ -27,8 +29,6 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
       TokensStorageHistoryTypes.loyaltyProject,
       loyaltyProject.id,
     );
-
-    await updateReferralProfile(investorId, aqTokenReward.amount);
   }
 
   return true;
