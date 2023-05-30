@@ -35,10 +35,12 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   log.info(`created new account via phone number, phoneUserId: ${phoneUser.id}`);
   const phoneSingToken = signPhoneToken(phoneUser.id);
   log.info(`send verification code to phoneUserId: ${phoneUser.id}`);
-  const referral = await becomeReferral(phoneEntryDto.referralCode, String(investor.id));
-  log.info(`join referral profile to referrer ${investor.id}`);
-  if (referral !== 'Referral was successfully joined') {
-    throw new BadRequestError({ errorCode: 400, message: referral });
+  if (phoneEntryDto.referralCode) {
+    const referral = await becomeReferral(phoneEntryDto.referralCode, String(investor.id));
+    log.info(`join referral profile to referrer ${investor.id}`);
+    if (referral !== 'Referral was successfully joined') {
+      throw new BadRequestError({ errorCode: 400, message: referral });
+    }
   }
   try {
     await twilioApiService.sendCode(phoneUser.phone);
