@@ -98,8 +98,10 @@ entry.post('/entry/registration-email', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(EmailRegistrationDto, req.body);
     const result = await entryRegistrationAction(validatedBody);
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
+    dataDogLogger.error(req, { error });
     next(error);
   }
 });

@@ -1,4 +1,3 @@
-import { Request, Response, NextFunction } from 'express';
 import { createLogger, format, transports } from 'winston';
 import { getConfig } from '../config';
 
@@ -21,13 +20,49 @@ export class Logger {
     });
   }
 
-  info(message: string, additionalData?: any): void {
-    console.log(message, additionalData);
-    this.logger.info(message, additionalData);
+  maskObjectValues(obj: Record<string, any>, maskChar = '*'): Record<string, any> {
+    const maskedObj: Record<string, any> = {};
+    const keysToMask = ['password', 'confirmToken', 'token', 'emailToken'];
+
+    for (const key in obj) {
+      const value = obj[key];
+
+      if (keysToMask.includes(key)) {
+        maskedObj[key] = maskChar.repeat(8);
+      } else if (typeof value === 'object' && value !== null) {
+        maskedObj[key] = this.maskObjectValues(value, maskChar);
+      } else {
+        maskedObj[key] = value;
+      }
+    }
+
+    return maskedObj;
   }
 
-  logRequest(req: Request): void {
-    this.logger.info('new request', {
+  info(req, additionalData?): void {
+    if (additionalData) {
+      console.log('additionalData', additionalData);
+      additionalData = this.maskObjectValues(additionalData);
+    }
+
+    const message = {
+      logTraceId: req.logTraceId,
+      method: req.method,
+      url: req.originalUrl,
+      query: JSON.stringify(req.query, null, 2),
+      body: JSON.stringify(this.maskObjectValues(req.body)),
+      params: JSON.stringify(req.params, null, 2),
+      userAgent: req.headers['user-agent'],
+      remoteAddress: req.ip,
+      ...additionalData,
+    };
+    console.log(message);
+    this.logger.info('request', message);
+  }
+
+  error(req, additionalData?): void {
+    const message = {
+      logTraceId: req.logTraceId,
       method: req.method,
       url: req.originalUrl,
       query: JSON.stringify(req.query, null, 2),
@@ -35,6 +70,9 @@ export class Logger {
       params: JSON.stringify(req.params, null, 2),
       userAgent: req.headers['user-agent'],
       remoteAddress: req.ip,
-    });
+      ...additionalData,
+    };
+
+    this.logger.error('error', message);
   }
 }
