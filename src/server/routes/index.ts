@@ -33,6 +33,7 @@ import { quest } from './admin/loyalty/quest';
 import { task } from './admin/loyalty/task';
 import { project as loyaltyPartnerProject } from './admin/loyalty/project';
 import { Logger } from '../helpers/dataDogLogger';
+import { v4 as uuidv4 } from 'uuid';
 const dataDogLogger = new Logger();
 
 const log = logger(__filename);
@@ -43,16 +44,18 @@ router.use(cors({ origin: '*' }));
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
 
+router.use((req: any, _res, next) => {
+  const logTraceId: string = uuidv4();
+  req.logTraceId = logTraceId;
+  dataDogLogger.info(req);
+  next();
+});
+
 router.get('/healthcheck', async (req, res, next) => {
   return res.send({ success: true });
 });
 
 const api = express.Router();
-
-router.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
-  dataDogLogger.logRequest(req);
-  next();
-});
 
 router.use((req, res, next) => {
   correlator.withId(() => {
