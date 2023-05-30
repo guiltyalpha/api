@@ -85,6 +85,7 @@
     "busboy": "^1.4.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
+    "cls-session": "^1.1.2",
     "correlation-id": "^4.0.0",
     "cors": "^2.8.5",
     "crypto-js": "^4.1.1",
