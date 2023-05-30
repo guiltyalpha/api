@@ -20,9 +20,9 @@ class LoyaltyProjectModel {
   getCompleted() {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
-      .where('loyaltyProject.claimingEndAt <= now()')
-      .andWhere('COALESCE(loyaltyProject.body ->> "minTokenAmount", 0) > 0')
-      .andWhere('loyaltyProject.endAt >= now()')
+      // .where('loyaltyProject.claimingEndAt <= now()')
+      // .andWhere('COALESCE(loyaltyProject.body ->> "minTokenAmount", 0) > 0')
+      .where('loyaltyProject.endAt <= now()')
       .andWhere('loyaltyProject.completed = :completed', { completed: false })
       .getMany();
   }
