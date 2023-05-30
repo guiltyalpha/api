@@ -27,12 +27,12 @@ export class Logger {
   }
 
   logRequest(req: Request): void {
-    this.logger.info('Received request', {
+    this.logger.info('new request', {
       method: req.method,
       url: req.originalUrl,
-      query: req.query,
+      query: JSON.stringify(req.query, null, 2),
       body: JSON.stringify(req.body, null, 2),
-      params: req.params,
+      params: JSON.stringify(req.params, null, 2),
       userAgent: req.headers['user-agent'],
       remoteAddress: req.ip,
     });

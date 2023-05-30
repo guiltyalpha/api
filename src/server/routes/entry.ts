@@ -26,6 +26,8 @@ import {
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
 import { EmailEntryDto, EmailRegistrationDto, EmailUserVerificationTokenDto } from './../types/dto/entry/emailEntryDto';
+import { Logger } from '../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 export const entry = Router();
 

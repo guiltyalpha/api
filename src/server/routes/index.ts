@@ -49,6 +49,11 @@ router.get('/healthcheck', async (req, res, next) => {
 
 const api = express.Router();
 
+router.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
+  dataDogLogger.logRequest(req);
+  next();
+});
+
 router.use((req, res, next) => {
   correlator.withId(() => {
     const $log = log.child({
@@ -80,10 +85,7 @@ router.get('/:redirect', async (req, res, next) => {
     next(err);
   }
 });
-router.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
-  dataDogLogger.logRequest(req);
-  next();
-});
+
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
