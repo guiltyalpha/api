@@ -1,6 +1,8 @@
 import { createLogger, format, transports } from 'winston';
 import { getConfig } from '../config';
 
+import { getNamespace } from 'cls-hooked';
+
 const { DATADOG_API_KEY, DATADOG_SERVICE_NAME } = getConfig();
 
 export class Logger {
@@ -41,12 +43,12 @@ export class Logger {
 
   info(req, additionalData?): void {
     if (additionalData) {
-      console.log('additionalData', additionalData);
       additionalData = this.maskObjectValues(additionalData);
     }
-
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
     const message = {
-      logTraceId: req.logTraceId,
+      logTraceId,
       method: req.method,
       url: req.originalUrl,
       query: JSON.stringify(req.query, null, 2),
@@ -56,13 +58,19 @@ export class Logger {
       remoteAddress: req.ip,
       ...additionalData,
     };
+
     console.log(message);
     this.logger.info('request', message);
   }
 
   error(req, additionalData?): void {
+    if (additionalData) {
+      additionalData = this.maskObjectValues(additionalData);
+    }
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
     const message = {
-      logTraceId: req.logTraceId,
+      logTraceId,
       method: req.method,
       url: req.originalUrl,
       query: JSON.stringify(req.query, null, 2),
@@ -73,6 +81,7 @@ export class Logger {
       ...additionalData,
     };
 
+    console.log(message);
     this.logger.error('error', message);
   }
 }
