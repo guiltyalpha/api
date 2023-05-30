@@ -20,14 +20,14 @@ export const handleMessageFromTwitterService = async () => {
       },
     );
 
-    if (questCompletedTwitterUnlimitedTask) {
-      await questProgressModel.setEarnedPoints(
-        questCompletedTwitterUnlimitedTask.questProgressId,
-        questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
-      );
-    } else {
-      throw new Error('Error while consuming message from twitter service');
-    }
+    // if (questCompletedTwitterUnlimitedTask) {
+    //   await questProgressModel.setEarnedPoints(
+    //     questCompletedTwitterUnlimitedTask.questProgressId,
+    //     questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
+    //   );
+    // } else {
+    //   throw new Error('Error while consuming message from twitter service');
+    // }
   }
 };
 
