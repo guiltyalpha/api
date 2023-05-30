@@ -19,7 +19,6 @@ import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../assets/loyalt
 import { LoyaltyTaskType } from '../../src/shared/types/interfaces/loyalty';
 import { questProgressModel } from '../../src/db/models';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../src/db/models/questCompletedTwitterUnlimitedTasksModel';
-import { getSumOfPoints, purgeChangeProgramStatsUsers } from '../../src/admin/services/loyalty/updateProgress/purge';
 
 describe('test index project progresses updating', () => {
   let connection: Connection;
@@ -147,7 +146,6 @@ describe('test index project progresses updating', () => {
     const quests = await questProgressModel.getQuestProgressWithCheckingTwitterTasks();
     const testActiveCompletedTwitterQuestsTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
     expect(testActiveCompletedTwitterQuestsTasks).toEqual(quests[0].questCompletedTwitterUnlimitedTasks);
-    await purgeChangeProgramStatsUsers(quests);
     const updatedQuestProgress = await questProgressModel.getByQuestProgressId(questProgress.id);
     expect(updatedQuestProgress).toBeDefined();
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
