@@ -32,10 +32,11 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     }
 
     const investorData = {
-      id: progress.investor.id,
-      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
+      username: progress.investor.username,
+      wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
       suggestionTasks,
-      'Points earned': progress.earnedPoints,
+      'earnedPoints': progress.earnedPoints,
+      'lastCompletedAt': progress.lastCompletedAt.getTime()
     };
 
     if (twitterToken) {
@@ -49,7 +50,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     investors.push(investorData);
   }
 
-  investors.sort((a, b) => b['Points earned'] - a['Points earned']);
+  investors.sort((a, b) => b['earnedPoints'] - a['earnedPoints'] || a['lastCompletedAt'] - b['lastCompletedAt']);
 
   investors = investors.map((item, index) => {
     return { 'Scoreboard place': index + 1, ...item };
