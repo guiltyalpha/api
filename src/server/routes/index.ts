@@ -32,6 +32,12 @@ import { twitter } from './twitter';
 import { quest } from './admin/loyalty/quest';
 import { task } from './admin/loyalty/task';
 import { project as loyaltyPartnerProject } from './admin/loyalty/project';
+import { Logger } from '../helpers/dataDogLogger';
+import { v4 as uuidv4 } from 'uuid';
+import { createNamespace } from 'cls-hooked';
+const session = createNamespace('cls-session');
+
+const dataDogLogger = new Logger();
 
 const log = logger(__filename);
 
@@ -40,6 +46,15 @@ export const router = express.Router();
 router.use(cors({ origin: '*' }));
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
+
+router.use((req: any, _res, next) => {
+  session.run(() => {
+    const logTraceId = uuidv4();
+    session.set('logTraceId', logTraceId);
+    dataDogLogger.info(req, { logTraceId });
+    next();
+  });
+});
 
 router.get('/healthcheck', async (req, res, next) => {
   return res.send({ success: true });
