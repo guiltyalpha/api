@@ -32,30 +32,30 @@ const {
 } = getConfig();
 
 export const runCronJobs = () => {
-  schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
-    try {
-      await updateAdditionalProgramProgress();
-    } catch (error) {
-      log.error(error, 'happen error: updateAdditionalProgramProgress');
-    }
-  });
-
-  if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
-    schedule(EVERY_MINUTE, async () => {
-      try {
-        await endAdditionalProgramHandler();
-      } catch (error) {
-        log.error(error, 'happen error: endAdditionalProgramHandler');
-      }
-    });
-  }
-  schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHT, async () => {
-    try {
-      await removeOldBotometerRecords();
-    } catch (error) {
-      log.error(error, 'happen error: removeOldBotometerRecords');
-    }
-  });
+  // schedule(UPDATE_LOYALTY_PROGRESS_PERIOD, async () => {
+  //   try {
+  //     await updateAdditionalProgramProgress();
+  //   } catch (error) {
+  //     log.error(error, 'happen error: updateAdditionalProgramProgress');
+  //   }
+  // });
+  //
+  // if (UPDATE_LOYALTY_PROGRESS_PERIOD !== EVERY_MINUTE) {
+  //   schedule(EVERY_MINUTE, async () => {
+  //     try {
+  //       await endAdditionalProgramHandler();
+  //     } catch (error) {
+  //       log.error(error, 'happen error: endAdditionalProgramHandler');
+  //     }
+  //   });
+  // }
+  // schedule(REMOVE_BOTOMETER_REQUEST_PERIOD || ON_MIDNIGHT, async () => {
+  //   try {
+  //     await removeOldBotometerRecords();
+  //   } catch (error) {
+  //     log.error(error, 'happen error: removeOldBotometerRecords');
+  //   }
+  // });
   // schedule(EVERY_12_SECONDS, async () => {
   //   try {
   //     await tweetStatsWorker();
@@ -83,9 +83,9 @@ export const runCronJobs = () => {
     handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
   });
 
-  schedule(SET_AG_TOKENS_AVAILABLE_TO_CLAIM || START_OF_THE_MOUNTH, async () => {
-    setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
-  });
+  // schedule(SET_AG_TOKENS_AVAILABLE_TO_CLAIM || START_OF_THE_MOUNTH, async () => {
+  //   setTokensAvailableToClaim().catch((error) => log.error(error, 'happen error: setTokensAvailableToClaim'));
+  // });
 
   schedule(TWITTER_MESSAGE_CONSUMPTION_RATE, async () => {
     try {
