@@ -1,7 +1,7 @@
 import { getRepository, Not } from 'typeorm';
 
 import { LoyaltyEvent } from '../../../db/entity';
-import { WrongParameterError } from '../../errors/wrongParameterError';
+import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyEventDto, UpdateLoyaltyEventDto } from '../../types/dto/loyalty/LoyaltyEventDto';
 
 const dataToLoyaltyEvent = (eventDto: CreateLoyaltyEventDto) => {
