@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getPartnerProject } from '../../services/loyalty/partnerProject';
-
+import { Logger } from '../../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 export const partnerProject = Router();
 
 partnerProject.get('/partner-projects/:link', async (req, res, next) => {
@@ -10,7 +11,7 @@ partnerProject.get('/partner-projects/:link', async (req, res, next) => {
     if (!projectLinkTitle) throw new Error('no link');
 
     const project = await getPartnerProject(projectLinkTitle, language);
-
+    dataDogLogger.info(req, { project });
     res.send({ project });
   } catch (error) {
     next(error);
