@@ -38,7 +38,7 @@ export class RewardsEtl {
     const updatedJsonBody = project.body as LoyaltyProjectBody;
 
     updatedJsonBody.scoreboardRewards = {
-      ...updatedJsonBody.scoreboardRewards,
+      minTokenAmount: updatedJsonBody.scoreboardRewards.minTokenAmount,
       rewards: (JSON.parse(JSON.stringify(project.rewards)) as LoyaltyProjectScoreboardReward[]).map((item) => item),
     };
 
@@ -62,9 +62,9 @@ export class RewardsEtl {
     return await Promise.all(all.map(async (project) => await RewardsEtl.scoreboardRewards(project.id)));
   }
 
-  static async fixScoreboardRewards(id: number) {
+  static async fixScoreboardRewards() {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
-    const all = await repository.find({ id });
+    const all = await repository.find();
 
     await Promise.all(
       all.map(async (project) => {

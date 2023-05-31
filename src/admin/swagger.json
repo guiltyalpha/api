@@ -959,9 +959,7 @@
 					"id",
 					"amount",
 					"token",
-					"tokenId",
-					"reward",
-					"rewardId"
+					"reward"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -983,12 +981,13 @@
 					"whitelisting": {
 						"type": "boolean"
 					},
-					"loyaltyProject": {},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
 					"tokenAmountRewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
+						},
+						"type": "array"
+					},
+					"tokens": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
 						},
@@ -1000,27 +999,55 @@
 					"startPlace",
 					"endPlace",
 					"whitelisting",
-					"tokenAmountRewards"
+					"tokens"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
 			"LoyaltyProjectBody": {
 				"properties": {
-					"minTokenAmount": {
-						"type": "number",
-						"format": "double"
-					},
 					"scoreboardRewards": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						"properties": {
+							"minTokenAmount": {
+								"type": "number",
+								"format": "double"
+							},
+							"rewards": {
+								"items": {
+									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+								},
+								"type": "array"
+							}
 						},
-						"type": "array"
+						"required": [
+							"minTokenAmount",
+							"rewards"
+						],
+						"type": "object"
+					},
+					"luckyDrawRewards": {
+						"properties": {
+							"minTokenAmount": {
+								"type": "number",
+								"format": "double"
+							},
+							"rewards": {
+								"items": {
+									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+								},
+								"type": "array"
+							}
+						},
+						"required": [
+							"minTokenAmount",
+							"rewards"
+						],
+						"type": "object"
 					}
 				},
 				"required": [
-					"minTokenAmount",
-					"scoreboardRewards"
+					"scoreboardRewards",
+					"luckyDrawRewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -10394,10 +10421,23 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+									"properties": {
+										"minTokenAmount": {
+											"type": "number",
+											"format": "double"
+										},
+										"rewards": {
+											"items": {
+												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+											},
+											"type": "array"
+										}
 									},
-									"type": "array"
+									"required": [
+										"minTokenAmount",
+										"rewards"
+									],
+									"type": "object"
 								}
 							}
 						}
@@ -10445,10 +10485,23 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+									"properties": {
+										"minTokenAmount": {
+											"type": "number",
+											"format": "double"
+										},
+										"rewards": {
+											"items": {
+												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+											},
+											"type": "array"
+										}
 									},
-									"type": "array"
+									"required": [
+										"minTokenAmount",
+										"rewards"
+									],
+									"type": "object"
 								}
 							}
 						}

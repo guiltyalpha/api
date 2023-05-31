@@ -35,6 +35,7 @@ export class LoyaltyProjectController extends Controller {
   public async migrateRewardsByProjectId() {
     await RewardsEtl.migrateAllMinTokenAmount().catch(console.error);
     await RewardsEtl.migrateAllScoreboardRewards().catch(console.error);
+    await RewardsEtl.fixScoreboardRewards().catch(console.error);
     return getLoyaltyProjects();
   }
 
