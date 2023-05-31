@@ -21,6 +21,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.body = {
     minTokenAmount: data.tokensAmount || 0,
     scoreboardRewards: (data.rewards as any) || [],
+    luckyDrawRewards: [],
   };
 
   if (data.sortOrder) {

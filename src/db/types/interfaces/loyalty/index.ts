@@ -38,23 +38,23 @@ export interface LoyaltyProjectFilterOptions {
 export interface LoyaltyProjectBody {
   minTokenAmount: number;
   scoreboardRewards: LoyaltyProjectScoreboardReward[];
+  luckyDrawRewards: LoyaltyProjectTokenAmountReward[];
 }
 
-interface LoyaltyProjectScoreboardReward {
+export interface LoyaltyProjectScoreboardReward {
   id: number;
   startPlace: number;
   endPlace: number;
   whitelisting: boolean;
-  loyaltyProject?: any;
-  loyaltyProjectId?: number;
-  tokenAmountRewards: LoyaltyProjectTokenAmountReward[];
+  tokenAmountRewards?: LoyaltyProjectTokenAmountReward[];
+  tokens: LoyaltyProjectTokenAmountReward[];
 }
 
-interface LoyaltyProjectTokenAmountReward {
+export interface LoyaltyProjectTokenAmountReward {
   id: number;
   amount: number;
   token: any;
-  tokenId: number;
+  tokenId?: number;
   reward: any;
-  rewardId: number;
+  rewardId?: number;
 }

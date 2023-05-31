@@ -12,10 +12,6 @@ class TokenAmountRewardModel {
     });
   }
 
-  create(tokenAmountReward) {
-    return getRepository(TokenAmountReward).save(tokenAmountReward);
-  }
-
   async createInLoyaltyProject(tokenAmountReward, rewardId: number, loyaltyProjectId: number) {
     const repository = getRepository(LoyaltyProject);
     const project = await repository.findOne({ id: loyaltyProjectId });
@@ -26,7 +22,7 @@ class TokenAmountRewardModel {
 
     if (!reward)
       throw new Error(`Reward with id ${rewardId} inside Project with id: ${loyaltyProjectId} doesn't exist`);
-    reward.tokenAmountRewards.push(tokenAmountReward);
+    reward.tokens.push(tokenAmountReward);
     await repository.update({ id: loyaltyProjectId }, project);
     return tokenAmountReward;
   }

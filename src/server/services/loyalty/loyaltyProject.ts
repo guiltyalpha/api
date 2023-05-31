@@ -17,7 +17,6 @@ import {
   LoyaltyProjectTokensEarnRule,
   LoyaltyTask,
   QuestProgress,
-  Reward,
   TaskProgress,
 } from '../../../db/entity';
 
@@ -30,6 +29,7 @@ import {
   GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
+  LoyaltyProjectScoreboardReward,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
@@ -611,17 +611,17 @@ function getProjectRewards(loyaltyProject) {
 }
 
 function getRewardsTableWithAQ(
-  rewards: Reward[],
+  rewards: LoyaltyProjectScoreboardReward[],
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
   tokensAmount: number,
 ): RewardTable[] {
   const rewardsMap = new Map<number, string>();
 
   rewards.forEach((reward) => {
-    const { startPlace, endPlace, tokenAmountRewards } = reward;
+    const { startPlace, endPlace, tokens } = reward;
     let rewardsString = '';
-    if (tokenAmountRewards) {
-      rewardsString = tokenAmountRewards.map((t) => `${t.amount}${t.token.symbol}`).join(' + ');
+    if (tokens) {
+      rewardsString = tokens.map((t) => `${t.amount}${t.token.symbol}`).join(' + ');
     }
     if (reward.whitelisting) {
       if (rewardsString.length > 0) rewardsString += ' + WL';
@@ -708,7 +708,7 @@ function groupRewardByPlace(rewards: RewardTable[]): RewardTable[] {
   return groupedRewards;
 }
 
-function getRewardsTable(rewards: Reward[]): RewardTable[] {
+function getRewardsTable(rewards: LoyaltyProjectScoreboardReward[]): RewardTable[] {
   const rewardTable: RewardTable[] = [];
   rewards
     .sort((a, b) => a.startPlace - b.startPlace)
@@ -721,8 +721,8 @@ function getRewardsTable(rewards: Reward[]): RewardTable[] {
       }
       let placeRewards = '';
 
-      if (reward.tokenAmountRewards) {
-        placeRewards = reward.tokenAmountRewards.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
+      if (reward.tokens) {
+        placeRewards = reward.tokens.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
       }
 
       if (reward.whitelisting) {
@@ -751,7 +751,7 @@ function getRewardsCurrentPrizePool(
       if (!projectEnded && reward.whitelisting) {
         initRewardPool.whitelisting = true;
       }
-      reward.tokenAmountRewards.forEach((tokenAmountReward) => {
+      reward.tokens.forEach((tokenAmountReward) => {
         const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
         if (tokenIndex === -1) {
           initRewardPool.tokens.push({
@@ -770,7 +770,7 @@ function getRewardsCurrentPrizePool(
     if (currentReward.whitelisting) {
       initRewardPool.whitelisting = true;
     }
-    currentReward.tokenAmountRewards.forEach((tokenAmountReward) => {
+    currentReward.tokens.forEach((tokenAmountReward) => {
       const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
         initRewardPool.tokens[tokenIndex].amount = tokenAmountReward.amount;

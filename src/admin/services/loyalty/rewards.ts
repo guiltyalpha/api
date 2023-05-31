@@ -19,7 +19,6 @@ export const createOrReplaceRewards = async (
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  await rewardModel.deleteAllByLoyaltyProjectId(loyaltyProjectId);
   await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId);
 
   const createdRewards = await createRewards(rewards, loyaltyProjectId);
@@ -41,7 +40,6 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       whitelisting: reward.whitelisting,
       loyaltyProjectId: loyaltyProjectId,
     };
-    await rewardModel.create(rewardData);
     const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
     for (const token of reward.tokens) {
       const exToken = await tokenModel.getById(token.id);
@@ -54,7 +52,6 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
         rewardId: createdReward?.id,
         token: exToken,
       };
-      await tokenAmountModel.create(tokenRewardData);
       await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
     }
   }

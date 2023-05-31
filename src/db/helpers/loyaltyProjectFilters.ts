@@ -143,7 +143,7 @@ export const filterReward = ({
     ])}'::jsonb)`,
     [LoyaltyProjectRewards.NFT]: `(LOWER("loyaltyProject".body ->> 'scoreboardRewards') LIKE '%nft%')`,
     [LoyaltyProjectRewards.Token]: `
-    ("loyaltyProject".body ->> 'scoreboardRewards' LIKE '%tokenAmountRewards%' 
+    ("loyaltyProject".body ->> 'scoreboardRewards' LIKE '%tokens%'
     AND LOWER("loyaltyProject".body ->> 'scoreboardRewards') NOT LIKE '%nft%'
     AND LOWER("loyaltyProject".body ->> 'scoreboardRewards') NOT LIKE '%aq%')`,
   };

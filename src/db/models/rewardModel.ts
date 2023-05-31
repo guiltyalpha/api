@@ -12,14 +12,6 @@ class RewardModel {
     });
   }
 
-  create(reward) {
-    return getRepository(Reward).save(reward);
-  }
-
-  deleteAllByLoyaltyProjectId(loyaltyProjectId) {
-    return getRepository(Reward).delete({ loyaltyProjectId });
-  }
-
   //Methods for version with JSONB column in LoyaltyProject table
 
   async createRewardsByProjectIdToLoyaltyProject(reward, loyaltyProjectId) {
@@ -32,7 +24,7 @@ class RewardModel {
     loyaltyProject?.body.scoreboardRewards.push({
       ...reward,
       id: computeId(),
-      tokenAmountRewards: [],
+      tokens: [],
     });
     await repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
     return loyaltyProject?.body.scoreboardRewards[loyaltyProject?.body.scoreboardRewards.length - 1];
