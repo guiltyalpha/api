@@ -107,6 +107,7 @@ export class LoyaltyProject {
     default: {
       minTokenAmount: 0,
       scoreboardRewards: [],
+      luckyDrawRewards: [],
     },
   })
   body: LoyaltyProjectBody;
