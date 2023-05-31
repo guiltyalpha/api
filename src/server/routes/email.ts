@@ -26,7 +26,6 @@ email.post('/email', async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

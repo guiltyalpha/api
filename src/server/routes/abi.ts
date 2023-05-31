@@ -16,7 +16,6 @@ abiFunctions.get('/abi/:type', async (req, res, next) => {
     dataDogLogger.info(req, { response: type === 'erc20' ? AGABI20 : AGABI721 });
     res.send(type === 'erc20' ? AGABI20 : AGABI721);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -26,7 +25,6 @@ abiFunctions.get('/project-currency-abi', async (req, res, next) => {
     dataDogLogger.info(req, { projectCurrencyABI });
     res.send(projectCurrencyABI);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

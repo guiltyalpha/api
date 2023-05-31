@@ -30,7 +30,6 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
     dataDogLogger.info(req, { loyaltyProjects });
     res.send(loyaltyProjects);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -47,7 +46,6 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
     dataDogLogger.info(req, { loyaltyProject });
     res.send(loyaltyProject);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -69,7 +67,6 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
     dataDogLogger.info(req, { loyaltyProjectsScoreboard });
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -88,7 +85,6 @@ loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
     dataDogLogger.info(req, { success: claimed });
     res.send({ success: claimed });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

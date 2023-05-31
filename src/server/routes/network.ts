@@ -12,7 +12,6 @@ network.get('/networks', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

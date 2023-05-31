@@ -14,7 +14,6 @@ partnerProject.get('/partner-projects/:link', async (req, res, next) => {
     dataDogLogger.info(req, { project });
     res.send({ project });
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });

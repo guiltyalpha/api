@@ -28,7 +28,6 @@ whitelist.post('/whitelist/candidate', async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     return res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -52,7 +51,6 @@ whitelist.post('/whitelist/candidate/check', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     return res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

@@ -25,7 +25,6 @@ dashboard.get('/dashboard/allocations', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -40,7 +39,6 @@ dashboard.get('/dashboard/applications', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -64,7 +62,6 @@ dashboard.put('/dashboard/update-claimed-allocation', async (req, res, next) => 
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
