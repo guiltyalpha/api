@@ -18,16 +18,17 @@ class RewardModel {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
     const loyaltyProject = await repository.findOne(loyaltyProjectId);
     const computeId = () => {
-      const lastReward = loyaltyProject?.body.scoreboardRewards[loyaltyProject?.body.scoreboardRewards.length - 1];
+      const lastReward =
+        loyaltyProject?.body.scoreboardRewards[loyaltyProject?.body.scoreboardRewards.rewards.length - 1];
       return lastReward ? lastReward.id + 1 : 1;
     };
-    loyaltyProject?.body.scoreboardRewards.push({
+    loyaltyProject?.body.scoreboardRewards.rewards.push({
       ...reward,
       id: computeId(),
       tokens: [],
     });
     await repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
-    return loyaltyProject?.body.scoreboardRewards[loyaltyProject?.body.scoreboardRewards.length - 1];
+    return loyaltyProject?.body.scoreboardRewards[loyaltyProject?.body.scoreboardRewards.rewards.length - 1];
   }
 
   async deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId) {
@@ -36,7 +37,7 @@ class RewardModel {
 
     if (!loyaltyProject) throw new Error(`Project with id ${loyaltyProjectId} doesn't exist`);
 
-    loyaltyProject.body.scoreboardRewards = [];
+    loyaltyProject.body.scoreboardRewards.rewards = [];
     return repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
   }
 
@@ -44,7 +45,7 @@ class RewardModel {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
     const loyaltyProject = await repository.findOne(loyaltyProjectId);
     if (!loyaltyProject) throw new Error(`Project with id ${loyaltyProjectId} doesn't exist`);
-    return loyaltyProject.body.scoreboardRewards.find((reward) => reward.id === id);
+    return loyaltyProject.body.scoreboardRewards.rewards.find((reward) => reward.id === id);
   }
 
   async getAllByLoyaltyProjectIdFromLoyaltyProject(loyaltyProjectId) {

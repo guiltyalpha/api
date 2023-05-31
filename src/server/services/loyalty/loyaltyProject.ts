@@ -85,7 +85,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards: savedProject.body.scoreboardRewards,
-    tokensAmount: savedProject.body.minTokenAmount,
+    tokensAmount: savedProject.body.scoreboardRewards.minTokenAmount,
   };
 };
 
@@ -102,7 +102,10 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const updatedProject = {
     ...loyaltyProject,
     ...data,
-    body: { ...loyaltyProject.body, minTokenAmount: data.tokensAmount || loyaltyProject.body.minTokenAmount || 0 },
+    body: {
+      ...loyaltyProject.body,
+      minTokenAmount: data.tokensAmount || loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
+    },
   } as LoyaltyProject;
 
   updatedProject.preview_img =
@@ -122,7 +125,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards: savedProject.body.scoreboardRewards,
-    tokensAmount: savedProject.body.minTokenAmount,
+    tokensAmount: savedProject.body.scoreboardRewards.minTokenAmount,
   };
 };
 
@@ -182,7 +185,7 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
     projectDescription: loyaltyProject.projectDescription,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
     fullRewards: loyaltyProject.body.scoreboardRewards,
-    tokensAmount: loyaltyProject.body.minTokenAmount,
+    tokensAmount: loyaltyProject.body.scoreboardRewards.minTokenAmount,
   };
 };
 
@@ -322,8 +325,8 @@ export const getLoyaltyProject = async (
     };
 
     if (full) {
-      response.fullRewards = loyaltyProject.body.scoreboardRewards;
-      response.tokensAmount = loyaltyProject.body.minTokenAmount;
+      response.fullRewards = loyaltyProject.body.scoreboardRewards.rewards;
+      response.tokensAmount = loyaltyProject.body.scoreboardRewards.minTokenAmount;
     }
 
     return response;
@@ -477,13 +480,13 @@ async function generateInvestorInfo(
 
   let rewardsTable: RewardTable[];
 
-  if (loyaltyProject.body.minTokenAmount == 0) {
-    rewardsTable = getRewardsTable(loyaltyProject.body.scoreboardRewards);
+  if (loyaltyProject.body.scoreboardRewards.minTokenAmount == 0) {
+    rewardsTable = getRewardsTable(loyaltyProject.body.scoreboardRewards.rewards);
   } else {
     rewardsTable = getRewardsTableWithAQ(
-      loyaltyProject.body.scoreboardRewards,
+      loyaltyProject.body.scoreboardRewards.rewards,
       loyaltyProjectTokensEarnRules,
-      loyaltyProject.body.minTokenAmount,
+      loyaltyProject.body.scoreboardRewards.minTokenAmount,
     );
   }
 
@@ -746,8 +749,8 @@ function getRewardsCurrentPrizePool(
 
   const projectEnded = loyaltyProject.endAt < new Date(Date.now());
 
-  if (loyaltyProject.body.scoreboardRewards.length > 0) {
-    loyaltyProject.body.scoreboardRewards.forEach((reward) => {
+  if (loyaltyProject.body.scoreboardRewards.rewards.length > 0) {
+    loyaltyProject.body.scoreboardRewards.rewards.forEach((reward) => {
       if (!projectEnded && reward.whitelisting) {
         initRewardPool.whitelisting = true;
       }
@@ -763,7 +766,7 @@ function getRewardsCurrentPrizePool(
       });
     });
   }
-  const currentReward = loyaltyProject.body.scoreboardRewards.find(
+  const currentReward = loyaltyProject.body.scoreboardRewards.rewards.find(
     (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
   );
   if (currentReward) {
@@ -778,11 +781,11 @@ function getRewardsCurrentPrizePool(
     });
   }
 
-  if (loyaltyProject.body.minTokenAmount > 0) {
+  if (loyaltyProject.body.scoreboardRewards.minTokenAmount > 0) {
     const aqAmount = getAQTokenRewardByPlace(
       loyaltyProjectTokensEarnRules,
       currentPlace,
-      loyaltyProject.body.minTokenAmount,
+      loyaltyProject.body.scoreboardRewards.minTokenAmount,
     );
     initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
   }

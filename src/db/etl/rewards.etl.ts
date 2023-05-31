@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../entity';
 import { Repository } from 'typeorm/repository/Repository';
-import { LoyaltyProjectScoreboardReward } from '../types/interfaces/loyalty';
+import { LoyaltyProjectBody, LoyaltyProjectScoreboardReward } from '../types/interfaces/loyalty';
 
 export class RewardsEtl {
   static async minTokenAmount(id) {
@@ -12,9 +12,7 @@ export class RewardsEtl {
 
     const updatedJsonBody = project.body || {};
 
-    if (updatedJsonBody.minTokenAmount) return project;
-
-    updatedJsonBody.minTokenAmount = project.tokensAmount;
+    updatedJsonBody.scoreboardRewards.minTokenAmount = project.tokensAmount;
 
     return await repository.update(
       { id: project.id },
@@ -37,11 +35,12 @@ export class RewardsEtl {
 
     if (!project) throw new Error(`Project with id: ${id} was not found`);
 
-    const updatedJsonBody = project.body || {};
+    const updatedJsonBody = project.body as LoyaltyProjectBody;
 
-    updatedJsonBody.scoreboardRewards = (
-      JSON.parse(JSON.stringify(project.rewards)) as LoyaltyProjectScoreboardReward[]
-    ).map((item) => item);
+    updatedJsonBody.scoreboardRewards = {
+      ...updatedJsonBody.scoreboardRewards,
+      rewards: (JSON.parse(JSON.stringify(project.rewards)) as LoyaltyProjectScoreboardReward[]).map((item) => item),
+    };
 
     return await repository
       .createQueryBuilder('p')
@@ -70,7 +69,15 @@ export class RewardsEtl {
     await Promise.all(
       all.map(async (project) => {
         const jsonBody = project.body || {};
-        jsonBody.scoreboardRewards = jsonBody.scoreboardRewards.map(this.fixScoreboardReward);
+        jsonBody.scoreboardRewards.rewards = jsonBody.scoreboardRewards.rewards.map(this.fixScoreboardReward);
+        return await repository.update(
+          {
+            id: project.id,
+          },
+          {
+            body: jsonBody,
+          },
+        );
       }),
     );
   }
