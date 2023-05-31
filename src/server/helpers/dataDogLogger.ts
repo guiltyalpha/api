@@ -60,7 +60,7 @@ export class Logger {
     };
 
     console.log(message);
-    this.logger.info('request', message);
+    this.logger.info(`request: ${req.originalUrl}`, message);
   }
 
   error(req, additionalData?): void {
@@ -82,6 +82,6 @@ export class Logger {
     };
 
     console.log(message);
-    this.logger.error('error', message);
+    this.logger.error(`error: ${req.originalUrl}`, message);
   }
 }
