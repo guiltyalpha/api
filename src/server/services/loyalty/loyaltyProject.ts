@@ -105,7 +105,8 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     body: { ...loyaltyProject.body, minTokenAmount: data.tokensAmount || loyaltyProject.body.minTokenAmount || 0 },
   } as LoyaltyProject;
 
-  updatedProject.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
+  updatedProject.preview_img =
+    data.previewImage || loyaltyProject.preview_img || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
 
   await loyaltyProjectModel.update(updatedProject);
 
