@@ -10,6 +10,8 @@ import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../../services/image';
 import { ImageMimeType } from '../../../types/interfaces/image';
 import { getConfig } from '../../../config';
+import { Logger } from '../../../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 export const project = Router();
 
@@ -21,7 +23,7 @@ project.post(
     try {
       const investorId = req['investorId'];
       const partnerProject = await createPartnerProject(req.body, investorId);
-
+      dataDogLogger.info(req, { project: partnerProject });
       res.send({ project: partnerProject });
     } catch (error) {
       next(error);
@@ -40,7 +42,7 @@ project.put(
       const investorId = req['investorId'];
 
       const partnerProject = await updatePartnerProject(req.body, investorId, projectLinkTitle);
-
+      dataDogLogger.info(req, { project: partnerProject });
       res.send({ project: partnerProject });
     } catch (error) {
       next(error);
@@ -85,7 +87,7 @@ project.put('/admin/loyalty/project/:link/logo', authMiddleware, fileUpload.sing
     if (!imageUrl) throw new Error('Image upload failed');
 
     const partnerProject = await updatePartnerProject({ logo: imageUrl }, investorId, projectLinkTitle);
-
+    dataDogLogger.info(req, { project: partnerProject });
     res.send({ project: partnerProject });
   } catch (error) {
     next(error);
@@ -105,7 +107,7 @@ project.delete('/admin/loyalty/project/:link/logo', authMiddleware, async (req, 
       investorId,
       projectLinkTitle,
     );
-
+    dataDogLogger.info(req, { project: partnerProject });
     res.send({ project: partnerProject });
   } catch (error) {
     next(error);

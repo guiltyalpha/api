@@ -8,7 +8,8 @@ import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/lo
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
-
+import { Logger } from '../../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 export const loyaltyProject = Router();
 
 const { APP_SECRET } = getConfig();
@@ -26,8 +27,10 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
       page,
       req.query.search ? String(req.query.search) : undefined,
     );
+    dataDogLogger.info(req, { loyaltyProjects });
     res.send(loyaltyProjects);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -41,9 +44,10 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language, full);
-
+    dataDogLogger.info(req, { loyaltyProject });
     res.send(loyaltyProject);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -62,9 +66,10 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
       page || 1,
       pageSize || 25,
     );
-
+    dataDogLogger.info(req, { loyaltyProjectsScoreboard });
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -80,9 +85,10 @@ loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
     const rewards = await bodyValidator(ClaimDto, req.body);
 
     const claimed = await claimAQTokens(projectLinkTitle, investorId, rewards);
-
+    dataDogLogger.info(req, { success: claimed });
     res.send({ success: claimed });
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });

@@ -14,15 +14,18 @@ import {
 } from '../services/project';
 import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
 import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+import { Logger } from '../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 export const project = express.Router();
 
 project.get('/project', async (req, res, next) => {
   try {
     const result = await getProjects();
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -34,9 +37,10 @@ project.get('/project/:link', async (req, res, next) => {
     if (!projectLinkTitle) throw new Error('no link');
 
     const result = await getProject(projectLinkTitle);
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -59,8 +63,10 @@ project.post('/sale/:id/fulfilled-allocation', async (req, res, next) => {
       return next(validationErrors);
     }
     await saveFulfilledAllocationForSale(saveFulfilledAllocationForSaleDto, sale);
+    dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -72,9 +78,10 @@ project.get('/project/:link/whitelist', async (req, res, next) => {
     if (!projectLinkTitle) throw new Error('no link');
 
     const result = await getWhitelistForProject(projectLinkTitle);
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -88,9 +95,10 @@ project.get('/project/:id/status', async (req, res, next) => {
     const projectId = parseInt(req.params.id, 10);
 
     const result = await getProjectStatus(projectId);
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -98,9 +106,10 @@ project.get('/project/:id/status', async (req, res, next) => {
 project.get('/projects/statuses', async (req, res, next) => {
   try {
     const result = await getProjectsStatuses();
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -123,9 +132,10 @@ project.post('/sale/:id/transaction', async (req, res, next) => {
     }
 
     const result = await getTransactionData(transactionDto, sale);
-
+    dataDogLogger.info(req, { result });
     return res.send(result);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -133,9 +143,10 @@ project.post('/sale/:id/transaction', async (req, res, next) => {
 project.get('/main', async (req, res, next) => {
   try {
     const result = await heroSection();
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });

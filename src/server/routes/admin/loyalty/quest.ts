@@ -19,6 +19,8 @@ import { compressImage, saveImage } from '../../../services/image';
 import { ImageMimeType } from '../../../types/interfaces/image';
 import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
+import { Logger } from '../../../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 export const quest = Router();
 
@@ -26,6 +28,7 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
   try {
     const config = getConfig();
 
+    dataDogLogger.info(req, { result: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE });
     res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
   } catch (error) {
     next(error);
@@ -68,6 +71,7 @@ quest.put(
 
       if (!imageUrl) throw new Error('Image upload failed');
 
+      dataDogLogger.info(req, { imageUrl });
       res.send(imageUrl);
     } catch (error) {
       next(error);
@@ -89,6 +93,7 @@ quest.post(
 
       const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
+      dataDogLogger.info(req, { loyaltyProject });
       res.send(loyaltyProject);
     } catch (err) {
       next(err);
@@ -115,6 +120,7 @@ quest.put(
 
       const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
 
+      dataDogLogger.info(req, { newLoyaltyProject });
       res.send(newLoyaltyProject);
     } catch (error) {
       next(error);
@@ -134,6 +140,7 @@ quest.delete('/admin/loyalty/quest/:link', authMiddleware, async (req, res, next
 
     await deleteById(loyaltyProject.id);
 
+    dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -187,6 +194,7 @@ quest.put(
 
       const newLoyaltyProject = await updateLoyaltyProject({ previewImage: imageUrl }, loyaltyProject.linkTitle);
 
+      dataDogLogger.info(req, { newLoyaltyProject });
       res.send(newLoyaltyProject);
     } catch (error) {
       next(error);
@@ -213,6 +221,7 @@ quest.delete('/admin/loyalty/quest/:link/preview-image', authMiddleware, async (
       loyaltyProject.linkTitle,
     );
 
+    dataDogLogger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
@@ -236,6 +245,7 @@ quest.post('/admin/loyalty/quest/:link/task', authMiddleware, async (req, res, n
 
     const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
 
+    dataDogLogger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
@@ -261,6 +271,7 @@ quest.post('/admin/loyalty/quest/:link/task/many', authMiddleware, async (req, r
 
     const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
 
+    dataDogLogger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
