@@ -25,7 +25,6 @@ project.get('/project', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -40,7 +39,6 @@ project.get('/project/:link', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -66,7 +64,6 @@ project.post('/sale/:id/fulfilled-allocation', async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -81,7 +78,6 @@ project.get('/project/:link/whitelist', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -98,7 +94,6 @@ project.get('/project/:id/status', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -109,7 +104,6 @@ project.get('/projects/statuses', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -135,7 +129,6 @@ project.post('/sale/:id/transaction', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     return res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -146,7 +139,6 @@ project.get('/main', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

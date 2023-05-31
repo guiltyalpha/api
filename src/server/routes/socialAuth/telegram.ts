@@ -17,7 +17,6 @@ telegram.get('/login', async (req, res, next) => {
     dataDogLogger.info(req, { loginObject });
     res.send(loginObject);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -28,7 +27,6 @@ telegram.post('/validate', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { results });
     res.send(results);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -39,7 +37,6 @@ telegram.post('/disconnect', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { results });
     res.send(results);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

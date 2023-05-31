@@ -12,7 +12,6 @@ partners.get('/partners', async (req, res, next) => {
     dataDogLogger.info(req, { partners });
     res.send(partners);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

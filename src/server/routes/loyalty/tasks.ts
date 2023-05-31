@@ -20,7 +20,6 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -36,7 +35,6 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, asy
     dataDogLogger.info(req, { success });
     res.send({ success });
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });

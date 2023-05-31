@@ -19,7 +19,6 @@ twitter.get('/login', async (req, res, next) => {
     dataDogLogger.info(req, { authObject });
     res.send(authObject);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -32,7 +31,6 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { results });
     res.send(results);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -43,7 +41,6 @@ twitter.post('/disconnect', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { results });
     res.send(results);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

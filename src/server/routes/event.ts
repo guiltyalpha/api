@@ -12,7 +12,6 @@ event.get('/event', async (req, res, next) => {
     dataDogLogger.info(req, { events });
     res.send(events);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -26,7 +25,6 @@ event.get('/event/:eventLink', async (req, res, next) => {
     dataDogLogger.info(req, { event });
     res.send(event);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

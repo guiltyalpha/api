@@ -24,7 +24,6 @@ resetPassword.post('/reset-password/verification-send', async (req, res, next) =
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -36,7 +35,6 @@ resetPassword.post('/reset-password/verification-resend', async (req, res, next)
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -48,7 +46,6 @@ resetPassword.post('/reset-password/verification-confirm', async (req, res, next
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -60,7 +57,6 @@ resetPassword.post('/reset-password', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

@@ -23,7 +23,6 @@ twoFactorAuth.post('/2fa/connect', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -35,7 +34,6 @@ twoFactorAuth.post('/2fa/connect/confirm', authMiddleware, async (req, res, next
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -46,7 +44,6 @@ twoFactorAuth.post('/2fa/retry', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -57,7 +54,6 @@ twoFactorAuth.post('/2fa/disconnect', authMiddleware, async (req, res, next) => 
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -69,7 +65,6 @@ twoFactorAuth.post('/2fa/disconnect/confirm', authMiddleware, async (req, res, n
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

@@ -26,7 +26,6 @@ investor.get('/investor/analytics', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -37,7 +36,6 @@ investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -48,7 +46,6 @@ investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -59,7 +56,6 @@ investor.post('/investor/referral/claim', authMiddleware, async (req, res, next)
     dataDogLogger.info(req, { response });
     res.send(response);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });
@@ -72,7 +68,6 @@ investor.get('/investor/partner-projects', authMiddleware, async (req, res, next
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -85,7 +80,6 @@ investor.put('/investor', authMiddleware, userNameValidating, async (req, res, n
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -97,7 +91,6 @@ investor.delete('/investor', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -108,7 +101,6 @@ investor.post('/investor/2fa/removing-code', authMiddleware, async (req, res, ne
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -120,7 +112,6 @@ investor.post('/investor/2fa/removing-confirm', authMiddleware, async (req, res,
     dataDogLogger.info(req, { response });
     res.send(response);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });

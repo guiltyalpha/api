@@ -11,7 +11,6 @@ loyaltyEvent.get('/loyalty-event', async (req, res, next) => {
     dataDogLogger.info(req, { events });
     res.send(events);
   } catch (err) {
-    dataDogLogger.error(req, { err });
     next(err);
   }
 });

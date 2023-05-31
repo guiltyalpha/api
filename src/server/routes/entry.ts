@@ -40,7 +40,6 @@ entry.post('/entry/2fa/login', async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -54,7 +53,6 @@ entry.post('/entry/2fa/confirm', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -68,7 +66,6 @@ entry.post('/entry/2fa/retry', async (req, res, next) => {
     dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -81,7 +78,6 @@ entry.post('/entry/refresh-token', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -99,7 +95,6 @@ entry.get('/entry/:entryType', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -111,7 +106,6 @@ entry.post('/entry/registration-email', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -123,7 +117,6 @@ entry.post('/entry/registration-phone', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -135,7 +128,6 @@ entry.post('/entry/verify-phone/retry', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -147,7 +139,6 @@ entry.post('/entry/registration-email/verification-status', async (req, res, nex
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -159,7 +150,6 @@ entry.post('/entry/verify-phone', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -170,7 +160,6 @@ entry.get('/entry/verify-email/:emailToken', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -190,7 +179,6 @@ entry.post('/entry/login/:entryType', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -210,7 +198,6 @@ entry.post('/entry/signUp/:entryType', async (req, res, next) => {
     dataDogLogger.info(req, { result });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
