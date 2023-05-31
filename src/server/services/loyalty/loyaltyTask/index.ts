@@ -160,6 +160,7 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       investorId,
       taskId: loyaltyTaskId,
       unlimitedEndAt: loyaltyTask.endAt,
+      pointsForBaseTask: loyaltyTask.points,
       pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
       pointsPerReTweet: loyaltyTask.body.additionalProgram.pointsPerReTweet,
       oauth: {
