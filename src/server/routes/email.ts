@@ -3,7 +3,8 @@ import { validate } from 'class-validator';
 import express from 'express';
 import { subscribeEmail } from '../services/emailSubscription';
 import { EmailSubscriptionDto } from '../types/dto/EmailSubscriptionDto';
-
+import { Logger } from '../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 export const email = express.Router();
 
 email.post('/email', async (req, res, next) => {
@@ -22,9 +23,10 @@ email.post('/email', async (req, res, next) => {
     }
 
     await subscribeEmail(emailSubsriptionDto);
-
+    dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
+    dataDogLogger.error(req, { err });
     next(err);
   }
 });
