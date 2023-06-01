@@ -45,7 +45,7 @@ export class RewardsEtl {
     whitelisting,
     tokenAmountRewards,
     tokens,
-  }: LoyaltyProjectScoreboardReward) {
+  }: LoyaltyProjectScoreboardReward | any) {
     return {
       id,
       startPlace,

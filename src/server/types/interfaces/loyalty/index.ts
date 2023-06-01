@@ -367,7 +367,6 @@ export interface LoyaltyProjectScoreboardReward {
   startPlace: number;
   endPlace: number;
   whitelisting: boolean;
-  // tokenAmountRewards?: LoyaltyProjectTokenAmountReward[];
   tokens: LoyaltyProjectTokenAmountReward[];
 }
 
