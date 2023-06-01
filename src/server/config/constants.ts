@@ -31,7 +31,7 @@ export const constants = {
     getApiUrl: 'https://discord.com/api/',
   },
   telegram: {
-    getApiGetMembership: 'http://168.119.49.10:8080/getMembership',
+    getApiGetMembership: 'http://tg.pultik.xyz/getMembership',
   },
   defaultAQtoken: { symbol: 'AQ', name: 'AlphaQuest' },
   google: {
