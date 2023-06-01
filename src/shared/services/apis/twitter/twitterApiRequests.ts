@@ -114,22 +114,26 @@ class TwitterApiRequests {
           if (error || !data) return reject(error);
 
           const result = JSON.parse(data.toString());
-          const timeline = result.data.map((tweet) => ({
-            id_str: tweet.id,
-            created_at: tweet.created_at,
-            quoted_status_id_str: tweet.referenced_tweets?.[0]?.id,
-            entities: {
-              user_mentions:
-                tweet.entities?.mentions?.map((mention) => ({
-                  id_str: mention.id,
-                  screen_name: mention.username,
-                })) || [],
-            },
-            user: { id_str: tweet.author_id },
-            retweeted: tweet.referenced_tweets?.some((rt) => rt.type === 'retweeted'),
-            in_reply_to_user_id_str: tweet.in_reply_to_user_id || '',
-          }));
-          resolve(timeline);
+          try {
+            const timeline = result.data.map((tweet) => ({
+              id_str: tweet.id,
+              created_at: tweet.created_at,
+              quoted_status_id_str: tweet.referenced_tweets?.[0]?.id,
+              entities: {
+                user_mentions:
+                  tweet.entities?.mentions?.map((mention) => ({
+                    id_str: mention.id,
+                    screen_name: mention.username,
+                  })) || [],
+              },
+              user: { id_str: tweet.author_id },
+              retweeted: tweet.referenced_tweets?.some((rt) => rt.type === 'retweeted'),
+              in_reply_to_user_id_str: tweet.in_reply_to_user_id || '',
+            }));
+            resolve(timeline);
+          } catch (e) {
+            console.log(`Failed while doing fetchTimeline: ${e}`)
+          }
         },
       );
     });

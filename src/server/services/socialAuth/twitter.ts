@@ -1,6 +1,6 @@
 import { SocialConnectionError } from '../../errors';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
-import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
+import { twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
@@ -13,12 +13,12 @@ export const twitterGetLoginUrlService = () => {
 export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterEntryDto, investorId: number) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterOauthDto);
 
-  const existedTwitterToken = await twitterTokenModel.getByInvestorId(investorId);
+  const investorHasTwitterToken = await twitterTokenModel.getByInvestorId(investorId);
 
-  if (!existedTwitterToken) {
-    const isTwitterAccountUsed = await twitterTokenModel.getAllByTwitterId(twitterOathData.results.user_id);
+  if (!investorHasTwitterToken) {
+    const isTwitterTokenUsed = await twitterTokenModel.getAllByTwitterId(twitterOathData.results.user_id);
 
-    const newAccount = isTwitterAccountUsed.find((acc) => acc.investor?.username); // old users don't have a username
+    const newAccount = isTwitterTokenUsed.find((acc) => acc.investor?.username); // old users don't have a username
     if (newAccount) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
 
     await twitterTokenModel.create({
