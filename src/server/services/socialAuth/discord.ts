@@ -34,6 +34,25 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
   };
 };
 
+export const refreshDiscordAccessToken = async (investorId: number) => {
+  const existedDiscordToken = await discordTokenModel.getByInvestorId(investorId);
+
+  if (!existedDiscordToken) throw new Error('Token does not exist');
+
+  const discordOauthData = await discordApiService.refreshAccessTokenAndUser(existedDiscordToken.refreshToken);
+
+  const updatedDiscordToken = await discordTokenModel.update({
+    ...existedDiscordToken,
+    discordId: discordOauthData.discordId,
+    discordUsername: discordOauthData.discordUsername,
+    accessToken: discordOauthData.accessToken,
+    refreshToken: discordOauthData.refreshToken,
+    expiredIn: discordOauthData.expiredIn,
+  });
+
+  return { accessToken: updatedDiscordToken.accessToken };
+};
+
 export const discordDisconnectUserService = async (investorId: number) => {
   const discordTokens = await discordTokenModel.getByInvestorId(investorId);
   if (!discordTokens) throw new Error('User does not have discord data');
