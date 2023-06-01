@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { logger } from "../../logger";
+import { logger } from '../../logger';
 import { twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
@@ -11,6 +11,7 @@ import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress } from '../taskProgress/taskProgress';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
+import { getAdditionalProgramEnd } from './unlimitedFeature';
 
 const $log = logger(__filename);
 
@@ -58,7 +59,11 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
       }
     } catch (e) {
       error = e;
-      $log.error(`error while calling ${loyaltyTask.type == 'daily' ? 'saveTaskProgress': 'saveQuestProgress'} for loyaltyTask  ${loyaltyTaskId}: ${error}`);
+      $log.error(
+        `error while calling ${
+          loyaltyTask.type == 'daily' ? 'saveTaskProgress' : 'saveQuestProgress'
+        } for loyaltyTask  ${loyaltyTaskId}: ${error}`,
+      );
     }
   }
 
@@ -159,7 +164,11 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
     const message: any = {
       investorId,
       taskId: loyaltyTaskId,
-      unlimitedEndAt: loyaltyTask.endAt,
+
+      unlimitedEndAt: loyaltyTask.endAt
+        ? loyaltyTask.endAt
+        : getAdditionalProgramEnd(loyaltyTask, loyaltyTask.body.additionalProgram),
+      pointsForBaseTask: loyaltyTask.points,
       pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
       pointsPerReTweet: loyaltyTask.body.additionalProgram.pointsPerReTweet,
       oauth: {
