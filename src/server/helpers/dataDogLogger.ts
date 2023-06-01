@@ -56,6 +56,7 @@ export class Logger {
       params: JSON.stringify(req.params, null, 2),
       userAgent: req.headers['user-agent'],
       remoteAddress: req.ip,
+      investorId: req.investorId,
       ...additionalData,
     };
 
@@ -78,6 +79,7 @@ export class Logger {
       params: JSON.stringify(req.params, null, 2),
       userAgent: req.headers['user-agent'],
       remoteAddress: req.ip,
+      investorId: req.investorId,
       ...additionalData,
     };
 
