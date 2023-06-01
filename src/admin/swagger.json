@@ -981,12 +981,6 @@
 					"whitelisting": {
 						"type": "boolean"
 					},
-					"tokenAmountRewards": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
-						},
-						"type": "array"
-					},
 					"tokens": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"

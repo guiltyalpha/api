@@ -358,7 +358,6 @@ const models: TsoaRoute.Models = {
             "startPlace": {"dataType":"double","required":true},
             "endPlace": {"dataType":"double","required":true},
             "whitelisting": {"dataType":"boolean","required":true},
-            "tokenAmountRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokenAmountReward"}},
             "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokenAmountReward"},"required":true},
         },
         "additionalProperties": false,
