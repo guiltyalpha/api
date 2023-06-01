@@ -1,19 +1,7 @@
 import { getRepository, Repository } from 'typeorm';
-import { LoyaltyProject, Reward } from '../../db/entity';
+import { LoyaltyProject } from '../../db/entity';
 
 class RewardModel {
-  getAllByLoyaltyProjectId(loyaltyProjectId) {
-    return getRepository(Reward).find({ where: { loyaltyProjectId }, relations: ['tokenAmountRewards'] });
-  }
-
-  getById(id: number) {
-    return getRepository(Reward).findOne({
-      id,
-    });
-  }
-
-  //Methods for version with JSONB column in LoyaltyProject table
-
   async createRewardsByProjectIdToLoyaltyProject(reward, loyaltyProjectId) {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
     const loyaltyProject = await repository.findOne(loyaltyProjectId);

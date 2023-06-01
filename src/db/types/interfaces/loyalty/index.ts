@@ -36,6 +36,7 @@ export interface LoyaltyProjectFilterOptions {
 }
 
 export interface LoyaltyProjectBody {
+  minTokenAmount?: number;
   scoreboardRewards: {
     rewards: LoyaltyProjectScoreboardReward[];
     minTokenAmount: number;

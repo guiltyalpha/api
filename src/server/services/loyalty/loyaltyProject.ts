@@ -579,25 +579,25 @@ function getStatus(
   return LoyaltyTaskStatus.Active;
 }
 
-function getProjectRewards(loyaltyProject) {
+function getProjectRewards(loyaltyProject: LoyaltyProject) {
   const rewards: Rewards = {
     tokens: [],
   };
 
-  if (loyaltyProject.body.minTokenAmount > 0) {
+  if (loyaltyProject.body.scoreboardRewards.minTokenAmount > 0) {
     rewards.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
-      amount: loyaltyProject.body.minTokenAmount,
+      amount: loyaltyProject.body.scoreboardRewards.minTokenAmount,
       logo: null,
     });
   }
 
-  loyaltyProject.body.scoreboardRewards.forEach((reward) => {
+  loyaltyProject.body.scoreboardRewards.rewards.forEach((reward) => {
     if (reward.whitelisting === true) {
       rewards.whitelisting = true;
     }
 
-    reward.tokenAmountRewards.forEach((tokenAmountReward) => {
+    reward.tokens.forEach((tokenAmountReward) => {
       const tokenIndex = rewards.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
         rewards.tokens[tokenIndex].amount += tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1);

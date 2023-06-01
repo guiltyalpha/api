@@ -44,9 +44,7 @@ import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHisto
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
 import { EmailUser } from './EmailUser';
-import { Reward } from './Reward';
 import { Token } from './Token';
-import { TokenAmountReward } from './TokenAmountReward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { PhoneUser } from './PhoneUser';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
@@ -100,8 +98,6 @@ export const entities = [
   CheckedTwitterUsersStatsHistory,
   EmailUser,
   Token,
-  Reward,
-  TokenAmountReward,
   TrendingLoyaltyProjects,
   PhoneUser,
   QuestCompletedOnChainTasks,
@@ -155,8 +151,6 @@ export {
   CheckedTwitterUsersStatsHistory,
   EmailUser,
   Token,
-  Reward,
-  TokenAmountReward,
   TrendingLoyaltyProjects,
   PhoneUser,
   QuestCompletedOnChainTasks,

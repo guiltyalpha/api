@@ -26,7 +26,6 @@ import {
   NativeHolderTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
-import { Reward } from '../../../../db/entity';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',

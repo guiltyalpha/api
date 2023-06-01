@@ -367,6 +367,7 @@ const models: TsoaRoute.Models = {
     "LoyaltyProjectBody": {
         "dataType": "refObject",
         "properties": {
+            "minTokenAmount": {"dataType":"double"},
             "scoreboardRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
             "luckyDrawRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
         },
@@ -701,7 +702,6 @@ const models: TsoaRoute.Models = {
             "tokensStorageHistories": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
             "trendingLoyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"TrendingLoyaltyProjects"},"required":true},
             "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
-            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"Reward"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -989,45 +989,6 @@ const models: TsoaRoute.Models = {
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
             "loyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProject"},"required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TokenAmountReward": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "amount": {"dataType":"double","required":true},
-            "token": {"ref":"Token","required":true},
-            "tokenId": {"dataType":"double","required":true},
-            "reward": {"ref":"Reward","required":true},
-            "rewardId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Token": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "name": {"dataType":"string","required":true},
-            "symbol": {"dataType":"string","required":true},
-            "logo": {"dataType":"string","required":true},
-            "tokenAmountRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"TokenAmountReward"}},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Reward": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "startPlace": {"dataType":"double","required":true},
-            "endPlace": {"dataType":"double","required":true},
-            "whitelisting": {"dataType":"boolean","required":true},
-            "loyaltyProject": {"ref":"LoyaltyProject"},
-            "loyaltyProjectId": {"dataType":"double"},
-            "tokenAmountRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"TokenAmountReward"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -1587,6 +1548,17 @@ const models: TsoaRoute.Models = {
             "taskDescription": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "actionTitle": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "actionLink": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Token": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "name": {"dataType":"string","required":true},
+            "symbol": {"dataType":"string","required":true},
+            "logo": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },

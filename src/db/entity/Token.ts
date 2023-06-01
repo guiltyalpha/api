@@ -1,5 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { TokenAmountReward } from './TokenAmountReward';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class Token {
@@ -21,7 +20,4 @@ export class Token {
     nullable: true,
   })
   logo!: string;
-
-  @OneToMany(() => TokenAmountReward, (tar) => tar.token)
-  tokenAmountRewards?: TokenAmountReward[];
 }
