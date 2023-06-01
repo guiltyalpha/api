@@ -22,7 +22,7 @@ export class Logger {
     });
   }
 
-  maskObjectValues(obj: Record<string, any>, maskChar = '*'): Record<string, any> {
+  maskObjectValues(obj: Record<string, any>, maskChar = '*', recursionDepth = 1): Record<string, any> {
     const maskedObj: Record<string, any> = {};
     const keysToMask = ['password', 'confirmToken', 'token', 'emailToken'];
 
@@ -31,8 +31,8 @@ export class Logger {
 
       if (keysToMask.includes(key)) {
         maskedObj[key] = maskChar.repeat(8);
-      } else if (typeof value === 'object' && value !== null) {
-        maskedObj[key] = this.maskObjectValues(value, maskChar);
+      } else if (typeof value === 'object' && value !== null && recursionDepth < 10) {
+        maskedObj[key] = this.maskObjectValues(value, maskChar, recursionDepth + 1);
       } else {
         maskedObj[key] = value;
       }

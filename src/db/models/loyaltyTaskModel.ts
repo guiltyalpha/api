@@ -6,6 +6,7 @@ export class LoyaltyTaskModel {
   getByLoyaltyTaskId(loyaltyTaskId: number): Promise<LoyaltyTask | undefined> {
     return getRepository(LoyaltyTask).findOne({
       where: { id: loyaltyTaskId },
+      relations: ['loyaltyProject'],
     });
   }
 
