@@ -10,8 +10,6 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
   const $log = log.child({ traceId: correlator.getId(), method: 'createRewards' });
   $log.trace({ props: { rewards, loyaltyProjectId } }, 'createRewards');
 
-  await rewardModel.deleteAllByLoyaltyProjectId(loyaltyProjectId);
-
   await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId);
 
   for (const reward of rewards) {
@@ -21,7 +19,6 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       whitelisting: reward.whitelisting,
       loyaltyProjectId: loyaltyProjectId,
     };
-    await rewardModel.create(rewardData);
     const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
     for (const token of reward.tokens) {
       const exToken = await tokenModel.getById(token.id);
@@ -34,7 +31,6 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
         rewardId: createdReward?.id,
         token: exToken,
       };
-      await tokenAmountModel.create(tokenRewardData);
       await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
     }
   }

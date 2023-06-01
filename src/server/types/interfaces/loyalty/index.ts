@@ -26,7 +26,6 @@ import {
   NativeHolderTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
-import { Reward } from '../../../../db/entity';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -309,7 +308,7 @@ export interface GetLoyaltyProject {
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
-  fullRewards?: Reward[];
+  fullRewards?: LoyaltyProjectScoreboardReward[];
   tokensAmount?: number;
   // tasks: {
   //   total: number;
@@ -362,6 +361,23 @@ export interface GetLoyaltyEvent {
 }
 
 export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
+
+export interface LoyaltyProjectScoreboardReward {
+  id: number;
+  startPlace: number;
+  endPlace: number;
+  whitelisting: boolean;
+  tokens: LoyaltyProjectTokenAmountReward[];
+}
+
+export interface LoyaltyProjectTokenAmountReward {
+  id: number;
+  amount: number;
+  token: any;
+  tokenId?: number;
+  reward: any;
+  rewardId?: number;
+}
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody

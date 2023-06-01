@@ -6,7 +6,6 @@ import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { LoyaltyProjectBody } from '../types/interfaces/loyalty';
-import { Reward } from './Reward';
 
 @Entity()
 export class LoyaltyProject {
@@ -105,8 +104,14 @@ export class LoyaltyProject {
   @Column('jsonb', {
     unique: false,
     default: {
-      minTokenAmount: 0,
-      scoreboardRewards: [],
+      scoreboardRewards: {
+        rewards: [],
+        minTokenAmount: 0,
+      },
+      luckyDrawRewards: {
+        rewards: [],
+        minTokenAmount: 0,
+      },
     },
   })
   body: LoyaltyProjectBody;
@@ -130,7 +135,4 @@ export class LoyaltyProject {
   @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.loyaltyProjects)
   @JoinTable()
   partnerProjects!: PartnerProject[];
-
-  @OneToMany(() => Reward, (r) => r.loyaltyProject)
-  rewards!: Reward[];
 }

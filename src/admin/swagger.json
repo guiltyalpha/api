@@ -959,9 +959,7 @@
 					"id",
 					"amount",
 					"token",
-					"tokenId",
-					"reward",
-					"rewardId"
+					"reward"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -983,12 +981,13 @@
 					"whitelisting": {
 						"type": "boolean"
 					},
-					"loyaltyProject": {},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
 					"tokenAmountRewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
+						},
+						"type": "array"
+					},
+					"tokens": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
 						},
@@ -1000,7 +999,7 @@
 					"startPlace",
 					"endPlace",
 					"whitelisting",
-					"tokenAmountRewards"
+					"tokens"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1012,15 +1011,47 @@
 						"format": "double"
 					},
 					"scoreboardRewards": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						"properties": {
+							"minTokenAmount": {
+								"type": "number",
+								"format": "double"
+							},
+							"rewards": {
+								"items": {
+									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+								},
+								"type": "array"
+							}
 						},
-						"type": "array"
+						"required": [
+							"minTokenAmount",
+							"rewards"
+						],
+						"type": "object"
+					},
+					"luckyDrawRewards": {
+						"properties": {
+							"minTokenAmount": {
+								"type": "number",
+								"format": "double"
+							},
+							"rewards": {
+								"items": {
+									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+								},
+								"type": "array"
+							}
+						},
+						"required": [
+							"minTokenAmount",
+							"rewards"
+						],
+						"type": "object"
 					}
 				},
 				"required": [
-					"minTokenAmount",
-					"scoreboardRewards"
+					"scoreboardRewards",
+					"luckyDrawRewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1882,12 +1913,6 @@
 							"$ref": "#/components/schemas/PartnerProject"
 						},
 						"type": "array"
-					},
-					"rewards": {
-						"items": {
-							"$ref": "#/components/schemas/Reward"
-						},
-						"type": "array"
 					}
 				},
 				"required": [
@@ -1914,8 +1939,7 @@
 					"questProgresses",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
-					"partnerProjects",
-					"rewards"
+					"partnerProjects"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2790,114 +2814,6 @@
 					"projectDescription",
 					"socialDescription",
 					"loyaltyProjects"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TokenAmountReward": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					},
-					"token": {
-						"$ref": "#/components/schemas/Token"
-					},
-					"tokenId": {
-						"type": "number",
-						"format": "double"
-					},
-					"reward": {
-						"$ref": "#/components/schemas/Reward"
-					},
-					"rewardId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"amount",
-					"token",
-					"tokenId",
-					"reward",
-					"rewardId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Token": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"name": {
-						"type": "string"
-					},
-					"symbol": {
-						"type": "string"
-					},
-					"logo": {
-						"type": "string"
-					},
-					"tokenAmountRewards": {
-						"items": {
-							"$ref": "#/components/schemas/TokenAmountReward"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"symbol",
-					"logo"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Reward": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"startPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"endPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"whitelisting": {
-						"type": "boolean"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"tokenAmountRewards": {
-						"items": {
-							"$ref": "#/components/schemas/TokenAmountReward"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"startPlace",
-					"endPlace",
-					"whitelisting",
-					"tokenAmountRewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4610,6 +4526,31 @@
 						"nullable": true
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Token": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"symbol": {
+						"type": "string"
+					},
+					"logo": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"symbol",
+					"logo"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -10394,10 +10335,23 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+									"properties": {
+										"minTokenAmount": {
+											"type": "number",
+											"format": "double"
+										},
+										"rewards": {
+											"items": {
+												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+											},
+											"type": "array"
+										}
 									},
-									"type": "array"
+									"required": [
+										"minTokenAmount",
+										"rewards"
+									],
+									"type": "object"
 								}
 							}
 						}
@@ -10445,10 +10399,23 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+									"properties": {
+										"minTokenAmount": {
+											"type": "number",
+											"format": "double"
+										},
+										"rewards": {
+											"items": {
+												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+											},
+											"type": "array"
+										}
 									},
-									"type": "array"
+									"required": [
+										"minTokenAmount",
+										"rewards"
+									],
+									"type": "object"
 								}
 							}
 						}

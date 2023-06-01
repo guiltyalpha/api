@@ -33,8 +33,7 @@ export class LoyaltyProjectController extends Controller {
 
   @Get('migrate-rewards')
   public async migrateRewardsByProjectId() {
-    await RewardsEtl.migrateAllMinTokenAmount().catch(console.error);
-    await RewardsEtl.migrateAllScoreboardRewards().catch(console.error);
+    await RewardsEtl.fixScoreboardRewards().catch(console.error);
     return getLoyaltyProjects();
   }
 
@@ -198,8 +197,7 @@ export class LoyaltyProjectController extends Controller {
 
   @Get('{projectId}/migrate-reward')
   public async migrateRewards(@Path() projectId: number) {
-    await RewardsEtl.minTokenAmount(projectId).catch(console.error);
-    await RewardsEtl.scoreboardRewards(projectId).catch(console.error);
+    await RewardsEtl.fixScoreboardRewardsById(projectId).catch(console.error);
     return await getLoyaltyProject(projectId);
   }
 

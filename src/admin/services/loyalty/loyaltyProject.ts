@@ -19,8 +19,14 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.featured = !!data.featured;
   project.preview_img = data.preview_img || null;
   project.body = {
-    minTokenAmount: data.tokensAmount || 0,
-    scoreboardRewards: (data.rewards as any) || [],
+    scoreboardRewards: {
+      rewards: (data.rewards as any) || [],
+      minTokenAmount: data.tokensAmount || 0,
+    },
+    luckyDrawRewards: {
+      rewards: [],
+      minTokenAmount: 0,
+    },
   };
 
   if (data.sortOrder) {
@@ -36,7 +42,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   }
 
   if (data.tokensAmount) {
-    project.body.minTokenAmount = data.tokensAmount;
+    project.body.scoreboardRewards.minTokenAmount = data.tokensAmount;
   }
 
   if (data.claimingStartAt) {
