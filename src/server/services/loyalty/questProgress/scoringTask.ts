@@ -141,7 +141,7 @@ const scoringMultipleSuggestionsTasks = async (questProgress: QuestProgress, loy
 };
 
 const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody) => {
-  const amount = await blockchainService.getERC20TokenBalanceOfWallet({
+  const amount = await blockchainService.getTokenBalanceOfWallet({
     chainId: (loyaltyTask.body as TokenTaskBody).chainId,
     wallet: requestBody.wallet,
     tokenAddress: (loyaltyTask.body as TokenTaskBody).address,

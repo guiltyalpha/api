@@ -30,7 +30,7 @@ export class BlockchainService {
   }
 
   @LogErrors(log)
-  async getERC20TokenBalanceOfWallet({ wallet, tokenAddress, chainId }: IGetTokenBalanceOfWallet): Promise<number> {
+  async getTokenBalanceOfWallet({ wallet, tokenAddress, chainId }: IGetTokenBalanceOfWallet): Promise<number> {
     const options: GetWalletTokenBalancesRequest = {
       chain: chainId,
       address: wallet,
