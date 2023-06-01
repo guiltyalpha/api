@@ -1,4 +1,4 @@
-export { AuthenticationError } from './authenticationError';
+export { AuthenticationError } from './AuthenticationError';
 export { BadRequestError, BadRequestTypes } from './BadRequestError';
 export { ForbiddenError } from './ForbiddenError';
 export { OriginError } from './originErrorError';
