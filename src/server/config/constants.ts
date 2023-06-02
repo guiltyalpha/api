@@ -28,6 +28,7 @@ export const constants = {
   discord: {
     oauthTokenUrl: 'https://discord.com/api/oauth2/token',
     grandType: 'authorization_code',
+    refreshGrantType: 'refresh_token',
     getApiUrl: 'https://discord.com/api/',
   },
   telegram: {
