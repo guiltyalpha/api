@@ -82,7 +82,7 @@ export class UpdateLoyaltyProjectDto {
   claimingStartAt?: Date;
   claimingEndAt?: Date;
   shortDescription?: string | null;
-  tokensAmount?: number;
+  minTokenAmount?: number;
   linkTitle?: string | null;
   title?: string;
   partnerIds?: number[];
