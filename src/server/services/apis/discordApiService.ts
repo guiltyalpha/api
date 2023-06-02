@@ -4,9 +4,9 @@ import axios from 'axios';
 import { constants } from '../../config/constants';
 import { logger } from '../logger';
 import { getConfig } from '../../config';
-import { SocialAuthError } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
-import { refreshDiscordAccessToken } from '../socialAuth/discord';
+import { discordDisconnectUserService, refreshDiscordAccessToken } from '../socialAuth/discord';
+import { DiscordRefreshTokenError } from '../../errors';
 
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
   getConfig();
@@ -75,7 +75,7 @@ class DiscordApiService {
     }
   }
 
-  async refreshAccessTokenAndUser(refreshToken: string) {
+  async refreshAccessTokenAndUser(refreshToken: string, investorId: number) {
     const params = new URLSearchParams({
       client_id: DISCORD_CLIENT_ID,
       client_secret: DISCORD_CLIENT_SECRET,
@@ -99,8 +99,9 @@ class DiscordApiService {
         expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
       };
     } catch (error) {
+      await discordDisconnectUserService(investorId);
       log.error(error.response?.data, 'Error discord api get oauth token');
-      throw new SocialAuthError();
+      throw new DiscordRefreshTokenError();
     }
   }
 

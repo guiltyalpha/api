@@ -5,3 +5,4 @@ export { OriginError } from './originErrorError';
 export { RateLimitError } from './RateLimitError';
 export { SocialConnectionError } from './SocialConnectionError';
 export { SocialAuthError } from './SocialAuthError';
+export { DiscordRefreshTokenError } from './DiscordRefreshTokenError';
