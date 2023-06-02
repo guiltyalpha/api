@@ -123,11 +123,18 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
   }
 
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+
+  if (dataDto.minTokenAmount || dataDto.minTokenAmount === 0) {
+    updatedProject.body.scoreboardRewards.minTokenAmount = dataDto.minTokenAmount;
+    delete dataDto.minTokenAmount;
+  }
+
   await loyaltyProjectModel.update(updatedProject);
 
   if (dataDto?.rewards && dataDto?.rewards.length > 0) {
     await createOrReplaceRewards(id, dataDto?.rewards);
   }
+  return loyaltyProjectModel.getById(id)
 };
 
 export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {
