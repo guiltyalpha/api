@@ -2,6 +2,9 @@ import { SocialConnectionError } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
+import { questProgressModel } from '../../../db/models';
+import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { questCompletedTasksModel } from '../../../db/models/questCompletedTasksModel';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
@@ -39,7 +42,10 @@ export const refreshDiscordAccessToken = async (investorId: number) => {
 
   if (!existedDiscordToken) throw new Error('Token does not exist');
 
-  const discordOauthData = await discordApiService.refreshAccessTokenAndUser(existedDiscordToken.refreshToken);
+  const discordOauthData = await discordApiService.refreshAccessTokenAndUser(
+    existedDiscordToken.refreshToken,
+    investorId,
+  );
 
   const updatedDiscordToken = await discordTokenModel.update({
     ...existedDiscordToken,
@@ -53,9 +59,33 @@ export const refreshDiscordAccessToken = async (investorId: number) => {
   return { accessToken: updatedDiscordToken.accessToken };
 };
 
+export const clearDiscordProgresses = async (investorId: number) => {
+  const questProgresses = await questProgressModel.getByInvestorIdWithRelations(investorId, [
+    'questCompletedTasks',
+    'questCompletedTasks.loyaltyTask',
+  ]);
+
+  for (const questProgress of questProgresses) {
+    const discordCompletedTasks = questProgress.questCompletedTasks?.filter((item) =>
+      [LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord].includes(item.loyaltyTask.type),
+    );
+    if (!discordCompletedTasks) return;
+
+    let removePoints = 0;
+    for (const discordCompletedTask of discordCompletedTasks) {
+      await questCompletedTasksModel.delete(discordCompletedTask.id);
+      removePoints += discordCompletedTask.loyaltyTask.points;
+    }
+
+    questProgressModel.update({ ...questProgress, earnedPoints: questProgress.earnedPoints - removePoints });
+  }
+};
+
 export const discordDisconnectUserService = async (investorId: number) => {
   const discordTokens = await discordTokenModel.getByInvestorId(investorId);
   if (!discordTokens) throw new Error('User does not have discord data');
+
+  await clearDiscordProgresses(investorId);
 
   await discordTokenModel.delete(discordTokens);
 };
