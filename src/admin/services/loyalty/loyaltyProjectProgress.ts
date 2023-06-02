@@ -36,7 +36,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
       wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
       suggestionTasks,
       'earnedPoints': progress.earnedPoints,
-      'lastCompletedAt': progress.lastCompletedAt.getTime()
+      'lastCompletedAt': progress.lastCompletedAt?.getTime() || progress.updatedDate.getTime()
     };
 
     if (twitterToken) {
