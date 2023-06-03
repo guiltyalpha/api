@@ -38,9 +38,8 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
 
 export const twitterDisconnectUserService = async (investorId: number) => {
   const twitterToken = await twitterTokenModel.getByInvestorId(investorId);
-  const twitterUser = await twitterUserModel.getByInvestorId(investorId);
 
-  if (!twitterToken || !twitterUser) throw new Error('User does not have twitter token or twitter user');
+  if (!twitterToken) throw new Error('User does not have twitter token or twitter user');
 
   const loyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(investorId);
 
@@ -50,5 +49,4 @@ export const twitterDisconnectUserService = async (investorId: number) => {
   });
 
   await twitterTokenModel.delete(twitterToken);
-  await twitterUserModel.delete(twitterUser);
 };
