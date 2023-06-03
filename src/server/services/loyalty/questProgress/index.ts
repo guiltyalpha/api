@@ -1,5 +1,5 @@
 import { Investor, LoyaltyTask } from '../../../../db/entity';
-import { questProgressModel } from '../../../../db/models/questProgressModel';
+import { questProgressModel } from '../../../../db/models';
 import { isTaskAlreadyInDone } from './isTaskAlreadyInDone';
 import { scoringTask } from './scoringTask';
 
