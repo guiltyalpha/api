@@ -1,8 +1,7 @@
 import { Investor, LoyaltyTask } from '../../../../db/entity';
-import { taskProgressModel } from '../../../../db/models/taskProgressModel';
-import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
-import { questProgressModel } from '../../../../db/models';
+import { taskProgressModel, questProgressModel } from '../../../../db/models';
 import { getQuestProgress } from '../questProgress';
+import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 
@@ -13,11 +12,13 @@ export const saveTaskProgress = async (investor: Investor, loyaltyTask: LoyaltyT
   const taskAlreadyInDone = await isTaskAlreadyInDone(taskProgress.id, requestBody);
   if (taskAlreadyInDone) return taskProgress;
 
-  await taskProgressModel.updateOrCreateTaskProgress(investor.id, loyaltyTask, requestBody);
+  const completedAt = await taskProgressModel.updateOrCreateTaskProgress(investor.id, loyaltyTask, requestBody);
 
   if (loyaltyTask.type === LoyaltyTaskType.Daily) {
     const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
+
     questProgress.earnedPoints += subTask!.points;
+    if (completedAt) questProgress.lastCompletedAt = completedAt;
 
     await questProgressModel.update(questProgress);
   }
