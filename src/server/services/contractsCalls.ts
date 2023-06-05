@@ -23,7 +23,7 @@ export const getParticipationInfo = async (participation: Participation, wallet:
   return participantInfo;
 };
 
-export const getTokenSaleinfo = async (sale: Sale, node: string,) => {
+export const getTokenSaleinfo = async (sale: Sale, node: string) => {
   const tokenSaleinfo = await callProjectContract(
     {
       contract: sale.project.projectAddress,

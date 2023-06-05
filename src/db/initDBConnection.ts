@@ -5,6 +5,7 @@ import { createHash } from 'crypto';
 import { resolve } from 'path';
 
 import { entities } from './entity';
+import { subscribers } from './subscriber';
 
 // Set type parser for numeric (includes decimal) types
 pg.types.setTypeParser(
@@ -59,6 +60,7 @@ export const getConnectionOptions = async (dbConfig: DBConfig, host?: string): P
     synchronize: false,
     migrationsRun: false,
     entities,
+    subscribers,
     migrations,
     cli: {
       entitiesDir: 'src/db/entity',
