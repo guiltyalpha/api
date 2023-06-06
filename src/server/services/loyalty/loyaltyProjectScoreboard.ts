@@ -48,8 +48,8 @@ export const getLoyaltyProjectsScoreboardByProject = async (
       place: index + 1,
       wallet:
         aProgressRecord.investor.username ||
-        (aProgressRecord.investor.wallet
-          ? walletShortener(aProgressRecord.investor.wallet)
+        (aProgressRecord.investor.walletUser?.address
+          ? walletShortener(aProgressRecord.investor.walletUser.address)
           : `default_${aProgressRecord.investor.id}`),
       earnedPoints: aProgressRecord.earnedPoints,
     });
@@ -61,8 +61,8 @@ export const getLoyaltyProjectsScoreboardByProject = async (
       response.userInfo = {
         wallet:
           investorProgress.investor.username ||
-          (investorProgress.investor.wallet
-            ? walletShortener(investorProgress.investor.wallet)
+          (investorProgress.investor.walletUser?.address
+            ? walletShortener(investorProgress.investor.walletUser.address)
             : `default_${investorProgress.investor.id}`),
         earnedPoints: investorProgress?.earnedPoints || 0,
       };

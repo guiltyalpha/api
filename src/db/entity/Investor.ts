@@ -112,14 +112,4 @@ export class Investor {
 
   @OneToMany(() => PartnerProject, (partnerProject) => partnerProject.investor)
   partnerProjects!: PartnerProject[];
-
-  private _wallet?: string | null = null;
-
-  get wallet(): string | null {
-    return this._wallet || this.walletUser?.address || null;
-  }
-
-  set wallet(value: string | null | undefined) {
-    this._wallet = value === undefined ? this.walletUser?.address || null : value;
-  }
 }
