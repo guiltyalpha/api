@@ -64,6 +64,7 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
       investorId,
       page || 1,
       pageSize || 25,
+      type,
     );
     dataDogLogger.info(req, { loyaltyProjectsScoreboard });
     res.send(loyaltyProjectsScoreboard);
