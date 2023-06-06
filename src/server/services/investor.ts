@@ -3,11 +3,7 @@ import { logger } from './logger';
 import { isAddress } from 'web3-utils';
 import { sign, verify } from 'jsonwebtoken';
 
-import {
-  NumberDictionary,
-  starWars,
-  uniqueNamesGenerator
-} from 'unique-names-generator';
+import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 
 import { Investor } from '../../db/entity/';
 import {
@@ -15,7 +11,7 @@ import {
   investorModel,
   tokensStorageModel,
   taskProgressModel,
-  questCompletedOnChainTasksModel
+  questCompletedOnChainTasksModel,
 } from '../../db/models/';
 
 import {
@@ -30,13 +26,7 @@ import { confirmingVerificationCode } from './2fa';
 
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import {
-  createReferralProfile,
-  claimProfit,
-  getReferralProfile,
-  getReferrerCode,
-} from './referral/referralProfile';
-
+import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
@@ -80,9 +70,9 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   } catch (e) {
     $log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
     referralInfo = {
-      'referralProfit': 0,
-      'claimableReferralProfit': 0,
-      'referralCode': 'NO-CODE'
+      referralProfit: 0,
+      claimableReferralProfit: 0,
+      referralCode: 'NO-CODE',
     };
   }
 
@@ -96,7 +86,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   }
   completedQuests = completedQuests.sort((a, b) => b.amount - a.amount);
 
-  let completedTasks = await taskProgressModel.getByInvestor(investorId) || [];
+  const completedTasks = (await taskProgressModel.getByInvestor(investorId)) || [];
 
   return {
     canBeReferral: canBeReferral(investor.createdAt),
@@ -109,7 +99,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     questInfo: {
       questProfit: investor.tokensStorage.amount,
       completedQuests: completedQuests,
-      completedTasksNumber: completedTasks.length
+      completedTasksNumber: completedTasks.length,
     },
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
@@ -117,7 +107,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     },
   };
 };
-
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);
@@ -147,7 +136,11 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     }
   }
 
-  const updatedInvestor = { ...investor, ...updatedInvestorDto };
+  const updatedInvestor = {
+    ...investor,
+    ...updatedInvestorDto,
+    wallet: updatedInvestorDto.wallet === undefined ? investor.walletUser?.address || null : updatedInvestorDto.wallet,
+  };
 
   await investorModel.update(updatedInvestor);
 };
