@@ -21,12 +21,12 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.preview_img = data.preview_img || null;
   project.body = {
     scoreboardRewards: {
-      rewards: (data.rewards as any) || [],
+      rewards: (data.scoreboardRewards as any) || [],
       minTokenAmount: data.tokensAmount || 0,
     },
     luckyDrawRewards: {
-      rewards: [],
-      minTokenAmount: 0,
+      rewards: (data.luckyDrawRewards as any) || [],
+      minTokenAmount: data.tokensAmount || 0,
     },
   };
 
@@ -89,8 +89,12 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     });
   }
 
-  if (data?.rewards && data?.rewards.length > 0) {
-    await createRewards(data?.rewards, savedProject.id);
+  if (data?.scoreboardRewards && data?.scoreboardRewards.length > 0) {
+    await createRewards(data?.scoreboardRewards, savedProject.id);
+  }
+
+  if (data?.luckyDrawRewards && data?.luckyDrawRewards.length > 0) {
+    await createRewards(data?.luckyDrawRewards, savedProject.id);
   }
 
   return { projectId: savedProject.id, localizationId: savedProject.localizationId };
@@ -127,17 +131,22 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
 
   if (dataDto.minTokenAmount || dataDto.minTokenAmount === 0) {
     updatedProject.body[
-      dataDto.projectType === ProjectType.Scoreboard ? 'scoreboardRewards' : 'luckyDrawRewards'
+      (dataDto.projectType ?? loyaltyProject.projectType) === ProjectType.Scoreboard
+        ? 'scoreboardRewards'
+        : 'luckyDrawRewards'
     ].minTokenAmount = dataDto.minTokenAmount;
     delete dataDto.minTokenAmount;
   }
 
   await loyaltyProjectModel.update(updatedProject);
 
-  if (dataDto?.rewards && dataDto?.rewards.length > 0) {
-    await createOrReplaceRewards(id, dataDto?.rewards);
+  if (dataDto?.scoreboardRewards && dataDto?.scoreboardRewards.length > 0) {
+    await createOrReplaceRewards(id, dataDto?.scoreboardRewards);
   }
 
+  if (dataDto?.luckyDrawRewards && dataDto?.luckyDrawRewards.length > 0) {
+    await createOrReplaceRewards(id, dataDto?.luckyDrawRewards);
+  }
   return loyaltyProjectModel.getById(id);
 };
 

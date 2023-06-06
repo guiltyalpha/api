@@ -58,7 +58,11 @@ export class CreateLoyaltyProjectDto {
 
   @IsOptional()
   @IsArray()
-  rewards?: CreateOrReplaceRewardsDto[];
+  scoreboardRewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsArray()
+  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
 
   @IsOptional()
   @IsBoolean()
@@ -91,6 +95,12 @@ export class UpdateLoyaltyProjectDto {
   linkTitle?: string | null;
   title?: string;
   partnerIds?: number[];
-  rewards?: CreateOrReplaceRewardsDto[];
+  @IsOptional()
+  @IsArray()
+  scoreboardRewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsArray()
+  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
   projectType?: ProjectType;
 }

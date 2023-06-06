@@ -6287,7 +6287,13 @@
 						},
 						"type": "array"
 					},
-					"rewards": {
+					"scoreboardRewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+						},
+						"type": "array"
+					},
+					"luckyDrawRewards": {
 						"items": {
 							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
@@ -6376,7 +6382,13 @@
 						},
 						"type": "array"
 					},
-					"rewards": {
+					"scoreboardRewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+						},
+						"type": "array"
+					},
+					"luckyDrawRewards": {
 						"items": {
 							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
