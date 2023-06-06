@@ -9,6 +9,7 @@ import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
 import { Logger } from '../../helpers/dataDogLogger';
+import { RewardType } from '../../types/interfaces/loyalty';
 const dataDogLogger = new Logger();
 export const loyaltyProject = Router();
 
@@ -53,7 +54,7 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
 loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-    const { page, pageSize } = req.query as unknown as { page: number; pageSize: number };
+    const { page, pageSize, type } = req.query as unknown as { page: number; pageSize: number; type: RewardType };
 
     if (!projectLinkTitle) throw new Error('no link');
 
