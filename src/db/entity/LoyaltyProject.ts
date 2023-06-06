@@ -5,7 +5,7 @@ import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
-import { LoyaltyProjectBody } from '../types/interfaces/loyalty';
+import { LoyaltyProjectBody, ProjectType } from '../types/interfaces/loyalty';
 
 @Entity()
 export class LoyaltyProject {
@@ -115,6 +115,13 @@ export class LoyaltyProject {
     },
   })
   body: LoyaltyProjectBody;
+
+  @Column({
+    type: 'enum',
+    enum: ProjectType,
+    default: ProjectType.Scoreboard,
+  })
+  projectType: ProjectType;
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];

@@ -379,7 +379,10 @@ export interface LoyaltyProjectTokenAmountReward {
   rewardId?: number;
 }
 
-export type RewardType = 'scoreboard' | 'luckyDraw';
+export enum ProjectType {
+  Scoreboard = 'scoreboard',
+  LuckyDraw = 'luckyDraw',
+}
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody

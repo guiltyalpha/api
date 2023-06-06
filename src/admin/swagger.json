@@ -1050,6 +1050,13 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ProjectType": {
+				"enum": [
+					"scoreboard",
+					"luckyDraw"
+				],
+				"type": "string"
+			},
 			"LoyaltyTaskType": {
 				"enum": [
 					"visitLink",
@@ -1872,6 +1879,9 @@
 					"body": {
 						"$ref": "#/components/schemas/LoyaltyProjectBody"
 					},
+					"projectType": {
+						"$ref": "#/components/schemas/ProjectType"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -1929,6 +1939,7 @@
 					"preview_img",
 					"visible",
 					"body",
+					"projectType",
 					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
@@ -3956,13 +3967,6 @@
 				},
 				"type": "object",
 				"additionalProperties": false
-			},
-			"ProjectType": {
-				"enum": [
-					"IDO",
-					"INO"
-				],
-				"type": "string"
 			},
 			"CreateSocialTaskDto": {
 				"properties": {
@@ -6297,6 +6301,9 @@
 					},
 					"preview_img": {
 						"type": "string"
+					},
+					"projectType": {
+						"$ref": "#/components/schemas/ProjectType"
 					}
 				},
 				"required": [
@@ -6374,6 +6381,9 @@
 							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
 						"type": "array"
+					},
+					"projectType": {
+						"$ref": "#/components/schemas/ProjectType"
 					}
 				},
 				"type": "object",
@@ -10325,70 +10335,6 @@
 			}
 		},
 		"/admin/loyalty-project/{projectId}/rewards": {
-			"post": {
-				"operationId": "CreateLoyaltyProjectRewards",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"minTokenAmount": {
-											"type": "number",
-											"format": "double"
-										},
-										"rewards": {
-											"items": {
-												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-											},
-											"type": "array"
-										}
-									},
-									"required": [
-										"minTokenAmount",
-										"rewards"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create rewards for project",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"items": {
-									"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-								},
-								"type": "array"
-							}
-						}
-					}
-				}
-			},
 			"get": {
 				"operationId": "GetLoyaltyProjectRewards",
 				"responses": {

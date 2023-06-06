@@ -8,7 +8,7 @@
     "start": "ts-node src/index.ts",
     "start:dev": "nodemon --config nodemon.json src/server/index.ts",
     "start:debug": "nodemon --config nodemon.json  --exec \"node --require ts-node/register --inspect=9002  src/server/index.ts\"",
-    "typeorm": "DB_HOST_MIGRATION=localhost node --require ts-node/register ./node_modules/typeorm/cli.js --config ./src/db/configCli.ts",
+    "typeorm": "node --require ts-node/register ./node_modules/typeorm/cli.js --config ./src/db/configCli.ts",
     "dev:typeorm": "ts-node ./node_modules/.bin/typeorm --config ./src/db/configCli.ts",
     "typeormTest": "node --require ts-node/register ./node_modules/typeorm/cli.js --config ./test/configCli.ts",
     "admin:dev": "nodemon --config admin-nodemon.json src/admin/index.ts",

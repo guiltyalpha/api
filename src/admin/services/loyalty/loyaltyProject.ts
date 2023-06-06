@@ -4,7 +4,8 @@ import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
-import { createRewards, createOrReplaceRewards } from './rewards';
+import { createOrReplaceRewards, createRewards } from './rewards';
+import { ProjectType } from '../../types/interfaces/loyalty';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
@@ -42,7 +43,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   }
 
   if (data.tokensAmount) {
-    project.body.scoreboardRewards.minTokenAmount = data.tokensAmount;
+    project.body.minTokenAmount = data.tokensAmount;
   }
 
   if (data.claimingStartAt) {
@@ -125,18 +126,16 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
 
   if (dataDto.minTokenAmount || dataDto.minTokenAmount === 0) {
-    updatedProject.body.scoreboardRewards.minTokenAmount = dataDto.minTokenAmount;
+    updatedProject.body[
+      dataDto.projectType === ProjectType.Scoreboard ? 'scoreboardRewards' : 'luckyDrawRewards'
+    ].minTokenAmount = dataDto.minTokenAmount;
     delete dataDto.minTokenAmount;
   }
 
   await loyaltyProjectModel.update(updatedProject);
 
   if (dataDto?.rewards && dataDto?.rewards.length > 0) {
-    await createOrReplaceRewards(id, dataDto?.rewards, 'scoreboard');
-  }
-
-  if (dataDto?.luckyDrawRewards && dataDto?.luckyDrawRewards.length > 0) {
-    await createOrReplaceRewards(id, dataDto?.luckyDrawRewards, 'luckyDraw');
+    await createOrReplaceRewards(id, dataDto?.rewards);
   }
 
   return loyaltyProjectModel.getById(id);

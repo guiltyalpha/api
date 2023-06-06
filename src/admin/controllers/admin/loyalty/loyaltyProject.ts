@@ -21,7 +21,6 @@ import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { bodyValidator } from '../../../helpers/bodyValidator';
 import { RewardsEtl } from '../../../../db/etl/rewards.etl';
 import { progressesRestore } from '../../../../db/restore/progresses.restore';
-import { RewardType } from '../../../types/interfaces/loyalty';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -175,21 +174,6 @@ export class LoyaltyProjectController extends Controller {
 
     return { success: true };
   }
-
-  /**
-   * Create rewards for project
-   */
-  @Post('{projectId}/rewards')
-  public async createLoyaltyProjectRewards(
-    @Body() rewards: CreateOrReplaceRewardsDto[],
-    @Path() projectId: number,
-    @Query() type = 'scoreboard',
-  ) {
-    const rewardsResp = await createOrReplaceRewards(projectId, rewards, type as RewardType);
-
-    return rewardsResp;
-  }
-
   /**
    * Get rewards for project
    */

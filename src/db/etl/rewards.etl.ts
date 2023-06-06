@@ -12,12 +12,18 @@ export class RewardsEtl {
 
     const jsonBody = project.body || {};
 
-    if (Array.isArray(jsonBody.scoreboardRewards)) {
-      jsonBody.scoreboardRewards = {
-        rewards: (jsonBody.scoreboardRewards as any as LoyaltyProjectScoreboardReward[]).map(this.fixScoreboardReward),
-        minTokenAmount: jsonBody.scoreboardRewards.minTokenAmount ?? jsonBody.minTokenAmount,
-      };
-    }
+    jsonBody.scoreboardRewards = {
+      rewards: jsonBody.scoreboardRewards.rewards
+        ? jsonBody.scoreboardRewards.rewards
+        : (jsonBody.scoreboardRewards as any as LoyaltyProjectScoreboardReward[]).map(this.fixScoreboardReward),
+      minTokenAmount: jsonBody.scoreboardRewards.minTokenAmount
+        ? jsonBody.scoreboardRewards.minTokenAmount
+        : (jsonBody.minTokenAmount as number),
+    };
+    jsonBody.luckyDrawRewards = {
+      rewards: jsonBody.luckyDrawRewards ? jsonBody.luckyDrawRewards.rewards : [],
+      minTokenAmount: jsonBody.luckyDrawRewards ? jsonBody.luckyDrawRewards.minTokenAmount : 0,
+    };
 
     if (jsonBody.minTokenAmount) delete jsonBody.minTokenAmount;
 
