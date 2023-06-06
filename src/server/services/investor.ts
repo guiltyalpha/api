@@ -12,6 +12,7 @@ import {
   tokensStorageModel,
   taskProgressModel,
   questCompletedOnChainTasksModel,
+  walletUserModel,
 } from '../../db/models/';
 
 import {
@@ -48,7 +49,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
 
   return {
     analytics_id: investor.analytics_id,
-    wallet: investor.wallet || null,
+    wallet: investor.walletUser?.address || null,
     currentLevel,
     activeQuests: calculateActiveQuests(investor.questProgresses),
     totalQuests: calculateTotalQuests(investor.questProgresses),
@@ -122,24 +123,23 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     const storedInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
     if (investor.username && storedInvestor?.username) throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
 
-    if (investor.username && !investor.wallet && storedInvestor && !storedInvestor.username) {
-      storedInvestor.wallet = null;
-      await investorModel.update(storedInvestor);
+    if (investor.username && !investor.walletUser?.address && storedInvestor && !storedInvestor.username) {
+      await investorModel.update({ ...storedInvestor, wallet: null });
     }
 
     updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
-  } else if (investor.wallet && !updatedInvestorDto.wallet) {
+  } else if (investor.walletUser?.address && !updatedInvestorDto.wallet) {
     try {
-      await questCompletedOnChainTasksModel.removeProgress(investor.wallet);
+      await questCompletedOnChainTasksModel.removeProgress(investor.walletUser?.address);
+      await walletUserModel.deleteByInvestorId(investorId);
     } catch (e) {
       $log.error(e, 'Failed in questCompletedOnChainTasksModel.removeProgress');
     }
   }
 
-  const updatedInvestor = {
+  const updatedInvestor: Investor = {
     ...investor,
     ...updatedInvestorDto,
-    wallet: updatedInvestorDto.wallet === undefined ? investor.walletUser?.address || null : updatedInvestorDto.wallet,
   };
 
   await investorModel.update(updatedInvestor);

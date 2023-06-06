@@ -19,7 +19,7 @@ export const getLoyaltySuggestions = async () => {
   const responseSuggestions = suggestions.map((aSuggestion) => {
     return {
       id: aSuggestion.id,
-      wallet: aSuggestion.investor.wallet,
+      wallet: aSuggestion.investor.walletUser?.address,
       project: aSuggestion.loyaltyTask.loyaltyProject.projectName,
       email: aSuggestion.email,
       description: aSuggestion.description,

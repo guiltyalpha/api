@@ -9,5 +9,13 @@ export class WalletUserModel {
   deleteById(id: number) {
     return getRepository(WalletUser).delete({ id });
   }
+
+  deleteByInvestorId(investorId: number) {
+    return getRepository(WalletUser).delete({ investorId });
+  }
+
+  getByWallet(wallet: string) {
+    return getRepository(WalletUser).findOne({ where: { address: wallet }, relations: ['investor'] });
+  }
 }
 export const walletUserModel = new WalletUserModel();
