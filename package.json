@@ -92,6 +92,7 @@
     "csvjson": "^5.1.0",
     "currency.js": "^2.0.4",
     "dotenv": "^10.0.0",
+    "ethers": "^6.4.2",
     "express": "^4.17.2",
     "express-async-errors": "^3.1.1",
     "json-2-csv": "^3.17.2",
@@ -111,7 +112,6 @@
     "twilio": "^4.7.2",
     "typeorm": "^0.2.41",
     "unique-names-generator": "^4.7.1",
-    "viem": "^0.3.50",
     "web3": "^1.8.0",
     "winston": "^3.9.0"
   }

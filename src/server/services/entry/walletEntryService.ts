@@ -1,4 +1,3 @@
-import { verifyMessage } from 'viem';
 import { walletUserModel } from '../../../db/models';
 import { SocialConnectionError } from '../../errors';
 import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
@@ -6,17 +5,14 @@ import { EntryFlowEnum } from '../../types/interfaces';
 import { createInvestor } from '../investor';
 import { generateEntryResponse } from './jwt';
 import { generate2FAEntryResponse } from './jwt';
+import { verifyMessage } from 'ethers';
 
 const SIGNED_MESSAGE = 'Sign this message to authenticate via your wallet';
 
 export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
-  const isValid = await verifyMessage({
-    address: walletEntryDto.address as `0x${string}`,
-    message: SIGNED_MESSAGE,
-    signature: walletEntryDto.signature as `0x${string}`,
-  });
+  const signer = verifyMessage(SIGNED_MESSAGE, walletEntryDto.signature);
 
-  if (!isValid) throw new SocialConnectionError('Invalid signature', walletEntryDto.address);
+  if (signer !== walletEntryDto.address) throw new SocialConnectionError('Invalid signature', walletEntryDto.address);
 
   const existedWalletUser = await walletUserModel.getByWallet(walletEntryDto.address);
 
