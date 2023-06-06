@@ -32,10 +32,14 @@ export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
 
   const investor = await createInvestor();
   const walletUser = await walletUserModel.createOrUpdate({
-    address: walletEntryDto.address,
+    address: walletEntryDto.address.toLowerCase(),
     investorId: investor.id,
     isAuth: true,
   });
 
-  return generateEntryResponse(walletUser.investorId, EntryFlowEnum.Create, walletUser.address);
+  return generateEntryResponse(
+    walletUser.investorId,
+    EntryFlowEnum.Create,
+    walletUser.address.slice(0, 4) + '****' + walletUser.address.slice(walletUser.address.length - 4),
+  );
 };
