@@ -3,7 +3,6 @@ import { rewardModel, loyaltyProjectModel, tokenModel, tokenAmountModel } from '
 
 import { WrongParameterError } from '../../errors';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
-import { RewardType } from '../../../server/types/interfaces/loyalty';
 
 export const getLoyaltyProjectRewards = async (loyaltyProjectId) => {
   const rules = await rewardModel.getAllByLoyaltyProjectIdFromLoyaltyProject(loyaltyProjectId);
@@ -13,7 +12,6 @@ export const getLoyaltyProjectRewards = async (loyaltyProjectId) => {
 export const createOrReplaceRewards = async (
   loyaltyProjectId: LoyaltyProject['id'],
   rewards: CreateOrReplaceRewardsDto[],
-  type: RewardType,
 ) => {
   validateRules(rewards);
 
@@ -21,9 +19,9 @@ export const createOrReplaceRewards = async (
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId, type);
+  await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId);
 
-  const createdRewards = await createRewards(rewards, loyaltyProjectId, type);
+  const createdRewards = await createRewards(rewards, loyaltyProjectId);
   return createdRewards;
 };
 
@@ -34,11 +32,7 @@ const validateRules = (rewards: CreateOrReplaceRewardsDto[]) => {
   }, 0);
 };
 
-export const createRewards = async (
-  rewards: CreateOrReplaceRewardsDto[],
-  loyaltyProjectId: LoyaltyProject['id'],
-  type: RewardType,
-) => {
+export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyaltyProjectId: LoyaltyProject['id']) => {
   for (const reward of rewards) {
     const rewardData = {
       startPlace: reward.startPlace,
@@ -58,7 +52,7 @@ export const createRewards = async (
         rewardId: createdReward?.id,
         token: exToken,
       };
-      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId, type);
+      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
     }
   }
 

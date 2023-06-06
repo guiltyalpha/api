@@ -63,5 +63,3 @@ export interface LoyaltyProjectTokenAmountReward {
   reward: any;
   rewardId?: number;
 }
-
-export type RewardType = 'scoreboard' | 'luckyDraw';

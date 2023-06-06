@@ -132,14 +132,9 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
   await loyaltyProjectModel.update(updatedProject);
 
   if (dataDto?.rewards && dataDto?.rewards.length > 0) {
-    await createOrReplaceRewards(id, dataDto?.rewards, 'scoreboard');
+    await createOrReplaceRewards(id, dataDto?.rewards);
   }
-
-  if (dataDto?.luckyDrawRewards && dataDto?.luckyDrawRewards.length > 0) {
-    await createOrReplaceRewards(id, dataDto?.luckyDrawRewards, 'luckyDraw');
-  }
-
-  return loyaltyProjectModel.getById(id);
+  return loyaltyProjectModel.getById(id)
 };
 
 export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {

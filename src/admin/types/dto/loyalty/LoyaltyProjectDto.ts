@@ -87,5 +87,4 @@ export class UpdateLoyaltyProjectDto {
   title?: string;
   partnerIds?: number[];
   rewards?: CreateOrReplaceRewardsDto[];
-  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
 }
