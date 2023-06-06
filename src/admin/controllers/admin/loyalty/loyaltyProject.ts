@@ -1,4 +1,4 @@
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
+import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security, Query, Hidden } from 'tsoa';
 
 import {
   createLoyaltyProject,
@@ -21,6 +21,7 @@ import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { bodyValidator } from '../../../helpers/bodyValidator';
 import { RewardsEtl } from '../../../../db/etl/rewards.etl';
 import { progressesRestore } from '../../../../db/restore/progresses.restore';
+import { RewardType } from '../../../types/interfaces/loyalty';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -179,8 +180,12 @@ export class LoyaltyProjectController extends Controller {
    * Create rewards for project
    */
   @Post('{projectId}/rewards')
-  public async createLoyaltyProjectRewards(@Body() rewards: CreateOrReplaceRewardsDto[], @Path() projectId: number) {
-    const rewardsResp = await createOrReplaceRewards(projectId, rewards);
+  public async createLoyaltyProjectRewards(
+    @Body() rewards: CreateOrReplaceRewardsDto[],
+    @Path() projectId: number,
+    @Query() type = 'scoreboard',
+  ) {
+    const rewardsResp = await createOrReplaceRewards(projectId, rewards, type as RewardType);
 
     return rewardsResp;
   }

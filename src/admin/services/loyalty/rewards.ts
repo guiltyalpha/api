@@ -3,6 +3,7 @@ import { rewardModel, loyaltyProjectModel, tokenModel, tokenAmountModel } from '
 
 import { WrongParameterError } from '../../errors';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
+import { RewardType } from '../../../server/types/interfaces/loyalty';
 
 export const getLoyaltyProjectRewards = async (loyaltyProjectId) => {
   const rules = await rewardModel.getAllByLoyaltyProjectIdFromLoyaltyProject(loyaltyProjectId);
@@ -12,6 +13,7 @@ export const getLoyaltyProjectRewards = async (loyaltyProjectId) => {
 export const createOrReplaceRewards = async (
   loyaltyProjectId: LoyaltyProject['id'],
   rewards: CreateOrReplaceRewardsDto[],
+  type: RewardType,
 ) => {
   validateRules(rewards);
 
@@ -19,9 +21,9 @@ export const createOrReplaceRewards = async (
 
   if (!loyaltyProject) throw new WrongParameterError(`project doesn't exist`);
 
-  await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId);
+  await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId, type);
 
-  const createdRewards = await createRewards(rewards, loyaltyProjectId);
+  const createdRewards = await createRewards(rewards, loyaltyProjectId, type);
   return createdRewards;
 };
 
@@ -32,7 +34,11 @@ const validateRules = (rewards: CreateOrReplaceRewardsDto[]) => {
   }, 0);
 };
 
-export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyaltyProjectId: LoyaltyProject['id']) => {
+export const createRewards = async (
+  rewards: CreateOrReplaceRewardsDto[],
+  loyaltyProjectId: LoyaltyProject['id'],
+  type: RewardType,
+) => {
   for (const reward of rewards) {
     const rewardData = {
       startPlace: reward.startPlace,
@@ -52,7 +58,7 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
         rewardId: createdReward?.id,
         token: exToken,
       };
-      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
+      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId, type);
     }
   }
 
