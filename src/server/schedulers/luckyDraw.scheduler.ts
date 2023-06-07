@@ -9,7 +9,7 @@ const EVERY_5_MINUTE = '*/10 * * * * *';
 export const runLuckDrawCronJobs = () => {
   schedule(EVERY_5_MINUTE, async () => {
     try {
-      await addRewardsToLuckyDrawUsers();
+      // await addRewardsToLuckyDrawUsers();
     } catch (error) {
       log.error('Error in LuckyDrawScheduler => ', error);
     }
