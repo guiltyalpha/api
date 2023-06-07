@@ -130,7 +130,7 @@ export class QuestProgressModel {
         return {
           place: rowIndex + 1,
           earnedPoints: scoreboard[rowIndex].earnedPoints,
-          wallet: scoreboard[rowIndex].investor.wallet || '',
+          wallet: scoreboard[rowIndex].investor.walletUser?.address || '',
         };
       }
     }

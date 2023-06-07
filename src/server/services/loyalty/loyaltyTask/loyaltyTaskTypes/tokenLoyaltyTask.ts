@@ -13,6 +13,8 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
   });
 
   if (!(tokenBalance >= loyaltyTaskBody.minTokenAmount))
-    throw new Error(`Not enough tokens balance. Your wallet: ${wallet}, your balance: ${tokenBalance}, minimal amount: ${loyaltyTaskBody.minTokenAmount}`);
+    throw new Error(
+      `Not enough tokens balance. Your wallet: ${wallet}, your balance: ${tokenBalance}, minimal amount: ${loyaltyTaskBody.minTokenAmount}`,
+    );
   return true;
 };

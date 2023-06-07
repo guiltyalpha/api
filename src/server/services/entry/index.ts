@@ -15,6 +15,8 @@ import { loginEmailEntryService, registrationEmailEntryService } from './emailEn
 import { loginPhoneEntryService } from './phoneEntryService';
 import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
+import { walletEntryService } from './walletEntryService';
+import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -66,6 +68,9 @@ export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryD
     case EntryTypesEnum.Phone:
       return loginPhoneEntryService(entryBodyDto as PhoneEntryDto);
 
+    case EntryTypesEnum.Wallet:
+      return walletEntryService(entryBodyDto as WalletEntryDto);
+
     default:
       throw new BadRequestError({
         errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
@@ -87,6 +92,9 @@ export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: Entry
 
     case EntryTypesEnum.Phone:
       return registrationPhoneEntryService(entryBodyDto as PhoneRegistrationDto);
+
+    case EntryTypesEnum.Wallet:
+      return walletEntryService(entryBodyDto as WalletEntryDto);
 
     default:
       throw new BadRequestError({
