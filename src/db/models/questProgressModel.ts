@@ -176,15 +176,15 @@ export class QuestProgressModel {
     );
   }
 
-  async setEarnedPoints(id: number, earnedPoints) {
-    return await getRepository(QuestProgress)
-      .createQueryBuilder()
-      .update(QuestProgress)
-      .set({
-        earnedPoints,
-      })
-      .where('id = :id', { id })
-      .execute();
+  getFilteredQuestProgressByInvestorId(loyaltyProjectId: number, minTokenAmount: number) {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
+      .leftJoinAndSelect('questProgress.investor', 'investor')
+      .andWhere('questProgress.earnedPoints >= :minTokenAmount', { minTokenAmount })
+      .orderBy('questProgress.earnedPoints', 'DESC')
+      .addOrderBy('questProgress.lastCompletedAt', 'ASC')
+      .getMany();
   }
 }
 
