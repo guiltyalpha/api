@@ -1,9 +1,5 @@
 import { createLogger, format, transports } from 'winston';
-import { getConfig } from '../config';
-
 import { getNamespace } from 'cls-hooked';
-
-const { DATADOG_API_KEY, DATADOG_SERVICE_NAME } = getConfig();
 
 export class Logger {
   private logger: any;
@@ -11,7 +7,7 @@ export class Logger {
   constructor() {
     const httpTransportOptions = {
       host: 'http-intake.logs.datadoghq.eu',
-      path: `/api/v2/logs?dd-api-key=${DATADOG_API_KEY}&ddsource=nodejs&service=${DATADOG_SERVICE_NAME}`,
+      path: `/api/v2/logs?dd-api-key=${process.env.DATADOG_API_KEY}&ddsource=nodejs&service=${process.env.DATADOG_SERVICE_NAME}`,
       ssl: true,
     };
 
@@ -54,7 +50,7 @@ export class Logger {
       query: JSON.stringify(req.query, null, 2),
       body: JSON.stringify(this.maskObjectValues(req.body)),
       params: JSON.stringify(req.params, null, 2),
-      userAgent: req.headers['user-agent'],
+      userAgent: req.headers ? req.headers['user-agent'] : undefined,
       remoteAddress: req.ip,
       ...additionalData,
     };
@@ -76,7 +72,7 @@ export class Logger {
       query: JSON.stringify(req.query, null, 2),
       body: JSON.stringify(req.body, null, 2),
       params: JSON.stringify(req.params, null, 2),
-      userAgent: req.headers['user-agent'],
+      userAgent: req.headers ? req.headers['user-agent'] : undefined,
       remoteAddress: req.ip,
       ...additionalData,
     };
