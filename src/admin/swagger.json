@@ -757,10 +757,6 @@
 					"analytics_id": {
 						"type": "string"
 					},
-					"wallet": {
-						"type": "string",
-						"nullable": true
-					},
 					"username": {
 						"type": "string",
 						"nullable": true
@@ -833,6 +829,14 @@
 					"phoneUser": {
 						"$ref": "#/components/schemas/PhoneUser"
 					},
+					"walletUser": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/WalletUser"
+							}
+						],
+						"nullable": true
+					},
 					"twoFactorAuth": {
 						"$ref": "#/components/schemas/TwoFactorAuth"
 					},
@@ -858,7 +862,6 @@
 				"required": [
 					"id",
 					"analytics_id",
-					"wallet",
 					"username",
 					"createdAt",
 					"updatedAt",
@@ -875,6 +878,7 @@
 					"googleUser",
 					"emailUser",
 					"phoneUser",
+					"walletUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
 					"questCompletedTwitterUnlimitedTasks",
@@ -1025,6 +1029,10 @@
 					},
 					"luckyDrawRewards": {
 						"properties": {
+							"eligibleUsersCount": {
+								"type": "number",
+								"format": "double"
+							},
 							"minTokenAmount": {
 								"type": "number",
 								"format": "double"
@@ -1037,6 +1045,7 @@
 							}
 						},
 						"required": [
+							"eligibleUsersCount",
 							"minTokenAmount",
 							"rewards"
 						],
@@ -3420,6 +3429,41 @@
 					"password",
 					"confirmed",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"WalletUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"address": {
+						"type": "string"
+					},
+					"isAuth": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"address",
+					"isAuth",
+					"createdAt",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false

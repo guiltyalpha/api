@@ -295,7 +295,6 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "analytics_id": {"dataType":"string","required":true},
-            "wallet": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "updatedAt": {"dataType":"datetime","required":true},
@@ -314,6 +313,7 @@ const models: TsoaRoute.Models = {
             "googleUser": {"ref":"GoogleUser","required":true},
             "emailUser": {"ref":"EmailUser","required":true},
             "phoneUser": {"ref":"PhoneUser","required":true},
+            "walletUser": {"dataType":"union","subSchemas":[{"ref":"WalletUser"},{"dataType":"enum","enums":[null]}],"required":true},
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
             "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"},"required":true},
@@ -368,7 +368,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "minTokenAmount": {"dataType":"double"},
             "scoreboardRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
-            "luckyDrawRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
+            "luckyDrawRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"eligibleUsersCount":{"dataType":"double","required":true},"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
         },
         "additionalProperties": false,
     },
@@ -1188,6 +1188,19 @@ const models: TsoaRoute.Models = {
             "createdAt": {"dataType":"datetime","required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "WalletUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "address": {"dataType":"string","required":true},
+            "isAuth": {"dataType":"boolean","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },

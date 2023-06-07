@@ -27,6 +27,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     luckyDrawRewards: {
       rewards: (data.luckyDrawRewards as any) || [],
       minTokenAmount: data.tokensAmount || 0,
+      eligibleUsersCount: 0,
     },
   };
 
