@@ -9,15 +9,18 @@ import { verifyMessage } from 'ethers';
 
 const SIGNED_MESSAGE = 'Sign this message to authenticate via your wallet';
 
+const hideWallet = (wallet: string) => wallet.slice(0, 4) + '****' + wallet.slice(wallet.length - 4);
+
 export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
   const signer = verifyMessage(SIGNED_MESSAGE, walletEntryDto.signature);
 
   if (signer !== walletEntryDto.address) throw new SocialConnectionError('Invalid signature', walletEntryDto.address);
 
-  const existedWalletUser = await walletUserModel.getByWallet(walletEntryDto.address);
+  const existedWalletUser = await walletUserModel.getByWallet(walletEntryDto.address.toLowerCase());
 
   if (existedWalletUser) {
-    if (!existedWalletUser.isAuth) throw new SocialConnectionError('Account already in use', walletEntryDto.address);
+    if (!existedWalletUser.isAuth)
+      throw new SocialConnectionError('Account already in use', hideWallet(walletEntryDto.address));
     else {
       if (existedWalletUser.investor.twoFactorAuth?.confirmed) {
         return generate2FAEntryResponse(
@@ -37,9 +40,5 @@ export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
     isAuth: true,
   });
 
-  return generateEntryResponse(
-    walletUser.investorId,
-    EntryFlowEnum.Create,
-    walletUser.address.slice(0, 4) + '****' + walletUser.address.slice(walletUser.address.length - 4),
-  );
+  return generateEntryResponse(walletUser.investorId, EntryFlowEnum.Create, hideWallet(walletUser.address));
 };
