@@ -43,10 +43,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
   };
 
   questProgresses.results.forEach((aProgressRecord, index) => {
-    if (
-      loyaltyProject.projectType === ProjectType.LuckyDraw &&
-      loyaltyProject.body.luckyDrawRewards.minTokenAmount >= aProgressRecord.earnedPoints
-    ) {
+    if (loyaltyProject.projectType === ProjectType.LuckyDraw) {
       response.scoreboard.push({
         id: aProgressRecord.id,
         place: index + 1,
@@ -56,6 +53,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
             ? walletShortener(aProgressRecord.investor.wallet)
             : `default_${aProgressRecord.investor.id}`),
         earnedPoints: aProgressRecord.earnedPoints,
+        eligible: loyaltyProject.body.luckyDrawRewards.minTokenAmount >= aProgressRecord.earnedPoints,
       });
     } else {
       response.scoreboard.push({

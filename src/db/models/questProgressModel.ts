@@ -182,8 +182,7 @@ export class QuestProgressModel {
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .leftJoinAndSelect('questProgress.investor', 'investor')
       .andWhere('questProgress.earnedPoints >= :minTokenAmount', { minTokenAmount })
-      .orderBy('questProgress.earnedPoints', 'DESC')
-      .addOrderBy('questProgress.lastCompletedAt', 'ASC')
+      .orderBy('RAND()')
       .getMany();
   }
 }

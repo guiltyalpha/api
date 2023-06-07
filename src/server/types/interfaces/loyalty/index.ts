@@ -336,6 +336,7 @@ export interface LoyaltyTaskDashboard {
 export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
   id: number;
   place: number;
+  eligible?: boolean;
 }
 
 export interface LoyaltyProjectUsersScoreboard {
