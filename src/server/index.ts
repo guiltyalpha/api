@@ -2,6 +2,7 @@ import { getConfig } from './config';
 import { logger } from './services/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
+import { runSchedulers } from './schedulers/schedulers';
 
 const log = logger(__filename);
 
@@ -38,4 +39,6 @@ const log = logger(__filename);
     log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
     p.catch((error) => log.error(error, 'unhandled error'));
   });
+
+  runSchedulers();
 })();

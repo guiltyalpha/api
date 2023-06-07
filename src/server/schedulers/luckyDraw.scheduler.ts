@@ -4,12 +4,19 @@ import { addRewardsToLuckyDrawUsers } from '../services/loyalty/luckyDraw.servic
 
 const log = logger(__filename);
 
-const EVERY_5_MINUTE = '*/5 * * * *';
+const EVERY_5_MINUTE = '*/10 * * * * *';
 
-schedule(EVERY_5_MINUTE, async () => {
-  try {
-    await addRewardsToLuckyDrawUsers();
-  } catch (error) {
-    log.error('Error in LuckyDrawScheduler => ', error);
-  }
-});
+export const runLuckDrawCronJobs = () => {
+  schedule(EVERY_5_MINUTE, async () => {
+    try {
+      console.log('addRewardsToLuckyDrawUsers');
+      console.log('addRewardsToLuckyDrawUsers');
+      console.log('addRewardsToLuckyDrawUsers');
+      console.log('addRewardsToLuckyDrawUsers');
+      console.log('addRewardsToLuckyDrawUsers');
+      await addRewardsToLuckyDrawUsers();
+    } catch (error) {
+      log.error('Error in LuckyDrawScheduler => ', error);
+    }
+  });
+};
