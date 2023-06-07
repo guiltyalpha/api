@@ -35,6 +35,7 @@ import { project as loyaltyPartnerProject } from './admin/loyalty/project';
 import { Logger } from '../helpers/dataDogLogger';
 import { v4 as uuidv4 } from 'uuid';
 import { createNamespace } from 'cls-hooked';
+import { verifyAccessToken } from '../services/entry/jwt';
 const session = createNamespace('cls-session');
 
 const dataDogLogger = new Logger();
@@ -48,12 +49,21 @@ router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
 
 router.use((req: any, _res, next) => {
-  session.run(() => {
-    const logTraceId = uuidv4();
-    session.set('logTraceId', logTraceId);
-    dataDogLogger.info(req, { logTraceId });
-    next();
-  });
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (token) {
+      const { investorId } = verifyAccessToken(token);
+      req.investorId = investorId;
+    }
+    session.run(() => {
+      const logTraceId = uuidv4();
+      session.set('logTraceId', logTraceId);
+      dataDogLogger.info(req, { logTraceId });
+      next();
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.get('/healthcheck', async (req, res, next) => {
@@ -121,4 +131,4 @@ api.use(twitter);
 api.use(loyaltyPartnerProject);
 api.use(quest);
 api.use(task);
-api.use(errorRequestHandler);
+router.use(errorRequestHandler);
