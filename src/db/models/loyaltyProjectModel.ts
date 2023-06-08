@@ -18,13 +18,15 @@ import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getCompleted() {
-    return getRepository(LoyaltyProject)
-      .createQueryBuilder('loyaltyProject')
-      // .where('loyaltyProject.claimingEndAt <= now()')
-      // .andWhere('COALESCE(loyaltyProject.body -> "scoreboardRewards" ->> "minTokensAmount", 0) > 0')
-      .where('loyaltyProject.endAt <= now()')
-      .andWhere('loyaltyProject.completed = :completed', { completed: false })
-      .getMany();
+    return (
+      getRepository(LoyaltyProject)
+        .createQueryBuilder('loyaltyProject')
+        // .where('loyaltyProject.claimingEndAt <= now()')
+        // .andWhere('COALESCE(loyaltyProject.body -> "scoreboardRewards" ->> "minTokensAmount", 0) > 0')
+        .where('loyaltyProject.endAt <= now()')
+        .andWhere('loyaltyProject.completed = :completed', { completed: false })
+        .getMany()
+    );
   }
 
   getById(id: number) {
@@ -40,6 +42,7 @@ class LoyaltyProjectModel {
     return getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
+      .leftJoinAndSelect('loyaltyProject.questProgresses', 'questProgresses')
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
       .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
       .getOneOrFail();

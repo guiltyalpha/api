@@ -286,6 +286,7 @@ export const getLoyaltyProject = async (
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
         loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
         projectInvestorInfo,
+        participants: loyaltyProject.questProgresses.length,
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -322,6 +323,7 @@ export const getLoyaltyProject = async (
       socialDescription: loyaltyProject.socialDescription,
       loyaltyTasks,
       projectInvestorInfo,
+      participants: loyaltyProject.questProgresses.length,
     };
 
     if (full) {
