@@ -70,31 +70,35 @@ const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId:
     return false;
   }
 
-  loyaltyProject?.body.luckyDrawRewards.rewards.map(async (reward) => {
-    reward.tokens.map(async (token) => {
-      await updateReferralProfile(investorId, token.amount).catch(
-        logError('Error in LuckyDraw Claim => updateReferralProfile => '),
-      );
+  await Promise.all(
+    loyaltyProject?.body.luckyDrawRewards.rewards.map(async (reward) => {
+      await Promise.all(
+        reward.tokens.map(async (token) => {
+          await updateReferralProfile(investorId, token.amount).catch(
+            logError('Error in LuckyDraw Claim => updateReferralProfile => '),
+          );
 
-      const tokenStorage = await updateTokensStorage(investorId, token.amount).catch(
-        logError('Error in LuckyDraw Claim => updateTokensStorage => '),
-      );
+          const tokenStorage = await updateTokensStorage(investorId, token.amount).catch(
+            logError('Error in LuckyDraw Claim => updateTokensStorage => '),
+          );
 
-      if (tokenStorage) {
-        await tokensStorageHistoryModel
-          .updateTokensHistory(
-            token.amount,
-            tokenStorage.id,
-            TokensStorageHistoryTypes.loyaltyProject,
-            loyaltyProject.id,
-          )
-          .catch(logError('Error in LuckyDraw Claim => updateTokensHistory => '));
-      }
-    });
-    await luckyDrawProgressModel
-      .setIsClaimed(luckyDrawProgress.id, investorId)
-      .catch(logError('Error in LuckyDraw Claim => setIsClaimed'));
-  });
+          if (tokenStorage) {
+            await tokensStorageHistoryModel
+              .updateTokensHistory(
+                token.amount,
+                tokenStorage.id,
+                TokensStorageHistoryTypes.loyaltyProject,
+                loyaltyProject.id,
+              )
+              .catch(logError('Error in LuckyDraw Claim => updateTokensHistory => '));
+          }
+        }),
+      );
+      await luckyDrawProgressModel
+        .setIsClaimed(luckyDrawProgress.id, investorId)
+        .catch(logError('Error in LuckyDraw Claim => setIsClaimed'));
+    }),
+  );
   return true;
 };
 
