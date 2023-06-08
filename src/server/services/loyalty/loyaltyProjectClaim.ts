@@ -72,25 +72,23 @@ const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId:
 
   loyaltyProject?.body.luckyDrawRewards.rewards.map(async (reward) => {
     reward.tokens.map(async (token) => {
-      if (token.token.symbol === constants.defaultAQtoken.symbol) {
-        await updateReferralProfile(investorId, token.amount).catch(
-          logError('Error in LuckyDraw Claim => updateReferralProfile => '),
-        );
+      await updateReferralProfile(investorId, token.amount).catch(
+        logError('Error in LuckyDraw Claim => updateReferralProfile => '),
+      );
 
-        const tokenStorage = await updateTokensStorage(investorId, token.amount).catch(
-          logError('Error in LuckyDraw Claim => updateTokensStorage => '),
-        );
+      const tokenStorage = await updateTokensStorage(investorId, token.amount).catch(
+        logError('Error in LuckyDraw Claim => updateTokensStorage => '),
+      );
 
-        if (tokenStorage) {
-          await tokensStorageHistoryModel
-            .updateTokensHistory(
-              token.amount,
-              tokenStorage.id,
-              TokensStorageHistoryTypes.loyaltyProject,
-              loyaltyProject.id,
-            )
-            .catch(logError('Error in LuckyDraw Claim => updateTokensHistory => '));
-        }
+      if (tokenStorage) {
+        await tokensStorageHistoryModel
+          .updateTokensHistory(
+            token.amount,
+            tokenStorage.id,
+            TokensStorageHistoryTypes.loyaltyProject,
+            loyaltyProject.id,
+          )
+          .catch(logError('Error in LuckyDraw Claim => updateTokensHistory => '));
       }
     });
     await luckyDrawProgressModel
