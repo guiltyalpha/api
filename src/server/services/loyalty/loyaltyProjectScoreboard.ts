@@ -40,6 +40,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
     scoreboard: [],
     page: page as number,
     pageSize: pageSize as number,
+    total: questProgresses.total,
   };
 
   questProgresses.results.forEach((aProgressRecord, index) => {
