@@ -176,13 +176,18 @@ export class QuestProgressModel {
     );
   }
 
-  getQuestProgressByInvestorIdAndMinTokenAmountWithRandom(loyaltyProjectId: number, minTokenAmount: number) {
+  getQuestProgressByInvestorIdAndMinTokenAmountWithRandom(
+    loyaltyProjectId: number,
+    minTokenAmount: number,
+    maxCount: number,
+  ) {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .leftJoinAndSelect('questProgress.investor', 'investor')
       .andWhere('questProgress.earnedPoints >= :minTokenAmount', { minTokenAmount })
       .orderBy('RAND()')
+      .take(maxCount)
       .getMany();
   }
 

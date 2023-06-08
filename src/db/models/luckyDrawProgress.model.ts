@@ -2,12 +2,17 @@ import { LuckyDrawProgress } from '../entity';
 import { getRepository, Repository } from 'typeorm';
 
 export class LuckyDrawProgressModel {
-  add(loyaltyProjectId: number, investorId: number) {
+  async add(loyaltyProjectId: number, investorId: number) {
     const repository: Repository<LuckyDrawProgress> = getRepository(LuckyDrawProgress);
-    const luckyDrawProgress = new LuckyDrawProgress();
-    luckyDrawProgress.investorId = investorId;
-    luckyDrawProgress.loyaltyProjectId = loyaltyProjectId;
-    return repository.save(luckyDrawProgress);
+    const luckyDrawProgress = await this.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProjectId);
+    if (luckyDrawProgress) {
+      return luckyDrawProgress;
+    }
+    const luckyDrawProgressData = new LuckyDrawProgress();
+    luckyDrawProgressData.investorId = investorId;
+    luckyDrawProgressData.loyaltyProjectId = loyaltyProjectId;
+
+    return repository.save(luckyDrawProgressData);
   }
 
   getByInvestorIdAndLoyaltyProjectId(investorId: number, loyaltyProjectId: number) {
@@ -19,6 +24,19 @@ export class LuckyDrawProgressModel {
   }
 
   async setIsClaimed(loyaltyProjectId: number, investorId: number) {
+    const repository: Repository<LuckyDrawProgress> = getRepository(LuckyDrawProgress);
+    const luckyDrawProgress = await repository.findOne({
+      investorId,
+      loyaltyProjectId,
+    });
+    if (luckyDrawProgress) {
+      luckyDrawProgress.isClaimed = true;
+      return await repository.save(luckyDrawProgress);
+    }
+    return null;
+  }
+
+  async setIsWinner(loyaltyProjectId: number, investorId: number) {
     const repository: Repository<LuckyDrawProgress> = getRepository(LuckyDrawProgress);
     const luckyDrawProgress = await repository.findOne({
       investorId,

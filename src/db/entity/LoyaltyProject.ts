@@ -6,6 +6,7 @@ import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { LoyaltyProjectBody, ProjectType } from '../types/interfaces/loyalty';
+import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 
 @Entity()
 export class LoyaltyProject {
@@ -143,4 +144,8 @@ export class LoyaltyProject {
   @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.loyaltyProjects)
   @JoinTable()
   partnerProjects!: PartnerProject[];
+
+  @OneToMany(() => LuckyDrawProgress, (qp) => qp.loyaltyProject)
+  @JoinTable()
+  luckyDrawProgress!: LuckyDrawProgress[];
 }
