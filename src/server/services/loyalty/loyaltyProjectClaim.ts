@@ -30,7 +30,7 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
   if (loyaltyProject.projectType === ProjectType.LuckyDraw) {
     const luckyDraw = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProject.id);
     if (!luckyDraw?.isClaimed) {
-      await claimLuckyDrawRewards(investorId, loyaltyProject.id);
+      await claimLuckyDrawRewards(loyaltyProject, investorId);
     }
     return true;
   }
@@ -61,18 +61,16 @@ const claimScoreBoard = async (loyaltyProject: LoyaltyProject, rewards: Rewards,
   return true;
 };
 
-const claimLuckyDrawRewards = async (investorId: number, loyaltyProjectId: number) => {
+const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId: number) => {
   const luckyDrawProgress = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(
     investorId,
-    loyaltyProjectId,
+    loyaltyProject.id,
   );
   if (!luckyDrawProgress) {
     return false;
   }
 
-  const project = await loyaltyProjectModel.getById(loyaltyProjectId);
-
-  project?.body.luckyDrawRewards.rewards.map(async (reward) => {
+  loyaltyProject?.body.luckyDrawRewards.rewards.map(async (reward) => {
     reward.tokens.map(async (token) => {
       if (token.token.symbol === constants.defaultAQtoken.symbol) {
         await updateReferralProfile(investorId, token.amount).catch(
@@ -85,7 +83,12 @@ const claimLuckyDrawRewards = async (investorId: number, loyaltyProjectId: numbe
 
         if (tokenStorage) {
           await tokensStorageHistoryModel
-            .updateTokensHistory(token.amount, tokenStorage.id, TokensStorageHistoryTypes.loyaltyProject, project.id)
+            .updateTokensHistory(
+              token.amount,
+              tokenStorage.id,
+              TokensStorageHistoryTypes.loyaltyProject,
+              loyaltyProject.id,
+            )
             .catch(logError('Error in LuckyDraw Claim => updateTokensHistory => '));
         }
       }
