@@ -310,6 +310,7 @@ export interface GetLoyaltyProject {
   projectInvestorInfo: StickyMenuInvestorInfo;
   fullRewards?: LoyaltyProjectScoreboardReward[];
   tokensAmount?: number;
+  participants?: number;
   // tasks: {
   //   total: number;
   //   done: number;

@@ -18,13 +18,15 @@ import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getCompleted() {
-    return getRepository(LoyaltyProject)
-      .createQueryBuilder('loyaltyProject')
-      // .where('loyaltyProject.claimingEndAt <= now()')
-      // .andWhere('COALESCE(loyaltyProject.body -> "scoreboardRewards" ->> "minTokensAmount", 0) > 0')
-      .where('loyaltyProject.endAt <= now()')
-      .andWhere('loyaltyProject.completed = :completed', { completed: false })
-      .getMany();
+    return (
+      getRepository(LoyaltyProject)
+        .createQueryBuilder('loyaltyProject')
+        // .where('loyaltyProject.claimingEndAt <= now()')
+        // .andWhere('COALESCE(loyaltyProject.body -> "scoreboardRewards" ->> "minTokensAmount", 0) > 0')
+        .where('loyaltyProject.endAt <= now()')
+        .andWhere('loyaltyProject.completed = :completed', { completed: false })
+        .getMany()
+    );
   }
 
   getById(id: number) {
@@ -36,13 +38,17 @@ class LoyaltyProjectModel {
       .getOne();
   }
 
-  getByLinkTitle(linkTitle: string) {
-    return getRepository(LoyaltyProject)
+  getByLinkTitle(linkTitle: string, joinQuestProgresses?: boolean) {
+    const query = getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
-      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-      .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
-      .getOneOrFail();
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects');
+
+    if (joinQuestProgresses) {
+      query.leftJoinAndSelect('loyaltyProject.questProgresses', 'questProgresses');
+    }
+
+    return query.where('loyaltyProject.linkTitle = :linkTitle', { linkTitle }).getOneOrFail();
   }
 
   getByLinkTitleShort(linkTitle: string) {

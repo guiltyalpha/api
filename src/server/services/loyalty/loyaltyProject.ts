@@ -254,7 +254,7 @@ export const getLoyaltyProject = async (
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle, true);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
 
     if (full && investorId) {
@@ -286,6 +286,7 @@ export const getLoyaltyProject = async (
         tasks: calculateProjectTasksCount(actualLoyaltyTasks, undefined),
         loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
         projectInvestorInfo,
+        participants: loyaltyProject.questProgresses.length,
       };
 
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -322,6 +323,7 @@ export const getLoyaltyProject = async (
       socialDescription: loyaltyProject.socialDescription,
       loyaltyTasks,
       projectInvestorInfo,
+      participants: loyaltyProject.questProgresses.length,
     };
 
     if (full) {
