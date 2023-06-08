@@ -34,6 +34,12 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
   return true;
 };
 
+export const claimLuckyDrawTokens = async (
+  loyaltyProjectsLinkTitle: string,
+  investorId: number,
+  rewards: Rewards,
+) => {};
+
 export const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number) => {
   const storage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
   return storage.length > 0;
