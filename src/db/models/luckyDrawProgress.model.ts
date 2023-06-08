@@ -35,19 +35,6 @@ export class LuckyDrawProgressModel {
     }
     return null;
   }
-
-  async setIsWinner(loyaltyProjectId: number, investorId: number) {
-    const repository: Repository<LuckyDrawProgress> = getRepository(LuckyDrawProgress);
-    const luckyDrawProgress = await repository.findOne({
-      investorId,
-      loyaltyProjectId,
-    });
-    if (luckyDrawProgress) {
-      luckyDrawProgress.isClaimed = true;
-      return await repository.save(luckyDrawProgress);
-    }
-    return null;
-  }
 }
 
 export const luckyDrawProgressModel = new LuckyDrawProgressModel();
