@@ -45,13 +45,15 @@ export class Logger {
     const logTraceId = session.get('logTraceId');
     const message = {
       logTraceId,
-      method: req.method,
-      url: req.originalUrl,
-      query: JSON.stringify(req.query, null, 2),
-      body: JSON.stringify(this.maskObjectValues(req.body)),
-      params: JSON.stringify(req.params, null, 2),
-      userAgent: req.headers ? req.headers['user-agent'] : undefined,
-      remoteAddress: req.ip,
+      request: {
+        method: req.method,
+        url: req.originalUrl,
+        query: JSON.stringify(req.query, null, 2),
+        body: JSON.stringify(this.maskObjectValues(req.body)),
+        params: JSON.stringify(req.params, null, 2),
+        userAgent: req.headers ? req.headers['user-agent'] : undefined,
+        remoteAddress: req.ip,
+      },
       investorId: req.investorId,
       ...additionalData,
     };
@@ -68,13 +70,15 @@ export class Logger {
     const logTraceId = session.get('logTraceId');
     const message = {
       logTraceId,
-      method: req.method,
-      url: req.originalUrl,
-      query: JSON.stringify(req.query, null, 2),
-      body: JSON.stringify(req.body, null, 2),
-      params: JSON.stringify(req.params, null, 2),
-      userAgent: req.headers ? req.headers['user-agent'] : undefined,
-      remoteAddress: req.ip,
+      request: {
+        method: req.method,
+        url: req.originalUrl,
+        query: JSON.stringify(req.query, null, 2),
+        body: JSON.stringify(req.body, null, 2),
+        params: JSON.stringify(req.params, null, 2),
+        userAgent: req.headers ? req.headers['user-agent'] : undefined,
+        remoteAddress: req.ip,
+      },
       investorId: req.investorId,
       ...additionalData,
     };
