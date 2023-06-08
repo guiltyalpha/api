@@ -30,12 +30,18 @@ export class BlockchainService {
   }
 
   @LogErrors(log)
-  async getERC20TokenBalanceOfWallet({ wallet, tokenAddress, chainId }: IGetTokenBalanceOfWallet): Promise<number> {
+  async getTokenBalanceOfWallet({ wallet, tokenAddress, chainId, isNft }: IGetTokenBalanceOfWallet): Promise<number> {
     const options: GetWalletTokenBalancesRequest = {
       chain: chainId,
       address: wallet,
       tokenAddresses: [tokenAddress],
     };
+
+    if (isNft) {
+      const nftBalance = await Moralis.EvmApi.nft.getWalletNFTs(options).then((res) => res.result);
+      if (!nftBalance.length) return 0;
+      return nftBalance.length;
+    }
 
     const tokenBalance = await Moralis.EvmApi.token.getWalletTokenBalances(options).then((res) => res.result);
     if (!tokenBalance.length) return 0;

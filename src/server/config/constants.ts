@@ -28,10 +28,11 @@ export const constants = {
   discord: {
     oauthTokenUrl: 'https://discord.com/api/oauth2/token',
     grandType: 'authorization_code',
+    refreshGrantType: 'refresh_token',
     getApiUrl: 'https://discord.com/api/',
   },
   telegram: {
-    getApiGetMembership: 'http://168.119.49.10:8080/getMembership',
+    getApiGetMembership: 'https://tg.pultik.xyz/getMembership',
   },
   defaultAQtoken: { symbol: 'AQ', name: 'AlphaQuest' },
   google: {

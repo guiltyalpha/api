@@ -981,12 +981,6 @@
 					"whitelisting": {
 						"type": "boolean"
 					},
-					"tokenAmountRewards": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
-						},
-						"type": "array"
-					},
 					"tokens": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
@@ -6357,7 +6351,7 @@
 						"type": "string",
 						"nullable": true
 					},
-					"tokensAmount": {
+					"minTokenAmount": {
 						"type": "number",
 						"format": "double"
 					},
@@ -10179,11 +10173,15 @@
 							"application/json": {
 								"schema": {
 									"properties": {
+										"message": {
+											"$ref": "#/components/schemas/LoyaltyProject"
+										},
 										"success": {
 											"type": "boolean"
 										}
 									},
 									"required": [
+										"message",
 										"success"
 									],
 									"type": "object"

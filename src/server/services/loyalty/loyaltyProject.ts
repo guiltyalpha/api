@@ -263,7 +263,7 @@ export const getLoyaltyProject = async (
 
       const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
       if (!partnerProject) throw new Error('Partner project not found');
-    } else if (!loyaltyProject.visible) throw new Error(`project doesn't exist`);
+    } // else if (!loyaltyProject.visible) throw new Error(`project doesn't exist`);
 
     const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
 

@@ -24,6 +24,10 @@ class QuestCompletedTasksModel {
       },
     });
   }
+
+  delete(id: number) {
+    return getRepository(QuestCompletedTasks).delete({ id });
+  }
 }
 
 export const questCompletedTasksModel = new QuestCompletedTasksModel();

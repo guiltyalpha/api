@@ -84,7 +84,7 @@ export class TaskProgressModel {
     investorId: number,
     loyaltyTask: LoyaltyTask,
     requestBody: any,
-  ): Promise<TaskProgress> {
+  ) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -126,14 +126,14 @@ export class TaskProgressModel {
         completedAt: taskProgress.completedAt ? taskProgress.completedAt : null,
         earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
-      return taskProgress;
+      return taskProgress.completedAt;
     }
 
     if (loyaltyTask.type === LoyaltyTaskType.Daily) {
       (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
     }
 
-    const taskProgressNew: any = await repository.save({
+    const newTaskProgress: any = await repository.save({
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
@@ -141,7 +141,7 @@ export class TaskProgressModel {
       earnedAdditionalPoints: subTask!.points,
     });
 
-    return await taskProgressNew;
+    return await newTaskProgress.completedAt;
   }
 
   getByInvestor(investorId): Promise<TaskProgress[] | undefined> {

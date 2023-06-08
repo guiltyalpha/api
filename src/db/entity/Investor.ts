@@ -12,7 +12,6 @@ import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterUser } from './TwitterUser';
-import { encrypt } from '../helpers';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
@@ -28,6 +27,7 @@ import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTask
 import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
 import { PartnerProject } from './PartnerProject';
+import { WalletUser } from './WalletUser';
 
 @Entity()
 export class Investor {
@@ -40,13 +40,6 @@ export class Investor {
     default: () => 'uuid_generate_v4()',
   })
   analytics_id!: string;
-
-  @Column('varchar', {
-    unique: true,
-    transformer: encrypt,
-    nullable: true,
-  })
-  wallet!: string | null;
 
   @Column('varchar', {
     unique: true,
@@ -104,6 +97,9 @@ export class Investor {
 
   @OneToOne(() => PhoneUser, (pu) => pu.investor, { onDelete: 'CASCADE' })
   phoneUser!: PhoneUser;
+
+  @OneToOne(() => WalletUser, (wu) => wu.investor, { onDelete: 'CASCADE' })
+  walletUser!: WalletUser | null;
 
   @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
   twoFactorAuth!: TwoFactorAuth;

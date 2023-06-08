@@ -6,6 +6,7 @@ import { Project } from '../db/entity/Project';
 import { Sale } from '../db/entity/Sale';
 import { getChain } from './services/chainId';
 import { callProjectContract, ContractMethod } from '../shared/services/contract';
+import { WalletUser } from '../db/entity';
 
 export const handleFinishedSale = async (saleId: number) => {
   try {
@@ -34,17 +35,22 @@ export const handleFinishedSale = async (saleId: number) => {
 
     await Promise.all(
       saleParticipants.map(async (wallet) => {
-        let investor = await getRepository(Investor).findOne({ where: { wallet: wallet.toLowerCase() } });
+        let investor = await getRepository(Investor).findOne({
+          where: { walletUser: { address: wallet.toLowerCase() } },
+        });
 
         if (!investor) {
           const newInvestor = new Investor();
 
-          newInvestor.wallet = wallet.toLowerCase();
+          const newWalletUser = new WalletUser();
+          newWalletUser.address = wallet.toLowerCase();
+
+          newInvestor.walletUser = newWalletUser;
 
           investor = await getRepository(Investor).save(newInvestor);
         }
 
-        if (!investor.wallet) return;
+        if (!investor.walletUser?.address) return;
 
         const participationAlreadyExist = await getRepository(Participation).findOne({
           where: { saleId, investorId: investor.id },
@@ -61,7 +67,7 @@ export const handleFinishedSale = async (saleId: number) => {
             method: ContractMethod.getTokenSaleParticipantInfo,
             params: {
               $1saleId: sale.id.toString(),
-              $2wallet: investor.wallet,
+              $2wallet: investor.walletUser.address,
             },
           },
           'call',
