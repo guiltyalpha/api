@@ -5,6 +5,7 @@ import { getConfig } from './config';
 import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { updateTrendingLoyaltyProjects } from './services/loyalty/loyaltyProjectTrending';
 import { getTweetIdsAndEnqueue, handleMessageFromTwitterService } from './services/twitterAnalyzer/twitterService';
+import { addRewardsToLuckyDrawUsers } from './services/loyalty/luckyDraw.service';
 
 const log = logger(__filename);
 
@@ -44,6 +45,14 @@ export const runCronJobs = () => {
       await getTweetIdsAndEnqueue();
     } catch (error) {
       log.error(error, 'happen error: getTweetIdsAndEnqueue');
+    }
+  });
+
+  schedule(EVERY_5_MINUTE, async () => {
+    try {
+      await addRewardsToLuckyDrawUsers();
+    } catch (e) {
+      log.error(e, 'happen error: addRewardsToLuckyDrawUsers');
     }
   });
 };
