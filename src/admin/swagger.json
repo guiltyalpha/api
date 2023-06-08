@@ -1926,6 +1926,12 @@
 							"$ref": "#/components/schemas/PartnerProject"
 						},
 						"type": "array"
+					},
+					"luckyDrawProgress": {
+						"items": {
+							"$ref": "#/components/schemas/LuckyDrawProgress"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1953,7 +1959,8 @@
 					"questProgresses",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
-					"partnerProjects"
+					"partnerProjects",
+					"luckyDrawProgress"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2828,6 +2835,51 @@
 					"projectDescription",
 					"socialDescription",
 					"loyaltyProjects"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LuckyDrawProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"isClaimed": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"id",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"updatedDate",
+					"createdDate",
+					"isClaimed"
 				],
 				"type": "object",
 				"additionalProperties": false

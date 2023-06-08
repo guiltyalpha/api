@@ -8,11 +8,10 @@ export class LuckyDrawProgressModel {
     if (luckyDrawProgress) {
       return luckyDrawProgress;
     }
-    const luckyDrawProgressData = new LuckyDrawProgress();
-    luckyDrawProgressData.investorId = investorId;
-    luckyDrawProgressData.loyaltyProjectId = loyaltyProjectId;
-
-    return repository.save(luckyDrawProgressData);
+    return repository.save({
+      investorId,
+      loyaltyProjectId,
+    });
   }
 
   getByInvestorIdAndLoyaltyProjectId(investorId: number, loyaltyProjectId: number) {

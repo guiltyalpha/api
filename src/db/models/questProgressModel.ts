@@ -184,9 +184,8 @@ export class QuestProgressModel {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
-      .leftJoinAndSelect('questProgress.investor', 'investor')
       .andWhere('questProgress.earnedPoints >= :minTokenAmount', { minTokenAmount })
-      .orderBy('RAND()')
+      .orderBy('RANDOM()')
       .take(maxCount)
       .getMany();
   }
