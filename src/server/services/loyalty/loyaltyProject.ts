@@ -379,6 +379,7 @@ export function getBaseProjectInfo(
     featured: loyaltyProject.featured,
     visible: loyaltyProject.visible,
     preview_img: loyaltyProject.preview_img,
+    projectType: loyaltyProject.projectType,
   };
 
   return project;
@@ -745,7 +746,7 @@ function getRewardsTable(rewards: LoyaltyProjectScoreboardReward[]): RewardTable
   return rewardTable;
 }
 
-function getRewardsCurrentPrizePool(
+export function getRewardsCurrentPrizePool(
   loyaltyProject: LoyaltyProject,
   currentPlace: number,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],

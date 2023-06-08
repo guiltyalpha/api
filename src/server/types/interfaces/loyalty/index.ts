@@ -271,6 +271,7 @@ export interface GetLoyaltyProjectShort {
   visible: boolean;
   featured: boolean;
   preview_img: string | null;
+  projectType: ProjectType;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
