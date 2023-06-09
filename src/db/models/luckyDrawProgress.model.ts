@@ -14,6 +14,12 @@ export class LuckyDrawProgressModel {
     });
   }
 
+  async getCountOfLuckyDrawProgressByLoyaltyProjectId(loyaltyProjectId: number) {
+    return await getRepository(LuckyDrawProgress).find({
+      loyaltyProjectId,
+    });
+  }
+
   getByInvestorIdAndLoyaltyProjectId(investorId: number, loyaltyProjectId: number) {
     const repository: Repository<LuckyDrawProgress> = getRepository(LuckyDrawProgress);
     return repository.findOne({

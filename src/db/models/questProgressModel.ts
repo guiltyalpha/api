@@ -180,11 +180,13 @@ export class QuestProgressModel {
     loyaltyProjectId: number,
     minTokenAmount: number,
     maxCount: number,
+    excludedInvestorIds: number[],
   ) {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
       .andWhere('questProgress.earnedPoints >= :minTokenAmount', { minTokenAmount })
+      .andWhere('questProgress.investorId NOT IN (:...excludedInvestorIds)', { excludedInvestorIds })
       .orderBy('RANDOM()')
       .take(maxCount)
       .getMany();
