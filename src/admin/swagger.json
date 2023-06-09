@@ -1029,6 +1029,10 @@
 					},
 					"luckyDrawRewards": {
 						"properties": {
+							"luckyDrawThreshold": {
+								"type": "number",
+								"format": "double"
+							},
 							"eligibleUsersCount": {
 								"type": "number",
 								"format": "double"
@@ -1045,6 +1049,7 @@
 							}
 						},
 						"required": [
+							"luckyDrawThreshold",
 							"eligibleUsersCount",
 							"minTokenAmount",
 							"rewards"
@@ -1059,7 +1064,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ProjectType": {
+			"QuestType": {
 				"enum": [
 					"scoreboard",
 					"luckyDraw"
@@ -1889,7 +1894,7 @@
 						"$ref": "#/components/schemas/LoyaltyProjectBody"
 					},
 					"projectType": {
-						"$ref": "#/components/schemas/ProjectType"
+						"$ref": "#/components/schemas/QuestType"
 					},
 					"loyaltyTasks": {
 						"items": {
@@ -4063,6 +4068,13 @@
 				},
 				"type": "object",
 				"additionalProperties": false
+			},
+			"ProjectType": {
+				"enum": [
+					"IDO",
+					"INO"
+				],
+				"type": "string"
 			},
 			"CreateSocialTaskDto": {
 				"properties": {
@@ -6405,7 +6417,15 @@
 						"type": "string"
 					},
 					"projectType": {
-						"$ref": "#/components/schemas/ProjectType"
+						"$ref": "#/components/schemas/QuestType"
+					},
+					"eligibleUsersCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"luckyDrawThreshold": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -6491,7 +6511,7 @@
 						"type": "array"
 					},
 					"projectType": {
-						"$ref": "#/components/schemas/ProjectType"
+						"$ref": "#/components/schemas/QuestType"
 					}
 				},
 				"type": "object",

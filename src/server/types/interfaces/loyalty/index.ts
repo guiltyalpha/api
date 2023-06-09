@@ -271,7 +271,7 @@ export interface GetLoyaltyProjectShort {
   visible: boolean;
   featured: boolean;
   preview_img: string | null;
-  projectType: ProjectType;
+  projectType: QuestType;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
@@ -382,7 +382,7 @@ export interface LoyaltyProjectTokenAmountReward {
   rewardId?: number;
 }
 
-export enum ProjectType {
+export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
 }

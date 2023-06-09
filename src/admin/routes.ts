@@ -368,12 +368,12 @@ const models: TsoaRoute.Models = {
         "properties": {
             "minTokenAmount": {"dataType":"double"},
             "scoreboardRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
-            "luckyDrawRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"eligibleUsersCount":{"dataType":"double","required":true},"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
+            "luckyDrawRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"luckyDrawThreshold":{"dataType":"double","required":true},"eligibleUsersCount":{"dataType":"double","required":true},"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ProjectType": {
+    "QuestType": {
         "dataType": "refEnum",
         "enums": ["scoreboard","luckyDraw"],
     },
@@ -700,7 +700,7 @@ const models: TsoaRoute.Models = {
             "preview_img": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "visible": {"dataType":"boolean","required":true},
             "body": {"ref":"LoyaltyProjectBody","required":true},
-            "projectType": {"ref":"ProjectType","required":true},
+            "projectType": {"ref":"QuestType","required":true},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyTask"}},
             "loyaltyProjectProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectProgress"},"required":true},
             "questProgresses": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestProgress"},"required":true},
@@ -1407,6 +1407,11 @@ const models: TsoaRoute.Models = {
             "priorityNumber": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ProjectType": {
+        "dataType": "refEnum",
+        "enums": ["IDO","INO"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateSocialTaskDto": {
@@ -2236,7 +2241,9 @@ const models: TsoaRoute.Models = {
             "visible": {"dataType":"boolean"},
             "featured": {"dataType":"boolean"},
             "preview_img": {"dataType":"string"},
-            "projectType": {"ref":"ProjectType"},
+            "projectType": {"ref":"QuestType"},
+            "eligibleUsersCount": {"dataType":"double"},
+            "luckyDrawThreshold": {"dataType":"double"},
         },
         "additionalProperties": false,
     },
@@ -2259,7 +2266,7 @@ const models: TsoaRoute.Models = {
             "partnerIds": {"dataType":"array","array":{"dataType":"double"}},
             "scoreboardRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
             "luckyDrawRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
-            "projectType": {"ref":"ProjectType"},
+            "projectType": {"ref":"QuestType"},
         },
         "additionalProperties": false,
     },

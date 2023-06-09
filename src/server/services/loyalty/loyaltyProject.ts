@@ -50,7 +50,7 @@ import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
-import { ProjectType } from '../../../db/types/interfaces/loyalty';
+import { QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 
 const log = logger(__filename);
@@ -68,7 +68,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.endAt = data.endAt;
   project.visible = false;
   project.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
-  project.projectType = data.projectType ?? ProjectType.Scoreboard;
+  project.projectType = data.projectType ?? QuestType.Scoreboard;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -89,11 +89,11 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards:
-      data.projectType === ProjectType.LuckyDraw
+      data.projectType === QuestType.LuckyDraw
         ? savedProject.body.luckyDrawRewards
         : savedProject.body.scoreboardRewards,
     tokensAmount:
-      data.projectType === ProjectType.LuckyDraw
+      data.projectType === QuestType.LuckyDraw
         ? savedProject.body.luckyDrawRewards.minTokenAmount
         : savedProject.body.scoreboardRewards.minTokenAmount,
   };
@@ -509,7 +509,7 @@ async function generateInvestorInfo(
   }
 
   const currentPrizePool =
-    loyaltyProject.projectType === ProjectType.LuckyDraw
+    loyaltyProject.projectType === QuestType.LuckyDraw
       ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
       : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
 

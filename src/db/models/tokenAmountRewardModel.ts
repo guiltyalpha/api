@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
-import { LoyaltyProjectScoreboardReward, ProjectType } from '../types/interfaces/loyalty';
+import { LoyaltyProjectScoreboardReward, QuestType } from '../types/interfaces/loyalty';
 
 class TokenAmountRewardModel {
   async createInLoyaltyProject(tokenAmountReward, rewardId: number, loyaltyProjectId: number) {
@@ -10,9 +10,9 @@ class TokenAmountRewardModel {
     if (!project) throw new Error(`Loyalty project with id ${loyaltyProjectId} doesn't exist`);
 
     let reward: LoyaltyProjectScoreboardReward | null | undefined = null;
-    if (project.projectType === ProjectType.Scoreboard) {
+    if (project.projectType === QuestType.Scoreboard) {
       reward = await project.body.scoreboardRewards.rewards.find((p) => p.id === rewardId);
-    } else if (project.projectType === ProjectType.LuckyDraw) {
+    } else if (project.projectType === QuestType.LuckyDraw) {
       reward = await project.body.luckyDrawRewards.rewards.find((p) => p.id === rewardId);
     }
 

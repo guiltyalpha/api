@@ -7,7 +7,7 @@ import { updateTokensStorage } from '../tokenStorage';
 import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
 import { TokensStorageHistoryTypes } from '../../types/interfaces';
 
-import { ProjectType, Rewards } from '../../types/interfaces/loyalty';
+import { QuestType, Rewards } from '../../types/interfaces/loyalty';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 import { loyaltyProjectTokensEarnRuleModel, questProgressModel } from '../../../db/models';
@@ -23,11 +23,11 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   const rewards =
-    loyaltyProject.projectType === ProjectType.LuckyDraw
+    loyaltyProject.projectType === QuestType.LuckyDraw
       ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
       : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
 
-  if (loyaltyProject.projectType === ProjectType.LuckyDraw) {
+  if (loyaltyProject.projectType === QuestType.LuckyDraw) {
     const luckyDraw = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProject.id);
     if (!luckyDraw?.isClaimed) {
       await claimLuckyDrawRewards(loyaltyProject, investorId);

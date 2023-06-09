@@ -9,7 +9,7 @@ import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
 import { Logger } from '../../helpers/dataDogLogger';
-import { ProjectType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../types/interfaces/loyalty';
 const dataDogLogger = new Logger();
 export const loyaltyProject = Router();
 

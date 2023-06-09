@@ -1,14 +1,14 @@
 import { loyaltyProjectModel, questProgressModel } from '../../../db/models';
-import { ProjectType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../types/interfaces/loyalty';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 
 export const addWinnersToLuckyDraw = async () => {
-  const projects = await loyaltyProjectModel.getProjectsByType(ProjectType.LuckyDraw);
+  const projects = await loyaltyProjectModel.getProjectsByType(QuestType.LuckyDraw);
   projects.map(async (project) => {
-    const { minTokenAmount, eligibleUsersCount } = project.body.luckyDrawRewards;
+    const { luckyDrawThreshold, eligibleUsersCount } = project.body.luckyDrawRewards;
     const questProgresses = await questProgressModel.getQuestProgressByInvestorIdAndMinTokenAmountWithRandom(
       project.id,
-      minTokenAmount,
+      luckyDrawThreshold,
       eligibleUsersCount,
     );
     questProgresses.map(async (questProgress) => {

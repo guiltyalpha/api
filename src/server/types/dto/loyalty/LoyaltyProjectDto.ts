@@ -1,6 +1,6 @@
 import { IsArray, IsBoolean, IsDateString, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
-import { ProjectType } from '../../interfaces/loyalty';
+import { QuestType } from '../../interfaces/loyalty';
 
 export class CreateLoyaltyProjectDto {
   @IsString()
@@ -35,8 +35,8 @@ export class CreateLoyaltyProjectDto {
   previewImage?: string;
 
   @IsOptional()
-  @IsEnum(ProjectType)
-  projectType?: ProjectType;
+  @IsEnum(QuestType)
+  projectType?: QuestType;
 }
 
 export class UpdateLoyaltyProjectDto {
@@ -85,6 +85,6 @@ export class UpdateLoyaltyProjectDto {
   tokensAmount?: number;
 
   @IsOptional()
-  @IsEnum(ProjectType)
-  projectType?: ProjectType;
+  @IsEnum(QuestType)
+  projectType?: QuestType;
 }

@@ -45,6 +45,7 @@ export interface LoyaltyProjectBody {
     rewards: LoyaltyProjectScoreboardReward[];
     minTokenAmount: number;
     eligibleUsersCount: number;
+    luckyDrawThreshold: number;
   };
 }
 
@@ -65,7 +66,7 @@ export interface LoyaltyProjectTokenAmountReward {
   rewardId?: number;
 }
 
-export enum ProjectType {
+export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
 }

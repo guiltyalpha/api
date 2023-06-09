@@ -1,9 +1,9 @@
 import { LoyaltyProject } from '../../db/entity';
-import { ProjectType } from '../../db/types/interfaces/loyalty';
+import { QuestType } from '../../db/types/interfaces/loyalty';
 
 export const getRewardByProject = (project: LoyaltyProject) =>
-  project.projectType === ProjectType.LuckyDraw ? project.body.luckyDrawRewards : project.body.scoreboardRewards;
+  project.projectType === QuestType.LuckyDraw ? project.body.luckyDrawRewards : project.body.scoreboardRewards;
 
 
 export const getRewardKeyFromOfRewardBody = (loyaltyProject: LoyaltyProject) =>
-  loyaltyProject.projectType === ProjectType.LuckyDraw ? 'luckyDrawRewards' : 'scoreboardRewards';
+  loyaltyProject.projectType === QuestType.LuckyDraw ? 'luckyDrawRewards' : 'scoreboardRewards';

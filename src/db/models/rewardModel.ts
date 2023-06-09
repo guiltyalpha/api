@@ -1,6 +1,6 @@
 import { getRepository, Repository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
-import { LoyaltyProjectScoreboardReward, ProjectType } from '../types/interfaces/loyalty';
+import { LoyaltyProjectScoreboardReward, QuestType } from '../types/interfaces/loyalty';
 
 class RewardModel {
   async createRewardsByProjectIdToLoyaltyProject(reward, loyaltyProjectId) {
@@ -8,14 +8,14 @@ class RewardModel {
     const loyaltyProject = await repository.findOne({ id: loyaltyProjectId });
     const computeId = () => {
       const rewards =
-        loyaltyProject?.projectType === ProjectType.LuckyDraw
+        loyaltyProject?.projectType === QuestType.LuckyDraw
           ? loyaltyProject?.body.luckyDrawRewards.rewards
           : (loyaltyProject?.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[]);
       const lastReward = rewards[rewards.length - 1];
       return lastReward ? lastReward.id + 1 : 1;
     };
 
-    if (loyaltyProject?.projectType === ProjectType.LuckyDraw) {
+    if (loyaltyProject?.projectType === QuestType.LuckyDraw) {
       loyaltyProject?.body.luckyDrawRewards.rewards.push({
         ...reward,
         id: computeId(),
@@ -32,7 +32,7 @@ class RewardModel {
     await repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
 
     const rewards =
-      loyaltyProject?.projectType === ProjectType.LuckyDraw
+      loyaltyProject?.projectType === QuestType.LuckyDraw
         ? loyaltyProject?.body.luckyDrawRewards.rewards
         : (loyaltyProject?.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[]);
     return rewards[rewards.length - 1];
@@ -44,9 +44,9 @@ class RewardModel {
 
     if (!loyaltyProject) throw new Error(`Project with id ${loyaltyProjectId} doesn't exist`);
 
-    if (loyaltyProject.projectType === ProjectType.Scoreboard) {
+    if (loyaltyProject.projectType === QuestType.Scoreboard) {
       loyaltyProject.body.scoreboardRewards.rewards = [];
-    } else if (loyaltyProject.projectType === ProjectType.LuckyDraw) {
+    } else if (loyaltyProject.projectType === QuestType.LuckyDraw) {
       loyaltyProject.body.luckyDrawRewards.rewards = [];
     }
     return repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
@@ -56,7 +56,7 @@ class RewardModel {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
     const loyaltyProject = await repository.findOne(loyaltyProjectId);
     if (!loyaltyProject) throw new Error(`Project with id ${loyaltyProjectId} doesn't exist`);
-    return loyaltyProject.projectType === ProjectType.LuckyDraw
+    return loyaltyProject.projectType === QuestType.LuckyDraw
       ? loyaltyProject.body.luckyDrawRewards
       : loyaltyProject.body.scoreboardRewards;
   }

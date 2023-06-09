@@ -1,7 +1,7 @@
 import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
-import { LoyaltyProjectsScoreboardResponse, ProjectType } from '../../types/interfaces/loyalty';
+import { LoyaltyProjectsScoreboardResponse, QuestType } from '../../types/interfaces/loyalty';
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
 
 export const getLoyaltyProjectsScoreboard = async (
@@ -44,7 +44,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
   };
 
   questProgresses.results.forEach((aProgressRecord, index) => {
-    if (loyaltyProject.projectType === ProjectType.LuckyDraw) {
+    if (loyaltyProject.projectType === QuestType.LuckyDraw) {
       response.scoreboard.push({
         id: aProgressRecord.id,
         place: index + 1,
@@ -54,7 +54,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
             ? walletShortener(aProgressRecord.investor.walletUser.address)
             : `default_${aProgressRecord.investor.id}`),
         earnedPoints: aProgressRecord.earnedPoints,
-        eligible: loyaltyProject.body.luckyDrawRewards.minTokenAmount >= aProgressRecord.earnedPoints,
+        eligible: loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold >= aProgressRecord.earnedPoints,
       });
     } else {
       response.scoreboard.push({

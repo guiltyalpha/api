@@ -3,7 +3,7 @@ import { rewardModel, tokenAmountModel, tokenModel } from '../../../db/models';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import * as correlator from 'correlation-id';
 import { logger } from '../logger';
-import { ProjectType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../types/interfaces/loyalty';
 
 const log = logger(__filename);
 

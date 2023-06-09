@@ -14,7 +14,7 @@ import {
   paginate,
   sort,
 } from '../helpers/loyaltyProjectFilters';
-import { LoyaltyProjectFilterOptions, ProjectType } from '../types/interfaces/loyalty';
+import { LoyaltyProjectFilterOptions, QuestType } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getCompleted() {
@@ -148,7 +148,7 @@ class LoyaltyProjectModel {
     });
   }
 
-  getProjectsByType(projectType: ProjectType) {
+  getProjectsByType(projectType: QuestType) {
     return getRepository(LoyaltyProject).find({
       where: {
         projectType,

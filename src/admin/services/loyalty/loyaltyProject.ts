@@ -5,7 +5,7 @@ import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 import { createOrReplaceRewards, createRewards } from './rewards';
-import { ProjectType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../types/interfaces/loyalty';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
@@ -27,7 +27,8 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     luckyDrawRewards: {
       rewards: (data.luckyDrawRewards as any) || [],
       minTokenAmount: data.tokensAmount || 0,
-      eligibleUsersCount: 0,
+      eligibleUsersCount: data.eligibleUsersCount || 0,
+      luckyDrawThreshold: data.luckyDrawThreshold || 0,
     },
   };
 
@@ -132,7 +133,7 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
 
   if (dataDto.minTokenAmount || dataDto.minTokenAmount === 0) {
     updatedProject.body[
-      (dataDto.projectType ?? loyaltyProject.projectType) === ProjectType.Scoreboard
+      (dataDto.projectType ?? loyaltyProject.projectType) === QuestType.Scoreboard
         ? 'scoreboardRewards'
         : 'luckyDrawRewards'
     ].minTokenAmount = dataDto.minTokenAmount;
