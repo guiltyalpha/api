@@ -25,11 +25,15 @@ export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
       if (existedWalletUser.investor.twoFactorAuth?.confirmed) {
         return generate2FAEntryResponse(
           existedWalletUser.investorId,
-          existedWalletUser.address,
+          hideWallet(existedWalletUser.address),
           existedWalletUser.investor.twoFactorAuth.phoneNumber,
         );
       }
-      return generateEntryResponse(existedWalletUser.investorId, EntryFlowEnum.Login, existedWalletUser.address);
+      return generateEntryResponse(
+        existedWalletUser.investorId,
+        EntryFlowEnum.Login,
+        hideWallet(existedWalletUser.address),
+      );
     }
   }
 

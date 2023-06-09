@@ -38,13 +38,17 @@ class LoyaltyProjectModel {
       .getOne();
   }
 
-  getByLinkTitle(linkTitle: string) {
-    return getRepository(LoyaltyProject)
+  getByLinkTitle(linkTitle: string, joinQuestProgresses?: boolean) {
+    const query = getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
-      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-      .where('loyaltyProject.linkTitle = :linkTitle', { linkTitle })
-      .getOneOrFail();
+      .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects');
+
+    if (joinQuestProgresses) {
+      query.leftJoinAndSelect('loyaltyProject.questProgresses', 'questProgresses');
+    }
+
+    return query.where('loyaltyProject.linkTitle = :linkTitle', { linkTitle }).getOneOrFail();
   }
 
   getByLinkTitleShort(linkTitle: string) {
