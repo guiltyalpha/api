@@ -47,16 +47,16 @@ const claimScoreBoard = async (loyaltyProject: LoyaltyProject, rewards: Rewards,
     return token.symbol === constants.defaultAQtoken.symbol;
   }) || { amount: 0 };
   if (!alreadyClaimed && aqTokenReward) {
-    await updateReferralProfile(investorId, aqTokenReward.amount);
-
-    const tokenStorage = await updateTokensStorage(investorId, aqTokenReward.amount);
-
-    await tokensStorageHistoryModel.updateTokensHistory(
-      aqTokenReward.amount,
-      tokenStorage.id,
-      TokensStorageHistoryTypes.loyaltyProject,
-      loyaltyProject.id,
-    );
+    await updateReferralProfile(investorId, aqTokenReward.amount)
+      .then(() => updateTokensStorage(investorId, aqTokenReward.amount))
+      .then((tokenStorage) =>
+        tokensStorageHistoryModel.updateTokensHistory(
+          aqTokenReward.amount,
+          tokenStorage.id,
+          TokensStorageHistoryTypes.loyaltyProject,
+          loyaltyProject.id,
+        ),
+      );
   }
   return true;
 };
@@ -74,24 +74,16 @@ const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId:
     loyaltyProject?.body.luckyDrawRewards.rewards.map(async (reward) => {
       await Promise.all(
         reward.tokens.map(async (token) => {
-          await updateReferralProfile(investorId, token.amount).catch(
-            logError('Error in LuckyDraw Claim => updateReferralProfile => '),
-          );
-
-          const tokenStorage = await updateTokensStorage(investorId, token.amount).catch(
-            logError('Error in LuckyDraw Claim => updateTokensStorage => '),
-          );
-
-          if (tokenStorage) {
-            await tokensStorageHistoryModel
-              .updateTokensHistory(
+          await updateReferralProfile(investorId, token.amount)
+            .then(() => updateTokensStorage(investorId, token.amount))
+            .then((tokenStorage) =>
+              tokensStorageHistoryModel.updateTokensHistory(
                 token.amount,
                 tokenStorage.id,
                 TokensStorageHistoryTypes.loyaltyProject,
                 loyaltyProject.id,
-              )
-              .catch(logError('Error in LuckyDraw Claim => updateTokensHistory => '));
-          }
+              ),
+            );
         }),
       );
       await luckyDrawProgressModel

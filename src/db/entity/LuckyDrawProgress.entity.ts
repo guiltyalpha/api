@@ -4,6 +4,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -15,13 +16,13 @@ export class LuckyDrawProgress {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
+  @OneToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   loyaltyProject!: LoyaltyProject;
   @Column({ nullable: false })
   loyaltyProjectId!: number;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @OneToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   investor!: Investor;
   @Column({ nullable: false })
