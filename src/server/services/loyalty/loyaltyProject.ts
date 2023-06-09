@@ -114,6 +114,10 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     ...data,
     body: {
       ...loyaltyProject.body,
+      minTokenAmount:
+        data.tokensAmount || data.tokensAmount === 0
+          ? data.tokensAmount
+          : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
     },
   } as LoyaltyProject;
 
@@ -134,7 +138,6 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards: savedProject.body.scoreboardRewards,
-    tokensAmount: savedProject.body.scoreboardRewards.minTokenAmount,
   };
 };
 
@@ -194,7 +197,6 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
     projectDescription: loyaltyProject.projectDescription,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
     fullRewards: getRewardByProject(loyaltyProject),
-    tokensAmount: getRewardByProject(loyaltyProject).minTokenAmount,
   };
 };
 
@@ -336,8 +338,7 @@ export const getLoyaltyProject = async (
     };
 
     if (full) {
-      response.fullRewards = getRewardByProject(loyaltyProject).rewards;
-      response.tokensAmount = getRewardByProject(loyaltyProject).minTokenAmount;
+      response.fullRewards = getRewardByProject(loyaltyProject);
     }
 
     return response;
