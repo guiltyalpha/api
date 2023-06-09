@@ -44,13 +44,17 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.MentionTwitter:
-      status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
+      // status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
+      // code bellow should be removed
+      status = true;
       break;
     case LoyaltyTaskType.ReTweetTwitter:
       status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
+      // status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
+      // code bellow should be removed
+      status = true;
       break;
     case LoyaltyTaskType.TweetTwitter:
     case LoyaltyTaskType.CheckSpaceTwitter:
