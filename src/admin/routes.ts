@@ -2267,6 +2267,8 @@ const models: TsoaRoute.Models = {
             "scoreboardRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
             "luckyDrawRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
             "projectType": {"ref":"QuestType"},
+            "luckyDrawThreshold": {"dataType":"double"},
+            "eligibleUsersCount": {"dataType":"double"},
         },
         "additionalProperties": false,
     },

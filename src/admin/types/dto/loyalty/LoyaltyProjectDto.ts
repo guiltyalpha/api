@@ -103,12 +103,12 @@ export class UpdateLoyaltyProjectDto {
   linkTitle?: string | null;
   title?: string;
   partnerIds?: number[];
-  @IsOptional()
-  @IsArray()
   scoreboardRewards?: CreateOrReplaceRewardsDto[];
 
-  @IsOptional()
-  @IsArray()
   luckyDrawRewards?: CreateOrReplaceRewardsDto[];
   projectType?: QuestType;
+
+  luckyDrawThreshold?: number;
+
+  eligibleUsersCount?: number;
 }

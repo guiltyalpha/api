@@ -131,6 +131,16 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
 
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
 
+  if (dataDto.luckyDrawThreshold || dataDto.luckyDrawThreshold === 0) {
+    updatedProject.body.luckyDrawRewards.luckyDrawThreshold = dataDto.luckyDrawThreshold;
+    delete dataDto.luckyDrawThreshold;
+  }
+
+  if (dataDto.eligibleUsersCount || dataDto.eligibleUsersCount === 0) {
+    updatedProject.body.luckyDrawRewards.eligibleUsersCount = dataDto.eligibleUsersCount;
+    delete dataDto.eligibleUsersCount;
+  }
+
   if (dataDto.minTokenAmount || dataDto.minTokenAmount === 0) {
     updatedProject.body[
       (dataDto.projectType ?? loyaltyProject.projectType) === QuestType.Scoreboard

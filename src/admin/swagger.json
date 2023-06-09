@@ -6512,6 +6512,14 @@
 					},
 					"projectType": {
 						"$ref": "#/components/schemas/QuestType"
+					},
+					"luckyDrawThreshold": {
+						"type": "number",
+						"format": "double"
+					},
+					"eligibleUsersCount": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"type": "object",
