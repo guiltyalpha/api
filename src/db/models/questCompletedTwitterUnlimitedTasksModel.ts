@@ -49,6 +49,14 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
   }
 
+  getOneByLoyaltyTaskId(loyaltyTaskId: number) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
+      where: {
+        loyaltyTaskId,
+      },
+    });
+  }
+
   getForChecking() {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).find({
       where: {
