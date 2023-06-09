@@ -44,6 +44,7 @@ export interface LoyaltyProjectBody {
   luckyDrawRewards: {
     rewards: LoyaltyProjectScoreboardReward[];
     minTokenAmount: number;
+    eligibleUsersCount: number;
   };
 }
 

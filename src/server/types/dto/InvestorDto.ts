@@ -45,9 +45,9 @@ export interface ResponseInvestorProfileDto {
     referralCode: string;
   } | null;
   questInfo: {
-    questProfit: number,
-    completedQuests: CompletedQuest[],
-    completedTasksNumber: number
+    questProfit: number;
+    completedQuests: CompletedQuest[];
+    completedTasksNumber: number;
   };
   security: {
     twoFactorAuth: boolean;

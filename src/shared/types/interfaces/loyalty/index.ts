@@ -22,8 +22,9 @@ import {
   NFTTaskBody,
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
-  NativeHolderTaskBody, DailyTaskBody
-} from "./tasks";
+  NativeHolderTaskBody,
+  DailyTaskBody,
+} from './tasks';
 import { IPagination } from '../common/common.types';
 
 export enum LoyaltyTaskType {

@@ -51,6 +51,7 @@ import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
 import { ProjectType } from '../../../db/types/interfaces/loyalty';
+import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 
 const log = logger(__filename);
 
@@ -378,6 +379,7 @@ export function getBaseProjectInfo(
     featured: loyaltyProject.featured,
     visible: loyaltyProject.visible,
     preview_img: loyaltyProject.preview_img,
+    projectType: loyaltyProject.projectType,
   };
 
   return project;
@@ -504,11 +506,10 @@ async function generateInvestorInfo(
     investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
   }
 
-  const currentPrizePool = getRewardsCurrentPrizePool(
-    loyaltyProject,
-    investorProgress.place,
-    loyaltyProjectTokensEarnRules,
-  );
+  const currentPrizePool =
+    loyaltyProject.projectType === ProjectType.LuckyDraw
+      ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
+      : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
 
   const nextPrizePool = { pointsToNextLevel: '', rewards: '' };
 
@@ -745,7 +746,7 @@ function getRewardsTable(rewards: LoyaltyProjectScoreboardReward[]): RewardTable
   return rewardTable;
 }
 
-function getRewardsCurrentPrizePool(
+export function getRewardsCurrentPrizePool(
   loyaltyProject: LoyaltyProject,
   currentPlace: number,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],

@@ -80,9 +80,7 @@ loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     if (!investorId) throw new Error('no investor');
 
-    const rewards = await bodyValidator(ClaimDto, req.body);
-
-    const claimed = await claimAQTokens(projectLinkTitle, investorId, rewards);
+    const claimed = await claimAQTokens(projectLinkTitle, investorId);
     dataDogLogger.info(req, { success: claimed });
     res.send({ success: claimed });
   } catch (err) {

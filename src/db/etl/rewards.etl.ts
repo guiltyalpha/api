@@ -23,6 +23,7 @@ export class RewardsEtl {
     jsonBody.luckyDrawRewards = {
       rewards: jsonBody.luckyDrawRewards ? jsonBody.luckyDrawRewards.rewards : [],
       minTokenAmount: jsonBody.luckyDrawRewards ? jsonBody.luckyDrawRewards.minTokenAmount : 0,
+      eligibleUsersCount: 0,
     };
 
     if (jsonBody.minTokenAmount) delete jsonBody.minTokenAmount;

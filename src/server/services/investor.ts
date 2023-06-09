@@ -3,11 +3,7 @@ import { logger } from './logger';
 import { isAddress } from 'web3-utils';
 import { sign, verify } from 'jsonwebtoken';
 
-import {
-  NumberDictionary,
-  starWars,
-  uniqueNamesGenerator
-} from 'unique-names-generator';
+import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 
 import { Investor } from '../../db/entity/';
 import {
@@ -15,7 +11,8 @@ import {
   investorModel,
   tokensStorageModel,
   taskProgressModel,
-  questCompletedOnChainTasksModel
+  questCompletedOnChainTasksModel,
+  walletUserModel,
 } from '../../db/models/';
 
 import {
@@ -30,13 +27,7 @@ import { confirmingVerificationCode } from './2fa';
 
 import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import {
-  createReferralProfile,
-  claimProfit,
-  getReferralProfile,
-  getReferrerCode,
-} from './referral/referralProfile';
-
+import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
@@ -58,7 +49,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
 
   return {
     analytics_id: investor.analytics_id,
-    wallet: investor.wallet || null,
+    wallet: investor.walletUser?.address || null,
     currentLevel,
     activeQuests: calculateActiveQuests(investor.questProgresses),
     totalQuests: calculateTotalQuests(investor.questProgresses),
@@ -80,9 +71,9 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   } catch (e) {
     $log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
     referralInfo = {
-      'referralProfit': 0,
-      'claimableReferralProfit': 0,
-      'referralCode': 'NO-CODE'
+      referralProfit: 0,
+      claimableReferralProfit: 0,
+      referralCode: 'NO-CODE',
     };
   }
 
@@ -96,7 +87,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   }
   completedQuests = completedQuests.sort((a, b) => b.amount - a.amount);
 
-  let completedTasks = await taskProgressModel.getByInvestor(investorId) || [];
+  const completedTasks = (await taskProgressModel.getByInvestor(investorId)) || [];
 
   return {
     canBeReferral: canBeReferral(investor.createdAt),
@@ -109,7 +100,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     questInfo: {
       questProfit: investor.tokensStorage.amount,
       completedQuests: completedQuests,
-      completedTasksNumber: completedTasks.length
+      completedTasksNumber: completedTasks.length,
     },
     security: {
       twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
@@ -117,7 +108,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
     },
   };
 };
-
 
 export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);
@@ -133,21 +123,24 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     const storedInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
     if (investor.username && storedInvestor?.username) throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
 
-    if (investor.username && !investor.wallet && storedInvestor && !storedInvestor.username) {
-      storedInvestor.wallet = null;
-      await investorModel.update(storedInvestor);
+    if (investor.username && !investor.walletUser?.address && storedInvestor && !storedInvestor.username) {
+      await investorModel.update({ ...storedInvestor, wallet: null });
     }
 
     updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
-  } else if (investor.wallet && !updatedInvestorDto.wallet) {
+  } else if (investor.walletUser?.address && !updatedInvestorDto.wallet) {
     try {
-      await questCompletedOnChainTasksModel.removeProgress(investor.wallet);
+      await questCompletedOnChainTasksModel.removeProgress(investor.walletUser?.address);
+      await walletUserModel.deleteByInvestorId(investorId);
     } catch (e) {
       $log.error(e, 'Failed in questCompletedOnChainTasksModel.removeProgress');
     }
   }
 
-  const updatedInvestor = { ...investor, ...updatedInvestorDto };
+  const updatedInvestor: Investor = {
+    ...investor,
+    ...updatedInvestorDto,
+  };
 
   await investorModel.update(updatedInvestor);
 };

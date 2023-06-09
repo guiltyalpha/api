@@ -271,6 +271,7 @@ export interface GetLoyaltyProjectShort {
   visible: boolean;
   featured: boolean;
   preview_img: string | null;
+  projectType: ProjectType;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
@@ -336,6 +337,7 @@ export interface LoyaltyTaskDashboard {
 export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
   id: number;
   place: number;
+  eligible?: boolean;
 }
 
 export interface LoyaltyProjectUsersScoreboard {

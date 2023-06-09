@@ -757,10 +757,6 @@
 					"analytics_id": {
 						"type": "string"
 					},
-					"wallet": {
-						"type": "string",
-						"nullable": true
-					},
 					"username": {
 						"type": "string",
 						"nullable": true
@@ -833,6 +829,14 @@
 					"phoneUser": {
 						"$ref": "#/components/schemas/PhoneUser"
 					},
+					"walletUser": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/WalletUser"
+							}
+						],
+						"nullable": true
+					},
 					"twoFactorAuth": {
 						"$ref": "#/components/schemas/TwoFactorAuth"
 					},
@@ -858,7 +862,6 @@
 				"required": [
 					"id",
 					"analytics_id",
-					"wallet",
 					"username",
 					"createdAt",
 					"updatedAt",
@@ -875,6 +878,7 @@
 					"googleUser",
 					"emailUser",
 					"phoneUser",
+					"walletUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
 					"questCompletedTwitterUnlimitedTasks",
@@ -1025,6 +1029,10 @@
 					},
 					"luckyDrawRewards": {
 						"properties": {
+							"eligibleUsersCount": {
+								"type": "number",
+								"format": "double"
+							},
 							"minTokenAmount": {
 								"type": "number",
 								"format": "double"
@@ -1037,6 +1045,7 @@
 							}
 						},
 						"required": [
+							"eligibleUsersCount",
 							"minTokenAmount",
 							"rewards"
 						],
@@ -1917,6 +1926,12 @@
 							"$ref": "#/components/schemas/PartnerProject"
 						},
 						"type": "array"
+					},
+					"luckyDrawProgress": {
+						"items": {
+							"$ref": "#/components/schemas/LuckyDrawProgress"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1944,7 +1959,8 @@
 					"questProgresses",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
-					"partnerProjects"
+					"partnerProjects",
+					"luckyDrawProgress"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2823,6 +2839,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LuckyDrawProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"isClaimed": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"id",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"updatedDate",
+					"createdDate",
+					"isClaimed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TweetStatsRecord": {
 				"properties": {
 					"users": {
@@ -3420,6 +3481,41 @@
 					"password",
 					"confirmed",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"WalletUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"address": {
+						"type": "string"
+					},
+					"isAuth": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"address",
+					"isAuth",
+					"createdAt",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false

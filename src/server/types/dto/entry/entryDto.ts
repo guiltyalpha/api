@@ -3,6 +3,7 @@ import { GoogleEntryDto } from './googleDto';
 import { TwitterEntryDto } from './twitterDto';
 import { EmailEntryDto, EmailRegistrationDto } from './emailEntryDto';
 import { PhoneEntryDto, PhoneRegistrationDto } from './phoneEntryDto';
+import { WalletEntryDto } from './walletEntryDto';
 
 export type EntryDto =
   | TwitterEntryDto
@@ -11,4 +12,5 @@ export type EntryDto =
   | EmailEntryDto
   | PhoneEntryDto
   | EmailRegistrationDto
-  | PhoneRegistrationDto;
+  | PhoneRegistrationDto
+  | WalletEntryDto;

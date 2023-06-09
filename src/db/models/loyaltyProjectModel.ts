@@ -14,17 +14,19 @@ import {
   paginate,
   sort,
 } from '../helpers/loyaltyProjectFilters';
-import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
+import { LoyaltyProjectFilterOptions, ProjectType } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getCompleted() {
-    return getRepository(LoyaltyProject)
-      .createQueryBuilder('loyaltyProject')
-      // .where('loyaltyProject.claimingEndAt <= now()')
-      // .andWhere('COALESCE(loyaltyProject.body -> "scoreboardRewards" ->> "minTokensAmount", 0) > 0')
-      .where('loyaltyProject.endAt <= now()')
-      .andWhere('loyaltyProject.completed = :completed', { completed: false })
-      .getMany();
+    return (
+      getRepository(LoyaltyProject)
+        .createQueryBuilder('loyaltyProject')
+        // .where('loyaltyProject.claimingEndAt <= now()')
+        // .andWhere('COALESCE(loyaltyProject.body -> "scoreboardRewards" ->> "minTokensAmount", 0) > 0')
+        .where('loyaltyProject.endAt <= now()')
+        .andWhere('loyaltyProject.completed = :completed', { completed: false })
+        .getMany()
+    );
   }
 
   getById(id: number) {
@@ -139,6 +141,14 @@ class LoyaltyProjectModel {
   delete(id: number) {
     return getRepository(LoyaltyProject).delete({
       id,
+    });
+  }
+
+  getProjectsByType(projectType: ProjectType) {
+    return getRepository(LoyaltyProject).find({
+      where: {
+        projectType,
+      },
     });
   }
 }

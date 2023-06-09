@@ -130,7 +130,7 @@ export class QuestProgressModel {
         return {
           place: rowIndex + 1,
           earnedPoints: scoreboard[rowIndex].earnedPoints,
-          wallet: scoreboard[rowIndex].investor.wallet || '',
+          wallet: scoreboard[rowIndex].investor.walletUser?.address || '',
         };
       }
     }
@@ -174,6 +174,20 @@ export class QuestProgressModel {
         earnedPoints: oldValue!.earnedPoints >= 0 ? computedPoints : oldValue?.earnedPoints,
       },
     );
+  }
+
+  getQuestProgressByInvestorIdAndMinTokenAmountWithRandom(
+    loyaltyProjectId: number,
+    minTokenAmount: number,
+    maxCount: number,
+  ) {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
+      .andWhere('questProgress.earnedPoints >= :minTokenAmount', { minTokenAmount })
+      .orderBy('RANDOM()')
+      .take(maxCount)
+      .getMany();
   }
 
   async setEarnedPoints(id: number, earnedPoints) {
