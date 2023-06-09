@@ -17,7 +17,7 @@ export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProjec
 
   const projectEnded = loyaltyProject.endAt < new Date(Date.now());
 
-  if (!luckyDrawProgress || !projectEnded) {
+  if (!luckyDrawProgress || luckyDrawProgress.isClaimed || !projectEnded) {
     return initRewardPool;
   }
 
