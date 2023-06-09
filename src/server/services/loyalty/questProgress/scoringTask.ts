@@ -95,8 +95,9 @@ const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: Loya
 };
 
 const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, questProgress.investorId);
-
+  // const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, questProgress.investorId);
+  // code bellow should be removed
+  const tweetId = '-1';
   let unlimitedEarnedPoints: null | number = null;
   let unlimitedEndAt: null | Date = null;
   let unlimitedLikesCount: null | number = null;
