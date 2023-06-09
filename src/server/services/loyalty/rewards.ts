@@ -20,6 +20,7 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       loyaltyProjectId: loyaltyProjectId,
     };
     const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
+    if (!createdReward) throw new Error('Reward creation failure');
     for (const token of reward.tokens) {
       const exToken = await tokenModel.getById(token.id);
       if (!exToken) {
@@ -28,10 +29,10 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       const tokenRewardData = {
         amount: token.amount,
         tokenId: exToken.id,
-        rewardId: createdReward?.id,
+        rewardId: createdReward.id,
         token: exToken,
       };
-      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
+      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward.id, loyaltyProjectId);
     }
   }
 

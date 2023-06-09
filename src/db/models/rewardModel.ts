@@ -4,11 +4,11 @@ import { LoyaltyProject } from '../../db/entity';
 class RewardModel {
   async createRewardsByProjectIdToLoyaltyProject(reward, loyaltyProjectId) {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
-    const loyaltyProject = await repository.findOne({ id: loyaltyProjectId});
+    const loyaltyProject = await repository.findOne({ id: loyaltyProjectId });
     const computeId = () => {
       const lastReward =
-        loyaltyProject?.body.scoreboardRewards[loyaltyProject?.body.scoreboardRewards.rewards.length - 1];
-      return lastReward ? lastReward.id + 1 : 1;
+        loyaltyProject?.body?.scoreboardRewards?.rewards?.[loyaltyProject?.body.scoreboardRewards.rewards.length - 1];
+      return (lastReward?.id || 0) + 1;
     };
     loyaltyProject?.body.scoreboardRewards.rewards.push({
       ...reward,

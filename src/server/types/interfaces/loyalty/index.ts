@@ -308,7 +308,10 @@ export interface GetLoyaltyProject {
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
-  fullRewards?: LoyaltyProjectScoreboardReward[];
+  fullRewards?: {
+    rewards: LoyaltyProjectScoreboardReward[];
+    minTokenAmount: number;
+  };
   tokensAmount?: number;
   participants?: number;
   // tasks: {
