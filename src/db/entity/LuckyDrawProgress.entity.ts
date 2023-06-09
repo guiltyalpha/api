@@ -16,13 +16,13 @@ export class LuckyDrawProgress {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @OneToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   loyaltyProject!: LoyaltyProject;
   @Column({ nullable: false })
   loyaltyProjectId!: number;
 
-  @OneToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   investor!: Investor;
   @Column({ nullable: false })
