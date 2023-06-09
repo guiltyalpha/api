@@ -50,6 +50,7 @@ import { PhoneUser } from './PhoneUser';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 import { TaskProgress } from './TaskProgress';
 import { WalletUser } from './WalletUser';
+import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 
 export const entities = [
   AuthToken,
@@ -104,6 +105,7 @@ export const entities = [
   QuestCompletedOnChainTasks,
   TaskProgress,
   WalletUser,
+  LuckyDrawProgress,
 ];
 
 export {
@@ -158,4 +160,5 @@ export {
   QuestCompletedOnChainTasks,
   TaskProgress,
   WalletUser,
+  LuckyDrawProgress,
 };

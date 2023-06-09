@@ -1,4 +1,4 @@
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
+import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security, Query, Hidden } from 'tsoa';
 
 import {
   createLoyaltyProject,
@@ -174,17 +174,6 @@ export class LoyaltyProjectController extends Controller {
 
     return { success: true };
   }
-
-  /**
-   * Create rewards for project
-   */
-  @Post('{projectId}/rewards')
-  public async createLoyaltyProjectRewards(@Body() rewards: CreateOrReplaceRewardsDto[], @Path() projectId: number) {
-    const rewardsResp = await createOrReplaceRewards(projectId, rewards);
-
-    return rewardsResp;
-  }
-
   /**
    * Get rewards for project
    */

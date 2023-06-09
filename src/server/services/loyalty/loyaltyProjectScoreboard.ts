@@ -1,7 +1,7 @@
 import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
-import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
+import { LoyaltyProjectsScoreboardResponse, QuestType } from '../../types/interfaces/loyalty';
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
 
 export const getLoyaltyProjectsScoreboard = async (
@@ -40,19 +40,34 @@ export const getLoyaltyProjectsScoreboardByProject = async (
     scoreboard: [],
     page: page as number,
     pageSize: pageSize as number,
+    total: questProgresses.total,
   };
 
   questProgresses.results.forEach((aProgressRecord, index) => {
-    response.scoreboard.push({
-      id: aProgressRecord.id,
-      place: index + 1,
-      wallet:
-        aProgressRecord.investor.username ||
-        (aProgressRecord.investor.walletUser?.address
-          ? walletShortener(aProgressRecord.investor.walletUser.address)
-          : `default_${aProgressRecord.investor.id}`),
-      earnedPoints: aProgressRecord.earnedPoints,
-    });
+    if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+      response.scoreboard.push({
+        id: aProgressRecord.id,
+        place: index + 1,
+        wallet:
+          aProgressRecord.investor.username ||
+          (aProgressRecord.investor.walletUser?.address
+            ? walletShortener(aProgressRecord.investor.walletUser.address)
+            : `default_${aProgressRecord.investor.id}`),
+        earnedPoints: aProgressRecord.earnedPoints,
+        eligible: loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold >= aProgressRecord.earnedPoints,
+      });
+    } else {
+      response.scoreboard.push({
+        id: aProgressRecord.id,
+        place: index + 1,
+        wallet:
+          aProgressRecord.investor.username ||
+          (aProgressRecord.investor.walletUser?.address
+            ? walletShortener(aProgressRecord.investor.walletUser.address)
+            : `default_${aProgressRecord.investor.id}`),
+        earnedPoints: aProgressRecord.earnedPoints,
+      });
+    }
   });
 
   if (investorId) {

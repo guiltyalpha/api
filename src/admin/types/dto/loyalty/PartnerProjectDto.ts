@@ -19,4 +19,5 @@ export class UpdatePartnerProjectDto {
   projectDescription?: string;
   socialDescription?: string;
   investorId?: string;
+
 }

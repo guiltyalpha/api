@@ -5,7 +5,8 @@ import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
-import { LoyaltyProjectBody } from '../types/interfaces/loyalty';
+import { LoyaltyProjectBody, QuestType } from '../types/interfaces/loyalty';
+import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 
 @Entity()
 export class LoyaltyProject {
@@ -111,10 +112,19 @@ export class LoyaltyProject {
       luckyDrawRewards: {
         rewards: [],
         minTokenAmount: 0,
+        eligibleUsersCount: 0,
+        luckyDrawThreshold: 0,
       },
-    },
+    } as LoyaltyProjectBody,
   })
   body: LoyaltyProjectBody;
+
+  @Column({
+    type: 'enum',
+    enum: QuestType,
+    default: QuestType.Scoreboard,
+  })
+  projectType: QuestType;
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
@@ -135,4 +145,8 @@ export class LoyaltyProject {
   @ManyToMany(() => PartnerProject, (partnerProject) => partnerProject.loyaltyProjects)
   @JoinTable()
   partnerProjects!: PartnerProject[];
+
+  @OneToMany(() => LuckyDrawProgress, (qp) => qp.loyaltyProject)
+  @JoinTable()
+  luckyDrawProgress!: LuckyDrawProgress[];
 }

@@ -14,7 +14,7 @@ import {
   paginate,
   sort,
 } from '../helpers/loyaltyProjectFilters';
-import { LoyaltyProjectFilterOptions } from '../types/interfaces/loyalty';
+import { LoyaltyProjectFilterOptions, QuestType } from '../types/interfaces/loyalty';
 
 class LoyaltyProjectModel {
   getCompleted() {
@@ -145,6 +145,14 @@ class LoyaltyProjectModel {
   delete(id: number) {
     return getRepository(LoyaltyProject).delete({
       id,
+    });
+  }
+
+  getProjectsByType(projectType: QuestType) {
+    return getRepository(LoyaltyProject).find({
+      where: {
+        projectType,
+      },
     });
   }
 }

@@ -757,10 +757,6 @@
 					"analytics_id": {
 						"type": "string"
 					},
-					"wallet": {
-						"type": "string",
-						"nullable": true
-					},
 					"username": {
 						"type": "string",
 						"nullable": true
@@ -833,6 +829,14 @@
 					"phoneUser": {
 						"$ref": "#/components/schemas/PhoneUser"
 					},
+					"walletUser": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/WalletUser"
+							}
+						],
+						"nullable": true
+					},
 					"twoFactorAuth": {
 						"$ref": "#/components/schemas/TwoFactorAuth"
 					},
@@ -858,7 +862,6 @@
 				"required": [
 					"id",
 					"analytics_id",
-					"wallet",
 					"username",
 					"createdAt",
 					"updatedAt",
@@ -875,6 +878,7 @@
 					"googleUser",
 					"emailUser",
 					"phoneUser",
+					"walletUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
 					"questCompletedTwitterUnlimitedTasks",
@@ -1025,6 +1029,14 @@
 					},
 					"luckyDrawRewards": {
 						"properties": {
+							"luckyDrawThreshold": {
+								"type": "number",
+								"format": "double"
+							},
+							"eligibleUsersCount": {
+								"type": "number",
+								"format": "double"
+							},
 							"minTokenAmount": {
 								"type": "number",
 								"format": "double"
@@ -1037,6 +1049,8 @@
 							}
 						},
 						"required": [
+							"luckyDrawThreshold",
+							"eligibleUsersCount",
 							"minTokenAmount",
 							"rewards"
 						],
@@ -1049,6 +1063,13 @@
 				],
 				"type": "object",
 				"additionalProperties": false
+			},
+			"QuestType": {
+				"enum": [
+					"scoreboard",
+					"luckyDraw"
+				],
+				"type": "string"
 			},
 			"LoyaltyTaskType": {
 				"enum": [
@@ -1872,6 +1893,9 @@
 					"body": {
 						"$ref": "#/components/schemas/LoyaltyProjectBody"
 					},
+					"projectType": {
+						"$ref": "#/components/schemas/QuestType"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -1907,6 +1931,12 @@
 							"$ref": "#/components/schemas/PartnerProject"
 						},
 						"type": "array"
+					},
+					"luckyDrawProgress": {
+						"items": {
+							"$ref": "#/components/schemas/LuckyDrawProgress"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -1929,11 +1959,13 @@
 					"preview_img",
 					"visible",
 					"body",
+					"projectType",
 					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
-					"partnerProjects"
+					"partnerProjects",
+					"luckyDrawProgress"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2812,6 +2844,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LuckyDrawProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"isClaimed": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"id",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"updatedDate",
+					"createdDate",
+					"isClaimed"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TweetStatsRecord": {
 				"properties": {
 					"users": {
@@ -3409,6 +3486,41 @@
 					"password",
 					"confirmed",
 					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"WalletUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"address": {
+						"type": "string"
+					},
+					"isAuth": {
+						"type": "boolean"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"address",
+					"isAuth",
+					"createdAt",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6283,7 +6395,13 @@
 						},
 						"type": "array"
 					},
-					"rewards": {
+					"scoreboardRewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+						},
+						"type": "array"
+					},
+					"luckyDrawRewards": {
 						"items": {
 							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
@@ -6297,6 +6415,17 @@
 					},
 					"preview_img": {
 						"type": "string"
+					},
+					"projectType": {
+						"$ref": "#/components/schemas/QuestType"
+					},
+					"eligibleUsersCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"luckyDrawThreshold": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -6369,11 +6498,20 @@
 						},
 						"type": "array"
 					},
-					"rewards": {
+					"scoreboardRewards": {
 						"items": {
 							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
 						},
 						"type": "array"
+					},
+					"luckyDrawRewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+						},
+						"type": "array"
+					},
+					"projectType": {
+						"$ref": "#/components/schemas/QuestType"
 					}
 				},
 				"type": "object",
@@ -10325,70 +10463,6 @@
 			}
 		},
 		"/admin/loyalty-project/{projectId}/rewards": {
-			"post": {
-				"operationId": "CreateLoyaltyProjectRewards",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"minTokenAmount": {
-											"type": "number",
-											"format": "double"
-										},
-										"rewards": {
-											"items": {
-												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-											},
-											"type": "array"
-										}
-									},
-									"required": [
-										"minTokenAmount",
-										"rewards"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create rewards for project",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"items": {
-									"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-								},
-								"type": "array"
-							}
-						}
-					}
-				}
-			},
 			"get": {
 				"operationId": "GetLoyaltyProjectRewards",
 				"responses": {
