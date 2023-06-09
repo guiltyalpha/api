@@ -8,7 +8,7 @@ class TokenAmountRewardModel {
 
     if (!project) throw new Error(`Loyalty project with id ${loyaltyProjectId} doesn't exist`);
 
-    const reward = await project.body.scoreboardRewards.rewards.find((r) => r.id === rewardId);
+    const reward = project.body.scoreboardRewards.rewards.find((r) => r.id === rewardId);
 
     if (!reward)
       throw new Error(`Reward with id ${rewardId} inside Project with id: ${loyaltyProjectId} doesn't exist`);
