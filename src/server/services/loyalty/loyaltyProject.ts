@@ -114,10 +114,13 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     ...data,
     body: {
       ...loyaltyProject.body,
-      minTokenAmount:
-        data.tokensAmount || data.tokensAmount === 0
-          ? data.tokensAmount
-          : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
+      scoreboardRewards: {
+        ...loyaltyProject.body.scoreboardRewards,
+        minTokenAmount:
+          data.tokensAmount || data.tokensAmount === 0
+            ? data.tokensAmount
+            : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
+      },
     },
   } as LoyaltyProject;
 
