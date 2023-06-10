@@ -49,10 +49,11 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
   }
 
-  getOneByLoyaltyTaskId(loyaltyTaskId: number) {
+  getOneByLoyaltyTaskId(loyaltyTaskId: number, investorId: number) {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
       where: {
         loyaltyTaskId,
+        investorId,
       },
     });
   }

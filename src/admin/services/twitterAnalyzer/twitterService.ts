@@ -11,6 +11,7 @@ export const handleMessageFromTwitterService = async () => {
   } else {
     const previousCompletedTwitterTask = await questCompletedTwitterUnlimitedTasksModel.getOneByLoyaltyTaskId(
       message.taskId,
+      message.investorId,
     );
 
     const questCompletedTwitterUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.patch(
@@ -18,7 +19,7 @@ export const handleMessageFromTwitterService = async () => {
       message.taskId,
       message.investorId,
       {
-        unlimitedEarnedPoints: message.score + message.pointsForBaseTask ? message.pointsForBaseTask : 5,
+        unlimitedEarnedPoints: message.score + (message.pointsForBaseTask ? message.pointsForBaseTask : 5),
         unlimitedLikesCount: message.likesCount,
         unlimitedReTweetsCount: message.reTweetCount,
       },
