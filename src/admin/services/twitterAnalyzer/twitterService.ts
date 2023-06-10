@@ -9,25 +9,39 @@ export const handleMessageFromTwitterService = async () => {
   if (!message) {
     console.log('nothing to consume from twitter service');
   } else {
+    const previousCompletedTwitterTask = await questCompletedTwitterUnlimitedTasksModel.getOneByLoyaltyTaskId(
+      message.taskId,
+      message.investorId,
+    );
+
     const questCompletedTwitterUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.patch(
       message.tweetId,
       message.taskId,
       message.investorId,
       {
-        unlimitedEarnedPoints: message.score + message.pointsForBaseTask ? message.pointsForBaseTask : 5,
+        unlimitedEarnedPoints: message.score + (message.pointsForBaseTask ? message.pointsForBaseTask : 5),
         unlimitedLikesCount: message.likesCount,
         unlimitedReTweetsCount: message.reTweetCount,
       },
     );
-    // TODO: Kairat, please, rewrite this properly
-    // if (questCompletedTwitterUnlimitedTask) {
-    //   await questProgressModel.setEarnedPoints(
-    //     questCompletedTwitterUnlimitedTask.questProgressId,
-    //     questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
-    //   );
-    // } else {
-    //   throw new Error('Error while consuming message from twitter service');
-    // }
+
+    if (
+      previousCompletedTwitterTask &&
+      questCompletedTwitterUnlimitedTask &&
+      previousCompletedTwitterTask.id == questCompletedTwitterUnlimitedTask.id
+    ) {
+      await questProgressModel.decrementEarnedPoints(
+        previousCompletedTwitterTask.questProgressId,
+        previousCompletedTwitterTask.unlimitedEarnedPoints,
+      );
+
+      await questProgressModel.incrementEarnedPoints(
+        questCompletedTwitterUnlimitedTask.questProgressId,
+        questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
+      );
+    } else {
+      throw new Error('Error while consuming message from twitter service');
+    }
   }
 };
 

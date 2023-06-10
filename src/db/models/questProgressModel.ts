@@ -176,6 +176,17 @@ export class QuestProgressModel {
     );
   }
 
+  async incrementEarnedPoints(id: number, points) {
+    const oldValue = await getRepository(QuestProgress).findOne({ id });
+    const computedPoints = oldValue!.earnedPoints + points;
+    return await getRepository(QuestProgress).update(
+      { id },
+      {
+        earnedPoints: computedPoints,
+      },
+    );
+  }
+
   getQuestProgressByInvestorIdAndMinTokenAmountWithRandom(
     loyaltyProjectId: number,
     minTokenAmount: number,
