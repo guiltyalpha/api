@@ -19,6 +19,7 @@ export class ProgressesRestore {
     try {
       for (const questProgress of questProgresses) {
         const questProgressId = questProgress.id;
+        const loyaltyProjectId = questProgress.loyaltyProjectId;
         const investorId = questProgress.investorId;
         console.log(`found questProgress ${questProgressId} for investor ${questProgress.investorId}`);
 
@@ -54,6 +55,7 @@ export class ProgressesRestore {
           .createQueryBuilder('taskProgresses')
           .leftJoinAndSelect('taskProgresses.loyaltyTask', 'loyaltyTask')
           .where('taskProgresses.investorId = :investorId', { investorId })
+          .andWhere('taskProgresses.loyaltyProjectId = :loyaltyProjectId', { investorId })
           .getMany();
         console.log(`found ${taskProgresses.length} taskProgresses for investor ${investorId}`);
 
