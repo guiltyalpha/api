@@ -123,6 +123,7 @@ export class TaskProgressModel {
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
         earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
+        // TODO: fix this, completedAt is always null
         completedAt: taskProgress.completedAt ? taskProgress.completedAt : null,
         earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
