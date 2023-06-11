@@ -55,7 +55,7 @@ export class ProgressesRestore {
           .createQueryBuilder('taskProgresses')
           .leftJoinAndSelect('taskProgresses.loyaltyTask', 'loyaltyTask')
           .where('taskProgresses.investorId = :investorId', { investorId })
-          .andWhere('taskProgresses.loyaltyProjectId = :loyaltyProjectId', { investorId })
+          .andWhere('taskProgresses.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
           .getMany();
         console.log(`found ${taskProgresses.length} taskProgresses for investor ${investorId}`);
 
