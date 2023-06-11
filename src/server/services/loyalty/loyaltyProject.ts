@@ -765,28 +765,11 @@ export function getRewardsCurrentPrizePool(
 
   const reward = getRewardByProject(loyaltyProject);
 
-  if (reward.rewards.length > 0) {
-    reward.rewards.forEach((reward) => {
-      if (!projectEnded && reward.whitelisting) {
-        initRewardPool.whitelisting = true;
-      }
-      reward.tokens.forEach((tokenAmountReward) => {
-        const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
-        if (tokenIndex === -1) {
-          initRewardPool.tokens.push({
-            symbol: tokenAmountReward.token.symbol,
-            amount: 0,
-            logo: tokenAmountReward.token.logo || null,
-          });
-        }
-      });
-    });
-  }
   const currentReward = reward.rewards.find(
     (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
   );
   if (currentReward) {
-    if (currentReward.whitelisting) {
+    if (!projectEnded && currentReward.whitelisting) {
       initRewardPool.whitelisting = true;
     }
     currentReward.tokens.forEach((tokenAmountReward) => {
