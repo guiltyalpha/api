@@ -33,12 +33,6 @@ export class LoyaltyProject {
 
   @Column('varchar', {
     unique: false,
-    nullable: true,
-  })
-  localizationId!: string;
-
-  @Column('varchar', {
-    unique: false,
   })
   projectName!: string;
 
@@ -86,9 +80,6 @@ export class LoyaltyProject {
 
   @Column('timestamp', { nullable: true })
   claimingEndAt!: Date;
-
-  @Column('numeric', { default: 0 })
-  tokensAmount!: number;
 
   @Column('boolean', { default: false })
   completed?: boolean;
