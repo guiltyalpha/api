@@ -22,8 +22,10 @@ import {
   NFTTaskBody,
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
-  NativeHolderTaskBody, DailyTaskBody
-} from "./tasks";
+  NativeHolderTaskBody,
+  DailyTaskBody,
+  CustomWebhookTaskBody,
+} from './tasks';
 import { IPagination } from '../common/common.types';
 
 export enum LoyaltyTaskType {
@@ -53,6 +55,7 @@ export enum LoyaltyTaskType {
   ValueHolder = 'valueHolder',
   NativeHolder = 'nativeHolder',
   Daily = 'daily',
+  CustomWebhook = 'customWebhook',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -372,4 +375,5 @@ export type LoyaltyTaskBody =
   | BlockchainUserTaskBody
   | ValueHolderTaskBody
   | NativeHolderTaskBody
-  | DailyTaskBody;
+  | DailyTaskBody
+  | CustomWebhookTaskBody;
