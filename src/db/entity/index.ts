@@ -28,10 +28,7 @@ import { Localization } from './Localization';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
-import { ReferralInfo } from './ReferralInfo';
-import { ReferralInfoHistory } from './ReferralInfoHistory';
 import { InvestorLevelsRule } from './InvestorLevelsRule';
-import { ReferralRanksRule } from './ReferralRanksRule';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
@@ -85,10 +82,7 @@ export const entities = [
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
   TokensStorageHistory,
-  ReferralInfo,
-  ReferralInfoHistory,
   InvestorLevelsRule,
-  ReferralRanksRule,
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
@@ -140,10 +134,7 @@ export {
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
   TokensStorageHistory,
-  ReferralInfo,
-  ReferralInfoHistory,
   InvestorLevelsRule,
-  ReferralRanksRule,
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,

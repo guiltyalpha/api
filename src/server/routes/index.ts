@@ -32,7 +32,7 @@ import { twitter } from './twitter';
 import { quest } from './admin/loyalty/quest';
 import { task } from './admin/loyalty/task';
 import { project as loyaltyPartnerProject } from './admin/loyalty/project';
-import { Logger } from '../helpers/dataDogLogger';
+import { Logger } from '../helpers';
 import { v4 as uuidv4 } from 'uuid';
 import { createNamespace } from 'cls-hooked';
 import { verifyAccessToken } from '../services/entry/jwt';

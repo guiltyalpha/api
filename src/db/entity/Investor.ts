@@ -15,7 +15,6 @@ import { TwitterUser } from './TwitterUser';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
-import { ReferralInfo } from './ReferralInfo';
 import { DiscordUser } from './DiscordUser';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
@@ -85,9 +84,6 @@ export class Investor {
 
   @OneToOne(() => TokensStorage, (ts) => ts.investor, { onDelete: 'CASCADE' })
   tokensStorage!: TokensStorage;
-
-  @OneToOne(() => ReferralInfo, (r) => r.investor, { onDelete: 'CASCADE' })
-  referralInfo!: ReferralInfo;
 
   @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
   googleUser!: GoogleUser;

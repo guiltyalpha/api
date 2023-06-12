@@ -33,8 +33,6 @@ const { NEW_USER_DAYES_RANGE } = getConfig();
 
 const $log = logger(__filename);
 
-// TODO: I guess we can optimize DB query her
-//  + currentLevel -> questProfit + referralProfit and handle this on the front-end side
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);

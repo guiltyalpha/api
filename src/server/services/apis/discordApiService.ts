@@ -4,7 +4,7 @@ import axios from 'axios';
 import { constants } from '../../config/constants';
 import { logger } from '../logger';
 import { getConfig } from '../../config';
-import { discordTokenModel } from '../../../db/models/discordTokenModel';
+import { discordTokenModel } from '../../../db/models';
 import { discordDisconnectUserService, refreshDiscordAccessToken } from '../socialAuth/discord';
 import { DiscordRefreshTokenError } from '../../errors';
 

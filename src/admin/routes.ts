@@ -27,8 +27,6 @@ import { PartnerController } from './controllers/admin/partners';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { ProjectController } from './controllers/admin/project';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { ReferralRanksRuleController } from './controllers/admin/referralRanksRule';
-// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { IsRegisteredByLoginMethod } from './controllers/admin/retentionTelegramBot';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { SaleController } from './controllers/admin/sale';
@@ -309,7 +307,6 @@ const models: TsoaRoute.Models = {
             "discordTokens": {"ref":"DiscordToken","required":true},
             "telegramUser": {"ref":"TelegramUser","required":true},
             "tokensStorage": {"ref":"TokensStorage","required":true},
-            "referralInfo": {"ref":"ReferralInfo","required":true},
             "googleUser": {"ref":"GoogleUser","required":true},
             "emailUser": {"ref":"EmailUser","required":true},
             "phoneUser": {"ref":"PhoneUser","required":true},
@@ -1118,53 +1115,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ReferralInfo": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "code": {"dataType":"string","required":true},
-            "personalVolume": {"dataType":"double","required":true},
-            "groupVolume": {"dataType":"double","required":true},
-            "availableToClaim": {"dataType":"double","required":true},
-            "monthlyReferralVolume": {"dataType":"double","required":true},
-            "referrersGroupIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
-            "referralRankReachedVolume": {"dataType":"double","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "updatedAt": {"dataType":"datetime","required":true},
-            "referrer": {"ref":"ReferralInfo","required":true},
-            "referrals": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfo"},"required":true},
-            "referralInfoHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfoHistory"},"required":true},
-            "referralRanksRule": {"ref":"ReferralRanksRule"},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ReferralInfoHistory": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "amount": {"dataType":"double","required":true},
-            "referralInfo": {"ref":"ReferralInfo"},
-            "referralInfoId": {"dataType":"double"},
-            "createdAt": {"dataType":"datetime","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ReferralRanksRule": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "name": {"dataType":"string","required":true},
-            "tokensFrom": {"dataType":"double","required":true},
-            "profit": {"dataType":"double","required":true},
-            "referralInfos": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralInfo"},"required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "GoogleUser": {
         "dataType": "refObject",
         "properties": {
@@ -1484,24 +1434,6 @@ const models: TsoaRoute.Models = {
             "whitelistProjectInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "whitelistBasicInfo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "socialTasks": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"CreateSocialTaskDto"}},{"dataType":"enum","enums":[null]}]},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ReferralRanksRuleDto": {
-        "dataType": "refObject",
-        "properties": {
-            "name": {"dataType":"string","required":true},
-            "tokensFrom": {"dataType":"double","required":true},
-            "profit": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateOrReplaceReferralRanksRuleDto": {
-        "dataType": "refObject",
-        "properties": {
-            "rules": {"dataType":"array","array":{"dataType":"refObject","ref":"ReferralRanksRuleDto"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -3516,57 +3448,6 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getWhitelistedCandidates.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/referral-ranks-rule',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController)),
-            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController.prototype.ReferralRanksRules)),
-
-            function ReferralRanksRuleController_ReferralRanksRules(request: any, response: any, next: any) {
-            const args = {
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new ReferralRanksRuleController();
-
-
-              const promise = controller.ReferralRanksRules.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/admin/referral-ranks-rule',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController)),
-            ...(fetchMiddlewares<RequestHandler>(ReferralRanksRuleController.prototype.createOrReplaceReferralRanksRule)),
-
-            function ReferralRanksRuleController_createOrReplaceReferralRanksRule(request: any, response: any, next: any) {
-            const args = {
-                    createOrReplaceReferralRanksRuleDto: {"in":"body","name":"createOrReplaceReferralRanksRuleDto","required":true,"ref":"CreateOrReplaceReferralRanksRuleDto"},
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new ReferralRanksRuleController();
-
-
-              const promise = controller.createOrReplaceReferralRanksRule.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

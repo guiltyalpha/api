@@ -1,10 +1,10 @@
 import { constants } from '../../config/constants';
 
-import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
-import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
+import { tokensStorageModel } from '../../../db/models';
+import { loyaltyProjectModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
-import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
+import { tokensStorageHistoryModel } from '../../../db/models';
 import { TokensStorageHistoryTypes } from '../../types/interfaces';
 
 import { QuestType, Rewards } from '../../types/interfaces/loyalty';

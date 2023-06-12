@@ -817,9 +817,6 @@
 					"tokensStorage": {
 						"$ref": "#/components/schemas/TokensStorage"
 					},
-					"referralInfo": {
-						"$ref": "#/components/schemas/ReferralInfo"
-					},
 					"googleUser": {
 						"$ref": "#/components/schemas/GoogleUser"
 					},
@@ -874,7 +871,6 @@
 					"discordTokens",
 					"telegramUser",
 					"tokensStorage",
-					"referralInfo",
 					"googleUser",
 					"emailUser",
 					"phoneUser",
@@ -3219,160 +3215,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ReferralInfo": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"code": {
-						"type": "string"
-					},
-					"personalVolume": {
-						"type": "number",
-						"format": "double"
-					},
-					"groupVolume": {
-						"type": "number",
-						"format": "double"
-					},
-					"availableToClaim": {
-						"type": "number",
-						"format": "double"
-					},
-					"monthlyReferralVolume": {
-						"type": "number",
-						"format": "double"
-					},
-					"referrersGroupIds": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"referralRankReachedVolume": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"referrer": {
-						"$ref": "#/components/schemas/ReferralInfo"
-					},
-					"referrals": {
-						"items": {
-							"$ref": "#/components/schemas/ReferralInfo"
-						},
-						"type": "array"
-					},
-					"referralInfoHistory": {
-						"items": {
-							"$ref": "#/components/schemas/ReferralInfoHistory"
-						},
-						"type": "array"
-					},
-					"referralRanksRule": {
-						"$ref": "#/components/schemas/ReferralRanksRule"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"code",
-					"personalVolume",
-					"groupVolume",
-					"availableToClaim",
-					"monthlyReferralVolume",
-					"referrersGroupIds",
-					"referralRankReachedVolume",
-					"createdAt",
-					"updatedAt",
-					"referrer",
-					"referrals",
-					"referralInfoHistory",
-					"investor",
-					"investorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ReferralInfoHistory": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					},
-					"referralInfo": {
-						"$ref": "#/components/schemas/ReferralInfo"
-					},
-					"referralInfoId": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"amount",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ReferralRanksRule": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"name": {
-						"type": "string"
-					},
-					"tokensFrom": {
-						"type": "number",
-						"format": "double"
-					},
-					"profit": {
-						"type": "number",
-						"format": "double"
-					},
-					"referralInfos": {
-						"items": {
-							"$ref": "#/components/schemas/ReferralInfo"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"tokensFrom",
-					"profit",
-					"referralInfos"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"GoogleUser": {
 				"properties": {
 					"id": {
@@ -4349,43 +4191,6 @@
 						"nullable": true
 					}
 				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ReferralRanksRuleDto": {
-				"properties": {
-					"name": {
-						"type": "string"
-					},
-					"tokensFrom": {
-						"type": "number",
-						"format": "double"
-					},
-					"profit": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"name",
-					"tokensFrom",
-					"profit"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateOrReplaceReferralRanksRuleDto": {
-				"properties": {
-					"rules": {
-						"items": {
-							"$ref": "#/components/schemas/ReferralRanksRuleDto"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"rules"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -9063,82 +8868,6 @@
 						}
 					}
 				]
-			}
-		},
-		"/admin/referral-ranks-rule": {
-			"get": {
-				"operationId": "ReferralRanksRules",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/ReferralRanksRule"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get ReferralRanksRules",
-				"tags": [
-					"referral-ranks-rule"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreateOrReplaceReferralRanksRule",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"rules": {
-											"items": {
-												"$ref": "#/components/schemas/ReferralRanksRule"
-											},
-											"type": "array"
-										}
-									},
-									"required": [
-										"rules"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create or replace ReferralRanksRules",
-				"tags": [
-					"referral-ranks-rule"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateOrReplaceReferralRanksRuleDto"
-							}
-						}
-					}
-				}
 			}
 		},
 		"/admin/is-registered/twitter/{twitterUsername}": {
