@@ -6204,6 +6204,53 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.CustomWebhook": {
+				"enum": [
+					"customWebhook"
+				],
+				"type": "string"
+			},
+			"CreateCustomWebhookTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6283,6 +6330,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateDailyTasksDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateCustomWebhookTaskDto"
 					}
 				]
 			},
@@ -7599,6 +7649,47 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateCustomWebhookTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7678,6 +7769,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateDailyTasksDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
 					}
 				]
 			},

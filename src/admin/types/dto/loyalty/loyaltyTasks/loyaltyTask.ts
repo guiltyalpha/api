@@ -223,3 +223,10 @@ export class CreateDailyTasksDto extends CreatingLoyaltyTaskDto {
 }
 
 export class UpdateDailyTasksDto extends CreateDailyTasksDto {}
+
+export class CreateCustomWebhookTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.CustomWebhook;
+  description!: string;
+}
+
+export class UpdateCustomWebhookTaskDto extends CreateCustomWebhookTaskDto {}
