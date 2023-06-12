@@ -36,6 +36,7 @@ import { Logger } from '../helpers/dataDogLogger';
 import { v4 as uuidv4 } from 'uuid';
 import { createNamespace } from 'cls-hooked';
 import { verifyAccessToken } from '../services/entry/jwt';
+import { isExcludedToValidateRoutePath } from '../services/serverRouter.service';
 const session = createNamespace('cls-session');
 
 const dataDogLogger = new Logger();
@@ -48,12 +49,12 @@ router.use(cors({ origin: '*' }));
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
 
-router.use((req: any, _res, next) => {
+router.use((req, _res, next) => {
   try {
     const token = req.headers.authorization?.split(' ')[1];
-    if (token) {
+    if (token && !isExcludedToValidateRoutePath(req.path)) {
       const { investorId } = verifyAccessToken(token);
-      req.investorId = investorId;
+      req['investorId'] = investorId;
     }
     session.run(() => {
       const logTraceId = uuidv4();
