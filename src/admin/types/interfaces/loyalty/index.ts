@@ -150,25 +150,6 @@ export interface PartnerProject {
 
 export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
 
-export type webhookDetails = {
-  method: string;
-  path: string;
-  userInput: {
-    key: string;
-    isPathPart: boolean;
-    isBodyPart: boolean;
-  }[];
-  body: Record<string, any>;
-  successfulResponseOptions: {
-    key: string;
-    value: any;
-  }[];
-  failureResponseOptions: {
-    key: string;
-    value: any;
-  }[];
-}[];
-
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',

@@ -1,4 +1,4 @@
-import { AdditionalProgram, PartnerTask, webhookDetails } from './index';
+import { AdditionalProgram, PartnerTask } from './index';
 import { Networks, NFTTypes } from '../blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
@@ -157,6 +157,24 @@ export interface DailyTask {
   points: number;
 }
 
+export type webhookDetails = {
+  method: string;
+  path: string;
+  userInput: {
+    key: string;
+    isPathPart: boolean;
+    isBodyPart: boolean;
+  }[];
+  body: Record<string, any>;
+  successfulResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+  failureResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+}[];
 export interface CustomWebhookTaskBody {
   description: string;
   webhookDetails: webhookDetails;
