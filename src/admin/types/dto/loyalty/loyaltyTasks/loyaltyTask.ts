@@ -1,9 +1,10 @@
-import { LoyaltyTaskType, PartnerTask, webhookDetails } from '../../../interfaces/loyalty';
+import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
 import {
   BlockchainUserTaskBody,
   NativeHolderTaskBody,
   NFTTaskBody,
   ValueHolderTaskBody,
+  webhookDetails,
 } from '../../../interfaces/loyalty/tasks';
 import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
