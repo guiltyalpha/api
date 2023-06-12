@@ -6210,6 +6210,90 @@
 				],
 				"type": "string"
 			},
+			"Record_string.any_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"webhookDetails": {
+				"items": {
+					"properties": {
+						"failureResponseOptions": {
+							"items": {
+								"properties": {
+									"value": {},
+									"key": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"value",
+									"key"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"successfulResponseOptions": {
+							"items": {
+								"properties": {
+									"value": {},
+									"key": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"value",
+									"key"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"body": {
+							"$ref": "#/components/schemas/Record_string.any_"
+						},
+						"userInput": {
+							"items": {
+								"properties": {
+									"isBodyPart": {
+										"type": "boolean"
+									},
+									"isPathPart": {
+										"type": "boolean"
+									},
+									"key": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"isBodyPart",
+									"isPathPart",
+									"key"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"path": {
+							"type": "string"
+						},
+						"method": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"failureResponseOptions",
+						"successfulResponseOptions",
+						"body",
+						"userInput",
+						"path",
+						"method"
+					],
+					"type": "object"
+				},
+				"type": "array"
+			},
 			"CreateCustomWebhookTaskDto": {
 				"properties": {
 					"title": {
@@ -6240,13 +6324,17 @@
 					},
 					"description": {
 						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"description"
+					"description",
+					"webhookDetails"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7679,13 +7767,17 @@
 					},
 					"description": {
 						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"type",
-					"description"
+					"description",
+					"webhookDetails"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -12056,6 +12148,49 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"webhookDetails": {
+														"$ref": "#/components/schemas/webhookDetails"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"webhookDetails",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -13337,6 +13472,49 @@
 												"title",
 												"id",
 												"subTasks",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"webhookDetails": {
+													"$ref": "#/components/schemas/webhookDetails"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"webhookDetails",
 												"description"
 											],
 											"type": "object"

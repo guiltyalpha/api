@@ -1,4 +1,4 @@
-import { AdditionalProgram, PartnerTask } from './index';
+import { AdditionalProgram, PartnerTask, webhookDetails } from './index';
 import { Networks, NFTTypes } from '../blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
@@ -155,4 +155,9 @@ export interface DailyTask {
   startAt: string | Date;
   endAt: string | Date;
   points: number;
+}
+
+export interface CustomWebhookTaskBody {
+  description: string;
+  webhookDetails: webhookDetails;
 }
