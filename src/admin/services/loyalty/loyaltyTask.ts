@@ -179,6 +179,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.CustomWebhook: {
       return {
         description: data.description,
+        webhookDetails: data.webhookDetails,
       };
     }
   }
@@ -207,6 +208,7 @@ export const createLoyaltyTask = async (
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
+  console.log(loyaltyTask);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
   loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
   loyaltyTask.taskProgress = [];

@@ -1,4 +1,4 @@
-import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
+import { LoyaltyTaskType, PartnerTask, webhookDetails } from '../../../interfaces/loyalty';
 import {
   BlockchainUserTaskBody,
   NativeHolderTaskBody,
@@ -227,6 +227,7 @@ export class UpdateDailyTasksDto extends CreateDailyTasksDto {}
 export class CreateCustomWebhookTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.CustomWebhook;
   description!: string;
+  webhookDetails!: webhookDetails;
 }
 
 export class UpdateCustomWebhookTaskDto extends CreateCustomWebhookTaskDto {}
