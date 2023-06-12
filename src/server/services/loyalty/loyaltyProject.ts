@@ -21,7 +21,7 @@ import {
   TaskProgress,
 } from '../../../db/entity';
 
-import { getActiveLoyaltyTask, getTasksBody, isOnboardingTask } from './loyaltyTask';
+import { getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
@@ -261,7 +261,7 @@ export const getLoyaltyProject = async (
       if (!partnerProject) throw new Error('Partner project not found');
     } // else if (!loyaltyProject.visible) throw new Error(`project doesn't exist`);
 
-    const actualLoyaltyTasks = getActiveLoyaltyTask(loyaltyProject.loyaltyTasks);
+    const actualLoyaltyTasks = loyaltyProject.loyaltyTasks || [];
 
     const investor = await investorModel.getByInvestorId(investorId);
 

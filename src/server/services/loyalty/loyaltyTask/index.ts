@@ -136,18 +136,6 @@ export const getTasksBody = async (
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor, taskProgress);
 };
 
-export const getActiveLoyaltyTask = (loyaltyTasks?: LoyaltyTask[]) => {
-  const NOW_IN_MILLISECONDS = new Date().getTime();
-  return (
-    loyaltyTasks?.filter((aTask) => {
-      if (!aTask.startAt) return true;
-
-      if (aTask.startAt.getTime() > NOW_IN_MILLISECONDS) return false;
-      return true;
-    }) || []
-  );
-};
-
 export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
   if ('isOnboardingTask' in loyaltyTask.body) {
     return loyaltyTask.body.isOnboardingTask;
