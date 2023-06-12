@@ -1,6 +1,5 @@
 import { pino } from 'pino';
 import { Logger } from '../helpers';
-const dataDogLogger = new Logger();
 
 const pinoLogger = pino({
   level: process.env.ENV === 'local' ? 'debug' : 'trace',
@@ -23,10 +22,11 @@ export const logger = (name = ''): pino.Logger => {
 
   const logWrapper = (logger: pino.Logger, originalLogMethod: (...args: any[]) => void, dataDogType = 'info') => {
     return function logWrapper(...args: any[]) {
+      const dataDogLogger = new Logger();
       if (dataDogType === 'info') {
-        dataDogLogger.info({}, { args });
+        dataDogLogger.info('info-log', { args });
       } else {
-        dataDogLogger.error({}, { args });
+        dataDogLogger.error('error-log', { args });
       }
       originalLogMethod.apply(logger, args);
     };
