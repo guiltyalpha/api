@@ -171,6 +171,10 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
           id,
         })),
       };
+    case LoyaltyTaskType.CustomWebhook:
+      return {
+        description: data.description,
+      };
   }
 };
 

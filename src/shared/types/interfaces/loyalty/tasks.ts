@@ -174,3 +174,26 @@ export enum DailyStatus {
   Expired = 'expired',
   Active = 'active',
 }
+
+export type webhookDetails = {
+  method: string;
+  path: string;
+  userInput: {
+    key: string;
+    isPathPart: boolean;
+    isBodyPart: boolean;
+  }[];
+  body: Record<string, any>;
+  successfulResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+  failureResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+}[];
+export interface CustomWebhookTaskBody {
+  description: string;
+  webhookDetails: webhookDetails;
+}

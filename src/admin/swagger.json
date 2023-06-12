@@ -1098,7 +1098,8 @@
 					"blockchainUser",
 					"valueHolder",
 					"nativeHolder",
-					"daily"
+					"daily",
+					"customWebhook"
 				],
 				"type": "string"
 			},
@@ -1740,6 +1741,106 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Record_string.any_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"webhookDetails": {
+				"items": {
+					"properties": {
+						"failureResponseOptions": {
+							"items": {
+								"properties": {
+									"value": {},
+									"key": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"value",
+									"key"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"successfulResponseOptions": {
+							"items": {
+								"properties": {
+									"value": {},
+									"key": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"value",
+									"key"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"body": {
+							"$ref": "#/components/schemas/Record_string.any_"
+						},
+						"userInput": {
+							"items": {
+								"properties": {
+									"isBodyPart": {
+										"type": "boolean"
+									},
+									"isPathPart": {
+										"type": "boolean"
+									},
+									"key": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"isBodyPart",
+									"isPathPart",
+									"key"
+								],
+								"type": "object"
+							},
+							"type": "array"
+						},
+						"path": {
+							"type": "string"
+						},
+						"method": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"failureResponseOptions",
+						"successfulResponseOptions",
+						"body",
+						"userInput",
+						"path",
+						"method"
+					],
+					"type": "object"
+				},
+				"type": "array"
+			},
+			"CustomWebhookTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
+					}
+				},
+				"required": [
+					"description",
+					"webhookDetails"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1816,6 +1917,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/DailyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/CustomWebhookTaskBody"
 					}
 				]
 			},
@@ -6209,90 +6313,6 @@
 					"customWebhook"
 				],
 				"type": "string"
-			},
-			"Record_string.any_": {
-				"properties": {},
-				"type": "object",
-				"description": "Construct a type with a set of properties K of type T"
-			},
-			"webhookDetails": {
-				"items": {
-					"properties": {
-						"failureResponseOptions": {
-							"items": {
-								"properties": {
-									"value": {},
-									"key": {
-										"type": "string"
-									}
-								},
-								"required": [
-									"value",
-									"key"
-								],
-								"type": "object"
-							},
-							"type": "array"
-						},
-						"successfulResponseOptions": {
-							"items": {
-								"properties": {
-									"value": {},
-									"key": {
-										"type": "string"
-									}
-								},
-								"required": [
-									"value",
-									"key"
-								],
-								"type": "object"
-							},
-							"type": "array"
-						},
-						"body": {
-							"$ref": "#/components/schemas/Record_string.any_"
-						},
-						"userInput": {
-							"items": {
-								"properties": {
-									"isBodyPart": {
-										"type": "boolean"
-									},
-									"isPathPart": {
-										"type": "boolean"
-									},
-									"key": {
-										"type": "string"
-									}
-								},
-								"required": [
-									"isBodyPart",
-									"isPathPart",
-									"key"
-								],
-								"type": "object"
-							},
-							"type": "array"
-						},
-						"path": {
-							"type": "string"
-						},
-						"method": {
-							"type": "string"
-						}
-					},
-					"required": [
-						"failureResponseOptions",
-						"successfulResponseOptions",
-						"body",
-						"userInput",
-						"path",
-						"method"
-					],
-					"type": "object"
-				},
-				"type": "array"
 			},
 			"CreateCustomWebhookTaskDto": {
 				"properties": {
