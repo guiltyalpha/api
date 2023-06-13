@@ -182,7 +182,7 @@ export type webhookDetails = {
       email: string;
       phone: string;
     };
-    inputOptions: 'text' | 'email' | 'phone'[];
+    inputOptions: ('text' | 'email' | 'phone')[];
     isPathPart: boolean;
     isBodyPart: boolean;
   };
