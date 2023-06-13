@@ -24,6 +24,7 @@ import {
   ValueHolderTaskBody,
   NativeHolderTaskBody,
   DailyTaskBody,
+  CustomWebhookTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -53,6 +54,7 @@ export enum LoyaltyTaskType {
   ValueHolder = 'valueHolder',
   NativeHolder = 'nativeHolder',
   Daily = 'daily',
+  CustomWebhook = 'customWebhook',
 }
 
 export enum SuggestionStatus {
@@ -178,4 +180,5 @@ export type LoyaltyTaskBody =
   | BlockchainUserTaskBody
   | ValueHolderTaskBody
   | NativeHolderTaskBody
-  | DailyTaskBody;
+  | DailyTaskBody
+  | CustomWebhookTaskBody;

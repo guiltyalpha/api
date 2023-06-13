@@ -4,6 +4,7 @@ import {
   NativeHolderTaskBody,
   NFTTaskBody,
   ValueHolderTaskBody,
+  webhookDetails,
 } from '../../../interfaces/loyalty/tasks';
 import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
@@ -223,3 +224,11 @@ export class CreateDailyTasksDto extends CreatingLoyaltyTaskDto {
 }
 
 export class UpdateDailyTasksDto extends CreateDailyTasksDto {}
+
+export class CreateCustomWebhookTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.CustomWebhook;
+  description!: string;
+  webhookDetails!: webhookDetails;
+}
+
+export class UpdateCustomWebhookTaskDto extends CreateCustomWebhookTaskDto {}

@@ -75,6 +75,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       };
     case LoyaltyTaskType.Suggestion:
     case LoyaltyTaskType.Email:
+    case LoyaltyTaskType.CustomWebhook:
       return {
         description: data.description,
       };

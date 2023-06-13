@@ -1094,7 +1094,8 @@
 					"blockchainUser",
 					"valueHolder",
 					"nativeHolder",
-					"daily"
+					"daily",
+					"customWebhook"
 				],
 				"type": "string"
 			},
@@ -1736,6 +1737,125 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Record_string.any_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"webhookDetails": {
+				"properties": {
+					"failureResponseOptions": {
+						"items": {
+							"properties": {
+								"value": {},
+								"key": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"value",
+								"key"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"successfulResponseOptions": {
+						"items": {
+							"properties": {
+								"value": {},
+								"key": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"value",
+								"key"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"body": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
+					"userInput": {
+						"properties": {
+							"isBodyPart": {
+								"type": "boolean"
+							},
+							"isPathPart": {
+								"type": "boolean"
+							},
+							"inputOption": {
+								"type": "string",
+								"enum": [
+									"text",
+									"email",
+									"phone"
+								]
+							},
+							"keyOptions": {
+								"properties": {
+									"phone": {
+										"type": "string"
+									},
+									"email": {
+										"type": "string"
+									},
+									"text": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"phone",
+									"email",
+									"text"
+								],
+								"type": "object"
+							}
+						},
+						"required": [
+							"isBodyPart",
+							"isPathPart",
+							"inputOption",
+							"keyOptions"
+						],
+						"type": "object"
+					},
+					"path": {
+						"type": "string"
+					},
+					"method": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"failureResponseOptions",
+					"successfulResponseOptions",
+					"body",
+					"userInput",
+					"path",
+					"method"
+				],
+				"type": "object"
+			},
+			"CustomWebhookTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
+					}
+				},
+				"required": [
+					"description",
+					"webhookDetails"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1812,6 +1932,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/DailyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/CustomWebhookTaskBody"
 					}
 				]
 			},
@@ -6009,6 +6132,57 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.CustomWebhook": {
+				"enum": [
+					"customWebhook"
+				],
+				"type": "string"
+			},
+			"CreateCustomWebhookTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
+					},
+					"description": {
+						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"webhookDetails"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6088,6 +6262,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateDailyTasksDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateCustomWebhookTaskDto"
 					}
 				]
 			},
@@ -7404,6 +7581,51 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateCustomWebhookTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
+					},
+					"description": {
+						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"webhookDetails"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7483,6 +7705,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateDailyTasksDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
 					}
 				]
 			},
@@ -11691,6 +11916,49 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"webhookDetails": {
+														"$ref": "#/components/schemas/webhookDetails"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"webhookDetails",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -12972,6 +13240,49 @@
 												"title",
 												"id",
 												"subTasks",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"webhookDetails": {
+													"$ref": "#/components/schemas/webhookDetails"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"webhookDetails",
 												"description"
 											],
 											"type": "object"

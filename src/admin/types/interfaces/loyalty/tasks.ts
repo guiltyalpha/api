@@ -156,3 +156,31 @@ export interface DailyTask {
   endAt: string | Date;
   points: number;
 }
+
+export type webhookDetails = {
+  method: string;
+  path: string;
+  userInput: {
+    keyOptions: {
+      text: string;
+      email: string;
+      phone: string;
+    };
+    inputOption: 'text' | 'email' | 'phone';
+    isPathPart: boolean;
+    isBodyPart: boolean;
+  };
+  body: Record<string, any>;
+  successfulResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+  failureResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+};
+export interface CustomWebhookTaskBody {
+  description: string;
+  webhookDetails: webhookDetails;
+}
