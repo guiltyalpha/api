@@ -31,7 +31,8 @@ export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: Loyal
       return onChainChecker(progressId, loyaltyTask);
     case LoyaltyTaskType.Daily:
       return onDailyTaskChecker(progressId, requestBody);
-
+    case LoyaltyTaskType.CustomWebhook:
+      return onCustomWebhookChecker(progressId, loyaltyTask);
     default:
       return defaultChecker(progressId, loyaltyTask);
   }
@@ -85,4 +86,11 @@ const onDailyTaskChecker = async (taskProgressId: number, requestBody: any) => {
   if (!taskProgress) return false;
 
   return taskProgress.json.find((subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id);
+};
+
+const onCustomWebhookChecker = async (investor: number, loyaltyTask) => {
+  const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investor, loyaltyTask.id);
+  if (!taskProgress) return false;
+
+  return true;
 };
