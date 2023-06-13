@@ -182,10 +182,11 @@ export type webhookDetails = {
       email: string;
       phone: string;
     };
-    inputOption: 'text' | 'email' | 'phone';
+    inputOptions: ('text' | 'email' | 'phone')[];
     isPathPart: boolean;
     isBodyPart: boolean;
   };
+  headers: Record<string, any>;
   body: Record<string, any>;
   successfulResponseOptions: {
     key: string;

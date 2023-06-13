@@ -1779,6 +1779,9 @@
 					"body": {
 						"$ref": "#/components/schemas/Record_string.any_"
 					},
+					"headers": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
 					"userInput": {
 						"properties": {
 							"isBodyPart": {
@@ -1787,13 +1790,16 @@
 							"isPathPart": {
 								"type": "boolean"
 							},
-							"inputOption": {
-								"type": "string",
-								"enum": [
-									"text",
-									"email",
-									"phone"
-								]
+							"inputOptions": {
+								"items": {
+									"type": "string",
+									"enum": [
+										"text",
+										"email",
+										"phone"
+									]
+								},
+								"type": "array"
 							},
 							"keyOptions": {
 								"properties": {
@@ -1818,7 +1824,7 @@
 						"required": [
 							"isBodyPart",
 							"isPathPart",
-							"inputOption",
+							"inputOptions",
 							"keyOptions"
 						],
 						"type": "object"
@@ -1834,6 +1840,7 @@
 					"failureResponseOptions",
 					"successfulResponseOptions",
 					"body",
+					"headers",
 					"userInput",
 					"path",
 					"method"
@@ -2990,9 +2997,6 @@
 					"createdDate": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"isClaimed": {
-						"type": "boolean"
 					}
 				},
 				"required": [
@@ -3002,8 +3006,7 @@
 					"investor",
 					"investorId",
 					"updatedDate",
-					"createdDate",
-					"isClaimed"
+					"createdDate"
 				],
 				"type": "object",
 				"additionalProperties": false
