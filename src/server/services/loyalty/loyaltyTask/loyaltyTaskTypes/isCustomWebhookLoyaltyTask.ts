@@ -7,10 +7,14 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
   const request = loyaltyTaskBody.webhookDetails;
 
   const input = request.userInput;
+  const requestKey = Object.keys(requestedBody).filter((key) => {
+    return ['text', 'email', 'phone'].includes(key);
+  })[0];
+
   if (input.isBodyPart) {
-    request.body[input.keyOptions[input.inputOption]] = requestedBody[input.inputOption];
+    request.body[input.keyOptions[requestKey]] = requestedBody[requestKey];
   } else if (input.isPathPart) {
-    request.path += `${input.keyOptions[input.inputOption]}=${requestedBody[input.inputOption]}&`;
+    request.path += `${input.keyOptions[requestKey]}=${requestedBody[requestKey]}&`;
   }
 
   const response = await axios({

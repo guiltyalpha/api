@@ -2990,9 +2990,6 @@
 					"createdDate": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"isClaimed": {
-						"type": "boolean"
 					}
 				},
 				"required": [
@@ -3002,8 +2999,7 @@
 					"investor",
 					"investorId",
 					"updatedDate",
-					"createdDate",
-					"isClaimed"
+					"createdDate"
 				],
 				"type": "object",
 				"additionalProperties": false

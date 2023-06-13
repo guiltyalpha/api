@@ -1025,7 +1025,6 @@ const models: TsoaRoute.Models = {
             "investorId": {"dataType":"double","required":true},
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
-            "isClaimed": {"dataType":"boolean","required":true},
         },
         "additionalProperties": false,
     },
