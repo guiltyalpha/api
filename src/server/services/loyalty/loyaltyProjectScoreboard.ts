@@ -54,7 +54,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
             ? walletShortener(aProgressRecord.investor.walletUser.address)
             : `default_${aProgressRecord.investor.id}`),
         earnedPoints: aProgressRecord.earnedPoints,
-        eligible: loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold >= aProgressRecord.earnedPoints,
+        eligible: aProgressRecord.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold,
       });
     } else {
       response.scoreboard.push({

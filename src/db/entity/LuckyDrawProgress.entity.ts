@@ -33,10 +33,4 @@ export class LuckyDrawProgress {
 
   @CreateDateColumn()
   createdDate!: Date;
-
-  @Column({
-    default: false,
-    type: 'boolean',
-  })
-  isClaimed: boolean;
 }

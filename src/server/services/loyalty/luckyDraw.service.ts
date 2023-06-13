@@ -2,6 +2,8 @@ import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.mod
 import { constants } from '../../config/constants';
 import { LoyaltyProject } from '../../../db/entity';
 import { Rewards } from '../../types/interfaces/loyalty';
+import { tokensStorageModel } from '../../../db/models';
+import { isClaimed } from './loyaltyProjectClaim';
 
 export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProject, investorId?: number) => {
   const initRewardPool: Rewards = {
@@ -17,7 +19,10 @@ export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProjec
 
   const projectEnded = loyaltyProject.endAt < new Date(Date.now());
 
-  if (!luckyDrawProgress || luckyDrawProgress.isClaimed || !projectEnded) {
+  const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+  const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+
+  if (!luckyDrawProgress || alreadyClaimed || projectEnded) {
     return initRewardPool;
   }
 

@@ -28,8 +28,9 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
       : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
 
   if (loyaltyProject.projectType === QuestType.LuckyDraw) {
-    const luckyDraw = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProject.id);
-    if (!luckyDraw?.isClaimed) {
+    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+    const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+    if (!alreadyClaimed) {
       await claimLuckyDrawRewards(loyaltyProject, investorId);
     }
     return true;
@@ -86,9 +87,6 @@ const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId:
             );
         }),
       );
-      await luckyDrawProgressModel
-        .setIsClaimed(luckyDrawProgress.id, investorId)
-        .catch(logError('Error in LuckyDraw Claim => setIsClaimed'));
     }),
   );
   return true;
