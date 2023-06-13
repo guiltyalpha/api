@@ -2163,6 +2163,11 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.DEXLiquidityProvider": {
+        "dataType": "refEnum",
+        "enums": ["dexLiquidityProvider"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateDEXLiquidityProviderTaskDTO": {
         "dataType": "refObject",
         "properties": {
@@ -2175,6 +2180,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "chainId": {"ref":"Networks","required":true},
             "methodAbi": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "type": {"ref":"LoyaltyTaskType.DEXLiquidityProvider","required":true},
         },
         "additionalProperties": false,
     },
@@ -2686,6 +2692,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "chainId": {"ref":"Networks","required":true},
             "methodAbi": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "type": {"ref":"LoyaltyTaskType.DEXLiquidityProvider","required":true},
         },
         "additionalProperties": false,
     },

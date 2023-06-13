@@ -239,6 +239,7 @@ export class CreateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto im
   description: string;
   chainId: Networks;
   methodAbi: string[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
 }
 
 export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
@@ -246,4 +247,5 @@ export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto im
   description: string;
   chainId: Networks;
   methodAbi: string[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
 }

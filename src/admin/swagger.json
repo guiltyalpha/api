@@ -6180,6 +6180,12 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.DEXLiquidityProvider": {
+				"enum": [
+					"dexLiquidityProvider"
+				],
+				"type": "string"
+			},
 			"CreateDEXLiquidityProviderTaskDTO": {
 				"properties": {
 					"title": {
@@ -6219,6 +6225,9 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.DEXLiquidityProvider"
 					}
 				},
 				"required": [
@@ -6227,7 +6236,8 @@
 					"contractAddress",
 					"description",
 					"chainId",
-					"methodAbi"
+					"methodAbi",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7717,6 +7727,9 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.DEXLiquidityProvider"
 					}
 				},
 				"required": [
@@ -7725,7 +7738,8 @@
 					"contractAddress",
 					"description",
 					"chainId",
-					"methodAbi"
+					"methodAbi",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -11110,6 +11124,60 @@
 														"type": "number",
 														"format": "double"
 													},
+													"methodAbi": {
+														"items": {
+															"type": "string"
+														},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"description": {
+														"type": "string"
+													},
+													"contractAddress": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"methodAbi",
+													"chainId",
+													"description",
+													"contractAddress"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"description": {
 														"type": "string"
 													},
@@ -12410,6 +12478,60 @@
 												"chainId",
 												"minUSDValue",
 												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"methodAbi": {
+													"items": {
+														"type": "string"
+													},
+													"type": "array"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"description": {
+													"type": "string"
+												},
+												"contractAddress": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"methodAbi",
+												"chainId",
+												"description",
+												"contractAddress"
 											],
 											"type": "object"
 										},
