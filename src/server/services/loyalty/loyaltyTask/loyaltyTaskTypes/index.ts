@@ -17,7 +17,7 @@ import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
 import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
-import { isDEXLoyaltyTask } from './isDEXLoyaltyTask';
+import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -96,7 +96,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isCustomWebhookLoyaltyTask(requestedBody, loyaltyTask);
       break;
     case LoyaltyTaskType.DEXLiquidityProvider:
-      status = await isDEXLoyaltyTask(requestedBody.wallet, loyaltyTask);
+      status = await isDEXLoyaltyTaskLiquidityProvider(requestedBody.wallet, loyaltyTask);
       break;
   }
   return status;

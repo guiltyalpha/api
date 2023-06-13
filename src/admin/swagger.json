@@ -6221,9 +6221,7 @@
 						"$ref": "#/components/schemas/Networks"
 					},
 					"methodAbi": {
-						"items": {
-							"type": "string"
-						},
+						"items": {},
 						"type": "array"
 					},
 					"type": {
@@ -11125,9 +11123,7 @@
 														"format": "double"
 													},
 													"methodAbi": {
-														"items": {
-															"type": "string"
-														},
+														"items": {},
 														"type": "array"
 													},
 													"chainId": {
@@ -12506,9 +12502,7 @@
 													"format": "double"
 												},
 												"methodAbi": {
-													"items": {
-														"type": "string"
-													},
+													"items": {},
 													"type": "array"
 												},
 												"chainId": {

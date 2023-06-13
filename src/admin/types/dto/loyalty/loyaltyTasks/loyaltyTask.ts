@@ -238,7 +238,7 @@ export class CreateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto im
   contractAddress: string;
   description: string;
   chainId: Networks;
-  methodAbi: string[];
+  methodAbi: any[];
   type!: LoyaltyTaskType.DEXLiquidityProvider;
 }
 

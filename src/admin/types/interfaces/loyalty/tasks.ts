@@ -189,5 +189,5 @@ export interface DEXTaskBody {
   contractAddress: string;
   description: string;
   chainId: Networks;
-  methodAbi: string[];
+  methodAbi: any[];
 }

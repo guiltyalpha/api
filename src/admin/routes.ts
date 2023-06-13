@@ -2179,7 +2179,7 @@ const models: TsoaRoute.Models = {
             "contractAddress": {"dataType":"string","required":true},
             "description": {"dataType":"string","required":true},
             "chainId": {"ref":"Networks","required":true},
-            "methodAbi": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "methodAbi": {"dataType":"array","array":{"dataType":"any"},"required":true},
             "type": {"ref":"LoyaltyTaskType.DEXLiquidityProvider","required":true},
         },
         "additionalProperties": false,

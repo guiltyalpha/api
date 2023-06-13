@@ -3,7 +3,7 @@ import { blockchainService } from '../../../blockchain.service';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { DEXTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
-export const isDEXLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
+export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const { contractAddress, chainId, methodAbi } = loyaltyTask.body as DEXTaskBody;
 
   const transaction = await blockchainService.getTransactionOfWalletByContractAddressAndFilter({
