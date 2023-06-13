@@ -41,7 +41,8 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = isEmailLoyaltyTask(requestedBody);
       break;
     case LoyaltyTaskType.FollowTwitter:
-      status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
+      // status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
+      status = true;
       break;
     case LoyaltyTaskType.MentionTwitter:
       // status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
