@@ -1,13 +1,13 @@
 import { getRepository } from 'typeorm';
 import { logger } from '../../logger';
-import { taskProgressModel, twitterTokenModel } from '../../../../db/models';
+import { twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
-import { getQuestProgress, saveQuestProgress } from '../questProgress';
+import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress } from '../taskProgress/taskProgress';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';

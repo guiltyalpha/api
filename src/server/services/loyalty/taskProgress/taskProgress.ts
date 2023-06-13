@@ -30,9 +30,9 @@ export const saveTaskProgress = async (investor: Investor, loyaltyTask: LoyaltyT
 
     if (taskAlreadyInDone) return;
 
-    questProgress.earnedPoints += loyaltyTask!.points;
+    questProgress.earnedPoints += loyaltyTask.points;
     questProgress.lastCompletedAt = new Date(Date.now());
     await questProgressModel.update(questProgress);
-    return await taskProgressModel.findOrCreateTaskProgressForCustomWebhook(investor.id, loyaltyTask);;
+    return await taskProgressModel.findOrCreateTaskProgressForCustomWebhook(investor.id, loyaltyTask);
   }
 };
