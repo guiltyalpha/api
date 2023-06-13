@@ -182,6 +182,13 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         webhookDetails: data.webhookDetails,
       };
     }
+    case LoyaltyTaskType.DEXLiquidityProvider:
+      return {
+        contractAddress: data.contractAddress,
+        description: data.description,
+        chainId: data.chainId,
+        methodAbi: data.methodAbi,
+      };
   }
 };
 
@@ -208,7 +215,6 @@ export const createLoyaltyTask = async (
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
-  console.log(loyaltyTask);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
   loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
   loyaltyTask.taskProgress = [];

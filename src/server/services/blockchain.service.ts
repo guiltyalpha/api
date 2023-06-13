@@ -4,6 +4,7 @@ import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
 import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
 import { Networks } from '../types/interfaces/common/blockchain.types';
+import { Interface, InterfaceAbi } from 'ethers';
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -13,6 +14,10 @@ interface IBaseBlockchainParams {
 interface IGetTokenBalanceOfWallet extends IBaseBlockchainParams {
   tokenAddress: string;
   isNft?: boolean;
+}
+
+interface IGetTransactionsOfWalletByContractAddressAndFilter extends IBaseBlockchainParams {
+  contractAddress: string;
 }
 
 const log = logger(__filename);
@@ -87,6 +92,26 @@ export class BlockchainService {
         address: wallet,
       })
       .then((res) => this.fixNumber(res.raw.balance));
+  }
+
+  @LogErrors(log)
+  async getTransactionOfWalletByContractAddressAndFilter({
+    wallet,
+    contractAddress,
+    chainId,
+  }: IGetTransactionsOfWalletByContractAddressAndFilter) {
+    const rawTransaction = await Moralis.EvmApi.transaction
+      .getWalletTransactions({
+        chain: chainId,
+        address: wallet,
+      })
+      .then(({ result }) => result.find((transaction) => transaction.to?.lowercase === contractAddress.toLowerCase()));
+    if (rawTransaction) {
+      return await Moralis.EvmApi.transaction.getTransaction({
+        transactionHash: rawTransaction.hash,
+        chain: chainId,
+      });
+    }
   }
 
   @LogErrors(log)

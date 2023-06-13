@@ -25,6 +25,7 @@ import {
   NativeHolderTaskBody,
   DailyTaskBody,
   CustomWebhookTaskBody,
+  DEXTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -55,6 +56,7 @@ export enum LoyaltyTaskType {
   NativeHolder = 'nativeHolder',
   Daily = 'daily',
   CustomWebhook = 'customWebhook',
+  DEXLiquidityProvider = 'dexLiquidityProvider',
 }
 
 export enum SuggestionStatus {
@@ -181,4 +183,5 @@ export type LoyaltyTaskBody =
   | ValueHolderTaskBody
   | NativeHolderTaskBody
   | DailyTaskBody
-  | CustomWebhookTaskBody;
+  | CustomWebhookTaskBody
+  | DEXTaskBody;

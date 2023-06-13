@@ -185,3 +185,10 @@ export interface CustomWebhookTaskBody {
   description: string;
   webhookDetails: webhookDetails;
 }
+
+export interface DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+}
