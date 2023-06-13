@@ -50,6 +50,28 @@ export class TaskProgressModel {
     });
   }
 
+  async findOrCreateTaskProgressForCustomWebhook(investorId: number, loyaltyTask: LoyaltyTask) {
+    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
+
+    const taskProgress = await repository.findOne({
+      where: {
+        investorId,
+        loyaltyTaskId: loyaltyTask.id,
+      },
+    });
+
+    if (taskProgress) return taskProgress;
+
+    return await repository.save({
+      investorId,
+      loyaltyTaskId: loyaltyTask.id,
+      loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      json: loyaltyTask.body as any,
+      earnedPoints: loyaltyTask.points,
+      earnedAdditionalPoints: 0,
+    });
+  }
+
   async completeTask(taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) {
     const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
