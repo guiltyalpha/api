@@ -1749,25 +1749,15 @@
 								"type": "boolean"
 							},
 							"inputOptions": {
-								"anyOf": [
-									{
-										"items": {
-											"type": "string",
-											"enum": [
-												"phone"
-											],
-											"nullable": false
-										},
-										"type": "array"
-									},
-									{
-										"type": "string",
-										"enum": [
-											"text",
-											"email"
-										]
-									}
-								]
+								"items": {
+									"type": "string",
+									"enum": [
+										"text",
+										"email",
+										"phone"
+									]
+								},
+								"type": "array"
 							},
 							"keyOptions": {
 								"properties": {
