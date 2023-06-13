@@ -192,7 +192,7 @@ export type webhookDetails = {
     key: string;
     value: any;
   }[];
-}[];
+};
 export interface CustomWebhookTaskBody {
   description: string;
   webhookDetails: webhookDetails;
