@@ -2962,65 +2962,19 @@
 					"name": {
 						"type": "string"
 					},
-					"symbol": {
-						"type": "string"
-					},
-					"logo": {
-						"type": "string"
-					},
-					"tokenAmountRewards": {
-						"items": {
-							"$ref": "#/components/schemas/TokenAmountReward"
-						},
-						"type": "array"
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
 					}
 				},
 				"required": [
 					"id",
-					"name",
-					"symbol",
-					"logo"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Reward": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"startPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"endPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"whitelisting": {
-						"type": "boolean"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"tokenAmountRewards": {
-						"items": {
-							"$ref": "#/components/schemas/TokenAmountReward"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"startPlace",
-					"endPlace",
-					"whitelisting",
-					"tokenAmountRewards"
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"updatedDate",
+					"createdDate"
 				],
 				"type": "object",
 				"additionalProperties": false
