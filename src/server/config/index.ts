@@ -229,6 +229,22 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   DATADOG_SERVICE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ONLYPLAY_SECRET_KEY: string;
+
+  @Type(() => Number)
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  ONLYPLAY_PROJECT_ID: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ONLYPLAY_API_URL: string;
 }
 
 export const getConfig = (): ConfigDto => {

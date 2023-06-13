@@ -227,6 +227,14 @@ export const canBeReferral = (createdAt: Date) => {
   return investorCreatedWithDelay > today;
 };
 
-const defineCurrentLevel = (levels, tokenAmount: number) => {
+const defineCurrentLevel = (
+  levels: {
+    tokensFrom: number;
+    name: string;
+    number: number;
+    avatar: string;
+  }[],
+  tokenAmount: number,
+) => {
   return levels[levels.findIndex((level) => level.tokensFrom > tokenAmount) - 1] || levels[levels.length - 1];
 };

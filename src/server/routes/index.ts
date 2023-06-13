@@ -37,6 +37,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { createNamespace } from 'cls-hooked';
 import { verifyAccessToken } from '../services/entry/jwt';
 import { isExcludedToValidateRoutePath } from '../services/serverRouter.service';
+import { games } from './games';
 const session = createNamespace('cls-session');
 
 const dataDogLogger = new Logger();
@@ -132,4 +133,5 @@ api.use(twitter);
 api.use(loyaltyPartnerProject);
 api.use(quest);
 api.use(task);
+api.use(games);
 router.use(errorRequestHandler);

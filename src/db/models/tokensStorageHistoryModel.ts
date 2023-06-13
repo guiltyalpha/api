@@ -15,20 +15,37 @@ class TokensStorageHistoryModel {
     });
   }
 
+  getByTransactionIdAndType(transactionId: string, type?: TokensStorageHistoryTypes) {
+    return getRepository(TokensStorageHistory).findOneOrFail({
+      where: type ? { transactionId, type } : { transactionId },
+    });
+  }
+
   create(tokensStorageHistory: TokensStorageHistory) {
     return getRepository(TokensStorageHistory).save(tokensStorageHistory);
   }
 
-  updateTokensHistory(
-    tokenAmount: number,
-    tokenSotrageId: number,
-    type: TokensStorageHistoryTypes,
-    loyaltyProjectId?: number,
-  ) {
+  updateTokensHistory({
+    tokenAmount,
+    tokenStorageId,
+    type,
+    loyaltyProjectId,
+    transactionId,
+  }: {
+    tokenAmount: number;
+    tokenStorageId: number;
+    type: TokensStorageHistoryTypes;
+    loyaltyProjectId?: number;
+    transactionId?: string;
+  }) {
     const tokenStorageHistory = new TokensStorageHistory();
-    tokenStorageHistory.tokenSotrageId = tokenSotrageId;
+    tokenStorageHistory.tokenSotrageId = tokenStorageId;
     if (loyaltyProjectId) {
       tokenStorageHistory.loyaltyProjectId = loyaltyProjectId;
+    }
+
+    if (transactionId) {
+      tokenStorageHistory.transactionId = transactionId;
     }
 
     tokenStorageHistory.amount = tokenAmount;

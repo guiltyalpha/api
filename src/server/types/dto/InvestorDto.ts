@@ -22,7 +22,7 @@ export class DeleteInvestorDto {
 export interface ResponseInvestorAnalyticsInfoDto {
   analytics_id: string;
   wallet: string | null;
-  currentLevel: string;
+  currentLevel: { tokensFrom: number; name: string; number: number; avatar: string };
   activeQuests: number;
   totalQuests: number;
   investorCreatingTime: number;
