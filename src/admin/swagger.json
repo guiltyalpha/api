@@ -1784,26 +1784,48 @@
 						"$ref": "#/components/schemas/Record_string.any_"
 					},
 					"userInput": {
-						"items": {
-							"properties": {
-								"isBodyPart": {
-									"type": "boolean"
-								},
-								"isPathPart": {
-									"type": "boolean"
-								},
-								"key": {
-									"type": "string"
-								}
+						"properties": {
+							"isBodyPart": {
+								"type": "boolean"
 							},
-							"required": [
-								"isBodyPart",
-								"isPathPart",
-								"key"
-							],
-							"type": "object"
+							"isPathPart": {
+								"type": "boolean"
+							},
+							"inputOption": {
+								"type": "string",
+								"enum": [
+									"text",
+									"email",
+									"phone"
+								]
+							},
+							"keyOptions": {
+								"properties": {
+									"phone": {
+										"type": "string"
+									},
+									"email": {
+										"type": "string"
+									},
+									"text": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"phone",
+									"email",
+									"text"
+								],
+								"type": "object"
+							}
 						},
-						"type": "array"
+						"required": [
+							"isBodyPart",
+							"isPathPart",
+							"inputOption",
+							"keyOptions"
+						],
+						"type": "object"
 					},
 					"path": {
 						"type": "string"
