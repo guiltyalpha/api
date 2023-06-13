@@ -93,7 +93,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = isDailyLoyaltyTask(loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.CustomWebhook:
-      status = await isCustomWebhookLoyaltyTask(investorId, loyaltyTask);
+      status = await isCustomWebhookLoyaltyTask(requestedBody, loyaltyTask);
       break;
   }
   return status;

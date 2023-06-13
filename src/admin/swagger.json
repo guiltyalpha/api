@@ -1701,83 +1701,80 @@
 				"description": "Construct a type with a set of properties K of type T"
 			},
 			"webhookDetails": {
-				"items": {
-					"properties": {
-						"failureResponseOptions": {
-							"items": {
-								"properties": {
-									"value": {},
-									"key": {
-										"type": "string"
-									}
-								},
-								"required": [
-									"value",
-									"key"
-								],
-								"type": "object"
+				"properties": {
+					"failureResponseOptions": {
+						"items": {
+							"properties": {
+								"value": {},
+								"key": {
+									"type": "string"
+								}
 							},
-							"type": "array"
+							"required": [
+								"value",
+								"key"
+							],
+							"type": "object"
 						},
-						"successfulResponseOptions": {
-							"items": {
-								"properties": {
-									"value": {},
-									"key": {
-										"type": "string"
-									}
-								},
-								"required": [
-									"value",
-									"key"
-								],
-								"type": "object"
-							},
-							"type": "array"
-						},
-						"body": {
-							"$ref": "#/components/schemas/Record_string.any_"
-						},
-						"userInput": {
-							"items": {
-								"properties": {
-									"isBodyPart": {
-										"type": "boolean"
-									},
-									"isPathPart": {
-										"type": "boolean"
-									},
-									"key": {
-										"type": "string"
-									}
-								},
-								"required": [
-									"isBodyPart",
-									"isPathPart",
-									"key"
-								],
-								"type": "object"
-							},
-							"type": "array"
-						},
-						"path": {
-							"type": "string"
-						},
-						"method": {
-							"type": "string"
-						}
+						"type": "array"
 					},
-					"required": [
-						"failureResponseOptions",
-						"successfulResponseOptions",
-						"body",
-						"userInput",
-						"path",
-						"method"
-					],
-					"type": "object"
+					"successfulResponseOptions": {
+						"items": {
+							"properties": {
+								"value": {},
+								"key": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"value",
+								"key"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"body": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
+					"userInput": {
+						"items": {
+							"properties": {
+								"isBodyPart": {
+									"type": "boolean"
+								},
+								"isPathPart": {
+									"type": "boolean"
+								},
+								"key": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"isBodyPart",
+								"isPathPart",
+								"key"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"path": {
+						"type": "string"
+					},
+					"method": {
+						"type": "string"
+					}
 				},
-				"type": "array"
+				"required": [
+					"failureResponseOptions",
+					"successfulResponseOptions",
+					"body",
+					"userInput",
+					"path",
+					"method"
+				],
+				"type": "object"
 			},
 			"CustomWebhookTaskBody": {
 				"properties": {
