@@ -1737,6 +1737,9 @@
 					"body": {
 						"$ref": "#/components/schemas/Record_string.any_"
 					},
+					"headers": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
 					"userInput": {
 						"properties": {
 							"isBodyPart": {
@@ -1745,12 +1748,25 @@
 							"isPathPart": {
 								"type": "boolean"
 							},
-							"inputOption": {
-								"type": "string",
-								"enum": [
-									"text",
-									"email",
-									"phone"
+							"inputOptions": {
+								"anyOf": [
+									{
+										"items": {
+											"type": "string",
+											"enum": [
+												"phone"
+											],
+											"nullable": false
+										},
+										"type": "array"
+									},
+									{
+										"type": "string",
+										"enum": [
+											"text",
+											"email"
+										]
+									}
 								]
 							},
 							"keyOptions": {
@@ -1776,7 +1792,7 @@
 						"required": [
 							"isBodyPart",
 							"isPathPart",
-							"inputOption",
+							"inputOptions",
 							"keyOptions"
 						],
 						"type": "object"
@@ -1792,6 +1808,7 @@
 					"failureResponseOptions",
 					"successfulResponseOptions",
 					"body",
+					"headers",
 					"userInput",
 					"path",
 					"method"

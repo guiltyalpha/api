@@ -18,6 +18,7 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
   }
 
   const response = await axios({
+    headers: request.headers,
     method: request.method as 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
     url: request.path,
     params: null,
