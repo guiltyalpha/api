@@ -90,7 +90,5 @@ const onDailyTaskChecker = async (taskProgressId: number, requestBody: any) => {
 
 const onCustomWebhookChecker = async (investor: number, loyaltyTask) => {
   const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investor, loyaltyTask.id);
-  if (!taskProgress) return false;
-
-  return true;
+  return !!taskProgress;
 };
