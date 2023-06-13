@@ -50,7 +50,7 @@ export class TaskProgressModel {
     });
   }
 
-  async findOrCreateTaskProgressForCustomWebhook(investorId: number, loyaltyTask: LoyaltyTask) {
+  async findOrCreateTaskProgressForCustomWebhook(investorId: number, loyaltyTask: LoyaltyTask, requestBody) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -66,7 +66,7 @@ export class TaskProgressModel {
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
-      json: loyaltyTask.body as any,
+      json: requestBody,
       earnedPoints: loyaltyTask.points,
       earnedAdditionalPoints: 0,
     });
@@ -102,11 +102,7 @@ export class TaskProgressModel {
     return taskProgress;
   }
 
-  async updateOrCreateTaskProgress(
-    investorId: number,
-    loyaltyTask: LoyaltyTask,
-    requestBody: any,
-  ) {
+  async updateOrCreateTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -170,7 +166,7 @@ export class TaskProgressModel {
   getByInvestor(investorId): Promise<TaskProgress[] | undefined> {
     return getRepository(TaskProgress).find({
       where: {
-        investorId
+        investorId,
       },
     });
   }
