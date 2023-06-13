@@ -31,7 +31,7 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
     const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
     if (!alreadyClaimed) {
-      await claimLuckyDrawRewards(loyaltyProject, investorId);
+      await claimLuckyDrawRewards(loyaltyProject, investorId, rewards);
     }
     return true;
   }
@@ -62,7 +62,7 @@ const claimScoreBoard = async (loyaltyProject: LoyaltyProject, rewards: Rewards,
   return true;
 };
 
-const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId: number) => {
+const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId: number, rewards: Rewards) => {
   const luckyDrawProgress = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(
     investorId,
     loyaltyProject.id,
@@ -72,21 +72,17 @@ const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId:
   }
 
   await Promise.all(
-    loyaltyProject?.body.luckyDrawRewards.rewards.map(async (reward) => {
-      await Promise.all(
-        reward.tokens.map(async (token) => {
-          await updateReferralProfile(investorId, token.amount)
-            .then(() => updateTokensStorage(investorId, token.amount))
-            .then((tokenStorage) =>
-              tokensStorageHistoryModel.updateTokensHistory(
-                token.amount,
-                tokenStorage.id,
-                TokensStorageHistoryTypes.loyaltyProject,
-                loyaltyProject.id,
-              ),
-            );
-        }),
-      );
+    rewards.tokens.map(async (token) => {
+      await updateReferralProfile(investorId, token.amount)
+        .then(() => updateTokensStorage(investorId, token.amount))
+        .then((tokenStorage) =>
+          tokensStorageHistoryModel.updateTokensHistory(
+            token.amount,
+            tokenStorage.id,
+            TokensStorageHistoryTypes.loyaltyProject,
+            loyaltyProject.id,
+          ),
+        );
     }),
   );
   return true;
@@ -96,5 +92,3 @@ export const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number
   const storage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
   return storage.length > 0;
 };
-
-const logError = (desc: string) => (e) => log.error(desc, e);

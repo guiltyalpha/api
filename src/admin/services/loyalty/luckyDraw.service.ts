@@ -11,7 +11,7 @@ export const addWinnersToLuckyDraw = async () => {
     const countOfLuckyDrawProgress = await luckyDrawProgressModel.getCountOfLuckyDrawProgressByLoyaltyProjectId(
       project.id,
     );
-    if (eligibleUsersCount > countOfLuckyDrawProgress.length) {
+    if (eligibleUsersCount >= countOfLuckyDrawProgress.length) {
       const maxCountOfUsersToBeAddEligible = eligibleUsersCount - countOfLuckyDrawProgress.length;
 
       const questProgresses = await questProgressModel
