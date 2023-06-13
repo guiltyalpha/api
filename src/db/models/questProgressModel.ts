@@ -1,4 +1,4 @@
-import { getRepository, In, Raw } from 'typeorm';
+import { getRepository, In, MoreThanOrEqual, Not } from 'typeorm';
 import { QuestProgress } from '../entity';
 
 interface CreateQuestProgress {
@@ -193,14 +193,14 @@ export class QuestProgressModel {
     maxCount: number,
     excludedInvestorIds: number[],
   ) {
-    return getRepository(QuestProgress)
-      .createQueryBuilder('questProgress')
-      .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
-      .andWhere('questProgress.earnedPoints >= :minTokenAmount', { minTokenAmount })
-      .andWhere('questProgress.investorId NOT IN (:...excludedInvestorIds)', { excludedInvestorIds })
-      .orderBy('RANDOM()')
-      .take(maxCount)
-      .getMany();
+    return getRepository(QuestProgress).find({
+      where: {
+        loyaltyProjectId: loyaltyProjectId,
+        earnedPoints: MoreThanOrEqual(minTokenAmount),
+        investorId: Not(In(excludedInvestorIds)),
+      },
+      take: maxCount,
+    });
   }
 
   async setEarnedPoints(id: number, earnedPoints) {
