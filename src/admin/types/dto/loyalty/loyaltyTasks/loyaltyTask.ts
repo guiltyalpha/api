@@ -1,6 +1,7 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
 import {
   BlockchainUserTaskBody,
+  DEXTaskBody,
   NativeHolderTaskBody,
   NFTTaskBody,
   ValueHolderTaskBody,
@@ -232,3 +233,17 @@ export class CreateCustomWebhookTaskDto extends CreatingLoyaltyTaskDto {
 }
 
 export class UpdateCustomWebhookTaskDto extends CreateCustomWebhookTaskDto {}
+
+export class CreateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+}
+
+export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+}

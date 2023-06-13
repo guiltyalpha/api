@@ -1095,7 +1095,8 @@
 					"valueHolder",
 					"nativeHolder",
 					"daily",
-					"customWebhook"
+					"customWebhook",
+					"dexLiquidityProvider"
 				],
 				"type": "string"
 			},
@@ -2990,9 +2991,6 @@
 					"createdDate": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"isClaimed": {
-						"type": "boolean"
 					}
 				},
 				"required": [
@@ -3002,8 +3000,7 @@
 					"investor",
 					"investorId",
 					"updatedDate",
-					"createdDate",
-					"isClaimed"
+					"createdDate"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6183,6 +6180,58 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CreateDEXLiquidityProviderTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"contractAddress",
+					"description",
+					"chainId",
+					"methodAbi"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6265,6 +6314,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateCustomWebhookTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateDEXLiquidityProviderTaskDTO"
 					}
 				]
 			},
@@ -7626,6 +7678,58 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateDEXLiquidityProviderTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"contractAddress",
+					"description",
+					"chainId",
+					"methodAbi"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7708,6 +7812,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
 					}
 				]
 			},

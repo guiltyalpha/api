@@ -56,6 +56,7 @@ export enum LoyaltyTaskType {
   NativeHolder = 'nativeHolder',
   Daily = 'daily',
   CustomWebhook = 'customWebhook',
+  DEXLiquidityProvider = 'dexLiquidityProvider',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
