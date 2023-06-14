@@ -49,6 +49,9 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
       if (loyaltyTask.type == 'daily' || loyaltyTask.type == 'customWebhook') {
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+        if (result.body['webhookDetails']) {
+          delete result.body['webhookDetails'];
+        }
       } else {
         const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
