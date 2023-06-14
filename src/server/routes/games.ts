@@ -25,6 +25,17 @@ games.get('/games/iframe', authMiddleware, async (req, res, next) => {
   }
 });
 
+games.post('/games', dtoValidationMiddleware(GamesInfoDto), async (req, res, next) => {
+  try {
+    const result = await getGameInvestorInfo(req.body);
+
+    dataDogLogger.info(req, { result });
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
 games.post('/games/info', dtoValidationMiddleware(GamesInfoDto), async (req, res, next) => {
   try {
     const result = await getGameInvestorInfo(req.body);
