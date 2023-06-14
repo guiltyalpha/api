@@ -668,14 +668,9 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Record_string.any_": {
-        "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{},"validators":{}},
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "webhookDetails": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"failureResponseOptions":{"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"value":{"dataType":"any","required":true},"key":{"dataType":"string","required":true}}},"required":true},"successfulResponseOptions":{"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"value":{"dataType":"any","required":true},"key":{"dataType":"string","required":true}}},"required":true},"body":{"ref":"Record_string.any_","required":true},"headers":{"ref":"Record_string.any_","required":true},"userInput":{"dataType":"nestedObjectLiteral","nestedProperties":{"isBodyPart":{"dataType":"boolean","required":true},"isPathPart":{"dataType":"boolean","required":true},"inputOptions":{"dataType":"array","array":{"dataType":"union","subSchemas":[{"dataType":"enum","enums":["text"]},{"dataType":"enum","enums":["email"]},{"dataType":"enum","enums":["phone"]}]},"required":true},"keyOptions":{"dataType":"nestedObjectLiteral","nestedProperties":{"phone":{"dataType":"string","required":true},"email":{"dataType":"string","required":true},"text":{"dataType":"string","required":true}},"required":true}},"required":true},"path":{"dataType":"string","required":true},"method":{"dataType":"string","required":true}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"failureResponseOptions":{"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"value":{"dataType":"any","required":true},"key":{"dataType":"string","required":true}}},"required":true},"successfulResponseOptions":{"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"value":{"dataType":"any","required":true},"key":{"dataType":"string","required":true}}},"required":true},"body":{"dataType":"any","required":true},"headers":{"dataType":"any","required":true},"userInput":{"dataType":"nestedObjectLiteral","nestedProperties":{"isBodyPart":{"dataType":"boolean","required":true},"isPathPart":{"dataType":"boolean","required":true},"inputOptions":{"dataType":"array","array":{"dataType":"union","subSchemas":[{"dataType":"enum","enums":["text"]},{"dataType":"enum","enums":["email"]},{"dataType":"enum","enums":["phone"]}]},"required":true},"keyOptions":{"dataType":"nestedObjectLiteral","nestedProperties":{"phone":{"dataType":"string","required":true},"email":{"dataType":"string","required":true},"text":{"dataType":"string","required":true}},"required":true}},"required":true},"path":{"dataType":"string","required":true},"method":{"dataType":"string","required":true}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CustomWebhookTaskBody": {
@@ -955,7 +950,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokensStorageHistoryTypes": {
         "dataType": "refEnum",
-        "enums": ["loyaltyProject","referral"],
+        "enums": ["loyaltyProject","referral","game_bet","game_win","game_cancel"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokensStorageHistory": {
@@ -963,6 +958,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "amount": {"dataType":"double","required":true},
+            "transactionId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"TokensStorageHistoryTypes","required":true},
             "tokenSotrage": {"ref":"TokensStorage"},
             "tokenSotrageId": {"dataType":"double"},
