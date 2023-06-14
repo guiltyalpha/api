@@ -6,6 +6,7 @@ import {
   NativeHolderTaskBody,
   ValueHolderTaskBody,
 } from '../../../interfaces/loyalty/tasks';
+import { DEXTaskBody } from "../../../../../admin/types/interfaces/loyalty/tasks";
 
 export abstract class CreatingLoyaltyTaskDto {
   title!: string;
@@ -223,3 +224,20 @@ export class CreateDailyTasksDto extends CreatingLoyaltyTaskDto {
 }
 
 export class UpdateDailyTasksDto extends CreateDailyTasksDto {}
+
+
+export class CreateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+}
+
+export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+}
