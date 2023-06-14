@@ -955,7 +955,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokensStorageHistoryTypes": {
         "dataType": "refEnum",
-        "enums": ["loyaltyProject","referral"],
+        "enums": ["loyaltyProject","referral","game_bet","game_win","game_cancel"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokensStorageHistory": {
@@ -963,6 +963,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "amount": {"dataType":"double","required":true},
+            "transactionId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "type": {"ref":"TokensStorageHistoryTypes","required":true},
             "tokenSotrage": {"ref":"TokensStorage"},
             "tokenSotrageId": {"dataType":"double"},

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
+import { completeLoyaltyTask, getSubTaskOfQuestTask } from '../../services/loyalty/loyaltyTask';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
@@ -32,6 +32,22 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, asy
     if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
 
     const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, req.body, language);
+    dataDogLogger.info(req, { success });
+    res.send({ success });
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', authMiddleware, async (req, res, next) => {
+  try {
+    const loyaltyTaskId = Number(req.params.loyaltyTaskId);
+    const subTaskId = Number(req.params.subTaskId);
+
+    if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
+    if (!subTaskId) throw new Error('no subTaskId');
+
+    const success = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, req['investorId'] as number);
     dataDogLogger.info(req, { success });
     res.send({ success });
   } catch (error) {

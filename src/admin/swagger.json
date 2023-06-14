@@ -2809,7 +2809,10 @@
 			"TokensStorageHistoryTypes": {
 				"enum": [
 					"loyaltyProject",
-					"referral"
+					"referral",
+					"game_bet",
+					"game_win",
+					"game_cancel"
 				],
 				"type": "string"
 			},
@@ -2822,6 +2825,10 @@
 					"amount": {
 						"type": "number",
 						"format": "double"
+					},
+					"transactionId": {
+						"type": "string",
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/TokensStorageHistoryTypes"
