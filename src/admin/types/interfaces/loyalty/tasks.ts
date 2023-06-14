@@ -170,8 +170,8 @@ export type webhookDetails = {
     isPathPart: boolean;
     isBodyPart: boolean;
   };
-  headers: Record<string, any>;
-  body: Record<string, any>;
+  headers: any;
+  body: any;
   successfulResponseOptions: {
     key: string;
     value: any;

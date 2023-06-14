@@ -1695,11 +1695,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Record_string.any_": {
-				"properties": {},
-				"type": "object",
-				"description": "Construct a type with a set of properties K of type T"
-			},
 			"webhookDetails": {
 				"properties": {
 					"failureResponseOptions": {
@@ -1734,12 +1729,8 @@
 						},
 						"type": "array"
 					},
-					"body": {
-						"$ref": "#/components/schemas/Record_string.any_"
-					},
-					"headers": {
-						"$ref": "#/components/schemas/Record_string.any_"
-					},
+					"body": {},
+					"headers": {},
 					"userInput": {
 						"properties": {
 							"isBodyPart": {
@@ -2762,7 +2753,10 @@
 			"TokensStorageHistoryTypes": {
 				"enum": [
 					"loyaltyProject",
-					"referral"
+					"referral",
+					"game_bet",
+					"game_win",
+					"game_cancel"
 				],
 				"type": "string"
 			},
@@ -2775,6 +2769,10 @@
 					"amount": {
 						"type": "number",
 						"format": "double"
+					},
+					"transactionId": {
+						"type": "string",
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/TokensStorageHistoryTypes"
