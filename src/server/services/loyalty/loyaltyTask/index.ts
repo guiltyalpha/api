@@ -1,17 +1,18 @@
 import { getRepository } from 'typeorm';
 import { logger } from '../../logger';
-import { twitterTokenModel } from '../../../../db/models';
+import { taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
-import { loyaltyTaskBodyMapper } from './loyaltyTaskBody';
+import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress } from '../taskProgress/taskProgress';
 import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
+import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 
 const $log = logger(__filename);
 
@@ -190,4 +191,32 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
   } else {
     return false;
   }
+};
+
+export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: number, investorId?: number) => {
+  const loyaltyTask = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
+  if (!loyaltyTask) throw new Error(`loyaltyTask doesn't exist`);
+
+  const taskBody = loyaltyTask.body as DailyTaskBody;
+
+  if (!taskBody.subTasks) throw new Error(`loyaltyTask subTasks doesn't exist`);
+
+  let selectedSubTask: any = taskBody.subTasks.find((item) => item.id === subTaskId);
+
+  if (investorId) {
+    const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.loyaltyProjectId);
+
+    if (!taskProgress) return selectedSubTask;
+
+    const completedSubTask = taskProgress?.json.find((item) => item.day === subTaskId);
+    if (completedSubTask) {
+      selectedSubTask = {
+        ...selectedSubTask,
+        ...completedSubTask,
+        status: getStatusOfSubTask(selectedSubTask),
+      };
+    }
+  }
+
+  return selectedSubTask;
 };
