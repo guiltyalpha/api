@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
 import { investorLevelsRuleModel } from '../../../db/models';
-import { logger } from "../logger";
+import { logger } from '../logger';
 
 const config = getConfig();
 const $log = logger(__filename);
@@ -21,10 +21,14 @@ export const updateReferralProfile = async (investorId: number, increaseBy: numb
 };
 
 export const getReferralProfile = async (investorId: number) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
-    investor_id: investorId,
-    fields: ['available_to_claim', 'referral_profit', 'referral_code'],
-  }, { timeout: 1000 });
+  const response = await axios.post(
+    `${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`,
+    {
+      investor_id: investorId,
+      fields: ['available_to_claim', 'referral_profit', 'referral_code'],
+    },
+    { timeout: 1000 },
+  );
 
   const result = await response.data;
 
@@ -53,7 +57,7 @@ export const getReferralStats = async (investorId: number) => {
     referralsCount += element as number;
   }
 
-  const referralsRanksCount = Object.keys(response.data.referral_statistics).length
+  const referralsRanksCount = Object.keys(response.data.referral_statistics).length;
 
   const profile = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralProfile/`, {
     investor_id: investorId,
@@ -105,9 +109,13 @@ const getReferralInfoHistory = async (profitStats: any): Promise<any> => {
 };
 
 export const getReferrerCode = async (investorId: number) => {
-  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferrerCode/`, {
-    investor_id: investorId,
-  }, { timeout: 1000 });
+  const response = await axios.post(
+    `${config.REFERRAL_SERVICE_HOST}/getReferrerCode/`,
+    {
+      investor_id: investorId,
+    },
+    { timeout: 1000 },
+  );
   return response.data;
 };
 

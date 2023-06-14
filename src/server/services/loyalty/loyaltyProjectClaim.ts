@@ -51,12 +51,12 @@ const claimScoreBoard = async (loyaltyProject: LoyaltyProject, rewards: Rewards,
     await updateReferralProfile(investorId, aqTokenReward.amount)
       .then(() => updateTokensStorage(investorId, aqTokenReward.amount))
       .then((tokenStorage) =>
-        tokensStorageHistoryModel.updateTokensHistory(
-          aqTokenReward.amount,
-          tokenStorage.id,
-          TokensStorageHistoryTypes.loyaltyProject,
-          loyaltyProject.id,
-        ),
+        tokensStorageHistoryModel.updateTokensHistory({
+          tokenAmount: aqTokenReward.amount,
+          tokenStorageId: tokenStorage.id,
+          type: TokensStorageHistoryTypes.loyaltyProject,
+          loyaltyProjectId: loyaltyProject.id,
+        }),
       );
   }
   return true;
@@ -76,12 +76,12 @@ const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId:
       await updateReferralProfile(investorId, token.amount)
         .then(() => updateTokensStorage(investorId, token.amount))
         .then((tokenStorage) =>
-          tokensStorageHistoryModel.updateTokensHistory(
-            token.amount,
-            tokenStorage.id,
-            TokensStorageHistoryTypes.loyaltyProject,
-            loyaltyProject.id,
-          ),
+          tokensStorageHistoryModel.updateTokensHistory({
+            tokenAmount: token.amount,
+            tokenStorageId: tokenStorage.id,
+            type: TokensStorageHistoryTypes.loyaltyProject,
+            loyaltyProjectId: loyaltyProject.id,
+          }),
         );
     }),
   );
