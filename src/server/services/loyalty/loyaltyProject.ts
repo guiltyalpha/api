@@ -589,6 +589,10 @@ function getStatus(
 
   if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
 
+  if (task.type === LoyaltyTaskType.CustomWebhook && taskProgress) {
+    return LoyaltyTaskStatus.Done;
+  }
+
   return LoyaltyTaskStatus.Active;
 }
 
