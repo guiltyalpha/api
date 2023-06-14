@@ -10,13 +10,14 @@ import { verifyAccessToken } from './entry/jwt';
 import { updateTokensStorage } from './tokenStorage';
 import { TokensStorageHistoryTypes } from '../types/interfaces';
 
-const { APP_SECRET, ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST, S3_BUCKET } = getConfig();
+const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, ONLYPLAY_APP_SECRET, APP_HOST, S3_BUCKET } =
+  getConfig();
 
 export const getIframeResponse = async (investorId: number, language?: string) => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
 
-  const token = sign({ investorId: investor.id }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn });
+  const token = sign({ investorId: investor.id }, ONLYPLAY_APP_SECRET, { expiresIn: constants.jwt.onlyplayExpiresIn });
 
   const body = {
     game_bundle: 'fighter',
@@ -168,7 +169,7 @@ const getSignature = (object: Record<string, any>) => {
 };
 
 const getInvestorProfileFromToken = async (token: string) => {
-  const { investorId } = verifyAccessToken(token);
+  const { investorId } = verifyAccessToken(token, ONLYPLAY_APP_SECRET);
   if (!investorId) throw new Error('wrong token');
   const investor = await investorModel.getInvestorProfileInfo(investorId);
   if (!investor) throw new Error('wrong token');
