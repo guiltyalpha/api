@@ -27,6 +27,7 @@ import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
 import { PartnerProject } from './PartnerProject';
 import { WalletUser } from './WalletUser';
+import { GameSession } from '../types/interfaces/investor';
 
 @Entity()
 export class Investor {
@@ -45,6 +46,9 @@ export class Investor {
     nullable: true,
   })
   username!: string | null;
+
+  @Column('jsonb', { default: [] as GameSession[], unique: false })
+  gamesSessions!: GameSession[];
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -245,11 +245,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   ONLYPLAY_API_URL: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ONLYPLAY_APP_SECRET: string;
 }
 
 export const getConfig = (): ConfigDto => {

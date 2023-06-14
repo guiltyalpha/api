@@ -16,7 +16,7 @@ class TokensStorageHistoryModel {
   }
 
   getByTransactionIdAndType(transactionId: string, type?: TokensStorageHistoryTypes) {
-    return getRepository(TokensStorageHistory).findOneOrFail({
+    return getRepository(TokensStorageHistory).findOne({
       where: type ? { transactionId, type } : { transactionId },
     });
   }
