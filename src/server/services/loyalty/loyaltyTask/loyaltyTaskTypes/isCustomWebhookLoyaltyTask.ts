@@ -25,19 +25,23 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     url: request.path,
     params: null,
     data: request.body,
-  }
+  };
 
-  await dataDogLogger.info({ originalUrl: 'isCustomWebhookLoyaltyTask axios request' }, { axios: requestParams} )
+  await dataDogLogger.info({ originalUrl: 'isCustomWebhookLoyaltyTask axios request' }, { axios: requestParams });
 
   const response = await axios(requestParams);
 
-  await dataDogLogger.info({ originalUrl: 'isCustomWebhookLoyaltyTask axios response' }, { axios: {
-    data: response.data,
-    status: response.status,
-    statusText: response.statusText,
-    headers: response.headers
-  } } )
-
+  await dataDogLogger.info(
+    { originalUrl: 'isCustomWebhookLoyaltyTask axios response' },
+    {
+      axios: {
+        data: response.data,
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      },
+    },
+  );
 
   const successMatch = request.successfulResponseOptions.some((option) => response.data[option.key] === option.value);
   return successMatch;
