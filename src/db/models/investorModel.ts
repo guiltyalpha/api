@@ -77,8 +77,8 @@ export class InvestorModel {
   async getByInvestorIdAndSessionId(sessionId: number, investorId: number) {
     return getRepository(Investor)
       .createQueryBuilder('investor')
-      .where('investor.id=:id', { id: investorId })
-      .andWhere(`("investor".gamesSessions @> '${JSON.stringify([{ sessionId }])}'::jsonb)`)
+      .where('investor.id = :id', { id: investorId })
+      .andWhere(`("investor"."gamesSessions" @> '[{ "sessionId": ${Number(sessionId)} }]'::jsonb)`)
       .getOne();
   }
 
@@ -88,7 +88,10 @@ export class InvestorModel {
 
     return getRepository(Investor).save({
       ...investor,
-      gamesSessions: [...investor.gamesSessions, { sessionId, creationTime: new Date().getTime() }],
+      gamesSessions: [
+        ...investor.gamesSessions.filter((item) => item.sessionId !== sessionId),
+        { sessionId, creationTime: new Date().getTime() },
+      ],
     });
   }
 
