@@ -105,7 +105,7 @@ export const postGameBet = async (
         message: 'Insufficient funds',
       };
 
-    const tokenStorage = await updateTokensStorage(investor.id, investor.tokensStorage.amount - betDto.amount / 100);
+    const tokenStorage = await updateTokensStorage(investor.id, -(betDto.amount / 100));
 
     await tokensStorageHistoryModel.updateTokensHistory({
       tokenAmount: betDto.amount / -100,
@@ -158,13 +158,10 @@ export const postGameWin = async (
         message: 'Referent transaction not found',
       };
 
-    const tokenStorage = await updateTokensStorage(
-      investor.id,
-      investor.tokensStorage.amount + betTransaction.amount + winDto.amount / 100,
-    );
+    const tokenStorage = await updateTokensStorage(investor.id, winDto.amount / 100);
 
     await tokensStorageHistoryModel.updateTokensHistory({
-      tokenAmount: betTransaction.amount + winDto.amount / 100,
+      tokenAmount: winDto.amount / 100,
       tokenStorageId: tokenStorage.id,
       type: TokensStorageHistoryTypes.gameWin,
       transactionId: winDto.tx_id,
@@ -211,10 +208,7 @@ export const postGameCancel = async (
         message: 'Referent transaction not found',
       };
 
-    const tokenStorage = await updateTokensStorage(
-      investor.id,
-      investor.tokensStorage.amount - transactionToCancel.amount,
-    );
+    const tokenStorage = await updateTokensStorage(investor.id, -transactionToCancel.amount);
 
     await tokensStorageHistoryModel.updateTokensHistory({
       tokenAmount: -transactionToCancel.amount,
