@@ -1,23 +1,20 @@
 import { createHash } from 'crypto';
 import { investorModel, tokensStorageHistoryModel } from '../../db/models';
-import { sign } from 'jsonwebtoken';
 import { getConfig } from '../config';
-import { constants } from '../config/constants';
 import { getCurrentLevelByInvestor } from './investor';
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../types/dto/GamesDto';
-import { verifyAccessToken } from './entry/jwt';
 import { updateTokensStorage } from './tokenStorage';
 import { TokensStorageHistoryTypes } from '../types/interfaces';
+import { v4 as uuidv4 } from 'uuid';
 
-const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, ONLYPLAY_APP_SECRET, APP_HOST, S3_BUCKET } =
-  getConfig();
+const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST, S3_BUCKET } = getConfig();
 
 export const getIframeResponse = async (investorId: number, language?: string) => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
 
-  const token = sign({ investorId: investor.id }, ONLYPLAY_APP_SECRET, { expiresIn: constants.jwt.onlyplayExpiresIn });
+  const token = uuidv4();
 
   const body = {
     game_bundle: 'fighter',
@@ -36,7 +33,13 @@ export const getIframeResponse = async (investorId: number, language?: string) =
   const signature = getSignature(body);
 
   try {
-    const result = await axios.post(ONLYPLAY_API_URL, { ...body, sign: signature });
+    const result: AxiosResponse<{
+      success: boolean;
+      url: string;
+      session_id: number;
+    }> = await axios.post(ONLYPLAY_API_URL, { ...body, sign: signature });
+
+    await investorModel.addSession(result.data.session_id, investorId);
 
     return result.data;
   } catch (error) {
@@ -46,106 +49,191 @@ export const getIframeResponse = async (investorId: number, language?: string) =
 
 export const getGameInvestorInfo = async (
   infoDto: GamesInfoDto,
-): Promise<{
-  success: boolean;
-  balance: number;
-}> => {
-  const investor = await getInvestorProfileFromToken(infoDto.token);
+): Promise<
+  | {
+      success: boolean;
+      balance: number;
+    }
+  | {
+      success: boolean;
+      code: number;
+      message: string;
+    }
+> => {
+  try {
+    const investor = await getInvestorProfileFromSessionId({
+      sessionId: infoDto.session_id,
+      investorId: Number(infoDto.user_id),
+    });
 
-  return {
-    success: true,
-    balance: investor.tokensStorage.amount * 100,
-  };
+    return {
+      success: true,
+      balance: investor.tokensStorage.amount * 100,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      code: 2401,
+      message: 'Session not found or expired.',
+    };
+  }
 };
 
 export const postGameBet = async (
   betDto: GamesBetDto,
-): Promise<{
-  success: boolean;
-  balance: number;
-}> => {
-  const investor = await getInvestorProfileFromToken(betDto.token);
+): Promise<
+  | {
+      success: boolean;
+      balance: number;
+    }
+  | {
+      success: boolean;
+      code: number;
+      message: string;
+    }
+> => {
+  try {
+    const investor = await getInvestorProfileFromSessionId({
+      sessionId: betDto.session_id,
+      investorId: Number(betDto.user_id),
+    });
 
-  const tokenStorage = await updateTokensStorage(investor.id, investor.tokensStorage.amount - betDto.amount / 100);
+    if (investor.tokensStorage.amount - betDto.amount / 100 < 0)
+      return {
+        success: false,
+        code: 5001,
+        message: 'Insufficient funds',
+      };
 
-  await tokensStorageHistoryModel.updateTokensHistory({
-    tokenAmount: betDto.amount / -100,
-    tokenStorageId: tokenStorage.id,
-    type: TokensStorageHistoryTypes.gameBet,
-    transactionId: betDto.tx_id,
-  });
+    const tokenStorage = await updateTokensStorage(investor.id, investor.tokensStorage.amount - betDto.amount / 100);
 
-  return {
-    success: true,
-    balance: tokenStorage.amount * 100,
-  };
+    await tokensStorageHistoryModel.updateTokensHistory({
+      tokenAmount: betDto.amount / -100,
+      tokenStorageId: tokenStorage.id,
+      type: TokensStorageHistoryTypes.gameBet,
+      transactionId: betDto.tx_id,
+    });
+
+    return {
+      success: true,
+      balance: tokenStorage.amount * 100,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      code: 2401,
+      message: 'Session not found or expired.',
+    };
+  }
 };
 
 export const postGameWin = async (
   winDto: GamesWinDto,
-): Promise<{
-  success: boolean;
-  balance: number;
-}> => {
-  const investor = await getInvestorProfileFromToken(winDto.token);
+): Promise<
+  | {
+      success: boolean;
+      balance: number;
+    }
+  | {
+      success: boolean;
+      code: number;
+      message: string;
+    }
+> => {
+  try {
+    const investor = await getInvestorProfileFromSessionId({
+      sessionId: winDto.session_id,
+      investorId: Number(winDto.user_id),
+    });
 
-  const betTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
-    winDto.ref_tx_id,
-    TokensStorageHistoryTypes.gameBet,
-  );
+    const betTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
+      winDto.ref_tx_id,
+      TokensStorageHistoryTypes.gameBet,
+    );
 
-  const tokenStorage = await updateTokensStorage(
-    investor.id,
-    investor.tokensStorage.amount + betTransaction.amount + winDto.amount / 100,
-  );
+    if (!betTransaction)
+      return {
+        success: false,
+        code: 4005,
+        message: 'Referent transaction not found',
+      };
 
-  await tokensStorageHistoryModel.updateTokensHistory({
-    tokenAmount: betTransaction.amount + winDto.amount / 100,
-    tokenStorageId: tokenStorage.id,
-    type: TokensStorageHistoryTypes.gameWin,
-    transactionId: winDto.tx_id,
-  });
+    const tokenStorage = await updateTokensStorage(
+      investor.id,
+      investor.tokensStorage.amount + betTransaction.amount + winDto.amount / 100,
+    );
 
-  return {
-    success: true,
-    balance: tokenStorage.amount * 100,
-  };
+    await tokensStorageHistoryModel.updateTokensHistory({
+      tokenAmount: betTransaction.amount + winDto.amount / 100,
+      tokenStorageId: tokenStorage.id,
+      type: TokensStorageHistoryTypes.gameWin,
+      transactionId: winDto.tx_id,
+    });
+
+    return {
+      success: true,
+      balance: tokenStorage.amount * 100,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      code: 2401,
+      message: 'Session not found or expired.',
+    };
+  }
 };
 
 export const postGameCancel = async (
   cancelDto: GamesCancelDto,
-): Promise<{
-  success: boolean;
-  balance: number;
-  message?: string;
-}> => {
-  const investor = await getInvestorProfileFromToken(cancelDto.token);
+): Promise<
+  | {
+      success: boolean;
+      balance: number;
+    }
+  | {
+      success: boolean;
+      code: number;
+      message: string;
+    }
+> => {
+  try {
+    const investor = await getInvestorProfileFromSessionId({
+      sessionId: cancelDto.session_id,
+      investorId: Number(cancelDto.user_id),
+    });
 
-  const transactionToCancel = await tokensStorageHistoryModel.getByTransactionIdAndType(cancelDto.ref_tx_id);
+    const transactionToCancel = await tokensStorageHistoryModel.getByTransactionIdAndType(cancelDto.ref_tx_id);
 
-  if (!transactionToCancel)
+    if (!transactionToCancel)
+      return {
+        success: false,
+        code: 4005,
+        message: 'Referent transaction not found',
+      };
+
+    const tokenStorage = await updateTokensStorage(
+      investor.id,
+      investor.tokensStorage.amount - transactionToCancel.amount,
+    );
+
+    await tokensStorageHistoryModel.updateTokensHistory({
+      tokenAmount: -transactionToCancel.amount,
+      tokenStorageId: tokenStorage.id,
+      type: TokensStorageHistoryTypes.gameCancel,
+      transactionId: cancelDto.tx_id,
+    });
+
     return {
       success: true,
-      balance: investor.tokensStorage.amount,
-      message: 'bet not found',
+      balance: tokenStorage.amount * 100,
     };
-
-  const tokenStorage = await updateTokensStorage(
-    investor.id,
-    investor.tokensStorage.amount - transactionToCancel.amount,
-  );
-
-  await tokensStorageHistoryModel.updateTokensHistory({
-    tokenAmount: -transactionToCancel.amount,
-    tokenStorageId: tokenStorage.id,
-    type: TokensStorageHistoryTypes.gameCancel,
-    transactionId: cancelDto.tx_id,
-  });
-
-  return {
-    success: true,
-    balance: tokenStorage.amount * 100,
-  };
+  } catch (error) {
+    return {
+      success: false,
+      code: 2401,
+      message: 'Session not found or expired.',
+    };
+  }
 };
 
 const getValidValue = (value: any) => {
@@ -168,10 +256,15 @@ const getSignature = (object: Record<string, any>) => {
   return createHash('sha1').update(stringToSign).digest('hex');
 };
 
-const getInvestorProfileFromToken = async (token: string) => {
-  const { investorId } = verifyAccessToken(token, ONLYPLAY_APP_SECRET);
-  if (!investorId) throw new Error('wrong token');
-  const investor = await investorModel.getInvestorProfileInfo(investorId);
-  if (!investor) throw new Error('wrong token');
+const getInvestorProfileFromSessionId = async ({
+  sessionId,
+  investorId,
+}: {
+  sessionId: number;
+  investorId: number;
+}) => {
+  const investorBySession = await investorModel.getByInvestorIdAndSessionId(sessionId, investorId);
+  if (!investorBySession) throw new Error('session is expired');
+  const investor = await investorModel.getInvestorProfileInfo(investorBySession.id);
   return investor;
 };

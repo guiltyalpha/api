@@ -1,6 +1,7 @@
 import { getRepository } from 'typeorm';
 import { Investor } from '../entity';
 import { walletUserModel } from './walletUserModel';
+import { GameSession } from '../types/interfaces/investor';
 
 interface CreateInvestorData {
   username: string;
@@ -64,6 +65,41 @@ export class InvestorModel {
 
   getByUsername(username: string) {
     return getRepository(Investor).findOne({ where: { username } });
+  }
+
+  getInvestorsWithGamesSessions() {
+    return getRepository(Investor)
+      .createQueryBuilder('investor')
+      .where(`jsonb_array_length("investor".gamesSessions) > 0`)
+      .getMany();
+  }
+
+  async getByInvestorIdAndSessionId(sessionId: number, investorId: number) {
+    return getRepository(Investor)
+      .createQueryBuilder('investor')
+      .where('investor.id=:id', { id: investorId })
+      .andWhere(`("investor".gamesSessions @> '${JSON.stringify([{ sessionId }])}'::jsonb)`)
+      .getOne();
+  }
+
+  async addSession(sessionId: number, investorId: number) {
+    const investor = await this.getByInvestorId(investorId);
+    if (!investor) return;
+
+    return getRepository(Investor).save({
+      ...investor,
+      gamesSessions: [...investor.gamesSessions, { sessionId, creationTime: new Date().getTime() }],
+    });
+  }
+
+  async setGamesSessions(gamesSessions: GameSession[], investorId: number) {
+    const investor = await this.getByInvestorId(investorId);
+    if (!investor) return;
+
+    return getRepository(Investor).save({
+      ...investor,
+      gamesSessions: [...gamesSessions],
+    });
   }
 
   async create(createInvestorData: CreateInvestorData) {
