@@ -6,9 +6,9 @@ export const updateTokensStorage = async (investorId: Investor['id'], tokenAmoun
   if (!tokenStorage) {
     tokenStorage = await tokensStorageModel.create(investorId);
   }
-  if (tokenAmount > 0) {
-    tokenStorage.amount = Number((tokenStorage.amount + tokenAmount).toFixed(2));
-    tokenStorage = await tokensStorageModel.update(tokenStorage);
-  }
+
+  tokenStorage.amount = Number((tokenStorage.amount + tokenAmount).toFixed(2));
+  tokenStorage = await tokensStorageModel.update(tokenStorage);
+
   return tokenStorage;
 };
