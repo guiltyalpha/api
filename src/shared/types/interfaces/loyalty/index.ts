@@ -24,6 +24,7 @@ import {
   ValueHolderTaskBody,
   NativeHolderTaskBody,
   DailyTaskBody,
+  CustomWebhookTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
 
@@ -54,6 +55,8 @@ export enum LoyaltyTaskType {
   ValueHolder = 'valueHolder',
   NativeHolder = 'nativeHolder',
   Daily = 'daily',
+  CustomWebhook = 'customWebhook',
+  DEXLiquidityProvider = 'dexLiquidityProvider',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -373,4 +376,5 @@ export type LoyaltyTaskBody =
   | BlockchainUserTaskBody
   | ValueHolderTaskBody
   | NativeHolderTaskBody
-  | DailyTaskBody;
+  | DailyTaskBody
+  | CustomWebhookTaskBody;

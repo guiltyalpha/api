@@ -46,7 +46,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      if (loyaltyTask.type == 'daily') {
+      if (loyaltyTask.type == 'daily' || loyaltyTask.type == 'customWebhook') {
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
       } else {

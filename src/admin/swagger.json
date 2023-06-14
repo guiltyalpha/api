@@ -1094,7 +1094,9 @@
 					"blockchainUser",
 					"valueHolder",
 					"nativeHolder",
-					"daily"
+					"daily",
+					"customWebhook",
+					"dexLiquidityProvider"
 				],
 				"type": "string"
 			},
@@ -1736,6 +1738,132 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Record_string.any_": {
+				"properties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"webhookDetails": {
+				"properties": {
+					"failureResponseOptions": {
+						"items": {
+							"properties": {
+								"value": {},
+								"key": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"value",
+								"key"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"successfulResponseOptions": {
+						"items": {
+							"properties": {
+								"value": {},
+								"key": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"value",
+								"key"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"body": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
+					"headers": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
+					"userInput": {
+						"properties": {
+							"isBodyPart": {
+								"type": "boolean"
+							},
+							"isPathPart": {
+								"type": "boolean"
+							},
+							"inputOptions": {
+								"items": {
+									"type": "string",
+									"enum": [
+										"text",
+										"email",
+										"phone"
+									]
+								},
+								"type": "array"
+							},
+							"keyOptions": {
+								"properties": {
+									"phone": {
+										"type": "string"
+									},
+									"email": {
+										"type": "string"
+									},
+									"text": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"phone",
+									"email",
+									"text"
+								],
+								"type": "object"
+							}
+						},
+						"required": [
+							"isBodyPart",
+							"isPathPart",
+							"inputOptions",
+							"keyOptions"
+						],
+						"type": "object"
+					},
+					"path": {
+						"type": "string"
+					},
+					"method": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"failureResponseOptions",
+					"successfulResponseOptions",
+					"body",
+					"headers",
+					"userInput",
+					"path",
+					"method"
+				],
+				"type": "object"
+			},
+			"CustomWebhookTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
+					}
+				},
+				"required": [
+					"description",
+					"webhookDetails"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1812,6 +1940,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/DailyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/CustomWebhookTaskBody"
 					}
 				]
 			},
@@ -2867,9 +2998,6 @@
 					"createdDate": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"isClaimed": {
-						"type": "boolean"
 					}
 				},
 				"required": [
@@ -2879,8 +3007,7 @@
 					"investor",
 					"investorId",
 					"updatedDate",
-					"createdDate",
-					"isClaimed"
+					"createdDate"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6009,6 +6136,117 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.CustomWebhook": {
+				"enum": [
+					"customWebhook"
+				],
+				"type": "string"
+			},
+			"CreateCustomWebhookTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
+					},
+					"description": {
+						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"webhookDetails"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.DEXLiquidityProvider": {
+				"enum": [
+					"dexLiquidityProvider"
+				],
+				"type": "string"
+			},
+			"CreateDEXLiquidityProviderTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {},
+						"type": "array"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.DEXLiquidityProvider"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"contractAddress",
+					"description",
+					"chainId",
+					"methodAbi",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6088,6 +6326,12 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateDailyTasksDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateCustomWebhookTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateDEXLiquidityProviderTaskDTO"
 					}
 				]
 			},
@@ -7404,6 +7648,107 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateCustomWebhookTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
+					},
+					"description": {
+						"type": "string"
+					},
+					"webhookDetails": {
+						"$ref": "#/components/schemas/webhookDetails"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"webhookDetails"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateDEXLiquidityProviderTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.DEXLiquidityProvider"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"contractAddress",
+					"description",
+					"chainId",
+					"methodAbi",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7483,6 +7828,12 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateDailyTasksDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
 					}
 				]
 			},
@@ -10778,6 +11129,58 @@
 														"type": "number",
 														"format": "double"
 													},
+													"methodAbi": {
+														"items": {},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"description": {
+														"type": "string"
+													},
+													"contractAddress": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"methodAbi",
+													"chainId",
+													"description",
+													"contractAddress"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"description": {
 														"type": "string"
 													},
@@ -11691,6 +12094,49 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"webhookDetails": {
+														"$ref": "#/components/schemas/webhookDetails"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"webhookDetails",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -12035,6 +12481,58 @@
 												"chainId",
 												"minUSDValue",
 												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"methodAbi": {
+													"items": {},
+													"type": "array"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"description": {
+													"type": "string"
+												},
+												"contractAddress": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"methodAbi",
+												"chainId",
+												"description",
+												"contractAddress"
 											],
 											"type": "object"
 										},
@@ -12972,6 +13470,49 @@
 												"title",
 												"id",
 												"subTasks",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"webhookDetails": {
+													"$ref": "#/components/schemas/webhookDetails"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"webhookDetails",
 												"description"
 											],
 											"type": "object"
