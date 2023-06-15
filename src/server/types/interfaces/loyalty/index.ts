@@ -24,9 +24,10 @@ import {
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
   NativeHolderTaskBody,
+  CustomWebhookTaskBody,
+  DEXTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
-import { Reward } from '../../../../db/entity';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -55,6 +56,8 @@ export enum LoyaltyTaskType {
   ValueHolder = 'valueHolder',
   NativeHolder = 'nativeHolder',
   Daily = 'daily',
+  CustomWebhook = 'customWebhook',
+  DEXLiquidityProvider = 'dexLiquidityProvider',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -272,6 +275,7 @@ export interface GetLoyaltyProjectShort {
   visible: boolean;
   featured: boolean;
   preview_img: string | null;
+  projectType: QuestType;
 }
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
@@ -309,8 +313,12 @@ export interface GetLoyaltyProject {
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
-  fullRewards?: Reward[];
+  fullRewards?: {
+    rewards: LoyaltyProjectScoreboardReward[];
+    minTokenAmount: number;
+  };
   tokensAmount?: number;
+  participants?: number;
   // tasks: {
   //   total: number;
   //   done: number;
@@ -337,6 +345,7 @@ export interface LoyaltyTaskDashboard {
 export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
   id: number;
   place: number;
+  eligible?: boolean;
 }
 
 export interface LoyaltyProjectUsersScoreboard {
@@ -363,6 +372,28 @@ export interface GetLoyaltyEvent {
 
 export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
 
+export interface LoyaltyProjectScoreboardReward {
+  id: number;
+  startPlace: number;
+  endPlace: number;
+  whitelisting: boolean;
+  tokens: LoyaltyProjectTokenAmountReward[];
+}
+
+export interface LoyaltyProjectTokenAmountReward {
+  id: number;
+  amount: number;
+  token: any;
+  tokenId?: number;
+  reward: any;
+  rewardId?: number;
+}
+
+export enum QuestType {
+  Scoreboard = 'scoreboard',
+  LuckyDraw = 'luckyDraw',
+}
+
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
   | FulfilledLoyaltyTaskBody
@@ -388,4 +419,6 @@ export type LoyaltyTaskBody =
   | BlockchainUserTaskBody
   | ValueHolderTaskBody
   | NativeHolderTaskBody
-  | DailyTaskBody;
+  | DailyTaskBody
+  | CustomWebhookTaskBody
+  | DEXTaskBody;

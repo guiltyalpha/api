@@ -1,7 +1,5 @@
 export { discordTokenModel } from './discordTokenModel';
 export { twitterTokenModel } from './twitterTokenModel';
-export { referralInfoModel } from './referralInfoModel';
-export { referralRanksRuleModel } from './referralRanksRuleModel';
 export { investorModel } from './investorModel';
 export { tokensStorageHistoryModel } from './tokensStorageHistoryModel';
 export { investorLevelsRuleModel } from './investorLevelsRuleModel';
@@ -15,3 +13,4 @@ export { rewardModel } from './rewardModel';
 export { tokenModel } from './tokenModel';
 export { tokenAmountModel } from './tokenAmountRewardModel';
 export { loyaltyProjectTokensEarnRuleModel } from './loyaltyProjectTokensEarnRuleModel';
+export { walletUserModel } from './walletUserModel';

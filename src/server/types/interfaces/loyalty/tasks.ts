@@ -172,3 +172,39 @@ export enum DailyStatus {
   Expired = 'expired',
   Active = 'active',
 }
+
+export type webhookDetails = {
+  method: string;
+  path: string;
+  userInput: {
+    keyOptions: {
+      text: string;
+      email: string;
+      phone: string;
+    };
+    inputOptions: ('text' | 'email' | 'phone')[];
+    isPathPart: boolean;
+    isBodyPart: boolean;
+  };
+  headers: any;
+  body: any;
+  successfulResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+  failureResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+};
+export interface CustomWebhookTaskBody {
+  description: string;
+  webhookDetails: webhookDetails;
+}
+
+export interface DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+}

@@ -3,14 +3,13 @@ import { rewardModel, tokenAmountModel, tokenModel } from '../../../db/models';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import * as correlator from 'correlation-id';
 import { logger } from '../logger';
+import { QuestType } from '../../types/interfaces/loyalty';
 
 const log = logger(__filename);
 
 export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyaltyProjectId: LoyaltyProject['id']) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'createRewards' });
   $log.trace({ props: { rewards, loyaltyProjectId } }, 'createRewards');
-
-  await rewardModel.deleteAllByLoyaltyProjectId(loyaltyProjectId);
 
   await rewardModel.deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId);
 
@@ -21,8 +20,8 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       whitelisting: reward.whitelisting,
       loyaltyProjectId: loyaltyProjectId,
     };
-    await rewardModel.create(rewardData);
     const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
+    if (!createdReward) throw new Error('Reward creation failure');
     for (const token of reward.tokens) {
       const exToken = await tokenModel.getById(token.id);
       if (!exToken) {
@@ -31,11 +30,10 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       const tokenRewardData = {
         amount: token.amount,
         tokenId: exToken.id,
-        rewardId: createdReward?.id,
+        rewardId: createdReward.id,
         token: exToken,
       };
-      await tokenAmountModel.create(tokenRewardData);
-      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward!.id, loyaltyProjectId);
+      await tokenAmountModel.createInLoyaltyProject(tokenRewardData, createdReward.id, loyaltyProjectId);
     }
   }
 

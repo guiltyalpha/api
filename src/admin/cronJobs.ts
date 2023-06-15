@@ -5,10 +5,13 @@ import { getConfig } from './config';
 import { handleCompletedLoyaltyProjects } from './services/loyalty/loyaltyProjectCompliteHandler';
 import { updateTrendingLoyaltyProjects } from './services/loyalty/loyaltyProjectTrending';
 import { getTweetIdsAndEnqueue, handleMessageFromTwitterService } from './services/twitterAnalyzer/twitterService';
+import { addWinnersToLuckyDraw } from './services/loyalty/luckyDraw.service';
+import { cleanInvestorsGamesSessions } from './services/investor';
 
 const log = logger(__filename);
 
 const EVERY_5_MINUTE = '*/5 * * * *';
+const EVERY_DAY = '0 0 * * *';
 
 const {
   LOYALTY_HANDLER_PERIOD,
@@ -44,6 +47,22 @@ export const runCronJobs = () => {
       await getTweetIdsAndEnqueue();
     } catch (error) {
       log.error(error, 'happen error: getTweetIdsAndEnqueue');
+    }
+  });
+
+  schedule(EVERY_5_MINUTE, async () => {
+    try {
+      await addWinnersToLuckyDraw();
+    } catch (e) {
+      log.error(e, 'happen error: addRewardsToLuckyDrawUsers');
+    }
+  });
+
+  schedule(EVERY_DAY, async () => {
+    try {
+      await cleanInvestorsGamesSessions();
+    } catch (error) {
+      log.error(error, 'happen error: cleanInvestorsGamesSessions');
     }
   });
 };

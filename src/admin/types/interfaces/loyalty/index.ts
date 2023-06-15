@@ -24,6 +24,8 @@ import {
   ValueHolderTaskBody,
   NativeHolderTaskBody,
   DailyTaskBody,
+  CustomWebhookTaskBody,
+  DEXTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -53,6 +55,8 @@ export enum LoyaltyTaskType {
   ValueHolder = 'valueHolder',
   NativeHolder = 'nativeHolder',
   Daily = 'daily',
+  CustomWebhook = 'customWebhook',
+  DEXLiquidityProvider = 'dexLiquidityProvider',
 }
 
 export enum SuggestionStatus {
@@ -148,6 +152,11 @@ export interface PartnerProject {
 
 export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQuoteTwitterLoyaltyTaskBody;
 
+export enum QuestType {
+  Scoreboard = 'scoreboard',
+  LuckyDraw = 'luckyDraw',
+}
+
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
   | FulfilledLoyaltyTaskBody
@@ -173,4 +182,6 @@ export type LoyaltyTaskBody =
   | BlockchainUserTaskBody
   | ValueHolderTaskBody
   | NativeHolderTaskBody
-  | DailyTaskBody;
+  | DailyTaskBody
+  | CustomWebhookTaskBody
+  | DEXTaskBody;

@@ -12,11 +12,9 @@ import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterUser } from './TwitterUser';
-import { encrypt } from '../helpers';
 import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
-import { ReferralInfo } from './ReferralInfo';
 import { DiscordUser } from './DiscordUser';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
@@ -28,6 +26,8 @@ import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTask
 import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
 import { PartnerProject } from './PartnerProject';
+import { WalletUser } from './WalletUser';
+import { GameSession } from '../types/interfaces/investor';
 
 @Entity()
 export class Investor {
@@ -43,16 +43,12 @@ export class Investor {
 
   @Column('varchar', {
     unique: true,
-    transformer: encrypt,
-    nullable: true,
-  })
-  wallet!: string | null;
-
-  @Column('varchar', {
-    unique: true,
     nullable: true,
   })
   username!: string | null;
+
+  @Column('jsonb', { default: [] as GameSession[], unique: false })
+  gamesSessions!: GameSession[];
 
   @CreateDateColumn()
   createdAt!: Date;
@@ -93,9 +89,6 @@ export class Investor {
   @OneToOne(() => TokensStorage, (ts) => ts.investor, { onDelete: 'CASCADE' })
   tokensStorage!: TokensStorage;
 
-  @OneToOne(() => ReferralInfo, (r) => r.investor, { onDelete: 'CASCADE' })
-  referralInfo!: ReferralInfo;
-
   @OneToOne(() => GoogleUser, (gu) => gu.investor, { onDelete: 'CASCADE' })
   googleUser!: GoogleUser;
 
@@ -104,6 +97,9 @@ export class Investor {
 
   @OneToOne(() => PhoneUser, (pu) => pu.investor, { onDelete: 'CASCADE' })
   phoneUser!: PhoneUser;
+
+  @OneToOne(() => WalletUser, (wu) => wu.investor, { onDelete: 'CASCADE' })
+  walletUser!: WalletUser | null;
 
   @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
   twoFactorAuth!: TwoFactorAuth;

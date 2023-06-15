@@ -1,4 +1,4 @@
-import { getRepository, In, Raw } from 'typeorm';
+import { getRepository, In, MoreThanOrEqual, Not } from 'typeorm';
 import { QuestProgress } from '../entity';
 
 interface CreateQuestProgress {
@@ -130,7 +130,7 @@ export class QuestProgressModel {
         return {
           place: rowIndex + 1,
           earnedPoints: scoreboard[rowIndex].earnedPoints,
-          wallet: scoreboard[rowIndex].investor.wallet || '',
+          wallet: scoreboard[rowIndex].investor.walletUser?.address || '',
         };
       }
     }
@@ -174,6 +174,33 @@ export class QuestProgressModel {
         earnedPoints: oldValue!.earnedPoints >= 0 ? computedPoints : oldValue?.earnedPoints,
       },
     );
+  }
+
+  async incrementEarnedPoints(id: number, points) {
+    const oldValue = await getRepository(QuestProgress).findOne({ id });
+    const computedPoints = oldValue!.earnedPoints + points;
+    return await getRepository(QuestProgress).update(
+      { id },
+      {
+        earnedPoints: computedPoints,
+      },
+    );
+  }
+
+  getQuestProgressByInvestorIdAndMinTokenAmountWithRandom(
+    loyaltyProjectId: number,
+    minTokenAmount: number,
+    maxCount: number,
+    excludedInvestorIds: number[],
+  ) {
+    return getRepository(QuestProgress).find({
+      where: {
+        loyaltyProjectId: loyaltyProjectId,
+        earnedPoints: MoreThanOrEqual(minTokenAmount),
+        investorId: Not(In(excludedInvestorIds)),
+      },
+      take: maxCount,
+    });
   }
 
   async setEarnedPoints(id: number, earnedPoints) {

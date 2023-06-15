@@ -40,8 +40,8 @@ export const verify2FAAccessToken = (accessToken: string) => {
   return verify(accessToken, APP_SECRET + '2fa') as { investorId: number };
 };
 
-export const verifyAccessToken = (accessToken: string) => {
-  return verify(accessToken, APP_SECRET) as { investorId: number };
+export const verifyAccessToken = (accessToken: string, secretKey?: string) => {
+  return verify(accessToken, secretKey || APP_SECRET) as { investorId: number };
 };
 
 export const signEmailToken = (emailUserId: number) => {

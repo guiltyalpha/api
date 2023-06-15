@@ -75,6 +75,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       };
     case LoyaltyTaskType.Suggestion:
     case LoyaltyTaskType.Email:
+    case LoyaltyTaskType.CustomWebhook:
       return {
         description: data.description,
       };
@@ -170,6 +171,13 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
           ...subTask,
           id,
         })),
+      };
+    case LoyaltyTaskType.DEXLiquidityProvider:
+      return {
+        contractAddress: data.contractAddress,
+        description: data.description,
+        chainId: data.chainId,
+        methodAbi: typeof data.methodAbi === 'string' ? JSON.parse(data.methodAbi) : data.methodAbi,
       };
   }
 };

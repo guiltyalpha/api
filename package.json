@@ -20,7 +20,6 @@
     "test:debug": "NO_LOGS=true jest --runInBand",
     "test:endpoints": "NO_LOGS=true jest test/endpoints --runInBand",
     "test:endpoints:companies": "ts-node test/cleanDb.ts && NO_LOGS=true jest test/endpoints/server/loyalty/loyaltyProject.test.ts --runInBand",
-    "test:func:referral": "NO_LOGS=true jest test/functional/loyaltyProjectCompliteHandler.test.ts --runInBand",
     "test:unit": "NO_LOGS=true jest test/unit --runInBand"
   },
   "nodemonConfig": {
@@ -92,6 +91,7 @@
     "csvjson": "^5.1.0",
     "currency.js": "^2.0.4",
     "dotenv": "^10.0.0",
+    "ethers": "^6.4.2",
     "express": "^4.17.2",
     "express-async-errors": "^3.1.1",
     "json-2-csv": "^3.17.2",

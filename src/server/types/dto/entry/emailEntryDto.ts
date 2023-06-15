@@ -30,14 +30,8 @@ export class EmailRegistrationDto {
   reCaptchaToken?: string;
 }
 
-export class EmailUserVerificationTokenDto {
+export class EmailVerificationDto {
   @Expose()
   @IsString()
-  @IsOptional()
-  confirmToken?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  emailToken?: string;
+  emailToken!: string;
 }

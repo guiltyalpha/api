@@ -1,7 +1,7 @@
 import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
-import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
+import { LoyaltyProjectsScoreboardResponse, QuestType } from '../../types/interfaces/loyalty';
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
 
 export const getLoyaltyProjectsScoreboard = async (
@@ -40,19 +40,34 @@ export const getLoyaltyProjectsScoreboardByProject = async (
     scoreboard: [],
     page: page as number,
     pageSize: pageSize as number,
+    total: questProgresses.total,
   };
 
   questProgresses.results.forEach((aProgressRecord, index) => {
-    response.scoreboard.push({
-      id: aProgressRecord.id,
-      place: index + 1,
-      wallet:
-        aProgressRecord.investor.username ||
-        (aProgressRecord.investor.wallet
-          ? walletShortener(aProgressRecord.investor.wallet)
-          : `default_${aProgressRecord.investor.id}`),
-      earnedPoints: aProgressRecord.earnedPoints,
-    });
+    if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+      response.scoreboard.push({
+        id: aProgressRecord.id,
+        place: index + 1,
+        wallet:
+          aProgressRecord.investor.username ||
+          (aProgressRecord.investor.walletUser?.address
+            ? walletShortener(aProgressRecord.investor.walletUser.address)
+            : `default_${aProgressRecord.investor.id}`),
+        earnedPoints: aProgressRecord.earnedPoints,
+        eligible: aProgressRecord.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold,
+      });
+    } else {
+      response.scoreboard.push({
+        id: aProgressRecord.id,
+        place: index + 1,
+        wallet:
+          aProgressRecord.investor.username ||
+          (aProgressRecord.investor.walletUser?.address
+            ? walletShortener(aProgressRecord.investor.walletUser.address)
+            : `default_${aProgressRecord.investor.id}`),
+        earnedPoints: aProgressRecord.earnedPoints,
+      });
+    }
   });
 
   if (investorId) {
@@ -61,8 +76,8 @@ export const getLoyaltyProjectsScoreboardByProject = async (
       response.userInfo = {
         wallet:
           investorProgress.investor.username ||
-          (investorProgress.investor.wallet
-            ? walletShortener(investorProgress.investor.wallet)
+          (investorProgress.investor.walletUser?.address
+            ? walletShortener(investorProgress.investor.walletUser.address)
             : `default_${investorProgress.investor.id}`),
         earnedPoints: investorProgress?.earnedPoints || 0,
       };

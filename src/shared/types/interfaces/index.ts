@@ -17,4 +17,7 @@ export enum TweetStatsTypeEnum {
 export enum TokensStorageHistoryTypes {
   loyaltyProject = 'loyaltyProject',
   referral = 'referral',
+  gameBet = 'game_bet',
+  gameWin = 'game_win',
+  gameCancel = 'game_cancel',
 }

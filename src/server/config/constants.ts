@@ -2,6 +2,7 @@ export const constants = {
   jwt: {
     accessExpiresIn: '1h',
     refreshExpiresIn: '7d',
+    onlyplayExpiresIn: '1d',
   },
   maxImageSize: Math.floor(2 * 1024 * 1024),
   reflinkAlgorithm: 'aes-256-cbc',
@@ -28,6 +29,7 @@ export const constants = {
   discord: {
     oauthTokenUrl: 'https://discord.com/api/oauth2/token',
     grandType: 'authorization_code',
+    refreshGrantType: 'refresh_token',
     getApiUrl: 'https://discord.com/api/',
   },
   telegram: {

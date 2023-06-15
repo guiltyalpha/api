@@ -4,16 +4,11 @@ import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../err
 import { logger } from '../logger';
 import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
-import {
-  EmailEntryDto,
-  EmailRegistrationDto,
-  EmailUserVerificationTokenDto,
-} from '../../types/dto/entry/emailEntryDto';
+import { EmailEntryDto, EmailRegistrationDto, EmailVerificationDto } from '../../types/dto/entry/emailEntryDto';
 import { createInvestor } from '../investor';
-import { signEmailToken, verifyEmailToken, signEmailRegistrationToken, verifyEmailRegistrationToken } from './jwt';
+import { signEmailToken, verifyEmailToken, signEmailRegistrationToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
-import { referralInfoModel } from '../../../db/models';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 
 const { FRONTEND_DOMAIN } = getConfig();
@@ -21,11 +16,6 @@ const { FRONTEND_DOMAIN } = getConfig();
 const log = logger(__filename);
 
 export const registrationEmailEntryService = async (emailEntryDto: EmailRegistrationDto) => {
-  // const referrerRefInfo = await referralInfoModel.getbyCode(emailEntryDto.referralCode);
-  // if (emailEntryDto.referralCode != '' && !referrerRefInfo) {
-  //   throw new BadRequestError(BadRequestTypes.WrongReferrerCode);
-  // }
-
   let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
   if (emailUser && emailUser.confirmed) {
@@ -87,9 +77,9 @@ export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
   throw new AuthenticationError('Bad login or password');
 };
 
-export const registrationEmailConfirmEntryService = async (emailToken: string | undefined) => {
-  if (!emailToken) return { success: false };
-  const { emailUserId } = verifyEmailToken(emailToken);
+export const registrationEmailConfirmEntryService = async (emailVerificationDto: EmailVerificationDto) => {
+  if (!emailVerificationDto.emailToken) return { success: false };
+  const { emailUserId } = verifyEmailToken(emailVerificationDto.emailToken);
 
   const emailUser = await emailUserModel.getOneById(emailUserId);
 
@@ -100,14 +90,14 @@ export const registrationEmailConfirmEntryService = async (emailToken: string | 
     emailUser.investorId = investor.id;
     await emailUserModel.update(emailUser);
     log.info(`created investor: ${investor.id} for emailUserId: ${emailUserId}`);
-    return { success: true };
+    return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create);
   } else {
     log.error(`email user with id ${emailUserId} not found`);
     return { success: false };
   }
 };
 
-export const checkEmailVerificationStatus = async (data: EmailUserVerificationTokenDto) => {
+export const checkEmailVerificationStatus = async (data: EmailVerificationDto) => {
   if (!data) {
     throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
   }
@@ -134,10 +124,4 @@ export const checkEmailVerificationStatus = async (data: EmailUserVerificationTo
   } else {
     return { isVerified: false };
   }
-};
-
-const checkIsRegistered = async (email: string) => {
-  const emailUser = await emailUserModel.getByEmail(email);
-  const gmailUser = await googleUserModel.getByEmail(email);
-  return !!emailUser || !!gmailUser;
 };

@@ -1,62 +1,70 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../entity';
 import { Repository } from 'typeorm/repository/Repository';
+import { LoyaltyProjectScoreboardReward } from '../types/interfaces/loyalty';
 
 export class RewardsEtl {
-  static async minTokenAmount(id) {
+  static async fixScoreboardRewardsById(id: number) {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
     const project = await repository.findOne({ id });
 
-    if (!project) throw new Error(`Project with id: ${id} was not found`);
+    if (!project) throw new Error(`Loyalty project with id ${id} doesn't exist`);
 
-    const updatedJsonBody = project.body || {};
+    const jsonBody = project.body || {};
 
-    if (updatedJsonBody.minTokenAmount) return project;
+    jsonBody.scoreboardRewards = {
+      rewards: jsonBody.scoreboardRewards.rewards
+        ? jsonBody.scoreboardRewards.rewards
+        : (jsonBody.scoreboardRewards as any as LoyaltyProjectScoreboardReward[]).map(this.fixScoreboardReward),
+      minTokenAmount: jsonBody.scoreboardRewards.minTokenAmount
+        ? jsonBody.scoreboardRewards.minTokenAmount
+        : (jsonBody.minTokenAmount as number),
+    };
+    jsonBody.luckyDrawRewards = {
+      rewards: jsonBody.luckyDrawRewards ? jsonBody.luckyDrawRewards.rewards : [],
+      minTokenAmount: jsonBody.luckyDrawRewards ? jsonBody.luckyDrawRewards.minTokenAmount : 0,
+      eligibleUsersCount: 0,
+      luckyDrawThreshold: 0,
+    };
 
-    updatedJsonBody.minTokenAmount = project.tokensAmount;
+    if (jsonBody.minTokenAmount) delete jsonBody.minTokenAmount;
 
     return await repository.update(
-      { id: project.id },
       {
-        body: updatedJsonBody,
+        id: project.id,
+      },
+      {
+        body: jsonBody,
       },
     );
   }
 
-  static async scoreboardRewards(id: number) {
-    const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
-
-    const project = await repository
-      .createQueryBuilder('project')
-      .leftJoinAndSelect('project.rewards', 'rewards')
-      .leftJoinAndSelect('rewards.tokenAmountRewards', 'tokenAmountRewards')
-      .leftJoinAndSelect('tokenAmountRewards.token', 'token')
-      .where('project.id = :id', { id })
-      .getOne();
-
-    if (!project) throw new Error(`Project with id: ${id} was not found`);
-
-    const updatedJsonBody = project.body || {};
-
-    updatedJsonBody.scoreboardRewards = JSON.parse(JSON.stringify(project.rewards));
-
-    return await repository
-      .createQueryBuilder('p')
-      .update(LoyaltyProject)
-      .set({ body: updatedJsonBody })
-      .where('id = :id', { id })
-      .execute();
-  }
-
-  static async migrateAllMinTokenAmount() {
+  static async fixScoreboardRewards() {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
     const all = await repository.find();
-    return await Promise.all(all.map(async (project) => await RewardsEtl.minTokenAmount(project.id)));
+
+    await Promise.all(all.map(async (project) => this.fixScoreboardRewardsById(project.id)));
   }
 
-  static async migrateAllScoreboardRewards() {
-    const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
-    const all = await repository.find();
-    return await Promise.all(all.map(async (project) => await RewardsEtl.scoreboardRewards(project.id)));
+  static fixScoreboardReward({
+    id,
+    startPlace,
+    endPlace,
+    whitelisting,
+    tokenAmountRewards,
+    tokens,
+  }: LoyaltyProjectScoreboardReward | any) {
+    return {
+      id,
+      startPlace,
+      endPlace,
+      whitelisting,
+      tokens: (tokenAmountRewards || tokens)?.map(({ id, amount, token, reward }) => ({
+        id,
+        amount,
+        token,
+        reward,
+      })),
+    };
   }
 }

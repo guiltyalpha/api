@@ -1,6 +1,7 @@
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
 import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
+import { QuestType } from '../../interfaces/loyalty';
 
 export class CreateLoyaltyProjectDto {
   @IsString()
@@ -57,7 +58,11 @@ export class CreateLoyaltyProjectDto {
 
   @IsOptional()
   @IsArray()
-  rewards?: CreateOrReplaceRewardsDto[];
+  scoreboardRewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsArray()
+  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
 
   @IsOptional()
   @IsBoolean()
@@ -70,6 +75,18 @@ export class CreateLoyaltyProjectDto {
   @IsOptional()
   @IsString()
   preview_img?: string;
+
+  @IsOptional()
+  @IsString()
+  projectType?: QuestType;
+
+  @IsOptional()
+  @IsNumber()
+  eligibleUsersCount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  luckyDrawThreshold?: number;
 }
 
 export class UpdateLoyaltyProjectDto {
@@ -82,9 +99,16 @@ export class UpdateLoyaltyProjectDto {
   claimingStartAt?: Date;
   claimingEndAt?: Date;
   shortDescription?: string | null;
-  tokensAmount?: number;
+  minTokenAmount?: number;
   linkTitle?: string | null;
   title?: string;
   partnerIds?: number[];
-  rewards?: CreateOrReplaceRewardsDto[];
+  scoreboardRewards?: CreateOrReplaceRewardsDto[];
+
+  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
+  projectType?: QuestType;
+
+  luckyDrawThreshold?: number;
+
+  eligibleUsersCount?: number;
 }

@@ -1,36 +1,90 @@
 import { constants } from '../../config/constants';
 
-import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
-import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
+import { tokensStorageModel } from '../../../db/models';
+import { loyaltyProjectModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
-import { tokensStorageHistoryModel } from '../../../db/models/tokensStorageHistoryModel';
+import { tokensStorageHistoryModel } from '../../../db/models';
 import { TokensStorageHistoryTypes } from '../../types/interfaces';
 
-import { Rewards } from '../../types/interfaces/loyalty';
+import { QuestType, Rewards } from '../../types/interfaces/loyalty';
+import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
+import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
+import { loyaltyProjectTokensEarnRuleModel, questProgressModel } from '../../../db/models';
+import { getRewardsCurrentPrizePool } from './loyaltyProject';
+import { LoyaltyProject } from '../../../db/entity';
+import { logger } from '../logger';
 
-export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number, rewards: Rewards) => {
+const log = logger(__filename);
+
+export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);
+  const investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
+  const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
+
+  const rewards =
+    loyaltyProject.projectType === QuestType.LuckyDraw
+      ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
+      : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
+
+  if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+    const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+    if (!alreadyClaimed) {
+      await claimLuckyDrawRewards(loyaltyProject, investorId, rewards);
+    }
+    return true;
+  }
+
+  await claimScoreBoard(loyaltyProject, rewards, investorId);
+
+  return true;
+};
+
+const claimScoreBoard = async (loyaltyProject: LoyaltyProject, rewards: Rewards, investorId) => {
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
   const aqTokenReward = rewards.tokens.find((token) => {
-    console.log(token.symbol);
-    console.log(constants.defaultAQtoken.symbol);
     return token.symbol === constants.defaultAQtoken.symbol;
   }) || { amount: 0 };
   if (!alreadyClaimed && aqTokenReward) {
-    await updateReferralProfile(investorId, aqTokenReward.amount);
+    await updateReferralProfile(investorId, aqTokenReward.amount)
+      .then(() => updateTokensStorage(investorId, aqTokenReward.amount))
+      .then((tokenStorage) =>
+        tokensStorageHistoryModel.updateTokensHistory({
+          tokenAmount: aqTokenReward.amount,
+          tokenStorageId: tokenStorage.id,
+          type: TokensStorageHistoryTypes.loyaltyProject,
+          loyaltyProjectId: loyaltyProject.id,
+        }),
+      );
+  }
+  return true;
+};
 
-    const tokenStorage = await updateTokensStorage(investorId, aqTokenReward.amount);
-
-    await tokensStorageHistoryModel.updateTokensHistory(
-      aqTokenReward.amount,
-      tokenStorage.id,
-      TokensStorageHistoryTypes.loyaltyProject,
-      loyaltyProject.id,
-    );
+const claimLuckyDrawRewards = async (loyaltyProject: LoyaltyProject, investorId: number, rewards: Rewards) => {
+  const luckyDrawProgress = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(
+    investorId,
+    loyaltyProject.id,
+  );
+  if (!luckyDrawProgress) {
+    return false;
   }
 
+  await Promise.all(
+    rewards.tokens.map(async (token) => {
+      await updateReferralProfile(investorId, token.amount)
+        .then(() => updateTokensStorage(investorId, token.amount))
+        .then((tokenStorage) =>
+          tokensStorageHistoryModel.updateTokensHistory({
+            tokenAmount: token.amount,
+            tokenStorageId: tokenStorage.id,
+            type: TokensStorageHistoryTypes.loyaltyProject,
+            loyaltyProjectId: loyaltyProject.id,
+          }),
+        );
+    }),
+  );
   return true;
 };
 

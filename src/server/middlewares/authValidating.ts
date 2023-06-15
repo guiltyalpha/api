@@ -10,7 +10,6 @@ export const authMiddleware = async (req, res, next) => {
   if (!investorId) next(new Error('wrong token'));
   const investor = await investorModel.getByInvestorId(investorId);
   if (!investor) next(new Error('wrong token'));
-  req.investorId = investorId;
 
   next();
 };

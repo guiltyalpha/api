@@ -5,6 +5,7 @@ import {
   NFTTaskBody,
   NativeHolderTaskBody,
   ValueHolderTaskBody,
+  DEXTaskBody,
 } from '../../../interfaces/loyalty/tasks';
 
 export abstract class CreatingLoyaltyTaskDto {
@@ -223,3 +224,19 @@ export class CreateDailyTasksDto extends CreatingLoyaltyTaskDto {
 }
 
 export class UpdateDailyTasksDto extends CreateDailyTasksDto {}
+
+export class CreateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+}
+
+export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+}

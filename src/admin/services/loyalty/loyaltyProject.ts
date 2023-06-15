@@ -4,7 +4,8 @@ import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
-import { createRewards, createOrReplaceRewards } from './rewards';
+import { createOrReplaceRewards, createRewards } from './rewards';
+import { QuestType } from '../../types/interfaces/loyalty';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
@@ -19,8 +20,16 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.featured = !!data.featured;
   project.preview_img = data.preview_img || null;
   project.body = {
-    minTokenAmount: data.tokensAmount || 0,
-    scoreboardRewards: (data.rewards as any) || [],
+    scoreboardRewards: {
+      rewards: (data.scoreboardRewards as any) || [],
+      minTokenAmount: data.tokensAmount || 0,
+    },
+    luckyDrawRewards: {
+      rewards: (data.luckyDrawRewards as any) || [],
+      minTokenAmount: data.tokensAmount || 0,
+      eligibleUsersCount: data.eligibleUsersCount || 0,
+      luckyDrawThreshold: data.luckyDrawThreshold || 0,
+    },
   };
 
   if (data.sortOrder) {
@@ -82,8 +91,12 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     });
   }
 
-  if (data?.rewards && data?.rewards.length > 0) {
-    await createRewards(data?.rewards, savedProject.id);
+  if (data?.scoreboardRewards && data?.scoreboardRewards.length > 0) {
+    await createRewards(data?.scoreboardRewards, savedProject.id);
+  }
+
+  if (data?.luckyDrawRewards && data?.luckyDrawRewards.length > 0) {
+    await createRewards(data?.luckyDrawRewards, savedProject.id);
   }
 
   return { projectId: savedProject.id, localizationId: savedProject.localizationId };
@@ -117,11 +130,36 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
   }
 
   const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+
+  if (dataDto.luckyDrawThreshold || dataDto.luckyDrawThreshold === 0) {
+    updatedProject.body.luckyDrawRewards.luckyDrawThreshold = dataDto.luckyDrawThreshold;
+    delete dataDto.luckyDrawThreshold;
+  }
+
+  if (dataDto.eligibleUsersCount || dataDto.eligibleUsersCount === 0) {
+    updatedProject.body.luckyDrawRewards.eligibleUsersCount = dataDto.eligibleUsersCount;
+    delete dataDto.eligibleUsersCount;
+  }
+
+  if (dataDto.minTokenAmount || dataDto.minTokenAmount === 0) {
+    updatedProject.body[
+      (dataDto.projectType ?? loyaltyProject.projectType) === QuestType.Scoreboard
+        ? 'scoreboardRewards'
+        : 'luckyDrawRewards'
+    ].minTokenAmount = dataDto.minTokenAmount;
+    delete dataDto.minTokenAmount;
+  }
+
   await loyaltyProjectModel.update(updatedProject);
 
-  if (dataDto?.rewards && dataDto?.rewards.length > 0) {
-    await createOrReplaceRewards(id, dataDto?.rewards);
+  if (dataDto?.scoreboardRewards && dataDto?.scoreboardRewards.length > 0) {
+    await createOrReplaceRewards(id, dataDto?.scoreboardRewards);
   }
+
+  if (dataDto?.luckyDrawRewards && dataDto?.luckyDrawRewards.length > 0) {
+    await createOrReplaceRewards(id, dataDto?.luckyDrawRewards);
+  }
+  return loyaltyProjectModel.getById(id);
 };
 
 export const deleteLoyaltyProject = async (id: LoyaltyProject['id']) => {

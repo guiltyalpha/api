@@ -13,7 +13,10 @@ export class TokensStorageHistory {
   @Column('numeric', { default: 0 })
   amount!: number;
 
-  @Column({ type: 'enum', enum: TokensStorageHistoryTypes })
+  @Column('varchar', { nullable: true, default: null })
+  transactionId?: string | null;
+
+  @Column({ type: 'enum', enum: TokensStorageHistoryTypes, default: TokensStorageHistoryTypes.loyaltyProject })
   type!: TokensStorageHistoryTypes;
 
   @ManyToOne(() => TokensStorage, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })

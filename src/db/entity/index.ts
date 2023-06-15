@@ -28,10 +28,7 @@ import { Localization } from './Localization';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
-import { ReferralInfo } from './ReferralInfo';
-import { ReferralInfoHistory } from './ReferralInfoHistory';
 import { InvestorLevelsRule } from './InvestorLevelsRule';
-import { ReferralRanksRule } from './ReferralRanksRule';
 import { TwitterToken } from './TwitterTokens';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
@@ -44,13 +41,13 @@ import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHisto
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
 import { EmailUser } from './EmailUser';
-import { Reward } from './Reward';
 import { Token } from './Token';
-import { TokenAmountReward } from './TokenAmountReward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { PhoneUser } from './PhoneUser';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 import { TaskProgress } from './TaskProgress';
+import { WalletUser } from './WalletUser';
+import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 
 export const entities = [
   AuthToken,
@@ -85,10 +82,7 @@ export const entities = [
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
   TokensStorageHistory,
-  ReferralInfo,
-  ReferralInfoHistory,
   InvestorLevelsRule,
-  ReferralRanksRule,
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
@@ -100,12 +94,12 @@ export const entities = [
   CheckedTwitterUsersStatsHistory,
   EmailUser,
   Token,
-  Reward,
-  TokenAmountReward,
   TrendingLoyaltyProjects,
   PhoneUser,
   QuestCompletedOnChainTasks,
   TaskProgress,
+  WalletUser,
+  LuckyDrawProgress,
 ];
 
 export {
@@ -140,10 +134,7 @@ export {
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
   TokensStorageHistory,
-  ReferralInfo,
-  ReferralInfoHistory,
   InvestorLevelsRule,
-  ReferralRanksRule,
   GoogleUser,
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
@@ -155,10 +146,10 @@ export {
   CheckedTwitterUsersStatsHistory,
   EmailUser,
   Token,
-  Reward,
-  TokenAmountReward,
   TrendingLoyaltyProjects,
   PhoneUser,
   QuestCompletedOnChainTasks,
   TaskProgress,
+  WalletUser,
+  LuckyDrawProgress,
 };
