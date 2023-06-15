@@ -24,7 +24,8 @@ import {
   BlockchainUserTaskBody,
   ValueHolderTaskBody,
   NativeHolderTaskBody,
-  CustomWebhookTaskBody, DEXTaskBody,
+  CustomWebhookTaskBody,
+  DEXTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
 
