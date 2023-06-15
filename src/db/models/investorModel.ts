@@ -110,13 +110,7 @@ export class InvestorModel {
     return getRepository(Investor).save(investor);
   }
 
-  async update(investor: Investor & { wallet?: string | null }) {
-    if (investor.wallet) {
-      await walletUserModel.createOrUpdate({ investorId: investor.id, address: investor.wallet });
-    } else {
-      await walletUserModel.deleteByInvestorId(investor.id);
-    }
-
+  async update(investor: Investor) {
     return getRepository(Investor).save(investor);
   }
 
@@ -126,7 +120,7 @@ export class InvestorModel {
 
     const newInvestor = await getRepository(Investor).save({});
 
-    await walletUserModel.createOrUpdate({ investorId: newInvestor.id, address: wallet, isAuth: false });
+    await walletUserModel.create({ investorId: newInvestor.id, address: wallet });
 
     return newInvestor;
   }
