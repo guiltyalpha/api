@@ -39,17 +39,18 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, asy
   }
 });
 
-loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', authMiddleware, async (req, res, next) => {
+loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req, res, next) => {
   try {
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
     const subTaskId = Number(req.params.subTaskId);
 
     if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
-    if (!subTaskId) throw new Error('no subTaskId');
+    if (!subTaskId && subTaskId !== 0) throw new Error('no subTaskId');
 
-    const success = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, req['investorId'] as number);
-    dataDogLogger.info(req, { success });
-    res.send({ success });
+    const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
+    dataDogLogger.info(req, { subTask });
+    res.send(subTask);
   } catch (error) {
     next(error);
   }

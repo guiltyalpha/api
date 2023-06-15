@@ -199,6 +199,10 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
   if (!taskBody.subTasks) throw new Error(`loyaltyTask subTasks doesn't exist`);
 
   let selectedSubTask: any = taskBody.subTasks.find((item) => item.id === subTaskId);
+  selectedSubTask = {
+    ...selectedSubTask,
+    status: getStatusOfSubTask(selectedSubTask),
+  };
 
   if (investorId) {
     const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.loyaltyProjectId);
@@ -210,7 +214,6 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
       selectedSubTask = {
         ...selectedSubTask,
         ...completedSubTask,
-        status: getStatusOfSubTask(selectedSubTask),
       };
     }
   }
