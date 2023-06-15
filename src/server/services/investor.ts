@@ -115,7 +115,10 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     if (!usernameIsUnique) throw new BadRequestError(BadRequestTypes.EmailAlreadyExist);
   }
 
-  await updateInvestorWallet({ wallet: updatedInvestorDto.wallet?.toLocaleLowerCase(), investor });
+  await updateInvestorWallet({
+    wallet: updatedInvestorDto.wallet ? updatedInvestorDto.wallet?.toLocaleLowerCase() : updatedInvestorDto.wallet,
+    investor,
+  });
 
   const updatedInvestor: Investor = {
     ...investor,
