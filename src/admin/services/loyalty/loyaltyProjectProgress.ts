@@ -11,7 +11,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
 
   const progresses = await getRepository(QuestProgress).find({
     where: { loyaltyProjectId: id },
-    relations: ['investor', 'suggestions'],
+    relations: ['investor', 'suggestions', 'investor.walletUser'],
   });
 
   for (const progress of progresses) {
