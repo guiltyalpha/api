@@ -2,8 +2,12 @@ import { getRepository } from 'typeorm';
 import { WalletUser } from '../entity';
 
 export class WalletUserModel {
-  createOrUpdate(data: Partial<WalletUser>) {
+  create(data: Partial<WalletUser>) {
     return getRepository(WalletUser).save(data);
+  }
+
+  update(id: number, data: Partial<WalletUser>) {
+    return getRepository(WalletUser).update({ id }, data);
   }
 
   deleteById(id: number) {
