@@ -1,25 +1,10 @@
 import { getRepository, In } from 'typeorm';
 
-import { LoyaltyProjectProgress, Investor, LoyaltyTask, QuestProgress } from '../../../db/entity';
-import {
-  AdditionalLoyaltyTaskBody,
-  CompletedLoyaltyTask,
-  LoyaltyTaskType,
-} from '../../../shared/types/interfaces/loyalty';
+import { Investor, LoyaltyProjectProgress, LoyaltyTask, QuestProgress, TaskProgress } from '../../../db/entity';
+import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask } from '../../types/interfaces/loyalty';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
-import { calculateTaskOldAdditionalPoints } from '../../../shared/helpers/oldAdditionalProgramHelper';
-
-export const transferOldLoyaltyProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
-  // remove current investor progress
-  await loyaltyProjectProgressModel.removeByInvestorId(newInvestor.id);
-
-  const oldLoyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(oldInvestor.id);
-
-  oldLoyaltyProgresses.map(async (progress) => {
-    progress.investor = newInvestor;
-    await loyaltyProjectProgressModel.update(progress);
-  });
-};
+import { calculateTaskOldAdditionalPoints } from '../../helpers';
+import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 
 export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyProjectProgress) => {
   let isChanged = false;
@@ -42,30 +27,46 @@ export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyPr
 
 export const getCompletedTaskFromQuestProgress = (
   loyaltyTask: LoyaltyTask,
-  questProgressByInvestor: QuestProgress | undefined,
+  questProgressByInvestor: QuestProgress | TaskProgress | undefined,
 ) => {
   if (!questProgressByInvestor) return undefined;
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      return questProgressByInvestor.questCompletedFulfilledTasks?.find(
+      return (questProgressByInvestor as QuestProgress).questCompletedFulfilledTasks?.find(
         (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
       );
     case LoyaltyTaskType.Email:
     case LoyaltyTaskType.Suggestion:
-      return questProgressByInvestor.suggestions?.find((aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id);
+      return (questProgressByInvestor as QuestProgress).suggestions?.find(
+        (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
+      );
 
     case LoyaltyTaskType.MultipleSuggestion:
-      return questProgressByInvestor.suggestions?.filter((aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id);
+      return (questProgressByInvestor as QuestProgress).suggestions?.filter(
+        (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
+      );
 
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return questProgressByInvestor.questCompletedTwitterUnlimitedTasks?.find(
+      return (questProgressByInvestor as QuestProgress).questCompletedTwitterUnlimitedTasks?.find(
         (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
       );
+    case LoyaltyTaskType.Token:
+    case LoyaltyTaskType.NFT:
+    case LoyaltyTaskType.BlockchainUser:
+    case LoyaltyTaskType.ValueHolder:
+    case LoyaltyTaskType.NativeHolder:
+      return (questProgressByInvestor as QuestProgress).questCompletedOnChainTasks?.find(
+        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
+      );
+    case LoyaltyTaskType.Daily:
+      return (questProgressByInvestor as TaskProgress).json;
 
     default:
-      return questProgressByInvestor.questCompletedTasks?.find((aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id);
+      return (questProgressByInvestor as QuestProgress).questCompletedTasks?.find(
+        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
+      );
   }
 };
 

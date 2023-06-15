@@ -5,10 +5,11 @@ import { Candidate } from './../../db/entity/Candidate';
 import { Investor } from '../../db/entity/Investor';
 import { Project } from '../../db/entity/Project';
 
-import { logger } from '../../shared/logger';
+import { logger } from './logger';
 import { AddCandidateToWhitelistDto, CheckCandidateInWhitelistDto } from '../types/dto/WhitelistDto';
 import { createCandidate } from './candidate';
 import { verifyReCaptcha } from './recaptcha';
+import { WalletUser } from '../../db/entity';
 
 const log = logger(__filename);
 
@@ -45,13 +46,14 @@ export const checkIsCandidateInWhitelist = async (checkCandidateInWhitelistDto: 
   };
 };
 
-const isWalletWhitelisted = async (wallet: Investor['wallet'], projectId: Project['id']) => {
+const isWalletWhitelisted = async (wallet: WalletUser['address'], projectId: Project['id']) => {
   const candidate = await createQueryBuilder()
     .select('candidate.id', 'id')
     .from(Candidate, 'candidate')
     .innerJoin(Investor, 'investor', 'investor.id = candidate."investorId"')
+    .leftJoin(WalletUser, 'walletUser', 'walletUser."investorId" = investor.id')
     .where('candidate.projectId = :projectId', { projectId })
-    .andWhere('investor.wallet = :wallet', { wallet: wallet?.toLowerCase() })
+    .andWhere('walletUser.address = :wallet', { wallet: wallet?.toLowerCase() })
     .execute();
 
   return !!candidate.length;

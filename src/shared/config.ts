@@ -285,7 +285,7 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  APP_HOST!: string;
+  SENDGRID_EMAIL!: string;
 }
 
 type MergedConfig = MainConfigDto;

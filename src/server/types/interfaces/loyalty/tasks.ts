@@ -1,0 +1,210 @@
+import { AdditionalProgram, PartnerTask } from './index';
+import { Networks, NFTTypes } from '../common/blockchain.types';
+
+export interface VisitLinkLoyaltyTaskBody {
+  link: string;
+  description: string | null;
+}
+
+export interface ReferralLinkLoyaltyTaskBody {
+  redirectLink: string;
+  description: string | null;
+}
+
+export interface FulfilledLoyaltyTaskBody {
+  description: string;
+  answers: Array<string>;
+  languages: Array<string>;
+}
+
+export interface FollowTwitterLoyaltyTaskBody {
+  username: string;
+  userId: string;
+  description: string | null;
+}
+
+export interface MentionTwitterLoyaltyTaskBody {
+  mentionUserId: string;
+  mentionUserName: string;
+  description: string | null;
+  additionalProgram: AdditionalProgram | null;
+}
+
+export interface TweetTwitterLoyaltyTaskBody {
+  tweetText: string;
+  description: string | null;
+}
+
+export interface ReTweetTwitterLoyaltyTaskBody {
+  tweetId: string;
+  description: string | null;
+}
+
+export interface ReTweetQuoteTwitterLoyaltyTaskBody {
+  tweetId: string;
+  description: string | null;
+  additionalProgram: AdditionalProgram | null;
+}
+
+export interface CheckSpaceTwitterLoyaltyTaskBody {
+  description: string;
+  redirectLink: string;
+}
+
+export interface SuggestionLoyaltyTaskBody {
+  description: string;
+  email: string;
+}
+
+export interface MultipleSuggestionLoyaltyTaskBody {
+  description: string;
+  attempts: number;
+  pointsPerConfirmed: number;
+}
+
+export interface EmailLoyaltyTaskBody {
+  description: string;
+}
+
+export interface JoinDiscordLoyaltyTaskBody {
+  serverId: string;
+  inviteLink: string;
+  description: string | null;
+}
+export interface RoleDiscordLoyaltyTaskBody {
+  serverId: string;
+  roleId: string;
+  roleName: string;
+  description: string | null;
+}
+
+export interface PartnerLoyaltyTaskBody {
+  description: string | null;
+  partnerTask: PartnerTask;
+}
+
+export interface JoinTelegramLoyaltyTaskBody {
+  description: string | null;
+  chatId: string;
+  inviteLink: string;
+}
+
+export interface SignUpLoyaltyTaskBody {
+  description: string;
+  isOnboardingTask: boolean;
+  onboardingTitle: string;
+  onboardingDescription: string;
+}
+
+export interface WatchVideoLoyaltyTaskBody {
+  description?: null;
+  isOnboardingTask: boolean;
+  videoId: string;
+  onboardingTitle: string;
+  onboardingDescription: string;
+}
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
+export interface CompleteOnboardingLoyaltyTaskBody {
+  description: string;
+  isOnboardingTask: boolean;
+  buttonText: string;
+  linkTitle: string;
+}
+
+export interface ITokenBaseTaskBody {
+  chainId: Networks;
+  description: string;
+  address: string;
+  minTokenAmount: number;
+}
+
+export type TokenTaskBody = ITokenBaseTaskBody;
+
+export interface NFTTaskBody extends ITokenBaseTaskBody {
+  standard: NFTTypes;
+}
+
+export interface BlockchainUserTaskBody {
+  description: string;
+  minTransactions: number;
+  chainId: Networks;
+}
+
+export interface ValueHolderTaskBody {
+  description: string;
+  minUSDValue: number;
+  chainId: Networks;
+}
+
+export interface NativeHolderTaskBody {
+  description: string;
+  minValue: number;
+  chainId: Networks;
+}
+
+export interface DailyTaskBody {
+  description: string;
+  subTasks: DailyTask[];
+}
+
+export interface DailyTask {
+  id: number;
+  title: string;
+  description: string;
+  regex: string;
+  startAt: Date;
+  endAt: Date;
+  points: number;
+}
+
+export interface DailyTaskProgressBody {
+  id: number;
+  answer: string;
+  email: string;
+  day: number;
+  status: DailyStatus;
+}
+
+export enum DailyStatus {
+  OnReview = 'onReview',
+  Confirmed = 'confirmed',
+  Rejected = 'rejected',
+  Expired = 'expired',
+  Active = 'active',
+}
+
+export type webhookDetails = {
+  method: string;
+  path: string;
+  userInput: {
+    keyOptions: {
+      text: string;
+      email: string;
+      phone: string;
+    };
+    inputOptions: ('text' | 'email' | 'phone')[];
+    isPathPart: boolean;
+    isBodyPart: boolean;
+  };
+  headers: any;
+  body: any;
+  successfulResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+  failureResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+};
+export interface CustomWebhookTaskBody {
+  description: string;
+  webhookDetails: webhookDetails;
+}
+
+export interface DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+}

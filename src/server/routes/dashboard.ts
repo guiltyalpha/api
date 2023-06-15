@@ -9,6 +9,8 @@ import {
   getDashboardAllocations,
   getDashboardApplications,
 } from '../services/dashboard';
+import { Logger } from '../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 export const dashboard = express.Router();
 
@@ -20,7 +22,7 @@ dashboard.get('/dashboard/allocations', async (req, res, next) => {
     if (!wallet || !network) next(new Error('no wallet or network'));
 
     const result = await getDashboardAllocations(network, wallet);
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
     next(err);
@@ -34,7 +36,7 @@ dashboard.get('/dashboard/applications', async (req, res, next) => {
     if (!wallet) next(new Error('no wallet'));
 
     const result = await getDashboardApplications(wallet);
-
+    dataDogLogger.info(req, { result });
     res.send(result);
   } catch (err) {
     next(err);
@@ -57,6 +59,7 @@ dashboard.put('/dashboard/update-claimed-allocation', async (req, res, next) => 
     }
 
     await dashboardUpdateClaimedAllocation(saveFulfilledAllocationForSaleDto);
+    dataDogLogger.info(req, { success: true });
     res.send({ success: true });
   } catch (err) {
     next(err);

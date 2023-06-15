@@ -1,4 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
+import { Networks, NFTTypes } from '../common/blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -108,4 +109,97 @@ export interface CompleteOnboardingLoyaltyTaskBody {
   isOnboardingTask: boolean;
   buttonText: string;
   linkTitle: string;
+}
+
+export interface ITokenBaseTaskBody {
+  chainId: Networks;
+  description: string;
+  address: string;
+  minTokenAmount: number;
+}
+
+export type TokenTaskBody = ITokenBaseTaskBody;
+
+export interface NFTTaskBody extends ITokenBaseTaskBody {
+  standard: NFTTypes;
+}
+
+export interface BlockchainUserTaskBody {
+  description: string;
+  minTransactions: number;
+  chainId: Networks;
+}
+
+export interface ValueHolderTaskBody {
+  description: string;
+  minUSDValue: number;
+  chainId: Networks;
+}
+
+export interface NativeHolderTaskBody {
+  description: string;
+  minValue: number;
+  chainId: Networks;
+}
+
+// Daily Task Body
+
+export interface DailyTaskBody {
+  description: string;
+  subTasks: DailyTask[];
+}
+
+interface DailyTask {
+  id: number;
+  title: string;
+  description: string;
+  regex: string;
+  startAt: Date;
+  endAt: Date;
+  points: number;
+}
+
+export interface DailyTaskProgressBody {
+  id: number;
+  answer: string;
+  email: string;
+  day: number;
+  status: DailyStatus;
+}
+
+export enum DailyStatus {
+  OnReview = 'onReview',
+  Confirmed = 'confirmed',
+  Rejected = 'rejected',
+  Expired = 'expired',
+  Active = 'active',
+}
+
+export type webhookDetails = {
+  method: string;
+  path: string;
+  userInput: {
+    keyOptions: {
+      text: string;
+      email: string;
+      phone: string;
+    };
+    inputOptions: ('text' | 'email' | 'phone')[];
+    isPathPart: boolean;
+    isBodyPart: boolean;
+  };
+  headers: any;
+  body: any;
+  successfulResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+  failureResponseOptions: {
+    key: string;
+    value: any;
+  }[];
+};
+export interface CustomWebhookTaskBody {
+  description: string;
+  webhookDetails: webhookDetails;
 }

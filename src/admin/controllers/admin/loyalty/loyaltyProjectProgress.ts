@@ -11,6 +11,7 @@ export class LoyaltyProjectProgressesController extends Controller {
   /**
    * writeCreatingDate
    */
+
   @Post('/write-creating-date')
   public reWrite() {
     return writeCreatingDate();

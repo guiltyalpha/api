@@ -1,4 +1,4 @@
-import { getRepository, In, Raw } from 'typeorm';
+import { getRepository, In, MoreThanOrEqual, Not } from 'typeorm';
 import { QuestProgress } from '../entity';
 
 interface CreateQuestProgress {
@@ -6,7 +6,7 @@ interface CreateQuestProgress {
   loyaltyProjectId: number;
 }
 
-class QuestProgressModel {
+export class QuestProgressModel {
   getByInvestorIdAndProjectId(investorId: number, loyaltyProjectId: number) {
     return getRepository(QuestProgress).findOne({
       where: {
@@ -41,6 +41,20 @@ class QuestProgressModel {
     });
   }
 
+  // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestCompletedTwitterUnlimitedTasks which are not expired
+  getQuestProgressWithCheckingTwitterTasks() {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'fulfilledTasks')
+      .leftJoinAndSelect('fulfilledTasks.loyaltyTask', 'fulfilledTaskLoyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
+      .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
+      .where('twitterTasks.unlimitedEndAt > NOW()')
+      .getMany();
+  }
+
   getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {
     return getRepository(QuestProgress).find({
       where: {
@@ -58,6 +72,68 @@ class QuestProgressModel {
         updatedDate: 'ASC',
       },
     });
+  }
+
+  async getByProjectIdWithInvestorAndOrderWithPagination(
+    loyaltyProjectId: number,
+    page: number,
+    pageSize: number,
+    usePagination = true,
+  ) {
+    const queryBuilder = getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
+      .leftJoinAndSelect('questProgress.investor', 'investor')
+      .orderBy('questProgress.earnedPoints', 'DESC')
+      .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+
+    if (usePagination) {
+      const skip = (page - 1) * pageSize;
+      const take = pageSize;
+      const [results, total] = await queryBuilder.skip(skip).take(take).getManyAndCount();
+
+      return {
+        results,
+        total,
+        page,
+        pageSize,
+        pageCount: Math.ceil(total / pageSize),
+      };
+    } else {
+      const results = await queryBuilder.getMany();
+      const total = results.length;
+
+      return {
+        results,
+        total,
+      };
+    }
+  }
+
+  async getStatsByProjectIdAndInvestorId(loyaltyProjectId: number, investorId: number | undefined) {
+    if (!investorId) {
+      return { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
+    } else {
+      const queryBuilder = getRepository(QuestProgress)
+        .createQueryBuilder('questProgress')
+        .where('questProgress.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
+        .leftJoinAndSelect('questProgress.investor', 'investor')
+        .orderBy('questProgress.earnedPoints', 'DESC')
+        .addOrderBy('questProgress.lastCompletedAt', 'ASC');
+
+      const scoreboard = await queryBuilder.getMany();
+      const rowIndex = scoreboard.findIndex((row) => row.investor.id === investorId);
+
+      if (rowIndex < 0) {
+        return { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
+      } else {
+        return {
+          place: rowIndex + 1,
+          earnedPoints: scoreboard[rowIndex].earnedPoints,
+          wallet: scoreboard[rowIndex].investor.walletUser?.address || '',
+        };
+      }
+    }
   }
 
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
@@ -87,6 +163,55 @@ class QuestProgressModel {
 
   update(questProgress: QuestProgress) {
     return getRepository(QuestProgress).save(questProgress);
+  }
+
+  async decrementEarnedPoints(id: number, points) {
+    const oldValue = await getRepository(QuestProgress).findOne({ id });
+    const computedPoints = oldValue!.earnedPoints - points >= 0 ? oldValue!.earnedPoints - points : 0;
+    return await getRepository(QuestProgress).update(
+      { id },
+      {
+        earnedPoints: oldValue!.earnedPoints >= 0 ? computedPoints : oldValue?.earnedPoints,
+      },
+    );
+  }
+
+  async incrementEarnedPoints(id: number, points) {
+    const oldValue = await getRepository(QuestProgress).findOne({ id });
+    const computedPoints = oldValue!.earnedPoints + points;
+    return await getRepository(QuestProgress).update(
+      { id },
+      {
+        earnedPoints: computedPoints,
+      },
+    );
+  }
+
+  getQuestProgressByInvestorIdAndMinTokenAmountWithRandom(
+    loyaltyProjectId: number,
+    minTokenAmount: number,
+    maxCount: number,
+    excludedInvestorIds: number[],
+  ) {
+    return getRepository(QuestProgress).find({
+      where: {
+        loyaltyProjectId: loyaltyProjectId,
+        earnedPoints: MoreThanOrEqual(minTokenAmount),
+        investorId: Not(In(excludedInvestorIds)),
+      },
+      take: maxCount,
+    });
+  }
+
+  async setEarnedPoints(id: number, earnedPoints) {
+    return await getRepository(QuestProgress)
+      .createQueryBuilder()
+      .update(QuestProgress)
+      .set({
+        earnedPoints,
+      })
+      .where('id = :id', { id })
+      .execute();
   }
 }
 

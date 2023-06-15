@@ -1,23 +1,64 @@
-import { getRepository } from 'typeorm';
-import { Reward } from '../../db/entity';
+import { getRepository, Repository } from 'typeorm';
+import { LoyaltyProject } from '../../db/entity';
+import { LoyaltyProjectScoreboardReward, QuestType } from '../types/interfaces/loyalty';
 
 class RewardModel {
-  getAllByLoyaltyProjectId(loyaltyProjectId) {
-    return getRepository(Reward).find({ where: { loyaltyProjectId }, relations: ['tokenAmountRewards'] });
+  async createRewardsByProjectIdToLoyaltyProject(reward, loyaltyProjectId) {
+    const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
+    const loyaltyProject = await repository.findOne({ id: loyaltyProjectId });
+    const computeId = () => {
+      const rewards =
+        loyaltyProject?.projectType === QuestType.LuckyDraw
+          ? loyaltyProject?.body.luckyDrawRewards.rewards
+          : (loyaltyProject?.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[]);
+      const lastReward = rewards[rewards.length - 1];
+      return lastReward ? lastReward.id + 1 : 1;
+    };
+
+    if (loyaltyProject?.projectType === QuestType.LuckyDraw) {
+      loyaltyProject?.body.luckyDrawRewards.rewards.push({
+        ...reward,
+        id: computeId(),
+        tokens: [],
+      });
+    } else {
+      loyaltyProject?.body.scoreboardRewards.rewards.push({
+        ...reward,
+        id: computeId(),
+        tokens: [],
+      });
+    }
+
+    await repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
+
+    const rewards =
+      loyaltyProject?.projectType === QuestType.LuckyDraw
+        ? loyaltyProject?.body.luckyDrawRewards.rewards
+        : (loyaltyProject?.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[]);
+    return rewards[rewards.length - 1];
   }
 
-  getById(id: number) {
-    return getRepository(Reward).findOne({
-      id,
-    });
+  async deleteAllByProjectIdFromLoyaltyProject(loyaltyProjectId) {
+    const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
+    const loyaltyProject = await repository.findOne(loyaltyProjectId);
+
+    if (!loyaltyProject) throw new Error(`Project with id ${loyaltyProjectId} doesn't exist`);
+
+    if (loyaltyProject.projectType === QuestType.Scoreboard) {
+      loyaltyProject.body.scoreboardRewards.rewards = [];
+    } else if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+      loyaltyProject.body.luckyDrawRewards.rewards = [];
+    }
+    return repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
   }
 
-  create(reward) {
-    return getRepository(Reward).save(reward);
-  }
-
-  deleteAllByLoyaltyProjectId(loyaltyProjectId) {
-    return getRepository(Reward).delete({ loyaltyProjectId });
+  async getAllByLoyaltyProjectIdFromLoyaltyProject(loyaltyProjectId) {
+    const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
+    const loyaltyProject = await repository.findOne(loyaltyProjectId);
+    if (!loyaltyProject) throw new Error(`Project with id ${loyaltyProjectId} doesn't exist`);
+    return loyaltyProject.projectType === QuestType.LuckyDraw
+      ? loyaltyProject.body.luckyDrawRewards
+      : loyaltyProject.body.scoreboardRewards;
   }
 }
 

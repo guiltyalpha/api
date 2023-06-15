@@ -9,6 +9,14 @@ const dataToPartnerProject = (data: CreatePartnerProjectDto) => {
   const config = getConfig();
   project.logo = data.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
   project.name = data.name;
+
+  project.linkTitle = data.linkTitle;
+  project.shortDescription = data.shortDescription || '';
+  project.projectDescription = data.projectDescription || '';
+  project.socialDescription = data.socialDescription || ':abbr[]';
+  project.investorId = data.investorId;
+  project.localizationId = data.localizationId;
+
   if (data.verificationIcon) {
     project.verificationIcon = data.verificationIcon;
   }

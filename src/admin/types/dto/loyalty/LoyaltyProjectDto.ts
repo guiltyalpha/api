@@ -1,23 +1,92 @@
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
+import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
+import { QuestType } from '../../interfaces/loyalty';
 
 export class CreateLoyaltyProjectDto {
+  @IsString()
   projectName!: string;
+
+  @IsString()
   projectDescription!: string;
+
+  @IsString()
   socialDescription!: string;
+
+  @IsDate()
   startAt!: Date;
+
+  @IsDate()
   endAt!: Date;
+
+  @IsOptional()
+  @IsNumber()
   sortOrder?: number;
+
+  @IsOptional()
+  @IsDate()
   claimingStartAt?: Date;
+
+  @IsOptional()
+  @IsDate()
   claimingEndAt?: Date;
+
+  @IsString()
   shortDescription!: string;
+
+  @IsString()
   linkTitle!: string;
-  languages?: Array<string>;
+
+  @IsOptional()
+  @IsArray()
+  languages?: string[];
+
+  @IsOptional()
+  @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsNumber()
   tokensAmount?: number;
+
+  @IsOptional()
+  @IsArray()
   loyaltyTasks?: CreateLoyaltyTaskDto[];
+
+  @IsArray()
   partnerIds!: number[];
-  rewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsArray()
+  scoreboardRewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsArray()
+  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  visible?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  featured?: boolean;
+
+  @IsOptional()
+  @IsString()
+  preview_img?: string;
+
+  @IsOptional()
+  @IsString()
+  projectType?: QuestType;
+
+  @IsOptional()
+  @IsNumber()
+  eligibleUsersCount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  luckyDrawThreshold?: number;
 }
 
 export class UpdateLoyaltyProjectDto {
@@ -30,9 +99,16 @@ export class UpdateLoyaltyProjectDto {
   claimingStartAt?: Date;
   claimingEndAt?: Date;
   shortDescription?: string | null;
-  tokensAmount?: number;
+  minTokenAmount?: number;
   linkTitle?: string | null;
   title?: string;
   partnerIds?: number[];
-  rewards?: CreateOrReplaceRewardsDto[];
+  scoreboardRewards?: CreateOrReplaceRewardsDto[];
+
+  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
+  projectType?: QuestType;
+
+  luckyDrawThreshold?: number;
+
+  eligibleUsersCount?: number;
 }

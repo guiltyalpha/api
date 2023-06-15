@@ -1,5 +1,5 @@
 import { Investor, LoyaltyTask } from '../../../../db/entity';
-import { questProgressModel } from '../../../../db/models/questProgressModel';
+import { questProgressModel } from '../../../../db/models';
 import { isTaskAlreadyInDone } from './isTaskAlreadyInDone';
 import { scoringTask } from './scoringTask';
 
@@ -9,9 +9,10 @@ export const saveQuestProgress = async (investor: Investor, loyaltyTask: Loyalty
   const taskAlreadyInDone = await isTaskAlreadyInDone(questProgress.id, loyaltyTask);
   if (taskAlreadyInDone) return;
 
-  await scoringTask(questProgress, loyaltyTask, requestBody);
+  const completedAt = await scoringTask(questProgress, loyaltyTask, requestBody);
 
   questProgress.earnedPoints += loyaltyTask.points;
+  if (completedAt) questProgress.lastCompletedAt = completedAt;
 
   await questProgressModel.update(questProgress);
 
@@ -20,10 +21,11 @@ export const saveQuestProgress = async (investor: Investor, loyaltyTask: Loyalty
     'questCompletedFulfilledTasks',
     'suggestions',
     'questCompletedTwitterUnlimitedTasks',
+    'questCompletedOnChainTasks',
   ]);
 };
 
-const getQuestProgress = async (investorId: number, loyaltyProjectId: number) => {
+export const getQuestProgress = async (investorId: number, loyaltyProjectId: number) => {
   let questProgress = await questProgressModel.getByInvestorIdAndProjectId(investorId, loyaltyProjectId);
 
   if (questProgress) return questProgress;

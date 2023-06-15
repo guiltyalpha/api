@@ -8,14 +8,44 @@ interface CreateEmailUserDto {
 }
 
 class EmailUserModel {
+  async getByEmailJoinedWithTwoFactorAuth(email: string) {
+    const emailUsers: EmailUser[] = await getRepository(EmailUser)
+      .createQueryBuilder('emailUser')
+      .leftJoinAndSelect('emailUser.investor', 'investor')
+      .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
+      .getMany();
+
+    const emailUser = emailUsers.filter((emailUser) => emailUser.email === email)[0];
+    return emailUser;
+  }
+
   getByEmail(email: string) {
     return getRepository(EmailUser).findOne({
       where: { email },
+      relations: ['investor', 'investor.twoFactorAuth'],
     });
   }
 
+  setIsResetPasswordVerified(id: number, status: boolean) {
+    return getRepository(EmailUser).update(id, { isResetPasswordVerified: status });
+  }
+
+  async setPassword(id: number, password: string) {
+    const emailUser = await getRepository(EmailUser).findOne({ where: { id } });
+
+    if (emailUser) {
+      emailUser.password = password;
+      return getRepository(EmailUser).save(emailUser);
+    } else {
+      throw new Error('emailUser by id not found');
+    }
+  }
+
   getOneById(id: number) {
-    return getRepository(EmailUser).findOne({ where: { id } });
+    return getRepository(EmailUser).findOne({
+      where: { id },
+      relations: ['investor', 'investor.twoFactorAuth'],
+    });
   }
 
   create(createEmailUserData: CreateEmailUserDto) {

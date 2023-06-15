@@ -61,38 +61,20 @@ class TwitterApiRequests {
     });
   }
 
-  fetchFollowersUsername(
+  fetchFollowers(
     oauthAccessToken: string,
     oauthAccessTokenSecret: string,
     twitterId: string,
   ): Promise<{
-    users: {
-      screen_name: string;
+    data: {
+      id: string;
+      name: string;
+      username: string;
     }[];
   }> {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiFriendsList}?user_id=${twitterId}&count=200`,
-        oauthAccessToken,
-        oauthAccessTokenSecret,
-        (error, data, res) => {
-          if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
-        },
-      );
-    });
-  }
-
-  fetchFollowersIds(
-    oauthAccessToken: string,
-    oauthAccessTokenSecret: string,
-    twitterId: string,
-  ): Promise<{
-    ids: string[];
-  }> {
-    return new Promise((resolve, reject) => {
-      this.oauthConsumer.get(
-        `${constants.twitter.getApiFriendsIds}?user_id=${twitterId}&count=5000&stringify_ids=true`,
+        `https://api.twitter.com/2/users/${twitterId}/following?max_results=200`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
@@ -125,12 +107,33 @@ class TwitterApiRequests {
   > {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiUserTimeline}?user_id=${twitterId}&count=200&include_rts=true`,
+        `https://api.twitter.com/2/users/${twitterId}/tweets?tweet.fields=created_at,entities,referenced_tweets`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
+
+          const result = JSON.parse(data.toString());
+          try {
+            const timeline = result.data.map((tweet) => ({
+              id_str: tweet.id,
+              created_at: tweet.created_at,
+              quoted_status_id_str: tweet.referenced_tweets?.[0]?.id,
+              entities: {
+                user_mentions:
+                  tweet.entities?.mentions?.map((mention) => ({
+                    id_str: mention.id,
+                    screen_name: mention.username,
+                  })) || [],
+              },
+              user: { id_str: tweet.author_id },
+              retweeted: tweet.referenced_tweets?.some((rt) => rt.type === 'retweeted'),
+              in_reply_to_user_id_str: tweet.in_reply_to_user_id || '',
+            }));
+            resolve(timeline);
+          } catch (e) {
+            console.log(`Failed while doing fetchTimeline: ${e}`)
+          }
         },
       );
     });
@@ -147,12 +150,16 @@ class TwitterApiRequests {
   > {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiTweetReTweet}/${tweetId}.json?&count=100`,
+        `https://api.twitter.com/2/tweets/${tweetId}/retweeted_by`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
+          const result = JSON.parse(data.toString());
+          const retweets = result.data.map((retweet) => ({
+            user: { id_str: retweet.id },
+          }));
+          resolve(retweets);
         },
       );
     });
@@ -250,12 +257,14 @@ class TwitterApiRequests {
   }> {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `${constants.twitter.getApiTweetSearch}?q=%40${accountName}&count=100`,
+        `https://api.twitter.com/2/tweets/search/recent?query=${accountName}&max_results=100`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
+          const result = JSON.parse(data.toString());
+
+          resolve({ statuses: result.data });
         },
       );
     });

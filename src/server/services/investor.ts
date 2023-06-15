@@ -1,65 +1,108 @@
 import { getConfig } from '../config';
+import { logger } from './logger';
+import { isAddress } from 'web3-utils';
+import { sign, verify } from 'jsonwebtoken';
+
+import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+
+import { Investor } from '../../db/entity/';
+import {
+  investorLevelsRuleModel,
+  investorModel,
+  tokensStorageModel,
+  taskProgressModel,
+  questCompletedOnChainTasksModel,
+  walletUserModel,
+} from '../../db/models/';
+
+import {
+  ResponseInvestorAnalyticsInfoDto,
+  ResponseInvestorProfileDto,
+  UpdateInvestorDto,
+} from '../types/dto/InvestorDto';
+
+import { BadRequestError, BadRequestTypes } from '../errors';
+import { phoneHider } from '../helpers';
+import { confirmingVerificationCode } from './2fa';
+
+import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
+import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
+import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
 
 const { NEW_USER_DAYES_RANGE } = getConfig();
 
-import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
-import { isAddress } from 'web3-utils';
+const $log = logger(__filename);
 
-import { Investor, ReferralInfo } from '../../db/entity/';
-import { updateTokensStorage } from '../../shared/services/tokenStorage';
-import { telegramUserModel } from '../../db/models/telegramUserModel';
-import {
-  discordTokenModel,
-  referralInfoModel,
-  referralRanksRuleModel,
-  investorModel,
-  tokensStorageHistoryModel,
-  investorLevelsRuleModel,
-  tokensStorageModel,
-} from '../../db/models/';
+export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
+  const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
+  const currentLevel = await getCurrentLevelByInvestor(investor);
 
-import { twitterTokenModel } from '../../db/models';
-import {
-  ResponseInvestorDto,
-  UpdateInvestorDto,
-  ReferralRanksRule,
-  ReferralByRanksRule,
-} from '../types/dto/InvestorDto';
-import { transferOldLoyaltyProgress } from './loyalty/loyaltyProjectProgress';
-
-import { BadRequestError, BadRequestTypes } from '../../shared/errors/BadRequestError';
-import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
-import { phoneHider } from '../helpers/phoneHider';
-import { confirmingVerificationCode } from './2fa';
-import { sign, verify } from 'jsonwebtoken';
-import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
-import { discordApiService } from '../../shared/services/apis/discordApiService';
-
-import { calculateCountOfCompletedTasks, calculateTotalCountOfCompletedTasks } from './loyalty/loyaltyProject';
-
-export const getInvestorInfo = async (investorId: number): Promise<ResponseInvestorDto> => {
-  const investor = await investorModel.getFullInvestor(investorId);
-  const referralInfo = await investorReferralInfoResponce(investor);
-
-  const investorHasNotReferrals = isHasNoReferralsOrReferrer(investor.referralInfo);
+  let referrerCode;
+  try {
+    referrerCode = await getReferrerCode(investor.id);
+  } catch (e) {
+    $log.error(`Failed on getInvestorProfileInfo.getReferrerCode for investor ${investorId} => ${e}`);
+    referrerCode = 'NO-CODE';
+  }
 
   return {
-    isAbilityToBeReferrer: isNewReferralInvestor(investor.createdAt) && investorHasNotReferrals,
     analytics_id: investor.analytics_id,
-    referralInfo: referralInfo,
-    wallet: investor.wallet || null,
+    wallet: investor.walletUser?.address || null,
+    currentLevel,
+    activeQuests: calculateActiveQuests(investor.questProgresses),
+    totalQuests: calculateTotalQuests(investor.questProgresses),
     investorCreatingTime: new Date(investor.createdAt).getTime(),
-    activeQuests: calculateTotalCountOfCompletedTasks(investor.questProgresses),
-    security: {
-      twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
-      phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
-    },
-    username: investor.username || `default_${investor.id}`, // imposable for new users
+    investorId: investor.id,
+    isReferral: !!referrerCode,
+    username: investor.username,
+    referrerCode: referrerCode || null,
+  };
+};
+
+// TODO: I guess we can optimize DB query here as well
+export const getInvestorProfileInfo = async (investorId: number): Promise<ResponseInvestorProfileDto> => {
+  const investor = await investorModel.getInvestorProfileInfo(investorId);
+
+  let referralInfo;
+  try {
+    referralInfo = await getReferralProfile(investorId);
+  } catch (e) {
+    $log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
+    referralInfo = {
+      referralProfit: 0,
+      claimableReferralProfit: 0,
+      referralCode: 'NO-CODE',
+    };
+  }
+
+  let completedQuests: any[] = [];
+  for (const tsh of investor.tokensStorage.tokensStorageHistory) {
+    if (tsh.type === TokensStorageHistoryTypes.loyaltyProject) {
+      if (tsh.loyaltyProject) {
+        completedQuests.push({ profit: tsh.amount, title: tsh.loyaltyProject.projectName });
+      }
+    }
+  }
+  completedQuests = completedQuests.sort((a, b) => b.amount - a.amount);
+
+  const completedTasks = (await taskProgressModel.getByInvestor(investorId)) || [];
+
+  return {
+    canBeReferral: canBeReferral(investor.createdAt),
     connectedAccounts: {
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
-      email: investor.emaildUser?.email || null
+    },
+    referralInfo: referralInfo,
+    questInfo: {
+      questProfit: investor.tokensStorage.amount,
+      completedQuests: completedQuests,
+      completedTasksNumber: completedTasks.length,
+    },
+    security: {
+      twoFactorAuth: !!investor.twoFactorAuth?.confirmed,
+      phoneNumber: investor.twoFactorAuth?.confirmed ? phoneHider(investor.twoFactorAuth?.phoneNumber) : null,
     },
   };
 };
@@ -78,16 +121,24 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     const storedInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
     if (investor.username && storedInvestor?.username) throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
 
-    if (investor.username && !investor.wallet && storedInvestor && !storedInvestor.username) {
-      storedInvestor.wallet = null;
-      await investorModel.update(storedInvestor);
-      await transferOldProgress(storedInvestor, investor);
+    if (investor.username && !investor.walletUser?.address && storedInvestor && !storedInvestor.username) {
+      await investorModel.update({ ...storedInvestor, wallet: null });
     }
 
     updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
+  } else if (investor.walletUser?.address && !updatedInvestorDto.wallet) {
+    try {
+      await questCompletedOnChainTasksModel.removeProgress(investor.walletUser?.address);
+      await walletUserModel.deleteByInvestorId(investorId);
+    } catch (e) {
+      $log.error(e, 'Failed in questCompletedOnChainTasksModel.removeProgress');
+    }
   }
 
-  const updatedInvestor = { ...investor, ...updatedInvestorDto };
+  const updatedInvestor: Investor = {
+    ...investor,
+    ...updatedInvestorDto,
+  };
 
   await investorModel.update(updatedInvestor);
 };
@@ -95,9 +146,9 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 export const createInvestor = async () => {
   const username = await generateUniqueRandomUsername();
   const investor = await investorModel.create({ username });
-  const initRank = await referralRanksRuleModel.getInitRank();
-  await referralInfoModel.create(investor.id, initRank);
+  await createReferralProfile(investor.id);
   await tokensStorageModel.create(investor.id);
+
   return investor;
 };
 
@@ -133,233 +184,17 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
   };
 };
 
-const transferOldProgress = async (oldInvestor: Investor, newInvestor: Investor) => {
-  await transferOldLoyaltyProgress(oldInvestor, newInvestor);
-
-  // move or remove old tokens
-  await moveOrRemoveTwitterOldToken(oldInvestor, newInvestor);
-  await moveOrRemoveDiscordOldToken(oldInvestor, newInvestor);
-  await moveOrRemoveTelegramOldToken(oldInvestor, newInvestor);
+export const claimReferralProfit = async (investorId: Investor['id']) => {
+  await claimProfit(investorId);
+  const referralProfile = await getReferralProfile(investorId);
+  return { referralProfit: referralProfile.referralProfit };
 };
 
-const moveOrRemoveTwitterOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldTwitterToken = await twitterTokenModel.getByInvestorId(oldInvestor.id);
-  if (oldTwitterToken) {
-    const thisInvestorTwitterToken = await twitterTokenModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorTwitterToken) {
-      await twitterTokenModel.delete(oldTwitterToken);
-      return;
-    }
-
-    const username = await twitterApiService.fetchUsernameByTwitterId(oldTwitterToken.twitterId);
-    oldTwitterToken.investor = newInvestor;
-    oldTwitterToken.twitterUsername = username;
-
-    await twitterTokenModel.update(oldTwitterToken);
-  }
-};
-
-const moveOrRemoveDiscordOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldDiscordToken = await discordTokenModel.getByInvestorId(oldInvestor.id);
-  if (oldDiscordToken) {
-    const thisInvestorDiscordToken = await discordTokenModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorDiscordToken) {
-      await discordTokenModel.delete(oldDiscordToken);
-      return;
-    }
-
-    const { username } = await discordApiService.fetchUserInfo(oldDiscordToken.accessToken);
-    oldDiscordToken.investor = newInvestor;
-    oldDiscordToken.discordUsername = username;
-
-    await discordTokenModel.update(oldDiscordToken);
-  }
-};
-
-const moveOrRemoveTelegramOldToken = async (oldInvestor: Investor, newInvestor: Investor) => {
-  const oldTelegramToken = await telegramUserModel.getByInvestorId(oldInvestor.id);
-  if (oldTelegramToken) {
-    const thisInvestorTelegramToken = await telegramUserModel.getByInvestorId(newInvestor.id);
-
-    if (thisInvestorTelegramToken) {
-      await telegramUserModel.delete(oldTelegramToken);
-      return;
-    }
-
-    oldTelegramToken.investor = newInvestor;
-
-    await telegramUserModel.update(oldTelegramToken);
-  }
-};
-
-export const claimReferralTokens = async (investorId: Investor['id']) => {
-  const referralInfo = await referralInfoModel.getByInvestorId(investorId);
-  const tokenSotrage = await updateTokensStorage(investorId, referralInfo.availableToClaim);
-
-  if (referralInfo.availableToClaim > 0) {
-    await tokensStorageHistoryModel.updateTokensHistory(
-      referralInfo.availableToClaim,
-      tokenSotrage.id,
-      TokensStorageHistoryTypes.referral,
-    );
-    referralInfo.availableToClaim = 0;
-    await referralInfoModel.update(referralInfo);
-  }
-  const tokensStorageHistory = await tokensStorageHistoryModel.getByTokenSotrageId(tokenSotrage.id);
-
-  const levels = await investorLevelsRuleModel.getAll();
-
-  const response = {
-    alphaGultyIncome: {
-      totalTokens: tokenSotrage.amount,
-      currentLevel: defineCurrentLevel(levels, tokenSotrage.amount),
-      referralIncome: tokensStorageHistory
-        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
-        .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
-    },
-    availableReferralIncome: {
-      availableToClaim: 0,
-    },
-  };
-  return response;
-};
-
-const investorReferralInfoResponce = async (investor: Investor) => {
+export const getCurrentLevelByInvestor = async (investor: Investor) => {
   const levels = (await investorLevelsRuleModel.getAll()).map((level) => {
     return { tokensFrom: level.tokensFrom, name: level.name, number: level.number, avatar: level.avatar };
   });
-
-  const allRanks = await referralRanksRuleModel.getAll();
-
-  const currentRule = investor.referralInfo.referralRanksRule ? investor.referralInfo.referralRanksRule : allRanks[0];
-
-  const nextRanks = defineNextRanks(allRanks, currentRule.tokensFrom);
-
-  console.log('investor.referralInfo.id: ', investor.referralInfo.id);
-  const gropByRanks = gropByRank(investor.referralInfo.referrals);
-
-  const alphaLoyalty = investor.tokensStorage.tokensStorageHistory
-    .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
-    .reduce((previousValue, tsh) => previousValue + tsh.amount, 0);
-
-  const referralIncomeByMounth = investor.referralInfo.referralInfoHistory.map((item) => {
-    return { amount: item.amount, createdAt: item.createdAt };
-  });
-
-  const loyaltyProjects = investor.tokensStorage.tokensStorageHistory
-    .filter((tsh) => tsh.type === TokensStorageHistoryTypes.loyaltyProject)
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, 3)
-    .map((tsh) => {
-      let loyaltyProjectsName = '';
-      if (tsh.loyaltyProject) {
-        loyaltyProjectsName = tsh.loyaltyProject.projectName;
-      }
-      return { amount: tsh.amount, loyaltyProjectsName };
-    });
-
-  const response = {
-    code: investor.referralInfo.code,
-    alphaGultyIncome: {
-      totalTokens: investor.tokensStorage.amount,
-      currentLevel: defineCurrentLevel(levels, investor.tokensStorage.amount),
-      levels,
-      namedLevels: getNamedLevels(levels),
-      referralIncome: investor.tokensStorage.tokensStorageHistory
-        .filter((tsh) => tsh.type === TokensStorageHistoryTypes.referral)
-        .reduce((previousValue, tsh) => previousValue + tsh.amount, 0),
-      alphaLoyalty,
-    },
-    alphaLoyaltyIncome: {
-      alphaLoyalty,
-      totalProjects: investor.questProgresses.length,
-      totalTasks: investor.questProgresses.reduce(
-        (previousValue, questProgress) => previousValue + calculateCountOfCompletedTasks(questProgress),
-        0,
-      ),
-      loyaltyProjects: loyaltyProjects,
-    },
-    referralIncomeByMounth: {
-      avarageByMounth:
-        (referralIncomeByMounth.reduce((partialSum, rh) => partialSum + rh.amount, 0) / referralIncomeByMounth.length) |
-        0,
-      referralIncomeByMounth,
-    },
-    availableReferralIncome: {
-      availableToClaim: investor.referralInfo.availableToClaim,
-      referralIncomesLastMounth:
-        referralIncomeByMounth.length > 0 ? referralIncomeByMounth[referralIncomeByMounth.length - 1].amount : 0,
-    },
-    currentReferralRank: {
-      nextRanks,
-      allRanks,
-      referralRankReachedVolume: investor.referralInfo.referralRankReachedVolume,
-      currentRank: formatCurrentRank(currentRule),
-      volumeForNextRank: nextRanks[0] ? nextRanks[0].tokensFrom - investor.referralInfo.referralRankReachedVolume : 0,
-    },
-    monthlyReferralVolume: {
-      monthlyReferralVolume: investor.referralInfo.monthlyReferralVolume,
-      currentProfit: investor.referralInfo.referralRanksRule?.profit || 0,
-      monthlyGroupVolume: investor.referralInfo.groupVolume,
-      referralTotal: investor.referralInfo.referrals.length,
-      ranksTotal: Object.keys(gropByRanks).length,
-      referralsByRanks: gropByRanks,
-    },
-  };
-  return response;
-};
-
-const gropByRank = (referrals: ReferralInfo[]) => {
-  const ranks: ReferralByRanksRule[] = [];
-  referrals.forEach(function (referral) {
-    if (referral.referralRanksRule) {
-      const rankIndex = ranks.findIndex((rank) => {
-        return rank.name == referral.referralRanksRule?.name;
-      });
-      if (rankIndex > -1) {
-        console.log('ranks[rankIndex].gropVolume', ranks[rankIndex].gropVolume);
-        console.log('referral.groupVolume', referral.groupVolume);
-        console.log('referral.personalVolume', referral.personalVolume);
-        ranks[rankIndex].total += 1;
-        ranks[rankIndex].gropVolume = Number(
-          (ranks[rankIndex].gropVolume + referral.groupVolume + referral.personalVolume).toFixed(2),
-        );
-      } else {
-        ranks.push({
-          name: referral.referralRanksRule.name,
-          total: 1,
-          gropVolume: (referral.groupVolume + referral.personalVolume) | 0,
-        });
-      }
-    }
-    console.log('ranks', ranks);
-  });
-
-  return ranks;
-};
-
-const formatCurrentRank = (referralRanksRule: ReferralRanksRule) => {
-  const currentRank = {
-    tokensFrom: referralRanksRule.tokensFrom,
-    name: referralRanksRule.name,
-    profit: referralRanksRule.profit,
-  };
-
-  return currentRank;
-};
-
-const defineNextRanks = (allRanks: ReferralRanksRule[], tokensFrom?: any) => {
-  let nextRanks = [] as ReferralRanksRule[];
-  nextRanks = allRanks.map((rank) => {
-    return { tokensFrom: rank.tokensFrom, name: rank.name, profit: rank.profit };
-  });
-  if (!tokensFrom) {
-    tokensFrom = 0;
-  }
-  nextRanks = nextRanks.filter((rank) => rank.tokensFrom > tokensFrom);
-  return nextRanks.slice(0, 3);
+  return defineCurrentLevel(levels, investor.tokensStorage.amount);
 };
 
 const generateUniqueRandomUsername = async () => {
@@ -383,51 +218,23 @@ const isUsernameUnique = async (username: string) => {
   return !record;
 };
 
-export const isNewReferralInvestor = (createdAt: Date) => {
+export const canBeReferral = (createdAt: Date) => {
   const investorCreatedWithDelay = new Date(
     new Date(createdAt).getTime() + (NEW_USER_DAYES_RANGE || 7) * 24 * 60 * 1000,
   );
   const today = new Date();
+  // TODO: return referralInfo.referrals.length === 0 && !referralInfo.referrer;
   return investorCreatedWithDelay > today;
 };
 
-const isHasNoReferralsOrReferrer = (referralInfo: ReferralInfo) => {
-  return referralInfo.referrals.length === 0 && !referralInfo.referrer;
-};
-
-const getNamedLevels = (levels) => {
-  const namedLevels = [
-    {
-      name: levels[0].name,
-      tokensFrom: levels[0].tokensFrom,
-      place: `${levels[0].number}`,
-      avatar: levels[0].avatar,
-    },
-  ];
-
-  let lastPlace = levels[0].number;
-  levels.forEach((level, index) => {
-    if (level.name != namedLevels[namedLevels.length - 1].name) {
-      if (levels[index - 1].number != lastPlace) {
-        namedLevels[namedLevels.length - 1].place = `${namedLevels[namedLevels.length - 1].place}-${
-          levels[index - 1].number
-        }`;
-      }
-      lastPlace = level.number;
-      namedLevels.push({
-        name: level.name,
-        tokensFrom: level.tokensFrom,
-        place: `${level.number}`,
-        avatar: level.avatar,
-      });
-    }
-  });
-  namedLevels[namedLevels.length - 1].place = `${namedLevels[namedLevels.length - 1].place}-${
-    levels[levels.length - 1].number
-  }`;
-  return namedLevels;
-};
-
-const defineCurrentLevel = (levels, tokenAmount: number) => {
+const defineCurrentLevel = (
+  levels: {
+    tokensFrom: number;
+    name: string;
+    number: number;
+    avatar: string;
+  }[],
+  tokenAmount: number,
+) => {
   return levels[levels.findIndex((level) => level.tokensFrom > tokenAmount) - 1] || levels[levels.length - 1];
 };

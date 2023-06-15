@@ -49,6 +49,15 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
   }
 
+  getOneByLoyaltyTaskId(loyaltyTaskId: number, investorId: number) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
+      where: {
+        loyaltyTaskId,
+        investorId,
+      },
+    });
+  }
+
   getForChecking() {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).find({
       where: {
@@ -93,6 +102,26 @@ class QuestCompletedTwitterUnlimitedTasksModel {
   }
   updateMany(questCompletedTwitterUnlimitedTasks: QuestCompletedTwitterUnlimitedTasks[]) {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).save(questCompletedTwitterUnlimitedTasks);
+  }
+
+  async patch(tweetId, loyaltyTaskId, investorId, propertiesToUpdate) {
+    const { affected } = await getRepository(QuestCompletedTwitterUnlimitedTasks)
+      .createQueryBuilder()
+      .update(QuestCompletedTwitterUnlimitedTasks)
+      .set(propertiesToUpdate)
+      .where('tweetId = :tweetId', { tweetId })
+      .andWhere('loyaltyTaskId = :loyaltyTaskId', { loyaltyTaskId })
+      .andWhere('investorId = :investorId', { investorId })
+      .execute();
+
+    if (affected === 0) {
+      return null;
+    }
+
+    const updatedEntity = await getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
+      where: { tweetId, loyaltyTaskId, investorId },
+    });
+    return updatedEntity;
   }
 }
 

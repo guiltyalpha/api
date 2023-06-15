@@ -8,15 +8,11 @@ const dateForNewOnboardingProject = new Date('2023-03-01');
 
 export const getOnboardingTasks = async (investorId: number | undefined, language: string | undefined) => {
   const investor = await investorModel.getByInvestorId(investorId);
-  const loyaltyProject =
-    new Date() >= dateForNewOnboardingProject
-      ? await loyaltyProjectModel.getByLinkTitle('alphaguilty-campaign')
-      : await loyaltyProjectModel.getByLinkTitle('alphaguilty');
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle('alphaguilty-onboarding');
   const actualOnboardingLoyaltyTasks = loyaltyProject.loyaltyTasks?.filter((aTask) => isOnboardingTask(aTask)) || [];
 
   if (!investor) {
-    const onboardingTasks = await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, undefined, undefined, language);
-    return onboardingTasks;
+    return await mappingLoyaltyTasks(actualOnboardingLoyaltyTasks, undefined, undefined, undefined, language);
   }
 
   const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
@@ -25,11 +21,11 @@ export const getOnboardingTasks = async (investorId: number | undefined, languag
     ['questCompletedTasks'],
   );
 
-  const onboardingTasks = await mappingLoyaltyTasks(
+  return await mappingLoyaltyTasks(
     actualOnboardingLoyaltyTasks,
     questProgressByInvestor,
     investor.id,
+    undefined,
     language,
   );
-  return onboardingTasks;
 };

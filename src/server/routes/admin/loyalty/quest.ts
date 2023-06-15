@@ -1,0 +1,279 @@
+import { Router } from 'express';
+import { authMiddleware } from '../../../middlewares/authValidating';
+import { dtoValidationMiddleware } from '../../../middlewares/dtoValidating';
+import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
+import { checkPartnerProjectOwnership } from '../../../services/loyalty/partnerProject';
+import {
+  checkLoyaltyProjectOwnership,
+  createLoyaltyProject,
+  deleteById,
+  getFullByLinkTitle,
+  updateLoyaltyProject,
+} from '../../../services/loyalty/loyaltyProject';
+import { getConfig } from '../../../config';
+import { fileUpload } from '../../../middlewares/fileUpload';
+import { plainToClass } from 'class-transformer';
+import { ImageDto } from '../../../types/dto/ImageDto';
+import { validate } from 'class-validator';
+import { compressImage, saveImage } from '../../../services/image';
+import { ImageMimeType } from '../../../types/interfaces/image';
+import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
+import { Logger } from '../../../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
+
+export const quest = Router();
+
+quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res, next) => {
+  try {
+    const config = getConfig();
+
+    dataDogLogger.info(req, { result: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE });
+    res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.put(
+  '/admin/loyalty/quest/preview-image',
+  authMiddleware,
+  fileUpload.single('preview'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw new Error("File doesn't exist");
+
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+
+      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+      if (validationErrors.length) {
+        throw validationErrors[0];
+      }
+
+      const compressedBuffer = await compressImage(saveImageDto.data, 345);
+
+      const compressedSize = compressedBuffer.toString().length;
+
+      const imageUrl = await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      dataDogLogger.info(req, { imageUrl });
+      res.send(imageUrl);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+quest.post(
+  '/admin/loyalty/quest',
+  authMiddleware,
+  dtoValidationMiddleware(CreateLoyaltyProjectDto),
+  async (req, res, next) => {
+    try {
+      const investorId = req['investorId'];
+
+      const data = req.body as CreateLoyaltyProjectDto;
+
+      const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
+
+      const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
+
+      dataDogLogger.info(req, { loyaltyProject });
+      res.send(loyaltyProject);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+quest.put(
+  '/admin/loyalty/quest/:link',
+  authMiddleware,
+  dtoValidationMiddleware(UpdateLoyaltyProjectDto),
+  async (req, res, next) => {
+    try {
+      const investorId = req['investorId'];
+
+      const data = req.body as UpdateLoyaltyProjectDto;
+
+      const projectLinkTitle = req.params.link;
+
+      const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+        investorId,
+        loyaltyProjectLinkTitle: projectLinkTitle,
+      });
+
+      const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
+
+      dataDogLogger.info(req, { newLoyaltyProject });
+      res.send(newLoyaltyProject);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+quest.delete('/admin/loyalty/quest/:link', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const projectLinkTitle = req.params.link;
+
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    await deleteById(loyaltyProject.id);
+
+    dataDogLogger.info(req, { success: true });
+    res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.put(
+  '/admin/loyalty/quest/:link/preview-image',
+  authMiddleware,
+  fileUpload.single('preview'),
+  async (req, res, next) => {
+    try {
+      const investorId = req['investorId'];
+
+      const projectLinkTitle = req.params.link;
+
+      if (!req.file) throw new Error("File doesn't exist");
+
+      const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+        investorId,
+        loyaltyProjectLinkTitle: projectLinkTitle,
+      });
+
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+
+      const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+      if (validationErrors.length) {
+        throw validationErrors[0];
+      }
+
+      const compressedBuffer = await compressImage(saveImageDto.data, 345);
+
+      const compressedSize = compressedBuffer.toString().length;
+
+      const imageUrl = await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      const newLoyaltyProject = await updateLoyaltyProject({ previewImage: imageUrl }, loyaltyProject.linkTitle);
+
+      dataDogLogger.info(req, { newLoyaltyProject });
+      res.send(newLoyaltyProject);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+quest.delete('/admin/loyalty/quest/:link/preview-image', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const projectLinkTitle = req.params.link;
+
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    const config = getConfig();
+
+    const newLoyaltyProject = await updateLoyaltyProject(
+      {
+        previewImage: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE,
+      },
+      loyaltyProject.linkTitle,
+    );
+
+    dataDogLogger.info(req, { newLoyaltyProject });
+    res.send(newLoyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.post('/admin/loyalty/quest/:link/task', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as CreateLoyaltyTaskDto;
+
+    const projectLinkTitle = req.params.link;
+
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    await createLoyaltyTask(projectLinkTitle, data);
+
+    const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
+
+    dataDogLogger.info(req, { newLoyaltyProject });
+    res.send(newLoyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.post('/admin/loyalty/quest/:link/task/many', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as CreateLoyaltyTaskDto[];
+
+    const projectLinkTitle = req.params.link;
+
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    for (const taskData of data) {
+      await createLoyaltyTask(loyaltyProject.linkTitle, taskData);
+    }
+
+    const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
+
+    dataDogLogger.info(req, { newLoyaltyProject });
+    res.send(newLoyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});

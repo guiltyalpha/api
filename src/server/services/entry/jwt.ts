@@ -40,8 +40,37 @@ export const verify2FAAccessToken = (accessToken: string) => {
   return verify(accessToken, APP_SECRET + '2fa') as { investorId: number };
 };
 
-export const verifyAccessToken = (accessToken: string) => {
-  return verify(accessToken, APP_SECRET) as { investorId: number };
+export const verifyAccessToken = (accessToken: string, secretKey?: string) => {
+  return verify(accessToken, secretKey || APP_SECRET) as { investorId: number };
+};
+
+export const signEmailToken = (emailUserId: number) => {
+  return sign({ emailUserId }, APP_SECRET + 'email', { expiresIn: constants.jwt.accessExpiresIn });
+};
+export const verifyEmailToken = (emailToken: string) => {
+  return verify(emailToken, APP_SECRET + 'email') as { emailUserId: number };
+};
+
+export const signEmailRegistrationToken = (emailUserId: number) => {
+  return sign({ emailUserId }, APP_SECRET + 'emailRegistration', { expiresIn: constants.jwt.accessExpiresIn });
+};
+export const verifyEmailRegistrationToken = (confirmToken: string) => {
+  return verify(confirmToken, APP_SECRET + 'emailRegistration') as { emailUserId: number };
+};
+
+//TODO: may be refactored here, get rid of unnecessary token generation methods
+export const signPhoneToken = (phoneUserId: number) => {
+  return sign({ phoneUserId }, APP_SECRET + 'email', { expiresIn: constants.jwt.accessExpiresIn });
+};
+export const verifyPhoneToken = (phoneToken: string) => {
+  return verify(phoneToken, APP_SECRET + 'email') as { phoneUserId: number };
+};
+
+export const signResetPasswordToken = (userId: number, type: 'phone' | 'email') => {
+  return sign({ userId, type }, APP_SECRET + 'resetPassword', { expiresIn: constants.jwt.accessExpiresIn });
+};
+export const verifyResetPasswordToken = (token: string) => {
+  return verify(token, APP_SECRET + 'resetPassword') as { userId: number; type: 'phone' | 'email' };
 };
 
 export const signEmailToken = (emailUserId: number) => {

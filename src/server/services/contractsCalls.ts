@@ -1,5 +1,5 @@
 import { Participation, Sale } from '../../db/entity';
-import { getChain } from '../../shared/services/chainId';
+import { getChain } from './chainId';
 import { callProjectContract, ContractMethod } from '../../shared/services/contract';
 import { isNftProject } from './project';
 
@@ -23,7 +23,7 @@ export const getParticipationInfo = async (participation: Participation, wallet:
   return participantInfo;
 };
 
-export const getTokenSaleinfo = async (sale: Sale, node: string,) => {
+export const getTokenSaleinfo = async (sale: Sale, node: string) => {
   const tokenSaleinfo = await callProjectContract(
     {
       contract: sale.project.projectAddress,

@@ -1,0 +1,150 @@
+import { URLSearchParams } from 'url';
+import axios from 'axios';
+
+import { constants } from '../../config/constants';
+import { logger } from '../logger';
+import { getConfig } from '../../config';
+import { discordTokenModel } from '../../../db/models';
+import { discordDisconnectUserService, refreshDiscordAccessToken } from '../socialAuth/discord';
+import { DiscordRefreshTokenError } from '../../errors';
+
+const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
+  getConfig();
+
+const log = logger(__filename);
+
+interface DiscordGuilds {
+  id: string;
+  name: string;
+}
+
+class DiscordApiService {
+  async fetchUserInfo(token: string, investorId?: number) {
+    try {
+      const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return data;
+    } catch (error) {
+      log.error(error.response?.data, 'Error discord api get userInfo');
+      if (error.response?.status === 401 && investorId) {
+        const { accessToken } = await refreshDiscordAccessToken(investorId);
+        return this.fetchUserInfo(accessToken);
+      }
+
+      throw new Error('Error discord api get userInfo');
+    }
+  }
+
+  getAuthUrl() {
+    return {
+      authorizationUrl: DISCORD_LOGIN_URL,
+    };
+  }
+
+  async fetchAccessTokenAndUser(code: string) {
+    const params = new URLSearchParams({
+      client_id: DISCORD_CLIENT_ID,
+      client_secret: DISCORD_CLIENT_SECRET,
+      code,
+      grant_type: constants.discord.grandType,
+      redirect_uri: DISCORD_REDIRECT_URI,
+      scope: DISCORD_SCOPE,
+    });
+
+    try {
+      const { data } = await axios.post(constants.discord.oauthTokenUrl, params.toString(), {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      });
+
+      const user = await this.fetchUserInfo(data.access_token);
+      return {
+        discordId: user.id,
+        discordUsername: user.username,
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
+      };
+    } catch (error) {
+      log.error(error.response?.data, 'Error discord api get oauth token');
+      throw new Error('Error discord api get oauth token');
+    }
+  }
+
+  async refreshAccessTokenAndUser(refreshToken: string, investorId: number) {
+    const params = new URLSearchParams({
+      client_id: DISCORD_CLIENT_ID,
+      client_secret: DISCORD_CLIENT_SECRET,
+      refresh_token: refreshToken,
+      grant_type: constants.discord.refreshGrantType,
+    });
+
+    try {
+      const { data } = await axios.post(constants.discord.oauthTokenUrl, params.toString(), {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      });
+
+      const user = await this.fetchUserInfo(data.access_token);
+      return {
+        discordId: user.id,
+        discordUsername: user.username,
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token,
+        expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
+      };
+    } catch (error) {
+      await discordDisconnectUserService(investorId);
+      log.error(error.response?.data, 'Error discord api get oauth token');
+      throw new DiscordRefreshTokenError();
+    }
+  }
+
+  async fetchGuilds(investorId: number, token?: string): Promise<DiscordGuilds[]> {
+    try {
+      const bearer = await discordTokenModel.getBearerToken(investorId);
+
+      const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me/guilds', {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : bearer,
+        },
+      });
+
+      return data;
+    } catch (error) {
+      log.error(error.response?.data, 'Error discord api get guilds');
+      if (error.response?.status === 401 && !token) {
+        const { accessToken } = await refreshDiscordAccessToken(investorId);
+        return this.fetchGuilds(investorId, accessToken);
+      }
+
+      throw new Error('Error discord api get guilds');
+    }
+  }
+
+  async fetchGuildRoles(investorId: number, guildId: string, token?: string): Promise<string[]> {
+    try {
+      const bearer = await discordTokenModel.getBearerToken(investorId);
+      const { data } = await axios.get(constants.discord.getApiUrl + `users/@me/guilds/${guildId}/member`, {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : bearer,
+        },
+      });
+      return data.roles;
+    } catch (error) {
+      if (error.response?.status === 401 && !token) {
+        const { accessToken } = await refreshDiscordAccessToken(investorId);
+        return this.fetchGuildRoles(investorId, guildId, accessToken);
+      }
+      log.error(error.response?.data, 'Error discord api get guild member info');
+      throw new Error('Error discord api get guild member info');
+    }
+  }
+}
+
+export const discordApiService = new DiscordApiService();

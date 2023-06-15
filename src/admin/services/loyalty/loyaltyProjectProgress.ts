@@ -1,6 +1,5 @@
 import { getRepository } from 'typeorm';
 
-
 import { QuestProgress } from '../../../db/entity';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
@@ -28,15 +27,18 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
 
     let encodedWallet;
-    if (progress.investor.wallet) {
-      encodedWallet = progress.investor.wallet.split(':').length > 1;
+    if (progress.investor.walletUser?.address) {
+      encodedWallet = progress.investor.walletUser.address.split(':').length > 1;
     }
 
     const investorData = {
-      id: progress.investor.id,
-      Wallet: encodedWallet ? decryptData(progress.investor.wallet) : progress.investor.wallet,
+      username: progress.investor.username,
+      wallet: encodedWallet
+        ? decryptData(progress.investor.walletUser?.address)
+        : progress.investor.walletUser?.address,
       suggestionTasks,
-      'Points earned': progress.earnedPoints,
+      earnedPoints: progress.earnedPoints,
+      lastCompletedAt: progress.lastCompletedAt?.getTime() || progress.updatedDate.getTime(),
     };
 
     if (twitterToken) {
@@ -50,7 +52,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     investors.push(investorData);
   }
 
-  investors.sort((a, b) => b['Points earned'] - a['Points earned']);
+  investors.sort((a, b) => b['earnedPoints'] - a['earnedPoints'] || a['lastCompletedAt'] - b['lastCompletedAt']);
 
   investors = investors.map((item, index) => {
     return { 'Scoreboard place': index + 1, ...item };

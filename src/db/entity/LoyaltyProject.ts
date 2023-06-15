@@ -4,8 +4,9 @@ import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
-import { Reward } from './Reward';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
+import { LoyaltyProjectBody, QuestType } from '../types/interfaces/loyalty';
+import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 
 @Entity()
 export class LoyaltyProject {
@@ -90,7 +91,40 @@ export class LoyaltyProject {
   tokensAmount!: number;
 
   @Column('boolean', { default: false })
-  complited?: boolean;
+  completed?: boolean;
+
+  @Column('boolean', { default: true })
+  featured: boolean;
+
+  @Column('varchar', { nullable: true })
+  preview_img: string | null;
+
+  @Column('boolean', { default: true })
+  visible: boolean;
+
+  @Column('jsonb', {
+    unique: false,
+    default: {
+      scoreboardRewards: {
+        rewards: [],
+        minTokenAmount: 0,
+      },
+      luckyDrawRewards: {
+        rewards: [],
+        minTokenAmount: 0,
+        eligibleUsersCount: 0,
+        luckyDrawThreshold: 0,
+      },
+    } as LoyaltyProjectBody,
+  })
+  body: LoyaltyProjectBody;
+
+  @Column({
+    type: 'enum',
+    enum: QuestType,
+    default: QuestType.Scoreboard,
+  })
+  projectType: QuestType;
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
@@ -99,6 +133,7 @@ export class LoyaltyProject {
   loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 
   @OneToMany(() => QuestProgress, (qp) => qp.loyaltyProject)
+  @JoinTable()
   questProgresses!: QuestProgress[];
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
@@ -111,6 +146,7 @@ export class LoyaltyProject {
   @JoinTable()
   partnerProjects!: PartnerProject[];
 
-  @OneToMany(() => Reward, (r) => r.loyaltyProject)
-  rewards!: Reward[];
+  @OneToMany(() => LuckyDrawProgress, (qp) => qp.loyaltyProject)
+  @JoinTable()
+  luckyDrawProgress!: LuckyDrawProgress[];
 }

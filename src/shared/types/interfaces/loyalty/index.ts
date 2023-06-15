@@ -18,7 +18,15 @@ import {
   SignUpLoyaltyTaskBody,
   WatchVideoLoyaltyTaskBody,
   CompleteOnboardingLoyaltyTaskBody,
+  TokenTaskBody,
+  NFTTaskBody,
+  BlockchainUserTaskBody,
+  ValueHolderTaskBody,
+  NativeHolderTaskBody,
+  DailyTaskBody,
+  CustomWebhookTaskBody,
 } from './tasks';
+import { IPagination } from '../common/common.types';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -41,6 +49,14 @@ export enum LoyaltyTaskType {
   SignUp = 'signUp',
   WatchVideo = 'watchVideo',
   CompletedOnboarding = 'completedOnboarding',
+  Token = 'token',
+  NFT = 'nft',
+  BlockchainUser = 'blockchainUser',
+  ValueHolder = 'valueHolder',
+  NativeHolder = 'nativeHolder',
+  Daily = 'daily',
+  CustomWebhook = 'customWebhook',
+  DEXLiquidityProvider = 'dexLiquidityProvider',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -123,7 +139,7 @@ export interface StickyMenuInvestorInfo {
   rewardsTable: RewardTable[];
   place: number;
   earnedPoints: number;
-  curentPrizePool: Rewards;
+  currentPrizePool: Rewards;
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
 }
@@ -319,9 +335,11 @@ export interface LoyaltyProjectUsersScoreboard {
   // completedProjectTasksCount: number;
 }
 
-export interface LoyaltyProjectsScoreboardResponse {
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   scoreboard: LoyaltyProjectsScoreboard[];
   userInfo?: LoyaltyProjectUsersScoreboard;
+  page: number;
+  pageSize: number;
 }
 
 export interface GetLoyaltyEvent {
@@ -352,4 +370,11 @@ export type LoyaltyTaskBody =
   | JoinTelegramLoyaltyTaskBody
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
-  | CompleteOnboardingLoyaltyTaskBody;
+  | CompleteOnboardingLoyaltyTaskBody
+  | TokenTaskBody
+  | NFTTaskBody
+  | BlockchainUserTaskBody
+  | ValueHolderTaskBody
+  | NativeHolderTaskBody
+  | DailyTaskBody
+  | CustomWebhookTaskBody;

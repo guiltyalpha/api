@@ -1,4 +1,4 @@
-import { bodyValidator } from '../../../../../shared/helpers/bodyValidator';
+import { bodyValidator } from '../../../../helpers';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedSuggestionLoyaltyTaskDto';
 
 export const isSuggestionLoyaltyTask = async (requestedBody: any) => {

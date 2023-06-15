@@ -12,6 +12,32 @@ class PartnerProjectModel {
     });
   }
 
+  getByLinkTitle(linkTitle: string) {
+    return getRepository(PartnerProject)
+      .createQueryBuilder('partnerProject')
+      .leftJoinAndSelect('partnerProject.loyaltyProjects', 'loyaltyProjects')
+      .leftJoinAndSelect('loyaltyProjects.questProgresses', 'questProgresses')
+      .where('partnerProject.linkTitle = :linkTitle', { linkTitle })
+      .getOneOrFail();
+  }
+
+  getByLinkTitleAndInvestorId(linkTitle: string, investorId: number) {
+    return getRepository(PartnerProject)
+      .createQueryBuilder('partnerProject')
+      .where('partnerProject.linkTitle = :linkTitle', { linkTitle })
+      .andWhere('partnerProject.investorId = :investorId', { investorId })
+      .getOneOrFail();
+  }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(PartnerProject)
+      .createQueryBuilder('partnerProject')
+      .leftJoinAndSelect('partnerProject.loyaltyProjects', 'loyaltyProjects')
+      .leftJoinAndSelect('loyaltyProjects.questProgresses', 'questProgresses')
+      .where('partnerProject.investorId = :investorId', { investorId })
+      .getMany();
+  }
+
   getByIds(ids: number[]) {
     return getRepository(PartnerProject).find({
       where: {
@@ -25,7 +51,7 @@ class PartnerProjectModel {
   }
 
   update(partnerProject: PartnerProject) {
-    return getRepository(PartnerProject).insert(partnerProject);
+    return getRepository(PartnerProject).save(partnerProject);
   }
 
   delete(id: number) {

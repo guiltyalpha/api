@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { bodyValidator } from '../../../shared/helpers/bodyValidator';
+import { bodyValidator } from '../../helpers';
 import { authMiddleware } from '../../middlewares/authValidating';
 import {
   twitterGetAuthTokenAndUserService,
@@ -8,13 +8,15 @@ import {
   twitterDisconnectUserService,
 } from '../../services/socialAuth/twitter';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
+import { Logger } from '../../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 export const twitter = Router();
 
 twitter.get('/login', async (req, res, next) => {
   try {
     const authObject = await twitterGetLoginUrlService();
-
+    dataDogLogger.info(req, { authObject });
     res.send(authObject);
   } catch (err) {
     next(err);
@@ -26,7 +28,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
     const twitterOauthDto = await bodyValidator(TwitterEntryDto, req.body);
 
     const results = await twitterGetAuthTokenAndUserService(twitterOauthDto, req['investorId']);
-
+    dataDogLogger.info(req, { results });
     res.send(results);
   } catch (err) {
     next(err);
@@ -36,7 +38,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
 twitter.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
     const results = await twitterDisconnectUserService(req['investorId']);
-
+    dataDogLogger.info(req, { results });
     res.send(results);
   } catch (err) {
     next(err);

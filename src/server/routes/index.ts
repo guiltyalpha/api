@@ -3,7 +3,7 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import * as correlator from 'correlation-id';
 
-import { logger } from '../../shared/logger';
+import { logger } from '../services/logger';
 
 import { errorRequestHandler } from './errorHandler';
 import { project } from './project';
@@ -25,6 +25,22 @@ import { referral } from './referral';
 import { entry } from './entry';
 import { investor } from './investor';
 import { twoFactorAuth } from './2fa';
+import { resetPassword } from './resetPassword';
+import { partnerProject } from './loyalty/partnerProjects';
+import { token } from './token';
+import { twitter } from './twitter';
+import { quest } from './admin/loyalty/quest';
+import { task } from './admin/loyalty/task';
+import { project as loyaltyPartnerProject } from './admin/loyalty/project';
+import { Logger } from '../helpers';
+import { v4 as uuidv4 } from 'uuid';
+import { createNamespace } from 'cls-hooked';
+import { verifyAccessToken } from '../services/entry/jwt';
+import { isExcludedToValidateRoutePath } from '../services/serverRouter.service';
+import { games } from './games';
+const session = createNamespace('cls-session');
+
+const dataDogLogger = new Logger();
 
 const log = logger(__filename);
 
@@ -33,6 +49,24 @@ export const router = express.Router();
 router.use(cors({ origin: '*' }));
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(bodyParser.json());
+
+router.use((req, _res, next) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+    if (token && !isExcludedToValidateRoutePath(req.path)) {
+      const { investorId } = verifyAccessToken(token);
+      req['investorId'] = investorId;
+    }
+    session.run(() => {
+      const logTraceId = uuidv4();
+      session.set('logTraceId', logTraceId);
+      dataDogLogger.info(req, { logTraceId });
+      next();
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get('/healthcheck', async (req, res, next) => {
   return res.send({ success: true });
@@ -88,8 +122,16 @@ api.use(event);
 api.use(loyaltyEvent);
 api.use(loyaltyTasks);
 api.use(loyaltyProject);
+api.use(partnerProject);
 api.use(referral);
 api.use(investor);
 api.use(socials);
 api.use(twoFactorAuth);
-api.use(errorRequestHandler);
+api.use(resetPassword);
+api.use(token);
+api.use(twitter);
+api.use(loyaltyPartnerProject);
+api.use(quest);
+api.use(task);
+api.use(games);
+router.use(errorRequestHandler);

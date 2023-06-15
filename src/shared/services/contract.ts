@@ -4,8 +4,6 @@ import * as correlator from 'correlation-id';
 
 import { AGABI721 } from '../contactsData/AGABI721';
 import { AGABI20 } from '../contactsData/AGABI20';
-
-import { projectCurrencyABI } from '../projectCurrencyABI';
 import { Project } from '../../db/entity/Project';
 
 import { logger } from '../../shared/logger';
@@ -128,16 +126,3 @@ export interface ContractEvent<TContractMethod extends ContractMethod = Contract
   params: ContractMethodInput<TContractMethod>;
   contract: Project['projectAddress'];
 }
-
-export const callStableContract = async (method: string, contractAddress: string, node: string) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'callStableContract' });
-  $log.trace({ props: { method, contractAddress, node } }, 'callStableContract');
-
-  const web3 = new Web3(node);
-
-  const contract = new web3.eth.Contract(projectCurrencyABI as AbiItem[], contractAddress);
-
-  const result = await contract.methods[method]().call();
-
-  return result;
-};

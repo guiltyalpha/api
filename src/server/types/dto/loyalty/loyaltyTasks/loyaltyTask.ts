@@ -1,0 +1,242 @@
+import { NFTTypes, Networks } from '../../../interfaces/common/blockchain.types';
+import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
+import {
+  BlockchainUserTaskBody,
+  NFTTaskBody,
+  NativeHolderTaskBody,
+  ValueHolderTaskBody,
+  DEXTaskBody,
+} from '../../../interfaces/loyalty/tasks';
+
+export abstract class CreatingLoyaltyTaskDto {
+  title!: string;
+  points!: number;
+  startAt?: Date | null;
+  languages?: Array<string>;
+  endAt?: Date | null;
+}
+
+export abstract class UpdatingLoyaltyTaskDto {
+  title?: string | null;
+  points?: number | null;
+  startAt?: Date | null;
+  endAt?: Date | null;
+}
+
+// VisitLink ---------- START
+export class CreateVisitLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.VisitLink;
+  link!: string;
+  description!: string;
+}
+
+export class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.VisitLink;
+  link?: string;
+  description?: string;
+}
+// VisitLink ------------ END
+
+// Fulfilled ---------- START
+export class CreateFulfilledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Fulfilled;
+  description!: string;
+  answers!: Array<string>;
+}
+
+export class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Fulfilled;
+  description?: string;
+  answers?: Array<string> | null;
+}
+// Fulfilled ------------ END
+
+// ReferralLink ------- START
+export class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.ReferralLink;
+  redirectLink!: string;
+  description!: string;
+}
+
+export class UpdateReferralLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.ReferralLink;
+  redirectLink?: string | null;
+  description?: string;
+}
+// ReferralLink --------- END
+// Partner ------- START
+export class CreatePartnerLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Partner;
+  description!: string;
+  partnerTask!: PartnerTask;
+}
+
+export class UpdatePartnerLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Partner;
+  description?: string;
+  partnerTask?: PartnerTask;
+}
+// Partner --------- END
+
+// SignUp ------- START
+export class CreateSignUpLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.SignUp;
+  description!: string;
+  onboardingTitle!: string;
+  onboardingDescription!: string;
+  isOnboardingTask!: boolean;
+}
+
+export class UpdateSignUpLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.SignUp;
+  description?: string;
+  onboardingTitle?: string;
+  onboardingDescription?: string;
+  isOnboardingTask?: boolean;
+}
+// SignUp --------- END
+
+// WatchVideo ------- START
+export class CreateWatchVideoLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.WatchVideo;
+  description!: string;
+  onboardingTitle?: string;
+  onboardingDescription?: string;
+  videoId!: string;
+  isOnboardingTask?: boolean;
+}
+
+export class UpdateWatchVideoLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.WatchVideo;
+  description?: string;
+  onboardingTitle?: string;
+  onboardingDescription?: string;
+  videoId?: string;
+  isOnboardingTask?: boolean;
+}
+// WatchVideo --------- END
+
+// CompletedOnboarding ------- START
+export class CreateCompletedOnboardingLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.CompletedOnboarding;
+  description!: string;
+  buttonText!: string;
+  linkTitle!: string;
+}
+
+export class UpdateCompletedOnboardingLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.CompletedOnboarding;
+  description?: string | null;
+  buttonText?: string | null;
+  linkTitle?: string | null;
+}
+// CompletedOnboarding --------- END
+
+abstract class BaseTokenTask extends CreatingLoyaltyTaskDto {
+  description: string;
+
+  address: string;
+
+  minTokenAmount: number;
+
+  chainId: Networks;
+}
+
+export class CreateTokenLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  description!: string;
+
+  address?: string;
+
+  minTokenAmount!: number;
+
+  chainId?: Networks;
+
+  type!: LoyaltyTaskType.Token;
+}
+
+export class UpdateTokenLoyaltyTaskDto extends CreateTokenLoyaltyTaskDto {}
+
+export class CreateNFTLoyaltyTaskDto extends BaseTokenTask implements NFTTaskBody {
+  standard!: NFTTypes;
+
+  type!: LoyaltyTaskType.NFT;
+}
+
+export class UpdateNFTLoyaltyTaskDto extends CreateNFTLoyaltyTaskDto {}
+
+export class CreateBlockchainUserLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements BlockchainUserTaskBody {
+  description: string;
+
+  minTransactions: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.BlockchainUser;
+}
+
+export class UpdateBlockchainUserLoyaltyTaskDto extends CreateBlockchainUserLoyaltyTaskDto {}
+
+export class CreateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
+  description: string;
+
+  minUSDValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.ValueHolder;
+}
+
+export class UpdateValueHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements ValueHolderTaskBody {
+  description: string;
+
+  minUSDValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.ValueHolder;
+}
+
+export class CreateNativeHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements NativeHolderTaskBody {
+  description: string;
+
+  minValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.NativeHolder;
+}
+
+export class UpdateNativeHolderLoyaltyTaskDto extends CreatingLoyaltyTaskDto implements NativeHolderTaskBody {
+  description: string;
+
+  minValue: number;
+
+  chainId: Networks;
+
+  type!: LoyaltyTaskType.NativeHolder;
+}
+
+// Create Daily Tasks
+export class CreateDailyTasksDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Daily;
+  description!: string;
+  subTasks!: any[];
+}
+
+export class UpdateDailyTasksDto extends CreateDailyTasksDto {}
+
+export class CreateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+}
+
+export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+}

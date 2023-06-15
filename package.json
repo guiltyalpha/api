@@ -8,7 +8,6 @@
     "start": "ts-node src/index.ts",
     "start:dev": "nodemon --config nodemon.json src/server/index.ts",
     "start:debug": "nodemon --config nodemon.json  --exec \"node --require ts-node/register --inspect=9002  src/server/index.ts\"",
-    "analytics:dev": "nodemon --config nodemon.json src/analytics/index.ts",
     "typeorm": "DB_HOST_MIGRATION=localhost node --require ts-node/register ./node_modules/typeorm/cli.js --config ./src/db/configCli.ts",
     "dev:typeorm": "ts-node ./node_modules/.bin/typeorm --config ./src/db/configCli.ts",
     "typeormTest": "node --require ts-node/register ./node_modules/typeorm/cli.js --config ./test/configCli.ts",
@@ -21,11 +20,9 @@
     "test:debug": "NO_LOGS=true jest --runInBand",
     "test:endpoints": "NO_LOGS=true jest test/endpoints --runInBand",
     "test:endpoints:companies": "ts-node test/cleanDb.ts && NO_LOGS=true jest test/endpoints/server/loyalty/loyaltyProject.test.ts --runInBand",
-    "test:func:referral": "NO_LOGS=true jest test/functional/loyaltyProjectCompliteHandler.test.ts --runInBand",
-    "test:endpoints:analytics": "NO_LOGS=true jest test/endpoints/analytics/analytics.test.ts --runInBand",
     "test:unit": "NO_LOGS=true jest test/unit --runInBand"
   },
-   "nodemonConfig": {
+  "nodemonConfig": {
     "ignore": [
       "application_default_credentials.json"
     ]
@@ -49,8 +46,10 @@
     "@types/express": "^4.17.13",
     "@types/express-session": "^1.17.5",
     "@types/jsonwebtoken": "^8.5.8",
+    "@types/multer": "^1.4.7",
     "@types/node": "^8.0.29",
     "@types/oauth": "^0.9.1",
+    "@types/sharp": "^0.32.0",
     "@types/supertest": "^2.0.11",
     "eslint": "^8.7.0",
     "eslint-config-airbnb-base": "^15.0.0",
@@ -76,6 +75,7 @@
     "@types/crypto-js": "^4.1.1",
     "@types/node-cron": "^3.0.4",
     "@typescript-eslint/eslint-plugin": "^5.45.0",
+    "amqplib": "^0.10.3",
     "awesome-phonenumber": "^4.3.0",
     "aws-sdk": "^2.1073.0",
     "axios": "^0.26.0",
@@ -84,28 +84,34 @@
     "busboy": "^1.4.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
+    "cls-hooked": "^4.2.2",
     "correlation-id": "^4.0.0",
     "cors": "^2.8.5",
     "crypto-js": "^4.1.1",
     "csvjson": "^5.1.0",
     "currency.js": "^2.0.4",
     "dotenv": "^10.0.0",
+    "ethers": "^6.4.2",
     "express": "^4.17.2",
     "express-async-errors": "^3.1.1",
     "json-2-csv": "^3.17.2",
     "jsonwebtoken": "^9.0.0",
     "luxon": "^3.1.1",
+    "moralis": "^2.18.4",
+    "multer": "^1.4.5-lts.1",
     "nanoid": "^3.3.4",
     "node-cron": "^3.0.2",
     "oauth": "^0.10.0",
     "pg": "^8.7.3",
     "pino": "^7.6.4",
     "reflect-metadata": "^0.1.10",
+    "sharp": "^0.32.1",
     "swagger-ui-express": "^4.4.0",
     "tsoa": "^4.1.0",
     "twilio": "^4.7.2",
     "typeorm": "^0.2.41",
     "unique-names-generator": "^4.7.1",
-    "web3": "^1.8.0"
+    "web3": "^1.8.0",
+    "winston": "^3.9.0"
   }
 }

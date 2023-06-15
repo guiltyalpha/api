@@ -1,4 +1,4 @@
-import { WhitelistingError } from './../../errors/whitelistingError';
+import { WhitelistingError } from '../../errors';
 import { getRepository } from 'typeorm';
 
 import { Project } from '../../../db/entity/Project';

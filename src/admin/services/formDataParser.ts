@@ -1,6 +1,6 @@
 import Busboy from 'busboy';
 import { RequestHandler } from 'express';
-import { constants } from '../../shared/constants';
+import { constants } from '../config/constants';
 
 import { ImageDto } from '../types/dto/ImageDto';
 

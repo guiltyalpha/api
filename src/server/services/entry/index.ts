@@ -1,53 +1,35 @@
 import { EntryTypesEnum } from '../../types/dto/entry';
-import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { EntryDto } from '../../types/dto/entry/entryDto';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import { discordApiService } from '../../../shared/services/apis/discordApiService';
-import { googleApiService } from '../../../shared/services/apis/googleApiService';
+import { googleApiService } from '../apis/googleApiService';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { discordEntryService } from './discordEntryService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
-import { BadRequestError, BadRequestTypes } from '../../../shared/errors/BadRequestError';
+import { BadRequestError, BadRequestTypes, ForbiddenError } from '../../errors';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
-import { EmailEntryDto } from '../../types/dto/entry/emailDto';
-import { loginEntryService, registrationConfirmEntryService, registrationEntryService } from './emailEntryService';
-import { ForbiddenError } from '../../../shared/errors/ForbiddenError';
+import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
+import { loginEmailEntryService, registrationEmailEntryService } from './emailEntryService';
+import { loginPhoneEntryService } from './phoneEntryService';
+import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
+import { registrationPhoneEntryService } from './phoneEntryService';
+import { walletEntryService } from './walletEntryService';
+import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
     case EntryTypesEnum.Twitter:
       return twitterApiService.fetchAuthUrl();
 
-    case EntryTypesEnum.Discord:
-      return discordApiService.getAuthUrl();
-
     case EntryTypesEnum.Google:
       return googleApiService.getAuthUrl();
     default:
-      throw new Error(`entryType: ${entryType} is not implemented`);
-  }
-};
-
-export const checkEntryAction = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
-  switch (entryType) {
-    case EntryTypesEnum.Twitter:
-      return twitterEntryService(entryBodyDto as TwitterEntryDto);
-
-    case EntryTypesEnum.Discord:
-      return discordEntryService(entryBodyDto as DiscordEntryDto);
-
-    case EntryTypesEnum.Google:
-      return googleEntryService(entryBodyDto as GoogleEntryDto);
-
-    case EntryTypesEnum.Email:
-      return loginEntryService(entryBodyDto as EmailEntryDto);
-
-    default:
-      throw new Error(`entryType: ${entryType} is not implemented`);
+      throw new BadRequestError({
+        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
+        message: `entryType: ${entryType} is not implemented`,
+      });
   }
 };
 
@@ -64,10 +46,60 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
   }
 };
 
-export const entryRegistrationAction = async (emailEntryDto: EmailEntryDto) => {
-  return registrationEntryService(emailEntryDto);
+export const entryRegistrationAction = async (entryDto: EmailRegistrationDto | PhoneRegistrationDto) => {
+  if (entryDto instanceof EmailRegistrationDto) {
+    return registrationEmailEntryService(entryDto);
+  } else if (entryDto instanceof PhoneRegistrationDto) {
+    return registrationPhoneEntryService(entryDto);
+  }
 };
 
-export const entryConfirmRegistrationAction = async (emailToken: string | undefined) => {
-  return registrationConfirmEntryService(emailToken);
+export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
+  switch (entryType) {
+    case EntryTypesEnum.Twitter:
+      return twitterEntryService(entryBodyDto as TwitterEntryDto);
+
+    case EntryTypesEnum.Google:
+      return googleEntryService(entryBodyDto as GoogleEntryDto);
+
+    case EntryTypesEnum.Email:
+      return loginEmailEntryService(entryBodyDto as EmailEntryDto);
+
+    case EntryTypesEnum.Phone:
+      return loginPhoneEntryService(entryBodyDto as PhoneEntryDto);
+
+    case EntryTypesEnum.Wallet:
+      return walletEntryService(entryBodyDto as WalletEntryDto);
+
+    default:
+      throw new BadRequestError({
+        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
+        message: `entryType: ${entryType} is not implemented`,
+      });
+  }
+};
+
+export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: EntryDto) => {
+  switch (entryType) {
+    case EntryTypesEnum.Twitter:
+      return twitterEntryService(entryBodyDto as TwitterEntryDto);
+
+    case EntryTypesEnum.Google:
+      return googleEntryService(entryBodyDto as GoogleEntryDto);
+
+    case EntryTypesEnum.Email:
+      return registrationEmailEntryService(entryBodyDto as EmailRegistrationDto);
+
+    case EntryTypesEnum.Phone:
+      return registrationPhoneEntryService(entryBodyDto as PhoneRegistrationDto);
+
+    case EntryTypesEnum.Wallet:
+      return walletEntryService(entryBodyDto as WalletEntryDto);
+
+    default:
+      throw new BadRequestError({
+        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
+        message: `entryType: ${entryType} is not implemented`,
+      });
+  }
 };

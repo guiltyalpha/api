@@ -19,17 +19,21 @@ export class DeleteInvestorDto {
   deleteToken?: string;
 }
 
-export interface ResponseInvestorDto {
-  isAbilityToBeReferrer: boolean;
+export interface ResponseInvestorAnalyticsInfoDto {
   analytics_id: string;
   wallet: string | null;
-  username: string;
-  investorCreatingTime: number;
+  currentLevel: { tokensFrom: number; name: string; number: number; avatar: string };
   activeQuests: number;
-  security: {
-    twoFactorAuth: boolean;
-    phoneNumber: string | null;
-  };
+  totalQuests: number;
+  investorCreatingTime: number;
+  investorId: number;
+  isReferral: boolean;
+  username: string | null;
+  referrerCode: string | null;
+}
+
+export interface ResponseInvestorProfileDto {
+  canBeReferral: boolean;
   connectedAccounts: {
     twitter: string | null;
     discord: string | null;
@@ -37,76 +41,22 @@ export interface ResponseInvestorDto {
     email: string | null;
   };
   referralInfo: {
-    code: string;
-    alphaGultyIncome: {
-      totalTokens: number;
-      currentLevel: Level;
-      levels: Level[];
-      namedLevels: NamedLevel[];
-      referralIncome: number;
-      alphaLoyalty: number;
-    };
-    alphaLoyaltyIncome: {
-      alphaLoyalty: number;
-      totalProjects: number;
-      totalTasks: number;
-      loyaltyProjects: LoyaltyProjects[];
-    };
-    referralIncomeByMounth: {
-      avarageByMounth: number;
-      referralIncomeByMounth: ReferralInfoHistory[];
-    };
-    availableReferralIncome: {
-      availableToClaim: number;
-      referralIncomesLastMounth: number;
-    };
-    currentReferralRank: {
-      currentRank: ReferralRanksRule;
-      nextRanks: ReferralRanksRule[];
-      referralRankReachedVolume: number;
-      volumeForNextRank: number;
-    };
-    monthlyReferralVolume: {
-      monthlyReferralVolume: number;
-      referralTotal: number;
-      ranksTotal: number;
-      currentProfit: number;
-      monthlyGroupVolume: number;
-      referralsByRanks: ReferralByRanksRule[];
-    };
+    referralProfit: number;
+    claimableReferralProfit: number;
+    referralCode: string;
+  } | null;
+  questInfo: {
+    questProfit: number;
+    completedQuests: CompletedQuest[];
+    completedTasksNumber: number;
+  };
+  security: {
+    twoFactorAuth: boolean;
+    phoneNumber: string | null;
   };
 }
 
-interface Level {
-  number: number;
-  tokensFrom: number;
-  name: string;
-}
-
-interface NamedLevel {
-  tokensFrom: number;
-  name: string;
-  place: string;
-}
-
-interface LoyaltyProjects {
-  amount: number;
-  loyaltyProjectsName: string;
-}
-
-interface ReferralInfoHistory {
-  amount: number;
-  createdAt: Date;
-}
-
-export interface ReferralRanksRule {
+interface CompletedQuest {
   profit: number;
-  tokensFrom: number;
-  name: string;
-}
-
-export interface ReferralByRanksRule {
-  name: string;
-  total: number;
-  gropVolume: number;
+  title: string;
 }

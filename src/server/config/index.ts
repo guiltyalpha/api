@@ -1,9 +1,9 @@
 import { IsInt, IsNotEmpty, validate, IsString, IsOptional, IsNumber } from 'class-validator';
-import { Expose, plainToClass } from 'class-transformer';
+import { Expose, plainToClass, Type } from 'class-transformer';
+import 'reflect-metadata';
 
-import { MainConfigDto } from '../../shared/config';
-
-class ConfigDto extends MainConfigDto {
+class ConfigDto {
+  @Type(() => Number)
   @Expose()
   @IsInt()
   @IsNotEmpty()
@@ -22,7 +22,7 @@ class ConfigDto extends MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  FORNTEND_DOMAIN!: string;
+  FRONTEND_DOMAIN!: string;
 
   @Expose()
   @IsString()
@@ -43,6 +43,208 @@ class ConfigDto extends MainConfigDto {
   @IsString()
   @IsOptional()
   TWILIO_TEST_NUMBERS!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_NAME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_PASSWORD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DB_USER!: string;
+
+  @Type(() => Number)
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  DB_PORT!: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  S3_BUCKET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  PRIVATE_KEY_FOR_SIGN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REACT_APP_ENVIRONMENT!: 'dev' | 'prod';
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RECAPTCHA_BASE_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RECAPTCHA_INVISIBLE_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_LOGIN_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_REDIRECT_URI!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DISCORD_SCOPE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_NAME!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CLIENT_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_SID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_AUTH_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_VERIFY_SERVICE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_API_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_EMAIL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SENDGRID_EMAIL_TEMPLATE_ID_CONFIRM_REGISTRATION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  MORALIS_WEB3_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  RABBITMQ_URL: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_SERVICE_RABBITMQ_QUEUE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  COMPLETED_TASKS_RABBITMQ_QUEUE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  DEFAULT_PARTNER_PROJECT_LOGO!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  REFERRAL_SERVICE_HOST: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DATADOG_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  DATADOG_SERVICE_NAME: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ONLYPLAY_SECRET_KEY: string;
+
+  @Type(() => Number)
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  ONLYPLAY_PROJECT_ID: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ONLYPLAY_API_URL: string;
 }
 
 export const getConfig = (): ConfigDto => {

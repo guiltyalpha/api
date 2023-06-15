@@ -3,26 +3,38 @@ import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCo
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
+import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
+import { taskProgressModel } from '../../../../db/models';
+import { DailyStatus } from '../../../types/interfaces/loyalty/tasks';
 
-export const isTaskAlreadyInDone = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
+export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: LoyaltyTask, requestBody?: any) => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      return fulfilledChecker(questProgressId, loyaltyTask);
+      return fulfilledChecker(progressId, loyaltyTask);
 
     case LoyaltyTaskType.Suggestion:
     case LoyaltyTaskType.Email:
-      return emailAndSuggestionChecker(questProgressId, loyaltyTask);
+      return emailAndSuggestionChecker(progressId, loyaltyTask);
 
     case LoyaltyTaskType.MultipleSuggestion:
       return false;
 
     case LoyaltyTaskType.ReTweetQuoteTwitter:
     case LoyaltyTaskType.MentionTwitter:
-      return unlimitedTwitterChecker(questProgressId, loyaltyTask);
-
+      return unlimitedTwitterChecker(progressId, loyaltyTask);
+    case LoyaltyTaskType.Token:
+    case LoyaltyTaskType.NFT:
+    case LoyaltyTaskType.BlockchainUser:
+    case LoyaltyTaskType.ValueHolder:
+    case LoyaltyTaskType.NativeHolder:
+      return onChainChecker(progressId, loyaltyTask);
+    case LoyaltyTaskType.Daily:
+      return onDailyTaskChecker(progressId, requestBody);
+    case LoyaltyTaskType.CustomWebhook:
+      return onCustomWebhookChecker(progressId, loyaltyTask);
     default:
-      return defaultChecker(questProgressId, loyaltyTask);
+      return defaultChecker(progressId, loyaltyTask);
   }
 };
 
@@ -57,4 +69,26 @@ const defaultChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask)
   );
 
   return !!completedTask;
+};
+
+const onChainChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
+  const completedTask = await questCompletedOnChainTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
+    questProgressId,
+    loyaltyTask.id,
+  );
+
+  return !!completedTask;
+};
+
+const onDailyTaskChecker = async (taskProgressId: number, requestBody: any) => {
+  const taskProgress = await taskProgressModel.findById(taskProgressId);
+
+  if (!taskProgress) return false;
+
+  return taskProgress.json.find((subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id);
+};
+
+const onCustomWebhookChecker = async (investor: number, loyaltyTask) => {
+  const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investor, loyaltyTask.id);
+  return !!taskProgress;
 };

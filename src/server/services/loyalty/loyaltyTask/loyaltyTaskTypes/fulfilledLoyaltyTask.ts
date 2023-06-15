@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { bodyValidator } from '../../../../../shared/helpers/bodyValidator';
-import { FulfilledLoyaltyTaskBody } from '../../../../../shared/types/interfaces/loyalty/tasks';
+import { bodyValidator } from '../../../../helpers';
+import { FulfilledLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { CompletedFulfilledLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedFulfilledLoyaltyTaskDto';
 
 export const isFulfilledLoyaltyTask = async (loyaltyTask: LoyaltyTask, body: any) => {

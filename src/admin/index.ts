@@ -1,6 +1,6 @@
 import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
-import { logger } from './../shared/logger';
+import { logger } from './services/logger';
 import { validateABI } from '../shared/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
 import { admin } from './app';

@@ -6,7 +6,7 @@ import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
 import { decryptRefLink } from '../../services/crypto';
 import { Investor, LoyaltyTask } from '../../../db/entity';
 import { getConfig } from '../../config';
-import { ReferralLinkLoyaltyTaskBody } from '../../../shared/types/interfaces/loyalty/tasks';
+import { ReferralLinkLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { saveQuestProgress } from '../../services/loyalty/questProgress';
 
 const config = getConfig();
@@ -17,7 +17,7 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
   try {
     const code = req.params.code;
     const language = req.header('language');
-    let redirectLink = config.FORNTEND_DOMAIN;
+    let redirectLink = config.FRONTEND_DOMAIN;
     if (!code) res.redirect(redirectLink);
 
     const decodedData = decryptRefLink(code).split(':');
@@ -39,6 +39,6 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
 
     res.redirect(redirectLink);
   } catch (error) {
-    res.redirect(config.FORNTEND_DOMAIN);
+    res.redirect(config.FRONTEND_DOMAIN);
   }
 });

@@ -1,18 +1,34 @@
 import {
   CreateCompletedOnboardingLoyaltyTaskDto,
   CreateFulfilledLoyaltyTaskDto,
+  CreateNFTLoyaltyTaskDto,
   CreatePartnerLoyaltyTaskDto,
   CreateReferralLinkLoyaltyTaskDto,
   CreateSignUpLoyaltyTaskDto,
+  CreateTokenLoyaltyTaskDto,
   CreateVisitLinkLoyaltyTaskDto,
   CreateWatchVideoLoyaltyTaskDto,
   UpdateCompletedOnboardingLoyaltyTaskDto,
   UpdateFulfilledLoyaltyTaskDto,
+  UpdateNFTLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,
   UpdateReferralLinkLoyaltyTaskDto,
   UpdateSignUpLoyaltyTaskDto,
+  UpdateTokenLoyaltyTaskDto,
   UpdateVisitLinkLoyaltyTaskDto,
   UpdateWatchVideoLoyaltyTaskDto,
+  CreateNativeHolderLoyaltyTaskDto,
+  CreateValueHolderLoyaltyTaskDto,
+  CreateBlockchainUserLoyaltyTaskDto,
+  UpdateBlockchainUserLoyaltyTaskDto,
+  UpdateValueHolderLoyaltyTaskDto,
+  UpdateNativeHolderLoyaltyTaskDto,
+  CreateDailyTasksDto,
+  UpdateDailyTasksDto,
+  CreateCustomWebhookTaskDto,
+  UpdateCustomWebhookTaskDto,
+  CreateDEXLiquidityProviderTaskDTO,
+  UpdateDEXLiquidityProviderTaskDTO,
 } from './loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
@@ -46,45 +62,61 @@ import {
 } from './loyaltyTasks/suggestions';
 
 export type CreateLoyaltyTaskDto =
-  | CreateVisitLinkLoyaltyTaskDto
-  | CreateMediumLoyaltyTaskDto
-  | CreateFulfilledLoyaltyTaskDto
-  | CreateReferralLinkLoyaltyTaskDto
-  | CreateFollowTwitterLoyaltyTaskDto
-  | CreateMentionTwitterLoyaltyTaskDto
-  | CreateTweetTwitterLoyaltyTaskDto
-  | CreateReTweetTwitterLoyaltyTaskDto
-  | CreateReTweetQuoteTwitterLoyaltyTaskDto
+  | CreateBlockchainUserLoyaltyTaskDto
   | CreateCheckSpaceTwitterLoyaltyTaskDto
-  | CreateSuggestionLoyaltyTaskDto
-  | CreateMultipleSuggestionLoyaltyTaskDto
-  | CreateJoinDiscordLoyaltyTaskDto
-  | CreateRoleDiscordLoyaltyTaskDto
+  | CreateCompletedOnboardingLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
-  | CreatePartnerLoyaltyTaskDto
+  | CreateFollowTwitterLoyaltyTaskDto
+  | CreateFulfilledLoyaltyTaskDto
+  | CreateJoinDiscordLoyaltyTaskDto
   | CreateJoinTelegramLoyaltyTaskDto
+  | CreateMediumLoyaltyTaskDto
+  | CreateMentionTwitterLoyaltyTaskDto
+  | CreateMultipleSuggestionLoyaltyTaskDto
+  | CreateNativeHolderLoyaltyTaskDto
+  | CreateNFTLoyaltyTaskDto
+  | CreatePartnerLoyaltyTaskDto
+  | CreateReferralLinkLoyaltyTaskDto
+  | CreateReTweetQuoteTwitterLoyaltyTaskDto
+  | CreateReTweetTwitterLoyaltyTaskDto
+  | CreateRoleDiscordLoyaltyTaskDto
   | CreateSignUpLoyaltyTaskDto
+  | CreateSuggestionLoyaltyTaskDto
+  | CreateTokenLoyaltyTaskDto
+  | CreateTweetTwitterLoyaltyTaskDto
+  | CreateValueHolderLoyaltyTaskDto
+  | CreateVisitLinkLoyaltyTaskDto
   | CreateWatchVideoLoyaltyTaskDto
-  | CreateCompletedOnboardingLoyaltyTaskDto;
+  | CreateDailyTasksDto
+  | CreateCustomWebhookTaskDto
+  | CreateDEXLiquidityProviderTaskDTO;
 
 export type UpdateLoyaltyTaskDto =
-  | UpdateVisitLinkLoyaltyTaskDto
-  | UpdateMediumLoyaltyTaskDto
-  | UpdateFulfilledLoyaltyTaskDto
-  | UpdateReferralLinkLoyaltyTaskDto
-  | UpdateFollowTwitterLoyaltyTaskDto
-  | UpdateMentionTwitterLoyaltyTaskDto
-  | UpdateTweetTwitterLoyaltyTaskDto
-  | UpdateReTweetTwitterLoyaltyTaskDto
-  | UpdateReTweetQuoteTwitterLoyaltyTaskDto
+  | UpdateBlockchainUserLoyaltyTaskDto
   | UpdateCheckSpaceTwitterLoyaltyTaskDto
-  | UpdateSuggestionLoyaltyTaskDto
-  | UpdateMultipleSuggestionLoyaltyTaskDto
-  | UpdateJoinDiscordLoyaltyTaskDto
-  | UpdateRoleDiscordLoyaltyTaskDto
+  | UpdateCompletedOnboardingLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
-  | UpdatePartnerLoyaltyTaskDto
+  | UpdateFollowTwitterLoyaltyTaskDto
+  | UpdateFulfilledLoyaltyTaskDto
+  | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateJoinTelegramLoyaltyTaskDto
+  | UpdateMediumLoyaltyTaskDto
+  | UpdateMentionTwitterLoyaltyTaskDto
+  | UpdateMultipleSuggestionLoyaltyTaskDto
+  | UpdateNativeHolderLoyaltyTaskDto
+  | UpdateNFTLoyaltyTaskDto
+  | UpdatePartnerLoyaltyTaskDto
+  | UpdateReferralLinkLoyaltyTaskDto
+  | UpdateReTweetQuoteTwitterLoyaltyTaskDto
+  | UpdateReTweetTwitterLoyaltyTaskDto
+  | UpdateRoleDiscordLoyaltyTaskDto
   | UpdateSignUpLoyaltyTaskDto
+  | UpdateSuggestionLoyaltyTaskDto
+  | UpdateTokenLoyaltyTaskDto
+  | UpdateTweetTwitterLoyaltyTaskDto
+  | UpdateValueHolderLoyaltyTaskDto
+  | UpdateVisitLinkLoyaltyTaskDto
   | UpdateWatchVideoLoyaltyTaskDto
-  | UpdateCompletedOnboardingLoyaltyTaskDto;
+  | UpdateDailyTasksDto
+  | UpdateCustomWebhookTaskDto
+  | UpdateDEXLiquidityProviderTaskDTO;

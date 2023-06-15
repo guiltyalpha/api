@@ -1,0 +1,53 @@
+import { QuestCompletedTwitterUnlimitedTasks } from '../../../db/entity';
+import { pullMessage, sendMessage } from '../../../db/helpers/rabbitmq';
+import { questProgressModel } from '../../../db/models';
+import { questCompletedTwitterUnlimitedTasksModel } from '../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+
+export const handleMessageFromTwitterService = async () => {
+  const message = await pullMessage();
+
+  if (!message) {
+    console.log('nothing to consume from twitter service');
+  } else {
+    const previousCompletedTwitterTask = await questCompletedTwitterUnlimitedTasksModel.getOneByLoyaltyTaskId(
+      message.taskId,
+      message.investorId,
+    );
+
+    const questCompletedTwitterUnlimitedTask = await questCompletedTwitterUnlimitedTasksModel.patch(
+      message.tweetId,
+      message.taskId,
+      message.investorId,
+      {
+        unlimitedEarnedPoints: message.score + (message.pointsForBaseTask ? message.pointsForBaseTask : 5),
+        unlimitedLikesCount: message.likesCount,
+        unlimitedReTweetsCount: message.reTweetCount,
+      },
+    );
+
+    if (
+      previousCompletedTwitterTask &&
+      questCompletedTwitterUnlimitedTask &&
+      previousCompletedTwitterTask.id == questCompletedTwitterUnlimitedTask.id
+    ) {
+      await questProgressModel.decrementEarnedPoints(
+        previousCompletedTwitterTask.questProgressId,
+        previousCompletedTwitterTask.unlimitedEarnedPoints,
+      );
+
+      await questProgressModel.incrementEarnedPoints(
+        questCompletedTwitterUnlimitedTask.questProgressId,
+        questCompletedTwitterUnlimitedTask.unlimitedEarnedPoints,
+      );
+    } else {
+      throw new Error('Error while consuming message from twitter service');
+    }
+  }
+};
+
+export const getTweetIdsAndEnqueue = async () => {
+  const questCompletedTwitterUnlimitedTask: QuestCompletedTwitterUnlimitedTasks[] =
+    await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+  const tweetIds = questCompletedTwitterUnlimitedTask.map((elem) => elem.tweetId);
+  await sendMessage(tweetIds, process.env.TWEET_IDS_QUEUE_NAME);
+};

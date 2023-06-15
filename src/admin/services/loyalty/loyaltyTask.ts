@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
 import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
-import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
+import { LoyaltyTaskBody, LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
@@ -135,6 +135,60 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         buttonText: data.buttonText,
         linkTitle: data.linkTitle,
       };
+    case LoyaltyTaskType.Token:
+      return {
+        description: data.description,
+        address: data.address,
+        minTokenAmount: data.minTokenAmount,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.NFT:
+      return {
+        description: data.description,
+        address: data.address,
+        minTokenAmount: data.minTokenAmount,
+        chainId: data.chainId,
+        standard: data.standard,
+      };
+    case LoyaltyTaskType.BlockchainUser:
+      return {
+        description: data.description,
+        minTransactions: data.minTransactions,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.ValueHolder:
+      return {
+        description: data.description,
+        minUSDValue: data.minUSDValue,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.NativeHolder:
+      return {
+        description: data.description,
+        minValue: data.minValue,
+        chainId: data.chainId,
+      };
+    case LoyaltyTaskType.Daily:
+      return {
+        description: data.description,
+        subTasks: data.subTasks.map((subTask, id) => ({
+          ...subTask,
+          id,
+        })),
+      };
+    case LoyaltyTaskType.CustomWebhook: {
+      return {
+        description: data.description,
+        webhookDetails: data.webhookDetails,
+      };
+    }
+    case LoyaltyTaskType.DEXLiquidityProvider:
+      return {
+        contractAddress: data.contractAddress,
+        description: data.description,
+        chainId: data.chainId,
+        methodAbi: data.methodAbi,
+      };
   }
 };
 
@@ -163,6 +217,7 @@ export const createLoyaltyTask = async (
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
   loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
+  loyaltyTask.taskProgress = [];
   const savedLoyaltyProject = await getRepository(LoyaltyTask).save(loyaltyTask);
 
   return { taskId: savedLoyaltyProject.id, localizationId: loyaltyTask.localizationId };
