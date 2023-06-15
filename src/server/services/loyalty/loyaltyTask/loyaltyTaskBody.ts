@@ -281,7 +281,11 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
       return acc;
     }
     // If Daily Tasks ended, we need send only last task
-    if (currentIndex === body.subTasks.length - 1 && new Date(subTask.endAt).getTime() <= new Date().getTime()) {
+    if (
+      currentIndex === body.subTasks.length - 1 &&
+      new Date(subTask.endAt).getTime() <= new Date().getTime() &&
+      !acc.length
+    ) {
       acc.push({
         ...subTask,
         status: getStatusOfSubTask(subTask),
@@ -289,10 +293,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
       return acc;
     }
 
-    if (
-      new Date(subTask.startAt).getTime() <= new Date().getTime() &&
-      new Date(subTask.endAt).getTime() >= new Date().getTime()
-    ) {
+    if (new Date(subTask.endAt).getTime() >= new Date().getTime()) {
       acc.push({
         ...subTask,
         status: getStatusOfSubTask(subTask),
@@ -300,6 +301,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
     }
     return acc;
   }, [] as any[]);
+  body.total = loyaltyTaskBody.subTasks.length;
 
   if (taskProgress && loyaltyTask.id === taskProgress.loyaltyTaskId) {
     body.subTasks = body.subTasks.map((subTask) => {
