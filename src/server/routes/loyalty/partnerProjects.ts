@@ -11,7 +11,7 @@ partnerProject.get('/partner-projects/:link', async (req, res, next) => {
     if (!projectLinkTitle) throw new Error('no link');
 
     const project = await getPartnerProject(projectLinkTitle, language);
-    dataDogLogger.info(req, { project });
+    dataDogLogger.info(req, { response: { project } });
     res.send({ project });
   } catch (error) {
     next(error);

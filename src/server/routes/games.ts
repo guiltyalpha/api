@@ -18,7 +18,7 @@ games.get('/games/iframe', authMiddleware, async (req, res, next) => {
 
     if (!result) throw new Error();
 
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -29,7 +29,7 @@ games.post('/games', dtoValidationMiddleware(GamesInfoDto), async (req, res, nex
   try {
     const result = await getGameInvestorInfo(req.body);
 
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -40,7 +40,7 @@ games.post('/games/info', dtoValidationMiddleware(GamesInfoDto), async (req, res
   try {
     const result = await getGameInvestorInfo(req.body);
 
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -51,7 +51,7 @@ games.post('/games/bet', dtoValidationMiddleware(GamesBetDto), async (req, res, 
   try {
     const result = await postGameBet(req.body);
 
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -62,7 +62,7 @@ games.post('/games/win', dtoValidationMiddleware(GamesWinDto), async (req, res, 
   try {
     const result = await postGameWin(req.body);
 
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -73,7 +73,7 @@ games.post('/games/cancel', dtoValidationMiddleware(GamesCancelDto), async (req,
   try {
     const result = await postGameCancel(req.body);
 
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);

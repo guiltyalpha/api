@@ -28,7 +28,7 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
       page,
       req.query.search ? String(req.query.search) : undefined,
     );
-    dataDogLogger.info(req, { loyaltyProjects });
+    dataDogLogger.info(req, { response: { loyaltyProjects } });
     res.send(loyaltyProjects);
   } catch (err) {
     next(err);
@@ -44,7 +44,7 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language, full);
-    dataDogLogger.info(req, { loyaltyProject });
+    dataDogLogger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {
     next(err);
@@ -65,7 +65,7 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
       page || 1,
       pageSize || 25,
     );
-    dataDogLogger.info(req, { loyaltyProjectsScoreboard });
+    dataDogLogger.info(req, { response: { loyaltyProjectsScoreboard } });
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {
     next(err);
@@ -81,7 +81,7 @@ loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
     if (!investorId) throw new Error('no investor');
 
     const claimed = await claimAQTokens(projectLinkTitle, investorId);
-    dataDogLogger.info(req, { success: claimed });
+    dataDogLogger.info(req, { response: { success: claimed } });
     res.send({ success: claimed });
   } catch (err) {
     next(err);
