@@ -20,7 +20,6 @@
     "test:debug": "NO_LOGS=true jest --runInBand",
     "test:endpoints": "NO_LOGS=true jest test/endpoints --runInBand",
     "test:endpoints:companies": "ts-node test/cleanDb.ts && NO_LOGS=true jest test/endpoints/server/loyalty/loyaltyProject.test.ts --runInBand",
-    "test:func:referral": "NO_LOGS=true jest test/functional/loyaltyProjectCompliteHandler.test.ts --runInBand",
     "test:unit": "NO_LOGS=true jest test/unit --runInBand"
   },
   "nodemonConfig": {

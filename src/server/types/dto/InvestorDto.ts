@@ -53,46 +53,6 @@ export interface ResponseInvestorProfileDto {
     twoFactorAuth: boolean;
     phoneNumber: string | null;
   };
-  security: {
-    twoFactorAuth: boolean;
-    phoneNumber: string | null;
-  };
-}
-
-export interface ResponseInvestorReferralDto {
-  referralProfitByMonth: ReferralProfitByMonth;
-  currentReferralRank: CurrentReferralRank;
-  referralProfit: ReferralProfit;
-  code: string;
-}
-
-export interface InvestorProfileReferralInfo {
-  levels: Level[];
-  referralProfit: number;
-  claimableReferralProfit: number;
-  questProfit: number;
-  loyaltyProjects: CompletedQuest[];
-  code: string;
-}
-
-interface ReferralProfitByMonth {
-  averageByMonth: number; // средний профит в месяц за последние 12 месяцев
-  referralProfitByMonth: ReferralInfoHistory[]; // профит за месяц в течение последних 12 месяцев
-}
-
-interface CurrentReferralRank {
-  currentRank: ReferralRanksRule;
-  nextRanks: ReferralRanksRule[];
-  groupVolume: number;
-  groupVolumeForNextRank: number;
-}
-
-interface ReferralProfit {
-  referralProfit: number;
-  referralsCount: number;
-  referralsRanksCount: number;
-  groupVolume: number;
-  referralsByRanks: ReferralByRanksRule[];
 }
 
 interface CompletedQuest {
