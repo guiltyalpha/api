@@ -38,7 +38,7 @@ export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
   }
 
   const investor = await createInvestor();
-  const walletUser = await walletUserModel.createOrUpdate({
+  const walletUser = await walletUserModel.create({
     address: walletEntryDto.address.toLowerCase(),
     investorId: investor.id,
     isAuth: true,
