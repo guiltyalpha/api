@@ -17,7 +17,7 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const language = req.header('language');
     const result = await getOnboardingTasks(investorId, language);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);

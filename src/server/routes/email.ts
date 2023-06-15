@@ -23,7 +23,7 @@ email.post('/email', async (req, res, next) => {
     }
 
     await subscribeEmail(emailSubsriptionDto);
-    dataDogLogger.info(req, { success: true });
+    dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (err) {
     next(err);

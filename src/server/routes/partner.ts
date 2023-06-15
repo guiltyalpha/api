@@ -9,7 +9,7 @@ export const partners = express.Router();
 partners.get('/partners', async (req, res, next) => {
   try {
     const partners = await getPartners();
-    dataDogLogger.info(req, { partners });
+    dataDogLogger.info(req, { response: { partners } });
     res.send(partners);
   } catch (err) {
     next(err);

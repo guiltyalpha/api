@@ -25,7 +25,7 @@ whitelist.post('/whitelist/candidate', async (req, res, next) => {
     }
 
     await addCandidateToWhitelist(addCandidateToWhitelistDto);
-    dataDogLogger.info(req, { success: true });
+    dataDogLogger.info(req, { response: { success: true } });
     return res.send({ success: true });
   } catch (err) {
     next(err);
@@ -48,7 +48,7 @@ whitelist.post('/whitelist/candidate/check', async (req, res, next) => {
     }
 
     const result = await checkIsCandidateInWhitelist(checkCandidateInWhitelistDto);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     return res.send(result);
   } catch (err) {
     next(err);
