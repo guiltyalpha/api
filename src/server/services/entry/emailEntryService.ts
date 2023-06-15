@@ -16,7 +16,6 @@ const { FRONTEND_DOMAIN } = getConfig();
 const log = logger(__filename);
 
 export const registrationEmailEntryService = async (emailEntryDto: EmailRegistrationDto) => {
-
   let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
   if (emailUser && emailUser.confirmed) {
