@@ -15,7 +15,10 @@ export class WalletUserModel {
   }
 
   getByWallet(wallet: string) {
-    return getRepository(WalletUser).findOne({ where: { address: wallet }, relations: ['investor'] });
+    return getRepository(WalletUser).findOne({
+      where: { address: wallet },
+      relations: ['investor', 'investor.twoFactorAuth'],
+    });
   }
 }
 export const walletUserModel = new WalletUserModel();
