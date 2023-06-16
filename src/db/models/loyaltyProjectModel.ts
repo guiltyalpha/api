@@ -155,6 +155,17 @@ class LoyaltyProjectModel {
       },
     });
   }
+
+  setCompleted(loyaltyProjectId: number) {
+    return getRepository(LoyaltyProject).update(
+      {
+        id: loyaltyProjectId,
+      },
+      {
+        completed: true,
+      },
+    );
+  }
 }
 
 export const loyaltyProjectModel = new LoyaltyProjectModel();
