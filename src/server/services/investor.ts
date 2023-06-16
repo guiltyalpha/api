@@ -116,7 +116,7 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     if (!usernameIsUnique) throw new BadRequestError(BadRequestTypes.EmailAlreadyExist);
   }
 
-  await updateInvestorWallet({
+  const walletUser = await updateInvestorWallet({
     wallet: updatedInvestorDto.wallet ? updatedInvestorDto.wallet?.toLocaleLowerCase() : updatedInvestorDto.wallet,
     investor,
   });
@@ -124,6 +124,7 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
   const updatedInvestor: Investor = {
     ...investor,
     username: updatedInvestorDto.username || investor.username,
+    walletUser,
   } as Investor;
 
   await investorModel.update(updatedInvestor);
@@ -229,7 +230,7 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
   if (wallet) {
     if (!isAddress(wallet)) throw new BadRequestError(BadRequestTypes.WrongWallet);
 
-    if (wallet === investor.walletUser?.address) return;
+    if (wallet === investor.walletUser?.address) return investor.walletUser;
 
     const investorWithSameWallet = await investorModel.getByWallet(wallet);
     if (investorWithSameWallet && investorWithSameWallet.walletUser) {
@@ -244,17 +245,17 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
 
     if (investor.walletUser) {
       await questCompletedOnChainTasksModel.removeProgress(investor.walletUser?.address);
-      await walletUserModel.update(investor.walletUser.id, { address: wallet });
+      return await walletUserModel.update(investor.walletUser.id, { address: wallet });
     } else {
-      await walletUserModel.create({
+      return await walletUserModel.create({
         investorId: investor.id,
         address: wallet,
       });
     }
-    return;
   }
   if (investor.walletUser && (wallet === null || wallet === '')) {
     await questCompletedOnChainTasksModel.removeProgress(investor.walletUser.address);
     await walletUserModel.deleteById(investor.walletUser.id);
+    return null;
   }
 };
