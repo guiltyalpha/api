@@ -82,15 +82,15 @@ export class InvestorModel {
       .getOne();
   }
 
-  async addSession(sessionId: number, investorId: number) {
+  async addSession(gameSession: GameSession, investorId: number) {
     const investor = await this.getByInvestorId(investorId);
     if (!investor) return;
 
     return getRepository(Investor).save({
       ...investor,
       gamesSessions: [
-        ...investor.gamesSessions.filter((item) => item.sessionId !== sessionId),
-        { sessionId, creationTime: new Date().getTime() },
+        ...investor.gamesSessions.filter((item) => item.sessionId !== gameSession.sessionId),
+        { ...gameSession },
       ],
     });
   }
