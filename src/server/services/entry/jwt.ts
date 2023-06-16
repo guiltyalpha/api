@@ -51,10 +51,6 @@ export const verifyEmailToken = (emailToken: string) => {
   return verify(emailToken, APP_SECRET + 'email') as { emailUserId: number };
 };
 
-export const signEmailRegistrationToken = (emailUserId: number) => {
-  return sign({ emailUserId }, APP_SECRET + 'emailRegistration', { expiresIn: constants.jwt.accessExpiresIn });
-};
-
 //TODO: may be refactored here, get rid of unnecessary token generation methods
 export const signPhoneToken = (phoneUserId: number) => {
   return sign({ phoneUserId }, APP_SECRET + 'email', { expiresIn: constants.jwt.accessExpiresIn });
@@ -69,4 +65,3 @@ export const signResetPasswordToken = (userId: number, type: 'phone' | 'email') 
 export const verifyResetPasswordToken = (token: string) => {
   return verify(token, APP_SECRET + 'resetPassword') as { userId: number; type: 'phone' | 'email' };
 };
-

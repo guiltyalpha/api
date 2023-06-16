@@ -6,10 +6,11 @@ import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
 import { EmailEntryDto, EmailRegistrationDto, EmailVerificationDto } from '../../types/dto/entry/emailEntryDto';
 import { createInvestor } from '../investor';
-import { signEmailToken, verifyEmailToken, signEmailRegistrationToken } from './jwt';
+import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { googleUserModel } from '../../../db/models/googleUserModel';
+import { becomeReferral, validateReferralCode } from '../referral/referralProfile';
 
 const { FRONTEND_DOMAIN } = getConfig();
 
@@ -35,19 +36,25 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
   }
 
   log.info(`create new account via email, emailUserId: ${emailUser.id}`);
-  const emailSingToken = signEmailToken(emailUser.id);
-  const confirmToken = signEmailRegistrationToken(emailUser.id);
+
+  if (emailEntryDto.referralCode) {
+    const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
+    log.info(`check referral code`);
+    if (!isValidReferralCode) {
+      throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
+    }
+  }
+
+  const emailSignToken = signEmailToken(emailUser.id);
   log.info(`send verification email to investor: ${emailUser.id}`);
   try {
     await sendGridApiService.sendToken(
       emailEntryDto.email,
-      emailSingToken,
+      emailSignToken,
       FRONTEND_DOMAIN,
       emailEntryDto.referralCode,
     );
     return {
-      // confirmToken is used in /entry/registration-email/verification-status
-      confirmToken,
       flow: 'create',
       email: emailEntryDto.email,
     };
@@ -85,43 +92,25 @@ export const registrationEmailConfirmEntryService = async (emailVerificationDto:
 
   if (emailUser && !emailUser.confirmed) {
     const investor = await createInvestor();
+    log.info(`create investor and referral profile  ${investor.id}`);
+
+    if (emailVerificationDto.referralCode) {
+      const referral = await becomeReferral(emailVerificationDto.referralCode, String(investor.id));
+      log.info(`join referral profile to referrer ${investor.id}`);
+      if (referral.message !== 'Referral was successfully joined') {
+        throw new BadRequestError({ errorCode: 400, message: referral });
+      }
+    }
+
     emailUser.confirmed = true;
     emailUser.investor = investor;
     emailUser.investorId = investor.id;
     await emailUserModel.update(emailUser);
     log.info(`created investor: ${investor.id} for emailUserId: ${emailUserId}`);
+
     return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create);
   } else {
     log.error(`email user with id ${emailUserId} not found`);
     return { success: false };
-  }
-};
-
-export const checkEmailVerificationStatus = async (data: EmailVerificationDto) => {
-  if (!data) {
-    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
-  }
-
-  let emailUserId;
-  if (data.emailToken) {
-    const { emailUserId: userId } = verifyEmailToken(data.emailToken);
-    emailUserId = userId;
-  } else {
-    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
-  }
-
-  const emailUser = await emailUserModel.getOneById(emailUserId);
-
-  if (!emailUser) {
-    throw new BadRequestError(BadRequestTypes.UserWithEmailDoesNotExist);
-  }
-
-  if (emailUser && emailUser.confirmed && emailUser.investor && emailUser.investorId) {
-    return {
-      isVerified: true,
-      ...generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create),
-    };
-  } else {
-    return { isVerified: false };
   }
 };

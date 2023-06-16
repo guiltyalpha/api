@@ -125,3 +125,17 @@ export const claimProfit = async (investorId: number) => {
   });
   return response.data;
 };
+
+export const validateReferralCode = async (referralCode: string) => {
+  const response = await axios.post(
+    `${config.REFERRAL_SERVICE_HOST}/validateReferralCode/`,
+    {
+      referral_code: referralCode,
+    },
+    { timeout: 1000 },
+  );
+
+  const result = response.data;
+
+  return result.success as boolean;
+};

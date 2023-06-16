@@ -38,6 +38,10 @@ export class PhoneVerificationDto {
   @Expose()
   @IsString()
   confirmToken!: string;
+
+  @Expose()
+  @IsString()
+  referralCode!: string;
 }
 
 export class ConfirmTokenDto {
