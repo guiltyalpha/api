@@ -32,7 +32,7 @@ class TwitterApiService {
       });
     } catch (error) {
       log.error(error, 'Error twitter api get friends');
-      return [];
+      throw error;
     }
   }
 
@@ -43,7 +43,7 @@ class TwitterApiService {
       return result.data.map((aUser) => aUser.id);
     } catch (error) {
       log.error(error, 'Error twitter api get Followers Ids');
-      return [];
+      throw error;
     }
   }
 
@@ -62,7 +62,7 @@ class TwitterApiService {
         });
     } catch (error) {
       log.error(error, 'Error twitter api get mentions');
-      return [];
+      throw error;
     }
   }
 
@@ -73,7 +73,7 @@ class TwitterApiService {
       return result.map((aRecord) => aRecord.user.id_str);
     } catch (error) {
       log.error(error, 'Error twitter api get re tweets');
-      return [];
+      throw error;
     }
   }
 
@@ -91,7 +91,7 @@ class TwitterApiService {
         });
     } catch (error) {
       log.error(error, 'Error twitter api get quote re tweets');
-      return [];
+      throw error;
     }
   }
 
@@ -118,7 +118,7 @@ class TwitterApiService {
       });
     } catch (error) {
       log.error(error, 'Error twitter api get tweet status');
-      return [];
+      throw error;
     }
   }
 
