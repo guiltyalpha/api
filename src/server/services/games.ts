@@ -24,7 +24,7 @@ export const getIframeResponse = async (investorId: number, language?: string) =
     currency: 'AQ',
     decimals: 2,
     lang: language || 'en',
-    nickname: investor.username,
+    nickname: investor.username || '',
     avatar: `http://${S3_BUCKET}.s3.amazonaws.com/${currentLevel.avatar}`,
     token,
     callback_url: `${APP_HOST}api/games`,
@@ -39,7 +39,16 @@ export const getIframeResponse = async (investorId: number, language?: string) =
       session_id: number;
     }> = await axios.post(ONLYPLAY_API_URL, { ...body, sign: signature });
 
-    await investorModel.addSession(result.data.session_id, investorId);
+    await investorModel.addSession(
+      {
+        sessionId: result.data.session_id,
+        nickname: investor.username || '',
+        avatar: `http://${S3_BUCKET}.s3.amazonaws.com/${currentLevel.avatar}`,
+        lang: language || 'en',
+        creationTime: new Date().getTime(),
+      },
+      investorId,
+    );
 
     return result.data;
   } catch (error) {
@@ -61,10 +70,28 @@ export const getGameInvestorInfo = async (
     }
 > => {
   try {
-    const investor = await getInvestorProfileFromSessionId({
+    const { investor, session } = await getInvestorProfileAndSessionFromSessionId({
       sessionId: infoDto.session_id,
       investorId: Number(infoDto.user_id),
     });
+
+    const signBody = {
+      game_bundle: 'fighter',
+      partner_id: ONLYPLAY_PROJECT_ID,
+      user_id: String(investor.id),
+      balance: investor.tokensStorage.amount * 100,
+      currency: 'AQ',
+      decimals: 2,
+      lang: session.lang,
+      nickname: session.nickname,
+      avatar: session.avatar,
+      token: infoDto.token,
+      callback_url: `${APP_HOST}api/games`,
+    };
+
+    const signature = getSignature(signBody);
+
+    if (signature !== infoDto.sign) throw new Error('session is expired');
 
     return {
       success: true,
@@ -93,10 +120,28 @@ export const postGameBet = async (
     }
 > => {
   try {
-    const investor = await getInvestorProfileFromSessionId({
+    const { investor, session } = await getInvestorProfileAndSessionFromSessionId({
       sessionId: betDto.session_id,
       investorId: Number(betDto.user_id),
     });
+
+    const signBody = {
+      game_bundle: 'fighter',
+      partner_id: ONLYPLAY_PROJECT_ID,
+      user_id: String(investor.id),
+      balance: investor.tokensStorage.amount * 100,
+      currency: 'AQ',
+      decimals: 2,
+      lang: session.lang,
+      nickname: session.nickname,
+      avatar: session.avatar,
+      token: betDto.token,
+      callback_url: `${APP_HOST}api/games`,
+    };
+
+    const signature = getSignature(signBody);
+
+    if (signature !== betDto.sign) throw new Error('session is expired');
 
     if (investor.tokensStorage.amount - betDto.amount / 100 < 0)
       return {
@@ -141,10 +186,28 @@ export const postGameWin = async (
     }
 > => {
   try {
-    const investor = await getInvestorProfileFromSessionId({
+    const { investor, session } = await getInvestorProfileAndSessionFromSessionId({
       sessionId: winDto.session_id,
       investorId: Number(winDto.user_id),
     });
+
+    const signBody = {
+      game_bundle: 'fighter',
+      partner_id: ONLYPLAY_PROJECT_ID,
+      user_id: String(investor.id),
+      balance: investor.tokensStorage.amount * 100,
+      currency: 'AQ',
+      decimals: 2,
+      lang: session.lang,
+      nickname: session.nickname,
+      avatar: session.avatar,
+      token: winDto.token,
+      callback_url: `${APP_HOST}api/games`,
+    };
+
+    const signature = getSignature(signBody);
+
+    if (signature !== winDto.sign) throw new Error('session is expired');
 
     const betTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
       winDto.ref_tx_id,
@@ -194,10 +257,28 @@ export const postGameCancel = async (
     }
 > => {
   try {
-    const investor = await getInvestorProfileFromSessionId({
+    const { investor, session } = await getInvestorProfileAndSessionFromSessionId({
       sessionId: cancelDto.session_id,
       investorId: Number(cancelDto.user_id),
     });
+
+    const signBody = {
+      game_bundle: 'fighter',
+      partner_id: ONLYPLAY_PROJECT_ID,
+      user_id: String(investor.id),
+      balance: investor.tokensStorage.amount * 100,
+      currency: 'AQ',
+      decimals: 2,
+      lang: session.lang,
+      nickname: session.nickname,
+      avatar: session.avatar,
+      token: cancelDto.token,
+      callback_url: `${APP_HOST}api/games`,
+    };
+
+    const signature = getSignature(signBody);
+
+    if (signature !== cancelDto.sign) throw new Error('session is expired');
 
     const transactionToCancel = await tokensStorageHistoryModel.getByTransactionIdAndType(cancelDto.ref_tx_id);
 
@@ -250,7 +331,7 @@ const getSignature = (object: Record<string, any>) => {
   return createHash('sha1').update(stringToSign).digest('hex');
 };
 
-const getInvestorProfileFromSessionId = async ({
+const getInvestorProfileAndSessionFromSessionId = async ({
   sessionId,
   investorId,
 }: {
@@ -260,5 +341,9 @@ const getInvestorProfileFromSessionId = async ({
   const investorBySession = await investorModel.getByInvestorIdAndSessionId(sessionId, investorId);
   if (!investorBySession) throw new Error('session is expired');
   const investor = await investorModel.getInvestorProfileInfo(investorBySession.id);
-  return investor;
+
+  const session = investor.gamesSessions.find((item) => item.sessionId === sessionId);
+  if (!session) throw new Error('session is expired');
+
+  return { investor, session };
 };
