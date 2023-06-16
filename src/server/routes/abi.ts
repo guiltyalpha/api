@@ -22,7 +22,7 @@ abiFunctions.get('/abi/:type', async (req, res, next) => {
 
 abiFunctions.get('/project-currency-abi', async (req, res, next) => {
   try {
-    dataDogLogger.info(req, { projectCurrencyABI });
+    dataDogLogger.info(req, { response: { projectCurrencyABI } });
     res.send(projectCurrencyABI);
   } catch (err) {
     next(err);

@@ -22,7 +22,7 @@ dashboard.get('/dashboard/allocations', async (req, res, next) => {
     if (!wallet || !network) next(new Error('no wallet or network'));
 
     const result = await getDashboardAllocations(network, wallet);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (err) {
     next(err);
@@ -36,7 +36,7 @@ dashboard.get('/dashboard/applications', async (req, res, next) => {
     if (!wallet) next(new Error('no wallet'));
 
     const result = await getDashboardApplications(wallet);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (err) {
     next(err);
@@ -59,7 +59,7 @@ dashboard.put('/dashboard/update-claimed-allocation', async (req, res, next) => 
     }
 
     await dashboardUpdateClaimedAllocation(saveFulfilledAllocationForSaleDto);
-    dataDogLogger.info(req, { success: true });
+    dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (err) {
     next(err);

@@ -23,7 +23,7 @@ export const investor = Router();
 investor.get('/investor/analytics', authMiddleware, async (req, res, next) => {
   try {
     const result = await getInvestorAnalyticsInfo(req['investorId']);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -33,7 +33,7 @@ investor.get('/investor/analytics', authMiddleware, async (req, res, next) => {
 investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
   try {
     const result = await getInvestorProfileInfo(req['investorId']);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -43,7 +43,7 @@ investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
 investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
   try {
     const result = await getReferralStats(req['investorId']);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -65,7 +65,7 @@ investor.get('/investor/partner-projects', authMiddleware, async (req, res, next
     const investorId = req['investorId'];
 
     const result = await getInvestorPartnerProjects(investorId);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -77,7 +77,7 @@ investor.put('/investor', authMiddleware, userNameValidating, async (req, res, n
     const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
 
     await updateInvestor(req['investorId'], validatedInvestorDtoData);
-    dataDogLogger.info(req, { success: true });
+    dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -88,7 +88,7 @@ investor.delete('/investor', authMiddleware, async (req, res, next) => {
   try {
     const validatedInvestorDtoData = await bodyValidator(DeleteInvestorDto, req.body);
     await deleteInvestor(req['investorId'], validatedInvestorDtoData.deleteToken);
-    dataDogLogger.info(req, { success: true });
+    dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -98,7 +98,7 @@ investor.delete('/investor', authMiddleware, async (req, res, next) => {
 investor.post('/investor/2fa/removing-code', authMiddleware, async (req, res, next) => {
   try {
     await sendVerificationCode(req['investorId'] as number);
-    dataDogLogger.info(req, { success: true });
+    dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);

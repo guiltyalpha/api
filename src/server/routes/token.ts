@@ -8,7 +8,7 @@ export const token = Router();
 token.get('/token', async (req, res, next) => {
   try {
     const result = await tokenModel.getAll();
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);

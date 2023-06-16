@@ -8,7 +8,7 @@ export const loyaltyEvent = express.Router();
 loyaltyEvent.get('/loyalty-event', async (req, res, next) => {
   try {
     const events = await getLoyaltyEvent();
-    dataDogLogger.info(req, { events });
+    dataDogLogger.info(req, { response: { events } });
     res.send(events);
   } catch (err) {
     next(err);

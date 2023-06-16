@@ -30,7 +30,7 @@ task.put('/admin/loyalty/task/:id', authMiddleware, async (req, res, next) => {
     await updateLoyaltyTask(Number(loyaltyTaskId), data);
 
     const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
-    dataDogLogger.info(req, { newLoyaltyProject });
+    dataDogLogger.info(req, { response: newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
@@ -53,7 +53,7 @@ task.delete('/admin/loyalty/task/:id', authMiddleware, async (req, res, next) =>
     await deleteById(Number(loyaltyTaskId));
 
     const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
-    dataDogLogger.info(req, { newLoyaltyProject });
+    dataDogLogger.info(req, { response: newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);

@@ -22,7 +22,7 @@ event.get('/event/:eventLink', async (req, res, next) => {
 
     if (!eventLink) throw new Error('no eventLink');
     const event = await getEventByLink(eventLink);
-    dataDogLogger.info(req, { event });
+    dataDogLogger.info(req, { response: { event } });
     res.send(event);
   } catch (err) {
     next(err);

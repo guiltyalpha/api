@@ -16,7 +16,7 @@ export const twitter = Router();
 twitter.get('/login', async (req, res, next) => {
   try {
     const authObject = await twitterGetLoginUrlService();
-    dataDogLogger.info(req, { authObject });
+    dataDogLogger.info(req, { response: { authObject } });
     res.send(authObject);
   } catch (err) {
     next(err);
@@ -28,7 +28,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
     const twitterOauthDto = await bodyValidator(TwitterEntryDto, req.body);
 
     const results = await twitterGetAuthTokenAndUserService(twitterOauthDto, req['investorId']);
-    dataDogLogger.info(req, { results });
+    dataDogLogger.info(req, { response: { results } });
     res.send(results);
   } catch (err) {
     next(err);
@@ -38,7 +38,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
 twitter.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
     const results = await twitterDisconnectUserService(req['investorId']);
-    dataDogLogger.info(req, { results });
+    dataDogLogger.info(req, { response: { results } });
     res.send(results);
   } catch (err) {
     next(err);
