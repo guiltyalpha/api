@@ -1,4 +1,4 @@
-import { AGABI20 } from '../contactsData/AGABI20';
+import { AGABI20 } from '../contractsData/AGABI20';
 
 import { logger } from '../services/logger';
 

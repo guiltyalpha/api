@@ -6,15 +6,15 @@ import { getChain } from './chainId';
 import { getConfig } from '../config';
 import { SetupContractDto } from '../types/dto/SetupContractDto';
 
-import { ERC20ABI } from '../contactsData/ERC20ABI';
-import { ERC20BIN } from '../contactsData/ERC20BIN';
+import { ERC20ABI } from '../contractsData/ERC20ABI';
+import { ERC20BIN } from '../contractsData/ERC20BIN';
 import { callProjectContract, ContractMethod } from '../services/contract';
-import { AGBIN721 } from '../contactsData/AGBIN721';
-import { AGABI721 } from '../contactsData/AGABI721';
-import { AGBIN20 } from '../contactsData/AGBIN20';
-import { AGABI20 } from '../contactsData/AGABI20';
-import { ERC721BIN } from '../contactsData/ERC721BIN';
-import { ERC721ABI } from '../contactsData/ERC721ABI';
+import { AGBIN721 } from '../contractsData/AGBIN721';
+import { AGABI721 } from '../contractsData/AGABI721';
+import { AGBIN20 } from '../contractsData/AGBIN20';
+import { AGABI20 } from '../contractsData/AGABI20';
+import { ERC721BIN } from '../contractsData/ERC721BIN';
+import { ERC721ABI } from '../contractsData/ERC721ABI';
 import { MintContractDto } from '../types/dto/MintContractDto';
 
 export const setupContract = async (setupContracDto: SetupContractDto) => {
