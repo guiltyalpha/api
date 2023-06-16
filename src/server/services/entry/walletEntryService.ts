@@ -1,5 +1,6 @@
 import { walletUserModel } from '../../../db/models';
 import { SocialConnectionError } from '../../errors';
+import { hideWallet } from '../../helpers';
 import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { createInvestor } from '../investor';
@@ -8,8 +9,6 @@ import { generate2FAEntryResponse } from './jwt';
 import { verifyMessage } from 'ethers';
 
 const SIGNED_MESSAGE = 'Sign this message to authenticate via your wallet';
-
-const hideWallet = (wallet: string) => wallet.slice(0, 4) + '****' + wallet.slice(wallet.length - 4);
 
 export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
   const signer = verifyMessage(SIGNED_MESSAGE, walletEntryDto.signature);

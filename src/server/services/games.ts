@@ -7,6 +7,7 @@ import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../types
 import { updateTokensStorage } from './tokenStorage';
 import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { v4 as uuidv4 } from 'uuid';
+import { hideWallet } from '../helpers';
 
 const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST, S3_BUCKET } = getConfig();
 
@@ -24,7 +25,7 @@ export const getIframeResponse = async (investorId: number, language?: string) =
     currency: 'AQ',
     decimals: 2,
     lang: language || 'en',
-    nickname: investor.username || '',
+    nickname: investor.username || (investor.walletUser?.address ? hideWallet(investor.walletUser.address) : ''),
     avatar: `http://${S3_BUCKET}.s3.amazonaws.com/${currentLevel.avatar}`,
     token,
     callback_url: `${APP_HOST}api/games`,
@@ -42,7 +43,7 @@ export const getIframeResponse = async (investorId: number, language?: string) =
     await investorModel.addSession(
       {
         sessionId: result.data.session_id,
-        nickname: investor.username || '',
+        nickname: investor.username || (investor.walletUser?.address ? hideWallet(investor.walletUser.address) : ''),
         avatar: `http://${S3_BUCKET}.s3.amazonaws.com/${currentLevel.avatar}`,
         lang: language || 'en',
         creationTime: new Date().getTime(),
