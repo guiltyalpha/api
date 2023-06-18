@@ -245,6 +245,81 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   ONLYPLAY_API_URL: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CONSUMER_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CONSUMER_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_APP_BEARER_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWITTER_CALLBACK_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_REGION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_SERVICE_ENDPOINT!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  SQS_ACCESS_KEY_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  SQS_SECRET_ACCESS_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_ACCOUNT_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_LIKES_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_RETWEETS_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SQS_CHECK_USER_QUEUE!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  NO_TWEET_ANALYZE!: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  ENV!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SNS_ARN!: string;
 }
 
 export const getConfig = (): ConfigDto => {

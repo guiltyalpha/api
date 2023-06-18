@@ -4,7 +4,7 @@ import { Investor, LoyaltyProjectProgress, LoyaltyTask, QuestProgress, TaskProgr
 import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask } from '../../types/interfaces/loyalty';
 import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
 import { calculateTaskOldAdditionalPoints } from '../../helpers';
-import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 
 export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyProjectProgress) => {
   let isChanged = false;

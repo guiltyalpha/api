@@ -3,7 +3,7 @@ import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramPr
 import { twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
-import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../../services/apis/twitterApiService';
 import { twitterUserModel } from '../../../db/models/twitterUserModel';
 
 export const twitterGetLoginUrlService = () => {

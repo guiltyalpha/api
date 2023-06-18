@@ -10,7 +10,7 @@ import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress } from '../taskProgress/taskProgress';
-import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 

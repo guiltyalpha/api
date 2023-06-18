@@ -22,8 +22,8 @@ import {
   TokenTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
-import { DailyTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
-import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
+import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { DailyStatus } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { DailyTask } from '../../../types/interfaces/loyalty/tasks';

@@ -7,7 +7,7 @@ import {
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
 import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../errors';
 import bcrypt from 'bcrypt';
-import { logger } from '../../../shared/logger';
+import { logger } from '../../services/logger';
 const log = logger(__filename);
 import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
 import { twilioApiService } from '../apis/twilioApiService';

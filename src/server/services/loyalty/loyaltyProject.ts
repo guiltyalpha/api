@@ -41,7 +41,7 @@ import {
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
-import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';

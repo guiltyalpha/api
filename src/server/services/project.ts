@@ -8,8 +8,8 @@ import { Project } from '../../db/entity/Project';
 import { Sale } from '../../db/entity/Sale';
 import { HeroSection } from '../../db/entity/HeroSection';
 
-import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
-import { callProjectContract, ContractMethod } from '../../shared/services/contract';
+import { ERC721ABI } from '../config/contractsData/ERC721ABI';
+import { callProjectContract, ContractMethod } from './contract';
 import { getTokenSaleinfo } from './contractsCalls';
 
 import {
@@ -28,7 +28,7 @@ import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAll
 
 import { getChain } from './chainId';
 import { logger } from './logger';
-import { getPrecision } from '../../shared/getPrecision';
+import { getPrecision } from '../helpers/getPrecision';
 
 import { generateS3Path } from './generateS3Path';
 import { checkIsCandidateInWhitelist } from './whitelist';

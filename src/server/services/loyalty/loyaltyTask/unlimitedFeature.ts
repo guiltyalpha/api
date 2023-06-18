@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
-import { addTaskInQueue, Queues } from '../../../../shared/services/aws/sqs';
+import { twitterApiService } from '../../../services/apis/twitterApiService';
+import { addTaskInQueue, Queues } from '../../../services/apis/aws/sqs';
 import { AdditionalProgram, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,

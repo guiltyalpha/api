@@ -145,6 +145,7 @@ export interface NativeHolderTaskBody {
 export interface DailyTaskBody {
   description: string;
   subTasks: DailyTask[];
+  total?: number;
 }
 
 export interface DailyTask {

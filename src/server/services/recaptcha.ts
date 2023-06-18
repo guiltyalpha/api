@@ -1,7 +1,7 @@
 import axios from 'axios';
 import * as correlator from 'correlation-id';
 
-import { getConfig } from '../../shared/config';
+import { getConfig } from '../config';
 import { logger } from './logger';
 
 const log = logger(__filename);
