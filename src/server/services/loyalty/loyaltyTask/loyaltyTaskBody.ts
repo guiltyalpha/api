@@ -11,7 +11,12 @@ import {
   TaskProgress,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
-import { AdditionalProgram, LoyaltyTaskBody, SuggestionStatus } from '../../../types/interfaces/loyalty';
+import {
+  AdditionalProgram,
+  LoyaltyTaskBody,
+  SuggestionStatus,
+  LoyaltyTaskType,
+} from '../../../types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import {
   MentionTwitterLoyaltyTaskBody,
@@ -20,13 +25,12 @@ import {
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
   TokenTaskBody,
+  DailyTaskBody,
+  DailyTask,
 } from '../../../types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
-import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { DailyStatus } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import { DailyTask } from '../../../types/interfaces/loyalty/tasks';
 
 const config = getConfig();
 

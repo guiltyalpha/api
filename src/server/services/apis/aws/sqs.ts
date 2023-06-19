@@ -76,7 +76,6 @@ export const getAllTasksFromQueue = async (queueName: string): Promise<Message[]
         if (Messages && Messages.length > 0) allMessages.push(...Messages);
         if (!Messages || Messages.length === 0) isHandled = true;
       } catch (error) {
-        // log.error(error, 'getTaskFromQueue SQS ERROR');
         isHandled = true;
       }
     } while (!isHandled);
@@ -85,7 +84,6 @@ export const getAllTasksFromQueue = async (queueName: string): Promise<Message[]
 
     return allMessages;
   } catch (error) {
-    // log.error(error, 'getTaskFromQueue SQS ERROR');
     return [];
   }
 };
