@@ -1,7 +1,7 @@
 import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { twitterUserModel } from '../../../db/models/twitterUserModel';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../../services/apis/twitterApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { SocialConnectionError } from '../../errors';

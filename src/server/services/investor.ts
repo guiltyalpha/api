@@ -25,7 +25,7 @@ import { BadRequestError, BadRequestTypes } from '../errors';
 import { phoneHider } from '../helpers';
 import { confirmingVerificationCode } from './2fa';
 
-import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
+import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
 

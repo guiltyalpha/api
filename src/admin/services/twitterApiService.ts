@@ -172,7 +172,7 @@ class TwitterApiService {
 
   async fetchTwitterIdByUsername(username: string) {
     try {
-      const { data } = await axios.get(constants.twitter.getApiUserUrl + 'by/username/' + username, {
+      const { data } = await axios.get(`${constants.twitter.getApiUserUrl}by/username/ ${username}`, {
         headers: {
           Authorization: `Bearer ${TWITTER_APP_BEARER_TOKEN}`,
         },
