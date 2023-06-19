@@ -2,7 +2,7 @@ import { pino } from 'pino';
 
 const pinoLogger = pino({
   level: process.env.ENV === 'local' ? 'debug' : 'trace',
-  enabled: !(process.env.NO_LOGS === 'true'),
+  enabled: process.env.NO_LOGS !== 'true',
   transport: {
     target: 'pino-pretty',
     options: {
