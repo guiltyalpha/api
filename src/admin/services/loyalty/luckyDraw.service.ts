@@ -8,7 +8,7 @@ export const addWinnersToLuckyDraw = async () => {
   projects
     .filter((project) => {
       if (project.completed) return false;
-      return new Date(project.endAt).getTime() >= new Date().getTime();
+      return new Date(project.endAt).getTime() <= new Date().getTime();
     })
     .map(async (project) => {
       const { luckyDrawThreshold, eligibleUsersCount } = project.body.luckyDrawRewards;
