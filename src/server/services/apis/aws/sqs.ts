@@ -39,7 +39,7 @@ const sqsConfig = () => {
       };
 };
 
-log.info(sqsConfig(), 'SQS config');
+// log.info(sqsConfig(), 'SQS config');
 
 const sqsClient = new SQSClient(sqsConfig());
 
