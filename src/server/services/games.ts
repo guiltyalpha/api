@@ -107,6 +107,17 @@ export const postGameBet = async (
 
     if (signature !== betDto.sign) throw new Error('session is expired');
 
+    const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
+      betDto.tx_id,
+      TokensStorageHistoryTypes.gameBet,
+    );
+
+    if (oldTransaction)
+      return {
+        success: true,
+        balance: investor.tokensStorage.amount * 100,
+      };
+
     if (investor.tokensStorage.amount - betDto.amount / 100 < 0)
       return {
         success: false,
@@ -158,6 +169,17 @@ export const postGameWin = async (
     const signature = getSignature(winDto);
 
     if (signature !== winDto.sign) throw new Error('session is expired');
+
+    const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
+      winDto.tx_id,
+      TokensStorageHistoryTypes.gameWin,
+    );
+
+    if (oldTransaction)
+      return {
+        success: true,
+        balance: investor.tokensStorage.amount * 100,
+      };
 
     const betTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
       winDto.ref_tx_id,
@@ -215,6 +237,17 @@ export const postGameCancel = async (
     const signature = getSignature(cancelDto);
 
     if (signature !== cancelDto.sign) throw new Error('session is expired');
+
+    const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
+      cancelDto.tx_id,
+      TokensStorageHistoryTypes.gameCancel,
+    );
+
+    if (oldTransaction)
+      return {
+        success: true,
+        balance: investor.tokensStorage.amount * 100,
+      };
 
     const transactionToCancel = await tokensStorageHistoryModel.getByTransactionIdAndType(cancelDto.ref_tx_id);
 
