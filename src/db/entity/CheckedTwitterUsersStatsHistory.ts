@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { TweetStatsTypeEnum } from '../../shared/types/interfaces';
+import { TweetStatsTypeEnum } from '../types/interfaces';
 import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 
