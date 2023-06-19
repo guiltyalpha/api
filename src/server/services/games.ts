@@ -42,7 +42,7 @@ export const getIframeResponse = async (investorId: number, language?: string) =
 
     await investorModel.addSession(result.data.session_id, investorId);
 
-    return result.data;
+    return { success: result.data.success, url: result.data.url };
   } catch (error) {
     return null;
   }
