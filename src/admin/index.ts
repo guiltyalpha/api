@@ -1,7 +1,7 @@
 import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
 import { logger } from './services/logger';
-import { validateABI } from '../shared/validateABI';
+import { validateABI } from './helpers/validateABI';
 import { presaleEndHandler } from './presaleEndHandler';
 import { admin } from './app';
 import { runCronJobs } from './cronJobs';

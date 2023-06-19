@@ -235,6 +235,16 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   UPDATE_TWEET_IDS_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  IV!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ENCRYPTION_KEY!: string;
 }
 
 export const getConfig = (): ConfigDto => {

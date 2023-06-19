@@ -36,4 +36,5 @@ export const constants = {
     rootUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     fetchToken: 'https://oauth2.googleapis.com/token',
   },
+  algorithm: 'aes-256-ctr',
 };
