@@ -11,14 +11,14 @@ import { hideWallet } from '../helpers';
 
 const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST, S3_BUCKET } = getConfig();
 
-export const getIframeResponse = async (investorId: number, language?: string) => {
+export const getIframeResponse = async (investorId: number, gameBundle: string, language?: string) => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
 
   const token = uuidv4();
 
   const body = {
-    game_bundle: 'fighter',
+    game_bundle: gameBundle,
     partner_id: ONLYPLAY_PROJECT_ID,
     user_id: String(investor.id),
     balance: investor.tokensStorage.amount * 100,
