@@ -293,7 +293,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
       return acc;
     }
 
-    if (new Date(subTask.endAt).getTime() >= new Date().getTime()) {
+    if (new Date(subTask.endAt).getTime() >= new Date().getTime() && !acc.length) {
       acc.push({
         ...subTask,
         status: getStatusOfSubTask(subTask),
