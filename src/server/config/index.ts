@@ -320,6 +320,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   SNS_ARN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  SCRAPERAPI_KEY!: string;
 }
 
 export const getConfig = (): ConfigDto => {

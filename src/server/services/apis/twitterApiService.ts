@@ -6,7 +6,7 @@ import axios from 'axios';
 import { getConfig } from '../../config';
 
 const log = logger(__filename);
-const { TWITTER_APP_BEARER_TOKEN } = getConfig();
+const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();
 
 class TwitterApiService {
   async fetchAuthUrl() {
@@ -172,15 +172,18 @@ class TwitterApiService {
 
   async fetchTwitterIdByUsername(username: string) {
     try {
-      const { data } = await axios.get(`${constants.twitter.getApiUserUrl}'by/username/'${username}`, {
-        headers: {
-          Authorization: `Bearer ${TWITTER_APP_BEARER_TOKEN}`,
-        },
-      });
-      return data.data.id;
+      const { data } = await axios.get(
+        `https://api.scraperapi.com/structured/twitter/v2/profile?api_key=${SCRAPERAPI_KEY}&user=${username}`,
+      );
+
+      if (!data.user_id) {
+        throw Error(`Can not find user ${username} with scraperapi`);
+      }
+
+      return data.user_id;
     } catch (error) {
       log.error(error.response?.data, 'Error twitter api get username');
-      throw new Error('Error twitter api get username');
+      throw new Error(error);
     }
   }
 
