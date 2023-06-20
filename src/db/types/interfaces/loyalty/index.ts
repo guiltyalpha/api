@@ -66,16 +66,20 @@ export interface LoyaltyProjectFilterOptions {
 
 export interface LoyaltyProjectBody {
   minTokenAmount?: number;
-  scoreboardRewards: {
-    rewards: LoyaltyProjectScoreboardReward[];
-    minTokenAmount: number;
-  };
-  luckyDrawRewards: {
-    rewards: LoyaltyProjectScoreboardReward[];
-    minTokenAmount: number;
-    eligibleUsersCount: number;
-    luckyDrawThreshold: number;
-  };
+  scoreboardRewards: ScoreboardRewards;
+  luckyDrawRewards: LuckyDrawRewards;
+}
+
+export interface ScoreboardRewards {
+  rewards: LoyaltyProjectScoreboardReward[];
+  minTokenAmount: number;
+}
+
+export interface LuckyDrawRewards {
+  rewards: LoyaltyProjectScoreboardReward[];
+  minTokenAmount: number;
+  eligibleUsersCount: number;
+  luckyDrawThreshold: number;
 }
 
 export interface LoyaltyProjectScoreboardReward {
