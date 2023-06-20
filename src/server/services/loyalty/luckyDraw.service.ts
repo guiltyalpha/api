@@ -17,12 +17,10 @@ export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProjec
     loyaltyProject.id,
   );
 
-  const projectEnded = loyaltyProject.endAt < new Date(Date.now());
-
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
 
-  if (!luckyDrawProgress || alreadyClaimed || projectEnded) {
+  if (!luckyDrawProgress || alreadyClaimed) {
     return initRewardPool;
   }
 
