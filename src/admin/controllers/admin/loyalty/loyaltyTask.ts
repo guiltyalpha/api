@@ -9,15 +9,24 @@ import {
 
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { saveLocalization } from '../../../services/localization';
-import { create } from 'domain';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { plainToClass } from 'class-transformer';
-import { CreateEmailLoyaltyTaskDto } from '../../../types/dto/loyalty/loyaltyTasks/suggestions';
+import { OpenQuizEtl } from '../../../../db/etl/openQuiz.etl';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
 @Security('jwt')
 export class LoyaltyTaskController extends Controller {
+  @Get('migrate-open-quiz/{questCompletedFufilledTaskId}')
+  public async migrateOpenQuiz(@Path() questCompletedFufilledTaskId: number) {
+    return OpenQuizEtl.migrateById(questCompletedFufilledTaskId);
+  }
+
+  @Get('migrate-open-quiz-all')
+  public async migrateOpenQuizAll() {
+    return OpenQuizEtl.migrateItems();
+  }
+
   /**
    * Get loyaltyTasks by projectId
    */

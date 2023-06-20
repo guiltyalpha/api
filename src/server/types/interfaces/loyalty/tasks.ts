@@ -15,6 +15,7 @@ export interface FulfilledLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
   languages: Array<string>;
+  maxAnswers: number;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {

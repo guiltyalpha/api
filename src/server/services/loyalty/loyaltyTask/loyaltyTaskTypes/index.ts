@@ -23,7 +23,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
   let status = false;
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      status = await isFulfilledLoyaltyTask(loyaltyTask, requestedBody);
+      status = await isFulfilledLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.VisitLink:
     case LoyaltyTaskType.Medium:

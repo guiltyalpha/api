@@ -1,12 +1,12 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCompletedFulfilledTasksModel';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
 import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models';
-import { DailyStatus } from '../../../types/interfaces/loyalty/tasks';
+import { DailyStatus, DailyTaskProgressBody } from '../../../types/interfaces/loyalty/tasks';
+import { OpenQuizProgressBody } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 
 export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: LoyaltyTask, requestBody?: any) => {
   switch (loyaltyTask.type) {
@@ -38,13 +38,12 @@ export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: Loyal
   }
 };
 
-const fulfilledChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
-  const completedTask = await questCompletedFulfilledTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
-    questProgressId,
-    loyaltyTask.id,
-  );
+const fulfilledChecker = async (taskProgressId: number, requestBody: any) => {
+  const taskProgress = await taskProgressModel.findById(taskProgressId);
 
-  return !!completedTask;
+  if (!taskProgress) return false;
+
+  return (taskProgress.json as OpenQuizProgressBody[]).find((answer) => answer.id === requestBody.id);
 };
 
 const emailAndSuggestionChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
@@ -85,7 +84,9 @@ const onDailyTaskChecker = async (taskProgressId: number, requestBody: any) => {
 
   if (!taskProgress) return false;
 
-  return taskProgress.json.find((subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id);
+  return (taskProgress.json as DailyTaskProgressBody[]).find(
+    (subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id,
+  );
 };
 
 const onCustomWebhookChecker = async (investor: number, loyaltyTask) => {
