@@ -3,11 +3,7 @@ import { questCompletedTasksModel } from '../../../../db/models/questCompletedTa
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import {
-  firstTweetStatsCheck,
-  getAdditionalProgramEnd,
-  getTwitterIdForCompletedTask,
-} from '../loyaltyTask/unlimitedFeature';
+import { firstTweetStatsCheck, getAdditionalProgramEnd } from '../loyaltyTask/unlimitedFeature';
 import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { blockchainService } from '../../blockchain.service';
 import {

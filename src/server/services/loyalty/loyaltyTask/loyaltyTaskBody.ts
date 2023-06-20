@@ -10,13 +10,8 @@ import {
   TaskProgress,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
+import { AdditionalProgram, LoyaltyTaskBody, SuggestionStatus, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { getConfig } from '../../../config';
-import {
-  AdditionalProgram,
-  LoyaltyTaskBody,
-  SuggestionStatus,
-  LoyaltyTaskType,
-} from '../../../types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
@@ -312,7 +307,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
       return acc;
     }
 
-    if (new Date(subTask.endAt).getTime() >= new Date().getTime() && !acc.length) {
+    if (new Date(subTask.endAt).getTime() >= new Date().getTime()) {
       acc.push({
         ...subTask,
         status: getStatusOfSubTask(subTask),

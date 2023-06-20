@@ -187,6 +187,19 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
     };
 
     dataDogLogger.info('enqueueMessage', { ...message, completedTask });
+    if (loyaltyTask.type == 'reTweetQuoteTwitter') {
+      message.tweetId = loyaltyTask.body.tweetId;
+    } else if (loyaltyTask.type == 'mentionTwitter') {
+      const mentions = await twitterApiService.fetchMentions(investorId);
+
+      for (const mention of mentions) {
+        if (mention.mentionTwitterUserIds.includes(loyaltyTask.body.mentionUserId)) {
+          message.tweetId = mention.tweetId;
+          break;
+        }
+      }
+    }
+
     await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
     return true;
   } else {
