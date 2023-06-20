@@ -13,7 +13,7 @@ twitter.get('/twitter/check-username', async (req, res, next) => {
 
     if (!userId) throw new Error('Invalid username');
 
-    dataDogLogger.info(req, { success: true });
+    dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);

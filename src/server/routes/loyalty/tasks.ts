@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
+import { completeLoyaltyTask, getSubTaskOfQuestTask } from '../../services/loyalty/loyaltyTask';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
@@ -17,7 +17,7 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const language = req.header('language');
     const result = await getOnboardingTasks(investorId, language);
-    dataDogLogger.info(req, { result });
+    dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -34,6 +34,23 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, asy
     const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, req.body, language);
     dataDogLogger.info(req, { success });
     res.send({ success });
+  } catch (error) {
+    next(error);
+  }
+});
+
+loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req, res, next) => {
+  try {
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const loyaltyTaskId = Number(req.params.loyaltyTaskId);
+    const subTaskId = Number(req.params.subTaskId);
+
+    if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
+    if (!subTaskId && subTaskId !== 0) throw new Error('no subTaskId');
+
+    const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
+    dataDogLogger.info(req, { subTask });
+    res.send(subTask);
   } catch (error) {
     next(error);
   }

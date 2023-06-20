@@ -93,6 +93,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       twitter: investor.twitterTokens?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
+      email: investor.emailUser?.email || null,
     },
     referralInfo: referralInfo,
     questInfo: {
@@ -115,30 +116,16 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
     if (!usernameIsUnique) throw new BadRequestError(BadRequestTypes.EmailAlreadyExist);
   }
 
-  if (updatedInvestorDto.wallet) {
-    if (!isAddress(updatedInvestorDto.wallet)) throw new BadRequestError(BadRequestTypes.WrongWallet);
-
-    const storedInvestor = await investorModel.getByWallet(updatedInvestorDto.wallet);
-    if (investor.username && storedInvestor?.username) throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
-
-    if (investor.username && !investor.walletUser?.address && storedInvestor && !storedInvestor.username) {
-      await investorModel.update({ ...storedInvestor, wallet: null });
-    }
-
-    updatedInvestorDto.wallet = updatedInvestorDto.wallet.toLowerCase();
-  } else if (investor.walletUser?.address && !updatedInvestorDto.wallet) {
-    try {
-      await questCompletedOnChainTasksModel.removeProgress(investor.walletUser?.address);
-      await walletUserModel.deleteByInvestorId(investorId);
-    } catch (e) {
-      $log.error(e, 'Failed in questCompletedOnChainTasksModel.removeProgress');
-    }
-  }
+  const walletUser = await updateInvestorWallet({
+    wallet: updatedInvestorDto.wallet ? updatedInvestorDto.wallet?.toLocaleLowerCase() : updatedInvestorDto.wallet,
+    investor,
+  });
 
   const updatedInvestor: Investor = {
     ...investor,
-    ...updatedInvestorDto,
-  };
+    username: updatedInvestorDto.username || investor.username,
+    walletUser,
+  } as Investor;
 
   await investorModel.update(updatedInvestor);
 };
@@ -237,4 +224,38 @@ const defineCurrentLevel = (
   tokenAmount: number,
 ) => {
   return levels[levels.findIndex((level) => level.tokensFrom > tokenAmount) - 1] || levels[levels.length - 1];
+};
+
+const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | null; investor: Investor }) => {
+  if (wallet) {
+    if (!isAddress(wallet)) throw new BadRequestError(BadRequestTypes.WrongWallet);
+
+    if (wallet === investor.walletUser?.address) return investor.walletUser;
+
+    const investorWithSameWallet = await investorModel.getByWallet(wallet);
+    if (investorWithSameWallet && investorWithSameWallet.walletUser) {
+      if (investor.id !== investorWithSameWallet.id && investor.username && investorWithSameWallet.username)
+        throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
+
+      if (investor.username && !investorWithSameWallet.username) {
+        await questCompletedOnChainTasksModel.removeProgress(investorWithSameWallet.walletUser.address);
+        await walletUserModel.deleteById(investorWithSameWallet.walletUser.id);
+      }
+    }
+
+    if (investor.walletUser) {
+      await questCompletedOnChainTasksModel.removeProgress(investor.walletUser?.address);
+      return await walletUserModel.update(investor.walletUser.id, { address: wallet });
+    } else {
+      return await walletUserModel.create({
+        investorId: investor.id,
+        address: wallet,
+      });
+    }
+  }
+  if (investor.walletUser && (wallet === null || wallet === '')) {
+    await questCompletedOnChainTasksModel.removeProgress(investor.walletUser.address);
+    await walletUserModel.deleteById(investor.walletUser.id);
+    return null;
+  }
 };

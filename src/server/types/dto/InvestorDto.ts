@@ -38,6 +38,7 @@ export interface ResponseInvestorProfileDto {
     twitter: string | null;
     discord: string | null;
     telegram: string | null;
+    email: string | null;
   };
   referralInfo: {
     referralProfit: number;

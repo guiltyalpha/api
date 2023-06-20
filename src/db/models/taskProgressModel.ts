@@ -6,28 +6,6 @@ import { LoyaltyTaskType } from '../../shared/types/interfaces/loyalty';
 import { DailyTaskBody } from '../../shared/types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
 
-interface CreateTaskProgress {
-  investorId: number;
-  loyaltyProjectId: number;
-  loyaltyTaskId: number;
-  json: TaskProgressBody;
-}
-
-interface UpdateTaskProgress {
-  id: number;
-  json: TaskProgressBody;
-}
-
-interface AddDailyTask {
-  id: number;
-  json: DailyTaskProgressBody;
-}
-
-interface UpdateDailyTask {
-  id: number;
-  json: DailyTaskProgressBody[];
-}
-
 export class TaskProgressModel {
   async findOrCreateTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
@@ -71,37 +49,6 @@ export class TaskProgressModel {
       earnedAdditionalPoints: 0,
     });
   }
-
-  async completeTask(taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) {
-    const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
-    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
-
-    if (loyaltyTask.type === LoyaltyTaskType.Daily) {
-      (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
-      taskProgress.json.push({
-        ...requestBody,
-        status: DailyStatus.Confirmed,
-      });
-      taskProgress.earnedAdditionalPoints += subTask!.points;
-    }
-
-    if (
-      (taskProgress.loyaltyTask.body as DailyTaskBody).subTasks.length ===
-      taskProgress.json.filter((subTask) => subTask.status === DailyStatus.Confirmed).length
-    ) {
-      taskProgress.completedAt = new Date();
-      taskProgress.earnedPoints = taskProgress.earnedAdditionalPoints;
-    }
-
-    await repository.update(taskProgress.id, {
-      json: taskProgress.json,
-      earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
-      completedAt: taskProgress.completedAt ? taskProgress.completedAt : null,
-      earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
-    });
-    return taskProgress;
-  }
-
   async updateOrCreateTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
@@ -118,7 +65,12 @@ export class TaskProgressModel {
       },
     });
 
-    const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
+    const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find(
+      (subTask) =>
+        new Date(subTask.startAt).getTime() <= new Date().getTime() &&
+        new Date().getTime() <= new Date(subTask.endAt).getTime(),
+    );
+    if (!subTask) return null;
 
     if (taskProgress) {
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
@@ -128,21 +80,13 @@ export class TaskProgressModel {
           status: DailyStatus.Confirmed,
         });
         taskProgress.earnedAdditionalPoints += subTask!.points;
-      }
-
-      if (
-        (taskProgress.loyaltyTask.body as DailyTaskBody).subTasks.length ===
-        taskProgress.json.filter((subTask) => subTask.status === DailyStatus.Confirmed).length
-      ) {
         taskProgress.completedAt = new Date();
-        taskProgress.earnedPoints = taskProgress.earnedAdditionalPoints;
       }
 
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
         earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
-        // TODO: fix this, completedAt is always null
-        completedAt: taskProgress.completedAt ? taskProgress.completedAt : null,
+        completedAt: taskProgress.completedAt ? taskProgress.completedAt : new Date(),
         earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
       return taskProgress.completedAt;

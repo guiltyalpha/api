@@ -16,7 +16,7 @@ export const discord = Router();
 discord.get('/login', async (req, res, next) => {
   try {
     const loginObject = await discordLoginService();
-    dataDogLogger.info(req, { loginObject });
+    dataDogLogger.info(req, { response: { loginObject } });
     res.send(loginObject);
   } catch (err) {
     next(err);
@@ -28,7 +28,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
     const discordOauthDto = await bodyValidator(DiscordEntryDto, req.body);
 
     const results = await discordAccessTokenService(discordOauthDto, req['investorId'] as number);
-    dataDogLogger.info(req, { results });
+    dataDogLogger.info(req, { response: { results } });
     res.send(results);
   } catch (err) {
     next(err);
@@ -38,7 +38,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
 discord.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
     const results = await discordDisconnectUserService(req['investorId'] as number);
-    dataDogLogger.info(req, { results });
+    dataDogLogger.info(req, { response: { results } });
     res.send(results);
   } catch (err) {
     next(err);

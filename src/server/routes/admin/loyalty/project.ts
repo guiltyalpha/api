@@ -23,7 +23,7 @@ project.post(
     try {
       const investorId = req['investorId'];
       const partnerProject = await createPartnerProject(req.body, investorId);
-      dataDogLogger.info(req, { project: partnerProject });
+      dataDogLogger.info(req, { response: { partnerProject } });
       res.send({ project: partnerProject });
     } catch (error) {
       next(error);

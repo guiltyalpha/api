@@ -14,12 +14,14 @@ export const saveTaskProgress = async (investor: Investor, loyaltyTask: LoyaltyT
     if (taskAlreadyInDone) return taskProgress;
 
     const completedAt = await taskProgressModel.updateOrCreateTaskProgress(investor.id, loyaltyTask, requestBody);
-    const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
+    if (completedAt) {
+      const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
 
-    questProgress.earnedPoints += subTask!.points;
-    if (completedAt) questProgress.lastCompletedAt = completedAt;
+      questProgress.earnedPoints += subTask!.points;
+      if (completedAt) questProgress.lastCompletedAt = completedAt;
 
-    await questProgressModel.update(questProgress);
+      await questProgressModel.update(questProgress);
+    }
     return await taskProgressModel.getByInvestorAndTaskId(investor.id, loyaltyTask.id);
   }
 

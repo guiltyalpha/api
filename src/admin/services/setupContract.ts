@@ -6,15 +6,15 @@ import { getChain } from './chainId';
 import { getConfig } from '../config';
 import { SetupContractDto } from '../types/dto/SetupContractDto';
 
-import { ERC20ABI } from '../../shared/contactsData/ERC20ABI';
-import { ERC20BIN } from '../../shared/contactsData/ERC20BIN';
-import { callProjectContract, ContractMethod } from '../../shared/services/contract';
-import { AGBIN721 } from '../../shared/contactsData/AGBIN721';
-import { AGABI721 } from '../../shared/contactsData/AGABI721';
-import { AGBIN20 } from '../../shared/contactsData/AGBIN20';
-import { AGABI20 } from '../../shared/contactsData/AGABI20';
-import { ERC721BIN } from '../../shared/contactsData/ERC721BIN';
-import { ERC721ABI } from '../../shared/contactsData/ERC721ABI';
+import { ERC20ABI } from '../contractsData/ERC20ABI';
+import { ERC20BIN } from '../contractsData/ERC20BIN';
+import { callProjectContract, ContractMethod } from '../services/contract';
+import { AGBIN721 } from '../contractsData/AGBIN721';
+import { AGABI721 } from '../contractsData/AGABI721';
+import { AGBIN20 } from '../contractsData/AGBIN20';
+import { AGABI20 } from '../contractsData/AGABI20';
+import { ERC721BIN } from '../contractsData/ERC721BIN';
+import { ERC721ABI } from '../contractsData/ERC721ABI';
 import { MintContractDto } from '../types/dto/MintContractDto';
 
 export const setupContract = async (setupContracDto: SetupContractDto) => {

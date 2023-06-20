@@ -2,7 +2,7 @@ import { sign, verify } from 'jsonwebtoken';
 
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
-import { phoneEndHider } from '../../helpers/phoneHider';
+import { phoneEndHider } from '../../helpers';
 import { EntryFlowEnum } from '../../types/interfaces';
 
 const { APP_SECRET } = getConfig();
@@ -49,13 +49,6 @@ export const signEmailToken = (emailUserId: number) => {
 };
 export const verifyEmailToken = (emailToken: string) => {
   return verify(emailToken, APP_SECRET + 'email') as { emailUserId: number };
-};
-
-export const signEmailRegistrationToken = (emailUserId: number) => {
-  return sign({ emailUserId }, APP_SECRET + 'emailRegistration', { expiresIn: constants.jwt.accessExpiresIn });
-};
-export const verifyEmailRegistrationToken = (confirmToken: string) => {
-  return verify(confirmToken, APP_SECRET + 'emailRegistration') as { emailUserId: number };
 };
 
 //TODO: may be refactored here, get rid of unnecessary token generation methods

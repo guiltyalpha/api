@@ -14,7 +14,7 @@ import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { phoneHider } from '../../helpers';
-import { becomeReferral } from '../referral/referralProfile';
+import { becomeReferral, validateReferralCode } from '../referral/referralProfile';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
@@ -22,12 +22,10 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   if (phoneUser && phoneUser.confirmed) {
     throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
   }
-  const investor = await createInvestor();
-  log.info(`create investor and referral profile  ${investor.id}`);
+
   if (!phoneUser) {
     const password = await bcrypt.hash(phoneEntryDto.password, 10);
     phoneUser = await phoneUserModel.create({
-      investorId: investor.id,
       phone: phoneEntryDto.phone,
       password,
     });
@@ -36,10 +34,10 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   const phoneSingToken = signPhoneToken(phoneUser.id);
   log.info(`send verification code to phoneUserId: ${phoneUser.id}`);
   if (phoneEntryDto.referralCode) {
-    const referral = await becomeReferral(phoneEntryDto.referralCode, String(investor.id));
-    log.info(`join referral profile to referrer ${investor.id}`);
-    if (referral.message !== 'Referral was successfully joined') {
-      throw new BadRequestError({ errorCode: 400, message: referral });
+    const isValidReferralCode = await validateReferralCode(phoneEntryDto.referralCode);
+    log.info(`check referral code`);
+    if (!isValidReferralCode) {
+      throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
     }
   }
   try {
@@ -61,17 +59,27 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
 
   const { phoneUserId } = verifyPhoneToken(phoneVerificationDto.confirmToken);
   const phoneUser = await phoneUserModel.getOneById(phoneUserId);
-  if (!phoneUser?.investorId) {
-    log.info(`unable find investor for phoneUserId: ${phoneUserId}`);
-    return { success: false };
-  }
+
   if (phoneUser && !phoneUser.confirmed) {
     const verification = await twilioApiService.fetchVerified(phoneUser?.phone, phoneVerificationDto.code);
     if (verification.status !== 'approved') {
       return { success: false };
     }
 
+    const investor = await createInvestor();
+    log.info(`create investor and referral profile  ${investor.id}`);
+
+    if (phoneVerificationDto.referralCode) {
+      const referral = await becomeReferral(phoneVerificationDto.referralCode, String(investor.id));
+      log.info(`join referral profile to referrer ${investor.id}`);
+      if (referral.message !== 'Referral was successfully joined') {
+        throw new BadRequestError({ errorCode: 400, message: referral });
+      }
+    }
+
     phoneUser.confirmed = true;
+    phoneUser.investor = investor;
+    phoneUser.investorId = investor.id;
     await phoneUserModel.update(phoneUser);
     log.info(`created investor: ${phoneUser.investorId} for phoneUserId: ${phoneUserId}`);
 
