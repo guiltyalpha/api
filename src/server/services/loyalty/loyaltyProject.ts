@@ -50,7 +50,7 @@ import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
-import { LoyaltyProjectBody, QuestType } from '../../../db/types/interfaces/loyalty';
+import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 
 const log = logger(__filename);
@@ -126,10 +126,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
               data.eligibleUsersCount || data.eligibleUsersCount === 0
                 ? data.eligibleUsersCount
                 : loyaltyProject.body.luckyDrawRewards.eligibleUsersCount || 0,
-            luckyDrawThreshold:
-              data.luckyDrawThreshold || data.luckyDrawThreshold === 0
-                ? data.luckyDrawThreshold
-                : loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold || 0,
+            luckyDrawThreshold: getLuckyDrawThreshold(loyaltyProject.loyaltyTasks || []),
           },
         };
 
@@ -617,15 +614,21 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
   };
   const reward = getRewardByProject(loyaltyProject);
 
+  const rewardsBody = loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)];
+
   if (reward.minTokenAmount > 0) {
     rewards.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
-      amount: reward.minTokenAmount,
+      amount:
+        reward.minTokenAmount *
+        (loyaltyProject.projectType === QuestType.Scoreboard
+          ? 1
+          : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
       logo: null,
     });
   }
 
-  loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)].rewards.forEach((reward) => {
+  rewardsBody.rewards.forEach((reward) => {
     if (reward.whitelisting === true) {
       rewards.whitelisting = true;
     }
@@ -637,7 +640,11 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
-          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
+          amount:
+            tokenAmountReward.amount *
+            (loyaltyProject.projectType === QuestType.Scoreboard
+              ? reward.endPlace - reward.startPlace + 1
+              : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
           logo: tokenAmountReward.token.logo || null,
         });
       }
@@ -823,3 +830,16 @@ export function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
+
+const getLuckyDrawThreshold = (loyaltyTasks: LoyaltyTask[]) =>
+  loyaltyTasks.reduce((acc, item) => {
+    if (item.type === LoyaltyTaskType.Daily && (item.body as DailyTaskBody).subTasks) {
+      const taskBody = item.body as DailyTaskBody;
+      const points = taskBody.subTasks.reduce((subTaskAcc, subTask) => subTaskAcc + subTask.points, 0);
+      acc += points;
+    } else {
+      acc += item.points;
+    }
+
+    return acc;
+  }, 0);

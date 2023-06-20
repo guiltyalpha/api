@@ -89,10 +89,6 @@ export class UpdateLoyaltyProjectDto {
   eligibleUsersCount?: number;
 
   @IsOptional()
-  @IsNumber()
-  luckyDrawThreshold?: number;
-
-  @IsOptional()
   @IsEnum(QuestType)
   projectType?: QuestType;
 }

@@ -1,15 +1,12 @@
 import { Router } from 'express';
 
-import { ClaimDto } from '../../types/dto/loyalty/ClaimDto';
-
-import { parseAuthToken, bodyValidator } from '../../helpers';
+import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
 import { Logger } from '../../helpers/dataDogLogger';
-import { QuestType } from '../../types/interfaces/loyalty';
 const dataDogLogger = new Logger();
 export const loyaltyProject = Router();
 
