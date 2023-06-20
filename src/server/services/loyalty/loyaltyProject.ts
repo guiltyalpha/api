@@ -50,7 +50,7 @@ import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
-import { QuestType } from '../../../db/types/interfaces/loyalty';
+import { LoyaltyProjectBody, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 
 const log = logger(__filename);
@@ -88,14 +88,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards:
-      data.projectType === QuestType.LuckyDraw
-        ? savedProject.body.luckyDrawRewards
-        : savedProject.body.scoreboardRewards,
-    tokensAmount:
-      data.projectType === QuestType.LuckyDraw
-        ? savedProject.body.luckyDrawRewards.minTokenAmount
-        : savedProject.body.scoreboardRewards.minTokenAmount,
+    fullRewards: savedProject.body,
   };
 };
 
@@ -109,19 +102,41 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
+  const newBody: LoyaltyProjectBody =
+    loyaltyProject.projectType === QuestType.Scoreboard
+      ? {
+          ...loyaltyProject.body,
+          scoreboardRewards: {
+            ...loyaltyProject.body.scoreboardRewards,
+            minTokenAmount:
+              data.tokensAmount || data.tokensAmount === 0
+                ? data.tokensAmount
+                : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
+          },
+        }
+      : {
+          ...loyaltyProject.body,
+          luckyDrawRewards: {
+            ...loyaltyProject.body.luckyDrawRewards,
+            minTokenAmount:
+              data.tokensAmount || data.tokensAmount === 0
+                ? data.tokensAmount
+                : loyaltyProject.body.luckyDrawRewards.minTokenAmount || 0,
+            eligibleUsersCount:
+              data.eligibleUsersCount || data.eligibleUsersCount === 0
+                ? data.eligibleUsersCount
+                : loyaltyProject.body.luckyDrawRewards.eligibleUsersCount || 0,
+            luckyDrawThreshold:
+              data.luckyDrawThreshold || data.luckyDrawThreshold === 0
+                ? data.luckyDrawThreshold
+                : loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold || 0,
+          },
+        };
+
   const updatedProject = {
     ...loyaltyProject,
     ...data,
-    body: {
-      ...loyaltyProject.body,
-      scoreboardRewards: {
-        ...loyaltyProject.body.scoreboardRewards,
-        minTokenAmount:
-          data.tokensAmount || data.tokensAmount === 0
-            ? data.tokensAmount
-            : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
-      },
-    },
+    body: newBody,
   } as LoyaltyProject;
 
   updatedProject.preview_img =
@@ -140,7 +155,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards: savedProject.body.scoreboardRewards,
+    fullRewards: savedProject.body,
   };
 };
 
@@ -199,7 +214,7 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
     shortDescription: loyaltyProject.shortDescription,
     projectDescription: loyaltyProject.projectDescription,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
-    fullRewards: getRewardByProject(loyaltyProject),
+    fullRewards: loyaltyProject.body,
   };
 };
 
@@ -341,7 +356,7 @@ export const getLoyaltyProject = async (
     };
 
     if (full) {
-      response.fullRewards = getRewardByProject(loyaltyProject);
+      response.fullRewards = loyaltyProject.body;
     }
 
     return response;
