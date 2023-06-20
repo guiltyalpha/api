@@ -2,8 +2,8 @@ import { getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { TaskProgressBody } from '../types/interfaces/taskProgress';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
-import { LoyaltyTaskType } from '../../shared/types/interfaces/loyalty';
-import { DailyTaskBody } from '../../shared/types/interfaces/loyalty/tasks';
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { DailyTaskBody } from '../types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
 
 export class TaskProgressModel {
