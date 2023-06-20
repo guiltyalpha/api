@@ -28,6 +28,7 @@ import {
   DEXTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
+import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -313,10 +314,7 @@ export interface GetLoyaltyProject {
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
-  fullRewards?: {
-    rewards: LoyaltyProjectScoreboardReward[];
-    minTokenAmount: number;
-  };
+  fullRewards?: LoyaltyProjectBody;
   tokensAmount?: number;
   participants?: number;
   // tasks: {
