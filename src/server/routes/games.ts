@@ -9,14 +9,15 @@ const dataDogLogger = new Logger();
 
 export const games = Router();
 
-games.get('/games/iframe', authMiddleware, async (req, res, next) => {
+games.get('/games/:bundle', authMiddleware, async (req, res, next) => {
   try {
+    const gameBundle = req.params.bundle;
     const investorId = req['investorId'];
     const language = req.header('language');
 
-    const result = await getIframeResponse(investorId, language);
+    const result = await getIframeResponse(investorId, gameBundle, language);
 
-    if (!result) throw new Error();
+    if (!result) throw new Error('Failed to get iframe');
 
     dataDogLogger.info(req, { response: { result } });
     res.send(result);

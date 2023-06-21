@@ -34,4 +34,8 @@ export class EmailVerificationDto {
   @Expose()
   @IsString()
   emailToken!: string;
+
+  @Expose()
+  @IsString()
+  referralCode!: string;
 }

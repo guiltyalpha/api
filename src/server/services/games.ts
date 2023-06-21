@@ -7,24 +7,25 @@ import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../types
 import { updateTokensStorage } from './tokenStorage';
 import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { v4 as uuidv4 } from 'uuid';
+import { hideWallet } from '../helpers';
 
 const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST, S3_BUCKET } = getConfig();
 
-export const getIframeResponse = async (investorId: number, language?: string) => {
+export const getIframeResponse = async (investorId: number, gameBundle: string, language?: string) => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
 
   const token = uuidv4();
 
   const body = {
-    game_bundle: 'fighter',
+    game_bundle: gameBundle,
     partner_id: ONLYPLAY_PROJECT_ID,
     user_id: String(investor.id),
     balance: investor.tokensStorage.amount * 100,
     currency: 'AQ',
     decimals: 2,
     lang: language || 'en',
-    nickname: investor.username,
+    nickname: investor.username || (investor.walletUser?.address ? hideWallet(investor.walletUser.address) : ''),
     avatar: `http://${S3_BUCKET}.s3.amazonaws.com/${currentLevel.avatar}`,
     token,
     callback_url: `${APP_HOST}api/games`,
@@ -66,6 +67,10 @@ export const getGameInvestorInfo = async (
       investorId: Number(infoDto.user_id),
     });
 
+    const signature = getSignature(infoDto);
+
+    if (signature !== infoDto.sign) throw new Error('session is expired');
+
     return {
       success: true,
       balance: investor.tokensStorage.amount * 100,
@@ -97,6 +102,21 @@ export const postGameBet = async (
       sessionId: betDto.session_id,
       investorId: Number(betDto.user_id),
     });
+
+    const signature = getSignature(betDto);
+
+    if (signature !== betDto.sign) throw new Error('session is expired');
+
+    const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
+      betDto.tx_id,
+      TokensStorageHistoryTypes.gameBet,
+    );
+
+    if (oldTransaction)
+      return {
+        success: true,
+        balance: investor.tokensStorage.amount * 100,
+      };
 
     if (investor.tokensStorage.amount - betDto.amount / 100 < 0)
       return {
@@ -145,6 +165,21 @@ export const postGameWin = async (
       sessionId: winDto.session_id,
       investorId: Number(winDto.user_id),
     });
+
+    const signature = getSignature(winDto);
+
+    if (signature !== winDto.sign) throw new Error('session is expired');
+
+    const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
+      winDto.tx_id,
+      TokensStorageHistoryTypes.gameWin,
+    );
+
+    if (oldTransaction)
+      return {
+        success: true,
+        balance: investor.tokensStorage.amount * 100,
+      };
 
     const betTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
       winDto.ref_tx_id,
@@ -199,6 +234,21 @@ export const postGameCancel = async (
       investorId: Number(cancelDto.user_id),
     });
 
+    const signature = getSignature(cancelDto);
+
+    if (signature !== cancelDto.sign) throw new Error('session is expired');
+
+    const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
+      cancelDto.tx_id,
+      TokensStorageHistoryTypes.gameCancel,
+    );
+
+    if (oldTransaction)
+      return {
+        success: true,
+        balance: investor.tokensStorage.amount * 100,
+      };
+
     const transactionToCancel = await tokensStorageHistoryModel.getByTransactionIdAndType(cancelDto.ref_tx_id);
 
     if (!transactionToCancel)
@@ -241,11 +291,10 @@ const getSignature = (object: Record<string, any>) => {
 
   const stringToSign =
     keys.reduce((acc, key) => {
+      if (key === 'sign') return acc;
       acc += key + getValidValue(object[key]);
       return acc;
     }, '') + ONLYPLAY_SECRET_KEY;
-
-  console.log(stringToSign);
 
   return createHash('sha1').update(stringToSign).digest('hex');
 };
@@ -260,5 +309,6 @@ const getInvestorProfileFromSessionId = async ({
   const investorBySession = await investorModel.getByInvestorIdAndSessionId(sessionId, investorId);
   if (!investorBySession) throw new Error('session is expired');
   const investor = await investorModel.getInvestorProfileInfo(investorBySession.id);
+
   return investor;
 };
