@@ -63,7 +63,7 @@ class TwitterApiService {
           mentionTwitterUserIds: aTweet.user_mentions.map((anUser) => anUser.user_id),
         }));
     } catch (error) {
-      console.error(error, 'Error Twitter API get mentions');
+      log.error(error, 'Error twitter api get mentions');
       throw error;
     }
   }
