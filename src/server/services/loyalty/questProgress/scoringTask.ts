@@ -1,5 +1,4 @@
 import { LoyaltyTask, QuestProgress } from '../../../../db/entity';
-import { questCompletedFulfilledTasksModel } from '../../../../db/models/questCompletedFulfilledTasksModel';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { suggestionsModel } from '../../../../db/models/suggestionsModel';
@@ -20,8 +19,6 @@ import {
 
 export const scoringTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return scoringFulfilledQuestTask(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.Email:
       return await scoringEmailSuggestion(questProgress, loyaltyTask, requestBody);
     case LoyaltyTaskType.Suggestion:
@@ -49,15 +46,6 @@ const scoringQuestTask = async (questProgress: QuestProgress, loyaltyTask: Loyal
   const questTask = await questCompletedTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
-  });
-  return questTask.completedAt;
-};
-
-const scoringFulfilledQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
-  const questTask = await questCompletedFulfilledTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
-    answer: requestBody.answer,
   });
   return questTask.completedAt;
 };
@@ -95,9 +83,7 @@ const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: Loya
 };
 
 const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  // const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, questProgress.investorId);
-  // code bellow should be removed
-  const tweetId = '-1';
+  const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, questProgress.investorId);
   let unlimitedEarnedPoints: null | number = null;
   let unlimitedEndAt: null | Date = null;
   let unlimitedLikesCount: null | number = null;

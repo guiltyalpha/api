@@ -4,7 +4,7 @@ import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
 } from '../../../../types/interfaces/loyalty/tasks';
-import { twitterApiService } from '../../../../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../../../../services/apis/twitterApiService';
 
 export const isReTweetTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody;

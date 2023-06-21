@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { twitterApiService } from '../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../services/apis/twitterApiService';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 

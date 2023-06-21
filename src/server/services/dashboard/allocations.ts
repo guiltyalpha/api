@@ -2,7 +2,7 @@ import currencyjs from 'currency.js';
 import { getRepository } from 'typeorm';
 
 import { Investor, Participation, Project } from '../../../db/entity';
-import { getPrecision } from '../../../shared/getPrecision';
+import { getPrecision } from '../../helpers/getPrecision';
 import { DashboardSale } from '../../types/interfaces';
 import { generateS3Path } from '../generateS3Path';
 import { isSaleWithoutVesting } from './helpers';

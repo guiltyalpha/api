@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { TokensStorageHistory } from '../../db/entity';
-import { TokensStorageHistoryTypes } from '../../shared/types/interfaces';
+import { TokensStorageHistoryTypes } from '../types/interfaces';
 
 class TokensStorageHistoryModel {
   getByTokenSotrageId(tokenSotrageId: number) {

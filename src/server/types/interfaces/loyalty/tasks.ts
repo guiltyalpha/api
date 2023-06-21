@@ -15,6 +15,7 @@ export interface FulfilledLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
   languages: Array<string>;
+  maxAnswers: number;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
@@ -145,6 +146,7 @@ export interface NativeHolderTaskBody {
 export interface DailyTaskBody {
   description: string;
   subTasks: DailyTask[];
+  total?: number;
 }
 
 export interface DailyTask {

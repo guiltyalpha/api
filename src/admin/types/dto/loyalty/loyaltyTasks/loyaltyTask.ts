@@ -43,12 +43,14 @@ export class CreateFulfilledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Fulfilled;
   description!: string;
   answers!: Array<string>;
+  maxAnswers!: number;
 }
 
 export class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Fulfilled;
   description?: string;
   answers?: Array<string> | null;
+  maxAnswers!: number;
 }
 // Fulfilled ------------ END
 

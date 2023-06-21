@@ -3,16 +3,17 @@ import { logger } from '../../logger';
 import { taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
-import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress, TaskProgress } from '../../../../db/entity';
+import { Investor, LoyaltyProject, LoyaltyTask, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { saveTaskProgress } from '../taskProgress/taskProgress';
-import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
+import { saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
+import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 
 const $log = logger(__filename);
 
@@ -47,18 +48,23 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      if (loyaltyTask.type == 'daily' || loyaltyTask.type == 'customWebhook') {
+      if (loyaltyTask.type == 'daily' || loyaltyTask.type == 'customWebhook' || loyaltyTask.type === 'fulfilled') {
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
-        if (result.body && result.body['webhookDetails']) {
-          delete result.body['webhookDetails'];
+        const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+        if (!isValid && body) {
+          result.body = body;
+        } else {
+          result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+          if (result.body && result.body['webhookDetails']) {
+            delete result.body['webhookDetails'];
+          }
         }
       } else {
         const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
 
         if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
-          // await enqueueMessage(investorId, loyaltyTaskId);
+          await enqueueMessage(investorId, loyaltyTaskId);
         }
       }
     } catch (e) {
@@ -212,7 +218,7 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
 
     if (!taskProgress) return selectedSubTask;
 
-    const completedSubTask = taskProgress?.json.find((item) => item.day === subTaskId);
+    const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.day === subTaskId);
     if (completedSubTask) {
       selectedSubTask = {
         ...selectedSubTask,

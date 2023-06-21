@@ -2,7 +2,6 @@ import crypto from 'crypto';
 
 import {
   LoyaltyTask,
-  QuestCompletedFulfilledTasks,
   QuestCompletedOnChainTasks,
   QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
@@ -11,8 +10,13 @@ import {
   TaskProgress,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
-import { AdditionalProgram, LoyaltyTaskBody, SuggestionStatus } from '../../../types/interfaces/loyalty';
 import { getConfig } from '../../../config';
+import {
+  AdditionalProgram,
+  LoyaltyTaskBody,
+  SuggestionStatus,
+  LoyaltyTaskType,
+} from '../../../types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
@@ -20,13 +24,16 @@ import {
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
   TokenTaskBody,
+  DailyTaskBody,
+  DailyTask,
 } from '../../../types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
-import { DailyTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
-import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
-import { DailyStatus } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import { DailyTask } from '../../../types/interfaces/loyalty/tasks';
+import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
+import {
+  OpenQuizProgressBody,
+  OpenQuizTypesStatus,
+} from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 
 const config = getConfig();
 
@@ -40,7 +47,7 @@ export const loyaltyTaskBodyMapper = async (
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      return fulfilledTaskBody(loyaltyTask.body, completedTask as QuestCompletedFulfilledTasks);
+      return fulfilledTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     case LoyaltyTaskType.Suggestion:
       return suggestionTaskBody(loyaltyTask.body, completedTask as Suggestion);
     case LoyaltyTaskType.MultipleSuggestion:
@@ -74,13 +81,25 @@ export const loyaltyTaskBodyMapper = async (
   }
 };
 
-const fulfilledTaskBody = (body: LoyaltyTaskBody, completedTask: QuestCompletedFulfilledTasks | undefined) => {
-  if (completedTask)
-    return {
-      description: body.description,
-      answer: completedTask.answer,
-      completedAt: completedTask.completedAt,
-    };
+const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+  if (taskProgress && taskProgress.json) {
+    const answer = (taskProgress.json as OpenQuizProgressBody[]).find(
+      (aAnswer) => aAnswer.status === OpenQuizTypesStatus.COMPLETED,
+    );
+
+    if (answer)
+      return {
+        answer: answer.answer,
+        completedAt: answer.completedAt,
+        description: body.description,
+      };
+
+    if (taskProgress.json.length)
+      return {
+        description: body.description,
+        answer: taskProgress.json[0].answer,
+      };
+  }
 
   return {
     description: body.description,
@@ -305,7 +324,9 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
 
   if (taskProgress && loyaltyTask.id === taskProgress.loyaltyTaskId) {
     body.subTasks = body.subTasks.map((subTask) => {
-      const completedSubTask = taskProgress.json && taskProgress.json.find((completed) => subTask.id === completed.id);
+      const completedSubTask =
+        taskProgress.json &&
+        (taskProgress.json as DailyTaskProgressBody[]).find((completed) => subTask.id === completed.id);
       if (!completedSubTask)
         return {
           ...subTask,
