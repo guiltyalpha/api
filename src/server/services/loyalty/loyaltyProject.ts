@@ -44,7 +44,7 @@ import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
-import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskBody, DailyTaskProgressBody, FulfilledLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { createRewards } from './rewards';
 import { getConfig } from '../../config';
@@ -587,6 +587,19 @@ function getStatus(
     } else if (new Date().getTime() >= new Date(lastSubTask.endAt).getTime()) {
       return LoyaltyTaskStatus.Expired;
     }
+
+    return LoyaltyTaskStatus.Active;
+  }
+
+  if (task.type === LoyaltyTaskType.Fulfilled) {
+    if (taskProgress) {
+      if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
+      return (task.body as FulfilledLoyaltyTaskBody).maxAnswers > taskProgress.json.length
+        ? LoyaltyTaskStatus.Active
+        : LoyaltyTaskStatus.Expired;
+    }
+
+    if (task.endAt && new Date().getTime() >= new Date(task.endAt).getTime()) return LoyaltyTaskStatus.Expired;
 
     return LoyaltyTaskStatus.Active;
   }

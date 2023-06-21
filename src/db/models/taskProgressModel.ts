@@ -1,13 +1,22 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
-import { TaskProgressBody } from '../types/interfaces/taskProgress';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType } from '../types/interfaces/loyalty';
-import { DailyTaskBody } from '../types/interfaces/loyalty/tasks';
+import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
+import {
+  OpenQuizProgressBody,
+  OpenQuizTypesStatus,
+} from '../../server/types/interfaces/loyalty/taskProgress/taskProgress.types';
+import { TaskProgressType } from '../types/interfaces/taskProgress';
+
+export interface IUpdateOrCreateOpenQuizTaskProgress {
+  taskProgress: TaskProgress;
+  completed: boolean;
+}
 
 export class TaskProgressModel {
-  async findOrCreateTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
+  async findOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -25,9 +34,9 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [],
       earnedAdditionalPoints: 0,
+      type: TaskProgressType.DAILY,
     });
   }
-
   async findOrCreateTaskProgressForCustomWebhook(investorId: number, loyaltyTask: LoyaltyTask, requestBody) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
@@ -47,9 +56,10 @@ export class TaskProgressModel {
       json: requestBody,
       earnedPoints: loyaltyTask.points,
       earnedAdditionalPoints: 0,
+      type: TaskProgressType.CUSTOM_WEBHOOK,
     });
   }
-  async updateOrCreateTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
+  async updateOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -102,9 +112,54 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
       earnedAdditionalPoints: subTask!.points,
+      type: TaskProgressType.DAILY,
     });
 
     return await newTaskProgress.completedAt;
+  }
+
+  async updateOrCreateOpenQuizTaskProgress(
+    investorId: number,
+    loyaltyTask: LoyaltyTask,
+    requestBody: any,
+  ): Promise<IUpdateOrCreateOpenQuizTaskProgress> {
+    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
+    let taskProgress = await repository.findOne({ investorId, loyaltyTaskId: loyaltyTask.id });
+
+    const bodyItem = {
+      questProgressId: loyaltyTask.loyaltyProjectId,
+      id: taskProgress && taskProgress.json ? taskProgress.json.length : 0,
+      answer: requestBody.answer,
+      loyaltyTaskId: loyaltyTask.id,
+      status: (loyaltyTask.body as FulfilledLoyaltyTaskBody).answers
+        .map((a) => a.toLowerCase())
+        .includes(requestBody.answer.toLowerCase())
+        ? OpenQuizTypesStatus.COMPLETED
+        : OpenQuizTypesStatus.INVALID,
+    } as OpenQuizProgressBody;
+
+    const completed = bodyItem.status === OpenQuizTypesStatus.COMPLETED;
+    if (!taskProgress) {
+      taskProgress = await repository.save({
+        investorId,
+        loyaltyTaskId: loyaltyTask.id,
+        loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+        json: [bodyItem],
+        earnedPoints: completed ? loyaltyTask.points : 0,
+        completedAt: completed ? new Date() : null,
+        type: TaskProgressType.OPEN_QUIZ,
+      });
+      return { taskProgress, completed };
+    }
+
+    if (completed) {
+      taskProgress.earnedPoints += loyaltyTask.points;
+      taskProgress.completedAt = new Date();
+    }
+
+    (taskProgress.json as OpenQuizProgressBody[]).push(bodyItem);
+    await repository.save(taskProgress);
+    return { taskProgress, completed };
   }
 
   getByInvestor(investorId): Promise<TaskProgress[] | undefined> {

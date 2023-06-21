@@ -1166,12 +1166,17 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"maxAnswers": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"description",
 					"answers",
-					"languages"
+					"languages",
+					"maxAnswers"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2748,11 +2753,72 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"TaskProgressBody": {
-				"items": {
-					"$ref": "#/components/schemas/DailyTaskProgressBody"
+			"OpenQuizTypesStatus": {
+				"enum": [
+					"completed",
+					"invalid"
+				],
+				"type": "string"
+			},
+			"OpenQuizProgressBody": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"answer": {
+						"type": "string"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/OpenQuizTypesStatus"
+					}
 				},
-				"type": "array"
+				"required": [
+					"id",
+					"answer",
+					"completedAt",
+					"questProgressId",
+					"loyaltyTaskId",
+					"status"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TaskProgressBody": {
+				"anyOf": [
+					{
+						"items": {
+							"$ref": "#/components/schemas/DailyTaskProgressBody"
+						},
+						"type": "array"
+					},
+					{
+						"items": {
+							"$ref": "#/components/schemas/OpenQuizProgressBody"
+						},
+						"type": "array"
+					}
+				]
+			},
+			"TaskProgressType": {
+				"enum": [
+					"daily",
+					"openQuiz",
+					"customWebhook"
+				],
+				"type": "string"
 			},
 			"TaskProgress": {
 				"properties": {
@@ -2812,6 +2878,9 @@
 					"loyaltyTaskId": {
 						"type": "number",
 						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TaskProgressType"
 					}
 				},
 				"required": [
@@ -2829,7 +2898,8 @@
 					"json",
 					"completedAt",
 					"loyaltyTask",
-					"loyaltyTaskId"
+					"loyaltyTaskId",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5051,6 +5121,10 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"maxAnswers": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -5058,7 +5132,8 @@
 					"points",
 					"type",
 					"description",
-					"answers"
+					"answers",
+					"maxAnswers"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6856,8 +6931,15 @@
 						},
 						"type": "array",
 						"nullable": true
+					},
+					"maxAnswers": {
+						"type": "number",
+						"format": "double"
 					}
 				},
+				"required": [
+					"maxAnswers"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -10861,6 +10943,71 @@
 				}
 			}
 		},
+		"/admin/loyalty-project/{projectId}/loyalty-task/migrate-open-quiz/{questCompletedFufilledTaskId}": {
+			"get": {
+				"operationId": "MigrateOpenQuiz",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TaskProgress"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "questCompletedFufilledTaskId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project/{projectId}/loyalty-task/migrate-open-quiz-all": {
+			"get": {
+				"operationId": "MigrateOpenQuizAll",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TaskProgress"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			}
+		},
 		"/admin/loyalty-project/{projectId}/loyalty-task": {
 			"get": {
 				"operationId": "GetLoyaltyTasks",
@@ -11243,6 +11390,10 @@
 														"type": "number",
 														"format": "double"
 													},
+													"maxAnswers": {
+														"type": "number",
+														"format": "double"
+													},
 													"languages": {
 														"items": {
 															"type": "string"
@@ -11266,6 +11417,7 @@
 													"points",
 													"title",
 													"id",
+													"maxAnswers",
 													"languages",
 													"answers",
 													"description"
@@ -12622,6 +12774,10 @@
 													"type": "number",
 													"format": "double"
 												},
+												"maxAnswers": {
+													"type": "number",
+													"format": "double"
+												},
 												"languages": {
 													"items": {
 														"type": "string"
@@ -12645,6 +12801,7 @@
 												"points",
 												"title",
 												"id",
+												"maxAnswers",
 												"languages",
 												"answers",
 												"description"

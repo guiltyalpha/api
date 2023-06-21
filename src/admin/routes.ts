@@ -425,6 +425,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "maxAnswers": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -952,9 +953,32 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "OpenQuizTypesStatus": {
+        "dataType": "refEnum",
+        "enums": ["completed","invalid"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "OpenQuizProgressBody": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "answer": {"dataType":"string","required":true},
+            "completedAt": {"dataType":"datetime","required":true},
+            "questProgressId": {"dataType":"double","required":true},
+            "loyaltyTaskId": {"dataType":"double","required":true},
+            "status": {"ref":"OpenQuizTypesStatus","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"},"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"OpenQuizProgressBody"}}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TaskProgressType": {
+        "dataType": "refEnum",
+        "enums": ["daily","openQuiz","customWebhook"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgress": {
@@ -975,6 +999,7 @@ const models: TsoaRoute.Models = {
             "completedAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
             "loyaltyTask": {"ref":"LoyaltyTask","required":true},
             "loyaltyTaskId": {"dataType":"double","required":true},
+            "type": {"ref":"TaskProgressType","required":true},
         },
         "additionalProperties": false,
     },
@@ -1747,6 +1772,7 @@ const models: TsoaRoute.Models = {
             "type": {"ref":"LoyaltyTaskType.Fulfilled","required":true},
             "description": {"dataType":"string","required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "maxAnswers": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -2384,6 +2410,7 @@ const models: TsoaRoute.Models = {
             "type": {"ref":"LoyaltyTaskType.Fulfilled"},
             "description": {"dataType":"string"},
             "answers": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"string"}},{"dataType":"enum","enums":[null]}]},
+            "maxAnswers": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -4554,6 +4581,57 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.setStatusLoyaltySuggestion.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/loyalty-project/:projectId/loyalty-task/migrate-open-quiz/:questCompletedFufilledTaskId',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController.prototype.migrateOpenQuiz)),
+
+            function LoyaltyTaskController_migrateOpenQuiz(request: any, response: any, next: any) {
+            const args = {
+                    questCompletedFufilledTaskId: {"in":"path","name":"questCompletedFufilledTaskId","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyTaskController();
+
+
+              const promise = controller.migrateOpenQuiz.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/loyalty-project/:projectId/loyalty-task/migrate-open-quiz-all',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController.prototype.migrateOpenQuizAll)),
+
+            function LoyaltyTaskController_migrateOpenQuizAll(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyTaskController();
+
+
+              const promise = controller.migrateOpenQuizAll.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
