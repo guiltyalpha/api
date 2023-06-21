@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
-import { LoyaltyTaskType } from '../../shared/types/interfaces/loyalty';
-import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../../shared/types/interfaces/loyalty/tasks';
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
 import {
   OpenQuizProgressBody,
@@ -139,11 +139,6 @@ export class TaskProgressModel {
     } as OpenQuizProgressBody;
 
     const completed = bodyItem.status === OpenQuizTypesStatus.COMPLETED;
-    console.log('taskProgress', taskProgress);
-    console.log('taskProgress', taskProgress);
-    console.log('taskProgress', taskProgress);
-    console.log('taskProgress', taskProgress);
-    console.log('taskProgress', taskProgress);
     if (!taskProgress) {
       taskProgress = await repository.save({
         investorId,
@@ -162,7 +157,6 @@ export class TaskProgressModel {
     }
 
     (taskProgress.json as OpenQuizProgressBody[]).push(bodyItem);
-    console.log('taskProgress', taskProgress.json);
     await repository.save(taskProgress);
     return { taskProgress, completed };
   }

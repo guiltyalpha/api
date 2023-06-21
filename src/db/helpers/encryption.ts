@@ -1,6 +1,6 @@
 import { ValueTransformer } from 'typeorm';
 
-import { encryptData, decryptData } from '../../shared/crypto';
+import { encryptData, decryptData } from '../helpers/crypto';
 
 export const encrypt: ValueTransformer = {
   to: (v): string | null => {

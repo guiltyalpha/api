@@ -1,7 +1,7 @@
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { loyaltyProjectModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
-import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { logger } from '../../logger';

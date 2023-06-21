@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Network } from '../../db/entity/Network';
-import { getConfig } from '../../shared/config';
+import { getConfig } from '../config';
 import { generateS3Path } from './generateS3Path';
 
 import { logger } from './logger';

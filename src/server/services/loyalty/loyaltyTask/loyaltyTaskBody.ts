@@ -10,20 +10,24 @@ import {
   TaskProgress,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
-import { AdditionalProgram, LoyaltyTaskBody, SuggestionStatus } from '../../../types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import {
-  DailyTask,
+  AdditionalProgram,
+  LoyaltyTaskBody,
+  SuggestionStatus,
+  LoyaltyTaskType,
+} from '../../../types/interfaces/loyalty';
+import {
   MentionTwitterLoyaltyTaskBody,
   MultipleSuggestionLoyaltyTaskBody,
   NFTTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
   TokenTaskBody,
+  DailyTaskBody,
+  DailyTask,
 } from '../../../types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
-import { DailyTaskBody } from '../../../../shared/types/interfaces/loyalty/tasks';
-import { LoyaltyTaskType } from '../../../../shared/types/interfaces/loyalty';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import {
@@ -308,7 +312,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
       return acc;
     }
 
-    if (new Date(subTask.endAt).getTime() >= new Date().getTime()) {
+    if (new Date(subTask.endAt).getTime() >= new Date().getTime() && !acc.length) {
       acc.push({
         ...subTask,
         status: getStatusOfSubTask(subTask),

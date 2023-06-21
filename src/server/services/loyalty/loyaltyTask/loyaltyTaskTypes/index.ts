@@ -10,7 +10,7 @@ import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
-import { LoyaltyTaskType } from '../../../../../shared/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
 import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
 import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';

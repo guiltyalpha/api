@@ -37,11 +37,11 @@ import {
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
+  LoyaltyTaskType,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
-import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody, FulfilledLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
@@ -50,7 +50,7 @@ import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
-import { QuestType } from '../../../db/types/interfaces/loyalty';
+import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 
 const log = logger(__filename);
@@ -88,14 +88,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards:
-      data.projectType === QuestType.LuckyDraw
-        ? savedProject.body.luckyDrawRewards
-        : savedProject.body.scoreboardRewards,
-    tokensAmount:
-      data.projectType === QuestType.LuckyDraw
-        ? savedProject.body.luckyDrawRewards.minTokenAmount
-        : savedProject.body.scoreboardRewards.minTokenAmount,
+    fullRewards: savedProject.body,
   };
 };
 
@@ -109,19 +102,38 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
+  const newBody: LoyaltyProjectBody =
+    loyaltyProject.projectType === QuestType.Scoreboard
+      ? {
+          ...loyaltyProject.body,
+          scoreboardRewards: {
+            ...loyaltyProject.body.scoreboardRewards,
+            minTokenAmount:
+              data.tokensAmount || data.tokensAmount === 0
+                ? data.tokensAmount
+                : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
+          },
+        }
+      : {
+          ...loyaltyProject.body,
+          luckyDrawRewards: {
+            ...loyaltyProject.body.luckyDrawRewards,
+            minTokenAmount:
+              data.tokensAmount || data.tokensAmount === 0
+                ? data.tokensAmount
+                : loyaltyProject.body.luckyDrawRewards.minTokenAmount || 0,
+            eligibleUsersCount:
+              data.eligibleUsersCount || data.eligibleUsersCount === 0
+                ? data.eligibleUsersCount
+                : loyaltyProject.body.luckyDrawRewards.eligibleUsersCount || 0,
+            luckyDrawThreshold: getLuckyDrawThreshold(loyaltyProject.loyaltyTasks || []),
+          },
+        };
+
   const updatedProject = {
     ...loyaltyProject,
     ...data,
-    body: {
-      ...loyaltyProject.body,
-      scoreboardRewards: {
-        ...loyaltyProject.body.scoreboardRewards,
-        minTokenAmount:
-          data.tokensAmount || data.tokensAmount === 0
-            ? data.tokensAmount
-            : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
-      },
-    },
+    body: newBody,
   } as LoyaltyProject;
 
   updatedProject.preview_img =
@@ -140,7 +152,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards: savedProject.body.scoreboardRewards,
+    fullRewards: savedProject.body,
   };
 };
 
@@ -199,7 +211,7 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
     shortDescription: loyaltyProject.shortDescription,
     projectDescription: loyaltyProject.projectDescription,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
-    fullRewards: getRewardByProject(loyaltyProject),
+    fullRewards: loyaltyProject.body,
   };
 };
 
@@ -341,7 +353,7 @@ export const getLoyaltyProject = async (
     };
 
     if (full) {
-      response.fullRewards = getRewardByProject(loyaltyProject);
+      response.fullRewards = loyaltyProject.body;
     }
 
     return response;
@@ -615,15 +627,21 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
   };
   const reward = getRewardByProject(loyaltyProject);
 
+  const rewardsBody = loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)];
+
   if (reward.minTokenAmount > 0) {
     rewards.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
-      amount: reward.minTokenAmount,
+      amount:
+        reward.minTokenAmount *
+        (loyaltyProject.projectType === QuestType.Scoreboard
+          ? 1
+          : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
       logo: null,
     });
   }
 
-  loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)].rewards.forEach((reward) => {
+  rewardsBody.rewards.forEach((reward) => {
     if (reward.whitelisting === true) {
       rewards.whitelisting = true;
     }
@@ -635,7 +653,11 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
-          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
+          amount:
+            tokenAmountReward.amount *
+            (loyaltyProject.projectType === QuestType.Scoreboard
+              ? reward.endPlace - reward.startPlace + 1
+              : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
           logo: tokenAmountReward.token.logo || null,
         });
       }
@@ -821,3 +843,16 @@ export function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
+
+const getLuckyDrawThreshold = (loyaltyTasks: LoyaltyTask[]) =>
+  loyaltyTasks.reduce((acc, item) => {
+    if (item.type === LoyaltyTaskType.Daily && (item.body as DailyTaskBody).subTasks) {
+      const taskBody = item.body as DailyTaskBody;
+      const points = taskBody.subTasks.reduce((subTaskAcc, subTask) => subTaskAcc + subTask.points, 0);
+      acc += points;
+    } else {
+      acc += item.points;
+    }
+
+    return acc;
+  }, 0);

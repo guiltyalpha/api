@@ -1,5 +1,5 @@
 import { Column, JoinColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, OneToMany } from 'typeorm';
-import { CompletedLoyaltyTasks } from '../../shared/types/interfaces/loyalty';
+import { CompletedLoyaltyTasks } from '../types/interfaces/loyalty';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
 import { Suggestion } from './Suggestion';

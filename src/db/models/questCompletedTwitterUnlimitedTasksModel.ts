@@ -1,5 +1,5 @@
 import { getRepository, In, Raw } from 'typeorm';
-import { TweetStatsTypeEnum } from '../../shared/types/interfaces';
+import { TweetStatsTypeEnum } from '../types/interfaces';
 import { QuestCompletedTwitterUnlimitedTasks } from '../entity';
 
 interface CreateQuestCompletedTwitterUnlimitedTasks {

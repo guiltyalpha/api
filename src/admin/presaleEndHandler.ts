@@ -5,7 +5,7 @@ import { Participation } from '../db/entity/Participation';
 import { Project } from '../db/entity/Project';
 import { Sale } from '../db/entity/Sale';
 import { getChain } from './services/chainId';
-import { callProjectContract, ContractMethod } from '../shared/services/contract';
+import { callProjectContract, ContractMethod } from './services/contract';
 import { WalletUser } from '../db/entity';
 
 export const handleFinishedSale = async (saleId: number) => {

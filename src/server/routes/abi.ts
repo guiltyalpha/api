@@ -1,9 +1,9 @@
 import express from 'express';
-import { AGABI721 } from '../../shared/contactsData/AGABI721';
-import { AGABI20 } from '../../shared/contactsData/AGABI20';
+import { AGABI721 } from '../config/contractsData/AGABI721';
+import { AGABI20 } from '../config/contractsData/AGABI20';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
-import { projectCurrencyABI } from '../../shared/projectCurrencyABI';
+import { projectCurrencyABI } from '../config/projectCurrencyABI';
 
 export const abiFunctions = express.Router();
 

@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { TweetStatsTypeEnum } from '../../shared/types/interfaces';
+import { TweetStatsTypeEnum } from '../types/interfaces';
 import { CheckedTwitterUsers, CheckedTwitterUsersStatsHistory } from '../entity';
 
 interface CreateCheckedTwitterUsersStatsHistory {

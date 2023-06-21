@@ -132,7 +132,7 @@ class TwitterApiRequests {
             }));
             resolve(timeline);
           } catch (e) {
-            console.log(`Failed while doing fetchTimeline: ${e}`)
+            console.log(`Failed while doing fetchTimeline: ${e}`);
           }
         },
       );

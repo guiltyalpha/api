@@ -85,6 +85,10 @@ export class UpdateLoyaltyProjectDto {
   tokensAmount?: number;
 
   @IsOptional()
+  @IsNumber()
+  eligibleUsersCount?: number;
+
+  @IsOptional()
   @IsEnum(QuestType)
   projectType?: QuestType;
 }
