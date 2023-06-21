@@ -80,7 +80,7 @@ export class TaskProgress {
   @Column({
     type: 'enum',
     enum: TaskProgressType,
-    nullable: false,
+    nullable: true,
   })
   type: TaskProgressType;
 }
