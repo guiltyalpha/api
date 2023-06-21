@@ -4,6 +4,7 @@ import { twitterApiRequests } from '../apis/twitterApiRequests';
 import { logger } from '../../services/logger';
 import axios from 'axios';
 import { getConfig } from '../../config';
+import { twitterUserModel } from '../../../db/models/twitterUserModel';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();
@@ -47,19 +48,20 @@ class TwitterApiService {
     }
   }
 
-  async fetchMentions(investorId: number) {
-    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
+  async fetchMentions(investorId) {
     try {
-      const result = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId);
-      return result
-        .filter((aTweet) => aTweet.entities.user_mentions.length > 0 && !aTweet.retweeted)
-        .map((aTweet) => {
-          return {
-            tweetId: aTweet.id_str,
-            mentionedAt: aTweet.created_at,
-            mentionTwitterUserIds: aTweet.entities.user_mentions.map((anUser) => anUser.id_str),
-          };
-        });
+      const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+      const apiUrl = `https://api.scraperapi.com/structured/twitter/v2/search?api_key=${SCRAPERAPI_KEY}&query=${twitterUser.twitterUsername}`;
+      const response = await axios.get(apiUrl);
+
+      const scraperApiData = response.data.tweets;
+      return scraperApiData
+        .filter((aTweet) => aTweet.user_mentions && aTweet.user_mentions.length > 0 && !aTweet.retweeted)
+        .map((aTweet) => ({
+          tweetId: aTweet.tweet_id,
+          mentionedAt: aTweet.date,
+          mentionTwitterUserIds: aTweet.user_mentions.map((anUser) => anUser.user_id),
+        }));
     } catch (error) {
       log.error(error, 'Error twitter api get mentions');
       throw error;
@@ -78,15 +80,18 @@ class TwitterApiService {
   }
 
   async fetchQuotReTweets(investorId: number, tweetId: string) {
-    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
     try {
-      const result = await twitterApiRequests.fetchTimeline(oauthAccessToken, oauthAccessTokenSecret, twitterId);
-      return result
-        .filter((aRecord) => !!aRecord.quoted_status_id_str && aRecord.quoted_status_id_str === tweetId)
+      const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+      const apiUrl = `https://api.scraperapi.com/structured/twitter/v2/search?api_key=${SCRAPERAPI_KEY}&query=${twitterUser.twitterUsername}`;
+      const response = await axios.get(apiUrl);
+      const scraperApiData = response.data.tweets;
+
+      return scraperApiData
+        .filter((aRecord) => !!aRecord.quoted_tweet && aRecord.quoted_tweet.tweet_id === tweetId)
         .map((aRecord) => {
           return {
-            createdAt: new Date(aRecord.created_at),
-            tweetId: aRecord.id_str,
+            createdAt: new Date(aRecord.date),
+            tweetId: aRecord.tweet_id,
           };
         });
     } catch (error) {

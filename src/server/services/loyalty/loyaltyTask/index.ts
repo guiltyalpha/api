@@ -64,7 +64,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
         result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
 
         if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
-          // await enqueueMessage(investorId, loyaltyTaskId);
+          await enqueueMessage(investorId, loyaltyTaskId);
         }
       }
     } catch (e) {
