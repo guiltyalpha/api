@@ -1,7 +1,6 @@
 import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
 import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
-import { isMentionTwitterLoyaltyTask } from './mentionTwitterLoyaltyTask';
-import { isReTweetQuoteTwitterLoyaltyTask, isReTweetTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
+import { isReTweetTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
 import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
@@ -18,6 +17,7 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
+import { isMentionTwitterLoyaltyTask, isReTweetQuoteTwitterLoyaltyTask } from '../../../apis/scraper';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -47,16 +47,13 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = true;
       break;
     case LoyaltyTaskType.MentionTwitter:
-      // status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
-      // code bellow should be removed
-      status = true;
+      status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetTwitter:
       status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      // status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
-      // code bellow should be removed
+      status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
       status = true;
       break;
     case LoyaltyTaskType.TweetTwitter:
