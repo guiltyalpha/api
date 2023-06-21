@@ -2,13 +2,15 @@ import { QuestCompletedTwitterUnlimitedTasks } from '../../../db/entity';
 import { pullMessage, sendMessage } from '../../../db/helpers/rabbitmq';
 import { questProgressModel } from '../../../db/models';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { Logger } from '../../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 export const handleMessageFromTwitterService = async () => {
   const message = await pullMessage();
 
-  if (!message) {
-    console.log('nothing to consume from twitter service');
-  } else {
+  dataDogLogger.info({ originalUrl: 'handleMessageFromTwitterService' }, { ...message });
+
+  if (message) {
     const previousCompletedTwitterTask = await questCompletedTwitterUnlimitedTasksModel.getOneByLoyaltyTaskId(
       message.taskId,
       message.investorId,
@@ -19,7 +21,7 @@ export const handleMessageFromTwitterService = async () => {
       message.taskId,
       message.investorId,
       {
-        unlimitedEarnedPoints: message.score + (message.pointsForBaseTask ? message.pointsForBaseTask : 5),
+        unlimitedEarnedPoints: message.score,
         unlimitedLikesCount: message.likesCount,
         unlimitedReTweetsCount: message.reTweetCount,
       },

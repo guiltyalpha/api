@@ -270,6 +270,15 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "GameSession": {
+        "dataType": "refObject",
+        "properties": {
+            "sessionId": {"dataType":"double","required":true},
+            "creationTime": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Candidate": {
         "dataType": "refObject",
         "properties": {
@@ -294,6 +303,7 @@ const models: TsoaRoute.Models = {
             "id": {"dataType":"double","required":true},
             "analytics_id": {"dataType":"string","required":true},
             "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "gamesSessions": {"dataType":"array","array":{"dataType":"refObject","ref":"GameSession"},"required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "updatedAt": {"dataType":"datetime","required":true},
             "candidate": {"dataType":"array","array":{"dataType":"refObject","ref":"Candidate"}},
@@ -360,12 +370,32 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ScoreboardRewards": {
+        "dataType": "refObject",
+        "properties": {
+            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
+            "minTokenAmount": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LuckyDrawRewards": {
+        "dataType": "refObject",
+        "properties": {
+            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
+            "minTokenAmount": {"dataType":"double","required":true},
+            "eligibleUsersCount": {"dataType":"double","required":true},
+            "luckyDrawThreshold": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyProjectBody": {
         "dataType": "refObject",
         "properties": {
             "minTokenAmount": {"dataType":"double"},
-            "scoreboardRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
-            "luckyDrawRewards": {"dataType":"nestedObjectLiteral","nestedProperties":{"luckyDrawThreshold":{"dataType":"double","required":true},"eligibleUsersCount":{"dataType":"double","required":true},"minTokenAmount":{"dataType":"double","required":true},"rewards":{"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true}},"required":true},
+            "scoreboardRewards": {"ref":"ScoreboardRewards","required":true},
+            "luckyDrawRewards": {"ref":"LuckyDrawRewards","required":true},
         },
         "additionalProperties": false,
     },
@@ -664,6 +694,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "description": {"dataType":"string","required":true},
             "subTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"DailyTask"},"required":true},
+            "total": {"dataType":"double"},
         },
         "additionalProperties": false,
     },

@@ -692,6 +692,24 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"GameSession": {
+				"properties": {
+					"sessionId": {
+						"type": "number",
+						"format": "double"
+					},
+					"creationTime": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"sessionId",
+					"creationTime"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"Candidate": {
 				"properties": {
 					"id": {
@@ -760,6 +778,12 @@
 					"username": {
 						"type": "string",
 						"nullable": true
+					},
+					"gamesSessions": {
+						"items": {
+							"$ref": "#/components/schemas/GameSession"
+						},
+						"type": "array"
 					},
 					"createdAt": {
 						"type": "string",
@@ -860,6 +884,7 @@
 					"id",
 					"analytics_id",
 					"username",
+					"gamesSessions",
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
@@ -998,6 +1023,56 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ScoreboardRewards": {
+				"properties": {
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						},
+						"type": "array"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"rewards",
+					"minTokenAmount"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LuckyDrawRewards": {
+				"properties": {
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						},
+						"type": "array"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"eligibleUsersCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"luckyDrawThreshold": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"rewards",
+					"minTokenAmount",
+					"eligibleUsersCount",
+					"luckyDrawThreshold"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyProjectBody": {
 				"properties": {
 					"minTokenAmount": {
@@ -1005,52 +1080,10 @@
 						"format": "double"
 					},
 					"scoreboardRewards": {
-						"properties": {
-							"minTokenAmount": {
-								"type": "number",
-								"format": "double"
-							},
-							"rewards": {
-								"items": {
-									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-								},
-								"type": "array"
-							}
-						},
-						"required": [
-							"minTokenAmount",
-							"rewards"
-						],
-						"type": "object"
+						"$ref": "#/components/schemas/ScoreboardRewards"
 					},
 					"luckyDrawRewards": {
-						"properties": {
-							"luckyDrawThreshold": {
-								"type": "number",
-								"format": "double"
-							},
-							"eligibleUsersCount": {
-								"type": "number",
-								"format": "double"
-							},
-							"minTokenAmount": {
-								"type": "number",
-								"format": "double"
-							},
-							"rewards": {
-								"items": {
-									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-								},
-								"type": "array"
-							}
-						},
-						"required": [
-							"luckyDrawThreshold",
-							"eligibleUsersCount",
-							"minTokenAmount",
-							"rewards"
-						],
-						"type": "object"
+						"$ref": "#/components/schemas/LuckyDrawRewards"
 					}
 				},
 				"required": [
@@ -1729,6 +1762,10 @@
 							"$ref": "#/components/schemas/DailyTask"
 						},
 						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -10557,23 +10594,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"properties": {
-										"minTokenAmount": {
-											"type": "number",
-											"format": "double"
-										},
-										"rewards": {
-											"items": {
-												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-											},
-											"type": "array"
-										}
-									},
-									"required": [
-										"minTokenAmount",
-										"rewards"
-									],
-									"type": "object"
+									"$ref": "#/components/schemas/ScoreboardRewards"
 								}
 							}
 						}
