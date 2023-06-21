@@ -7,7 +7,7 @@ export class AddTypeColumnToTaskProgressTableEndEnum1687283504038 implements Mig
     await queryRunner.query(
       `CREATE TYPE "public"."task_progress_type_enum" AS ENUM('daily', 'openQuiz', 'customWebhook')`,
     );
-    await queryRunner.query(`ALTER TABLE "task_progress" ADD "type" "public"."task_progress_type_enum" NOT NULL`);
+    await queryRunner.query(`ALTER TABLE "task_progress" ADD "type" "public"."task_progress_type_enum"`);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
