@@ -79,13 +79,17 @@ export const saveTaskProgress = async (
 export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   if (loyaltyTask.type === LoyaltyTaskType.Fulfilled) {
     const taskBody = loyaltyTask.body as FulfilledLoyaltyTaskBody;
-    let body = '';
+    let body: any = {
+      answer: requestBody.answer,
+    };
     const isValid = taskBody.answers.map((a) => a.toLowerCase()).includes(requestBody.answer.toLowerCase());
     if (!isValid) {
-      console.log('taskProgress.json.length', taskProgress.json.length);
-      console.log('taskProgress.json.length', taskProgress.json);
       const attemptsLeftNumber = taskBody.maxAnswers - taskProgress.json.length;
-      body = `Answer is incorrect. You have ${attemptsLeftNumber} attempts left.`;
+      body = {
+        ...body,
+        completed: false,
+        attemptsLeftNumber,
+      };
     }
 
     return {

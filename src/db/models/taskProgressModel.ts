@@ -154,6 +154,7 @@ export class TaskProgressModel {
 
     if (completed) {
       taskProgress.earnedPoints += loyaltyTask.points;
+      taskProgress.completedAt = new Date();
     }
 
     (taskProgress.json as OpenQuizProgressBody[]).push(bodyItem);
