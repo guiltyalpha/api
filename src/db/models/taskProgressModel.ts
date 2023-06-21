@@ -4,11 +4,8 @@ import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProg
 import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
-import {
-  OpenQuizProgressBody,
-  OpenQuizTypesStatus,
-} from '../../server/types/interfaces/loyalty/taskProgress/taskProgress.types';
 import { TaskProgressType } from '../types/interfaces/taskProgress';
+import { OpenQuizProgressBody, OpenQuizTypesStatus } from '../types/interfaces/taskProgress/openQuizProgressBody';
 
 export interface IUpdateOrCreateOpenQuizTaskProgress {
   taskProgress: TaskProgress;
