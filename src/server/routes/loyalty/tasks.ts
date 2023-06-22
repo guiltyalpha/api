@@ -8,6 +8,7 @@ import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardin
 
 const { APP_SECRET } = getConfig();
 import { Logger } from '../../helpers/dataDogLogger';
+import { imageUpload } from '../../middlewares/imageUpload';
 const dataDogLogger = new Logger();
 
 export const loyaltyTasks = Router();
@@ -24,7 +25,7 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
   }
 });
 
-loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, async (req, res, next) => {
+loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, imageUpload, async (req, res, next) => {
   try {
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
 
