@@ -1,6 +1,5 @@
 import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
 import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
-import { isReTweetTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
 import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
@@ -17,7 +16,11 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
-import { isMentionTwitterLoyaltyTask, isReTweetQuoteTwitterLoyaltyTask } from '../../../apis/scraper';
+import {
+  isMentionTwitterLoyaltyTask,
+  isReTweetTwitterLoyaltyTask,
+  isReTweetQuoteTwitterLoyaltyTask,
+} from '../../../apis/scraper';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
