@@ -25,8 +25,8 @@ import {
   ValueHolderTaskBody,
   NativeHolderTaskBody,
   CustomWebhookTaskBody,
-  DEXTaskBody,
-} from './tasks';
+  DEXTaskBody, ImageUploadTaskBody
+} from "./tasks";
 import { IPagination } from '../common/common.types';
 import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
 
@@ -59,6 +59,7 @@ export enum LoyaltyTaskType {
   Daily = 'daily',
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
+  ImageUpload = 'imageUpload',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -419,4 +420,5 @@ export type LoyaltyTaskBody =
   | NativeHolderTaskBody
   | DailyTaskBody
   | CustomWebhookTaskBody
-  | DEXTaskBody;
+  | DEXTaskBody
+  | ImageUploadTaskBody;

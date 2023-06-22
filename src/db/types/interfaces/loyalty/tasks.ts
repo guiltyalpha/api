@@ -204,3 +204,7 @@ export interface CustomWebhookTaskBody {
   description: string;
   webhookDetails: webhookDetails;
 }
+
+export interface ImageUploadTaskBody {
+  description: string;
+}

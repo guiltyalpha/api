@@ -193,3 +193,7 @@ export interface DEXTaskBody {
   chainId: Networks;
   methodAbi: any[];
 }
+
+export interface ImageUploadTaskBody {
+  description: string;
+}

@@ -1129,7 +1129,8 @@
 					"nativeHolder",
 					"daily",
 					"customWebhook",
-					"dexLiquidityProvider"
+					"dexLiquidityProvider",
+					"imageUpload"
 				],
 				"type": "string"
 			},
@@ -1166,17 +1167,12 @@
 							"type": "string"
 						},
 						"type": "array"
-					},
-					"maxAnswers": {
-						"type": "number",
-						"format": "double"
 					}
 				},
 				"required": [
 					"description",
 					"answers",
-					"languages",
-					"maxAnswers"
+					"languages"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1897,6 +1893,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ImageUploadTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1976,6 +1984,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CustomWebhookTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/ImageUploadTaskBody"
 					}
 				]
 			},
@@ -2796,6 +2807,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ImageUploadTaskProgressBody": {
+				"properties": {
+					"imgSrc": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"imgSrc"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TaskProgressBody": {
 				"anyOf": [
 					{
@@ -2809,6 +2832,9 @@
 							"$ref": "#/components/schemas/OpenQuizProgressBody"
 						},
 						"type": "array"
+					},
+					{
+						"$ref": "#/components/schemas/ImageUploadTaskProgressBody"
 					}
 				]
 			},
@@ -2816,7 +2842,8 @@
 				"enum": [
 					"daily",
 					"openQuiz",
-					"customWebhook"
+					"customWebhook",
+					"imageUpload"
 				],
 				"type": "string"
 			},
@@ -6357,6 +6384,53 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.ImageUpload": {
+				"enum": [
+					"imageUpload"
+				],
+				"type": "string"
+			},
+			"CreateImageUploadTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ImageUpload"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6442,6 +6516,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateDEXLiquidityProviderTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateImageUploadTaskDTO"
 					}
 				]
 			},
@@ -7866,6 +7943,41 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UploadImageUploadTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ImageUpload"
+					}
+				},
+				"required": [
+					"description",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7951,6 +8063,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
 					}
 				]
 			},
