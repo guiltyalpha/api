@@ -1,4 +1,3 @@
-// File upload settings
 import multer from 'multer';
 import * as path from 'path';
 
@@ -19,4 +18,4 @@ export const imageUpload = multer({
   limits: {
     fileSize: FILE_SIZE,
   },
-}).single('file'); // 'file' is the form input field name
+}).single('file');
