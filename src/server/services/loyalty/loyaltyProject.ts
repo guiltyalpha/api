@@ -605,6 +605,17 @@ function getStatus(
     return LoyaltyTaskStatus.Active;
   }
 
+  if (task.type === LoyaltyTaskType.ImageUpload) {
+    if (taskProgress) {
+      if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
+      return LoyaltyTaskStatus.Active;
+    }
+
+    if (task.endAt && new Date().getTime() >= new Date(task.endAt).getTime()) return LoyaltyTaskStatus.Expired;
+
+    return LoyaltyTaskStatus.Active;
+  }
+
   if (completedTask) {
     if ('unlimitedEndAt' in completedTask && completedTask.unlimitedEndAt) {
       if (NOW > new Date(completedTask.unlimitedEndAt)) return LoyaltyTaskStatus.Done;
