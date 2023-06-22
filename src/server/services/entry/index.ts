@@ -8,7 +8,7 @@ import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
 import { BadRequestError, BadRequestTypes, ForbiddenError } from '../../errors';
-import { investorModel } from '../../../db/models';
+import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
 import { loginEmailEntryService, registrationEmailEntryService } from './emailEntryService';
