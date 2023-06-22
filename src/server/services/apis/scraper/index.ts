@@ -6,6 +6,7 @@ import { LoyaltyTask } from '../../../../db/entity';
 import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
+  ReTweetTwitterLoyaltyTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 import { twitterUserModel } from '../../../../db/models/twitterUserModel';
 
@@ -51,5 +52,25 @@ export async function isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask: 
     }
   }
 
+  return false;
+}
+
+export async function isReTweetTwitterLoyaltyTask(investorId: number, loyaltyTask: LoyaltyTask) {
+  const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+  const loyaltyTaskBody = loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody;
+  const taskStartAt = loyaltyTask.startAt || loyaltyTask.loyaltyProject.startAt;
+
+  const { data } = await axios({
+    headers: { 'Content-Type': 'application/json' },
+    method: 'GET',
+    url: `https://api.scraperapi.com/structured/twitter/v2/tweets?api_key=${SCRAPERAPI_KEY}&user_id=${twitterUser.twitterId}`,
+  });
+
+  data.tweets = data.tweets.filter((tweet) => new Date(tweet.date) > taskStartAt);
+  for (const tweet of data.tweets) {
+    if (tweet.retweeted_tweet && tweet.retweeted_tweet.tweet_id == loyaltyTaskBody.tweetId) {
+      return true;
+    }
+  }
   return false;
 }
