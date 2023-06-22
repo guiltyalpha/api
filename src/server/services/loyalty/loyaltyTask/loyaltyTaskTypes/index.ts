@@ -1,5 +1,5 @@
 import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
-import { isReTweetTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
+import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
 import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
@@ -15,8 +15,12 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
-import { isMentionTwitterLoyaltyTask, isReTweetQuoteTwitterLoyaltyTask } from '../../../apis/scraper';
-import { LoyaltyTaskType } from '../../../../../db/types/interfaces/loyalty';
+import {
+  isMentionTwitterLoyaltyTask,
+  isReTweetTwitterLoyaltyTask,
+  isReTweetQuoteTwitterLoyaltyTask,
+} from '../../../apis/scraper';
+import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { isImageUploadLoyaltyTask } from './imageUploadLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
