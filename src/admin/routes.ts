@@ -407,7 +407,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskType": {
         "dataType": "refEnum",
-        "enums": ["visitLink","medium","referralLink","fulfilled","suggestion","multipleSuggestion","email","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","reTweetQuoteTwitter","checkSpaceTwitter","joinDiscord","roleDiscord","partner","joinTelegram","signUp","watchVideo","completedOnboarding","token","nft","blockchainUser","valueHolder","nativeHolder","daily","customWebhook","dexLiquidityProvider"],
+        "enums": ["visitLink","medium","referralLink","fulfilled","suggestion","multipleSuggestion","email","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","reTweetQuoteTwitter","checkSpaceTwitter","joinDiscord","roleDiscord","partner","joinTelegram","signUp","watchVideo","completedOnboarding","token","nft","blockchainUser","valueHolder","nativeHolder","daily","customWebhook","dexLiquidityProvider","imageUpload"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "VisitLinkLoyaltyTaskBody": {
@@ -425,7 +425,6 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
-            "maxAnswers": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -714,9 +713,17 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ImageUploadTaskBody": {
+        "dataType": "refObject",
+        "properties": {
+            "description": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"FulfilledLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetQuoteTwitterLoyaltyTaskBody"},{"ref":"CheckSpaceTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"MultipleSuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"},{"ref":"PartnerLoyaltyTaskBody"},{"ref":"JoinTelegramLoyaltyTaskBody"},{"ref":"SignUpLoyaltyTaskBody"},{"ref":"WatchVideoLoyaltyTaskBody"},{"ref":"CompleteOnboardingLoyaltyTaskBody"},{"ref":"TokenTaskBody"},{"ref":"NFTTaskBody"},{"ref":"BlockchainUserTaskBody"},{"ref":"ValueHolderTaskBody"},{"ref":"NativeHolderTaskBody"},{"ref":"DailyTaskBody"},{"ref":"CustomWebhookTaskBody"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"FulfilledLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetQuoteTwitterLoyaltyTaskBody"},{"ref":"CheckSpaceTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"MultipleSuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"},{"ref":"PartnerLoyaltyTaskBody"},{"ref":"JoinTelegramLoyaltyTaskBody"},{"ref":"SignUpLoyaltyTaskBody"},{"ref":"WatchVideoLoyaltyTaskBody"},{"ref":"CompleteOnboardingLoyaltyTaskBody"},{"ref":"TokenTaskBody"},{"ref":"NFTTaskBody"},{"ref":"BlockchainUserTaskBody"},{"ref":"ValueHolderTaskBody"},{"ref":"NativeHolderTaskBody"},{"ref":"DailyTaskBody"},{"ref":"CustomWebhookTaskBody"},{"ref":"ImageUploadTaskBody"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyProject": {
@@ -971,14 +978,22 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ImageUploadTaskProgressBody": {
+        "dataType": "refObject",
+        "properties": {
+            "imgSrc": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"OpenQuizProgressBody"}}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"OpenQuizProgressBody"}},{"ref":"ImageUploadTaskProgressBody"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressType": {
         "dataType": "refEnum",
-        "enums": ["daily","openQuiz","customWebhook"],
+        "enums": ["daily","openQuiz","customWebhook","imageUpload"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgress": {
@@ -2238,9 +2253,28 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.ImageUpload": {
+        "dataType": "refEnum",
+        "enums": ["imageUpload"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateImageUploadTaskDTO": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"string","required":true},
+            "type": {"ref":"LoyaltyTaskType.ImageUpload","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateLoyaltyTaskDto": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"CreateBlockchainUserLoyaltyTaskDto"},{"ref":"CreateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"CreateCompletedOnboardingLoyaltyTaskDto"},{"ref":"CreateEmailLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateJoinTelegramLoyaltyTaskDto"},{"ref":"CreateMediumLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateMultipleSuggestionLoyaltyTaskDto"},{"ref":"CreateNativeHolderLoyaltyTaskDto"},{"ref":"CreateNFTLoyaltyTaskDto"},{"ref":"CreatePartnerLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"},{"ref":"CreateSignUpLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateTokenLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateValueHolderLoyaltyTaskDto"},{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateWatchVideoLoyaltyTaskDto"},{"ref":"CreateDailyTasksDto"},{"ref":"CreateCustomWebhookTaskDto"},{"ref":"CreateDEXLiquidityProviderTaskDTO"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"CreateBlockchainUserLoyaltyTaskDto"},{"ref":"CreateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"CreateCompletedOnboardingLoyaltyTaskDto"},{"ref":"CreateEmailLoyaltyTaskDto"},{"ref":"CreateFollowTwitterLoyaltyTaskDto"},{"ref":"CreateFulfilledLoyaltyTaskDto"},{"ref":"CreateJoinDiscordLoyaltyTaskDto"},{"ref":"CreateJoinTelegramLoyaltyTaskDto"},{"ref":"CreateMediumLoyaltyTaskDto"},{"ref":"CreateMentionTwitterLoyaltyTaskDto"},{"ref":"CreateMultipleSuggestionLoyaltyTaskDto"},{"ref":"CreateNativeHolderLoyaltyTaskDto"},{"ref":"CreateNFTLoyaltyTaskDto"},{"ref":"CreatePartnerLoyaltyTaskDto"},{"ref":"CreateReferralLinkLoyaltyTaskDto"},{"ref":"CreateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"CreateReTweetTwitterLoyaltyTaskDto"},{"ref":"CreateRoleDiscordLoyaltyTaskDto"},{"ref":"CreateSignUpLoyaltyTaskDto"},{"ref":"CreateSuggestionLoyaltyTaskDto"},{"ref":"CreateTokenLoyaltyTaskDto"},{"ref":"CreateTweetTwitterLoyaltyTaskDto"},{"ref":"CreateValueHolderLoyaltyTaskDto"},{"ref":"CreateVisitLinkLoyaltyTaskDto"},{"ref":"CreateWatchVideoLoyaltyTaskDto"},{"ref":"CreateDailyTasksDto"},{"ref":"CreateCustomWebhookTaskDto"},{"ref":"CreateDEXLiquidityProviderTaskDTO"},{"ref":"CreateImageUploadTaskDTO"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokenAmount": {
@@ -2751,9 +2785,22 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UploadImageUploadTaskDTO": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "points": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"string","required":true},
+            "type": {"ref":"LoyaltyTaskType.ImageUpload","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "UpdateLoyaltyTaskDto": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"UpdateBlockchainUserLoyaltyTaskDto"},{"ref":"UpdateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"UpdateCompletedOnboardingLoyaltyTaskDto"},{"ref":"UpdateEmailLoyaltyTaskDto"},{"ref":"UpdateFollowTwitterLoyaltyTaskDto"},{"ref":"UpdateFulfilledLoyaltyTaskDto"},{"ref":"UpdateJoinDiscordLoyaltyTaskDto"},{"ref":"UpdateJoinTelegramLoyaltyTaskDto"},{"ref":"UpdateMediumLoyaltyTaskDto"},{"ref":"UpdateMentionTwitterLoyaltyTaskDto"},{"ref":"UpdateMultipleSuggestionLoyaltyTaskDto"},{"ref":"UpdateNativeHolderLoyaltyTaskDto"},{"ref":"UpdateNFTLoyaltyTaskDto"},{"ref":"UpdatePartnerLoyaltyTaskDto"},{"ref":"UpdateReferralLinkLoyaltyTaskDto"},{"ref":"UpdateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateRoleDiscordLoyaltyTaskDto"},{"ref":"UpdateSignUpLoyaltyTaskDto"},{"ref":"UpdateSuggestionLoyaltyTaskDto"},{"ref":"UpdateTokenLoyaltyTaskDto"},{"ref":"UpdateTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateValueHolderLoyaltyTaskDto"},{"ref":"UpdateVisitLinkLoyaltyTaskDto"},{"ref":"UpdateWatchVideoLoyaltyTaskDto"},{"ref":"UpdateDailyTasksDto"},{"ref":"UpdateCustomWebhookTaskDto"},{"ref":"UpdateDEXLiquidityProviderTaskDTO"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"UpdateBlockchainUserLoyaltyTaskDto"},{"ref":"UpdateCheckSpaceTwitterLoyaltyTaskDto"},{"ref":"UpdateCompletedOnboardingLoyaltyTaskDto"},{"ref":"UpdateEmailLoyaltyTaskDto"},{"ref":"UpdateFollowTwitterLoyaltyTaskDto"},{"ref":"UpdateFulfilledLoyaltyTaskDto"},{"ref":"UpdateJoinDiscordLoyaltyTaskDto"},{"ref":"UpdateJoinTelegramLoyaltyTaskDto"},{"ref":"UpdateMediumLoyaltyTaskDto"},{"ref":"UpdateMentionTwitterLoyaltyTaskDto"},{"ref":"UpdateMultipleSuggestionLoyaltyTaskDto"},{"ref":"UpdateNativeHolderLoyaltyTaskDto"},{"ref":"UpdateNFTLoyaltyTaskDto"},{"ref":"UpdatePartnerLoyaltyTaskDto"},{"ref":"UpdateReferralLinkLoyaltyTaskDto"},{"ref":"UpdateReTweetQuoteTwitterLoyaltyTaskDto"},{"ref":"UpdateReTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateRoleDiscordLoyaltyTaskDto"},{"ref":"UpdateSignUpLoyaltyTaskDto"},{"ref":"UpdateSuggestionLoyaltyTaskDto"},{"ref":"UpdateTokenLoyaltyTaskDto"},{"ref":"UpdateTweetTwitterLoyaltyTaskDto"},{"ref":"UpdateValueHolderLoyaltyTaskDto"},{"ref":"UpdateVisitLinkLoyaltyTaskDto"},{"ref":"UpdateWatchVideoLoyaltyTaskDto"},{"ref":"UpdateDailyTasksDto"},{"ref":"UpdateCustomWebhookTaskDto"},{"ref":"UpdateDEXLiquidityProviderTaskDTO"},{"ref":"UploadImageUploadTaskDTO"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreatePartnerProjectDto": {

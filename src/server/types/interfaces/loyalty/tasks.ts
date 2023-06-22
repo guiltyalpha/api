@@ -210,3 +210,7 @@ export interface DEXTaskBody {
   chainId: Networks;
   methodAbi: string[];
 }
+
+export interface ImageUploadTaskBody {
+  description: string;
+}

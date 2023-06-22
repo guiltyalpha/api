@@ -52,6 +52,7 @@ import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
 import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
+import { OpenQuizProgressBody } from '../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 
 const log = logger(__filename);
 
@@ -594,7 +595,7 @@ function getStatus(
   if (task.type === LoyaltyTaskType.Fulfilled) {
     if (taskProgress) {
       if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
-      return (task.body as FulfilledLoyaltyTaskBody).maxAnswers > taskProgress.json.length
+      return (task.body as FulfilledLoyaltyTaskBody).maxAnswers > (taskProgress.json as OpenQuizProgressBody[]).length
         ? LoyaltyTaskStatus.Active
         : LoyaltyTaskStatus.Expired;
     }

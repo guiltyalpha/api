@@ -24,8 +24,8 @@ import {
   ValueHolderTaskBody,
   NativeHolderTaskBody,
   DailyTaskBody,
-  CustomWebhookTaskBody,
-} from './tasks';
+  CustomWebhookTaskBody, ImageUploadTaskBody
+} from "./tasks";
 
 export enum LoyaltyTaskStatus {
   Active = 'active',
@@ -133,6 +133,7 @@ export enum LoyaltyTaskType {
   Daily = 'daily',
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
+  ImageUpload = 'imageUpload',
 }
 
 export type LoyaltyTaskBody =
@@ -161,7 +162,8 @@ export type LoyaltyTaskBody =
   | ValueHolderTaskBody
   | NativeHolderTaskBody
   | DailyTaskBody
-  | CustomWebhookTaskBody;
+  | CustomWebhookTaskBody
+  | ImageUploadTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;

@@ -1,5 +1,4 @@
 import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
-import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
 import { isReTweetTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
 import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
@@ -9,7 +8,6 @@ import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
-import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
 import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
 import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
@@ -18,6 +16,8 @@ import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
 import { isMentionTwitterLoyaltyTask, isReTweetQuoteTwitterLoyaltyTask } from '../../../apis/scraper';
+import { LoyaltyTaskType } from '../../../../../db/types/interfaces/loyalty';
+import { isImageUploadLoyaltyTask } from './imageUploadLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -95,6 +95,9 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       break;
     case LoyaltyTaskType.DEXLiquidityProvider:
       status = await isDEXLoyaltyTaskLiquidityProvider(requestedBody.wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ImageUpload:
+      status = isImageUploadLoyaltyTask(requestedBody);
       break;
   }
   return status;
