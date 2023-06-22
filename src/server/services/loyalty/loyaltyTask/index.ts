@@ -16,6 +16,8 @@ import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { Logger } from '../../../helpers';
+const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
 
@@ -192,6 +194,7 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       },
     };
 
+    dataDogLogger.info('enqueueMessage', { ...message, completedTask });
     await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
     return true;
   } else {
