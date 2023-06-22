@@ -21,7 +21,6 @@ import {
   isReTweetQuoteTwitterLoyaltyTask,
 } from '../../../apis/scraper';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
-import { isImageUploadLoyaltyTask } from './imageUploadLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -101,7 +100,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isDEXLoyaltyTaskLiquidityProvider(requestedBody.wallet, loyaltyTask);
       break;
     case LoyaltyTaskType.ImageUpload:
-      status = isImageUploadLoyaltyTask(requestedBody);
+      status = true;
       break;
   }
   return status;

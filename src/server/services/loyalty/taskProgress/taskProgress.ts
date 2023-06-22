@@ -5,6 +5,8 @@ import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { OpenQuizProgressBody } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
+import { compressImage, saveImage } from '../../image';
+import { ImageMimeType } from '../../../types/interfaces/image';
 
 export const saveTaskProgress = async (
   investor: Investor,
@@ -79,7 +81,19 @@ export const saveTaskProgress = async (
       return taskProgress as TaskProgress;
     }
     case LoyaltyTaskType.ImageUpload: {
-      const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investor.id, loyaltyTask, requestBody);
+      const compressedBuffer = await compressImage(requestBody.buffer);
+      const compressedSize = compressedBuffer.toString().length;
+      const fileName = `imageUploadTask_${requestBody.originalname}_${new Date().getTime()}`;
+      const imageUrl = await saveImage({
+        name: fileName,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      });
+
+      if (!imageUrl) throw new Error('Image upload failed');
+
+      const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investor.id, loyaltyTask, imageUrl);
 
       const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 

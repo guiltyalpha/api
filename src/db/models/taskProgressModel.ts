@@ -159,13 +159,15 @@ export class TaskProgressModel {
     return { taskProgress, completed };
   }
 
-  async createImageUploadTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, reqBody: any) {
+  async createImageUploadTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, imgSrc: any) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
     return repository.save({
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
-      json: reqBody,
+      json: {
+        imgSrc,
+      },
       earnedPoints: loyaltyTask.points,
       completedAt: new Date(),
       type: TaskProgressType.IMAGE_UPLOAD,
