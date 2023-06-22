@@ -16,6 +16,7 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
+import { isImageUploadLoyaltyTask } from './imageUploadLoyaltyTask';
 import {
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
@@ -97,6 +98,9 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       break;
     case LoyaltyTaskType.DEXLiquidityProvider:
       status = await isDEXLoyaltyTaskLiquidityProvider(requestedBody.wallet, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ImageUpload:
+      status = isImageUploadLoyaltyTask(requestedBody);
       break;
   }
   return status;

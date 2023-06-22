@@ -4,6 +4,7 @@ import { getQuestProgress } from '../questProgress';
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { OpenQuizProgressBody } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 
 export const saveTaskProgress = async (
   investor: Investor,
@@ -52,7 +53,13 @@ export const saveTaskProgress = async (
         loyaltyTask.id,
       )) as TaskProgress;
 
-      if (_taskProgress && !((loyaltyTask.body as FulfilledLoyaltyTaskBody).maxAnswers > _taskProgress.json.length))
+      if (
+        _taskProgress &&
+        !(
+          (loyaltyTask.body as FulfilledLoyaltyTaskBody).maxAnswers >
+          (_taskProgress.json as OpenQuizProgressBody[]).length
+        )
+      )
         return _taskProgress;
 
       const { taskProgress, completed } = await taskProgressModel.updateOrCreateOpenQuizTaskProgress(
@@ -71,6 +78,16 @@ export const saveTaskProgress = async (
 
       return taskProgress as TaskProgress;
     }
+    case LoyaltyTaskType.ImageUpload: {
+      const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investor.id, loyaltyTask, requestBody);
+
+      const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
+
+      questProgress.earnedPoints += loyaltyTask.points;
+      questProgress.lastCompletedAt = new Date();
+      await questProgressModel.update(questProgress);
+      return taskProgress;
+    }
     default:
       return (await taskProgressModel.getByInvestorAndTaskId(investor, loyaltyTask.id)) as TaskProgress;
   }
@@ -84,7 +101,7 @@ export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTa
     };
     const isValid = taskBody.answers.map((a) => a.toLowerCase()).includes(requestBody.answer.toLowerCase());
     if (!isValid) {
-      const attemptsLeftNumber = taskBody.maxAnswers - taskProgress.json.length;
+      const attemptsLeftNumber = taskBody.maxAnswers - (taskProgress.json as OpenQuizProgressBody[]).length;
       body = {
         ...body,
         completed: false,

@@ -59,7 +59,7 @@ export class OpenQuizEtl {
       });
     }
     (taskProgress.json as OpenQuizProgressBody[]).push({
-      id: taskProgress.json.length,
+      id: (taskProgress.json as OpenQuizProgressBody[]).length,
       answer: task.answer,
       completedAt: task.completedAt,
       questProgressId: task.questProgressId,

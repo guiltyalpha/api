@@ -251,3 +251,13 @@ export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto im
   methodAbi: string[];
   type!: LoyaltyTaskType.DEXLiquidityProvider;
 }
+
+export class CreateImageUploadTaskDTO extends CreatingLoyaltyTaskDto {
+  description: string;
+  type!: LoyaltyTaskType.ImageUpload;
+}
+
+export class UploadImageUploadTaskDTO extends UpdatingLoyaltyTaskDto {
+  description: string;
+  type!: LoyaltyTaskType.ImageUpload;
+}
