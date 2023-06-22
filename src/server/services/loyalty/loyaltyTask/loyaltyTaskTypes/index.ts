@@ -16,12 +16,12 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
-import { isImageUploadLoyaltyTask } from './imageUploadLoyaltyTask';
 import {
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
 } from '../../../apis/scraper';
+import { isImageUploadLoyaltyTask } from './imageUploadLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
