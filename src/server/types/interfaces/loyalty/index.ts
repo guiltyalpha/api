@@ -25,8 +25,9 @@ import {
   ValueHolderTaskBody,
   NativeHolderTaskBody,
   CustomWebhookTaskBody,
-  DEXTaskBody, ImageUploadTaskBody
-} from "./tasks";
+  DEXTaskBody,
+  ImageUploadTaskBody,
+} from './tasks';
 import { IPagination } from '../common/common.types';
 import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
 
@@ -144,7 +145,15 @@ export interface StickyMenuInvestorInfo {
   currentPrizePool: Rewards;
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
+  luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
 }
+
+export interface StickyMenuInvestorInfoLuckDraw {
+  status: StickyMenuInvestorInfoLuckDrawStatus;
+  requiredPoints: number;
+}
+
+export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner';
 
 export interface LoyaltyProject {
   previewImage: string;
