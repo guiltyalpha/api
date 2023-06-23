@@ -56,7 +56,11 @@ export class TaskProgressModel {
       type: TaskProgressType.CUSTOM_WEBHOOK,
     });
   }
+<<<<<<< HEAD
   async updateOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
+=======
+  async updateOrCreateTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
+>>>>>>> main
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({

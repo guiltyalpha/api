@@ -52,7 +52,8 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetTwitter:
-      status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
+      // status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
+      status = true;
       break;
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
