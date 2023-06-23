@@ -100,7 +100,7 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) =>
     if ((taskProgress.json as OpenQuizProgressBody[]).length)
       return {
         description: body.description,
-        answer: taskProgress.json[0].answer,
+        answer: '-',
       };
   }
 
