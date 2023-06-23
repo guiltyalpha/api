@@ -8,10 +8,10 @@ import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
-import { twitterUserModel } from '../../../../db/models/twitterUserModel';
+import { twitterTokenModel } from '../../../../db/models';
 
 export async function isMentionTwitterLoyaltyTask(investorId: number, loyaltyTask: LoyaltyTask) {
-  const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+  const twitterUser: any = await twitterTokenModel.getByInvestorId(investorId);
   const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
   const taskStartAt = loyaltyTask.startAt || loyaltyTask.loyaltyProject.startAt;
 
@@ -34,7 +34,7 @@ export async function isMentionTwitterLoyaltyTask(investorId: number, loyaltyTas
 }
 
 export async function isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask: LoyaltyTask) {
-  const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+  const twitterUser: any = await twitterTokenModel.getByInvestorId(investorId);
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
   const taskStartAt = loyaltyTask.startAt || loyaltyTask.loyaltyProject.startAt;
 
@@ -56,7 +56,7 @@ export async function isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask: 
 }
 
 export async function isReTweetTwitterLoyaltyTask(investorId: number, loyaltyTask: LoyaltyTask) {
-  const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+  const twitterUser: any = await twitterTokenModel.getByInvestorId(investorId);
   const loyaltyTaskBody = loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody;
   const taskStartAt = loyaltyTask.startAt || loyaltyTask.loyaltyProject.startAt;
 
