@@ -73,15 +73,32 @@ class TwitterApiRequests {
     }[];
   }> {
     return new Promise((resolve, reject) => {
-      this.oauthConsumer.get(
-        `https://api.twitter.com/2/users/${twitterId}/following?max_results=1000`,
-        oauthAccessToken,
-        oauthAccessTokenSecret,
-        (error, data, res) => {
+      let allFollowers: any = [];
+
+      const getFollowers = (nextToken?: string) => {
+        let url = `https://api.twitter.com/2/users/${twitterId}/following?max_results=1000`;
+
+        if (nextToken) {
+          url += `&pagination_token=${nextToken}`;
+        }
+
+        this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
-        },
-      );
+
+          const followersResponse = JSON.parse(data.toString());
+          const followers = followersResponse.data;
+
+          allFollowers = allFollowers.concat(followers);
+
+          if (followersResponse.meta.next_token) {
+            getFollowers(followersResponse.meta.next_token);
+          } else {
+            resolve({ data: allFollowers });
+          }
+        });
+      };
+
+      getFollowers();
     });
   }
 
