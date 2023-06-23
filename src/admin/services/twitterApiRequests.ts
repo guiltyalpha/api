@@ -74,7 +74,7 @@ class TwitterApiRequests {
   }> {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.get(
-        `https://api.twitter.com/2/users/${twitterId}/following?max_results=200`,
+        `https://api.twitter.com/2/users/${twitterId}/following?max_results=1000`,
         oauthAccessToken,
         oauthAccessTokenSecret,
         (error, data, res) => {
