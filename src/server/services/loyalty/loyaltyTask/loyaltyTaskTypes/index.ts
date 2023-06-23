@@ -21,6 +21,7 @@ import {
   isReTweetTwitterLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
 } from '../../../apis/scraper';
+import { walletUserModel } from '../../../../../db/models';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -75,30 +76,42 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.Partner:
       status = await isPartnerLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.Token:
-      status = await isTokenLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    case LoyaltyTaskType.Token: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isTokenLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
-    case LoyaltyTaskType.NFT:
-      status = await isTokenLoyaltyTask(requestedBody.wallet, loyaltyTask, true);
+    }
+    case LoyaltyTaskType.NFT: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isTokenLoyaltyTask(wallet?.address as string, loyaltyTask, true);
       break;
-    case LoyaltyTaskType.BlockchainUser:
-      status = await isBlockchainUserLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    }
+    case LoyaltyTaskType.BlockchainUser: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isBlockchainUserLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
-    case LoyaltyTaskType.ValueHolder:
-      status = await isValueHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    }
+    case LoyaltyTaskType.ValueHolder: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isValueHolderLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
-    case LoyaltyTaskType.NativeHolder:
-      status = await isNativeHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    }
+    case LoyaltyTaskType.NativeHolder: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isNativeHolderLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
+    }
     case LoyaltyTaskType.Daily:
       status = isDailyLoyaltyTask(loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.CustomWebhook:
       status = await isCustomWebhookLoyaltyTask(requestedBody, loyaltyTask);
       break;
-    case LoyaltyTaskType.DEXLiquidityProvider:
-      status = await isDEXLoyaltyTaskLiquidityProvider(requestedBody.wallet, loyaltyTask);
+    case LoyaltyTaskType.DEXLiquidityProvider: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isDEXLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask);
       break;
+    }
   }
   return status;
 };
