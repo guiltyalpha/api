@@ -4,7 +4,6 @@ import { twitterApiRequests } from '../apis/twitterApiRequests';
 import { logger } from '../../services/logger';
 import axios from 'axios';
 import { getConfig } from '../../config';
-import { twitterUserModel } from '../../../db/models/twitterUserModel';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();
@@ -50,7 +49,7 @@ class TwitterApiService {
 
   async fetchMentions(investorId) {
     try {
-      const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+      const twitterUser: any = await twitterTokenModel.getByInvestorId(investorId);
       const apiUrl = `https://api.scraperapi.com/structured/twitter/v2/search?api_key=${SCRAPERAPI_KEY}&query=${twitterUser.twitterUsername}`;
       const response = await axios.get(apiUrl);
 
@@ -81,7 +80,7 @@ class TwitterApiService {
 
   async fetchQuotReTweets(investorId: number, tweetId: string) {
     try {
-      const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
+      const twitterUser: any = await twitterTokenModel.getByInvestorId(investorId);
       const apiUrl = `https://api.scraperapi.com/structured/twitter/v2/search?api_key=${SCRAPERAPI_KEY}&query=${twitterUser.twitterUsername}`;
       const response = await axios.get(apiUrl);
       const scraperApiData = response.data.tweets;
