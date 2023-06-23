@@ -8,7 +8,6 @@ import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
-import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
 import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
 import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
@@ -21,6 +20,7 @@ import {
   isReTweetTwitterLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
 } from '../../../apis/scraper';
+import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
@@ -47,8 +47,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = isEmailLoyaltyTask(requestedBody);
       break;
     case LoyaltyTaskType.FollowTwitter:
-      // status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
-      status = true;
+      status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.MentionTwitter:
       status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
@@ -112,6 +111,9 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = await isDEXLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask);
       break;
     }
-  }
+    case LoyaltyTaskType.ImageUpload: {
+      status = true;
+      break;
+    }
   return status;
 };

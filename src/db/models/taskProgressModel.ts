@@ -82,7 +82,7 @@ export class TaskProgressModel {
     if (taskProgress) {
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
-        taskProgress.json.push({
+        (taskProgress.json as OpenQuizProgressBody[]).push({
           ...requestBody,
           status: DailyStatus.Confirmed,
         });
@@ -125,7 +125,7 @@ export class TaskProgressModel {
 
     const bodyItem = {
       questProgressId: loyaltyTask.loyaltyProjectId,
-      id: taskProgress && taskProgress.json ? taskProgress.json.length : 0,
+      id: taskProgress && taskProgress.json ? (taskProgress.json as OpenQuizProgressBody[]).length : 0,
       answer: requestBody.answer,
       loyaltyTaskId: loyaltyTask.id,
       status: (loyaltyTask.body as FulfilledLoyaltyTaskBody).answers
@@ -158,6 +158,23 @@ export class TaskProgressModel {
     await repository.save(taskProgress);
     return { taskProgress, completed };
   }
+
+  async createImageUploadTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, imgSrc: any) {
+    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
+    return repository.save({
+      investorId,
+      loyaltyTaskId: loyaltyTask.id,
+      loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      json: {
+        imgSrc,
+      },
+      earnedPoints: loyaltyTask.points,
+      completedAt: new Date(),
+      type: TaskProgressType.IMAGE_UPLOAD,
+    });
+  }
+
+  // Base Methods
 
   getByInvestor(investorId): Promise<TaskProgress[] | undefined> {
     return getRepository(TaskProgress).find({

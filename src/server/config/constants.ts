@@ -42,4 +42,5 @@ export const constants = {
     rootUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
     fetchToken: 'https://oauth2.googleapis.com/token',
   },
+  allowedImageUploadTaskFormats: ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/svg', 'image/webp'],
 };

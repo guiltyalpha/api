@@ -8,6 +8,7 @@ import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardin
 
 const { APP_SECRET } = getConfig();
 import { Logger } from '../../helpers/dataDogLogger';
+import { fileUpload } from '../../middlewares/fileUpload';
 const dataDogLogger = new Logger();
 
 export const loyaltyTasks = Router();
@@ -24,20 +25,26 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
   }
 });
 
-loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/completed', authMiddleware, async (req, res, next) => {
-  try {
-    const loyaltyTaskId = Number(req.params.loyaltyTaskId);
+loyaltyTasks.post(
+  '/loyalty-tasks/:loyaltyTaskId/completed',
+  authMiddleware,
+  fileUpload('image').single('imgSrc'),
+  async (req, res, next) => {
+    try {
+      const loyaltyTaskId = Number(req.params.loyaltyTaskId);
 
-    const language = req.header('language');
-    if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
+      const language = req.header('language');
+      if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
 
-    const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, req.body, language);
-    dataDogLogger.info(req, { success });
-    res.send({ success });
-  } catch (error) {
-    next(error);
-  }
-});
+      const body = req.file || req.body;
+      const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, body, language);
+      dataDogLogger.info(req, { success });
+      res.send({ success });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req, res, next) => {
   try {
