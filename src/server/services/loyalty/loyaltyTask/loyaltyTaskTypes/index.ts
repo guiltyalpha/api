@@ -115,5 +115,6 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = true;
       break;
     }
+  }
   return status;
 };
