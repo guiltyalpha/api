@@ -26,6 +26,10 @@ export class EmailRegistrationDto {
 
   @Expose()
   @IsString()
+  redirect!: string;
+
+  @Expose()
+  @IsString()
   @IsOptional()
   reCaptchaToken?: string;
 }
