@@ -19,6 +19,7 @@ import {
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
+  hasTweetWithText,
 } from '../../../apis/scraper';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
@@ -60,6 +61,8 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = true;
       break;
     case LoyaltyTaskType.TweetTwitter:
+      status = await hasTweetWithText(investorId, loyaltyTask);
+      break;
     case LoyaltyTaskType.CheckSpaceTwitter:
       status = true;
       break;
