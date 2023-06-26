@@ -66,6 +66,10 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
   }
 
+  deleteOneById(id: number) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).delete({ id });
+  }
+
   getForChecking() {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).find({
       where: {
