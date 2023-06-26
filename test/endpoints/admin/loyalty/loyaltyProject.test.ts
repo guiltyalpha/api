@@ -4,7 +4,7 @@ import { Connection, getRepository } from 'typeorm';
 
 import { admin } from '../../../../src/admin/app';
 import { constants } from '../../../../src/admin/config/constants';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { loginCredentials } from '../../../assets/login';
 import {
   AssetLoyaltyProjectType,
@@ -18,7 +18,7 @@ import { LoyaltyTask } from '../../../../src/db/entity';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 import { server } from '../../../../src/server/app';
 import { getAuthToken } from '../../../assets/authToken';
-import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../types';
 jest.setTimeout(100000);
 
 describe('test admin loyalty project endpoints', () => {

@@ -6,7 +6,7 @@ import { emailList } from './../../assets/email';
 import { loginCredentials } from '../../assets/login';
 import { dbConnection, dbTruncate } from '../../testDb';
 import { EmailSubscription } from '../../../src/db/entity/EmailSubscription';
-import { generateToken } from '../../../src/shared/services/generateToken';
+import { generateToken } from '../../helpers/generateToken';
 import { constants } from '../../../src/admin/config/constants';
 import { Connection } from 'typeorm';
 

@@ -14,7 +14,7 @@ import {
 } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../types';
 import { getAuthToken } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';

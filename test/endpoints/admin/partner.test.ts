@@ -3,7 +3,7 @@ import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
 import { constants } from '../../../src/admin/config/constants';
-import { generateToken } from '../../../src/shared/services/generateToken';
+import { generateToken } from '../../helpers/generateToken';
 import { Partner } from '../../../src/db/entity';
 import { loginCredentials } from '../../assets/login';
 import { createPartner, failedCreatePartner, updatePartner } from '../../assets/partner';

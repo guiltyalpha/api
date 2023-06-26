@@ -3,7 +3,7 @@ import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
 import { Event } from '../../../src/db/entity';
-import { generateToken } from '../../../src/shared/services/generateToken';
+import { generateToken } from '../../helpers/generateToken';
 import { constants } from '../../../src/admin/config/constants';
 import { createEvent, failedCreateEvent, updateEvent } from '../../assets/event';
 import { loginCredentials } from '../../assets/login';

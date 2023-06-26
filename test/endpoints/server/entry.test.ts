@@ -17,22 +17,6 @@ jest.mock('../../../src/server/services/apis/sendGridApiService.ts', () => {
   };
 });
 
-jest.mock('../../../src/shared/services/apis/twilioApiService.ts', () => {
-  return {
-    TwilioApiService: {
-      sendToken(phoneNumber: string) {
-        return { success: true };
-      },
-      fetchVerified(phoneNumber: string, code: string) {
-        return {
-          status: 'approved',
-          valid: true,
-        };
-      },
-    },
-  };
-});
-
 describe('test email/phone registration endpoint', () => {
   let connection;
   beforeAll(async () => {

@@ -3,7 +3,7 @@ import request from 'supertest';
 import { Connection } from 'typeorm';
 
 import { admin } from '../../../../src/admin/app';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { HeroSection } from '../../../../src/db/entity';
 import { Project } from '../../../../src/db/entity/Project';
 import { createHeroSection, failedCreateHeroSection, updateHeroSection } from '../../../assets/heroSection';

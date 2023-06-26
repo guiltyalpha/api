@@ -3,7 +3,7 @@ import 'jest';
 import request from 'supertest';
 import { Connection } from 'typeorm';
 import { admin } from '../../../../src/admin/app';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { Project, SocialTask } from '../../../../src/db/entity';
 import { loginCredentials } from '../../../assets/login';
 import {
