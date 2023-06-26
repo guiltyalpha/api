@@ -46,6 +46,7 @@ const scoringQuestTask = async (questProgress: QuestProgress, loyaltyTask: Loyal
   const questTask = await questCompletedTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
+    investorId: Number(questProgress.investorId),
   });
   return questTask.completedAt;
 };
@@ -54,6 +55,7 @@ const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask:
   const questTask = await questCompletedTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
+    investorId: Number(questProgress.investorId),
   });
 
   await suggestionsModel.create({
@@ -70,6 +72,7 @@ const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: Loya
   const questTask = await questCompletedTasksModel.create({
     loyaltyTaskId: loyaltyTask.id,
     questProgressId: questProgress.id,
+    investorId: Number(questProgress.investorId),
   });
 
   await suggestionsModel.create({

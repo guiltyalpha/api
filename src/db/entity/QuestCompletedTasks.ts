@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
+import { Investor } from './Investor';
 
 @Entity()
 export class QuestCompletedTasks {
@@ -9,6 +10,9 @@ export class QuestCompletedTasks {
 
   @Column('timestamp', { nullable: false })
   completedAt!: Date;
+
+  @Column({ nullable: false })
+  investorId!: number;
 
   @ManyToOne(() => QuestProgress, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
