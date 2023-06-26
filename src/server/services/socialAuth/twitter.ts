@@ -58,11 +58,12 @@ export const twitterDisconnectUserService = async (investorId: number) => {
     if (
       questCompletedTask.loyaltyTask.type == LoyaltyTaskType.FollowTwitter ||
       questCompletedTask.loyaltyTask.type == LoyaltyTaskType.TweetTwitter
-    )
+    ) {
       await questProgressModel.decrementEarnedPoints(
         questCompletedTask.questProgressId,
         questCompletedTask.loyaltyTask.points,
       );
+    }
   }
 
   await twitterTokenModel.delete(twitterToken);

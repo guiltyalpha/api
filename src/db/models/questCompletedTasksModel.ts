@@ -4,6 +4,7 @@ import { QuestCompletedTasks } from '../entity';
 interface CreateQuestCompletedTask {
   loyaltyTaskId: number;
   questProgressId: number;
+  investorId: number;
   completedAt?: Date;
 }
 
