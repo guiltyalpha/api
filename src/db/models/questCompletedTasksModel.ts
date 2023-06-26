@@ -28,6 +28,15 @@ class QuestCompletedTasksModel {
   delete(id: number) {
     return getRepository(QuestCompletedTasks).delete({ id });
   }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(QuestCompletedTasks).find({
+      where: {
+        investorId,
+      },
+      relations: ['loyaltyTask'],
+    });
+  }
 }
 
 export const questCompletedTasksModel = new QuestCompletedTasksModel();
