@@ -51,6 +51,8 @@ export const twitterDisconnectUserService = async (investorId: number) => {
       questTwitterTask.questProgressId,
       questTwitterTask.unlimitedEarnedPoints,
     );
+
+    await questCompletedTwitterUnlimitedTasksModel.deleteOneById(questTwitterTask.id);
   }
 
   const questCompletedTasks = await questCompletedTasksModel.getByInvestorId(investorId);
@@ -63,6 +65,8 @@ export const twitterDisconnectUserService = async (investorId: number) => {
         questCompletedTask.questProgressId,
         questCompletedTask.loyaltyTask.points,
       );
+
+      await questCompletedTasksModel.delete(questCompletedTask.id);
     }
   }
 
