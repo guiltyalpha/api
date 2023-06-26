@@ -24,8 +24,9 @@ import {
   ValueHolderTaskBody,
   NativeHolderTaskBody,
   DailyTaskBody,
-  CustomWebhookTaskBody, ImageUploadTaskBody
-} from "./tasks";
+  CustomWebhookTaskBody,
+  ImageUploadTaskBody,
+} from './tasks';
 
 export enum LoyaltyTaskStatus {
   Active = 'active',
@@ -102,6 +103,7 @@ export interface LoyaltyProjectTokenAmountReward {
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  ScoreboardAndLuckyDraw = 'scoreboardAndLuckyDraw',
 }
 
 export enum LoyaltyTaskType {

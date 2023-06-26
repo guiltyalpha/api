@@ -531,6 +531,11 @@ async function generateInvestorInfo(
       ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
       : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
 
+  const additionalPrizePool =
+    loyaltyProject.projectType === QuestType.ScoreboardAndLuckyDraw
+      ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
+      : null;
+
   const nextPrizePool = { pointsToNextLevel: '', rewards: '' };
 
   let alreadyClaimed;
@@ -551,6 +556,7 @@ async function generateInvestorInfo(
     place: investorProgress.place,
     earnedPoints: investorProgress.earnedPoints,
     currentPrizePool,
+    additionalPrizePool,
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
     luckyDraw,

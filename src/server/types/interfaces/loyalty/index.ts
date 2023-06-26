@@ -146,6 +146,7 @@ export interface StickyMenuInvestorInfo {
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
   luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
+  additionalPrizePool: Rewards | null;
 }
 
 export interface StickyMenuInvestorInfoLuckDraw {
@@ -400,6 +401,7 @@ export interface LoyaltyProjectTokenAmountReward {
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  ScoreboardAndLuckyDraw = 'scoreboardAndLuckyDraw',
 }
 
 export type LoyaltyTaskBody =

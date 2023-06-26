@@ -44,7 +44,10 @@ export const getLoyaltyProjectsScoreboardByProject = async (
   };
 
   questProgresses.results.forEach((aProgressRecord, index) => {
-    if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+    if (
+      loyaltyProject.projectType === QuestType.LuckyDraw ||
+      loyaltyProject.projectType === QuestType.ScoreboardAndLuckyDraw
+    ) {
       response.scoreboard.push({
         id: aProgressRecord.id,
         place: index + 1,
@@ -56,7 +59,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
         earnedPoints: aProgressRecord.earnedPoints,
         eligible: aProgressRecord.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold,
       });
-    } else {
+    } else if (loyaltyProject.projectType === QuestType.Scoreboard) {
       response.scoreboard.push({
         id: aProgressRecord.id,
         place: index + 1,
