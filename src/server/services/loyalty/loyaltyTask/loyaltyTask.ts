@@ -180,6 +180,10 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chainId: data.chainId,
         methodAbi: typeof data.methodAbi === 'string' ? JSON.parse(data.methodAbi) : data.methodAbi,
       };
+    case LoyaltyTaskType.ImageUpload:
+      return {
+        description: data.description,
+      };
   }
 };
 

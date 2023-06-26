@@ -38,6 +38,7 @@ import {
   RewardTable,
   StickyMenuInvestorInfo,
   LoyaltyTaskType,
+  StickyMenuInvestorInfoLuckDraw,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
@@ -51,7 +52,8 @@ import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
 import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
-import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
+import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
+import { OpenQuizProgressBody } from '../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 
 const log = logger(__filename);
 
@@ -533,9 +535,15 @@ async function generateInvestorInfo(
 
   let alreadyClaimed;
 
+  let luckyDraw: StickyMenuInvestorInfoLuckDraw | null = null;
+
   if (investorId) {
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
     alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+  }
+
+  if (loyaltyProject.projectType === QuestType.LuckyDraw && investorId) {
+    luckyDraw = await getUserLuckyDrawInfo(investorId, loyaltyProject);
   }
 
   return {
@@ -545,6 +553,7 @@ async function generateInvestorInfo(
     currentPrizePool,
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
+    luckyDraw,
   };
 }
 
@@ -594,9 +603,20 @@ function getStatus(
   if (task.type === LoyaltyTaskType.Fulfilled) {
     if (taskProgress) {
       if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
-      return (task.body as FulfilledLoyaltyTaskBody).maxAnswers > taskProgress.json.length
+      return (task.body as FulfilledLoyaltyTaskBody).maxAnswers > (taskProgress.json as OpenQuizProgressBody[]).length
         ? LoyaltyTaskStatus.Active
         : LoyaltyTaskStatus.Expired;
+    }
+
+    if (task.endAt && new Date().getTime() >= new Date(task.endAt).getTime()) return LoyaltyTaskStatus.Expired;
+
+    return LoyaltyTaskStatus.Active;
+  }
+
+  if (task.type === LoyaltyTaskType.ImageUpload) {
+    if (taskProgress) {
+      if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
+      return LoyaltyTaskStatus.Active;
     }
 
     if (task.endAt && new Date().getTime() >= new Date(task.endAt).getTime()) return LoyaltyTaskStatus.Expired;

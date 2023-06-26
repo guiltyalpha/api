@@ -34,6 +34,7 @@ import {
   OpenQuizProgressBody,
   OpenQuizTypesStatus,
 } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
+import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/imageUploadTask.types';
 
 const config = getConfig();
 
@@ -76,6 +77,8 @@ export const loyaltyTaskBodyMapper = async (
       return onChainTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
     case LoyaltyTaskType.Daily:
       return dailyTaskBody(loyaltyTask, taskProgress as TaskProgress);
+    case LoyaltyTaskType.ImageUpload:
+      return imageUploadTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     default:
       return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
   }
@@ -94,10 +97,10 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) =>
         description: body.description,
       };
 
-    if (taskProgress.json.length)
+    if ((taskProgress.json as OpenQuizProgressBody[]).length)
       return {
         description: body.description,
-        answer: taskProgress.json[0].answer,
+        answer: '-',
       };
   }
 
@@ -341,6 +344,22 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
     });
   }
   return body;
+};
+
+export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+  if (taskProgress && taskProgress.json) {
+    const answer = (taskProgress.json as ImageUploadTaskProgressBody).imgSrc;
+    if (answer)
+      return {
+        imgSrc: answer,
+        completedAt: taskProgress.completedAt,
+        description: body.description,
+      };
+  }
+
+  return {
+    description: body.description,
+  };
 };
 
 export const getStatusOfSubTask = (subTask: DailyTask) =>

@@ -1,6 +1,6 @@
 import { QuestCompletedFulfilledTasks, TaskProgress } from '../entity';
 import { getRepository, Repository } from 'typeorm';
-import { logger } from '../../shared/logger';
+import { logger } from '../helpers/logger';
 import { LogErrors } from '../helpers';
 import { TaskProgressType } from '../types/interfaces/taskProgress';
 import { OpenQuizProgressBody, OpenQuizTypesStatus } from '../types/interfaces/taskProgress/openQuizProgressBody';
@@ -59,7 +59,7 @@ export class OpenQuizEtl {
       });
     }
     (taskProgress.json as OpenQuizProgressBody[]).push({
-      id: taskProgress.json.length,
+      id: (taskProgress.json as OpenQuizProgressBody[]).length,
       answer: task.answer,
       completedAt: task.completedAt,
       questProgressId: task.questProgressId,

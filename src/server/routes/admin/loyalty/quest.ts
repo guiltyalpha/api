@@ -37,7 +37,7 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
 quest.put(
   '/admin/loyalty/quest/preview-image',
   authMiddleware,
-  fileUpload.single('preview'),
+  fileUpload('file').single('preview'),
   async (req, res, next) => {
     try {
       if (!req.file) throw new Error("File doesn't exist");
@@ -149,7 +149,7 @@ quest.delete('/admin/loyalty/quest/:link', authMiddleware, async (req, res, next
 quest.put(
   '/admin/loyalty/quest/:link/preview-image',
   authMiddleware,
-  fileUpload.single('preview'),
+  fileUpload('file').single('preview'),
   async (req, res, next) => {
     try {
       const investorId = req['investorId'];
