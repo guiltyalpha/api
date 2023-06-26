@@ -110,7 +110,8 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       const wallet = await walletUserModel.getByInvestorId(investorId);
       status = await isDEXLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask);
       break;
-    case LoyaltyTaskType.ImageUpload:
+    }
+    case LoyaltyTaskType.ImageUpload: {
       status = true;
       break;
     }
