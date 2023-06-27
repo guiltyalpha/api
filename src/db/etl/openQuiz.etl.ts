@@ -56,6 +56,7 @@ export class OpenQuizEtl {
         ] as OpenQuizProgressBody[],
         earnedAdditionalPoints: task.loyaltyTask.points,
         type: TaskProgressType.OPEN_QUIZ,
+        completedAt: task.completedAt,
       });
     }
     (taskProgress.json as OpenQuizProgressBody[]).push({

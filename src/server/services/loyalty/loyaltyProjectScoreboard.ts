@@ -3,6 +3,7 @@ import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
 import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse, QuestType } from '../../types/interfaces/loyalty';
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
+import { computeLuckyDrawStatus } from './luckyDraw.service';
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
@@ -41,34 +42,40 @@ export const getLoyaltyProjectsScoreboardByProject = async (
     page: page as number,
     pageSize: pageSize as number,
     total: questProgresses.total,
+    luckyDrawWinnersCount:
+      loyaltyProject.projectType === QuestType.LuckyDraw
+        ? loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
+        : undefined,
   };
 
-  questProgresses.results.forEach((aProgressRecord, index) => {
-    if (loyaltyProject.projectType === QuestType.LuckyDraw) {
-      response.scoreboard.push({
-        id: aProgressRecord.id,
-        place: index + 1,
-        wallet:
-          aProgressRecord.investor.username ||
-          (aProgressRecord.investor.walletUser?.address
-            ? walletShortener(aProgressRecord.investor.walletUser.address)
-            : `default_${aProgressRecord.investor.id}`),
-        earnedPoints: aProgressRecord.earnedPoints,
-        eligible: aProgressRecord.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold,
-      });
-    } else {
-      response.scoreboard.push({
-        id: aProgressRecord.id,
-        place: index + 1,
-        wallet:
-          aProgressRecord.investor.username ||
-          (aProgressRecord.investor.walletUser?.address
-            ? walletShortener(aProgressRecord.investor.walletUser.address)
-            : `default_${aProgressRecord.investor.id}`),
-        earnedPoints: aProgressRecord.earnedPoints,
-      });
-    }
-  });
+  await Promise.all(
+    questProgresses.results.map(async (aProgressRecord, index) => {
+      if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+        response.scoreboard.push({
+          id: aProgressRecord.id,
+          place: index + 1,
+          wallet:
+            aProgressRecord.investor.username ||
+            (aProgressRecord.investor.walletUser?.address
+              ? walletShortener(aProgressRecord.investor.walletUser.address)
+              : `default_${aProgressRecord.investor.id}`),
+          earnedPoints: aProgressRecord.earnedPoints,
+          status: await computeLuckyDrawStatus(loyaltyProject, aProgressRecord, aProgressRecord.investorId),
+        });
+      } else {
+        response.scoreboard.push({
+          id: aProgressRecord.id,
+          place: index + 1,
+          wallet:
+            aProgressRecord.investor.username ||
+            (aProgressRecord.investor.walletUser?.address
+              ? walletShortener(aProgressRecord.investor.walletUser.address)
+              : `default_${aProgressRecord.investor.id}`),
+          earnedPoints: aProgressRecord.earnedPoints,
+        });
+      }
+    }),
+  );
 
   if (investorId) {
     const investorProgress = questProgresses.results.find((progress) => progress.investorId === investorId);

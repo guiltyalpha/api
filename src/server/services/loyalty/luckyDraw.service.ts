@@ -1,6 +1,6 @@
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { constants } from '../../config/constants';
-import { LoyaltyProject } from '../../../db/entity';
+import { LoyaltyProject, QuestProgress } from '../../../db/entity';
 import { Rewards, StickyMenuInvestorInfoLuckDraw } from '../../types/interfaces/loyalty';
 import { questProgressModel, tokensStorageModel } from '../../../db/models';
 import { isClaimed } from './loyaltyProjectClaim';
@@ -56,29 +56,34 @@ export const getUserLuckyDrawInfo = async (
   if (!questProgress)
     return {
       status: 'notEligible',
-      requiredPoints: 0,
+      requiredPoints: loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold,
     };
-  const computedRequiredPoints = ((): number => {
-    if (questProgress?.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold) return 0;
-
-    return loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold - questProgress?.earnedPoints;
-  })();
-
-  const computeStatus = async (): Promise<StickyMenuInvestorInfoLuckDraw['status']> => {
-    if (
-      loyaltyProject.endAt &&
-      new Date().getTime() >= new Date(loyaltyProject.endAt).getTime() &&
-      loyaltyProject.completed
-    ) {
-      const winner = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProject.id);
-      return winner ? 'winner' : 'loser';
-    }
-
-    return computedRequiredPoints ? 'notEligible' : 'eligible';
-  };
 
   return {
-    requiredPoints: computedRequiredPoints,
-    status: await computeStatus(),
+    requiredPoints: computeLuckyDrawRequiredPoints(loyaltyProject, questProgress),
+    status: await computeLuckyDrawStatus(loyaltyProject, questProgress, investorId),
   };
+};
+
+export const computeLuckyDrawStatus = async (
+  loyaltyProject: LoyaltyProject,
+  questProgress: QuestProgress,
+  investorId: number,
+): Promise<StickyMenuInvestorInfoLuckDraw['status']> => {
+  if (
+    loyaltyProject.endAt &&
+    new Date().getTime() >= new Date(loyaltyProject.endAt).getTime() &&
+    loyaltyProject.completed
+  ) {
+    const winner = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProject.id);
+    return winner ? 'winner' : 'loser';
+  }
+
+  return computeLuckyDrawRequiredPoints(loyaltyProject, questProgress) ? 'notEligible' : 'eligible';
+};
+
+const computeLuckyDrawRequiredPoints = (loyaltyProject: LoyaltyProject, questProgress: QuestProgress): number => {
+  if (questProgress?.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold) return 0;
+
+  return loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold - questProgress?.earnedPoints;
 };

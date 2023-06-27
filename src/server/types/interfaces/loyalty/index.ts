@@ -353,7 +353,7 @@ export interface LoyaltyTaskDashboard {
 export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
   id: number;
   place: number;
-  eligible?: boolean;
+  status?: StickyMenuInvestorInfoLuckDrawStatus;
 }
 
 export interface LoyaltyProjectUsersScoreboard {
@@ -369,6 +369,7 @@ export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   userInfo?: LoyaltyProjectUsersScoreboard;
   page: number;
   pageSize: number;
+  luckyDrawWinnersCount?: number;
 }
 
 export interface GetLoyaltyEvent {
