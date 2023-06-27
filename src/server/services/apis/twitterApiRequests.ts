@@ -1,7 +1,7 @@
 import { OAuth } from 'oauth';
 
-import { getConfig } from '../config';
-import { constants } from '../config/constants';
+import { getConfig } from '../../config';
+import { constants } from '../../config/constants';
 
 const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET } = getConfig();
 
@@ -73,15 +73,32 @@ class TwitterApiRequests {
     }[];
   }> {
     return new Promise((resolve, reject) => {
-      this.oauthConsumer.get(
-        `https://api.twitter.com/2/users/${twitterId}/following?max_results=200`,
-        oauthAccessToken,
-        oauthAccessTokenSecret,
-        (error, data, res) => {
+      let allFollowers: any = [];
+
+      const getFollowers = (nextToken?: string) => {
+        let url = `https://api.twitter.com/2/users/${twitterId}/following?max_results=1000`;
+
+        if (nextToken) {
+          url += `&pagination_token=${nextToken}`;
+        }
+
+        this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
           if (error || !data) return reject(error);
-          resolve(JSON.parse(data.toString()));
-        },
-      );
+
+          const followersResponse = JSON.parse(data.toString());
+          const followers = followersResponse.data;
+
+          allFollowers = allFollowers.concat(followers);
+
+          if (followersResponse.meta.next_token) {
+            getFollowers(followersResponse.meta.next_token);
+          } else {
+            resolve({ data: allFollowers });
+          }
+        });
+      };
+
+      getFollowers();
     });
   }
 

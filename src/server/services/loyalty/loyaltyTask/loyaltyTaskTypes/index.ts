@@ -1,7 +1,5 @@
 import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
 import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
-import { isMentionTwitterLoyaltyTask } from './mentionTwitterLoyaltyTask';
-import { isReTweetQuoteTwitterLoyaltyTask, isReTweetTwitterLoyaltyTask } from './reTweetTwitterLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
 import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
@@ -10,7 +8,6 @@ import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
-import { LoyaltyTaskType } from '../../../../../shared/types/interfaces/loyalty';
 import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
 import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
 import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
@@ -18,12 +15,20 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
+import {
+  isMentionTwitterLoyaltyTask,
+  isReTweetTwitterLoyaltyTask,
+  isReTweetQuoteTwitterLoyaltyTask,
+  hasTweetWithText,
+} from '../../../apis/scraper';
+import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
+import { walletUserModel } from '../../../../../db/models';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Fulfilled:
-      status = await isFulfilledLoyaltyTask(loyaltyTask, requestedBody);
+      status = await isFulfilledLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.VisitLink:
     case LoyaltyTaskType.Medium:
@@ -47,20 +52,18 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = true;
       break;
     case LoyaltyTaskType.MentionTwitter:
-      // status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
-      // code bellow should be removed
-      status = true;
+      status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetTwitter:
-      // status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
-      status = true;
+      status = await isReTweetTwitterLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      // status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
-      // code bellow should be removed
+      status = await isReTweetQuoteTwitterLoyaltyTask(investorId, loyaltyTask);
       status = true;
       break;
     case LoyaltyTaskType.TweetTwitter:
+      status = await hasTweetWithText(investorId, loyaltyTask);
+      break;
     case LoyaltyTaskType.CheckSpaceTwitter:
       status = true;
       break;
@@ -76,30 +79,46 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.Partner:
       status = await isPartnerLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.Token:
-      status = await isTokenLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    case LoyaltyTaskType.Token: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isTokenLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
-    case LoyaltyTaskType.NFT:
-      status = await isTokenLoyaltyTask(requestedBody.wallet, loyaltyTask, true);
+    }
+    case LoyaltyTaskType.NFT: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isTokenLoyaltyTask(wallet?.address as string, loyaltyTask, true);
       break;
-    case LoyaltyTaskType.BlockchainUser:
-      status = await isBlockchainUserLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    }
+    case LoyaltyTaskType.BlockchainUser: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isBlockchainUserLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
-    case LoyaltyTaskType.ValueHolder:
-      status = await isValueHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    }
+    case LoyaltyTaskType.ValueHolder: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isValueHolderLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
-    case LoyaltyTaskType.NativeHolder:
-      status = await isNativeHolderLoyaltyTask(requestedBody.wallet, loyaltyTask);
+    }
+    case LoyaltyTaskType.NativeHolder: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isNativeHolderLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
+    }
     case LoyaltyTaskType.Daily:
       status = isDailyLoyaltyTask(loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.CustomWebhook:
       status = await isCustomWebhookLoyaltyTask(requestedBody, loyaltyTask);
       break;
-    case LoyaltyTaskType.DEXLiquidityProvider:
-      status = await isDEXLoyaltyTaskLiquidityProvider(requestedBody.wallet, loyaltyTask);
+    case LoyaltyTaskType.DEXLiquidityProvider: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isDEXLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask);
       break;
+    }
+    case LoyaltyTaskType.ImageUpload: {
+      status = true;
+      break;
+    }
   }
   return status;
 };

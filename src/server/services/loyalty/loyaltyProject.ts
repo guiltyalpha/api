@@ -33,25 +33,27 @@ import {
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
+  LoyaltyTaskType,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
+  StickyMenuInvestorInfoLuckDraw,
 } from '../../types/interfaces/loyalty';
 
 import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
-import { LoyaltyTaskType } from '../../../shared/types/interfaces/loyalty';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
-import { DailyTaskBody, DailyTaskProgressBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskBody, DailyTaskProgressBody, FulfilledLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
-import { QuestType } from '../../../db/types/interfaces/loyalty';
-import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
+import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
+import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
+import { OpenQuizProgressBody } from '../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 
 const log = logger(__filename);
 
@@ -88,14 +90,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards:
-      data.projectType === QuestType.LuckyDraw
-        ? savedProject.body.luckyDrawRewards
-        : savedProject.body.scoreboardRewards,
-    tokensAmount:
-      data.projectType === QuestType.LuckyDraw
-        ? savedProject.body.luckyDrawRewards.minTokenAmount
-        : savedProject.body.scoreboardRewards.minTokenAmount,
+    fullRewards: savedProject.body,
   };
 };
 
@@ -109,19 +104,38 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
+  const newBody: LoyaltyProjectBody =
+    loyaltyProject.projectType === QuestType.Scoreboard
+      ? {
+          ...loyaltyProject.body,
+          scoreboardRewards: {
+            ...loyaltyProject.body.scoreboardRewards,
+            minTokenAmount:
+              data.tokensAmount || data.tokensAmount === 0
+                ? data.tokensAmount
+                : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
+          },
+        }
+      : {
+          ...loyaltyProject.body,
+          luckyDrawRewards: {
+            ...loyaltyProject.body.luckyDrawRewards,
+            minTokenAmount:
+              data.tokensAmount || data.tokensAmount === 0
+                ? data.tokensAmount
+                : loyaltyProject.body.luckyDrawRewards.minTokenAmount || 0,
+            eligibleUsersCount:
+              data.eligibleUsersCount || data.eligibleUsersCount === 0
+                ? data.eligibleUsersCount
+                : loyaltyProject.body.luckyDrawRewards.eligibleUsersCount || 0,
+            luckyDrawThreshold: getLuckyDrawThreshold(loyaltyProject.loyaltyTasks || []),
+          },
+        };
+
   const updatedProject = {
     ...loyaltyProject,
     ...data,
-    body: {
-      ...loyaltyProject.body,
-      scoreboardRewards: {
-        ...loyaltyProject.body.scoreboardRewards,
-        minTokenAmount:
-          data.tokensAmount || data.tokensAmount === 0
-            ? data.tokensAmount
-            : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
-      },
-    },
+    body: newBody,
   } as LoyaltyProject;
 
   updatedProject.preview_img =
@@ -140,7 +154,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards: savedProject.body.scoreboardRewards,
+    fullRewards: savedProject.body,
   };
 };
 
@@ -199,7 +213,7 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
     shortDescription: loyaltyProject.shortDescription,
     projectDescription: loyaltyProject.projectDescription,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
-    fullRewards: getRewardByProject(loyaltyProject),
+    fullRewards: loyaltyProject.body,
   };
 };
 
@@ -240,12 +254,12 @@ export const getLoyaltyProjects = async (
 
     return filterOptions.full
       ? {
-          ...getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject),
+          ...getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true),
           shortDescription: loyaltyProject.shortDescription,
           projectDescription: loyaltyProject.projectDescription,
           loyaltyTasks: loyaltyProject.loyaltyTasks,
         }
-      : getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
+      : getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true);
   });
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
@@ -341,7 +355,7 @@ export const getLoyaltyProject = async (
     };
 
     if (full) {
-      response.fullRewards = getRewardByProject(loyaltyProject);
+      response.fullRewards = loyaltyProject.body;
     }
 
     return response;
@@ -354,6 +368,7 @@ export const getLoyaltyProject = async (
 export function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
+  common?: boolean,
 ): GetLoyaltyProjectShort {
   const partnerProjects: PartnerProject[] = [];
 
@@ -380,7 +395,7 @@ export function getBaseProjectInfo(
     endAt: loyaltyProject.endAt,
     sortOrder: loyaltyProject.sortOrder,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
-    rewards: getProjectRewards(loyaltyProject),
+    rewards: getProjectRewards(loyaltyProject, common),
     partnerProjects: partnerProjects,
     featured: loyaltyProject.featured,
     visible: loyaltyProject.visible,
@@ -521,9 +536,15 @@ async function generateInvestorInfo(
 
   let alreadyClaimed;
 
+  let luckyDraw: StickyMenuInvestorInfoLuckDraw | null = null;
+
   if (investorId) {
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
     alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+  }
+
+  if (loyaltyProject.projectType === QuestType.LuckyDraw && investorId) {
+    luckyDraw = await getUserLuckyDrawInfo(investorId, loyaltyProject);
   }
 
   return {
@@ -533,6 +554,7 @@ async function generateInvestorInfo(
     currentPrizePool,
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
+    luckyDraw,
   };
 }
 
@@ -579,6 +601,30 @@ function getStatus(
     return LoyaltyTaskStatus.Active;
   }
 
+  if (task.type === LoyaltyTaskType.Fulfilled) {
+    if (taskProgress) {
+      if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
+      return (task.body as FulfilledLoyaltyTaskBody).maxAnswers > (taskProgress.json as OpenQuizProgressBody[]).length
+        ? LoyaltyTaskStatus.Active
+        : LoyaltyTaskStatus.Expired;
+    }
+
+    if (task.endAt && new Date().getTime() >= new Date(task.endAt).getTime()) return LoyaltyTaskStatus.Expired;
+
+    return LoyaltyTaskStatus.Active;
+  }
+
+  if (task.type === LoyaltyTaskType.ImageUpload) {
+    if (taskProgress) {
+      if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
+      return LoyaltyTaskStatus.Active;
+    }
+
+    if (task.endAt && new Date().getTime() >= new Date(task.endAt).getTime()) return LoyaltyTaskStatus.Expired;
+
+    return LoyaltyTaskStatus.Active;
+  }
+
   if (completedTask) {
     if ('unlimitedEndAt' in completedTask && completedTask.unlimitedEndAt) {
       if (NOW > new Date(completedTask.unlimitedEndAt)) return LoyaltyTaskStatus.Done;
@@ -596,21 +642,40 @@ function getStatus(
   return LoyaltyTaskStatus.Active;
 }
 
-function getProjectRewards(loyaltyProject: LoyaltyProject) {
+function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
   const rewards: Rewards = {
     tokens: [],
   };
   const reward = getRewardByProject(loyaltyProject);
 
+  const rewardsBody = loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)];
+
+  const computeAmountOfReward = (amount: number, reward: LoyaltyProjectScoreboardReward) => {
+    if (common) {
+      return loyaltyProject.projectType === QuestType.LuckyDraw
+        ? amount * loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
+        : amount * (reward.endPlace - reward.startPlace + 1);
+    }
+    return loyaltyProject.projectType === QuestType.LuckyDraw
+      ? amount
+      : amount * (reward.endPlace - reward.startPlace + 1);
+  };
+
   if (reward.minTokenAmount > 0) {
     rewards.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
-      amount: reward.minTokenAmount,
+      amount:
+        reward.minTokenAmount *
+        (loyaltyProject.projectType === QuestType.Scoreboard
+          ? 1
+          : common
+          ? (rewardsBody as LuckyDrawRewards).eligibleUsersCount
+          : 1),
       logo: null,
     });
   }
 
-  loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)].rewards.forEach((reward) => {
+  rewardsBody.rewards.forEach((reward) => {
     if (reward.whitelisting === true) {
       rewards.whitelisting = true;
     }
@@ -618,11 +683,11 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
     reward.tokens.forEach((tokenAmountReward) => {
       const tokenIndex = rewards.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
-        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1);
+        rewards.tokens[tokenIndex].amount += computeAmountOfReward(tokenAmountReward.amount, reward);
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
-          amount: tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
+          amount: computeAmountOfReward(tokenAmountReward.amount, reward),
           logo: tokenAmountReward.token.logo || null,
         });
       }
@@ -808,3 +873,16 @@ export function getRewardsCurrentPrizePool(
 
   return initRewardPool;
 }
+
+const getLuckyDrawThreshold = (loyaltyTasks: LoyaltyTask[]) =>
+  loyaltyTasks.reduce((acc, item) => {
+    if (item.type === LoyaltyTaskType.Daily && (item.body as DailyTaskBody).subTasks) {
+      const taskBody = item.body as DailyTaskBody;
+      const points = taskBody.subTasks.reduce((subTaskAcc, subTask) => subTaskAcc + subTask.points, 0);
+      acc += points;
+    } else {
+      acc += item.points;
+    }
+
+    return acc;
+  }, 0);

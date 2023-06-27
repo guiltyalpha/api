@@ -1,4 +1,15 @@
 import multer from 'multer';
 import { constants } from '../config/constants';
 
-export const fileUpload = multer({ limits: { fileSize: constants.maxImageSize } });
+export const fileUpload = (type: 'file' | 'image') => {
+  if (type !== 'image') return multer({ limits: { fileSize: constants.maxImageSize } });
+  return multer({
+    fileFilter: function (req, file, cb: any) {
+      if (!constants.allowedImageUploadTaskFormats.includes(file.mimetype)) {
+        return cb(new Error('Invalid file type.'), false);
+      }
+      cb(null, true);
+    },
+    limits: { fileSize: constants.maxImageSize },
+  });
+};

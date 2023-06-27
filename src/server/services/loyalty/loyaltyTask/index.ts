@@ -3,16 +3,21 @@ import { logger } from '../../logger';
 import { taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
-import { LoyaltyTask, LoyaltyProject, Investor, QuestProgress, TaskProgress } from '../../../../db/entity';
+import { Investor, LoyaltyProject, LoyaltyTask, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { saveTaskProgress } from '../taskProgress/taskProgress';
-import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
+import { saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
+import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
+import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { Logger } from '../../../helpers';
+const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
 
@@ -47,18 +52,30 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      if (loyaltyTask.type == 'daily' || loyaltyTask.type == 'customWebhook') {
+      if (
+        [
+          LoyaltyTaskType.Daily,
+          LoyaltyTaskType.CustomWebhook,
+          LoyaltyTaskType.Fulfilled,
+          LoyaltyTaskType.ImageUpload,
+        ].includes(loyaltyTask.type)
+      ) {
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
-        if (result.body && result.body['webhookDetails']) {
-          delete result.body['webhookDetails'];
+        const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+        if (!isValid && body) {
+          result.body = body;
+        } else {
+          result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+          if (result.body && result.body['webhookDetails']) {
+            delete result.body['webhookDetails'];
+          }
         }
       } else {
         const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
 
         if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
-          // await enqueueMessage(investorId, loyaltyTaskId);
+          await enqueueMessage(investorId, loyaltyTaskId);
         }
       }
     } catch (e) {
@@ -151,12 +168,16 @@ export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
 export const enqueueMessage = async (investorId, loyaltyTaskId) => {
   const oauth = await twitterTokenModel.getByInvestorId(investorId as number);
   const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
+  const completedTask = await questCompletedTwitterUnlimitedTasksModel.getOneByLoyaltyTaskId(
+    loyaltyTask.id,
+    investorId,
+  );
 
   if (oauth && loyaltyTask) {
     const message: any = {
       investorId,
       taskId: loyaltyTaskId,
-
+      tweetId: completedTask?.tweetId,
       unlimitedEndAt: loyaltyTask.endAt
         ? loyaltyTask.endAt
         : getAdditionalProgramEnd(loyaltyTask, loyaltyTask.body.additionalProgram),
@@ -173,19 +194,7 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       },
     };
 
-    if (loyaltyTask.type == 'reTweetQuoteTwitter') {
-      message.tweetId = loyaltyTask.body.tweetId;
-    } else if (loyaltyTask.type == 'mentionTwitter') {
-      const mentions = await twitterApiService.fetchMentions(investorId);
-
-      for (const mention of mentions) {
-        if (mention.mentionTwitterUserIds.includes(loyaltyTask.body.mentionUserId)) {
-          message.tweetId = mention.tweetId;
-          break;
-        }
-      }
-    }
-
+    dataDogLogger.info('enqueueMessage', { ...message, completedTask });
     await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
     return true;
   } else {
@@ -212,7 +221,7 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
 
     if (!taskProgress) return selectedSubTask;
 
-    const completedSubTask = taskProgress?.json.find((item) => item.day === subTaskId);
+    const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.day === subTaskId);
     if (completedSubTask) {
       selectedSubTask = {
         ...selectedSubTask,

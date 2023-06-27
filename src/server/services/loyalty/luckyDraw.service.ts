@@ -1,8 +1,8 @@
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { constants } from '../../config/constants';
-import { LoyaltyProject } from '../../../db/entity';
-import { Rewards } from '../../types/interfaces/loyalty';
-import { tokensStorageModel } from '../../../db/models';
+import { LoyaltyProject, QuestProgress } from '../../../db/entity';
+import { Rewards, StickyMenuInvestorInfoLuckDraw } from '../../types/interfaces/loyalty';
+import { questProgressModel, tokensStorageModel } from '../../../db/models';
 import { isClaimed } from './loyaltyProjectClaim';
 
 export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProject, investorId?: number) => {
@@ -45,4 +45,45 @@ export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProjec
     });
   }
   return initRewardPool;
+};
+
+export const getUserLuckyDrawInfo = async (
+  investorId: number,
+  loyaltyProject: LoyaltyProject,
+): Promise<StickyMenuInvestorInfoLuckDraw> => {
+  const questProgress = await questProgressModel.getByInvestorIdAndProjectId(investorId, loyaltyProject.id);
+
+  if (!questProgress)
+    return {
+      status: 'notEligible',
+      requiredPoints: loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold,
+    };
+
+  return {
+    requiredPoints: computeLuckyDrawRequiredPoints(loyaltyProject, questProgress),
+    status: await computeLuckyDrawStatus(loyaltyProject, questProgress, investorId),
+  };
+};
+
+export const computeLuckyDrawStatus = async (
+  loyaltyProject: LoyaltyProject,
+  questProgress: QuestProgress,
+  investorId: number,
+): Promise<StickyMenuInvestorInfoLuckDraw['status']> => {
+  if (
+    loyaltyProject.endAt &&
+    new Date().getTime() >= new Date(loyaltyProject.endAt).getTime() &&
+    loyaltyProject.completed
+  ) {
+    const winner = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProject.id);
+    return winner ? 'winner' : 'loser';
+  }
+
+  return computeLuckyDrawRequiredPoints(loyaltyProject, questProgress) ? 'notEligible' : 'eligible';
+};
+
+const computeLuckyDrawRequiredPoints = (loyaltyProject: LoyaltyProject, questProgress: QuestProgress): number => {
+  if (questProgress?.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold) return 0;
+
+  return loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold - questProgress?.earnedPoints;
 };

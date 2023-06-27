@@ -24,5 +24,9 @@ export class WalletUserModel {
       relations: ['investor', 'investor.twoFactorAuth'],
     });
   }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(WalletUser).findOne({ investorId });
+  }
 }
 export const walletUserModel = new WalletUserModel();

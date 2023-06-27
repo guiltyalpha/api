@@ -1,5 +1,5 @@
 import { getRepository, In, Raw } from 'typeorm';
-import { TweetStatsTypeEnum } from '../../shared/types/interfaces';
+import { TweetStatsTypeEnum } from '../types/interfaces';
 import { QuestCompletedTwitterUnlimitedTasks } from '../entity';
 
 interface CreateQuestCompletedTwitterUnlimitedTasks {
@@ -49,6 +49,14 @@ class QuestCompletedTwitterUnlimitedTasksModel {
     });
   }
 
+  getByInvestorId(investorId: number) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).find({
+      where: {
+        investorId,
+      },
+    });
+  }
+
   getOneByLoyaltyTaskId(loyaltyTaskId: number, investorId: number) {
     return getRepository(QuestCompletedTwitterUnlimitedTasks).findOne({
       where: {
@@ -56,6 +64,10 @@ class QuestCompletedTwitterUnlimitedTasksModel {
         investorId,
       },
     });
+  }
+
+  deleteOneById(id: number) {
+    return getRepository(QuestCompletedTwitterUnlimitedTasks).delete({ id });
   }
 
   getForChecking() {

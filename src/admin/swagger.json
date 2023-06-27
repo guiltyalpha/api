@@ -692,6 +692,24 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"GameSession": {
+				"properties": {
+					"sessionId": {
+						"type": "number",
+						"format": "double"
+					},
+					"creationTime": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"sessionId",
+					"creationTime"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"Candidate": {
 				"properties": {
 					"id": {
@@ -760,6 +778,12 @@
 					"username": {
 						"type": "string",
 						"nullable": true
+					},
+					"gamesSessions": {
+						"items": {
+							"$ref": "#/components/schemas/GameSession"
+						},
+						"type": "array"
 					},
 					"createdAt": {
 						"type": "string",
@@ -860,6 +884,7 @@
 					"id",
 					"analytics_id",
 					"username",
+					"gamesSessions",
 					"createdAt",
 					"updatedAt",
 					"loyaltyProjectProgresses",
@@ -998,6 +1023,56 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ScoreboardRewards": {
+				"properties": {
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						},
+						"type": "array"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"rewards",
+					"minTokenAmount"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LuckyDrawRewards": {
+				"properties": {
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						},
+						"type": "array"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"eligibleUsersCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"luckyDrawThreshold": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"rewards",
+					"minTokenAmount",
+					"eligibleUsersCount",
+					"luckyDrawThreshold"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyProjectBody": {
 				"properties": {
 					"minTokenAmount": {
@@ -1005,52 +1080,10 @@
 						"format": "double"
 					},
 					"scoreboardRewards": {
-						"properties": {
-							"minTokenAmount": {
-								"type": "number",
-								"format": "double"
-							},
-							"rewards": {
-								"items": {
-									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-								},
-								"type": "array"
-							}
-						},
-						"required": [
-							"minTokenAmount",
-							"rewards"
-						],
-						"type": "object"
+						"$ref": "#/components/schemas/ScoreboardRewards"
 					},
 					"luckyDrawRewards": {
-						"properties": {
-							"luckyDrawThreshold": {
-								"type": "number",
-								"format": "double"
-							},
-							"eligibleUsersCount": {
-								"type": "number",
-								"format": "double"
-							},
-							"minTokenAmount": {
-								"type": "number",
-								"format": "double"
-							},
-							"rewards": {
-								"items": {
-									"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-								},
-								"type": "array"
-							}
-						},
-						"required": [
-							"luckyDrawThreshold",
-							"eligibleUsersCount",
-							"minTokenAmount",
-							"rewards"
-						],
-						"type": "object"
+						"$ref": "#/components/schemas/LuckyDrawRewards"
 					}
 				},
 				"required": [
@@ -1096,7 +1129,8 @@
 					"nativeHolder",
 					"daily",
 					"customWebhook",
-					"dexLiquidityProvider"
+					"dexLiquidityProvider",
+					"imageUpload"
 				],
 				"type": "string"
 			},
@@ -1729,6 +1763,10 @@
 							"$ref": "#/components/schemas/DailyTask"
 						},
 						"type": "array"
+					},
+					"total": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -1855,6 +1893,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ImageUploadTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1934,6 +1984,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CustomWebhookTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/ImageUploadTaskBody"
 					}
 				]
 			},
@@ -2711,11 +2764,88 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"TaskProgressBody": {
-				"items": {
-					"$ref": "#/components/schemas/DailyTaskProgressBody"
+			"OpenQuizTypesStatus": {
+				"enum": [
+					"completed",
+					"invalid"
+				],
+				"type": "string"
+			},
+			"OpenQuizProgressBody": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"answer": {
+						"type": "string"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/OpenQuizTypesStatus"
+					}
 				},
-				"type": "array"
+				"required": [
+					"id",
+					"answer",
+					"completedAt",
+					"questProgressId",
+					"loyaltyTaskId",
+					"status"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ImageUploadTaskProgressBody": {
+				"properties": {
+					"imgSrc": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"imgSrc"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TaskProgressBody": {
+				"anyOf": [
+					{
+						"items": {
+							"$ref": "#/components/schemas/DailyTaskProgressBody"
+						},
+						"type": "array"
+					},
+					{
+						"items": {
+							"$ref": "#/components/schemas/OpenQuizProgressBody"
+						},
+						"type": "array"
+					},
+					{
+						"$ref": "#/components/schemas/ImageUploadTaskProgressBody"
+					}
+				]
+			},
+			"TaskProgressType": {
+				"enum": [
+					"daily",
+					"openQuiz",
+					"customWebhook",
+					"imageUpload"
+				],
+				"type": "string"
 			},
 			"TaskProgress": {
 				"properties": {
@@ -2775,6 +2905,9 @@
 					"loyaltyTaskId": {
 						"type": "number",
 						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TaskProgressType"
 					}
 				},
 				"required": [
@@ -2792,7 +2925,8 @@
 					"json",
 					"completedAt",
 					"loyaltyTask",
-					"loyaltyTaskId"
+					"loyaltyTaskId",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5014,6 +5148,10 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"maxAnswers": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -5021,7 +5159,8 @@
 					"points",
 					"type",
 					"description",
-					"answers"
+					"answers",
+					"maxAnswers"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6245,6 +6384,53 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.ImageUpload": {
+				"enum": [
+					"imageUpload"
+				],
+				"type": "string"
+			},
+			"CreateImageUploadTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ImageUpload"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6330,6 +6516,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateDEXLiquidityProviderTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateImageUploadTaskDTO"
 					}
 				]
 			},
@@ -6819,8 +7008,15 @@
 						},
 						"type": "array",
 						"nullable": true
+					},
+					"maxAnswers": {
+						"type": "number",
+						"format": "double"
 					}
 				},
+				"required": [
+					"maxAnswers"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -7747,6 +7943,41 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UploadImageUploadTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.ImageUpload"
+					}
+				},
+				"required": [
+					"description",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7832,6 +8063,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
 					}
 				]
 			},
@@ -10557,23 +10791,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"properties": {
-										"minTokenAmount": {
-											"type": "number",
-											"format": "double"
-										},
-										"rewards": {
-											"items": {
-												"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-											},
-											"type": "array"
-										}
-									},
-									"required": [
-										"minTokenAmount",
-										"rewards"
-									],
-									"type": "object"
+									"$ref": "#/components/schemas/ScoreboardRewards"
 								}
 							}
 						}
@@ -10838,6 +11056,71 @@
 						}
 					}
 				}
+			}
+		},
+		"/admin/loyalty-project/{projectId}/loyalty-task/migrate-open-quiz/{questCompletedFufilledTaskId}": {
+			"get": {
+				"operationId": "MigrateOpenQuiz",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TaskProgress"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "questCompletedFufilledTaskId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project/{projectId}/loyalty-task/migrate-open-quiz-all": {
+			"get": {
+				"operationId": "MigrateOpenQuizAll",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/TaskProgress"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-task"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
 			}
 		},
 		"/admin/loyalty-project/{projectId}/loyalty-task": {
@@ -11222,6 +11505,10 @@
 														"type": "number",
 														"format": "double"
 													},
+													"maxAnswers": {
+														"type": "number",
+														"format": "double"
+													},
 													"languages": {
 														"items": {
 															"type": "string"
@@ -11245,6 +11532,7 @@
 													"points",
 													"title",
 													"id",
+													"maxAnswers",
 													"languages",
 													"answers",
 													"description"
@@ -12601,6 +12889,10 @@
 													"type": "number",
 													"format": "double"
 												},
+												"maxAnswers": {
+													"type": "number",
+													"format": "double"
+												},
 												"languages": {
 													"items": {
 														"type": "string"
@@ -12624,6 +12916,7 @@
 												"points",
 												"title",
 												"id",
+												"maxAnswers",
 												"languages",
 												"answers",
 												"description"

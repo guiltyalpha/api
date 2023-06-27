@@ -4,6 +4,7 @@ import { QuestCompletedTasks } from '../entity';
 interface CreateQuestCompletedTask {
   loyaltyTaskId: number;
   questProgressId: number;
+  investorId: number;
   completedAt?: Date;
 }
 
@@ -27,6 +28,15 @@ class QuestCompletedTasksModel {
 
   delete(id: number) {
     return getRepository(QuestCompletedTasks).delete({ id });
+  }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(QuestCompletedTasks).find({
+      where: {
+        investorId,
+      },
+      relations: ['loyaltyTask'],
+    });
   }
 }
 

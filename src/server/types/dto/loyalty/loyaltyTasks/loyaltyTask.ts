@@ -42,12 +42,14 @@ export class CreateFulfilledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Fulfilled;
   description!: string;
   answers!: Array<string>;
+  maxAnswers!: number;
 }
 
 export class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Fulfilled;
   description?: string;
   answers?: Array<string> | null;
+  maxAnswers!: number;
 }
 // Fulfilled ------------ END
 
@@ -239,4 +241,14 @@ export class UpdateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto im
   chainId: Networks;
   methodAbi: string[];
   type!: LoyaltyTaskType.DEXLiquidityProvider;
+}
+
+export class CreateImageUploadTaskDTO extends CreatingLoyaltyTaskDto {
+  description: string;
+  type!: LoyaltyTaskType.ImageUpload;
+}
+
+export class UploadImageUploadTaskDTO extends UpdatingLoyaltyTaskDto {
+  description: string;
+  type!: LoyaltyTaskType.ImageUpload;
 }

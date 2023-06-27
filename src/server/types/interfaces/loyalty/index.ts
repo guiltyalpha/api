@@ -26,8 +26,10 @@ import {
   NativeHolderTaskBody,
   CustomWebhookTaskBody,
   DEXTaskBody,
+  ImageUploadTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
+import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -58,6 +60,7 @@ export enum LoyaltyTaskType {
   Daily = 'daily',
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
+  ImageUpload = 'imageUpload',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -142,7 +145,15 @@ export interface StickyMenuInvestorInfo {
   currentPrizePool: Rewards;
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
+  luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
 }
+
+export interface StickyMenuInvestorInfoLuckDraw {
+  status: StickyMenuInvestorInfoLuckDrawStatus;
+  requiredPoints: number;
+}
+
+export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner';
 
 export interface LoyaltyProject {
   previewImage: string;
@@ -313,10 +324,7 @@ export interface GetLoyaltyProject {
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   projectInvestorInfo: StickyMenuInvestorInfo;
-  fullRewards?: {
-    rewards: LoyaltyProjectScoreboardReward[];
-    minTokenAmount: number;
-  };
+  fullRewards?: LoyaltyProjectBody;
   tokensAmount?: number;
   participants?: number;
   // tasks: {
@@ -345,7 +353,7 @@ export interface LoyaltyTaskDashboard {
 export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
   id: number;
   place: number;
-  eligible?: boolean;
+  status?: StickyMenuInvestorInfoLuckDrawStatus;
 }
 
 export interface LoyaltyProjectUsersScoreboard {
@@ -361,6 +369,7 @@ export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   userInfo?: LoyaltyProjectUsersScoreboard;
   page: number;
   pageSize: number;
+  luckyDrawWinnersCount?: number;
 }
 
 export interface GetLoyaltyEvent {
@@ -421,4 +430,5 @@ export type LoyaltyTaskBody =
   | NativeHolderTaskBody
   | DailyTaskBody
   | CustomWebhookTaskBody
-  | DEXTaskBody;
+  | DEXTaskBody
+  | ImageUploadTaskBody;

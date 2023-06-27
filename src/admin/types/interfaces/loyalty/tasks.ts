@@ -15,6 +15,7 @@ export interface FulfilledLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
   languages: Array<string>;
+  maxAnswers: number;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
@@ -191,4 +192,8 @@ export interface DEXTaskBody {
   description: string;
   chainId: Networks;
   methodAbi: any[];
+}
+
+export interface ImageUploadTaskBody {
+  description: string;
 }

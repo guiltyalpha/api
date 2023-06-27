@@ -53,6 +53,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
       emailSignToken,
       FRONTEND_DOMAIN,
       emailEntryDto.referralCode,
+      emailEntryDto.redirect,
     );
     return {
       flow: 'create',

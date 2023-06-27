@@ -7,7 +7,6 @@ import {
   checkLoyaltyProjectOwnership,
   createLoyaltyProject,
   deleteById,
-  getFullByLinkTitle,
   updateLoyaltyProject,
 } from '../../../services/loyalty/loyaltyProject';
 import { getConfig } from '../../../config';
@@ -38,7 +37,7 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
 quest.put(
   '/admin/loyalty/quest/preview-image',
   authMiddleware,
-  fileUpload.single('preview'),
+  fileUpload('file').single('preview'),
   async (req, res, next) => {
     try {
       if (!req.file) throw new Error("File doesn't exist");
@@ -150,7 +149,7 @@ quest.delete('/admin/loyalty/quest/:link', authMiddleware, async (req, res, next
 quest.put(
   '/admin/loyalty/quest/:link/preview-image',
   authMiddleware,
-  fileUpload.single('preview'),
+  fileUpload('file').single('preview'),
   async (req, res, next) => {
     try {
       const investorId = req['investorId'];
@@ -243,7 +242,7 @@ quest.post('/admin/loyalty/quest/:link/task', authMiddleware, async (req, res, n
 
     await createLoyaltyTask(projectLinkTitle, data);
 
-    const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
+    const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
 
     dataDogLogger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
@@ -269,7 +268,7 @@ quest.post('/admin/loyalty/quest/:link/task/many', authMiddleware, async (req, r
       await createLoyaltyTask(loyaltyProject.linkTitle, taskData);
     }
 
-    const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
+    const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
 
     dataDogLogger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);

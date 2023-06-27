@@ -1,16 +1,9 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { bodyValidator } from '../../../../helpers';
-import { FulfilledLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
-import { CompletedFulfilledLoyaltyTaskDto } from '../../../../types/dto/loyalty/CompletedFulfilledLoyaltyTaskDto';
+import { taskProgressModel } from '../../../../../db/models';
 
-export const isFulfilledLoyaltyTask = async (loyaltyTask: LoyaltyTask, body: any) => {
-  const { answer } = await bodyValidator(CompletedFulfilledLoyaltyTaskDto, body);
+export const isFulfilledLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
+  if (!taskProgress) return true;
 
-  const loyaltyBody = loyaltyTask.body as FulfilledLoyaltyTaskBody;
-
-  return isAnswerCorrect(loyaltyBody.answers, answer);
-};
-
-const isAnswerCorrect = (answers, anAnswer) => {
-  return answers.map((anAnswer) => anAnswer.toLowerCase()).includes(anAnswer.toLowerCase());
+  return !taskProgress.completedAt;
 };

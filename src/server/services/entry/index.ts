@@ -3,7 +3,7 @@ import { EntryDto } from '../../types/dto/entry/entryDto';
 import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { googleApiService } from '../apis/googleApiService';
-import { twitterApiService } from '../../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../../services/apis/twitterApiService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';

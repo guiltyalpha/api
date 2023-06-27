@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { SuggestionStatus } from '../../shared/types/interfaces/loyalty';
+import { SuggestionStatus } from '../types/interfaces/loyalty';
 
 import { encrypt } from '../helpers';
 import { Investor } from './Investor';

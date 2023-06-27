@@ -1,7 +1,7 @@
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { loyaltyProjectModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
-import { twitterApiService } from '../../../../shared/services/apis/twitter/twitterApiService';
+import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { logger } from '../../logger';
@@ -41,8 +41,9 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Fulfilled:
       return {
         description: data.description,
-        answers: data.answers,
+        answers: Array.isArray(data.answers) ? data.answers : data.answers.split(','),
         languages: data.languages,
+        maxAnswers: data.maxAnswers,
       };
     case LoyaltyTaskType.FollowTwitter:
       return {
@@ -178,6 +179,10 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         chainId: data.chainId,
         methodAbi: typeof data.methodAbi === 'string' ? JSON.parse(data.methodAbi) : data.methodAbi,
+      };
+    case LoyaltyTaskType.ImageUpload:
+      return {
+        description: data.description,
       };
   }
 };
