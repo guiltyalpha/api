@@ -112,6 +112,7 @@ export class ProgressesRestore {
             }
           } else {
             taskProgress.earnedPoints = taskProgress.loyaltyTask.points;
+            questProgress.earnedPoints += taskProgress.earnedPoints;
           }
 
           console.log(`new taskProgress.earnedPoints equals ${taskProgress.earnedPoints}`);
