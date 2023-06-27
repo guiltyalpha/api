@@ -15,6 +15,16 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  AWS_ACCESS_KEY_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  AWS_SECRET_ACCESS_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   PRIVATE_KEY_FOR_DEPLOY!: string;
 
   @Expose()
