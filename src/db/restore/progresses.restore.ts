@@ -111,6 +111,22 @@ export class ProgressesRestore {
             } else {
               console.log(`failed on search ${completedSubTask['id']} in loyaltyTask ${taskProgress.loyaltyTask.id}`);
             }
+
+            taskProgress.json = cleanCompletedSubTasks;
+
+            for (const completedSubTask of cleanCompletedSubTasks) {
+              const found = subTasks.find((element) => element['id'] == completedSubTask['id']);
+              if (found) {
+                questProgress.earnedPoints += found['points'];
+                taskProgress.earnedAdditionalPoints += found['points'];
+                console.log(`added ${found['points']} points for the completedSubTask ${completedSubTask['id']}`);
+              } else {
+                console.log(`failed on search ${completedSubTask['id']} in loyaltyTask ${taskProgress.loyaltyTask.id}`);
+              }
+            }
+          } else {
+            taskProgress.earnedPoints = taskProgress.loyaltyTask.points;
+            questProgress.earnedPoints += taskProgress.earnedPoints;
           }
           console.log(`new  taskProgress.earnedAdditionalPoints equals ${taskProgress.earnedAdditionalPoints}`);
 
