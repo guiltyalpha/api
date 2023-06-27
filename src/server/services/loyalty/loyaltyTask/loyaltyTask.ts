@@ -80,12 +80,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
       };
-    case LoyaltyTaskType.MultipleSuggestion:
-      return {
-        description: data.description,
-        attempts: data.attempts,
-        pointsPerConfirmed: data.pointsPerConfirmed,
-      };
     case LoyaltyTaskType.JoinDiscord:
       return {
         serverId: data.serverId,

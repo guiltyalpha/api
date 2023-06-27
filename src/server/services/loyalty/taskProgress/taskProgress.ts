@@ -18,7 +18,7 @@ export const saveTaskProgress = async (
       const taskProgress = await taskProgressModel.findOrCreateDailyTaskProgress(investor.id, loyaltyTask);
       const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
-      const taskAlreadyInDone = await isTaskAlreadyInDone(taskProgress.id, requestBody);
+      const taskAlreadyInDone = await isTaskAlreadyInDone({ progressId: taskProgress.id, loyaltyTask, requestBody });
       if (taskAlreadyInDone) return taskProgress;
 
       const completedAt = await taskProgressModel.updateOrCreateDailyTaskProgress(
@@ -39,7 +39,11 @@ export const saveTaskProgress = async (
     case LoyaltyTaskType.CustomWebhook: {
       const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
-      const taskAlreadyInDone = await isTaskAlreadyInDone(investor.id, loyaltyTask);
+      const taskAlreadyInDone = await isTaskAlreadyInDone({
+        investorId: investor.id,
+        progressId: investor.id,
+        loyaltyTask,
+      });
 
       if (taskAlreadyInDone)
         return (await taskProgressModel.getByInvestorAndTaskId(investor, loyaltyTask.id)) as TaskProgress;
