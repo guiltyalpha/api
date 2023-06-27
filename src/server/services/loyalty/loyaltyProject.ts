@@ -652,11 +652,7 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
   if (reward.minTokenAmount > 0) {
     rewards.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
-      amount:
-        reward.minTokenAmount *
-        (loyaltyProject.projectType === QuestType.Scoreboard
-          ? 1
-          : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
+      amount: reward.minTokenAmount,
       logo: null,
     });
   }
@@ -674,10 +670,9 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
           amount:
-            tokenAmountReward.amount *
-            (loyaltyProject.projectType === QuestType.Scoreboard
-              ? reward.endPlace - reward.startPlace + 1
-              : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
+            loyaltyProject.projectType === QuestType.LuckyDraw
+              ? tokenAmountReward.amount
+              : tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
           logo: tokenAmountReward.token.logo || null,
         });
       }
