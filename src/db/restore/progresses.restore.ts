@@ -84,36 +84,39 @@ export class ProgressesRestore {
         }
 
         for (const taskProgress of taskProgresses) {
-
-
           if (taskProgress.loyaltyTask.type == 'daily') {
-            const subTasks = taskProgress.loyaltyTask.body['subTasks'];
-            const completedSubTasks = taskProgress.json;
 
-            let cleanCompletedSubTasks: any[] = [];
-            for (const completedSubTask of completedSubTasks) {
-              const found = cleanCompletedSubTasks.find(element => element['id'] == completedSubTask['id']);
-              if (!found) {
-                cleanCompletedSubTasks.push(completedSubTask);
-              }
-            }
-            taskProgress.json = cleanCompletedSubTasks;
+// TODO: TaskProgressBody has changed to
+//  export type TaskProgressBody = DailyTaskProgressBody[] | OpenQuizProgressBody[] | ImageUploadTaskProgressBody;
+//  this cause errors, so for now commenting this code block
 
-            taskProgress.earnedPoints = 0;
-            taskProgress.earnedAdditionalPoints = 0;
-
-            for (const completedSubTask of cleanCompletedSubTasks) {
-              const found = subTasks.find((element) => element['id'] == completedSubTask['id']);
-              if (found) {
-                questProgress.earnedPoints += found['points'];
-                taskProgress.earnedAdditionalPoints += found['points'];
-                console.log(`added ${found['points']} points for the completedSubTask ${completedSubTask['id']}`);
-              } else {
-                console.log(`failed on search ${completedSubTask['id']} in loyaltyTask ${taskProgress.loyaltyTask.id}`);
-              }
-
-              await taskProgressRepository.save(taskProgress);
-            }
+//             const subTasks = taskProgress.loyaltyTask.body['subTasks'];
+//             const completedSubTasks = taskProgress.json;
+//
+//             let cleanCompletedSubTasks: any[] = [];
+//             for (const completedSubTask of completedSubTasks) {
+//               const found = cleanCompletedSubTasks.find(element => element['id'] == completedSubTask['id']);
+//               if (!found) {
+//                 cleanCompletedSubTasks.push(completedSubTask);
+//               }
+//             }
+//             taskProgress.json = cleanCompletedSubTasks;
+//
+//             taskProgress.earnedPoints = 0;
+//             taskProgress.earnedAdditionalPoints = 0;
+//
+//             for (const completedSubTask of cleanCompletedSubTasks) {
+//               const found = subTasks.find((element) => element['id'] == completedSubTask['id']);
+//               if (found) {
+//                 questProgress.earnedPoints += found['points'];
+//                 taskProgress.earnedAdditionalPoints += found['points'];
+//                 console.log(`added ${found['points']} points for the completedSubTask ${completedSubTask['id']}`);
+//               } else {
+//                 console.log(`failed on search ${completedSubTask['id']} in loyaltyTask ${taskProgress.loyaltyTask.id}`);
+//               }
+//
+//               await taskProgressRepository.save(taskProgress);
+//             }
           } else {
             questProgress.earnedPoints += taskProgress.earnedPoints;
           }
