@@ -84,8 +84,7 @@ export class ProgressesRestore {
         }
 
         for (const taskProgress of taskProgresses) {
-          taskProgress.earnedPoints = 0;
-          taskProgress.earnedAdditionalPoints = 0;
+
 
           if (taskProgress.loyaltyTask.type == 'daily') {
             const subTasks = taskProgress.loyaltyTask.body['subTasks'];
@@ -100,6 +99,9 @@ export class ProgressesRestore {
             }
             taskProgress.json = cleanCompletedSubTasks;
 
+            taskProgress.earnedPoints = 0;
+            taskProgress.earnedAdditionalPoints = 0;
+
             for (const completedSubTask of cleanCompletedSubTasks) {
               const found = subTasks.find((element) => element['id'] == completedSubTask['id']);
               if (found) {
@@ -109,16 +111,15 @@ export class ProgressesRestore {
               } else {
                 console.log(`failed on search ${completedSubTask['id']} in loyaltyTask ${taskProgress.loyaltyTask.id}`);
               }
+
+              await taskProgressRepository.save(taskProgress);
             }
           } else {
-            taskProgress.earnedPoints = taskProgress.loyaltyTask.points;
             questProgress.earnedPoints += taskProgress.earnedPoints;
           }
 
           console.log(`new taskProgress.earnedPoints equals ${taskProgress.earnedPoints}`);
           console.log(`new taskProgress.earnedAdditionalPoints equals ${taskProgress.earnedAdditionalPoints}`);
-
-          await taskProgressRepository.save(taskProgress);
         }
 
         console.log(`new questProgress.earnedPoints equals ${questProgress.earnedPoints}`);
