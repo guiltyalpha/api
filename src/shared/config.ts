@@ -105,11 +105,6 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  REACT_APP_ENVIRONMENT!: 'dev' | 'prod';
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   RECAPTCHA_BASE_URL!: string;
 
   @Expose()
