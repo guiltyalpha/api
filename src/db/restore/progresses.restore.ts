@@ -91,8 +91,8 @@ export class ProgressesRestore {
 
         for (const taskProgress of taskProgresses) {
           const subTasks = taskProgress.loyaltyTask.body['subTasks'];
-          const completedSubTasks = taskProgress.json as [];
-          const cleanCompletedSubTasks: any[] = [];
+          const completedSubTasks = taskProgress.json;
+          let cleanCompletedSubTasks: any[] = [];
           for (const completedSubTask of completedSubTasks) {
             const found = cleanCompletedSubTasks.find((element) => element['id'] == completedSubTask['id']);
             if (!found) {
