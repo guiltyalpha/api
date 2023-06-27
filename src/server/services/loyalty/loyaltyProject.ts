@@ -33,11 +33,11 @@ import {
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
+  LoyaltyTaskType,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
-  LoyaltyTaskType,
   StickyMenuInvestorInfoLuckDraw,
 } from '../../types/interfaces/loyalty';
 
@@ -254,12 +254,12 @@ export const getLoyaltyProjects = async (
 
     return filterOptions.full
       ? {
-          ...getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject),
+          ...getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true),
           shortDescription: loyaltyProject.shortDescription,
           projectDescription: loyaltyProject.projectDescription,
           loyaltyTasks: loyaltyProject.loyaltyTasks,
         }
-      : getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
+      : getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true);
   });
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
@@ -368,6 +368,7 @@ export const getLoyaltyProject = async (
 export function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
+  common?: boolean,
 ): GetLoyaltyProjectShort {
   const partnerProjects: PartnerProject[] = [];
 
@@ -394,7 +395,7 @@ export function getBaseProjectInfo(
     endAt: loyaltyProject.endAt,
     sortOrder: loyaltyProject.sortOrder,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
-    rewards: getProjectRewards(loyaltyProject),
+    rewards: getProjectRewards(loyaltyProject, common),
     partnerProjects: partnerProjects,
     featured: loyaltyProject.featured,
     visible: loyaltyProject.visible,
@@ -641,13 +642,24 @@ function getStatus(
   return LoyaltyTaskStatus.Active;
 }
 
-function getProjectRewards(loyaltyProject: LoyaltyProject) {
+function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
   const rewards: Rewards = {
     tokens: [],
   };
   const reward = getRewardByProject(loyaltyProject);
 
   const rewardsBody = loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)];
+
+  const computeAmountOfReward = (amount: number, reward: LoyaltyProjectScoreboardReward) => {
+    if (common) {
+      return loyaltyProject.projectType === QuestType.LuckyDraw
+        ? amount * loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
+        : amount * (reward.endPlace - reward.startPlace + 1);
+    }
+    return loyaltyProject.projectType === QuestType.LuckyDraw
+      ? amount
+      : amount * (reward.endPlace - reward.startPlace + 1);
+  };
 
   if (reward.minTokenAmount > 0) {
     rewards.tokens.push({
@@ -656,7 +668,9 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
         reward.minTokenAmount *
         (loyaltyProject.projectType === QuestType.Scoreboard
           ? 1
-          : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
+          : common
+          ? (rewardsBody as LuckyDrawRewards).eligibleUsersCount
+          : 1),
       logo: null,
     });
   }
@@ -669,15 +683,11 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
     reward.tokens.forEach((tokenAmountReward) => {
       const tokenIndex = rewards.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
-        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1);
+        rewards.tokens[tokenIndex].amount += computeAmountOfReward(tokenAmountReward.amount, reward);
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
-          amount:
-            tokenAmountReward.amount *
-            (loyaltyProject.projectType === QuestType.Scoreboard
-              ? reward.endPlace - reward.startPlace + 1
-              : (rewardsBody as LuckyDrawRewards).eligibleUsersCount),
+          amount: computeAmountOfReward(tokenAmountReward.amount, reward),
           logo: tokenAmountReward.token.logo || null,
         });
       }
