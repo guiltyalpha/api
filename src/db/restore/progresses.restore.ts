@@ -5,7 +5,7 @@ import {
   QuestCompletedOnChainTasks,
   QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
-  TaskProgress,
+  TaskProgress
 } from '../entity';
 
 export class ProgressesRestore {
@@ -42,18 +42,14 @@ export class ProgressesRestore {
           .leftJoinAndSelect('questCompletedFulfilledTasks.loyaltyTask', 'loyaltyTask')
           .where('questCompletedFulfilledTasks.questProgressId = :questProgressId', { questProgressId })
           .getMany();
-        console.log(
-          `found ${completedFulfilledTasks.length} completedFulfilledTasks for questProgress ${questProgressId}`,
-        );
+        console.log(`found ${completedFulfilledTasks.length} completedFulfilledTasks for questProgress ${questProgressId}`);
 
         const completedTwitterUnlimitedTasks = await getRepository(QuestCompletedTwitterUnlimitedTasks)
           .createQueryBuilder('questCompletedTwitterUnlimitedTasks')
           .leftJoinAndSelect('questCompletedTwitterUnlimitedTasks.loyaltyTask', 'loyaltyTask')
           .where('questCompletedTwitterUnlimitedTasks.questProgressId = :questProgressId', { questProgressId })
           .getMany();
-        console.log(
-          `found ${completedTwitterUnlimitedTasks.length} completedTwitterUnlimitedTasks for questProgress ${questProgressId}`,
-        );
+        console.log(`found ${completedTwitterUnlimitedTasks.length} completedTwitterUnlimitedTasks for questProgress ${questProgressId}`);
 
         const taskProgresses = await getRepository(TaskProgress)
           .createQueryBuilder('taskProgresses')
@@ -84,35 +80,27 @@ export class ProgressesRestore {
         for (const twitterUnlimitedTask of completedTwitterUnlimitedTasks) {
           // questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
           questProgress.earnedPoints += twitterUnlimitedTask.loyaltyTask.points;
-          console.log(
-            `added ${twitterUnlimitedTask.loyaltyTask.points} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`,
-          );
+          console.log(`added ${twitterUnlimitedTask.loyaltyTask.points} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`);
         }
 
         for (const taskProgress of taskProgresses) {
-          const subTasks = taskProgress.loyaltyTask.body['subTasks'];
-          const completedSubTasks = taskProgress.json;
-          let cleanCompletedSubTasks: any[] = [];
-          for (const completedSubTask of completedSubTasks) {
-            const found = cleanCompletedSubTasks.find((element) => element['id'] == completedSubTask['id']);
-            if (!found) {
-              cleanCompletedSubTasks.push(completedSubTask);
-            }
-          }
-          taskProgress.json = cleanCompletedSubTasks;
-          taskProgress.earnedPoints = 0;
-          taskProgress.earnedAdditionalPoints = 0;
-          for (const completedSubTask of cleanCompletedSubTasks) {
-            const found = subTasks.find((element) => element['id'] == completedSubTask['id']);
-            if (found) {
-              questProgress.earnedPoints += found['points'];
-              taskProgress.earnedAdditionalPoints += found['points'];
-              console.log(`added ${found['points']} points for the completedSubTask ${completedSubTask['id']}`);
-            } else {
-              console.log(`failed on search ${completedSubTask['id']} in loyaltyTask ${taskProgress.loyaltyTask.id}`);
-            }
 
+
+          if (taskProgress.loyaltyTask.type == 'daily') {
+            const subTasks = taskProgress.loyaltyTask.body['subTasks'];
+            const completedSubTasks = taskProgress.json;
+
+            let cleanCompletedSubTasks: any[] = [];
+            for (const completedSubTask of completedSubTasks) {
+              const found = cleanCompletedSubTasks.find(element => element['id'] == completedSubTask['id']);
+              if (!found) {
+                cleanCompletedSubTasks.push(completedSubTask);
+              }
+            }
             taskProgress.json = cleanCompletedSubTasks;
+
+            taskProgress.earnedPoints = 0;
+            taskProgress.earnedAdditionalPoints = 0;
 
             for (const completedSubTask of cleanCompletedSubTasks) {
               const found = subTasks.find((element) => element['id'] == completedSubTask['id']);
@@ -123,14 +111,15 @@ export class ProgressesRestore {
               } else {
                 console.log(`failed on search ${completedSubTask['id']} in loyaltyTask ${taskProgress.loyaltyTask.id}`);
               }
+
+              await taskProgressRepository.save(taskProgress);
             }
           } else {
-            taskProgress.earnedPoints = taskProgress.loyaltyTask.points;
             questProgress.earnedPoints += taskProgress.earnedPoints;
           }
-          console.log(`new  taskProgress.earnedAdditionalPoints equals ${taskProgress.earnedAdditionalPoints}`);
 
-          await taskProgressRepository.save(taskProgress);
+          console.log(`new taskProgress.earnedPoints equals ${taskProgress.earnedPoints}`);
+          console.log(`new taskProgress.earnedAdditionalPoints equals ${taskProgress.earnedAdditionalPoints}`);
         }
 
         console.log(`new questProgress.earnedPoints equals ${questProgress.earnedPoints}`);
