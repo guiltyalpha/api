@@ -254,12 +254,12 @@ export const getLoyaltyProjects = async (
 
     return filterOptions.full
       ? {
-          ...getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject),
+          ...getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true),
           shortDescription: loyaltyProject.shortDescription,
           projectDescription: loyaltyProject.projectDescription,
           loyaltyTasks: loyaltyProject.loyaltyTasks,
         }
-      : getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject);
+      : getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true);
   });
 
   const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
@@ -368,6 +368,7 @@ export const getLoyaltyProject = async (
 export function getBaseProjectInfo(
   loyaltyProject: LoyaltyProject,
   questProgressByInvestorProject?: QuestProgress | undefined,
+  common?: boolean,
 ): GetLoyaltyProjectShort {
   const partnerProjects: PartnerProject[] = [];
 
@@ -394,7 +395,7 @@ export function getBaseProjectInfo(
     endAt: loyaltyProject.endAt,
     sortOrder: loyaltyProject.sortOrder,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
-    rewards: getProjectRewards(loyaltyProject),
+    rewards: getProjectRewards(loyaltyProject, common),
     partnerProjects: partnerProjects,
     featured: loyaltyProject.featured,
     visible: loyaltyProject.visible,
