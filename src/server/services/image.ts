@@ -5,7 +5,7 @@ import { ImageDto } from '../types/dto/ImageDto';
 import sharp from 'sharp';
 
 export const saveImage = async (saveImageDto: ImageDto) => {
-  const { S3_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN } = getConfig();
+  const { S3_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY } = getConfig();
 
   const Key = nanoid(10) + '.' + saveImageDto.mimeType.split('/')[1];
 
@@ -21,7 +21,6 @@ export const saveImage = async (saveImageDto: ImageDto) => {
     credentials: {
       accessKeyId: AWS_ACCESS_KEY_ID,
       secretAccessKey: AWS_SECRET_ACCESS_KEY,
-      sessionToken: AWS_SESSION_TOKEN,
     },
   }).send(new PutObjectCommand(uploadParams));
   if (data?.$metadata?.httpStatusCode === 200) return Key;

@@ -25,11 +25,6 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  AWS_SESSION_TOKEN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   PRIVATE_KEY_FOR_DEPLOY!: string;
 
   @Expose()

@@ -32,16 +32,6 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  AWS_SESSION_TOKEN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  APP_HOST!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   FRONTEND_DOMAIN!: string;
 
   @Expose()
