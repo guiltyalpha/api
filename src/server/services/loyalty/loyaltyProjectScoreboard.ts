@@ -41,6 +41,10 @@ export const getLoyaltyProjectsScoreboardByProject = async (
     page: page as number,
     pageSize: pageSize as number,
     total: questProgresses.total,
+    luckyDrawWinnersCount:
+      loyaltyProject.projectType === QuestType.LuckyDraw
+        ? loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
+        : undefined,
   };
 
   questProgresses.results.forEach((aProgressRecord, index) => {

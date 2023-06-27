@@ -369,6 +369,7 @@ export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   userInfo?: LoyaltyProjectUsersScoreboard;
   page: number;
   pageSize: number;
+  luckyDrawWinnersCount?: number;
 }
 
 export interface GetLoyaltyEvent {
