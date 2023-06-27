@@ -41,9 +41,9 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Fulfilled:
       return {
         description: data.description,
-        answers: data.answers,
+        answers: data.Array.isArray(data.answers) ? data.answers : data.answers.split(','),
         languages: data.languages,
-        maxAnswers: Array.isArray(data.maxAnswers) ? data.maxAnswers : data.maxAnswers.split(','),
+        maxAnswers: data.maxAnswers,
       };
     case LoyaltyTaskType.FollowTwitter:
       return {
