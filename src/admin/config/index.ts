@@ -29,11 +29,6 @@ class ConfigDto {
 
   @Expose()
   @IsString()
-  @IsNotEmpty()
-  UPDATE_LOYALTY_PROGRESS_PERIOD!: string;
-
-  @Expose()
-  @IsString()
   @IsOptional()
   REMOVE_BOTOMETER_REQUEST_PERIOD!: string;
 
