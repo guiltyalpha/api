@@ -56,7 +56,7 @@ export const getUserLuckyDrawInfo = async (
   if (!questProgress)
     return {
       status: 'notEligible',
-      requiredPoints: 0,
+      requiredPoints: loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold,
     };
   const computedRequiredPoints = ((): number => {
     if (questProgress?.earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold) return 0;
