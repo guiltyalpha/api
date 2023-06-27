@@ -3,6 +3,11 @@ import { Expose, plainToClass, Type } from 'class-transformer';
 import 'reflect-metadata';
 
 class ConfigDto {
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  APP_HOST!: string;
+
   @Type(() => Number)
   @Expose()
   @IsInt()
