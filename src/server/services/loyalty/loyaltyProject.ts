@@ -33,11 +33,11 @@ import {
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
+  LoyaltyTaskType,
   PartnerProject,
   Rewards,
   RewardTable,
   StickyMenuInvestorInfo,
-  LoyaltyTaskType,
   StickyMenuInvestorInfoLuckDraw,
 } from '../../types/interfaces/loyalty';
 
@@ -641,7 +641,7 @@ function getStatus(
   return LoyaltyTaskStatus.Active;
 }
 
-function getProjectRewards(loyaltyProject: LoyaltyProject) {
+function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
   const rewards: Rewards = {
     tokens: [],
   };
@@ -649,10 +649,27 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
 
   const rewardsBody = loyaltyProject.body[getRewardKeyFromOfRewardBody(loyaltyProject)];
 
+  const computeAmountOfReward = (amount: number, reward: LoyaltyProjectScoreboardReward) => {
+    if (common) {
+      return loyaltyProject.projectType === QuestType.LuckyDraw
+        ? amount * loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
+        : amount * (reward.endPlace - reward.startPlace + 1);
+    }
+    return loyaltyProject.projectType === QuestType.LuckyDraw
+      ? amount
+      : amount * (reward.endPlace - reward.startPlace + 1);
+  };
+
   if (reward.minTokenAmount > 0) {
     rewards.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
-      amount: reward.minTokenAmount,
+      amount:
+        reward.minTokenAmount *
+        (loyaltyProject.projectType === QuestType.Scoreboard
+          ? 1
+          : common
+          ? (rewardsBody as LuckyDrawRewards).eligibleUsersCount
+          : 1),
       logo: null,
     });
   }
@@ -665,14 +682,11 @@ function getProjectRewards(loyaltyProject: LoyaltyProject) {
     reward.tokens.forEach((tokenAmountReward) => {
       const tokenIndex = rewards.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
       if (tokenIndex != -1) {
-        rewards.tokens[tokenIndex].amount += tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1);
+        rewards.tokens[tokenIndex].amount += computeAmountOfReward(tokenAmountReward.amount, reward);
       } else {
         rewards.tokens.push({
           symbol: tokenAmountReward.token.symbol,
-          amount:
-            loyaltyProject.projectType === QuestType.LuckyDraw
-              ? tokenAmountReward.amount
-              : tokenAmountReward.amount * (reward.endPlace - reward.startPlace + 1),
+          amount: computeAmountOfReward(tokenAmountReward.amount, reward),
           logo: tokenAmountReward.token.logo || null,
         });
       }
