@@ -17,6 +17,21 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  AWS_ACCESS_KEY_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  AWS_SECRET_ACCESS_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  AWS_SESSION_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   APP_HOST!: string;
 
   @Expose()
