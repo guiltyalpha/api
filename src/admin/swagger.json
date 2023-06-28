@@ -2150,12 +2150,6 @@
 						},
 						"type": "array"
 					},
-					"questCompletedFulfilledTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
-						},
-						"type": "array"
-					},
 					"questCompletedTwitterUnlimitedTasks": {
 						"items": {
 							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
@@ -2219,12 +2213,6 @@
 					"loyaltyProjectId": {
 						"type": "number",
 						"format": "double"
-					},
-					"questCompletedFulfilledTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
-						},
-						"type": "array"
 					},
 					"questCompletedTwitterTasks": {
 						"items": {
@@ -2295,132 +2283,6 @@
 					"questProgressId",
 					"loyaltyTask",
 					"loyaltyTaskId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestCompletedFulfilledTasks": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"answer": {
-						"type": "string"
-					},
-					"completedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"questProgress": {
-						"$ref": "#/components/schemas/QuestProgress"
-					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"answer",
-					"completedAt",
-					"questProgress",
-					"questProgressId",
-					"loyaltyTask",
-					"loyaltyTaskId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TweetStatsTypeEnum": {
-				"enum": [
-					"likes",
-					"reTweets"
-				],
-				"type": "string"
-			},
-			"CheckedTwitterUsersStatsHistory": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"type": {
-						"$ref": "#/components/schemas/TweetStatsTypeEnum"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"checkedTwitterUsers": {
-						"$ref": "#/components/schemas/CheckedTwitterUsers"
-					},
-					"checkedTwitterUsersId": {
-						"type": "number",
-						"format": "double"
-					},
-					"questCompletedTwitterUnlimitedTasks": {
-						"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
-					},
-					"questCompletedTwitterUnlimitedTasksId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"type",
-					"points",
-					"createdAt",
-					"checkedTwitterUsers",
-					"checkedTwitterUsersId",
-					"questCompletedTwitterUnlimitedTasks",
-					"questCompletedTwitterUnlimitedTasksId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CheckedTwitterUsers": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"twitterId": {
-						"type": "string"
-					},
-					"score": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"checkedTwitterUsersStatsHistory": {
-						"items": {
-							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"twitterId",
-					"score",
-					"createdAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2554,6 +2416,92 @@
 					"loyaltyTaskId",
 					"investor",
 					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TweetStatsTypeEnum": {
+				"enum": [
+					"likes",
+					"reTweets"
+				],
+				"type": "string"
+			},
+			"CheckedTwitterUsersStatsHistory": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TweetStatsTypeEnum"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"checkedTwitterUsers": {
+						"$ref": "#/components/schemas/CheckedTwitterUsers"
+					},
+					"checkedTwitterUsersId": {
+						"type": "number",
+						"format": "double"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+					},
+					"questCompletedTwitterUnlimitedTasksId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"points",
+					"createdAt",
+					"checkedTwitterUsers",
+					"checkedTwitterUsersId",
+					"questCompletedTwitterUnlimitedTasks",
+					"questCompletedTwitterUnlimitedTasksId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CheckedTwitterUsers": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"twitterId": {
+						"type": "string"
+					},
+					"score": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"checkedTwitterUsersStatsHistory": {
+						"items": {
+							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"twitterId",
+					"score",
+					"createdAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -10822,71 +10770,6 @@
 						}
 					}
 				}
-			}
-		},
-		"/admin/loyalty-project/{projectId}/loyalty-task/migrate-open-quiz/{questCompletedFufilledTaskId}": {
-			"get": {
-				"operationId": "MigrateOpenQuiz",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/TaskProgress"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"loyalty-task"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "questCompletedFufilledTaskId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/loyalty-project/{projectId}/loyalty-task/migrate-open-quiz-all": {
-			"get": {
-				"operationId": "MigrateOpenQuizAll",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/TaskProgress"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"loyalty-task"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
 			}
 		},
 		"/admin/loyalty-project/{projectId}/loyalty-task": {

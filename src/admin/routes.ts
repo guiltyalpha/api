@@ -764,7 +764,6 @@ const models: TsoaRoute.Models = {
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
             "questCompletedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTasks"}},
-            "questCompletedFulfilledTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedFulfilledTasks"}},
             "questCompletedTwitterUnlimitedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"}},
             "questCompletedOnChainTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedOnChainTasks"}},
         },
@@ -784,7 +783,6 @@ const models: TsoaRoute.Models = {
             "body": {"ref":"LoyaltyTaskBody","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"double","required":true},
-            "questCompletedFulfilledTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedFulfilledTasks"}},
             "questCompletedTwitterTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTwitterUnlimitedTasks"}},
             "questCompletedOnChainTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedOnChainTasks"}},
             "taskProgress": {"dataType":"array","array":{"dataType":"refObject","ref":"TaskProgress"}},
@@ -802,52 +800,6 @@ const models: TsoaRoute.Models = {
             "questProgressId": {"dataType":"double","required":true},
             "loyaltyTask": {"ref":"LoyaltyTask","required":true},
             "loyaltyTaskId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "QuestCompletedFulfilledTasks": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "answer": {"dataType":"string","required":true},
-            "completedAt": {"dataType":"datetime","required":true},
-            "questProgress": {"ref":"QuestProgress","required":true},
-            "questProgressId": {"dataType":"double","required":true},
-            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
-            "loyaltyTaskId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TweetStatsTypeEnum": {
-        "dataType": "refEnum",
-        "enums": ["likes","reTweets"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CheckedTwitterUsersStatsHistory": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "type": {"ref":"TweetStatsTypeEnum","required":true},
-            "points": {"dataType":"double","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "checkedTwitterUsers": {"ref":"CheckedTwitterUsers","required":true},
-            "checkedTwitterUsersId": {"dataType":"double","required":true},
-            "questCompletedTwitterUnlimitedTasks": {"ref":"QuestCompletedTwitterUnlimitedTasks","required":true},
-            "questCompletedTwitterUnlimitedTasksId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CheckedTwitterUsers": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "twitterId": {"dataType":"string","required":true},
-            "score": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "checkedTwitterUsersStatsHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"CheckedTwitterUsersStatsHistory"}},
         },
         "additionalProperties": false,
     },
@@ -886,6 +838,38 @@ const models: TsoaRoute.Models = {
             "loyaltyTaskId": {"dataType":"double","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TweetStatsTypeEnum": {
+        "dataType": "refEnum",
+        "enums": ["likes","reTweets"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CheckedTwitterUsersStatsHistory": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "type": {"ref":"TweetStatsTypeEnum","required":true},
+            "points": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "checkedTwitterUsers": {"ref":"CheckedTwitterUsers","required":true},
+            "checkedTwitterUsersId": {"dataType":"double","required":true},
+            "questCompletedTwitterUnlimitedTasks": {"ref":"QuestCompletedTwitterUnlimitedTasks","required":true},
+            "questCompletedTwitterUnlimitedTasksId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CheckedTwitterUsers": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "twitterId": {"dataType":"string","required":true},
+            "score": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "checkedTwitterUsersStatsHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"CheckedTwitterUsersStatsHistory"}},
         },
         "additionalProperties": false,
     },
@@ -4562,57 +4546,6 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.setStatusLoyaltySuggestion.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/loyalty-project/:projectId/loyalty-task/migrate-open-quiz/:questCompletedFufilledTaskId',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController)),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController.prototype.migrateOpenQuiz)),
-
-            function LoyaltyTaskController_migrateOpenQuiz(request: any, response: any, next: any) {
-            const args = {
-                    questCompletedFufilledTaskId: {"in":"path","name":"questCompletedFufilledTaskId","required":true,"dataType":"double"},
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new LoyaltyTaskController();
-
-
-              const promise = controller.migrateOpenQuiz.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/loyalty-project/:projectId/loyalty-task/migrate-open-quiz-all',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController)),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyTaskController.prototype.migrateOpenQuizAll)),
-
-            function LoyaltyTaskController_migrateOpenQuizAll(request: any, response: any, next: any) {
-            const args = {
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new LoyaltyTaskController();
-
-
-              const promise = controller.migrateOpenQuizAll.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

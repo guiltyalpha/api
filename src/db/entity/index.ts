@@ -35,7 +35,6 @@ import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { PartnerProject } from './PartnerProject';
 import { QuestProgress } from './QuestProgress';
-import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
@@ -86,7 +85,6 @@ export const entities = [
   TwoFactorCodeSendHistory,
   PartnerProject,
   QuestProgress,
-  QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
@@ -137,7 +135,6 @@ export {
   TwoFactorCodeSendHistory,
   PartnerProject,
   QuestProgress,
-  QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
   CheckedTwitterUsersStatsHistory,
