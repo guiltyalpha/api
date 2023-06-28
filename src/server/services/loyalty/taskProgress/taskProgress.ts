@@ -61,6 +61,7 @@ export const saveTaskProgress = async (
 
       if (
         _taskProgress &&
+        (loyaltyTask.body as FulfilledLoyaltyTaskBody).maxAnswers &&
         !(
           (loyaltyTask.body as FulfilledLoyaltyTaskBody).maxAnswers >
           (_taskProgress.json as OpenQuizProgressBody[]).length
@@ -119,7 +120,9 @@ export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTa
     };
     const isValid = taskBody.answers.map((a) => a.toLowerCase()).includes(requestBody.answer.toLowerCase());
     if (!isValid) {
-      const attemptsLeftNumber = taskBody.maxAnswers - (taskProgress.json as OpenQuizProgressBody[]).length;
+      const attemptsLeftNumber = taskBody.maxAnswers
+        ? taskBody.maxAnswers - (taskProgress.json as OpenQuizProgressBody[]).length
+        : 0;
       body = {
         ...body,
         completed: false,

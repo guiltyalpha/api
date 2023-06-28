@@ -62,6 +62,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   const config = getConfig();
 
   project.projectName = data.projectName;
+  project.title = data.projectName;
   project.projectDescription = data.projectDescription;
   project.shortDescription = data.shortDescription;
   project.socialDescription = data.socialDescription;
@@ -135,6 +136,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const updatedProject = {
     ...loyaltyProject,
     ...data,
+    title: data.projectName || loyaltyProject.title || loyaltyProject.projectName,
     body: newBody,
   } as LoyaltyProject;
 

@@ -85,7 +85,7 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) =>
     if (answer)
       return {
         answer: answer.answer,
-        completedAt: answer.completedAt,
+        completedAt: taskProgress.completedAt,
         description: body.description,
       };
 
