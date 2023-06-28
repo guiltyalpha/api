@@ -41,7 +41,7 @@ class SuggestionsModel {
         try {
           const decrypted = decryptData(item.email);
           item.email = decrypted;
-          await getRepository(Suggestion).save(suggestions);
+          await getRepository(Suggestion).save(item);
           console.log(`Suggestion with id: ${item.id} email was decrypted to ${decrypted}`);
         } catch (error) {
           console.log(
