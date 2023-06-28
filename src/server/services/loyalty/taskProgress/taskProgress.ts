@@ -82,13 +82,13 @@ export const saveTaskProgress = async (
       return taskProgress as TaskProgress;
     }
     case LoyaltyTaskType.ImageUpload: {
-      const compressedBuffer = await compressImage(requestBody.buffer);
-      const compressedSize = compressedBuffer.toString().length;
+      // const compressedBuffer = await compressImage(requestBody.buffer);
+      const compressedSize = requestBody.buffer.toString().length;
       const fileName = `imageUploadTask_${requestBody.originalname}_${new Date().getTime()}`;
       const imageUrl = await saveImage({
         name: fileName,
+        data: compressedSize.buffer,
         size: compressedSize,
-        data: compressedBuffer,
         mimeType: ImageMimeType.PNG,
       });
 
