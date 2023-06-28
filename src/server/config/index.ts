@@ -32,6 +32,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  AWS_REGION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   FRONTEND_DOMAIN!: string;
 
   @Expose()
