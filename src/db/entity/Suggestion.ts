@@ -1,7 +1,6 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { SuggestionStatus } from '../types/interfaces/loyalty';
 
-import { encrypt } from '../helpers';
 import { Investor } from './Investor';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
@@ -20,7 +19,6 @@ export class Suggestion {
   @Column('varchar', {
     unique: false,
     nullable: true,
-    transformer: encrypt,
   })
   email!: string;
 
