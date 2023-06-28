@@ -2384,6 +2384,16 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"questInvitationCode": {
+						"type": "string"
+					},
+					"questInviterinvestor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"questInviterInvestorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"suggestions": {
 						"items": {
 							"$ref": "#/components/schemas/Suggestion"
@@ -2424,7 +2434,10 @@
 					"investorId",
 					"lastCompletedAt",
 					"updatedDate",
-					"createdDate"
+					"createdDate",
+					"questInvitationCode",
+					"questInviterinvestor",
+					"questInviterInvestorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2438,6 +2451,10 @@
 					"completedAt": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					},
 					"questProgress": {
 						"$ref": "#/components/schemas/QuestProgress"
@@ -2457,6 +2474,7 @@
 				"required": [
 					"id",
 					"completedAt",
+					"investorId",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
@@ -6431,6 +6449,53 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Invite": {
+				"enum": [
+					"invite"
+				],
+				"type": "string"
+			},
+			"CreateInviteTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6519,6 +6584,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateImageUploadTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateInviteTaskDTO"
 					}
 				]
 			},
@@ -7978,6 +8046,47 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateInviteTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -8066,6 +8175,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateInviteTaskDTO"
 					}
 				]
 			},
