@@ -2439,6 +2439,10 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"questProgress": {
 						"$ref": "#/components/schemas/QuestProgress"
 					},
@@ -2457,6 +2461,7 @@
 				"required": [
 					"id",
 					"completedAt",
+					"investorId",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
@@ -10993,6 +10998,36 @@
 						}
 					}
 				]
+			}
+		},
+		"/admin/loyalty-suggestion/decrypt-suggestion-emails": {
+			"get": {
+				"operationId": "DecryptSuggestionEmails",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Suggestion"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"description": "Decrypt emails",
+				"tags": [
+					"loyalty-suggestion"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
 			}
 		},
 		"/admin/loyalty-suggestion": {
