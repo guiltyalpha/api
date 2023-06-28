@@ -1,5 +1,6 @@
 import { getRepository } from 'typeorm';
 import { Suggestion } from '../entity';
+import { decryptData } from '../helpers/crypto';
 
 interface CreateSuggestion {
   loyaltyTaskId: number;
@@ -31,6 +32,17 @@ class SuggestionsModel {
         loyaltyTaskId,
       },
     });
+  }
+
+  async decryptEmails() {
+    const suggestions = await getRepository(Suggestion).find();
+    suggestions.forEach((item) => {
+      if (item.email) {
+        item.email = decryptData(item.email);
+      }
+    });
+
+    return getRepository(Suggestion).save(suggestions);
   }
 }
 
