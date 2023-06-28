@@ -36,13 +36,22 @@ class SuggestionsModel {
 
   async decryptEmails() {
     const suggestions = await getRepository(Suggestion).find();
-    suggestions.forEach((item) => {
+    for (const item of suggestions) {
       if (item.email) {
-        item.email = decryptData(item.email);
+        try {
+          const decrypted = decryptData(item.email);
+          item.email = decrypted;
+          await getRepository(Suggestion).save(item);
+          console.log(`Suggestion with id: ${item.id} email was decrypted to ${decrypted}`);
+        } catch (error) {
+          console.log(
+            `There was an unknown error in decryption or this email was already decrypted id: ${item.id}, email: ${item.email}`,
+          );
+        }
       }
-    });
+    }
 
-    return getRepository(Suggestion).save(suggestions);
+    return getRepository(Suggestion).find();
   }
 }
 
