@@ -64,7 +64,6 @@ export class QuestProgressModel {
         'investor',
         'questCompletedTasks',
         'questCompletedFulfilledTasks',
-        'suggestions',
         'questCompletedTwitterUnlimitedTasks',
       ],
       order: {

@@ -12,7 +12,6 @@ import { Candidate } from './Candidate';
 import { Participation } from './Participation';
 import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterUser } from './TwitterUser';
-import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
 import { DiscordUser } from './DiscordUser';
@@ -67,9 +66,6 @@ export class Investor {
 
   @OneToMany(() => QuestProgress, (qp) => qp.investor)
   questProgresses!: QuestProgress[];
-
-  @OneToMany(() => Suggestion, (s) => s.investor)
-  suggestions!: Suggestion[];
 
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;

@@ -1,8 +1,7 @@
-import { Column, JoinColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Column, JoinColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { CompletedLoyaltyTasks } from '../types/interfaces/loyalty';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
-import { Suggestion } from './Suggestion';
 
 @Entity()
 export class LoyaltyProjectProgress {
@@ -34,7 +33,4 @@ export class LoyaltyProjectProgress {
 
   @UpdateDateColumn()
   updatedDate!: Date;
-
-  @OneToMany(() => Suggestion, (s) => s.investor)
-  suggestions!: Suggestion[];
 }

@@ -1,7 +1,7 @@
-import { getRepository } from 'typeorm';
+import { FindConditions, FindOneOptions, ObjectLiteral, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
 import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
 import { TaskProgressType } from '../types/interfaces/taskProgress';
@@ -86,7 +86,7 @@ export class TaskProgressModel {
           ...requestBody,
           status: DailyStatus.Confirmed,
         });
-        taskProgress.earnedAdditionalPoints += subTask!.points;
+        taskProgress.earnedAdditionalPoints += subTask?.points || 0;
         taskProgress.completedAt = new Date();
       }
 
@@ -108,7 +108,7 @@ export class TaskProgressModel {
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
-      earnedAdditionalPoints: subTask!.points,
+      earnedAdditionalPoints: subTask?.points || 0,
       type: TaskProgressType.DAILY,
     });
 
@@ -174,7 +174,34 @@ export class TaskProgressModel {
     });
   }
 
+  getSuggestionsByStatus(status: SuggestionStatus) {
+    return getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .leftJoinAndSelect('taskProgress.investor', 'investor')
+      .leftJoinAndSelect('loyaltyTask.loyaltyProject', 'loyaltyProject')
+      .where('loyaltyTask.type = :type', { type: LoyaltyTaskType.Suggestion })
+      .andWhere('taskProgress.json ::jsonb @> :json', { json: { status } })
+      .getMany();
+  }
+
+  getSuggestionsByStatusAndIds(status: SuggestionStatus, ids: number[]) {
+    return getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where('loyaltyTask.type = :type', { type: LoyaltyTaskType.Suggestion })
+      .andWhereInIds(ids)
+      .andWhere('taskProgress.json ::jsonb @> :json', { json: { status } })
+      .getMany();
+  }
+
   // Base Methods
+  getByConditionsWithRelations(
+    conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
+    relations?: string[],
+  ) {
+    return getRepository(TaskProgress).find({ where: conditions, relations });
+  }
 
   getByInvestor(investorId): Promise<TaskProgress[] | undefined> {
     return getRepository(TaskProgress).find({
@@ -201,8 +228,20 @@ export class TaskProgressModel {
       },
     });
   }
+
   findById(id: number) {
     return getRepository(TaskProgress).findOne(id);
+  }
+
+  save(progresses: TaskProgress[]) {
+    return getRepository(TaskProgress).save(progresses);
+  }
+
+  getCount(
+    conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
+    relations?: string[],
+  ) {
+    return getRepository(TaskProgress).count({ where: conditions, relations });
   }
 }
 

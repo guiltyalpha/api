@@ -57,12 +57,6 @@ export interface SuggestionLoyaltyTaskBody {
   email: string;
 }
 
-export interface MultipleSuggestionLoyaltyTaskBody {
-  description: string;
-  attempts: number;
-  pointsPerConfirmed: number;
-}
-
 export interface EmailLoyaltyTaskBody {
   description: string;
 }

@@ -6,7 +6,6 @@ import {
   JoinDiscordLoyaltyTaskBody,
   JoinTelegramLoyaltyTaskBody,
   MentionTwitterLoyaltyTaskBody,
-  MultipleSuggestionLoyaltyTaskBody,
   PartnerLoyaltyTaskBody,
   ReferralLinkLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
@@ -25,8 +24,9 @@ import {
   NativeHolderTaskBody,
   DailyTaskBody,
   CustomWebhookTaskBody,
-  DEXTaskBody, ImageUploadTaskBody
-} from "./tasks";
+  DEXTaskBody,
+  ImageUploadTaskBody,
+} from './tasks';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
@@ -34,7 +34,6 @@ export enum LoyaltyTaskType {
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
-  MultipleSuggestion = 'multipleSuggestion',
   Email = 'email',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
@@ -109,12 +108,6 @@ export type SuggestionProgress = {
   description?: string;
 };
 
-export type MultipleSuggestionProgress = {
-  onReview: number[];
-  confirmed: number[];
-  rejected: number[];
-};
-
 export type PartnerTask = {
   projectId: number;
   projectLink?: string;
@@ -130,7 +123,6 @@ export type CompletedLoyaltyTask = {
 export type CompletedLoyaltyTaskBody = {
   additionalProgram?: AdditionalProgramProgress;
   suggestion?: SuggestionProgress;
-  multipleSuggestion?: MultipleSuggestionProgress;
   email?: string;
   answer?: string;
   redirectLink?: string;
@@ -169,7 +161,6 @@ export type LoyaltyTaskBody =
   | ReTweetQuoteTwitterLoyaltyTaskBody
   | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
-  | MultipleSuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody

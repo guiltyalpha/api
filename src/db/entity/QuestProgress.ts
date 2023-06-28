@@ -13,7 +13,6 @@ import { LoyaltyProject } from './LoyaltyProject';
 import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
-import { Suggestion } from './Suggestion';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 
 @Entity()
@@ -47,9 +46,6 @@ export class QuestProgress {
 
   @CreateDateColumn()
   createdDate!: Date;
-
-  @OneToMany(() => Suggestion, (s) => s.questProgress)
-  suggestions?: Suggestion[];
 
   @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
   questCompletedTasks?: QuestCompletedTasks[];

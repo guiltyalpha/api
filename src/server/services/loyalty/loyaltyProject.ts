@@ -244,7 +244,6 @@ export const getLoyaltyProjects = async (
     ? await questProgressModel.getByInvestorIdWithRelations(investor.id, [
         'questCompletedTasks',
         'questCompletedFulfilledTasks',
-        'suggestions',
         'questCompletedTwitterUnlimitedTasks',
       ])
     : [];
@@ -325,7 +324,6 @@ export const getLoyaltyProject = async (
       [
         'questCompletedTasks',
         'questCompletedFulfilledTasks',
-        'suggestions',
         'questCompletedTwitterUnlimitedTasks',
         'questCompletedOnChainTasks',
       ],
@@ -568,11 +566,6 @@ function getStatus(
   const NOW = new Date();
 
   const completedTask = getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
-
-  if (task.type === LoyaltyTaskType.MultipleSuggestion) {
-    if (!completedTask && task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
-    return LoyaltyTaskStatus.MultipleDone;
-  }
 
   if (task.type === LoyaltyTaskType.Daily) {
     const lastSubTask = (task.body as DailyTaskBody).subTasks[(task.body as DailyTaskBody).subTasks.length - 1];
