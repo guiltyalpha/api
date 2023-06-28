@@ -3,10 +3,11 @@ import {
   QuestProgress,
   QuestCompletedTasks,
   QuestCompletedOnChainTasks,
-  QuestCompletedFulfilledTasks,
   QuestCompletedTwitterUnlimitedTasks,
   TaskProgress,
 } from '../entity';
+import { taskProgressModel } from '../models';
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 
 export class ProgressesRestore {
   async restoreQuestProgress(loyaltyProjectId: number) {
@@ -37,11 +38,14 @@ export class ProgressesRestore {
           .getMany();
         console.log(`found ${completedOnChainTasks.length} completedOnChainTasks for questProgress ${questProgressId}`);
 
-        const completedFulfilledTasks = await getRepository(QuestCompletedFulfilledTasks)
-          .createQueryBuilder('questCompletedFulfilledTasks')
-          .leftJoinAndSelect('questCompletedFulfilledTasks.loyaltyTask', 'loyaltyTask')
-          .where('questCompletedFulfilledTasks.questProgressId = :questProgressId', { questProgressId })
-          .getMany();
+        const completedFulfilledTasks = await taskProgressModel.getByConditionsWithRelations(
+          {
+            investorId: questProgress.investorId,
+            loyaltyProjectId: questProgress.loyaltyProjectId,
+            loyaltyTask: { type: LoyaltyTaskType.Fulfilled },
+          },
+          ['loyaltyTask'],
+        );
         console.log(
           `found ${completedFulfilledTasks.length} completedFulfilledTasks for questProgress ${questProgressId}`,
         );

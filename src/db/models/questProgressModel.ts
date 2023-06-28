@@ -41,38 +41,6 @@ export class QuestProgressModel {
     });
   }
 
-  // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestCompletedTwitterUnlimitedTasks which are not expired
-  getQuestProgressWithCheckingTwitterTasks() {
-    return getRepository(QuestProgress)
-      .createQueryBuilder('questProgress')
-      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'fulfilledTasks')
-      .leftJoinAndSelect('fulfilledTasks.loyaltyTask', 'fulfilledTaskLoyaltyTask')
-      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
-      .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
-      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
-      .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
-      .where('twitterTasks.unlimitedEndAt > NOW()')
-      .getMany();
-  }
-
-  getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {
-    return getRepository(QuestProgress).find({
-      where: {
-        loyaltyProjectId,
-      },
-      relations: [
-        'investor',
-        'questCompletedTasks',
-        'questCompletedFulfilledTasks',
-        'questCompletedTwitterUnlimitedTasks',
-      ],
-      order: {
-        earnedPoints: 'DESC',
-        updatedDate: 'ASC',
-      },
-    });
-  }
-
   async getByProjectIdWithInvestorAndOrderWithPagination(
     loyaltyProjectId: number,
     page: number,
@@ -150,7 +118,6 @@ export class QuestProgressModel {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
-      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'questCompletedFulfilledTasks')
       .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
       .getMany();
   }

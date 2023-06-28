@@ -10,7 +10,6 @@ import {
 } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
-import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
 import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
@@ -49,9 +48,6 @@ export class QuestProgress {
 
   @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
   questCompletedTasks?: QuestCompletedTasks[];
-
-  @OneToMany(() => QuestCompletedFulfilledTasks, (s) => s.questProgress)
-  questCompletedFulfilledTasks?: QuestCompletedFulfilledTasks[];
 
   @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
   questCompletedTwitterUnlimitedTasks?: QuestCompletedTwitterUnlimitedTasks[];

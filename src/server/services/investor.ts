@@ -49,7 +49,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     analytics_id: investor.analytics_id,
     wallet: investor.walletUser?.address || null,
     currentLevel,
-    activeQuests: calculateActiveQuests(investor.questProgresses),
+    activeQuests: await calculateActiveQuests(investor.questProgresses),
     totalQuests: calculateTotalQuests(investor.questProgresses),
     investorCreatingTime: new Date(investor.createdAt).getTime(),
     investorId: investor.id,
