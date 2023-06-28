@@ -12,7 +12,6 @@ import { saveLocalization } from '../../../services/localization';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { plainToClass } from 'class-transformer';
 import { OpenQuizEtl } from '../../../../db/etl/openQuiz.etl';
-import { suggestionsModel } from '../../../../db/models/suggestionsModel';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
@@ -26,11 +25,6 @@ export class LoyaltyTaskController extends Controller {
   @Get('migrate-open-quiz-all')
   public async migrateOpenQuizAll() {
     return OpenQuizEtl.migrateItems();
-  }
-
-  @Get('decrypt-suggestion-emails')
-  public async decryptSuggestionEmails() {
-    return suggestionsModel.decryptEmails();
   }
 
   /**
