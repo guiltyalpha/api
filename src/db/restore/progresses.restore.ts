@@ -80,11 +80,6 @@ export class ProgressesRestore {
           console.log(`added ${onChainTask.loyaltyTask.points} points for the onChainTask ${onChainTask.id}`);
         }
 
-        for (const fulfilledTask of completedFulfilledTasks) {
-          questProgress.earnedPoints += fulfilledTask.loyaltyTask.points;
-          console.log(`added ${fulfilledTask.loyaltyTask.points} points for the fulfilledTask ${fulfilledTask.id}`);
-        }
-
         for (const twitterUnlimitedTask of completedTwitterUnlimitedTasks) {
           // questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
           questProgress.earnedPoints += twitterUnlimitedTask.loyaltyTask.points;
