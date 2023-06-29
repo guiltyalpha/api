@@ -12543,6 +12543,50 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"scorePercentage": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"scorePercentage",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -13924,6 +13968,50 @@
 												"title",
 												"id",
 												"webhookDetails",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"scorePercentage": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"scorePercentage",
 												"description"
 											],
 											"type": "object"

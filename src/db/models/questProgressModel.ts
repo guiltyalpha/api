@@ -1,5 +1,5 @@
 import { getRepository, In, MoreThanOrEqual, Not } from 'typeorm';
-import { QuestProgress } from '../entity';
+import { QuestProgress, TaskProgress } from '../entity';
 
 interface CreateQuestProgress {
   investorId: number;
@@ -169,8 +169,41 @@ export class QuestProgressModel {
     return getRepository(QuestProgress).save(questProgress);
   }
 
-  update(questProgress: QuestProgress) {
-    return getRepository(QuestProgress).save(questProgress);
+  async update(questProgress: QuestProgress) {
+    const result = await getRepository(QuestProgress).save(questProgress);
+    await questProgressModel.updateInviterQuest(result);
+    return result;
+  }
+
+  async updateInviterQuest(questProgress: QuestProgress) {
+    const questProgressReferral = await getRepository(QuestProgress).findOne({ id: questProgress.id });
+
+    if (!questProgressReferral || !questProgressReferral.questInviterInvestorId) {
+      return;
+    }
+
+    const inviterQuestProgress = await getRepository(QuestProgress).findOne({
+      investorId: questProgressReferral.questInviterInvestorId,
+      loyaltyProjectId: questProgressReferral.loyaltyProjectId,
+    });
+
+    const inviterTaskProgress = await getRepository(TaskProgress).findOne({
+      where: {
+        investorId: questProgressReferral.questInviterInvestorId,
+        loyaltyProjectId: questProgressReferral.loyaltyProjectId,
+        type: 'invite',
+      },
+    });
+
+    if (!inviterQuestProgress || !inviterTaskProgress) {
+      return;
+    }
+
+    const json: any = inviterTaskProgress.json;
+    inviterQuestProgress.earnedPoints -= inviterTaskProgress.earnedPoints;
+    const inviteTaskNewScore = Math.floor((questProgressReferral.earnedPoints / 100) * json.scorePercentage);
+    inviterQuestProgress.earnedPoints += inviteTaskNewScore;
+    inviterTaskProgress.earnedPoints = inviteTaskNewScore;
   }
 
   async decrementEarnedPoints(id: number, points) {

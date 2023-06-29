@@ -197,3 +197,8 @@ export interface DEXTaskBody {
 export interface ImageUploadTaskBody {
   description: string;
 }
+
+export interface InviteTaskBody {
+  description: string;
+  scorePercentage: number;
+}
