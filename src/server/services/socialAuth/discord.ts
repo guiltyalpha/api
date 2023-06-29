@@ -77,7 +77,7 @@ export const clearDiscordProgresses = async (investorId: number) => {
       removePoints += discordCompletedTask.loyaltyTask.points;
     }
 
-    questProgressModel.update({ ...questProgress, earnedPoints: questProgress.earnedPoints - removePoints });
+    await questProgressModel.update({ ...questProgress, earnedPoints: questProgress.earnedPoints - removePoints });
   }
 };
 

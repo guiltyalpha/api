@@ -56,7 +56,7 @@ export const becomeQuestInviter = async (questInviteCode, investorId: string) =>
     throw Error(`Referral quest progress does not exist. referrerCode: ${questInviteCode}, investorId: ${investorId}`);
   }
 
-  const questProgress = await getQuestProgress(Number(investorId), Number(inviterQuestProgress.loyaltyProject));
+  const questProgress = await getQuestProgress(Number(investorId), Number(inviterQuestProgress.loyaltyProjectId));
   questProgress.questInviterInvestorId = inviterQuestProgress.investorId;
   questProgress.lastCompletedAt = new Date(Date.now());
   await questProgressModel.update(questProgress);

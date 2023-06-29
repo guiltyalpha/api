@@ -204,6 +204,9 @@ export class QuestProgressModel {
     const inviteTaskNewScore = Math.floor((questProgressReferral.earnedPoints / 100) * json.scorePercentage);
     inviterQuestProgress.earnedPoints += inviteTaskNewScore;
     inviterTaskProgress.earnedPoints = inviteTaskNewScore;
+
+    await getRepository(QuestProgress).save(inviterQuestProgress);
+    await getRepository(TaskProgress).save(inviterTaskProgress);
   }
 
   async decrementEarnedPoints(id: number, points) {
