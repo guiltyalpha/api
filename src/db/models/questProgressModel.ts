@@ -41,6 +41,14 @@ export class QuestProgressModel {
     });
   }
 
+  getByInviteCode(questInvitationCode: string) {
+    return getRepository(QuestProgress).findOne({
+      where: {
+        questInvitationCode,
+      },
+    });
+  }
+
   // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestCompletedTwitterUnlimitedTasks which are not expired
   getQuestProgressWithCheckingTwitterTasks() {
     return getRepository(QuestProgress)
