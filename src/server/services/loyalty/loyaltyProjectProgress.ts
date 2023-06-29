@@ -31,21 +31,6 @@ export const getCompletedTaskFromQuestProgress = (
   if (!questProgressByInvestor) return undefined;
 
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return (questProgressByInvestor as QuestProgress).questCompletedFulfilledTasks?.find(
-        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
-      );
-    case LoyaltyTaskType.Email:
-    case LoyaltyTaskType.Suggestion:
-      return (questProgressByInvestor as QuestProgress).suggestions?.find(
-        (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
-      );
-
-    case LoyaltyTaskType.MultipleSuggestion:
-      return (questProgressByInvestor as QuestProgress).suggestions?.filter(
-        (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
-      );
-
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return (questProgressByInvestor as QuestProgress).questCompletedTwitterUnlimitedTasks?.find(

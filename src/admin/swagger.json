@@ -817,12 +817,6 @@
 						},
 						"type": "array"
 					},
-					"suggestions": {
-						"items": {
-							"$ref": "#/components/schemas/Suggestion"
-						},
-						"type": "array"
-					},
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
 					},
@@ -889,7 +883,6 @@
 					"updatedAt",
 					"loyaltyProjectProgresses",
 					"questProgresses",
-					"suggestions",
 					"twitterTokens",
 					"twitterUser",
 					"discordUser",
@@ -1107,7 +1100,6 @@
 					"referralLink",
 					"fulfilled",
 					"suggestion",
-					"multipleSuggestion",
 					"email",
 					"followTwitter",
 					"mentionTwitter",
@@ -1351,28 +1343,6 @@
 				"required": [
 					"description",
 					"email"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"MultipleSuggestionLoyaltyTaskBody": {
-				"properties": {
-					"description": {
-						"type": "string"
-					},
-					"attempts": {
-						"type": "number",
-						"format": "double"
-					},
-					"pointsPerConfirmed": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"description",
-					"attempts",
-					"pointsPerConfirmed"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1939,9 +1909,6 @@
 						"$ref": "#/components/schemas/SuggestionLoyaltyTaskBody"
 					},
 					{
-						"$ref": "#/components/schemas/MultipleSuggestionLoyaltyTaskBody"
-					},
-					{
 						"$ref": "#/components/schemas/EmailLoyaltyTaskBody"
 					},
 					{
@@ -2142,13 +2109,74 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"SuggestionStatus": {
-				"enum": [
-					"onReview",
-					"confirmed",
-					"rejected"
+			"QuestProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"lastCompletedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questCompletedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedTwitterUnlimitedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedOnChainTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"lastCompletedAt",
+					"updatedDate",
+					"createdDate"
 				],
-				"type": "string"
+				"type": "object",
+				"additionalProperties": false
 			},
 			"LoyaltyTask": {
 				"properties": {
@@ -2187,18 +2215,6 @@
 						"type": "number",
 						"format": "double"
 					},
-					"suggestions": {
-						"items": {
-							"$ref": "#/components/schemas/Suggestion"
-						},
-						"type": "array"
-					},
-					"questCompletedFulfilledTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
-						},
-						"type": "array"
-					},
 					"questCompletedTwitterTasks": {
 						"items": {
 							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
@@ -2226,215 +2242,7 @@
 					"type",
 					"body",
 					"loyaltyProject",
-					"loyaltyProjectId",
-					"suggestions"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProjectProgress": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"earnedPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"completedLoyaltyTasks": {
-						"$ref": "#/components/schemas/CompletedLoyaltyTasks"
-					},
-					"updatedDate": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"suggestions": {
-						"items": {
-							"$ref": "#/components/schemas/Suggestion"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"earnedPoints",
-					"loyaltyProject",
-					"loyaltyProjectId",
-					"investor",
-					"investorId",
-					"completedLoyaltyTasks",
-					"updatedDate",
-					"suggestions"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Suggestion": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"description": {
-						"type": "string"
-					},
-					"email": {
-						"type": "string"
-					},
-					"status": {
-						"$ref": "#/components/schemas/SuggestionStatus"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyProjectProgress": {
-						"$ref": "#/components/schemas/LoyaltyProjectProgress"
-					},
-					"loyaltyProjectProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"questProgress": {
-						"$ref": "#/components/schemas/QuestProgress"
-					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"description",
-					"email",
-					"status",
-					"investor",
-					"investorId",
-					"loyaltyTask",
-					"loyaltyTaskId",
-					"loyaltyProjectProgress",
-					"loyaltyProjectProgressId",
-					"questProgressId",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestProgress": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"earnedPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"lastCompletedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedDate": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"createdDate": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"questInvitationCode": {
-						"type": "string"
-					},
-					"questInviterInvestorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"suggestions": {
-						"items": {
-							"$ref": "#/components/schemas/Suggestion"
-						},
-						"type": "array"
-					},
-					"questCompletedTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedTasks"
-						},
-						"type": "array"
-					},
-					"questCompletedFulfilledTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
-						},
-						"type": "array"
-					},
-					"questCompletedTwitterUnlimitedTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedTwitterUnlimitedTasks"
-						},
-						"type": "array"
-					},
-					"questCompletedOnChainTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"earnedPoints",
-					"loyaltyProject",
-					"loyaltyProjectId",
-					"investor",
-					"investorId",
-					"lastCompletedAt",
-					"updatedDate",
-					"createdDate",
-					"questInvitationCode",
-					"questInviterInvestorId"
+					"loyaltyProjectId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2480,14 +2288,143 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"QuestCompletedFulfilledTasks": {
+			"QuestCompletedTwitterUnlimitedTasks": {
 				"properties": {
 					"id": {
 						"type": "number",
 						"format": "double"
 					},
-					"answer": {
+					"tweetId": {
 						"type": "string"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questInvitationCode": {
+						"type": "string"
+					},
+					"questInviterInvestorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
+					},
+					"questCompletedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedFulfilledTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
+						},
+						"type": "array"
+					},
+					"unlimitedLikesCount": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"questCompletedOnChainTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"lastCompletedAt",
+					"updatedDate",
+					"createdDate",
+					"questInvitationCode",
+					"questInviterInvestorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"unlimitedEndAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"checkedTwitterUsersStatsHistory": {
+						"items": {
+							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"tweetId",
+					"completedAt",
+					"investorId",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedOnChainTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"wallet": {
+						"type": "string"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
 					},
 					"completedAt": {
 						"type": "string",
@@ -2506,16 +2443,26 @@
 					"loyaltyTaskId": {
 						"type": "number",
 						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"id",
-					"answer",
+					"wallet",
+					"amount",
 					"completedAt",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
-					"loyaltyTaskId"
+					"loyaltyTaskId",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2602,139 +2549,6 @@
 					"twitterId",
 					"score",
 					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestCompletedTwitterUnlimitedTasks": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"tweetId": {
-						"type": "string"
-					},
-					"completedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"unlimitedEarnedPoints": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"unlimitedLikesCount": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"unlimitedReTweetsCount": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"unlimitedEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"questProgress": {
-						"$ref": "#/components/schemas/QuestProgress"
-					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"checkedTwitterUsersStatsHistory": {
-						"items": {
-							"$ref": "#/components/schemas/CheckedTwitterUsersStatsHistory"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"tweetId",
-					"completedAt",
-					"unlimitedEarnedPoints",
-					"unlimitedLikesCount",
-					"unlimitedReTweetsCount",
-					"unlimitedEndAt",
-					"questProgress",
-					"questProgressId",
-					"loyaltyTask",
-					"loyaltyTaskId",
-					"investor",
-					"investorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestCompletedOnChainTasks": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"wallet": {
-						"type": "string"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					},
-					"completedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"questProgress": {
-						"$ref": "#/components/schemas/QuestProgress"
-					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"wallet",
-					"amount",
-					"completedAt",
-					"questProgress",
-					"questProgressId",
-					"loyaltyTask",
-					"loyaltyTaskId",
-					"investor",
-					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2834,6 +2648,39 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"SuggestionStatus": {
+				"enum": [
+					"onReview",
+					"confirmed",
+					"rejected"
+				],
+				"type": "string"
+			},
+			"SuggestionTaskProgressBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"status": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/SuggestionStatus"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"description",
+					"email",
+					"status"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TaskProgressBody": {
 				"anyOf": [
 					{
@@ -2850,6 +2697,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ImageUploadTaskProgressBody"
+					},
+					{
+						"$ref": "#/components/schemas/SuggestionTaskProgressBody"
 					}
 				]
 			},
@@ -2874,14 +2724,6 @@
 						"format": "double"
 					},
 					"earnedAdditionalPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"pointsPerLike": {
-						"type": "number",
-						"format": "double"
-					},
-					"pointsPerRetweet": {
 						"type": "number",
 						"format": "double"
 					},
@@ -2930,8 +2772,6 @@
 					"id",
 					"earnedPoints",
 					"earnedAdditionalPoints",
-					"pointsPerLike",
-					"pointsPerRetweet",
 					"loyaltyProject",
 					"loyaltyProjectId",
 					"investor",
@@ -2943,6 +2783,51 @@
 					"loyaltyTask",
 					"loyaltyTaskId",
 					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyProjectProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"completedLoyaltyTasks": {
+						"$ref": "#/components/schemas/CompletedLoyaltyTasks"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"completedLoyaltyTasks",
+					"updatedDate"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3219,37 +3104,6 @@
 				],
 				"type": "object"
 			},
-			"MultipleSuggestionProgress": {
-				"properties": {
-					"rejected": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"confirmed": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"onReview": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"rejected",
-					"confirmed",
-					"onReview"
-				],
-				"type": "object"
-			},
 			"CompletedLoyaltyTaskBody": {
 				"properties": {
 					"description": {
@@ -3263,9 +3117,6 @@
 					},
 					"email": {
 						"type": "string"
-					},
-					"multipleSuggestion": {
-						"$ref": "#/components/schemas/MultipleSuggestionProgress"
 					},
 					"suggestion": {
 						"$ref": "#/components/schemas/SuggestionProgress"
@@ -5406,63 +5257,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.MultipleSuggestion": {
-				"enum": [
-					"multipleSuggestion"
-				],
-				"type": "string"
-			},
-			"CreateMultipleSuggestionLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
-					},
-					"description": {
-						"type": "string"
-					},
-					"attempts": {
-						"type": "number",
-						"format": "double"
-					},
-					"pointsPerConfirmed": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"title",
-					"points",
-					"type",
-					"description",
-					"attempts",
-					"pointsPerConfirmed"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"LoyaltyTaskType.NativeHolder": {
 				"enum": [
 					"nativeHolder"
@@ -6532,9 +6326,6 @@
 						"$ref": "#/components/schemas/CreateMentionTwitterLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateMultipleSuggestionLoyaltyTaskDto"
-					},
-					{
 						"$ref": "#/components/schemas/CreateNativeHolderLoyaltyTaskDto"
 					},
 					{
@@ -7244,48 +7035,6 @@
 						"nullable": true
 					}
 				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateMultipleSuggestionLoyaltyTaskDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"points": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.MultipleSuggestion"
-					},
-					"description": {
-						"type": "string"
-					},
-					"attempts": {
-						"type": "number",
-						"format": "double"
-					},
-					"pointsPerConfirmed": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"pointsPerConfirmed"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -8126,9 +7875,6 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMultipleSuggestionLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateNativeHolderLoyaltyTaskDto"
@@ -12043,55 +11789,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"pointsPerConfirmed": {
-														"type": "number",
-														"format": "double"
-													},
-													"attempts": {
-														"type": "number",
-														"format": "double"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"pointsPerConfirmed",
-													"attempts",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
 													"description": {
 														"type": "string"
 													}
@@ -13443,55 +13140,6 @@
 												"title",
 												"id",
 												"email",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"pointsPerConfirmed": {
-													"type": "number",
-													"format": "double"
-												},
-												"attempts": {
-													"type": "number",
-													"format": "double"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"pointsPerConfirmed",
-												"attempts",
 												"description"
 											],
 											"type": "object"

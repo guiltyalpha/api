@@ -31,43 +31,50 @@ export class OpenQuizEtl {
   }
 
   @LogErrors(log)
-  static async migrateItem(task: QuestCompletedFulfilledTasks) {
+  static async migrateItem(questCompletedTask: QuestCompletedFulfilledTasks) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
     const taskProgress = await repository.findOne({
       where: {
-        investorId: task.questProgress.investorId,
-        loyaltyTaskId: task.loyaltyTaskId,
+        investorId: questCompletedTask.questProgress.investorId,
+        loyaltyTaskId: questCompletedTask.loyaltyTaskId,
       },
     });
     if (!taskProgress) {
       return repository.save({
-        investorId: task.questProgress.investorId,
-        loyaltyTaskId: task.loyaltyTaskId,
-        loyaltyProjectId: task.loyaltyTask.loyaltyProjectId,
+        investorId: questCompletedTask.questProgress.investorId,
+        loyaltyTaskId: questCompletedTask.loyaltyTaskId,
+        loyaltyProjectId: questCompletedTask.loyaltyTask.loyaltyProjectId,
         json: [
           {
             id: 0,
-            answer: task.answer,
-            completedAt: task.completedAt,
-            questProgressId: task.questProgressId,
-            loyaltyTaskId: task.loyaltyTaskId,
+            answer: questCompletedTask.answer,
+            completedAt: questCompletedTask.completedAt,
+            questProgressId: questCompletedTask.questProgressId,
+            loyaltyTaskId: questCompletedTask.loyaltyTaskId,
             status: OpenQuizTypesStatus.COMPLETED,
           },
         ] as OpenQuizProgressBody[],
-        earnedAdditionalPoints: task.loyaltyTask.points,
+        earnedAdditionalPoints: questCompletedTask.loyaltyTask.points,
         type: TaskProgressType.OPEN_QUIZ,
-        completedAt: task.completedAt,
+        completedAt: questCompletedTask.completedAt,
       });
     }
+
+    const isAlreadyCompleted = (taskProgress.json as OpenQuizProgressBody[]).some(
+      (taskProgress) => taskProgress.status === OpenQuizTypesStatus.COMPLETED,
+    );
+
+    if (isAlreadyCompleted) return taskProgress;
+
     (taskProgress.json as OpenQuizProgressBody[]).push({
       id: (taskProgress.json as OpenQuizProgressBody[]).length,
-      answer: task.answer,
-      completedAt: task.completedAt,
-      questProgressId: task.questProgressId,
-      loyaltyTaskId: task.loyaltyTaskId,
+      answer: questCompletedTask.answer,
+      completedAt: questCompletedTask.completedAt,
+      questProgressId: questCompletedTask.questProgressId,
+      loyaltyTaskId: questCompletedTask.loyaltyTaskId,
       status: OpenQuizTypesStatus.COMPLETED,
     });
-    taskProgress.earnedAdditionalPoints += task.loyaltyTask.points;
+    taskProgress.earnedAdditionalPoints += questCompletedTask.loyaltyTask.points;
     return repository.save(taskProgress);
   }
 }

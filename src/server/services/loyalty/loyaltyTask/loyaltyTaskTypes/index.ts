@@ -1,7 +1,5 @@
 import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
-import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
-import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
@@ -40,9 +38,6 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       break;
     case LoyaltyTaskType.Suggestion:
       status = await isSuggestionLoyaltyTask(requestedBody);
-      break;
-    case LoyaltyTaskType.MultipleSuggestion:
-      status = await isMultipleSuggestionLoyaltyTask(investorId, loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.Email:
       status = isEmailLoyaltyTask(requestedBody);

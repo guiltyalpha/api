@@ -29,18 +29,6 @@ export class TaskProgress {
   })
   earnedAdditionalPoints: number;
 
-  @Column('numeric', {
-    unique: false,
-    default: 0,
-  })
-  pointsPerLike: number;
-
-  @Column('numeric', {
-    unique: false,
-    default: 0,
-  })
-  pointsPerRetweet: number;
-
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   loyaltyProject!: LoyaltyProject;

@@ -5,21 +5,35 @@ import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../helpers/crypto';
+import { taskProgressModel } from '../../../db/models';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
+import { SuggestionTaskProgressBody } from '../../../db/types/interfaces/taskProgress/suggestion.types';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   let investors: any[] = [];
 
   const progresses = await getRepository(QuestProgress).find({
     where: { loyaltyProjectId: id },
-    relations: ['investor', 'suggestions', 'investor.walletUser'],
+    relations: ['investor', 'investor.walletUser'],
   });
 
   for (const progress of progresses) {
     const suggestionTasks: any[] = [];
-    progress.suggestions?.forEach((task) => {
+
+    const suggestions = await taskProgressModel.getByConditionsWithRelations(
+      {
+        loyaltyTask: { type: LoyaltyTaskType.Suggestion, loyaltyProjectId: id },
+        investorId: progress.investorId,
+      },
+      ['loyaltyTask'],
+    );
+
+    suggestions.forEach((task) => {
+      const jsonBody = task.json as SuggestionTaskProgressBody;
+
       suggestionTasks.push({
-        Email: task.email,
-        description: task.description,
+        Email: jsonBody.email,
+        description: jsonBody.description,
       });
     });
 

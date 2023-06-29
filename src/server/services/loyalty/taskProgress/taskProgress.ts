@@ -19,7 +19,7 @@ export const saveTaskProgress = async (
       const taskProgress = await taskProgressModel.findOrCreateDailyTaskProgress(investor.id, loyaltyTask);
       const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
-      const taskAlreadyInDone = await isTaskAlreadyInDone(taskProgress.id, requestBody);
+      const taskAlreadyInDone = await isTaskAlreadyInDone({ progressId: taskProgress.id, loyaltyTask, requestBody });
       if (taskAlreadyInDone) return taskProgress;
 
       const completedAt = await taskProgressModel.updateOrCreateDailyTaskProgress(
@@ -40,7 +40,11 @@ export const saveTaskProgress = async (
     case LoyaltyTaskType.CustomWebhook: {
       const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
-      const taskAlreadyInDone = await isTaskAlreadyInDone(investor.id, loyaltyTask);
+      const taskAlreadyInDone = await isTaskAlreadyInDone({
+        investorId: investor.id,
+        progressId: investor.id,
+        loyaltyTask,
+      });
 
       if (taskAlreadyInDone)
         return (await taskProgressModel.getByInvestorAndTaskId(investor, loyaltyTask.id)) as TaskProgress;
@@ -83,13 +87,13 @@ export const saveTaskProgress = async (
       return taskProgress as TaskProgress;
     }
     case LoyaltyTaskType.ImageUpload: {
-      const compressedBuffer = await compressImage(requestBody.buffer);
-      const compressedSize = compressedBuffer.toString().length;
+      // const compressedBuffer = await compressImage(requestBody.buffer);
+      const compressedSize = requestBody.buffer.toString().length;
       const fileName = `imageUploadTask_${requestBody.originalname}_${new Date().getTime()}`;
       const imageUrl = await saveImage({
         name: fileName,
+        data: compressedSize.buffer,
         size: compressedSize,
-        data: compressedBuffer,
         mimeType: ImageMimeType.PNG,
       });
 

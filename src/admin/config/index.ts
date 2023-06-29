@@ -25,6 +25,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  AWS_REGION!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   PRIVATE_KEY_FOR_DEPLOY!: string;
 
   @Expose()

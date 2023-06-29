@@ -15,10 +15,6 @@ export const writeCreatingDate = async () => {
       if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
     });
 
-    questProgress.questCompletedFulfilledTasks?.forEach((questCompletedTask) => {
-      if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
-    });
-
     questProgress.questCompletedTwitterUnlimitedTasks?.forEach((questCompletedTask) => {
       if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
     });

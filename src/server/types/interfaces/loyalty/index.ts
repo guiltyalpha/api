@@ -6,7 +6,6 @@ import {
   JoinDiscordLoyaltyTaskBody,
   JoinTelegramLoyaltyTaskBody,
   MentionTwitterLoyaltyTaskBody,
-  MultipleSuggestionLoyaltyTaskBody,
   PartnerLoyaltyTaskBody,
   ReferralLinkLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
@@ -37,7 +36,6 @@ export enum LoyaltyTaskType {
   ReferralLink = 'referralLink',
   Fulfilled = 'fulfilled',
   Suggestion = 'suggestion',
-  MultipleSuggestion = 'multipleSuggestion',
   Email = 'email',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
@@ -94,7 +92,6 @@ export const CommonLoyaltyTaskType = {
   [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
   [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
   [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
-  [LoyaltyTaskType.MultipleSuggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
   [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
   [LoyaltyTaskType.Medium]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
@@ -199,12 +196,6 @@ export type SuggestionProgress = {
   description?: string;
 };
 
-export type MultipleSuggestionProgress = {
-  onReview: number[];
-  confirmed: number[];
-  rejected: number[];
-};
-
 export type PartnerTask = {
   projectId: number;
   projectLink?: string;
@@ -226,7 +217,6 @@ export type CompletedLoyaltyTask = {
 export type CompletedLoyaltyTaskBody = {
   additionalProgram?: AdditionalProgramProgress;
   suggestion?: SuggestionProgress;
-  multipleSuggestion?: MultipleSuggestionProgress;
   email?: string;
   answer?: string;
   redirectLink?: string;
@@ -240,7 +230,6 @@ export enum LoyaltyTaskStatus {
   Done = 'done',
   Expired = 'expired',
   AdditionalProgram = 'additionalProgram',
-  MultipleDone = 'multipleDone',
 }
 
 export enum LoyaltyProjectStatuses {
@@ -415,7 +404,6 @@ export type LoyaltyTaskBody =
   | ReTweetQuoteTwitterLoyaltyTaskBody
   | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
-  | MultipleSuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody

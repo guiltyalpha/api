@@ -58,10 +58,8 @@ import {
 } from './loyaltyTasks/socialTasks';
 import {
   CreateEmailLoyaltyTaskDto,
-  CreateMultipleSuggestionLoyaltyTaskDto,
   CreateSuggestionLoyaltyTaskDto,
   UpdateEmailLoyaltyTaskDto,
-  UpdateMultipleSuggestionLoyaltyTaskDto,
   UpdateSuggestionLoyaltyTaskDto,
 } from './loyaltyTasks/suggestions';
 
@@ -76,7 +74,6 @@ export type CreateLoyaltyTaskDto =
   | CreateJoinTelegramLoyaltyTaskDto
   | CreateMediumLoyaltyTaskDto
   | CreateMentionTwitterLoyaltyTaskDto
-  | CreateMultipleSuggestionLoyaltyTaskDto
   | CreateNativeHolderLoyaltyTaskDto
   | CreateNFTLoyaltyTaskDto
   | CreatePartnerLoyaltyTaskDto
@@ -108,7 +105,6 @@ export type UpdateLoyaltyTaskDto =
   | UpdateJoinTelegramLoyaltyTaskDto
   | UpdateMediumLoyaltyTaskDto
   | UpdateMentionTwitterLoyaltyTaskDto
-  | UpdateMultipleSuggestionLoyaltyTaskDto
   | UpdateNativeHolderLoyaltyTaskDto
   | UpdateNFTLoyaltyTaskDto
   | UpdatePartnerLoyaltyTaskDto

@@ -6,20 +6,13 @@ import {
   QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
-  Suggestion,
   TaskProgress,
 } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import { getConfig } from '../../../config';
-import {
-  AdditionalProgram,
-  LoyaltyTaskBody,
-  SuggestionStatus,
-  LoyaltyTaskType,
-} from '../../../types/interfaces/loyalty';
+import { AdditionalProgram, LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
-  MultipleSuggestionLoyaltyTaskBody,
   NFTTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
@@ -35,6 +28,7 @@ import {
   OpenQuizTypesStatus,
 } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/imageUploadTask.types';
+import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/suggestion.types';
 
 const config = getConfig();
 
@@ -50,11 +44,9 @@ export const loyaltyTaskBodyMapper = async (
     case LoyaltyTaskType.Fulfilled:
       return fulfilledTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     case LoyaltyTaskType.Suggestion:
-      return suggestionTaskBody(loyaltyTask.body, completedTask as Suggestion);
-    case LoyaltyTaskType.MultipleSuggestion:
-      return multipleSuggestionTaskBody(loyaltyTask, completedTask as Suggestion[]);
+      return suggestionTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     case LoyaltyTaskType.Email:
-      return emailTaskBody(loyaltyTask.body, completedTask as Suggestion);
+      return emailTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     case LoyaltyTaskType.ReferralLink:
       return referralLinkTaskBody(loyaltyTask, investorId, completedTask as QuestCompletedTasks);
     case LoyaltyTaskType.MentionTwitter:
@@ -109,56 +101,36 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) =>
   };
 };
 
-const suggestionTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggestion | undefined) => {
+const suggestionTaskBody = async (body: LoyaltyTaskBody, completedTask: TaskProgress | undefined) => {
   if (!completedTask) {
     return {
       description: body.description,
     };
   }
 
+  const jsonBody = completedTask.json as SuggestionTaskProgressBody;
+
   return {
     description: body.description,
-    email: completedTask.email,
-    suggestionDescription: completedTask.description,
-    completedAt: completedTask.createdAt,
+    email: jsonBody.email,
+    suggestionDescription: jsonBody.description,
+    completedAt: completedTask.createdDate,
   };
 };
 
-const multipleSuggestionTaskBody = async (loyaltyTask: LoyaltyTask, suggestions: Suggestion[] | undefined) => {
-  const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-  if (!suggestions)
-    return {
-      attempts: loyaltyTaskBody.attempts,
-      description: loyaltyTaskBody.description,
-    };
-
-  const confirmedList = suggestions.filter((aSuggestion) => aSuggestion.status === SuggestionStatus.Confirmed);
-
-  return {
-    attempts: loyaltyTaskBody.attempts,
-    totalEarned: loyaltyTask.points + confirmedList.length * loyaltyTaskBody.pointsPerConfirmed,
-    description: loyaltyTaskBody.description,
-    suggestions: suggestions.map((aSuggestion) => {
-      return {
-        status: aSuggestion.status,
-        email: aSuggestion.email,
-        description: aSuggestion.description,
-      };
-    }),
-  };
-};
-
-const emailTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggestion | undefined) => {
+const emailTaskBody = async (body: LoyaltyTaskBody, completedTask: TaskProgress | undefined) => {
   if (!completedTask) {
     return {
       description: body.description,
     };
   }
 
+  const jsonBody = completedTask.json as SuggestionTaskProgressBody;
+
   return {
     description: body.description,
-    email: completedTask.email,
-    completedAt: completedTask.createdAt,
+    email: jsonBody.email,
+    completedAt: completedTask.createdDate,
   };
 };
 

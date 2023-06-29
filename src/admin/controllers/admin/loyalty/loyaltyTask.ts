@@ -26,7 +26,6 @@ export class LoyaltyTaskController extends Controller {
   public async migrateOpenQuizAll() {
     return OpenQuizEtl.migrateItems();
   }
-
   /**
    * Get loyaltyTasks by projectId
    */
