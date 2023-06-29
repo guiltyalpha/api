@@ -407,7 +407,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskType": {
         "dataType": "refEnum",
-        "enums": ["visitLink","medium","referralLink","fulfilled","suggestion","multipleSuggestion","email","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","reTweetQuoteTwitter","checkSpaceTwitter","joinDiscord","roleDiscord","partner","joinTelegram","signUp","watchVideo","completedOnboarding","token","nft","blockchainUser","valueHolder","nativeHolder","daily","customWebhook","dexLiquidityProvider","imageUpload"],
+        "enums": ["visitLink","medium","referralLink","fulfilled","suggestion","multipleSuggestion","email","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","reTweetQuoteTwitter","checkSpaceTwitter","joinDiscord","roleDiscord","partner","joinTelegram","signUp","watchVideo","completedOnboarding","token","nft","blockchainUser","valueHolder","nativeHolder","daily","customWebhook","dexLiquidityProvider","imageUpload","invite"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "VisitLinkLoyaltyTaskBody": {
@@ -838,7 +838,6 @@ const models: TsoaRoute.Models = {
             "updatedDate": {"dataType":"datetime","required":true},
             "createdDate": {"dataType":"datetime","required":true},
             "questInvitationCode": {"dataType":"string","required":true},
-            "questInviterinvestor": {"ref":"Investor","required":true},
             "questInviterInvestorId": {"dataType":"double","required":true},
             "suggestions": {"dataType":"array","array":{"dataType":"refObject","ref":"Suggestion"}},
             "questCompletedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTasks"}},
@@ -997,7 +996,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressType": {
         "dataType": "refEnum",
-        "enums": ["daily","openQuiz","customWebhook","imageUpload"],
+        "enums": ["daily","openQuiz","customWebhook","imageUpload","invite"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgress": {
@@ -2291,6 +2290,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string","required":true},
             "type": {"ref":"LoyaltyTaskType.Invite","required":true},
+            "scorePercentage": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -2831,6 +2831,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string","required":true},
             "type": {"ref":"LoyaltyTaskType.Invite","required":true},
+            "scorePercentage": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },

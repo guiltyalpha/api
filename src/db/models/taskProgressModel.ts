@@ -13,6 +13,27 @@ export interface IUpdateOrCreateOpenQuizTaskProgress {
 }
 
 export class TaskProgressModel {
+  async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body) {
+    const repository: Repository<TaskProgress> = getRepository(TaskProgress);
+
+    const taskProgress = await repository.findOne({
+      where: {
+        investorId,
+        loyaltyTaskId: loyaltyTask.id,
+      },
+    });
+
+    if (taskProgress) return taskProgress;
+
+    return await repository.save({
+      investorId,
+      loyaltyTaskId: loyaltyTask.id,
+      loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      json: body,
+      earnedAdditionalPoints: 0,
+      type: TaskProgressType.INVITE,
+    });
+  }
   async findOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 

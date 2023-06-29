@@ -61,6 +61,7 @@ export enum LoyaltyTaskType {
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
   ImageUpload = 'imageUpload',
+  Invite = 'invite',
 }
 
 enum CommonLoyaltyTaskTypeEnum {

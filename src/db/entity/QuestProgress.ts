@@ -52,9 +52,6 @@ export class QuestProgress {
   @Column({ nullable: true })
   questInvitationCode: string;
 
-  @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
-  @JoinColumn()
-  questInviterinvestor!: Investor;
   @Column({ nullable: true })
   questInviterInvestorId!: number;
 

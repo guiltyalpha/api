@@ -1130,7 +1130,8 @@
 					"daily",
 					"customWebhook",
 					"dexLiquidityProvider",
-					"imageUpload"
+					"imageUpload",
+					"invite"
 				],
 				"type": "string"
 			},
@@ -2387,9 +2388,6 @@
 					"questInvitationCode": {
 						"type": "string"
 					},
-					"questInviterinvestor": {
-						"$ref": "#/components/schemas/Investor"
-					},
 					"questInviterInvestorId": {
 						"type": "number",
 						"format": "double"
@@ -2436,7 +2434,6 @@
 					"updatedDate",
 					"createdDate",
 					"questInvitationCode",
-					"questInviterinvestor",
 					"questInviterInvestorId"
 				],
 				"type": "object",
@@ -2861,7 +2858,8 @@
 					"daily",
 					"openQuiz",
 					"customWebhook",
-					"imageUpload"
+					"imageUpload",
+					"invite"
 				],
 				"type": "string"
 			},
@@ -6485,13 +6483,18 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"description",
-					"type"
+					"type",
+					"scorePercentage"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -8076,13 +8079,18 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"title",
 					"points",
 					"description",
-					"type"
+					"type",
+					"scorePercentage"
 				],
 				"type": "object",
 				"additionalProperties": false

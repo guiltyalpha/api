@@ -9,4 +9,5 @@ export enum TaskProgressType {
   OPEN_QUIZ = 'openQuiz',
   CUSTOM_WEBHOOK = 'customWebhook',
   IMAGE_UPLOAD = 'imageUpload',
+  INVITE = 'invite',
 }

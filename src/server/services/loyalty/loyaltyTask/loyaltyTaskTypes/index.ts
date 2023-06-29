@@ -119,6 +119,10 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = true;
       break;
     }
+    case LoyaltyTaskType.Invite: {
+      status = true;
+      break;
+    }
   }
   return status;
 };
