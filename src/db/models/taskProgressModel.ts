@@ -209,7 +209,7 @@ export class TaskProgressModel {
   }
 
   getTwitterUnlimitedTasksQuery = (alias) =>
-    `${alias} = '${LoyaltyTaskType.ReTweetQuoteTwitter}' OR '${alias} = ${LoyaltyTaskType.MentionTwitter}'`;
+    `(${alias} = '${LoyaltyTaskType.ReTweetQuoteTwitter}' OR ${alias} = '${LoyaltyTaskType.MentionTwitter}')`;
 
   getTwitterUnlimitedTasksForChecking() {
     return getRepository(TaskProgress)
