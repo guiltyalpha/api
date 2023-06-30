@@ -1,9 +1,9 @@
 import { sendMessage } from '../../db/helpers/rabbitmq';
-import { twitterTokenModel } from '../../db/models';
-import { questCompletedTwitterUnlimitedTasksModel } from '../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { taskProgressModel, twitterTokenModel } from '../../db/models';
+import { TwitterTaskProgressBody } from '../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const sendAllCompletedTasksToTwitterService = async () => {
-  const completedUnlimitedTasks: any = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+  const completedUnlimitedTasks: any = await taskProgressModel.getTwitterUnlimitedTasksForChecking();
 
   for (const completedUnlimitedTask of completedUnlimitedTasks) {
     const twitterToken = await twitterTokenModel.getByInvestorId(completedUnlimitedTask.investorId);
@@ -26,8 +26,8 @@ export const sendAllCompletedTasksToTwitterService = async () => {
     const message = {
       investorId: completedUnlimitedTask.investorId,
       taskId: completedUnlimitedTask.loyaltyTaskId,
-      tweetId: completedUnlimitedTask.tweetId,
-      unlimitedEndAt: completedUnlimitedTask.unlimitedEndAt,
+      tweetId: (completedUnlimitedTask.json as TwitterTaskProgressBody).tweetId,
+      unlimitedEndAt: (completedUnlimitedTask.json as TwitterTaskProgressBody).unlimitedEndAt,
       pointsPerLike: 1,
       pointsPerReTweet: 1,
       oauth,

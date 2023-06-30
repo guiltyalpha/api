@@ -4,7 +4,6 @@ import {
   LoyaltyTask,
   QuestCompletedOnChainTasks,
   QuestCompletedTasks,
-  QuestCompletedTwitterUnlimitedTasks,
   QuestProgress,
   TaskProgress,
 } from '../../../../db/entity';
@@ -26,6 +25,7 @@ import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfa
 import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/imageUploadTask.types';
 import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/suggestion.types';
 import { QuizProgressBody, QuizTypesStatus } from '../../../../db/types/interfaces/taskProgress/quiz.types';
+import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 const config = getConfig();
 
@@ -35,7 +35,7 @@ export const loyaltyTaskBodyMapper = async (
   questProgressByInvestor: QuestProgress | undefined,
   taskProgress?: TaskProgress | undefined,
 ) => {
-  const completedTask = getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
+  const completedTask = await getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Quiz:
@@ -47,9 +47,9 @@ export const loyaltyTaskBodyMapper = async (
     case LoyaltyTaskType.ReferralLink:
       return referralLinkTaskBody(loyaltyTask, investorId, completedTask as QuestCompletedTasks);
     case LoyaltyTaskType.MentionTwitter:
-      return mentionTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
+      return mentionTwitterTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
+      return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.Partner:
       return partnerTaskBody(loyaltyTask, completedTask as QuestCompletedTasks);
     case LoyaltyTaskType.Token:
@@ -150,18 +150,15 @@ const referralLinkTaskBody = (
   };
 };
 
-const mentionTwitterTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
-) => {
+const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
-  if (completedTask)
+  if (taskProgress)
     return {
       description: loyaltyTaskBody.description,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt,
       mentionUserName: loyaltyTaskBody.mentionUserName,
-      taskCompletedTweetId: completedTask.tweetId,
-      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
+      taskCompletedTweetId: (taskProgress.json as TwitterTaskProgressBody).tweetId,
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, taskProgress),
     };
   return {
     description: loyaltyTaskBody.description,
@@ -169,18 +166,15 @@ const mentionTwitterTaskBody = (
     mentionUserName: loyaltyTaskBody.mentionUserName,
   };
 };
-const reTweetQuoteTwitterTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
-) => {
+const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
-  if (completedTask)
+  if (taskProgress)
     return {
       tweetId: loyaltyTaskBody.tweetId,
       description: loyaltyTask.body.description,
-      completedAt: completedTask.completedAt,
-      taskCompletedTweetId: completedTask.tweetId,
-      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
+      completedAt: taskProgress.completedAt,
+      taskCompletedTweetId: (taskProgress.json as TwitterTaskProgressBody).tweetId,
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, taskProgress),
     };
   return {
     tweetId: loyaltyTaskBody.tweetId,
@@ -191,15 +185,17 @@ const reTweetQuoteTwitterTaskBody = (
 
 const getAdditionalProgramBodyResponse = (
   taskAdditionalProgram: AdditionalProgram | null,
-  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
+  taskProgress: TaskProgress | undefined,
 ) => {
-  if (!taskAdditionalProgram || !completedTask) return false;
+  if (!taskAdditionalProgram || !taskProgress) return false;
+
+  const jsonBody = taskProgress.json as TwitterTaskProgressBody;
 
   return {
-    additionalProgramEndAt: completedTask.unlimitedEndAt,
-    likes: completedTask.unlimitedLikesCount,
-    reTweets: completedTask.unlimitedReTweetsCount,
-    totalEarned: completedTask.unlimitedEarnedPoints,
+    additionalProgramEndAt: jsonBody.unlimitedEndAt,
+    likes: jsonBody.unlimitedLikesCount,
+    reTweets: jsonBody.unlimitedReTweetsCount,
+    totalEarned: jsonBody.unlimitedEarnedPoints,
     individualDuration: !!taskAdditionalProgram.individualDuration,
   };
 };

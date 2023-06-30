@@ -36,7 +36,6 @@ export class InvestorModel {
       .createQueryBuilder('investor')
       .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
       .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
-      .leftJoinAndSelect('questProgresses.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
       .leftJoinAndSelect('questProgresses.questCompletedOnChainTasks', 'questCompletedOnChainTasks')
       .leftJoinAndSelect('questProgresses.loyaltyProject', 'progressLoyaltyProject')
       .leftJoinAndSelect('progressLoyaltyProject.loyaltyTasks', 'loyaltyTasks')

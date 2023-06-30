@@ -1,6 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
-import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models';
@@ -24,11 +23,11 @@ export const isTaskAlreadyInDone = async ({
 
     case LoyaltyTaskType.Suggestion:
     case LoyaltyTaskType.Email:
-      return emailAndSuggestionChecker(investorId || progressId, loyaltyTask);
+      return investorId && (await emailAndSuggestionChecker(investorId, loyaltyTask));
 
     case LoyaltyTaskType.ReTweetQuoteTwitter:
     case LoyaltyTaskType.MentionTwitter:
-      return unlimitedTwitterChecker(progressId, loyaltyTask);
+      return investorId && (await unlimitedTwitterChecker(investorId, loyaltyTask));
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
     case LoyaltyTaskType.BlockchainUser:
@@ -53,23 +52,19 @@ const quizChecker = async (taskProgressId: number, requestBody: any) => {
 };
 
 const emailAndSuggestionChecker = async (investorId: number, loyaltyTask: LoyaltyTask) => {
-  const completedTask = await taskProgressModel.getByConditionsWithRelations(
-    {
-      investorId,
-      loyaltyTaskId: loyaltyTask.id,
-      loyaltyTask: { type: LoyaltyTaskType.Suggestion },
-    },
-    ['loyaltyTask'],
-  );
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
+    investorId,
+    loyaltyTaskId: loyaltyTask.id,
+  });
 
   return !!completedTask;
 };
 
-const unlimitedTwitterChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
-  const completedTask = await questCompletedTwitterUnlimitedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
-    questProgressId,
-    loyaltyTask.id,
-  );
+const unlimitedTwitterChecker = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
+    loyaltyTaskId: loyaltyTask.id,
+    investorId,
+  });
 
   return !!completedTask;
 };

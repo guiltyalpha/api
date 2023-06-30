@@ -14,8 +14,8 @@ import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { Logger } from '../../../helpers';
+import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
@@ -168,16 +168,17 @@ export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
 export const enqueueMessage = async (investorId, loyaltyTaskId) => {
   const oauth = await twitterTokenModel.getByInvestorId(investorId as number);
   const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
-  const completedTask = await questCompletedTwitterUnlimitedTasksModel.getOneByLoyaltyTaskId(
-    loyaltyTask.id,
+
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
     investorId,
-  );
+    loyaltyTaskId: loyaltyTask.id,
+  });
 
   if (oauth && loyaltyTask) {
     const message: any = {
       investorId,
       taskId: loyaltyTaskId,
-      tweetId: completedTask?.tweetId,
+      tweetId: (completedTask?.json as TwitterTaskProgressBody | undefined)?.tweetId,
       unlimitedEndAt: loyaltyTask.endAt
         ? loyaltyTask.endAt
         : getAdditionalProgramEnd(loyaltyTask, loyaltyTask.body.additionalProgram),
