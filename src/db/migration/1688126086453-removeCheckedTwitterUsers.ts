@@ -4,8 +4,8 @@ export class removeCheckedTwitterUsers1688126086453 implements MigrationInterfac
   name = 'removeCheckedTwitterUsers1688126086453';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`DROP TABLE "checked_twitter_users"`);
     await queryRunner.query(`DROP TABLE "checked_twitter_users_stats_history"`);
+    await queryRunner.query(`DROP TABLE "checked_twitter_users"`);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
