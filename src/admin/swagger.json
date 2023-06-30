@@ -2408,7 +2408,6 @@
 						},
 						"type": "array"
 					},
-<<<<<<< HEAD
 					"questCompletedOnChainTasks": {
 						"items": {
 							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
@@ -2433,9 +2432,6 @@
 			"QuestCompletedTasks": {
 				"properties": {
 					"id": {
-=======
-					"unlimitedReTweetsCount": {
->>>>>>> debebd57 (Small change in structure of elems in tweetIds array)
 						"type": "number",
 						"format": "double"
 					},
