@@ -55,7 +55,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
         [
           LoyaltyTaskType.Daily,
           LoyaltyTaskType.CustomWebhook,
-          LoyaltyTaskType.Fulfilled,
+          LoyaltyTaskType.Quiz,
           LoyaltyTaskType.ImageUpload,
           LoyaltyTaskType.Invite,
         ].includes(loyaltyTask.type)

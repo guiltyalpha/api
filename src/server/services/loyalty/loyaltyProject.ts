@@ -45,7 +45,7 @@ import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
-import { DailyTaskBody, DailyTaskProgressBody, FulfilledLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskBody, DailyTaskProgressBody, QuizLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
 import { createRewards } from './rewards';
 import { getConfig } from '../../config';
@@ -53,7 +53,7 @@ import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
 import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
-import { OpenQuizProgressBody } from '../../types/interfaces/loyalty/taskProgress/taskProgress.types';
+import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
 import { Raw } from 'typeorm';
 
 const log = logger(__filename);
@@ -457,12 +457,12 @@ export function calculateTotalQuests(questProgresses: QuestProgress[]) {
 export async function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   if (!questProgress) return 0;
 
-  const questCompletedFulfilledTasks = await taskProgressModel.getCount(
+  const questCompletedQuizTasks = await taskProgressModel.getCount(
     {
       investorId: questProgress.investorId,
       loyaltyProjectId: questProgress.loyaltyProjectId,
       loyaltyTask: {
-        type: LoyaltyTaskType.Fulfilled,
+        type: LoyaltyTaskType.Quiz,
       },
     },
     ['loyaltyTask'],
@@ -481,7 +481,7 @@ export async function calculateCountOfCompletedTasks(questProgress: QuestProgres
 
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
-    questCompletedFulfilledTasks +
+    questCompletedQuizTasks +
     questCompletedTwitterUnlimitedTasks +
     (questProgress?.questCompletedOnChainTasks?.length || 0)
   );
@@ -614,10 +614,10 @@ async function getStatus(
     return LoyaltyTaskStatus.Active;
   }
 
-  if (task.type === LoyaltyTaskType.Fulfilled) {
+  if (task.type === LoyaltyTaskType.Quiz) {
     if (taskProgress) {
       if (taskProgress.completedAt) return LoyaltyTaskStatus.Done;
-      return (task.body as FulfilledLoyaltyTaskBody).maxAnswers > (taskProgress.json as OpenQuizProgressBody[]).length
+      return (task.body as QuizLoyaltyTaskBody).maxAnswers > (taskProgress.json as QuizProgressBody[]).length
         ? LoyaltyTaskStatus.Active
         : LoyaltyTaskStatus.Expired;
     }

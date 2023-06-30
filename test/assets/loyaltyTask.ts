@@ -57,7 +57,7 @@ export const doneAssetLoyaltyTask = (
     loyaltyTaskId: loyaltyTask.id,
   };
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.Quiz:
       return {
         ...base,
         body: {
@@ -96,9 +96,9 @@ export const doneAssetLoyaltyTask = (
 const getUniqueTaskInfo = (type: LoyaltyTaskType, withBody?: boolean) => {
   let body: any;
   switch (type) {
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.Quiz:
       body = {
-        description: 'Test description Fulfilled Loyalty Task',
+        description: 'Test description Quiz Loyalty Task',
         answers: ['correctAnswer1'],
       };
       break;

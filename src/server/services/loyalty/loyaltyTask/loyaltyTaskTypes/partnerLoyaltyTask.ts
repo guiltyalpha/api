@@ -26,7 +26,7 @@ const isCompletedPartnerTasks = async (investorId: number, partnerTask: PartnerT
       investorId: questProgress.investorId,
       loyaltyProjectId: questProgress.loyaltyProjectId,
       loyaltyTask: {
-        type: LoyaltyTaskType.Fulfilled,
+        type: LoyaltyTaskType.Quiz,
       },
     },
     ['loyaltyTask'],

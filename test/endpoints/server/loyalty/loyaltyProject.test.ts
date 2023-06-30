@@ -69,9 +69,9 @@ describe('test server loyalty projects endpoint', () => {
       createLoyaltyProject(AssetLoyaltyProjectType.Active, [partner]),
     );
 
-    const fulfilledAvailableTask = await db.save<LoyaltyTask>(
+    const QuizAvailableTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const visitLinkAvailableTask = await db.save<LoyaltyTask>(

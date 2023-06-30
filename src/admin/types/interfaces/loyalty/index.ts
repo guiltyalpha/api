@@ -2,7 +2,7 @@ import {
   CheckSpaceTwitterLoyaltyTaskBody,
   EmailLoyaltyTaskBody,
   FollowTwitterLoyaltyTaskBody,
-  FulfilledLoyaltyTaskBody,
+  QuizLoyaltyTaskBody,
   JoinDiscordLoyaltyTaskBody,
   JoinTelegramLoyaltyTaskBody,
   MentionTwitterLoyaltyTaskBody,
@@ -33,7 +33,7 @@ export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   Medium = 'medium',
   ReferralLink = 'referralLink',
-  Fulfilled = 'fulfilled',
+  Quiz = 'quiz',
   Suggestion = 'suggestion',
   Email = 'email',
   FollowTwitter = 'followTwitter',
@@ -154,7 +154,7 @@ export enum QuestType {
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
-  | FulfilledLoyaltyTaskBody
+  | QuizLoyaltyTaskBody
   | ReferralLinkLoyaltyTaskBody
   | FollowTwitterLoyaltyTaskBody
   | MentionTwitterLoyaltyTaskBody

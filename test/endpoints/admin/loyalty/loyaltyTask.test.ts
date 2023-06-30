@@ -34,27 +34,27 @@ describe('test admin loyalty project endpoints', () => {
     await connection.close();
   });
 
-  test('create Fulfilled LoyaltyTask', async () => {
+  test('create Quiz LoyaltyTask', async () => {
     const res = await request(admin)
       .post(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task`)
       .set('Authorization', 'bearer ' + bearer)
-      .send(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active));
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active));
     console.log(res.body);
     expect(res.statusCode).toBe(200);
     console.log(res.body);
     const loyaltyTask = await db.findOneById<LoyaltyTask>(LoyaltyTask, res.body.id);
     expect(loyaltyTask).toEqual(
       expect.objectContaining(
-        createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+        createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
       ),
     );
     //await db.deleteById(LoyaltyTask, loyaltyTask.id);
   });
 
-  test('update Fulfilled to VisitLink LoyaltyTask', async () => {
+  test('update Quiz to VisitLink LoyaltyTask', async () => {
     const savedLoyaltyTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
 
     const res = await request(admin)
@@ -72,10 +72,10 @@ describe('test admin loyalty project endpoints', () => {
     await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
   });
 
-  test('get Fulfilled LoyaltyTask by Id', async () => {
+  test('get Quiz LoyaltyTask by Id', async () => {
     const savedLoyaltyTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
       .get(`/admin/loyalty-project/48/loyalty-task/27`)
@@ -84,15 +84,15 @@ describe('test admin loyalty project endpoints', () => {
     expect(res.body).toEqual('');
     expect(res.statusCode).toBe(200);
     expect(res.body).toEqual(
-      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active)),
+      expect.objectContaining(createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active)),
     );
     await db.deleteById(LoyaltyTask, savedLoyaltyTask.id);
   });
 
-  test('delete Fulfilled LoyaltyTask by Id', async () => {
+  test('delete Quiz LoyaltyTask by Id', async () => {
     const savedLoyaltyTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
       .delete(`/admin/loyalty-project/${loyaltyProject.id}/loyalty-task/${savedLoyaltyTask.id}`)

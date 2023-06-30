@@ -2,13 +2,12 @@ import { FindConditions, ObjectLiteral, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
-import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../types/interfaces/loyalty/tasks';
+import { DailyTaskBody, QuizLoyaltyTaskBody } from '../types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
-import { TaskProgressType } from '../types/interfaces/taskProgress';
-import { OpenQuizProgressBody, OpenQuizTypesStatus } from '../types/interfaces/taskProgress/openQuizProgressBody';
+import { QuizProgressBody, QuizTypesStatus } from '../types/interfaces/taskProgress/quiz.types';
 import { TwitterTaskProgressBody } from '../types/interfaces/taskProgress/twitterUnlimited.types';
 
-export interface IUpdateOrCreateOpenQuizTaskProgress {
+export interface IUpdateOrCreateQuizTaskProgress {
   taskProgress: TaskProgress;
   completed: boolean;
 }
@@ -32,7 +31,6 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: body,
       earnedAdditionalPoints: 0,
-      type: TaskProgressType.INVITE,
     });
   }
   async findOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
@@ -53,7 +51,6 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [],
       earnedAdditionalPoints: 0,
-      type: TaskProgressType.DAILY,
     });
   }
   async findOrCreateTaskProgressForCustomWebhook(investorId: number, loyaltyTask: LoyaltyTask, requestBody) {
@@ -75,7 +72,6 @@ export class TaskProgressModel {
       json: requestBody,
       earnedPoints: loyaltyTask.points,
       earnedAdditionalPoints: 0,
-      type: TaskProgressType.CUSTOM_WEBHOOK,
     });
   }
   async updateOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
@@ -104,7 +100,7 @@ export class TaskProgressModel {
     if (taskProgress) {
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
-        (taskProgress.json as OpenQuizProgressBody[]).push({
+        (taskProgress.json as QuizProgressBody[]).push({
           ...requestBody,
           status: DailyStatus.Confirmed,
         });
@@ -131,33 +127,30 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
       earnedAdditionalPoints: subTask?.points || 0,
-      type: TaskProgressType.DAILY,
     });
 
     return await newTaskProgress.completedAt;
   }
 
-  async updateOrCreateOpenQuizTaskProgress(
+  async updateOrCreateQuizTaskProgress(
     investorId: number,
     loyaltyTask: LoyaltyTask,
     requestBody: any,
-  ): Promise<IUpdateOrCreateOpenQuizTaskProgress> {
+  ): Promise<IUpdateOrCreateQuizTaskProgress> {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
     let taskProgress = await repository.findOne({ investorId, loyaltyTaskId: loyaltyTask.id });
 
     const bodyItem = {
-      questProgressId: loyaltyTask.loyaltyProjectId,
-      id: taskProgress && taskProgress.json ? (taskProgress.json as OpenQuizProgressBody[]).length : 0,
+      id: taskProgress && taskProgress.json ? (taskProgress.json as QuizProgressBody[]).length : 0,
       answer: requestBody.answer,
-      loyaltyTaskId: loyaltyTask.id,
-      status: (loyaltyTask.body as FulfilledLoyaltyTaskBody).answers
+      status: (loyaltyTask.body as QuizLoyaltyTaskBody).answers
         .map((a) => a.toLowerCase())
         .includes(requestBody.answer.toLowerCase())
-        ? OpenQuizTypesStatus.COMPLETED
-        : OpenQuizTypesStatus.INVALID,
-    } as OpenQuizProgressBody;
+        ? QuizTypesStatus.COMPLETED
+        : QuizTypesStatus.INVALID,
+    } as QuizProgressBody;
 
-    const completed = bodyItem.status === OpenQuizTypesStatus.COMPLETED;
+    const completed = bodyItem.status === QuizTypesStatus.COMPLETED;
     if (!taskProgress) {
       taskProgress = await repository.save({
         investorId,
@@ -166,7 +159,6 @@ export class TaskProgressModel {
         json: [bodyItem],
         earnedPoints: completed ? loyaltyTask.points : 0,
         completedAt: completed ? new Date() : null,
-        type: TaskProgressType.OPEN_QUIZ,
       });
       return { taskProgress, completed };
     }
@@ -176,7 +168,7 @@ export class TaskProgressModel {
       taskProgress.completedAt = new Date();
     }
 
-    (taskProgress.json as OpenQuizProgressBody[]).push(bodyItem);
+    (taskProgress.json as QuizProgressBody[]).push(bodyItem);
     await repository.save(taskProgress);
     return { taskProgress, completed };
   }
@@ -192,7 +184,6 @@ export class TaskProgressModel {
       },
       earnedPoints: loyaltyTask.points,
       completedAt: new Date(),
-      type: TaskProgressType.IMAGE_UPLOAD,
     });
   }
 
