@@ -5,7 +5,7 @@ import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { OpenQuizProgressBody } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
-import { compressImage, saveImage } from '../../image';
+import { saveImage } from '../../image';
 import { ImageMimeType } from '../../../types/interfaces/image';
 
 export const saveTaskProgress = async (

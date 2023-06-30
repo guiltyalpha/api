@@ -1,3 +1,4 @@
+import { Raw } from 'typeorm';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { taskProgressModel } from '../../../../../db/models';
 import { questProgressModel } from '../../../../../db/models/questProgressModel';
@@ -15,23 +16,35 @@ const isCompletedPartnerTasks = async (investorId: number, partnerTask: PartnerT
   const questProgress = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
     investorId,
     partnerTask.projectId,
-    ['questCompletedTasks', 'questCompletedTwitterUnlimitedTasks'],
+    ['questCompletedTasks'],
   );
 
-  const countOfCompletedTasks = questProgress
-    ? (questProgress?.questCompletedTasks?.length || 0) +
-      (await taskProgressModel.getCount(
-        {
-          investorId: questProgress.investorId,
-          loyaltyProjectId: questProgress.loyaltyProjectId,
-          loyaltyTask: {
-            type: LoyaltyTaskType.Fulfilled,
-          },
-        },
-        ['loyaltyTask'],
-      )) +
-      (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0)
-    : 0;
+  if (!questProgress) return 0 >= partnerTask.tasksCount;
+
+  const fulfilledCompletedTasks = await taskProgressModel.getCount(
+    {
+      investorId: questProgress.investorId,
+      loyaltyProjectId: questProgress.loyaltyProjectId,
+      loyaltyTask: {
+        type: LoyaltyTaskType.Fulfilled,
+      },
+    },
+    ['loyaltyTask'],
+  );
+
+  const questCompletedTwitterUnlimitedTasks = await taskProgressModel.getCount(
+    {
+      investorId: questProgress.investorId,
+      loyaltyProjectId: questProgress.loyaltyProjectId,
+      loyaltyTask: {
+        type: Raw(taskProgressModel.getTwitterUnlimitedTasksQuery),
+      },
+    },
+    ['loyaltyTask'],
+  );
+
+  const countOfCompletedTasks =
+    (questProgress?.questCompletedTasks?.length || 0) + fulfilledCompletedTasks + questCompletedTwitterUnlimitedTasks;
 
   return countOfCompletedTasks >= partnerTask.tasksCount;
 };

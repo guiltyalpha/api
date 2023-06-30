@@ -1,6 +1,5 @@
 import { LoyaltyTask, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
-import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import {
   firstTweetStatsCheck,
@@ -15,6 +14,7 @@ import {
   TokenTaskBody,
   ValueHolderTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
+import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const scoringTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   switch (loyaltyTask.type) {
@@ -67,7 +67,7 @@ const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask:
   };
   taskProgress.completedAt = new Date();
 
-  taskProgressModel.save([taskProgress]);
+  await taskProgressModel.save([taskProgress]);
 
   return questTask.completedAt;
 };
@@ -91,7 +91,7 @@ const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: Loya
   };
   taskProgress.completedAt = new Date();
 
-  taskProgressModel.save([taskProgress]);
+  await taskProgressModel.save([taskProgress]);
 
   return questTask.completedAt;
 };
@@ -118,17 +118,22 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
     );
   }
 
-  const questUnlimTask = await questCompletedTwitterUnlimitedTasksModel.create({
-    questProgressId: questProgress.id,
-    loyaltyTaskId: loyaltyTask.id,
+  const questUnlimitedTask = new TaskProgress();
+  questUnlimitedTask.loyaltyTaskId = loyaltyTask.id;
+  questUnlimitedTask.investorId = questProgress.investorId;
+  questUnlimitedTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questUnlimitedTask.json = {
     tweetId,
-    investorId: questProgress.investorId,
     unlimitedEarnedPoints,
     unlimitedLikesCount,
     unlimitedReTweetsCount,
     unlimitedEndAt,
-  });
-  return questUnlimTask.completedAt;
+  } as TwitterTaskProgressBody;
+  questUnlimitedTask.completedAt = new Date();
+
+  await taskProgressModel.save([questUnlimitedTask]);
+
+  return questUnlimitedTask.completedAt;
 };
 
 const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {

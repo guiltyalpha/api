@@ -118,7 +118,6 @@ export class QuestProgressModel {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
       .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
-      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'questCompletedTwitterUnlimitedTasks')
       .getMany();
   }
 
