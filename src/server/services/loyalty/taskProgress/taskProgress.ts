@@ -7,6 +7,7 @@ import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../../../types/interfac
 import { OpenQuizProgressBody } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 import { compressImage, saveImage } from '../../image';
 import { ImageMimeType } from '../../../types/interfaces/image';
+import { customAlphabet } from 'nanoid';
 
 export const saveTaskProgress = async (
   investor: Investor,
@@ -105,6 +106,19 @@ export const saveTaskProgress = async (
       questProgress.earnedPoints += loyaltyTask.points;
       questProgress.lastCompletedAt = new Date();
       await questProgressModel.update(questProgress);
+      return taskProgress;
+    }
+    case LoyaltyTaskType.Invite: {
+      const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
+      const code = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 7)();
+      questProgress.questInvitationCode = code;
+      questProgress.lastCompletedAt = new Date(Date.now());
+      await questProgressModel.update(questProgress);
+      const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investor.id, loyaltyTask, {
+        inviteCode: code,
+        inviteCount: 0,
+        ...loyaltyTask.body,
+      });
       return taskProgress;
     }
     default:

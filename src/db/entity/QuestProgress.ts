@@ -7,6 +7,7 @@ import {
   UpdateDateColumn,
   OneToMany,
   CreateDateColumn,
+  OneToOne,
 } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
@@ -45,6 +46,12 @@ export class QuestProgress {
 
   @CreateDateColumn()
   createdDate!: Date;
+
+  @Column({ nullable: true })
+  questInvitationCode: string;
+
+  @Column({ nullable: true })
+  questInviterInvestorId!: number;
 
   @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
   questCompletedTasks?: QuestCompletedTasks[];

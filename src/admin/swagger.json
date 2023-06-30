@@ -1122,7 +1122,8 @@
 					"daily",
 					"customWebhook",
 					"dexLiquidityProvider",
-					"imageUpload"
+					"imageUpload",
+					"invite"
 				],
 				"type": "string"
 			},
@@ -2300,17 +2301,62 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"unlimitedEarnedPoints": {
+					"questInvitationCode": {
+						"type": "string"
+					},
+					"questInviterInvestorId": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
+					},
+					"suggestions": {
+						"items": {
+							"$ref": "#/components/schemas/Suggestion"
+						},
+						"type": "array"
+					},
+					"questCompletedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTasks"
+						},
+						"type": "array"
+					},
+					"questCompletedFulfilledTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
+						},
+						"type": "array"
 					},
 					"unlimitedLikesCount": {
 						"type": "number",
 						"format": "double",
 						"nullable": true
 					},
-					"unlimitedReTweetsCount": {
+					"questCompletedOnChainTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"lastCompletedAt",
+					"updatedDate",
+					"createdDate",
+					"questInvitationCode",
+					"questInviterInvestorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedTasks": {
+				"properties": {
+					"id": {
 						"type": "number",
 						"format": "double",
 						"nullable": true
@@ -2319,6 +2365,10 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					},
 					"questProgress": {
 						"$ref": "#/components/schemas/QuestProgress"
@@ -2352,10 +2402,7 @@
 					"id",
 					"tweetId",
 					"completedAt",
-					"unlimitedEarnedPoints",
-					"unlimitedLikesCount",
-					"unlimitedReTweetsCount",
-					"unlimitedEndAt",
+					"investorId",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
@@ -2661,7 +2708,8 @@
 					"daily",
 					"openQuiz",
 					"customWebhook",
-					"imageUpload"
+					"imageUpload",
+					"invite"
 				],
 				"type": "string"
 			},
@@ -6193,6 +6241,58 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Invite": {
+				"enum": [
+					"invite"
+				],
+				"type": "string"
+			},
+			"CreateInviteTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type",
+					"scorePercentage"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6278,6 +6378,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateImageUploadTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateInviteTaskDTO"
 					}
 				]
 			},
@@ -7695,6 +7798,52 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateInviteTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type",
+					"scorePercentage"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7780,6 +7929,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateInviteTaskDTO"
 					}
 				]
 			},
@@ -12088,6 +12240,50 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"scorePercentage": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"scorePercentage",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -13420,6 +13616,50 @@
 												"title",
 												"id",
 												"webhookDetails",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"scorePercentage": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"scorePercentage",
 												"description"
 											],
 											"type": "object"

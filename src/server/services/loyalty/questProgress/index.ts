@@ -29,7 +29,6 @@ export const saveQuestProgress = async (investor: Investor, loyaltyTask: Loyalty
 
 export const getQuestProgress = async (investorId: number, loyaltyProjectId: number) => {
   let questProgress = await questProgressModel.getByInvestorIdAndProjectId(investorId, loyaltyProjectId);
-
   if (questProgress) return questProgress;
 
   questProgress = await questProgressModel.create({ investorId, loyaltyProjectId });

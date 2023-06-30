@@ -1,5 +1,5 @@
 import { getRepository, In, MoreThanOrEqual, Not } from 'typeorm';
-import { QuestProgress } from '../entity';
+import { QuestProgress, TaskProgress } from '../entity';
 
 interface CreateQuestProgress {
   investorId: number;
@@ -37,6 +37,47 @@ export class QuestProgressModel {
     return getRepository(QuestProgress).findOne({
       where: {
         id: questProgressId,
+      },
+    });
+  }
+
+  getByInviteCode(questInvitationCode: string) {
+    return getRepository(QuestProgress).findOne({
+      where: {
+        questInvitationCode,
+      },
+    });
+  }
+
+  // getQuestProgressWithCheckinTwitterTasks() must return a QuestProgresses with QuestCompletedTwitterUnlimitedTasks which are not expired
+  getQuestProgressWithCheckingTwitterTasks() {
+    return getRepository(QuestProgress)
+      .createQueryBuilder('questProgress')
+      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'fulfilledTasks')
+      .leftJoinAndSelect('fulfilledTasks.loyaltyTask', 'fulfilledTaskLoyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
+      .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
+      .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
+      .leftJoinAndSelect('questCompletedTasks.loyaltyTask', 'loyaltyTask')
+      .where('twitterTasks.unlimitedEndAt > NOW()')
+      .getMany();
+  }
+
+  getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {
+    return getRepository(QuestProgress).find({
+      where: {
+        loyaltyProjectId,
+      },
+      relations: [
+        'investor',
+        'questCompletedTasks',
+        'questCompletedFulfilledTasks',
+        'suggestions',
+        'questCompletedTwitterUnlimitedTasks',
+      ],
+      order: {
+        earnedPoints: 'DESC',
+        updatedDate: 'ASC',
       },
     });
   }
@@ -127,8 +168,44 @@ export class QuestProgressModel {
     return getRepository(QuestProgress).save(questProgress);
   }
 
-  update(questProgress: QuestProgress) {
-    return getRepository(QuestProgress).save(questProgress);
+  async update(questProgress: QuestProgress) {
+    const result = await getRepository(QuestProgress).save(questProgress);
+    await questProgressModel.updateInviterQuest(result);
+    return result;
+  }
+
+  async updateInviterQuest(questProgress: QuestProgress) {
+    const questProgressReferral = await getRepository(QuestProgress).findOne({ id: questProgress.id });
+
+    if (!questProgressReferral || !questProgressReferral.questInviterInvestorId) {
+      return;
+    }
+
+    const inviterQuestProgress = await getRepository(QuestProgress).findOne({
+      investorId: questProgressReferral.questInviterInvestorId,
+      loyaltyProjectId: questProgressReferral.loyaltyProjectId,
+    });
+
+    const inviterTaskProgress = await getRepository(TaskProgress).findOne({
+      where: {
+        investorId: questProgressReferral.questInviterInvestorId,
+        loyaltyProjectId: questProgressReferral.loyaltyProjectId,
+        type: 'invite',
+      },
+    });
+
+    if (!inviterQuestProgress || !inviterTaskProgress) {
+      return;
+    }
+
+    const json: any = inviterTaskProgress.json;
+    inviterQuestProgress.earnedPoints -= inviterTaskProgress.earnedPoints;
+    const inviteTaskNewScore = Math.floor((questProgressReferral.earnedPoints / 100) * json.scorePercentage);
+    inviterQuestProgress.earnedPoints += inviteTaskNewScore;
+    inviterTaskProgress.earnedPoints = inviteTaskNewScore;
+
+    await getRepository(QuestProgress).save(inviterQuestProgress);
+    await getRepository(TaskProgress).save(inviterTaskProgress);
   }
 
   async decrementEarnedPoints(id: number, points) {

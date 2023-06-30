@@ -188,6 +188,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
       };
+    case LoyaltyTaskType.Invite:
+      return {
+        description: data.description,
+        scorePercentage: data.scorePercentage,
+      };
   }
 };
 
