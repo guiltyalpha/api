@@ -57,6 +57,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
           LoyaltyTaskType.CustomWebhook,
           LoyaltyTaskType.Fulfilled,
           LoyaltyTaskType.ImageUpload,
+          LoyaltyTaskType.Invite,
         ].includes(loyaltyTask.type)
       ) {
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);

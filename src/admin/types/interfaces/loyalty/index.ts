@@ -26,6 +26,7 @@ import {
   CustomWebhookTaskBody,
   DEXTaskBody,
   ImageUploadTaskBody,
+  InviteTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -57,6 +58,7 @@ export enum LoyaltyTaskType {
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
   ImageUpload = 'imageUpload',
+  Invite = 'invite',
 }
 
 export enum SuggestionStatus {
@@ -177,4 +179,5 @@ export type LoyaltyTaskBody =
   | DailyTaskBody
   | CustomWebhookTaskBody
   | DEXTaskBody
-  | ImageUploadTaskBody;
+  | ImageUploadTaskBody
+  | InviteTaskBody;

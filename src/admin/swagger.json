@@ -1115,7 +1115,8 @@
 					"daily",
 					"customWebhook",
 					"dexLiquidityProvider",
-					"imageUpload"
+					"imageUpload",
+					"invite"
 				],
 				"type": "string"
 			},
@@ -2137,6 +2138,13 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"questInvitationCode": {
+						"type": "string"
+					},
+					"questInviterInvestorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"questCompletedTasks": {
 						"items": {
 							"$ref": "#/components/schemas/QuestCompletedTasks"
@@ -2159,7 +2167,9 @@
 					"investorId",
 					"lastCompletedAt",
 					"updatedDate",
-					"createdDate"
+					"createdDate",
+					"questInvitationCode",
+					"questInviterInvestorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2516,7 +2526,8 @@
 					"daily",
 					"openQuiz",
 					"customWebhook",
-					"imageUpload"
+					"imageUpload",
+					"invite"
 				],
 				"type": "string"
 			},
@@ -6048,6 +6059,58 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Invite": {
+				"enum": [
+					"invite"
+				],
+				"type": "string"
+			},
+			"CreateInviteTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type",
+					"scorePercentage"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -6133,6 +6196,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateImageUploadTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateInviteTaskDTO"
 					}
 				]
 			},
@@ -7550,6 +7616,52 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateInviteTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type",
+					"scorePercentage"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7635,6 +7747,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateInviteTaskDTO"
 					}
 				]
 			},
@@ -11943,6 +12058,50 @@
 													"description"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"scorePercentage": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"scorePercentage",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -13275,6 +13434,50 @@
 												"title",
 												"id",
 												"webhookDetails",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"scorePercentage": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"scorePercentage",
 												"description"
 											],
 											"type": "object"
