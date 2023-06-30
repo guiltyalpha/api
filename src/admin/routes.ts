@@ -851,10 +851,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "completedAt": {"dataType":"datetime","required":true},
-            "unlimitedEarnedPoints": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "unlimitedLikesCount": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "unlimitedReTweetsCount": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "unlimitedEndAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
+            "investorId": {"dataType":"double","required":true},
             "questProgress": {"ref":"QuestProgress","required":true},
             "questProgressId": {"dataType":"double","required":true},
             "loyaltyTask": {"ref":"LoyaltyTask","required":true},
@@ -4141,6 +4138,31 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.sendAllCompletedTasksToTwitterService.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/twitter',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(TwitterController)),
+            ...(fetchMiddlewares<RequestHandler>(TwitterController.prototype.updateNegativeTweetIdValues)),
+
+            function TwitterController_updateNegativeTweetIdValues(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new TwitterController();
+
+
+              const promise = controller.updateNegativeTweetIdValues.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

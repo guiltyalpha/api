@@ -1,6 +1,9 @@
 import { sendMessage } from '../../db/helpers/rabbitmq';
 import { twitterTokenModel } from '../../db/models';
+import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { isTaskCompleted } from '../../server/services/loyalty/loyaltyTask/loyaltyTaskTypes';
+import { getTwitterIdForCompletedTask } from '../../server/services/loyalty/loyaltyTask/unlimitedFeature';
 
 export const sendAllCompletedTasksToTwitterService = async () => {
   const completedUnlimitedTasks: any = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
@@ -48,4 +51,36 @@ export const sendAllCompletedTasksToTwitterService = async () => {
   return {
     completedUnlimitedTasksCount: completedUnlimitedTasks.length,
   };
+};
+
+export const updateNegativeTweetIdValues = async () => {
+  const completedTwitterTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+
+  for (const completedTwitterTask of completedTwitterTasks) {
+    if (completedTwitterTask.tweetId == '-1') {
+      // await completeLoyaltyTask(
+      //   Number(completedTwitterTask.investorId),
+      //   Number(completedTwitterTask.loyaltyTaskId),
+      //   {},
+      //   'en',
+      // );
+
+      try {
+        const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(completedTwitterTask.loyaltyTask.id);
+
+        const status = await isTaskCompleted(Number(completedTwitterTask.investorId), loyaltyTask, {});
+        console.log('status', status);
+
+        if (status) {
+          const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, Number(completedTwitterTask.investorId));
+          completedTwitterTask.tweetId = tweetId;
+          await questCompletedTwitterUnlimitedTasksModel.update(completedTwitterTask);
+          console.log('status-updated');
+        }
+      } catch (err) {
+        console.log(err, 'error-on-status-update');
+      }
+    }
+  }
+  return true;
 };
