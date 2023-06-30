@@ -1,6 +1,6 @@
-import { Controller, Route, Tags, Security, Post } from 'tsoa';
+import { Controller, Route, Tags, Security, Post, Get } from 'tsoa';
 
-import { sendAllCompletedTasksToTwitterService } from '../../services/twitter';
+import { sendAllCompletedTasksToTwitterService, updateNegativeTweetIdValues } from '../../services/twitter';
 
 @Route('admin/twitter')
 @Tags('twitter')
@@ -12,5 +12,10 @@ export class TwitterController extends Controller {
   @Post()
   public sendAllCompletedTasksToTwitterService() {
     return sendAllCompletedTasksToTwitterService();
+  }
+
+  @Get()
+  public updateNegativeTweetIdValues() {
+    return updateNegativeTweetIdValues();
   }
 }

@@ -2439,6 +2439,10 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"questProgress": {
 						"$ref": "#/components/schemas/QuestProgress"
 					},
@@ -2457,10 +2461,7 @@
 				"required": [
 					"id",
 					"completedAt",
-					"unlimitedEarnedPoints",
-					"unlimitedLikesCount",
-					"unlimitedReTweetsCount",
-					"unlimitedEndAt",
+					"investorId",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
@@ -10305,6 +10306,30 @@
 					}
 				},
 				"description": "get all tokens",
+				"tags": [
+					"twitter"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"get": {
+				"operationId": "UpdateNegativeTweetIdValues",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "boolean"
+								}
+							}
+						}
+					}
+				},
 				"tags": [
 					"twitter"
 				],
