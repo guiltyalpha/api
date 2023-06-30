@@ -12,7 +12,6 @@ import {
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
-import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 
 @Entity()
@@ -55,9 +54,6 @@ export class QuestProgress {
 
   @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
   questCompletedTasks?: QuestCompletedTasks[];
-
-  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
-  questCompletedTwitterUnlimitedTasks?: QuestCompletedTwitterUnlimitedTasks[];
 
   @OneToMany(() => QuestCompletedOnChainTasks, (s) => s.questProgress)
   questCompletedOnChainTasks?: QuestCompletedOnChainTasks[];

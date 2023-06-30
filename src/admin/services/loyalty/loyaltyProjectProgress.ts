@@ -22,7 +22,8 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
 
     const suggestions = await taskProgressModel.getByConditionsWithRelations(
       {
-        loyaltyTask: { type: LoyaltyTaskType.Suggestion, loyaltyProjectId: id },
+        loyaltyTask: { type: LoyaltyTaskType.Suggestion },
+        loyaltyProjectId: id,
         investorId: progress.investorId,
       },
       ['loyaltyTask'],

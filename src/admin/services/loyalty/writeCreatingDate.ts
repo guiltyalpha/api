@@ -1,4 +1,5 @@
-import { questProgressModel } from '../../../db/models';
+import { Raw } from 'typeorm';
+import { questProgressModel, taskProgressModel } from '../../../db/models';
 import { logger } from '../logger';
 
 const log = logger(__filename);
@@ -15,8 +16,17 @@ export const writeCreatingDate = async () => {
       if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
     });
 
-    questProgress.questCompletedTwitterUnlimitedTasks?.forEach((questCompletedTask) => {
-      if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
+    const questCompletedTwitterUnlimitedTasks = await taskProgressModel.getByConditionsWithRelations({
+      investorId: questProgress.investorId,
+      loyaltyProjectId: questProgress.loyaltyProjectId,
+      loyaltyTask: {
+        type: Raw(taskProgressModel.getTwitterUnlimitedTasksQuery),
+      },
+    });
+
+    questCompletedTwitterUnlimitedTasks.forEach((questCompletedTask) => {
+      if ((questCompletedTask.completedAt || questCompletedTask.createdDate) < createdDate)
+        createdDate = questCompletedTask.completedAt || questCompletedTask.createdDate;
     });
 
     if (createdDate !== questProgress.createdDate) {

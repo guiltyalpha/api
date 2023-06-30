@@ -1,13 +1,5 @@
 import { getRepository } from 'typeorm';
-import {
-  QuestProgress,
-  QuestCompletedTasks,
-  QuestCompletedOnChainTasks,
-  QuestCompletedTwitterUnlimitedTasks,
-  TaskProgress,
-} from '../entity';
-import { taskProgressModel } from '../models';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { QuestProgress, QuestCompletedTasks, QuestCompletedOnChainTasks, TaskProgress } from '../entity';
 
 export class ProgressesRestore {
   async restoreQuestProgress(loyaltyProjectId: number) {
@@ -38,27 +30,6 @@ export class ProgressesRestore {
           .getMany();
         console.log(`found ${completedOnChainTasks.length} completedOnChainTasks for questProgress ${questProgressId}`);
 
-        const completedFulfilledTasks = await taskProgressModel.getByConditionsWithRelations(
-          {
-            investorId: questProgress.investorId,
-            loyaltyProjectId: questProgress.loyaltyProjectId,
-            loyaltyTask: { type: LoyaltyTaskType.Fulfilled },
-          },
-          ['loyaltyTask'],
-        );
-        console.log(
-          `found ${completedFulfilledTasks.length} completedFulfilledTasks for questProgress ${questProgressId}`,
-        );
-
-        const completedTwitterUnlimitedTasks = await getRepository(QuestCompletedTwitterUnlimitedTasks)
-          .createQueryBuilder('questCompletedTwitterUnlimitedTasks')
-          .leftJoinAndSelect('questCompletedTwitterUnlimitedTasks.loyaltyTask', 'loyaltyTask')
-          .where('questCompletedTwitterUnlimitedTasks.questProgressId = :questProgressId', { questProgressId })
-          .getMany();
-        console.log(
-          `found ${completedTwitterUnlimitedTasks.length} completedTwitterUnlimitedTasks for questProgress ${questProgressId}`,
-        );
-
         const taskProgresses = await getRepository(TaskProgress)
           .createQueryBuilder('taskProgresses')
           .leftJoinAndSelect('taskProgresses.loyaltyTask', 'loyaltyTask')
@@ -78,14 +49,6 @@ export class ProgressesRestore {
         for (const onChainTask of completedOnChainTasks) {
           questProgress.earnedPoints += onChainTask.loyaltyTask.points;
           console.log(`added ${onChainTask.loyaltyTask.points} points for the onChainTask ${onChainTask.id}`);
-        }
-
-        for (const twitterUnlimitedTask of completedTwitterUnlimitedTasks) {
-          // questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
-          questProgress.earnedPoints += twitterUnlimitedTask.loyaltyTask.points;
-          console.log(
-            `added ${twitterUnlimitedTask.loyaltyTask.points} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`,
-          );
         }
 
         for (const taskProgress of taskProgresses) {

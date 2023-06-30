@@ -1,4 +1,4 @@
-import { FindConditions, FindOneOptions, ObjectLiteral, getRepository } from 'typeorm';
+import { FindConditions, ObjectLiteral, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
@@ -6,6 +6,7 @@ import { DailyTaskBody, FulfilledLoyaltyTaskBody } from '../types/interfaces/loy
 import { Repository } from 'typeorm/repository/Repository';
 import { TaskProgressType } from '../types/interfaces/taskProgress';
 import { OpenQuizProgressBody, OpenQuizTypesStatus } from '../types/interfaces/taskProgress/openQuizProgressBody';
+import { TwitterTaskProgressBody } from '../types/interfaces/taskProgress/twitterUnlimited.types';
 
 export interface IUpdateOrCreateOpenQuizTaskProgress {
   taskProgress: TaskProgress;
@@ -216,7 +217,59 @@ export class TaskProgressModel {
       .getMany();
   }
 
+  getTwitterUnlimitedTasksQuery = (alias) =>
+    `${alias} = ${LoyaltyTaskType.ReTweetQuoteTwitter} OR ${alias} = ${LoyaltyTaskType.MentionTwitter}`;
+
+  getTwitterUnlimitedTasksForChecking() {
+    return getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where(`taskProgress.json ->> 'unlimitedEndAt' > NOW()`)
+      .getMany();
+  }
+
+  getTwitterUnlimitedTaskByTweetId(tweetId: any, loyaltyTaskId: number, investorId: number) {
+    return getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where(`json ->> 'tweetId' = :tweetId`, { tweetId })
+      .andWhere('loyaltyTaskId = :loyaltyTaskId', { loyaltyTaskId })
+      .andWhere('investorId = :investorId', { investorId })
+      .getOne();
+  }
+
+  async patchTwitterUnlimitedTasks(
+    tweetId: any,
+    loyaltyTaskId: number,
+    investorId: number,
+    propertiesToUpdate: Partial<TwitterTaskProgressBody>,
+  ) {
+    const old = await this.getTwitterUnlimitedTaskByTweetId(tweetId, loyaltyTaskId, investorId);
+
+    const { affected } = await getRepository(TaskProgress)
+      .createQueryBuilder()
+      .update(TaskProgress)
+      .set({ json: { ...(old?.json || {}), ...propertiesToUpdate } })
+      .where(`json ->> 'tweetId' = :tweetId`, { tweetId })
+      .andWhere('loyaltyTaskId = :loyaltyTaskId', { loyaltyTaskId })
+      .andWhere('investorId = :investorId', { investorId })
+      .execute();
+
+    if (affected === 0) {
+      return null;
+    }
+
+    const updatedEntity = await this.getTwitterUnlimitedTaskByTweetId(tweetId, loyaltyTaskId, investorId);
+    return updatedEntity;
+  }
+
   // Base Methods
+  getOneByConditionsWithRelations(
+    conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
+    relations?: string[],
+  ) {
+    return getRepository(TaskProgress).findOne({ where: conditions, relations });
+  }
+
   getByConditionsWithRelations(
     conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
     relations?: string[],
@@ -256,6 +309,10 @@ export class TaskProgressModel {
 
   save(progresses: TaskProgress[]) {
     return getRepository(TaskProgress).save(progresses);
+  }
+
+  deleteById(id: number) {
+    return getRepository(TaskProgress).delete({ id });
   }
 
   getCount(
