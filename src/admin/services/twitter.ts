@@ -4,6 +4,8 @@ import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
 import { questCompletedTwitterUnlimitedTasksModel } from '../../db/models/questCompletedTwitterUnlimitedTasksModel';
 import { isTaskCompleted } from '../../server/services/loyalty/loyaltyTask/loyaltyTaskTypes';
 import { getTwitterIdForCompletedTask } from '../../server/services/loyalty/loyaltyTask/unlimitedFeature';
+import { logger } from './logger';
+const log = logger(__filename);
 
 export const sendAllCompletedTasksToTwitterService = async () => {
   const completedUnlimitedTasks: any = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
@@ -69,16 +71,16 @@ export const updateNegativeTweetIdValues = async () => {
         const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(completedTwitterTask.loyaltyTask.id);
 
         const status = await isTaskCompleted(Number(completedTwitterTask.investorId), loyaltyTask, {});
-        console.log('status', status);
+        log.info(`status ${status}`);
 
         if (status) {
           const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, Number(completedTwitterTask.investorId));
           completedTwitterTask.tweetId = tweetId;
           await questCompletedTwitterUnlimitedTasksModel.update(completedTwitterTask);
-          console.log('status-updated');
+          log.info('status-updated');
         }
       } catch (err) {
-        console.log(err, 'error-on-status-update');
+        log.error(err, 'error-on-status-update');
       }
     }
   }
