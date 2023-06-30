@@ -5,7 +5,7 @@ import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models';
 import { DailyStatus, DailyTaskProgressBody } from '../../../types/interfaces/loyalty/tasks';
-import { OpenQuizProgressBody } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
+import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 
 export const isTaskAlreadyInDone = async ({
   investorId,
@@ -19,8 +19,8 @@ export const isTaskAlreadyInDone = async ({
   requestBody?: any;
 }) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return fulfilledChecker(progressId, loyaltyTask);
+    case LoyaltyTaskType.Quiz:
+      return quizChecker(progressId, loyaltyTask);
 
     case LoyaltyTaskType.Suggestion:
     case LoyaltyTaskType.Email:
@@ -44,12 +44,12 @@ export const isTaskAlreadyInDone = async ({
   }
 };
 
-const fulfilledChecker = async (taskProgressId: number, requestBody: any) => {
+const quizChecker = async (taskProgressId: number, requestBody: any) => {
   const taskProgress = await taskProgressModel.findById(taskProgressId);
 
   if (!taskProgress) return false;
 
-  return (taskProgress.json as OpenQuizProgressBody[]).find((answer) => answer.id === requestBody.id);
+  return (taskProgress.json as QuizProgressBody[]).find((answer) => answer.id === requestBody.id);
 };
 
 const emailAndSuggestionChecker = async (investorId: number, loyaltyTask: LoyaltyTask) => {

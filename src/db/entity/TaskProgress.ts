@@ -9,7 +9,7 @@ import {
 } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
-import { TaskProgressBody, TaskProgressType } from '../types/interfaces/taskProgress';
+import { TaskProgressBody } from '../types/interfaces/taskProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 
 @Entity()
@@ -64,11 +64,4 @@ export class TaskProgress {
   loyaltyTask!: LoyaltyTask;
   @Column({ nullable: false })
   loyaltyTaskId!: number;
-
-  @Column({
-    type: 'enum',
-    enum: TaskProgressType,
-    nullable: true,
-  })
-  type: TaskProgressType;
 }

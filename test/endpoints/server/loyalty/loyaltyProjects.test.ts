@@ -53,7 +53,7 @@ describe('test server loyalty projects endpoint', () => {
     const res = await request(admin)
       .post(`/admin/loyalty-project/${activeLoyaltyProject.id}/loyalty-task`)
       .set('Authorization', 'bearer ' + adminBearer)
-      .send(createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active))
+      .send(createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active))
       .then(async () => {
         return request(server)
           .get(`/api/loyalty-project/${activeLoyaltyProject.linkTitle}`)
@@ -96,9 +96,9 @@ describe('test server loyalty projects endpoint', () => {
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
 
-    const fulfilledAvailableTask = await db.save<LoyaltyTask>(
+    const quizAvailableTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const visitLinkAvailableTask = await db.save<LoyaltyTask>(
@@ -141,9 +141,9 @@ describe('test server loyalty projects endpoint', () => {
       createAssetLoyaltyTask(LoyaltyTaskType.RoleDiscord, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
-    const fulfilledExpiredTask = await db.save<LoyaltyTask>(
+    const quizExpiredTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Expired, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Expired, activeLoyaltyProject.id),
     );
 
     const res = await request(server)
@@ -164,7 +164,7 @@ describe('test server loyalty projects endpoint', () => {
           },
           {
             total: sumPoints([
-              fulfilledAvailableTask,
+              quizAvailableTask,
               visitLinkAvailableTask,
               referralLinkAvailableTask,
               suggestionAvailableTask,
@@ -173,10 +173,10 @@ describe('test server loyalty projects endpoint', () => {
               reTweetTwitterAvailableTask,
               joinDiscordAvailableTask,
               roleDiscordAvailableTask,
-              fulfilledExpiredTask,
+              quizExpiredTask,
             ]),
             available: sumPoints([
-              fulfilledAvailableTask,
+              quizAvailableTask,
               visitLinkAvailableTask,
               referralLinkAvailableTask,
               suggestionAvailableTask,
@@ -202,15 +202,15 @@ describe('test server loyalty projects endpoint', () => {
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
 
-    const fulfilledAvailableTask = await db.save<LoyaltyTask>(
+    const quizAvailableTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
-    // fulfilled InFuture Task
+    // Quiz InFuture Task
     await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.InFuture, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.InFuture, activeLoyaltyProject.id),
     );
 
     const res = await request(server)
@@ -230,8 +230,8 @@ describe('test server loyalty projects endpoint', () => {
             done: 0,
           },
           {
-            total: fulfilledAvailableTask.points,
-            available: fulfilledAvailableTask.points,
+            total: quizAvailableTask.points,
+            available: quizAvailableTask.points,
             earned: 0,
           },
           ['Quest'],
@@ -248,9 +248,9 @@ describe('test server loyalty projects endpoint', () => {
       createLoyaltyProject(AssetLoyaltyProjectType.Active),
     );
 
-    const fulfilledAvailableTask = await db.save<LoyaltyTask>(
+    const quizAvailableTask = await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, activeLoyaltyProject.id),
     );
 
     const visitLinkAvailableTask = await db.save<LoyaltyTask>(
@@ -298,7 +298,7 @@ describe('test server loyalty projects endpoint', () => {
     });
 
     const earnedPoints = sumPoints([
-      fulfilledAvailableTask,
+      quizAvailableTask,
       visitLinkAvailableTask,
       referralLinkAvailableTask,
       suggestionAvailableTask,
@@ -314,7 +314,7 @@ describe('test server loyalty projects endpoint', () => {
       loyaltyProjectId: activeLoyaltyProject.id,
       investorId: investor.id,
       completedLoyaltyTasks: [
-        doneAssetLoyaltyTask(fulfilledAvailableTask),
+        doneAssetLoyaltyTask(quizAvailableTask),
         doneAssetLoyaltyTask(visitLinkAvailableTask),
         doneAssetLoyaltyTask(referralLinkAvailableTask),
         doneAssetLoyaltyTask(suggestionAvailableTask),
@@ -347,7 +347,7 @@ describe('test server loyalty projects endpoint', () => {
           },
           {
             total: sumPoints([
-              fulfilledAvailableTask,
+              quizAvailableTask,
               visitLinkAvailableTask,
               referralLinkAvailableTask,
               suggestionAvailableTask,

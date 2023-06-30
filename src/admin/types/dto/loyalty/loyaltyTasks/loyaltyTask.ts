@@ -38,21 +38,21 @@ export class UpdateVisitLinkLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 }
 // VisitLink ------------ END
 
-// Fulfilled ---------- START
-export class CreateFulfilledLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
-  type!: LoyaltyTaskType.Fulfilled;
+// Quiz ---------- START
+export class CreateQuizLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.Quiz;
   description!: string;
   answers!: Array<string>;
   maxAnswers!: number;
 }
 
-export class UpdateFulfilledLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.Fulfilled;
+export class UpdateQuizLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.Quiz;
   description?: string;
   answers?: Array<string> | null;
   maxAnswers!: number;
 }
-// Fulfilled ------------ END
+// Quiz ------------ END
 
 // ReferralLink ------- START
 export class CreateReferralLinkLoyaltyTaskDto extends CreatingLoyaltyTaskDto {

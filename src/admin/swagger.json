@@ -1098,7 +1098,7 @@
 					"visitLink",
 					"medium",
 					"referralLink",
-					"fulfilled",
+					"quiz",
 					"suggestion",
 					"email",
 					"followTwitter",
@@ -1144,7 +1144,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"FulfilledLoyaltyTaskBody": {
+			"QuizLoyaltyTaskBody": {
 				"properties": {
 					"description": {
 						"type": "string"
@@ -1882,7 +1882,7 @@
 						"$ref": "#/components/schemas/VisitLinkLoyaltyTaskBody"
 					},
 					{
-						"$ref": "#/components/schemas/FulfilledLoyaltyTaskBody"
+						"$ref": "#/components/schemas/QuizLoyaltyTaskBody"
 					},
 					{
 						"$ref": "#/components/schemas/ReferralLinkLoyaltyTaskBody"
@@ -2556,14 +2556,14 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"OpenQuizTypesStatus": {
+			"QuizTypesStatus": {
 				"enum": [
 					"completed",
 					"invalid"
 				],
 				"type": "string"
 			},
-			"OpenQuizProgressBody": {
+			"QuizProgressBody": {
 				"properties": {
 					"id": {
 						"type": "number",
@@ -2576,24 +2576,14 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					},
 					"status": {
-						"$ref": "#/components/schemas/OpenQuizTypesStatus"
+						"$ref": "#/components/schemas/QuizTypesStatus"
 					}
 				},
 				"required": [
 					"id",
 					"answer",
 					"completedAt",
-					"questProgressId",
-					"loyaltyTaskId",
 					"status"
 				],
 				"type": "object",
@@ -2654,7 +2644,7 @@
 					},
 					{
 						"items": {
-							"$ref": "#/components/schemas/OpenQuizProgressBody"
+							"$ref": "#/components/schemas/QuizProgressBody"
 						},
 						"type": "array"
 					},
@@ -2665,16 +2655,6 @@
 						"$ref": "#/components/schemas/SuggestionTaskProgressBody"
 					}
 				]
-			},
-			"TaskProgressType": {
-				"enum": [
-					"daily",
-					"openQuiz",
-					"customWebhook",
-					"imageUpload",
-					"invite"
-				],
-				"type": "string"
 			},
 			"TaskProgress": {
 				"properties": {
@@ -2726,9 +2706,6 @@
 					"loyaltyTaskId": {
 						"type": "number",
 						"format": "double"
-					},
-					"type": {
-						"$ref": "#/components/schemas/TaskProgressType"
 					}
 				},
 				"required": [
@@ -2744,8 +2721,7 @@
 					"json",
 					"completedAt",
 					"loyaltyTask",
-					"loyaltyTaskId",
-					"type"
+					"loyaltyTaskId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4936,13 +4912,13 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyTaskType.Fulfilled": {
+			"LoyaltyTaskType.Quiz": {
 				"enum": [
-					"fulfilled"
+					"quiz"
 				],
 				"type": "string"
 			},
-			"CreateFulfilledLoyaltyTaskDto": {
+			"CreateQuizLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string"
@@ -4968,7 +4944,7 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Fulfilled"
+						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
 					},
 					"description": {
 						"type": "string"
@@ -6274,7 +6250,7 @@
 						"$ref": "#/components/schemas/CreateFollowTwitterLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/CreateFulfilledLoyaltyTaskDto"
+						"$ref": "#/components/schemas/CreateQuizLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateJoinDiscordLoyaltyTaskDto"
@@ -6800,7 +6776,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateFulfilledLoyaltyTaskDto": {
+			"UpdateQuizLoyaltyTaskDto": {
 				"properties": {
 					"title": {
 						"type": "string",
@@ -6822,7 +6798,7 @@
 						"nullable": true
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Fulfilled"
+						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
 					},
 					"description": {
 						"type": "string"
@@ -7825,7 +7801,7 @@
 						"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
 					},
 					{
-						"$ref": "#/components/schemas/UpdateFulfilledLoyaltyTaskDto"
+						"$ref": "#/components/schemas/UpdateQuizLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"

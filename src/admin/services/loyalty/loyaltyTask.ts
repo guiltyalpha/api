@@ -35,7 +35,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         redirectLink: data.redirectLink,
         description: data.description || null,
       };
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.Quiz:
       return {
         description: data.description,
         answers: data.answers,

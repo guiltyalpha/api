@@ -1,6 +1,6 @@
 import {
   CreateCompletedOnboardingLoyaltyTaskDto,
-  CreateFulfilledLoyaltyTaskDto,
+  CreateQuizLoyaltyTaskDto,
   CreateNFTLoyaltyTaskDto,
   CreatePartnerLoyaltyTaskDto,
   CreateReferralLinkLoyaltyTaskDto,
@@ -9,7 +9,7 @@ import {
   CreateVisitLinkLoyaltyTaskDto,
   CreateWatchVideoLoyaltyTaskDto,
   UpdateCompletedOnboardingLoyaltyTaskDto,
-  UpdateFulfilledLoyaltyTaskDto,
+  UpdateQuizLoyaltyTaskDto,
   UpdateNFTLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,
   UpdateReferralLinkLoyaltyTaskDto,
@@ -69,7 +69,7 @@ export type CreateLoyaltyTaskDto =
   | CreateCompletedOnboardingLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
   | CreateFollowTwitterLoyaltyTaskDto
-  | CreateFulfilledLoyaltyTaskDto
+  | CreateQuizLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateJoinTelegramLoyaltyTaskDto
   | CreateMediumLoyaltyTaskDto
@@ -100,7 +100,7 @@ export type UpdateLoyaltyTaskDto =
   | UpdateCompletedOnboardingLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
   | UpdateFollowTwitterLoyaltyTaskDto
-  | UpdateFulfilledLoyaltyTaskDto
+  | UpdateQuizLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateJoinTelegramLoyaltyTaskDto
   | UpdateMediumLoyaltyTaskDto

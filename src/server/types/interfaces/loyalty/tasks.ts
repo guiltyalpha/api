@@ -11,7 +11,7 @@ export interface ReferralLinkLoyaltyTaskBody {
   description: string | null;
 }
 
-export interface FulfilledLoyaltyTaskBody {
+export interface QuizLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
   languages: Array<string>;

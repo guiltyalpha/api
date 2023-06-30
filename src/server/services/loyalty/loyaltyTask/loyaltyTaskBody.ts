@@ -23,12 +23,9 @@ import {
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
 import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import {
-  OpenQuizProgressBody,
-  OpenQuizTypesStatus,
-} from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/imageUploadTask.types';
 import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/suggestion.types';
+import { QuizProgressBody, QuizTypesStatus } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 
 const config = getConfig();
 
@@ -41,8 +38,8 @@ export const loyaltyTaskBodyMapper = async (
   const completedTask = getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
 
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return fulfilledTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+    case LoyaltyTaskType.Quiz:
+      return quizTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     case LoyaltyTaskType.Suggestion:
       return suggestionTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     case LoyaltyTaskType.Email:
@@ -76,10 +73,10 @@ export const loyaltyTaskBodyMapper = async (
   }
 };
 
-const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+const quizTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
   if (taskProgress && taskProgress.json) {
-    const answer = (taskProgress.json as OpenQuizProgressBody[]).find(
-      (aAnswer) => aAnswer.status === OpenQuizTypesStatus.COMPLETED,
+    const answer = (taskProgress.json as QuizProgressBody[]).find(
+      (aAnswer) => aAnswer.status === QuizTypesStatus.COMPLETED,
     );
 
     if (answer)
@@ -89,7 +86,7 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) =>
         description: body.description,
       };
 
-    if ((taskProgress.json as OpenQuizProgressBody[]).length)
+    if ((taskProgress.json as QuizProgressBody[]).length)
       return {
         description: body.description,
         answer: '-',

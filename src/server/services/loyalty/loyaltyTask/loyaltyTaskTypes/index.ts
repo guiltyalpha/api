@@ -1,4 +1,4 @@
-import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
+import { isQuizLoyaltyTask } from './quizLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
@@ -25,8 +25,8 @@ import { walletUserModel } from '../../../../../db/models';
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      status = await isFulfilledLoyaltyTask(investorId, loyaltyTask);
+    case LoyaltyTaskType.Quiz:
+      status = await isQuizLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.VisitLink:
     case LoyaltyTaskType.Medium:

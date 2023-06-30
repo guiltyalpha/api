@@ -6,8 +6,6 @@ import {
   QuestCompletedTwitterUnlimitedTasks,
   TaskProgress,
 } from '../entity';
-import { taskProgressModel } from '../models';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 
 export class ProgressesRestore {
   async restoreQuestProgress(loyaltyProjectId: number) {
@@ -37,18 +35,6 @@ export class ProgressesRestore {
           .where('questCompletedOnChainTasks.questProgressId = :questProgressId', { questProgressId })
           .getMany();
         console.log(`found ${completedOnChainTasks.length} completedOnChainTasks for questProgress ${questProgressId}`);
-
-        const completedFulfilledTasks = await taskProgressModel.getByConditionsWithRelations(
-          {
-            investorId: questProgress.investorId,
-            loyaltyProjectId: questProgress.loyaltyProjectId,
-            loyaltyTask: { type: LoyaltyTaskType.Fulfilled },
-          },
-          ['loyaltyTask'],
-        );
-        console.log(
-          `found ${completedFulfilledTasks.length} completedFulfilledTasks for questProgress ${questProgressId}`,
-        );
 
         const completedTwitterUnlimitedTasks = await getRepository(QuestCompletedTwitterUnlimitedTasks)
           .createQueryBuilder('questCompletedTwitterUnlimitedTasks')

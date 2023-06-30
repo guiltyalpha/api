@@ -53,8 +53,6 @@ export class QuestProgressModel {
   getQuestProgressWithCheckingTwitterTasks() {
     return getRepository(QuestProgress)
       .createQueryBuilder('questProgress')
-      .leftJoinAndSelect('questProgress.questCompletedFulfilledTasks', 'fulfilledTasks')
-      .leftJoinAndSelect('fulfilledTasks.loyaltyTask', 'fulfilledTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTwitterUnlimitedTasks', 'twitterTasks')
       .leftJoinAndSelect('twitterTasks.loyaltyTask', 'twitterTaskLoyaltyTask')
       .leftJoinAndSelect('questProgress.questCompletedTasks', 'questCompletedTasks')
@@ -68,13 +66,7 @@ export class QuestProgressModel {
       where: {
         loyaltyProjectId,
       },
-      relations: [
-        'investor',
-        'questCompletedTasks',
-        'questCompletedFulfilledTasks',
-        'suggestions',
-        'questCompletedTwitterUnlimitedTasks',
-      ],
+      relations: ['investor', 'questCompletedTasks', 'suggestions', 'questCompletedTwitterUnlimitedTasks'],
       order: {
         earnedPoints: 'DESC',
         updatedDate: 'ASC',

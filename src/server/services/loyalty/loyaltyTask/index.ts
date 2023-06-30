@@ -10,7 +10,6 @@ import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
-import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
@@ -56,7 +55,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
         [
           LoyaltyTaskType.Daily,
           LoyaltyTaskType.CustomWebhook,
-          LoyaltyTaskType.Fulfilled,
+          LoyaltyTaskType.Quiz,
           LoyaltyTaskType.ImageUpload,
           LoyaltyTaskType.Invite,
         ].includes(loyaltyTask.type)
