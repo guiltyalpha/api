@@ -2145,6 +2145,13 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"questInvitationCode": {
+						"type": "string"
+					},
+					"questInviterInvestorId": {
+						"type": "number",
+						"format": "double"
+					},
 					"questCompletedTasks": {
 						"items": {
 							"$ref": "#/components/schemas/QuestCompletedTasks"
@@ -2173,7 +2180,9 @@
 					"investorId",
 					"lastCompletedAt",
 					"updatedDate",
-					"createdDate"
+					"createdDate",
+					"questInvitationCode",
+					"questInviterInvestorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2301,62 +2310,17 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"questInvitationCode": {
-						"type": "string"
-					},
-					"questInviterInvestorId": {
+					"unlimitedEarnedPoints": {
 						"type": "number",
-						"format": "double"
-					},
-					"suggestions": {
-						"items": {
-							"$ref": "#/components/schemas/Suggestion"
-						},
-						"type": "array"
-					},
-					"questCompletedTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedTasks"
-						},
-						"type": "array"
-					},
-					"questCompletedFulfilledTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedFulfilledTasks"
-						},
-						"type": "array"
+						"format": "double",
+						"nullable": true
 					},
 					"unlimitedLikesCount": {
 						"type": "number",
 						"format": "double",
 						"nullable": true
 					},
-					"questCompletedOnChainTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"earnedPoints",
-					"loyaltyProject",
-					"loyaltyProjectId",
-					"investor",
-					"investorId",
-					"lastCompletedAt",
-					"updatedDate",
-					"createdDate",
-					"questInvitationCode",
-					"questInviterInvestorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestCompletedTasks": {
-				"properties": {
-					"id": {
+					"unlimitedReTweetsCount": {
 						"type": "number",
 						"format": "double",
 						"nullable": true
@@ -2365,10 +2329,6 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
 					},
 					"questProgress": {
 						"$ref": "#/components/schemas/QuestProgress"
@@ -2402,7 +2362,10 @@
 					"id",
 					"tweetId",
 					"completedAt",
-					"investorId",
+					"unlimitedEarnedPoints",
+					"unlimitedLikesCount",
+					"unlimitedReTweetsCount",
+					"unlimitedEndAt",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
