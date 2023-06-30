@@ -50,6 +50,10 @@ export const handleMessageFromTwitterService = async () => {
 export const getTweetIdsAndEnqueue = async () => {
   const questCompletedTwitterUnlimitedTask: QuestCompletedTwitterUnlimitedTasks[] =
     await questCompletedTwitterUnlimitedTasksModel.getForChecking();
-  const tweetIds = questCompletedTwitterUnlimitedTask.map((elem) => elem.tweetId);
+  const tweetIds = questCompletedTwitterUnlimitedTask.map((elem) => ({
+    unlimitedEndAt: elem.unlimitedEndAt,
+    tweetId: elem.tweetId,
+  }));
+
   await sendMessage(tweetIds, process.env.TWEET_IDS_QUEUE_NAME);
 };
