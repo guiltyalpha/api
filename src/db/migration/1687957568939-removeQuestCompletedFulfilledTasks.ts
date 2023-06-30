@@ -4,7 +4,7 @@ export class removeQuestCompletedFulfilledTasks1687957568939 implements Migratio
   name = 'removeQuestCompletedFulfilledTasks1687957568939';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // await queryRunner.query(`DROP TABLE "quest_completed_fulfilled_tasks"`);
+    await queryRunner.query(`DROP TABLE "quest_completed_fulfilled_tasks"`);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
