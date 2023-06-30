@@ -50,10 +50,15 @@ export const handleMessageFromTwitterService = async () => {
 export const getTweetIdsAndEnqueue = async () => {
   const questCompletedTwitterUnlimitedTask: QuestCompletedTwitterUnlimitedTasks[] =
     await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+
   const tweetIds = questCompletedTwitterUnlimitedTask.map((elem) => ({
     unlimitedEndAt: elem.unlimitedEndAt,
     tweetId: elem.tweetId,
+    loyaltyTaskType: elem.loyaltyTask.type,
+    loyaltyTaskBody: elem.loyaltyTask.body,
   }));
+
+  dataDogLogger.info({ originalUrl: 'getTweetIdsAndEnqueue' }, { tweetIds });
 
   await sendMessage(tweetIds, process.env.TWEET_IDS_QUEUE_NAME);
 };
