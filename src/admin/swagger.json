@@ -2439,10 +2439,6 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
 					"questProgress": {
 						"$ref": "#/components/schemas/QuestProgress"
 					},
@@ -2461,7 +2457,10 @@
 				"required": [
 					"id",
 					"completedAt",
-					"investorId",
+					"unlimitedEarnedPoints",
+					"unlimitedLikesCount",
+					"unlimitedReTweetsCount",
+					"unlimitedEndAt",
 					"questProgress",
 					"questProgressId",
 					"loyaltyTask",
