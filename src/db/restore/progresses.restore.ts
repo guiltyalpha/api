@@ -74,9 +74,8 @@ export class ProgressesRestore {
         }
 
         for (const twitterUnlimitedTask of completedTwitterUnlimitedTasks) {
-          // questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
-          questProgress.earnedPoints += twitterUnlimitedTask.loyaltyTask.points;
-          console.log(`added ${twitterUnlimitedTask.loyaltyTask.points} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`);
+          questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
+          console.log(`added ${twitterUnlimitedTask.unlimitedEarnedPoints || 0} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`);
         }
 
         for (const taskProgress of taskProgresses) {
