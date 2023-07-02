@@ -1,12 +1,13 @@
 import { getRepository } from 'typeorm';
 import {
-  QuestProgress,
-  QuestCompletedTasks,
-  QuestCompletedOnChainTasks,
   QuestCompletedFulfilledTasks,
+  QuestCompletedOnChainTasks,
+  QuestCompletedTasks,
   QuestCompletedTwitterUnlimitedTasks,
+  QuestProgress,
   TaskProgress
 } from '../entity';
+import { LoyaltyTaskType } from "../types/interfaces/loyalty";
 
 export class ProgressesRestore {
   async restoreQuestProgress(loyaltyProjectId: number) {
@@ -73,14 +74,12 @@ export class ProgressesRestore {
         }
 
         for (const twitterUnlimitedTask of completedTwitterUnlimitedTasks) {
-          // questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
-          questProgress.earnedPoints += twitterUnlimitedTask.loyaltyTask.points;
-          console.log(`added ${twitterUnlimitedTask.loyaltyTask.points} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`);
+          questProgress.earnedPoints += twitterUnlimitedTask.unlimitedEarnedPoints || 0;
+          console.log(`added ${twitterUnlimitedTask.unlimitedEarnedPoints || 0} points for the twitterUnlimitedTask ${twitterUnlimitedTask.id}`);
         }
 
         for (const taskProgress of taskProgresses) {
           if (taskProgress.loyaltyTask.type == 'daily') {
-
 // TODO: TaskProgressBody has changed to
 //  export type TaskProgressBody = DailyTaskProgressBody[] | OpenQuizProgressBody[] | ImageUploadTaskProgressBody;
 //  this cause errors, so for now commenting this code block
@@ -114,6 +113,7 @@ export class ProgressesRestore {
 //             }
           } else {
             questProgress.earnedPoints += taskProgress.earnedPoints;
+            questProgress.earnedPoints += taskProgress.earnedAdditionalPoints;
           }
 
           console.log(`new taskProgress.earnedPoints equals ${taskProgress.earnedPoints}`);

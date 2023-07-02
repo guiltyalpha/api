@@ -34,21 +34,21 @@ export const runCronJobs = () => {
     handleCompletedLoyaltyProjects().catch((error) => log.error(error, 'happen error: handleCompletedLoyaltyProjects'));
   });
 
-  schedule(TWITTER_MESSAGE_CONSUMPTION_RATE, async () => {
-    try {
-      await handleMessageFromTwitterService();
-    } catch (error) {
-      log.error(error, 'happen error: pullMessageFromTwitterServiceAndupdateTable');
-    }
-  });
-
-  schedule(UPDATE_TWEET_IDS_PERIOD, async () => {
-    try {
-      await getTweetIdsAndEnqueue();
-    } catch (error) {
-      log.error(error, 'happen error: getTweetIdsAndEnqueue');
-    }
-  });
+  // schedule(TWITTER_MESSAGE_CONSUMPTION_RATE, async () => {
+  //   try {
+  //     await handleMessageFromTwitterService();
+  //   } catch (error) {
+  //     log.error(error, 'happen error: pullMessageFromTwitterServiceAndupdateTable');
+  //   }
+  // });
+  //
+  // schedule(UPDATE_TWEET_IDS_PERIOD, async () => {
+  //   try {
+  //     await getTweetIdsAndEnqueue();
+  //   } catch (error) {
+  //     log.error(error, 'happen error: getTweetIdsAndEnqueue');
+  //   }
+  // });
 
   schedule(EVERY_5_MINUTE, async () => {
     try {
