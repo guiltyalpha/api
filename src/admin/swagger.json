@@ -805,12 +805,6 @@
 						},
 						"type": "array"
 					},
-					"loyaltyProjectProgresses": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectProgress"
-						},
-						"type": "array"
-					},
 					"questProgresses": {
 						"items": {
 							"$ref": "#/components/schemas/QuestProgress"
@@ -875,7 +869,6 @@
 					"gamesSessions",
 					"createdAt",
 					"updatedAt",
-					"loyaltyProjectProgresses",
 					"questProgresses",
 					"twitterTokens",
 					"twitterUser",
@@ -2034,12 +2027,6 @@
 						},
 						"type": "array"
 					},
-					"loyaltyProjectProgresses": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectProgress"
-						},
-						"type": "array"
-					},
 					"questProgresses": {
 						"items": {
 							"$ref": "#/components/schemas/QuestProgress"
@@ -2092,7 +2079,6 @@
 					"visible",
 					"body",
 					"projectType",
-					"loyaltyProjectProgresses",
 					"questProgresses",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
@@ -2428,51 +2414,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyProjectProgress": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"earnedPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"completedLoyaltyTasks": {
-						"$ref": "#/components/schemas/CompletedLoyaltyTasks"
-					},
-					"updatedDate": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"earnedPoints",
-					"loyaltyProject",
-					"loyaltyProjectId",
-					"investor",
-					"investorId",
-					"completedLoyaltyTasks",
-					"updatedDate"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"QuestProgress": {
 				"properties": {
 					"id": {
@@ -2745,115 +2686,6 @@
 				],
 				"type": "object",
 				"additionalProperties": false
-			},
-			"TweetStatsRecord": {
-				"properties": {
-					"users": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"count": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"users",
-					"count"
-				],
-				"type": "object"
-			},
-			"AdditionalProgramProgress": {
-				"properties": {
-					"reTweets": {
-						"$ref": "#/components/schemas/TweetStatsRecord"
-					},
-					"likes": {
-						"$ref": "#/components/schemas/TweetStatsRecord"
-					},
-					"additionalProgramEndAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"tweetId": {
-						"type": "string"
-					},
-					"earnedPoints": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"additionalProgramEndAt",
-					"tweetId"
-				],
-				"type": "object"
-			},
-			"SuggestionProgress": {
-				"properties": {
-					"description": {
-						"type": "string"
-					},
-					"email": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"email"
-				],
-				"type": "object"
-			},
-			"CompletedLoyaltyTaskBody": {
-				"properties": {
-					"description": {
-						"type": "string"
-					},
-					"redirectLink": {
-						"type": "string"
-					},
-					"answer": {
-						"type": "string"
-					},
-					"email": {
-						"type": "string"
-					},
-					"suggestion": {
-						"$ref": "#/components/schemas/SuggestionProgress"
-					},
-					"additionalProgram": {
-						"$ref": "#/components/schemas/AdditionalProgramProgress"
-					}
-				},
-				"type": "object"
-			},
-			"CompletedLoyaltyTask": {
-				"properties": {
-					"body": {
-						"$ref": "#/components/schemas/CompletedLoyaltyTaskBody"
-					},
-					"completedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"body",
-					"completedAt",
-					"loyaltyTaskId"
-				],
-				"type": "object"
-			},
-			"CompletedLoyaltyTasks": {
-				"items": {
-					"$ref": "#/components/schemas/CompletedLoyaltyTask"
-				},
-				"type": "array"
 			},
 			"TwitterToken": {
 				"properties": {

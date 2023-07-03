@@ -1,10 +1,10 @@
 import 'jest';
 import request from 'supertest';
-import { Connection, In } from 'typeorm';
-import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
+import { Connection } from 'typeorm';
+import { Investor, LoyaltyProject, LoyaltyTask } from '../../../../src/db/entity';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../types';
+
 import { getAuthToken, testWallet } from '../../../assets/authToken';
 import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
@@ -17,6 +17,7 @@ import { constants } from '../../../../src/admin/config/constants';
 import { saveLocalization } from '../../../../src/admin/services/localization';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../../src/admin/types/dto/LozalizationDto';
+import { LoyaltyTaskType } from '../../../../src/db/types/interfaces/loyalty';
 
 jest.setTimeout(100000);
 
@@ -308,23 +309,6 @@ describe('test server loyalty projects endpoint', () => {
       joinDiscordAvailableTask,
       roleDiscordAvailableTask,
     ]);
-
-    await db.save<LoyaltyProjectProgress>(LoyaltyProjectProgress, {
-      earnedPoints,
-      loyaltyProjectId: activeLoyaltyProject.id,
-      investorId: investor.id,
-      completedLoyaltyTasks: [
-        doneAssetLoyaltyTask(quizAvailableTask),
-        doneAssetLoyaltyTask(visitLinkAvailableTask),
-        doneAssetLoyaltyTask(referralLinkAvailableTask),
-        doneAssetLoyaltyTask(suggestionAvailableTask),
-        doneAssetLoyaltyTask(followTwitterAvailableTask),
-        doneAssetLoyaltyTask(mentionTwitterAvailableTask),
-        doneAssetLoyaltyTask(reTweetTwitterAvailableTask),
-        doneAssetLoyaltyTask(joinDiscordAvailableTask),
-        doneAssetLoyaltyTask(roleDiscordAvailableTask),
-      ],
-    });
 
     const res = await request(server)
       .get(`/api/loyalty-projects`)

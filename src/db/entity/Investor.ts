@@ -10,7 +10,6 @@ import {
 
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
-import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterUser } from './TwitterUser';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
@@ -59,9 +58,6 @@ export class Investor {
 
   @OneToMany(() => Participation, (c) => c.investor)
   participation?: Participation[];
-
-  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
-  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 
   @OneToMany(() => QuestProgress, (qp) => qp.investor)
   questProgresses!: QuestProgress[];
