@@ -42,6 +42,10 @@ export const getReferralProfile = async (investorId: number) => {
 };
 
 export const becomeReferral = async (referrerCode, investorId: string) => {
+  if (!investorId) {
+    throw new Error('Investor is required to make a request to the referral service');
+  }
+
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/joinReferral/`, {
     investor_id: Number(investorId),
     referrer_code: referrerCode,
