@@ -29,6 +29,8 @@ import {
   UpdateDEXLiquidityProviderTaskDTO,
   CreateImageUploadTaskDTO,
   UploadImageUploadTaskDTO,
+  CreateInviteTaskDTO,
+  UpdateInviteTaskDTO,
 } from './loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
@@ -86,7 +88,8 @@ export type CreateLoyaltyTaskDto =
   | CreateWatchVideoLoyaltyTaskDto
   | CreateDailyTasksDto
   | CreateDEXLiquidityProviderTaskDTO
-  | CreateImageUploadTaskDTO;
+  | CreateImageUploadTaskDTO
+  | CreateInviteTaskDTO;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateBlockchainUserLoyaltyTaskDto
@@ -115,7 +118,8 @@ export type UpdateLoyaltyTaskDto =
   | UpdateWatchVideoLoyaltyTaskDto
   | UpdateDEXLiquidityProviderTaskDTO
   | UpdateDailyTasksDto
-  | UploadImageUploadTaskDTO;
+  | UploadImageUploadTaskDTO
+  | UpdateInviteTaskDTO;
 
 export const UpdateLoyaltyTaskDtoTypes = [
   UpdateBlockchainUserLoyaltyTaskDto,
