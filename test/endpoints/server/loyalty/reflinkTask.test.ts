@@ -1,16 +1,17 @@
 import 'jest';
 import request from 'supertest';
-import { Connection, In } from 'typeorm';
-import { Investor, LoyaltyProject, LoyaltyProjectProgress, LoyaltyTask } from '../../../../src/db/entity';
+import { Connection } from 'typeorm';
+import { Investor, LoyaltyProject, LoyaltyTask } from '../../../../src/db/entity';
 import { getConfig } from '../../../../src/server/config';
 
 import { server } from '../../../../src/server/app';
-import { LoyaltyTaskType } from '../../../types';
+
 import { getAuthToken, testWallet } from '../../../assets/authToken';
-import { AssetLoyaltyProjectType, createLoyaltyProject, frontendLoyaltyTask } from '../../../assets/loyaltyProject';
-import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, doneAssetLoyaltyTask } from '../../../assets/loyaltyTask';
+import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../../assets/loyaltyProject';
+import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask } from '../../../assets/loyaltyTask';
 
 import { dbConnection, TestDb } from '../../../testDb';
+import { LoyaltyTaskType } from '../../../../src/db/types/interfaces/loyalty';
 
 describe('test server loyalty projects endpoint', () => {
   let connection: Connection;
@@ -53,23 +54,13 @@ describe('test server loyalty projects endpoint', () => {
       .get(`/reflink/${code}`)
       .set('Authorization', 'bearer ' + bearer);
 
-    const loyaltyProjectProgress = await db.findByCondition(LoyaltyProjectProgress, {
-      where: {
-        investorId: investor.id,
-      } as LoyaltyProjectProgress,
-    });
-
     expect(res.statusCode).toBe(302);
     expect(res.header.location).toEqual(
       createAssetLoyaltyTask(LoyaltyTaskType.ReferralLink, AssetLoyaltyTaskStatus.Active, referralLinkAvailableTask.id)
         .body.redirectLink,
     );
 
-    expect(loyaltyProjectProgress[0].earnedPoints).toBe(referralLinkAvailableTask.points);
-    expect(loyaltyProjectProgress[0].completedLoyaltyTasks[0].loyaltyTaskId).toBe(referralLinkAvailableTask.id);
-
     await db.deleteByIds(LoyaltyProject, [loyaltyProject.id]);
-    await db.deleteByIds(LoyaltyProjectProgress, [loyaltyProjectProgress[0].id]);
     await db.deleteByIds(LoyaltyTask, [referralLinkAvailableTask.id]);
 
     await db.deleteById(Investor, investor.id);

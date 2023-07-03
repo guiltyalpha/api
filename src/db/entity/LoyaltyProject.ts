@@ -1,5 +1,4 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
-import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
@@ -128,9 +127,6 @@ export class LoyaltyProject {
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
-
-  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.loyaltyProject)
-  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
 
   @OneToMany(() => QuestProgress, (qp) => qp.loyaltyProject)
   @JoinTable()
