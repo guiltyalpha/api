@@ -3,7 +3,7 @@ import request from 'supertest';
 
 import { admin } from '../../../../src/admin/app';
 import { constants } from '../../../../src/admin/config/constants';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { calculatedDecimals, createDecimals } from '../../../assets/decimals';
 import { loginCredentials } from '../../../assets/login';
 

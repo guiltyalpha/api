@@ -4,12 +4,12 @@ import { Connection } from 'typeorm';
 
 import { admin } from '../../../../src/admin/app';
 import { constants } from '../../../../src/admin/config/constants';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { loginCredentials } from '../../../assets/login';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../../assets/loyaltyProject';
 import { dbConnection, TestDb } from '../../../testDb';
 import { AssetLoyaltyTaskStatus, createAssetLoyaltyTask, updateAssetLoyaltyTask } from '../../../assets/loyaltyTask';
-import { LoyaltyTaskType } from '../../../../src/shared/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../types';
 import { LoyaltyTask, LoyaltyProject } from '../../../../src/db/entity';
 
 jest.setTimeout(100000);

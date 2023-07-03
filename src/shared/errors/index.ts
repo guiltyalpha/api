@@ -1,1 +1,0 @@
-export { SocialAuthError } from './SocialAuthError';

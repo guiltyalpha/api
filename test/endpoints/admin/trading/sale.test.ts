@@ -1,7 +1,7 @@
 import 'jest';
 import request from 'supertest';
 import { admin } from '../../../../src/admin/app';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { Sale, Project } from '../../../../src/db/entity';
 import { loginCredentials } from '../../../assets/login';
 import { AssetProjectType, createProject } from '../../../assets/project';
