@@ -657,7 +657,7 @@ async function getStatus(
 
   if (completedTask) {
     const completedTaskJson = (completedTask as TaskProgress).json;
-    if ('unlimitedEndAt' in completedTaskJson && completedTaskJson.unlimitedEndAt) {
+    if (completedTaskJson && 'unlimitedEndAt' in completedTaskJson && completedTaskJson.unlimitedEndAt) {
       if (NOW > new Date(completedTaskJson.unlimitedEndAt)) return LoyaltyTaskStatus.Done;
       return LoyaltyTaskStatus.AdditionalProgram;
     }
