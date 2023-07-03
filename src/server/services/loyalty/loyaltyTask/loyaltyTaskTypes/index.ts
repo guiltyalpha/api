@@ -1,7 +1,5 @@
-import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
-import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
+import { isQuizLoyaltyTask } from './quizLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
-import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
@@ -19,6 +17,7 @@ import {
   isMentionTwitterLoyaltyTask,
   isReTweetTwitterLoyaltyTask,
   isReTweetQuoteTwitterLoyaltyTask,
+  hasTweetWithText,
 } from '../../../apis/scraper';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
@@ -26,8 +25,8 @@ import { walletUserModel } from '../../../../../db/models';
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      status = await isFulfilledLoyaltyTask(investorId, loyaltyTask);
+    case LoyaltyTaskType.Quiz:
+      status = await isQuizLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.VisitLink:
     case LoyaltyTaskType.Medium:
@@ -40,14 +39,12 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.Suggestion:
       status = await isSuggestionLoyaltyTask(requestedBody);
       break;
-    case LoyaltyTaskType.MultipleSuggestion:
-      status = await isMultipleSuggestionLoyaltyTask(investorId, loyaltyTask, requestedBody);
-      break;
     case LoyaltyTaskType.Email:
       status = isEmailLoyaltyTask(requestedBody);
       break;
     case LoyaltyTaskType.FollowTwitter:
-      status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
+      // status = await isFollowTwitterLoyaltyTask(investorId, loyaltyTask);
+      status = true;
       break;
     case LoyaltyTaskType.MentionTwitter:
       status = await isMentionTwitterLoyaltyTask(investorId, loyaltyTask);
@@ -60,6 +57,8 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = true;
       break;
     case LoyaltyTaskType.TweetTwitter:
+      status = await hasTweetWithText(investorId, loyaltyTask);
+      break;
     case LoyaltyTaskType.CheckSpaceTwitter:
       status = true;
       break;
@@ -112,6 +111,10 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       break;
     }
     case LoyaltyTaskType.ImageUpload: {
+      status = true;
+      break;
+    }
+    case LoyaltyTaskType.Invite: {
       status = true;
       break;
     }

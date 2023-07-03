@@ -1,6 +1,6 @@
 import {
   CreateCompletedOnboardingLoyaltyTaskDto,
-  CreateFulfilledLoyaltyTaskDto,
+  CreateQuizLoyaltyTaskDto,
   CreateNFTLoyaltyTaskDto,
   CreatePartnerLoyaltyTaskDto,
   CreateReferralLinkLoyaltyTaskDto,
@@ -9,7 +9,7 @@ import {
   CreateVisitLinkLoyaltyTaskDto,
   CreateWatchVideoLoyaltyTaskDto,
   UpdateCompletedOnboardingLoyaltyTaskDto,
-  UpdateFulfilledLoyaltyTaskDto,
+  UpdateQuizLoyaltyTaskDto,
   UpdateNFTLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,
   UpdateReferralLinkLoyaltyTaskDto,
@@ -54,10 +54,8 @@ import {
 } from './loyaltyTasks/socialTasks';
 import {
   CreateEmailLoyaltyTaskDto,
-  CreateMultipleSuggestionLoyaltyTaskDto,
   CreateSuggestionLoyaltyTaskDto,
   UpdateEmailLoyaltyTaskDto,
-  UpdateMultipleSuggestionLoyaltyTaskDto,
   UpdateSuggestionLoyaltyTaskDto,
 } from './loyaltyTasks/suggestions';
 
@@ -67,12 +65,11 @@ export type CreateLoyaltyTaskDto =
   | CreateCompletedOnboardingLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
   | CreateFollowTwitterLoyaltyTaskDto
-  | CreateFulfilledLoyaltyTaskDto
+  | CreateQuizLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateJoinTelegramLoyaltyTaskDto
   | CreateMediumLoyaltyTaskDto
   | CreateMentionTwitterLoyaltyTaskDto
-  | CreateMultipleSuggestionLoyaltyTaskDto
   | CreateNativeHolderLoyaltyTaskDto
   | CreateNFTLoyaltyTaskDto
   | CreatePartnerLoyaltyTaskDto
@@ -97,12 +94,11 @@ export type UpdateLoyaltyTaskDto =
   | UpdateCompletedOnboardingLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
   | UpdateFollowTwitterLoyaltyTaskDto
-  | UpdateFulfilledLoyaltyTaskDto
+  | UpdateQuizLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateJoinTelegramLoyaltyTaskDto
   | UpdateMediumLoyaltyTaskDto
   | UpdateMentionTwitterLoyaltyTaskDto
-  | UpdateMultipleSuggestionLoyaltyTaskDto
   | UpdateNativeHolderLoyaltyTaskDto
   | UpdateNFTLoyaltyTaskDto
   | UpdatePartnerLoyaltyTaskDto
@@ -127,12 +123,11 @@ export const UpdateLoyaltyTaskDtoTypes = [
   UpdateCompletedOnboardingLoyaltyTaskDto,
   UpdateEmailLoyaltyTaskDto,
   UpdateFollowTwitterLoyaltyTaskDto,
-  UpdateFulfilledLoyaltyTaskDto,
+  UpdateQuizLoyaltyTaskDto,
   UpdateJoinDiscordLoyaltyTaskDto,
   UpdateJoinTelegramLoyaltyTaskDto,
   UpdateMediumLoyaltyTaskDto,
   UpdateMentionTwitterLoyaltyTaskDto,
-  UpdateMultipleSuggestionLoyaltyTaskDto,
   UpdateNativeHolderLoyaltyTaskDto,
   UpdateNFTLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,

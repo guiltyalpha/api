@@ -35,7 +35,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         redirectLink: data.redirectLink,
         description: data.description || null,
       };
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.Quiz:
       return {
         description: data.description,
         answers: data.answers,
@@ -74,12 +74,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Suggestion:
       return {
         description: data.description,
-      };
-    case LoyaltyTaskType.MultipleSuggestion:
-      return {
-        description: data.description,
-        attempts: data.attempts,
-        pointsPerConfirmed: data.pointsPerConfirmed,
       };
     case LoyaltyTaskType.Email:
       return {
@@ -193,6 +187,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.ImageUpload:
       return {
         description: data.description,
+      };
+    case LoyaltyTaskType.Invite:
+      return {
+        description: data.description,
+        scorePercentage: data.scorePercentage,
       };
   }
 };

@@ -7,13 +7,11 @@ import {
   UpdateDateColumn,
   OneToMany,
   CreateDateColumn,
+  OneToOne,
 } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
-import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
-import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
-import { Suggestion } from './Suggestion';
 import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 
 @Entity()
@@ -48,17 +46,14 @@ export class QuestProgress {
   @CreateDateColumn()
   createdDate!: Date;
 
-  @OneToMany(() => Suggestion, (s) => s.questProgress)
-  suggestions?: Suggestion[];
+  @Column({ nullable: true })
+  questInvitationCode: string;
+
+  @Column({ nullable: true })
+  questInviterInvestorId!: number;
 
   @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
   questCompletedTasks?: QuestCompletedTasks[];
-
-  @OneToMany(() => QuestCompletedFulfilledTasks, (s) => s.questProgress)
-  questCompletedFulfilledTasks?: QuestCompletedFulfilledTasks[];
-
-  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (s) => s.questProgress)
-  questCompletedTwitterUnlimitedTasks?: QuestCompletedTwitterUnlimitedTasks[];
 
   @OneToMany(() => QuestCompletedOnChainTasks, (s) => s.questProgress)
   questCompletedOnChainTasks?: QuestCompletedOnChainTasks[];

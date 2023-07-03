@@ -5,7 +5,7 @@ import { ImageDto } from '../types/dto/ImageDto';
 import { getConfig } from '../config';
 
 export const saveImage = async (saveImageDto: ImageDto) => {
-  const { S3_BUCKET } = getConfig();
+  const { S3_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION } = getConfig();
 
   const Key = nanoid(10) + '.' + saveImageDto.mimeType.split('/')[1];
 
@@ -17,7 +17,13 @@ export const saveImage = async (saveImageDto: ImageDto) => {
     CacheControl: 'max-age=31536000',
   };
 
-  const data = await new S3Client({}).send(new PutObjectCommand(uploadParams));
+  const data = await new S3Client({
+    credentials: {
+      accessKeyId: AWS_ACCESS_KEY_ID,
+      secretAccessKey: AWS_SECRET_ACCESS_KEY,
+    },
+    region: AWS_REGION,
+  }).send(new PutObjectCommand(uploadParams));
   if (data?.$metadata?.httpStatusCode === 200) return Key;
   return false;
 };

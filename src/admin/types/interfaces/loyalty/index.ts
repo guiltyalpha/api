@@ -2,11 +2,10 @@ import {
   CheckSpaceTwitterLoyaltyTaskBody,
   EmailLoyaltyTaskBody,
   FollowTwitterLoyaltyTaskBody,
-  FulfilledLoyaltyTaskBody,
+  QuizLoyaltyTaskBody,
   JoinDiscordLoyaltyTaskBody,
   JoinTelegramLoyaltyTaskBody,
   MentionTwitterLoyaltyTaskBody,
-  MultipleSuggestionLoyaltyTaskBody,
   PartnerLoyaltyTaskBody,
   ReferralLinkLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
@@ -25,16 +24,17 @@ import {
   NativeHolderTaskBody,
   DailyTaskBody,
   CustomWebhookTaskBody,
-  DEXTaskBody, ImageUploadTaskBody
-} from "./tasks";
+  DEXTaskBody,
+  ImageUploadTaskBody,
+  InviteTaskBody,
+} from './tasks';
 
 export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   Medium = 'medium',
   ReferralLink = 'referralLink',
-  Fulfilled = 'fulfilled',
+  Quiz = 'quiz',
   Suggestion = 'suggestion',
-  MultipleSuggestion = 'multipleSuggestion',
   Email = 'email',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
@@ -58,6 +58,7 @@ export enum LoyaltyTaskType {
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
   ImageUpload = 'imageUpload',
+  Invite = 'invite',
 }
 
 export enum SuggestionStatus {
@@ -109,12 +110,6 @@ export type SuggestionProgress = {
   description?: string;
 };
 
-export type MultipleSuggestionProgress = {
-  onReview: number[];
-  confirmed: number[];
-  rejected: number[];
-};
-
 export type PartnerTask = {
   projectId: number;
   projectLink?: string;
@@ -130,7 +125,6 @@ export type CompletedLoyaltyTask = {
 export type CompletedLoyaltyTaskBody = {
   additionalProgram?: AdditionalProgramProgress;
   suggestion?: SuggestionProgress;
-  multipleSuggestion?: MultipleSuggestionProgress;
   email?: string;
   answer?: string;
   redirectLink?: string;
@@ -160,7 +154,7 @@ export enum QuestType {
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
-  | FulfilledLoyaltyTaskBody
+  | QuizLoyaltyTaskBody
   | ReferralLinkLoyaltyTaskBody
   | FollowTwitterLoyaltyTaskBody
   | MentionTwitterLoyaltyTaskBody
@@ -169,7 +163,6 @@ export type LoyaltyTaskBody =
   | ReTweetQuoteTwitterLoyaltyTaskBody
   | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
-  | MultipleSuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody
@@ -186,4 +179,5 @@ export type LoyaltyTaskBody =
   | DailyTaskBody
   | CustomWebhookTaskBody
   | DEXTaskBody
-  | ImageUploadTaskBody;
+  | ImageUploadTaskBody
+  | InviteTaskBody;

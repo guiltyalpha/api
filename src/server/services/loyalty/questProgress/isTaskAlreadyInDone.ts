@@ -1,28 +1,33 @@
 import { LoyaltyTask } from '../../../../db/entity';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
-import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
-import { suggestionsModel } from '../../../../db/models/suggestionsModel';
 import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models';
 import { DailyStatus, DailyTaskProgressBody } from '../../../types/interfaces/loyalty/tasks';
-import { OpenQuizProgressBody } from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
+import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 
-export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: LoyaltyTask, requestBody?: any) => {
+export const isTaskAlreadyInDone = async ({
+  investorId,
+  progressId,
+  loyaltyTask,
+  requestBody,
+}: {
+  investorId?: number;
+  progressId: number;
+  loyaltyTask: LoyaltyTask;
+  requestBody?: any;
+}) => {
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return fulfilledChecker(progressId, loyaltyTask);
+    case LoyaltyTaskType.Quiz:
+      return quizChecker(progressId, loyaltyTask);
 
     case LoyaltyTaskType.Suggestion:
     case LoyaltyTaskType.Email:
-      return emailAndSuggestionChecker(progressId, loyaltyTask);
-
-    case LoyaltyTaskType.MultipleSuggestion:
-      return false;
+      return investorId && (await emailAndSuggestionChecker(investorId, loyaltyTask));
 
     case LoyaltyTaskType.ReTweetQuoteTwitter:
     case LoyaltyTaskType.MentionTwitter:
-      return unlimitedTwitterChecker(progressId, loyaltyTask);
+      return investorId && (await unlimitedTwitterChecker(investorId, loyaltyTask));
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
     case LoyaltyTaskType.BlockchainUser:
@@ -38,25 +43,28 @@ export const isTaskAlreadyInDone = async (progressId: number, loyaltyTask: Loyal
   }
 };
 
-const fulfilledChecker = async (taskProgressId: number, requestBody: any) => {
+const quizChecker = async (taskProgressId: number, requestBody: any) => {
   const taskProgress = await taskProgressModel.findById(taskProgressId);
 
   if (!taskProgress) return false;
 
-  return (taskProgress.json as OpenQuizProgressBody[]).find((answer) => answer.id === requestBody.id);
+  return (taskProgress.json as QuizProgressBody[]).find((answer) => answer.id === requestBody.id);
 };
 
-const emailAndSuggestionChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
-  const completedTask = await suggestionsModel.getByQuestProgressIdAndLoyaltyTaskId(questProgressId, loyaltyTask.id);
+const emailAndSuggestionChecker = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
+    investorId,
+    loyaltyTaskId: loyaltyTask.id,
+  });
 
   return !!completedTask;
 };
 
-const unlimitedTwitterChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
-  const completedTask = await questCompletedTwitterUnlimitedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
-    questProgressId,
-    loyaltyTask.id,
-  );
+const unlimitedTwitterChecker = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
+    loyaltyTaskId: loyaltyTask.id,
+    investorId,
+  });
 
   return !!completedTask;
 };

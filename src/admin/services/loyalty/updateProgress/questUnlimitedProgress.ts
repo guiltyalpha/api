@@ -1,12 +1,15 @@
-import { questCompletedTwitterUnlimitedTasksModel } from '../../../../db/models/questCompletedTwitterUnlimitedTasksModel';
+import { In } from 'typeorm';
+import { taskProgressModel } from '../../../../db/models';
+import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const updateEndUnlimitedProgramDate = async (loyaltyTasksIds: number[], newProjectEnd: Date) => {
-  const completedUnlimitedProgresses = await questCompletedTwitterUnlimitedTasksModel.getByLoyaltyTaskIds(
-    loyaltyTasksIds,
-  );
+  const completedUnlimitedProgresses = await taskProgressModel.getByConditionsWithRelations({
+    loyaltyTaskId: In(loyaltyTasksIds),
+  });
+
   const updatedCompletedUnlimitedProgresses = completedUnlimitedProgresses.map((aProgress) => {
-    aProgress.unlimitedEndAt = newProjectEnd;
+    (aProgress.json as TwitterTaskProgressBody).unlimitedEndAt = newProjectEnd;
     return aProgress;
   });
-  await questCompletedTwitterUnlimitedTasksModel.updateMany(updatedCompletedUnlimitedProgresses);
+  await taskProgressModel.save(updatedCompletedUnlimitedProgresses);
 };

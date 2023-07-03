@@ -9,11 +9,6 @@ export enum SocialMedia {
   medium = 'medium',
 }
 
-export enum TweetStatsTypeEnum {
-  Likes = 'likes',
-  ReTweets = 'reTweets',
-}
-
 export enum TokensStorageHistoryTypes {
   loyaltyProject = 'loyaltyProject',
   referral = 'referral',

@@ -1,30 +1,25 @@
-import { getRepository, In } from 'typeorm';
-
-import { Suggestion, LoyaltyProjectProgress } from '../../../db/entity';
+import { TaskProgress } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
 import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
 import { SuggestionStatus } from '../../types/interfaces/loyalty';
-import { MultipleSuggestionLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { convertToCSV } from '../../helpers';
+import { taskProgressModel } from '../../../db/models';
+import { SuggestionTaskProgressBody } from '../../../db/types/interfaces/taskProgress/suggestion.types';
 
 export const getLoyaltySuggestions = async () => {
-  const whereOptions = {
-    status: SuggestionStatus.OnReview,
-  } as any;
+  const suggestions = await taskProgressModel.getSuggestionsByStatus(SuggestionStatus.OnReview);
 
-  const suggestions = await getRepository(Suggestion).find({
-    where: whereOptions,
-    relations: ['investor', 'loyaltyTask', 'loyaltyTask.loyaltyProject'],
-  });
   const responseSuggestions = suggestions.map((aSuggestion) => {
+    const jsonBody = aSuggestion.json as SuggestionTaskProgressBody;
+
     return {
       id: aSuggestion.id,
       wallet: aSuggestion.investor.walletUser?.address,
       project: aSuggestion.loyaltyTask.loyaltyProject.projectName,
-      email: aSuggestion.email,
-      description: aSuggestion.description,
-      status: aSuggestion.status,
-      createdAt: aSuggestion.createdAt,
+      email: jsonBody.email,
+      description: jsonBody.description,
+      status: jsonBody.status,
+      createdAt: aSuggestion.createdDate,
     };
   });
   return convertToCSV(responseSuggestions);
@@ -42,47 +37,19 @@ export const setStatusLoyaltySuggestion = async (changeStatusDto: ChangeStatusSu
   if (changeStatusDto.confirmed) ids.push(...changeStatusDto.confirmed);
   if (changeStatusDto.rejected) ids.push(...changeStatusDto.rejected);
 
-  const suggestions = await getRepository(Suggestion).find({
-    where: {
-      id: In(ids),
-      status: SuggestionStatus.OnReview,
-    },
-    relations: ['loyaltyProjectProgress', 'loyaltyTask'],
-  });
+  const suggestions = await taskProgressModel.getSuggestionsByStatusAndIds(SuggestionStatus.OnReview, ids);
 
-  const updatedSuggestions = suggestions.map((anSuggestion) => {
+  const updatedSuggestions: TaskProgress[] = suggestions.map((anSuggestion) => {
     return {
       ...anSuggestion,
-      status: changeStatusDto.confirmed?.includes(anSuggestion.id)
-        ? SuggestionStatus.Confirmed
-        : SuggestionStatus.Rejected,
+      json: {
+        ...anSuggestion.json,
+        status: changeStatusDto.confirmed?.includes(anSuggestion.id)
+          ? SuggestionStatus.Confirmed
+          : SuggestionStatus.Rejected,
+      },
     };
   });
 
-  await getRepository(Suggestion).save(updatedSuggestions);
-
-  const confirmedSuggestions = updatedSuggestions.filter((anSuggestion) =>
-    changeStatusDto.confirmed?.includes(anSuggestion.id),
-  );
-
-  const loyaltyProjectProgressList = [] as LoyaltyProjectProgress[];
-
-  confirmedSuggestions.forEach((aConformedSuggestion) => {
-    const loyaltyTaskBody = aConformedSuggestion.loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-
-    let progressInList = loyaltyProjectProgressList.find(
-      (progress) => progress.id === aConformedSuggestion.loyaltyProjectProgressId,
-    );
-
-    if (!progressInList) {
-      progressInList = aConformedSuggestion.loyaltyProjectProgress;
-      progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-      loyaltyProjectProgressList.push(progressInList);
-      return;
-    }
-
-    progressInList.earnedPoints += loyaltyTaskBody.pointsPerConfirmed;
-  });
-
-  await getRepository(LoyaltyProjectProgress).save(loyaltyProjectProgressList);
+  await taskProgressModel.save(updatedSuggestions);
 };

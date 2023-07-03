@@ -9,7 +9,6 @@ import { Participation } from './Participation';
 import { Network } from './Network';
 import { SocialTask } from './SocialTask';
 import { ShortLink } from './ShortLink';
-import { Suggestion } from './Suggestion';
 import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
 import { Event } from './Event';
@@ -21,7 +20,6 @@ import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
 import { TwitterUser } from './TwitterUser';
 import { DiscordUser } from './DiscordUser';
-import { CheckedTwitterUsers } from './CheckedTwitterUsers';
 import { TelegramUser } from './TelegramUser';
 import { BotometerRequests } from './BotometerRequests';
 import { Localization } from './Localization';
@@ -36,9 +34,6 @@ import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { PartnerProject } from './PartnerProject';
 import { QuestProgress } from './QuestProgress';
-import { QuestCompletedFulfilledTasks } from './QuestCompletedFulfilledTasks';
-import { CheckedTwitterUsersStatsHistory } from './CheckedTwitterUsersStatsHistory';
-import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
 import { EmailUser } from './EmailUser';
 import { Token } from './Token';
@@ -61,7 +56,6 @@ export const entities = [
   Participation,
   Network,
   SocialTask,
-  Suggestion,
   Candidate,
   ShortLink,
   Partner,
@@ -77,7 +71,7 @@ export const entities = [
   TwitterToken,
   DiscordUser,
   DiscordToken,
-  CheckedTwitterUsers,
+
   TelegramUser,
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
@@ -88,10 +82,9 @@ export const entities = [
   TwoFactorCodeSendHistory,
   PartnerProject,
   QuestProgress,
-  QuestCompletedFulfilledTasks,
-  QuestCompletedTwitterUnlimitedTasks,
+
   QuestCompletedTasks,
-  CheckedTwitterUsersStatsHistory,
+
   EmailUser,
   Token,
   TrendingLoyaltyProjects,
@@ -109,7 +102,6 @@ export {
   HeroSection,
   DeployHistory,
   Sale,
-  Suggestion,
   Investor,
   Participation,
   Network,
@@ -129,7 +121,6 @@ export {
   DiscordUser,
   DiscordToken,
   Event,
-  CheckedTwitterUsers,
   TelegramUser,
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
@@ -140,10 +131,7 @@ export {
   TwoFactorCodeSendHistory,
   PartnerProject,
   QuestProgress,
-  QuestCompletedFulfilledTasks,
-  QuestCompletedTwitterUnlimitedTasks,
   QuestCompletedTasks,
-  CheckedTwitterUsersStatsHistory,
   EmailUser,
   Token,
   TrendingLoyaltyProjects,

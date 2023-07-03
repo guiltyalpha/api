@@ -45,7 +45,7 @@ describe('test admin loyalty project endpoints', () => {
     );
     await db.save<LoyaltyTask>(
       LoyaltyTask,
-      createAssetLoyaltyTask(LoyaltyTaskType.Fulfilled, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
+      createAssetLoyaltyTask(LoyaltyTaskType.Quiz, AssetLoyaltyTaskStatus.Active, loyaltyProject.id),
     );
     const res = await request(admin)
       .post(`/admin/loyalty-project/localize/`)

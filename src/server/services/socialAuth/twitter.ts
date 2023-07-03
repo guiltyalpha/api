@@ -1,10 +1,11 @@
 import { SocialConnectionError } from '../../errors';
-import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
-import { twitterTokenModel } from '../../../db/models';
+import { questProgressModel, taskProgressModel, twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
-import { undoneActiveTasksWithAdditionalProgram } from '../loyalty/loyaltyProjectProgress';
 import { twitterApiService } from '../../services/apis/twitterApiService';
-import { twitterUserModel } from '../../../db/models/twitterUserModel';
+import { questCompletedTasksModel } from '../../../db/models/questCompletedTasksModel';
+import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { Raw } from 'typeorm';
+import { TwitterTaskProgressBody } from '../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -41,12 +42,41 @@ export const twitterDisconnectUserService = async (investorId: number) => {
 
   if (!twitterToken) throw new Error('User does not have twitter token or twitter user');
 
-  const loyaltyProgresses = await loyaltyProjectProgressModel.getByInvestorId(investorId);
-
-  loyaltyProgresses.map(async (progress) => {
-    const { updatedProgress, isChanged } = await undoneActiveTasksWithAdditionalProgram(progress);
-    if (isChanged) await loyaltyProjectProgressModel.update(updatedProgress);
+  const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations({
+    investorId,
+    loyaltyTask: { type: Raw(taskProgressModel.getTwitterUnlimitedTasksQuery) },
   });
+
+  for (const questTwitterTask of questTwitterTasks) {
+    const questProgress = await questProgressModel.getByInvestorIdAndProjectId(
+      questTwitterTask.investorId,
+      questTwitterTask.loyaltyProjectId,
+    );
+
+    if (!questProgress) continue;
+
+    await questProgressModel.decrementEarnedPoints(
+      questProgress.id,
+      (questTwitterTask.json as TwitterTaskProgressBody).unlimitedEarnedPoints,
+    );
+
+    await taskProgressModel.deleteById(questTwitterTask.id);
+  }
+
+  const questCompletedTasks = await questCompletedTasksModel.getByInvestorId(investorId);
+  for (const questCompletedTask of questCompletedTasks) {
+    if (
+      questCompletedTask.loyaltyTask.type == LoyaltyTaskType.FollowTwitter ||
+      questCompletedTask.loyaltyTask.type == LoyaltyTaskType.TweetTwitter
+    ) {
+      await questProgressModel.decrementEarnedPoints(
+        questCompletedTask.questProgressId,
+        questCompletedTask.loyaltyTask.points,
+      );
+
+      await questCompletedTasksModel.delete(questCompletedTask.id);
+    }
+  }
 
   await twitterTokenModel.delete(twitterToken);
 };

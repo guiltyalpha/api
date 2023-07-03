@@ -38,10 +38,10 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         redirectLink: data.redirectLink,
         description: data.description || null,
       };
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.Quiz:
       return {
         description: data.description,
-        answers: data.answers,
+        answers: Array.isArray(data.answers) ? data.answers : data.answers.split(','),
         languages: data.languages,
         maxAnswers: data.maxAnswers,
       };
@@ -79,12 +79,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.CustomWebhook:
       return {
         description: data.description,
-      };
-    case LoyaltyTaskType.MultipleSuggestion:
-      return {
-        description: data.description,
-        attempts: data.attempts,
-        pointsPerConfirmed: data.pointsPerConfirmed,
       };
     case LoyaltyTaskType.JoinDiscord:
       return {
@@ -181,6 +175,10 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         methodAbi: typeof data.methodAbi === 'string' ? JSON.parse(data.methodAbi) : data.methodAbi,
       };
     case LoyaltyTaskType.ImageUpload:
+      return {
+        description: data.description,
+      };
+    case LoyaltyTaskType.Invite:
       return {
         description: data.description,
       };

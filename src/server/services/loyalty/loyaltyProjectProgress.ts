@@ -1,56 +1,20 @@
-import { getRepository, In } from 'typeorm';
+import { LoyaltyTask, QuestProgress, TaskProgress } from '../../../db/entity';
+import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { taskProgressModel } from '../../../db/models';
 
-import { Investor, LoyaltyProjectProgress, LoyaltyTask, QuestProgress, TaskProgress } from '../../../db/entity';
-import { AdditionalLoyaltyTaskBody, CompletedLoyaltyTask, LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { loyaltyProjectProgressModel } from '../../../db/models/loyaltyProgramProgressModel';
-import { calculateTaskOldAdditionalPoints } from '../../helpers';
-
-export const undoneActiveTasksWithAdditionalProgram = async (progress: LoyaltyProjectProgress) => {
-  let isChanged = false;
-  const progressWithTasksForUndone = progress.completedLoyaltyTasks.filter(
-    (clt) => clt.body?.additionalProgram && new Date(clt.body.additionalProgram.additionalProgramEndAt) > new Date(),
-  );
-
-  if (progressWithTasksForUndone.length > 0) {
-    isChanged = true;
-    const pointsDiff = await calculateAdditionalProgramTaskPoints(progressWithTasksForUndone);
-    progress.earnedPoints -= pointsDiff;
-
-    progress.completedLoyaltyTasks = progress.completedLoyaltyTasks.filter(
-      (clt) => !progressWithTasksForUndone.find((task) => task.loyaltyTaskId === clt.loyaltyTaskId),
-    );
-  }
-
-  return { updatedProgress: progress, isChanged };
-};
-
-export const getCompletedTaskFromQuestProgress = (
+export const getCompletedTaskFromQuestProgress = async (
   loyaltyTask: LoyaltyTask,
   questProgressByInvestor: QuestProgress | TaskProgress | undefined,
 ) => {
   if (!questProgressByInvestor) return undefined;
 
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return (questProgressByInvestor as QuestProgress).questCompletedFulfilledTasks?.find(
-        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
-      );
-    case LoyaltyTaskType.Email:
-    case LoyaltyTaskType.Suggestion:
-      return (questProgressByInvestor as QuestProgress).suggestions?.find(
-        (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
-      );
-
-    case LoyaltyTaskType.MultipleSuggestion:
-      return (questProgressByInvestor as QuestProgress).suggestions?.filter(
-        (aSuggestion) => aSuggestion.loyaltyTaskId === loyaltyTask.id,
-      );
-
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return (questProgressByInvestor as QuestProgress).questCompletedTwitterUnlimitedTasks?.find(
-        (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
-      );
+      return taskProgressModel.getOneByConditionsWithRelations({
+        investorId: questProgressByInvestor.investorId,
+        loyaltyTaskId: loyaltyTask.id,
+      });
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
     case LoyaltyTaskType.BlockchainUser:
@@ -67,39 +31,4 @@ export const getCompletedTaskFromQuestProgress = (
         (aQuest) => aQuest.loyaltyTaskId === loyaltyTask.id,
       );
   }
-};
-
-const calculateAdditionalProgramTaskPoints = async (progressForUndone: CompletedLoyaltyTask[]) => {
-  let sum = 0;
-  const tasksId = progressForUndone.map((taskProgress) => taskProgress.loyaltyTaskId);
-  const tasks = await getRepository(LoyaltyTask).find({
-    where: {
-      id: In(tasksId),
-    },
-  });
-  progressForUndone.forEach((taskProgress) => {
-    if (
-      taskProgress?.body &&
-      (typeof taskProgress.body.additionalProgram?.likes === 'number' ||
-        typeof taskProgress.body.additionalProgram?.reTweets === 'number')
-    ) {
-      const loyaltyTask = tasks.find((task) => task.id === taskProgress.loyaltyTaskId);
-      if (!loyaltyTask) return;
-
-      const taskBody = loyaltyTask.body as AdditionalLoyaltyTaskBody;
-      if (!taskBody.additionalProgram) return;
-
-      const totalEarned = calculateTaskOldAdditionalPoints(
-        loyaltyTask.points,
-        taskBody.additionalProgram,
-        taskProgress,
-      );
-      sum += totalEarned;
-      return;
-    }
-
-    sum += taskProgress.body.additionalProgram?.earnedPoints || 0;
-  });
-
-  return sum;
 };
