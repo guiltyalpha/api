@@ -4,8 +4,6 @@ import { loyaltyProjectModel } from '../../../../db/models/loyaltyProjectModel';
 import { mappingLoyaltyTasks } from '../loyaltyProject';
 import { questProgressModel } from '../../../../db/models/questProgressModel';
 
-const dateForNewOnboardingProject = new Date('2023-03-01');
-
 export const getOnboardingTasks = async (investorId: number | undefined, language: string | undefined) => {
   const investor = await investorModel.getByInvestorId(investorId);
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle('alphaguilty-onboarding');
@@ -18,7 +16,7 @@ export const getOnboardingTasks = async (investorId: number | undefined, languag
   const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
     investor.id,
     loyaltyProject.id,
-    ['questCompletedTasks'],
+    [],
   );
 
   return await mappingLoyaltyTasks(

@@ -35,7 +35,6 @@ export class InvestorModel {
     return getRepository(Investor)
       .createQueryBuilder('investor')
       .leftJoinAndSelect('investor.questProgresses', 'questProgresses')
-      .leftJoinAndSelect('questProgresses.questCompletedTasks', 'questCompletedTasks')
       .leftJoinAndSelect('questProgresses.loyaltyProject', 'progressLoyaltyProject')
       .leftJoinAndSelect('progressLoyaltyProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')

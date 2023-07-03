@@ -2,9 +2,8 @@ import { SocialConnectionError } from '../../errors';
 import { questProgressModel, taskProgressModel, twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
-import { questCompletedTasksModel } from '../../../db/models/questCompletedTasksModel';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { Raw } from 'typeorm';
+import { In } from 'typeorm';
 import { TwitterTaskProgressBody } from '../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const twitterGetLoginUrlService = () => {
@@ -44,7 +43,15 @@ export const twitterDisconnectUserService = async (investorId: number) => {
 
   const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations({
     investorId,
-    loyaltyTask: { type: Raw(taskProgressModel.getTwitterUnlimitedTasksQuery) },
+    loyaltyTask: {
+      type: In([
+        LoyaltyTaskType.MentionTwitter,
+        LoyaltyTaskType.ReTweetQuoteTwitter,
+        LoyaltyTaskType.FollowTwitter,
+        LoyaltyTaskType.TweetTwitter,
+        LoyaltyTaskType.ReTweetTwitter,
+      ]),
+    },
   });
 
   for (const questTwitterTask of questTwitterTasks) {
@@ -61,21 +68,6 @@ export const twitterDisconnectUserService = async (investorId: number) => {
     );
 
     await taskProgressModel.deleteById(questTwitterTask.id);
-  }
-
-  const questCompletedTasks = await questCompletedTasksModel.getByInvestorId(investorId);
-  for (const questCompletedTask of questCompletedTasks) {
-    if (
-      questCompletedTask.loyaltyTask.type == LoyaltyTaskType.FollowTwitter ||
-      questCompletedTask.loyaltyTask.type == LoyaltyTaskType.TweetTwitter
-    ) {
-      await questProgressModel.decrementEarnedPoints(
-        questCompletedTask.questProgressId,
-        questCompletedTask.loyaltyTask.points,
-      );
-
-      await questCompletedTasksModel.delete(questCompletedTask.id);
-    }
   }
 
   await twitterTokenModel.delete(twitterToken);

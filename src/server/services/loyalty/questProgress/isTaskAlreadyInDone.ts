@@ -1,5 +1,4 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models';
 import { DailyStatus, DailyTaskProgressBody } from '../../../types/interfaces/loyalty/tasks';
@@ -38,7 +37,7 @@ export const isTaskAlreadyInDone = async ({
     case LoyaltyTaskType.CustomWebhook:
       return onCustomWebhookChecker(progressId, loyaltyTask);
     default:
-      return defaultChecker(progressId, loyaltyTask);
+      return defaultChecker(investorId, loyaltyTask);
   }
 };
 
@@ -68,11 +67,11 @@ const unlimitedTwitterChecker = async (investorId: number, loyaltyTask: LoyaltyT
   return !!completedTask;
 };
 
-const defaultChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
-  const completedTask = await questCompletedTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
-    questProgressId,
-    loyaltyTask.id,
-  );
+const defaultChecker = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
+    investorId,
+    loyaltyTaskId: loyaltyTask.id,
+  });
 
   return !!completedTask;
 };

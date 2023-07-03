@@ -899,21 +899,6 @@ const models: TsoaRoute.Models = {
             "createdDate": {"dataType":"datetime","required":true},
             "questInvitationCode": {"dataType":"string","required":true},
             "questInviterInvestorId": {"dataType":"double","required":true},
-            "questCompletedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTasks"}},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "QuestCompletedTasks": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "completedAt": {"dataType":"datetime","required":true},
-            "investorId": {"dataType":"double","required":true},
-            "questProgress": {"ref":"QuestProgress","required":true},
-            "questProgressId": {"dataType":"double","required":true},
-            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
-            "loyaltyTaskId": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },

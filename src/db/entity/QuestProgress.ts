@@ -5,12 +5,10 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-  OneToMany,
   CreateDateColumn,
 } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
-import { QuestCompletedTasks } from './QuestCompletedTasks';
 
 @Entity()
 export class QuestProgress {
@@ -49,7 +47,4 @@ export class QuestProgress {
 
   @Column({ nullable: true })
   questInviterInvestorId!: number;
-
-  @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
-  questCompletedTasks?: QuestCompletedTasks[];
 }
