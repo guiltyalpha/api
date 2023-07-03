@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { QuestProgress, QuestCompletedTasks, QuestCompletedOnChainTasks, TaskProgress } from '../entity';
+import { QuestProgress, QuestCompletedTasks, TaskProgress } from '../entity';
 
 export class ProgressesRestore {
   async restoreQuestProgress(loyaltyProjectId: number) {
@@ -23,13 +23,6 @@ export class ProgressesRestore {
           .getMany();
         console.log(`found ${completedTasks.length} completedTasks for questProgress ${questProgressId}`);
 
-        const completedOnChainTasks = await getRepository(QuestCompletedOnChainTasks)
-          .createQueryBuilder('questCompletedOnChainTasks')
-          .leftJoinAndSelect('questCompletedOnChainTasks.loyaltyTask', 'loyaltyTask')
-          .where('questCompletedOnChainTasks.questProgressId = :questProgressId', { questProgressId })
-          .getMany();
-        console.log(`found ${completedOnChainTasks.length} completedOnChainTasks for questProgress ${questProgressId}`);
-
         const taskProgresses = await getRepository(TaskProgress)
           .createQueryBuilder('taskProgresses')
           .leftJoinAndSelect('taskProgresses.loyaltyTask', 'loyaltyTask')
@@ -44,11 +37,6 @@ export class ProgressesRestore {
         for (const task of completedTasks) {
           questProgress.earnedPoints += task.loyaltyTask.points;
           console.log(`added ${task.loyaltyTask.points} points for the task ${task.id}`);
-        }
-
-        for (const onChainTask of completedOnChainTasks) {
-          questProgress.earnedPoints += onChainTask.loyaltyTask.points;
-          console.log(`added ${onChainTask.loyaltyTask.points} points for the onChainTask ${onChainTask.id}`);
         }
 
         for (const taskProgress of taskProgresses) {

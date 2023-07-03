@@ -2,7 +2,6 @@ import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColum
 
 import { LoyaltyTaskType, LoyaltyTaskBody } from '../types/interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
-import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 import { TaskProgress } from './TaskProgress';
 
 @Entity()
@@ -45,9 +44,6 @@ export class LoyaltyTask {
   loyaltyProject!: LoyaltyProject;
   @Column({ nullable: false })
   loyaltyProjectId!: number;
-
-  @OneToMany(() => QuestCompletedOnChainTasks, (s) => s.questProgress)
-  questCompletedOnChainTasks?: QuestCompletedOnChainTasks[];
 
   @OneToMany(() => TaskProgress, (s) => s.investor, { onDelete: 'CASCADE' })
   taskProgress?: TaskProgress[];

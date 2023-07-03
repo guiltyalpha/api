@@ -39,7 +39,6 @@ import { EmailUser } from './EmailUser';
 import { Token } from './Token';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { PhoneUser } from './PhoneUser';
-import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 import { TaskProgress } from './TaskProgress';
 import { WalletUser } from './WalletUser';
 import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
@@ -71,7 +70,6 @@ export const entities = [
   TwitterToken,
   DiscordUser,
   DiscordToken,
-
   TelegramUser,
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
@@ -82,14 +80,11 @@ export const entities = [
   TwoFactorCodeSendHistory,
   PartnerProject,
   QuestProgress,
-
   QuestCompletedTasks,
-
   EmailUser,
   Token,
   TrendingLoyaltyProjects,
   PhoneUser,
-  QuestCompletedOnChainTasks,
   TaskProgress,
   WalletUser,
   LuckyDrawProgress,
@@ -136,7 +131,6 @@ export {
   Token,
   TrendingLoyaltyProjects,
   PhoneUser,
-  QuestCompletedOnChainTasks,
   TaskProgress,
   WalletUser,
   LuckyDrawProgress,

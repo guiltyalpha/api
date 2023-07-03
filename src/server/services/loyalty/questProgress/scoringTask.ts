@@ -6,7 +6,7 @@ import {
   getAdditionalProgramEnd,
   getTwitterIdForCompletedTask,
 } from '../loyaltyTask/unlimitedFeature';
-import { questCompletedOnChainTasksModel, taskProgressModel, walletUserModel } from '../../../../db/models';
+import { taskProgressModel, walletUserModel } from '../../../../db/models';
 import { blockchainService } from '../../blockchain.service';
 import {
   BlockchainUserTaskBody,
@@ -15,6 +15,7 @@ import {
   ValueHolderTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
+import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
 
 export const scoringTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   switch (loyaltyTask.type) {
@@ -144,13 +145,18 @@ const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTas
     wallet: wallet?.address as string,
     tokenAddress: (loyaltyTask.body as TokenTaskBody).address,
   });
-  await questCompletedOnChainTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
+
+  const onChainTask = new TaskProgress();
+  onChainTask.loyaltyTaskId = loyaltyTask.id;
+  onChainTask.investorId = questProgress.investorId;
+  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.json = {
     wallet: wallet?.address as string,
     amount,
-    investorId: questProgress.investorId,
-  });
+  } as OnChainTaskProgressBody;
+  onChainTask.completedAt = new Date();
+
+  await taskProgressModel.save([onChainTask]);
 };
 
 const scoringBlockchainTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
@@ -159,13 +165,18 @@ const scoringBlockchainTasks = async (questProgress: QuestProgress, loyaltyTask:
     chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
     wallet: wallet?.address as string,
   });
-  await questCompletedOnChainTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
+
+  const onChainTask = new TaskProgress();
+  onChainTask.loyaltyTaskId = loyaltyTask.id;
+  onChainTask.investorId = questProgress.investorId;
+  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.json = {
     wallet: wallet?.address as string,
     amount,
-    investorId: questProgress.investorId,
-  });
+  } as OnChainTaskProgressBody;
+  onChainTask.completedAt = new Date();
+
+  await taskProgressModel.save([onChainTask]);
 };
 
 const scoringValueHolderTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
@@ -175,13 +186,17 @@ const scoringValueHolderTasks = async (questProgress: QuestProgress, loyaltyTask
     chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
     wallet: wallet?.address as string,
   });
-  await questCompletedOnChainTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
+  const onChainTask = new TaskProgress();
+  onChainTask.loyaltyTaskId = loyaltyTask.id;
+  onChainTask.investorId = questProgress.investorId;
+  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.json = {
     wallet: wallet?.address as string,
     amount,
-    investorId: questProgress.investorId,
-  });
+  } as OnChainTaskProgressBody;
+  onChainTask.completedAt = new Date();
+
+  await taskProgressModel.save([onChainTask]);
 };
 
 const scoringNativeHolderTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
@@ -190,11 +205,16 @@ const scoringNativeHolderTasks = async (questProgress: QuestProgress, loyaltyTas
     chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
     wallet: wallet?.address as string,
   });
-  await questCompletedOnChainTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
+
+  const onChainTask = new TaskProgress();
+  onChainTask.loyaltyTaskId = loyaltyTask.id;
+  onChainTask.investorId = questProgress.investorId;
+  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.json = {
     wallet: wallet?.address as string,
     amount,
-    investorId: questProgress.investorId,
-  });
+  } as OnChainTaskProgressBody;
+  onChainTask.completedAt = new Date();
+
+  await taskProgressModel.save([onChainTask]);
 };

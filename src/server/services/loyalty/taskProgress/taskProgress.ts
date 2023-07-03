@@ -19,7 +19,12 @@ export const saveTaskProgress = async (
       const taskProgress = await taskProgressModel.findOrCreateDailyTaskProgress(investor.id, loyaltyTask);
       const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
-      const taskAlreadyInDone = await isTaskAlreadyInDone({ progressId: taskProgress.id, loyaltyTask, requestBody });
+      const taskAlreadyInDone = await isTaskAlreadyInDone({
+        progressId: taskProgress.id,
+        investorId: investor.id,
+        loyaltyTask,
+        requestBody,
+      });
       if (taskAlreadyInDone) return taskProgress;
 
       const completedAt = await taskProgressModel.updateOrCreateDailyTaskProgress(
