@@ -95,14 +95,6 @@ export const registrationEmailConfirmEntryService = async (emailVerificationDto:
     const investor = await createInvestor();
     log.info(`create investor and referral profile  ${investor.id}`);
 
-    if (emailVerificationDto.referralCode) {
-      const referral = await becomeReferral(emailVerificationDto.referralCode, String(investor.id));
-      log.info(`join referral profile to referrer ${investor.id}`);
-      if (referral.message !== 'Referral was successfully joined') {
-        throw new BadRequestError({ errorCode: 400, message: referral });
-      }
-    }
-
     emailUser.confirmed = true;
     emailUser.investor = investor;
     emailUser.investorId = investor.id;
