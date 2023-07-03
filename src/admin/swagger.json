@@ -2102,236 +2102,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"QuestProgress": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"earnedPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"lastCompletedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedDate": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"createdDate": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"questInvitationCode": {
-						"type": "string"
-					},
-					"questInviterInvestorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"questCompletedTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedTasks"
-						},
-						"type": "array"
-					},
-					"questCompletedOnChainTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"earnedPoints",
-					"loyaltyProject",
-					"loyaltyProjectId",
-					"investor",
-					"investorId",
-					"lastCompletedAt",
-					"updatedDate",
-					"createdDate",
-					"questInvitationCode",
-					"questInviterInvestorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyTask": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"localizationId": {
-						"type": "string"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType"
-					},
-					"body": {
-						"$ref": "#/components/schemas/LoyaltyTaskBody"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"questCompletedOnChainTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedOnChainTasks"
-						},
-						"type": "array"
-					},
-					"taskProgress": {
-						"items": {
-							"$ref": "#/components/schemas/TaskProgress"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"points",
-					"localizationId",
-					"type",
-					"body",
-					"loyaltyProject",
-					"loyaltyProjectId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestCompletedTasks": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"completedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"questProgress": {
-						"$ref": "#/components/schemas/QuestProgress"
-					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"completedAt",
-					"investorId",
-					"questProgress",
-					"questProgressId",
-					"loyaltyTask",
-					"loyaltyTaskId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestCompletedOnChainTasks": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"wallet": {
-						"type": "string"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					},
-					"completedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"questProgress": {
-						"$ref": "#/components/schemas/QuestProgress"
-					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"wallet",
-					"amount",
-					"completedAt",
-					"questProgress",
-					"questProgressId",
-					"loyaltyTask",
-					"loyaltyTaskId",
-					"investor",
-					"investorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"DailyStatus": {
 				"enum": [
 					"onReview",
@@ -2486,6 +2256,23 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"OnChainTaskProgressBody": {
+				"properties": {
+					"wallet": {
+						"type": "string"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"wallet",
+					"amount"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TaskProgressBody": {
 				"anyOf": [
 					{
@@ -2508,8 +2295,68 @@
 					},
 					{
 						"$ref": "#/components/schemas/TwitterTaskProgressBody"
+					},
+					{
+						"$ref": "#/components/schemas/OnChainTaskProgressBody"
 					}
 				]
+			},
+			"LoyaltyTask": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"localizationId": {
+						"type": "string"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType"
+					},
+					"body": {
+						"$ref": "#/components/schemas/LoyaltyTaskBody"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"taskProgress": {
+						"items": {
+							"$ref": "#/components/schemas/TaskProgress"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"points",
+					"localizationId",
+					"type",
+					"body",
+					"loyaltyProject",
+					"loyaltyProjectId"
+				],
+				"type": "object",
+				"additionalProperties": false
 			},
 			"TaskProgress": {
 				"properties": {
@@ -2622,6 +2469,113 @@
 					"investorId",
 					"completedLoyaltyTasks",
 					"updatedDate"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestProgress": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"earnedPoints": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"lastCompletedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"createdDate": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"questInvitationCode": {
+						"type": "string"
+					},
+					"questInviterInvestorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"questCompletedTasks": {
+						"items": {
+							"$ref": "#/components/schemas/QuestCompletedTasks"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"earnedPoints",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"investor",
+					"investorId",
+					"lastCompletedAt",
+					"updatedDate",
+					"createdDate",
+					"questInvitationCode",
+					"questInviterInvestorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"QuestCompletedTasks": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"questProgress": {
+						"$ref": "#/components/schemas/QuestProgress"
+					},
+					"questProgressId": {
+						"type": "number",
+						"format": "double"
+					},
+					"loyaltyTask": {
+						"$ref": "#/components/schemas/LoyaltyTask"
+					},
+					"loyaltyTaskId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"completedAt",
+					"investorId",
+					"questProgress",
+					"questProgressId",
+					"loyaltyTask",
+					"loyaltyTaskId"
 				],
 				"type": "object",
 				"additionalProperties": false

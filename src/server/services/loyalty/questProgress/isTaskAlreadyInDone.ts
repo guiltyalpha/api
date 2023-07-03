@@ -1,6 +1,5 @@
 import { LoyaltyTask } from '../../../../db/entity';
 import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
-import { questCompletedOnChainTasksModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models';
 import { DailyStatus, DailyTaskProgressBody } from '../../../types/interfaces/loyalty/tasks';
@@ -12,7 +11,7 @@ export const isTaskAlreadyInDone = async ({
   loyaltyTask,
   requestBody,
 }: {
-  investorId?: number;
+  investorId: number;
   progressId: number;
   loyaltyTask: LoyaltyTask;
   requestBody?: any;
@@ -33,7 +32,7 @@ export const isTaskAlreadyInDone = async ({
     case LoyaltyTaskType.BlockchainUser:
     case LoyaltyTaskType.ValueHolder:
     case LoyaltyTaskType.NativeHolder:
-      return onChainChecker(progressId, loyaltyTask);
+      return onChainChecker(investorId, loyaltyTask);
     case LoyaltyTaskType.Daily:
       return onDailyTaskChecker(progressId, requestBody);
     case LoyaltyTaskType.CustomWebhook:
@@ -78,11 +77,11 @@ const defaultChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask)
   return !!completedTask;
 };
 
-const onChainChecker = async (questProgressId: number, loyaltyTask: LoyaltyTask) => {
-  const completedTask = await questCompletedOnChainTasksModel.getByQuestProgressIdAndLoyaltyTaskId(
-    questProgressId,
-    loyaltyTask.id,
-  );
+const onChainChecker = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
+    loyaltyTaskId: loyaltyTask.id,
+    investorId,
+  });
 
   return !!completedTask;
 };

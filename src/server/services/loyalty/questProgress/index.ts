@@ -22,7 +22,6 @@ export const saveQuestProgress = async (investor: Investor, loyaltyTask: Loyalty
 
   return await questProgressModel.getByInvestorIdAndProjectIdWithRelations(investor.id, loyaltyTask.loyaltyProjectId, [
     'questCompletedTasks',
-    'questCompletedOnChainTasks',
   ]);
 };
 

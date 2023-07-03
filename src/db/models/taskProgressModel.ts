@@ -6,6 +6,7 @@ import { DailyTaskBody, QuizLoyaltyTaskBody } from '../types/interfaces/loyalty/
 import { Repository } from 'typeorm/repository/Repository';
 import { QuizProgressBody, QuizTypesStatus } from '../types/interfaces/taskProgress/quiz.types';
 import { TwitterTaskProgressBody } from '../types/interfaces/taskProgress/twitterUnlimited.types';
+import { questProgressModel } from './questProgressModel';
 
 export interface IUpdateOrCreateQuizTaskProgress {
   taskProgress: TaskProgress;
@@ -251,6 +252,30 @@ export class TaskProgressModel {
 
     const updatedEntity = await this.getTwitterUnlimitedTaskByTweetId(tweetId, loyaltyTaskId, investorId);
     return updatedEntity;
+  }
+
+  async removeOnChainTaskProgress(wallet: string) {
+    const completedTasks = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where(`taskProgress.json ->> 'wallet' LIKE :wallet`, { wallet: `%${wallet}%` })
+      .getMany();
+
+    for (const completedTask of completedTasks) {
+      await this.deleteById(completedTask.id);
+
+      if (completedTask.loyaltyTask.points) {
+        const questProgress = await questProgressModel.getByInvestorIdAndProjectId(
+          completedTask.investorId,
+          completedTask.loyaltyProjectId,
+        );
+        if (questProgress) {
+          await questProgressModel.decrementEarnedPoints(questProgress.id, completedTask.loyaltyTask.points);
+        }
+      }
+    }
+
+    return completedTasks;
   }
 
   // Base Methods

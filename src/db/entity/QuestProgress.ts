@@ -7,12 +7,10 @@ import {
   UpdateDateColumn,
   OneToMany,
   CreateDateColumn,
-  OneToOne,
 } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
 import { QuestCompletedTasks } from './QuestCompletedTasks';
-import { QuestCompletedOnChainTasks } from './QuestCompletedOnChainTasks';
 
 @Entity()
 export class QuestProgress {
@@ -54,7 +52,4 @@ export class QuestProgress {
 
   @OneToMany(() => QuestCompletedTasks, (s) => s.questProgress)
   questCompletedTasks?: QuestCompletedTasks[];
-
-  @OneToMany(() => QuestCompletedOnChainTasks, (s) => s.questProgress)
-  questCompletedOnChainTasks?: QuestCompletedOnChainTasks[];
 }

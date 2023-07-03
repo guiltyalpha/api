@@ -54,7 +54,7 @@ import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/
 import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
-import { Raw } from 'typeorm';
+import { In, Raw } from 'typeorm';
 
 const log = logger(__filename);
 
@@ -322,7 +322,7 @@ export const getLoyaltyProject = async (
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      ['questCompletedTasks', 'questCompletedOnChainTasks'],
+      ['questCompletedTasks'],
     );
 
     const taskProgressByInvestor = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProject.id);
@@ -479,11 +479,28 @@ export async function calculateCountOfCompletedTasks(questProgress: QuestProgres
     ['loyaltyTask'],
   );
 
+  const questCompletedOnChainTasks = await taskProgressModel.getCount(
+    {
+      investorId: questProgress.investorId,
+      loyaltyProjectId: questProgress.loyaltyProjectId,
+      loyaltyTask: {
+        type: In([
+          LoyaltyTaskType.Token,
+          LoyaltyTaskType.NFT,
+          LoyaltyTaskType.BlockchainUser,
+          LoyaltyTaskType.ValueHolder,
+          LoyaltyTaskType.NativeHolder,
+        ]),
+      },
+    },
+    ['loyaltyTask'],
+  );
+
   return (
     (questProgress?.questCompletedTasks?.length || 0) +
     questCompletedQuizTasks +
     questCompletedTwitterUnlimitedTasks +
-    (questProgress?.questCompletedOnChainTasks?.length || 0)
+    questCompletedOnChainTasks
   );
 }
 
@@ -639,8 +656,9 @@ async function getStatus(
   }
 
   if (completedTask) {
-    if ('unlimitedEndAt' in completedTask && completedTask.unlimitedEndAt) {
-      if (NOW > new Date(completedTask.unlimitedEndAt)) return LoyaltyTaskStatus.Done;
+    const completedTaskJson = (completedTask as TaskProgress).json;
+    if ('unlimitedEndAt' in completedTaskJson && completedTaskJson.unlimitedEndAt) {
+      if (NOW > new Date(completedTaskJson.unlimitedEndAt)) return LoyaltyTaskStatus.Done;
       return LoyaltyTaskStatus.AdditionalProgram;
     }
     return LoyaltyTaskStatus.Done;

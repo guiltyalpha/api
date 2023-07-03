@@ -750,76 +750,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "QuestProgress": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "earnedPoints": {"dataType":"double","required":true},
-            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
-            "loyaltyProjectId": {"dataType":"double","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-            "lastCompletedAt": {"dataType":"datetime","required":true},
-            "updatedDate": {"dataType":"datetime","required":true},
-            "createdDate": {"dataType":"datetime","required":true},
-            "questInvitationCode": {"dataType":"string","required":true},
-            "questInviterInvestorId": {"dataType":"double","required":true},
-            "questCompletedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTasks"}},
-            "questCompletedOnChainTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedOnChainTasks"}},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTask": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "localizationId": {"dataType":"string","required":true},
-            "startAt": {"dataType":"datetime"},
-            "endAt": {"dataType":"datetime"},
-            "type": {"ref":"LoyaltyTaskType","required":true},
-            "body": {"ref":"LoyaltyTaskBody","required":true},
-            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
-            "loyaltyProjectId": {"dataType":"double","required":true},
-            "questCompletedOnChainTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedOnChainTasks"}},
-            "taskProgress": {"dataType":"array","array":{"dataType":"refObject","ref":"TaskProgress"}},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "QuestCompletedTasks": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "completedAt": {"dataType":"datetime","required":true},
-            "investorId": {"dataType":"double","required":true},
-            "questProgress": {"ref":"QuestProgress","required":true},
-            "questProgressId": {"dataType":"double","required":true},
-            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
-            "loyaltyTaskId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "QuestCompletedOnChainTasks": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "wallet": {"dataType":"string","required":true},
-            "amount": {"dataType":"double","required":true},
-            "completedAt": {"dataType":"datetime","required":true},
-            "questProgress": {"ref":"QuestProgress","required":true},
-            "questProgressId": {"dataType":"double","required":true},
-            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
-            "loyaltyTaskId": {"dataType":"double","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DailyStatus": {
         "dataType": "refEnum",
         "enums": ["onReview","confirmed","rejected","expired","active"],
@@ -888,9 +818,36 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "OnChainTaskProgressBody": {
+        "dataType": "refObject",
+        "properties": {
+            "wallet": {"dataType":"string","required":true},
+            "amount": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"QuizProgressBody"}},{"ref":"ImageUploadTaskProgressBody"},{"ref":"SuggestionTaskProgressBody"},{"ref":"TwitterTaskProgressBody"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"QuizProgressBody"}},{"ref":"ImageUploadTaskProgressBody"},{"ref":"SuggestionTaskProgressBody"},{"ref":"TwitterTaskProgressBody"},{"ref":"OnChainTaskProgressBody"}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTask": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "localizationId": {"dataType":"string","required":true},
+            "startAt": {"dataType":"datetime"},
+            "endAt": {"dataType":"datetime"},
+            "type": {"ref":"LoyaltyTaskType","required":true},
+            "body": {"ref":"LoyaltyTaskBody","required":true},
+            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
+            "loyaltyProjectId": {"dataType":"double","required":true},
+            "taskProgress": {"dataType":"array","array":{"dataType":"refObject","ref":"TaskProgress"}},
+        },
+        "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgress": {
@@ -924,6 +881,39 @@ const models: TsoaRoute.Models = {
             "investorId": {"dataType":"double","required":true},
             "completedLoyaltyTasks": {"ref":"CompletedLoyaltyTasks","required":true},
             "updatedDate": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestProgress": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "earnedPoints": {"dataType":"double","required":true},
+            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
+            "loyaltyProjectId": {"dataType":"double","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+            "lastCompletedAt": {"dataType":"datetime","required":true},
+            "updatedDate": {"dataType":"datetime","required":true},
+            "createdDate": {"dataType":"datetime","required":true},
+            "questInvitationCode": {"dataType":"string","required":true},
+            "questInviterInvestorId": {"dataType":"double","required":true},
+            "questCompletedTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"QuestCompletedTasks"}},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestCompletedTasks": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "completedAt": {"dataType":"datetime","required":true},
+            "investorId": {"dataType":"double","required":true},
+            "questProgress": {"ref":"QuestProgress","required":true},
+            "questProgressId": {"dataType":"double","required":true},
+            "loyaltyTask": {"ref":"LoyaltyTask","required":true},
+            "loyaltyTaskId": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },

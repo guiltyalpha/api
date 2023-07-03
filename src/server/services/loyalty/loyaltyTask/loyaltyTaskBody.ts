@@ -1,12 +1,6 @@
 import crypto from 'crypto';
 
-import {
-  LoyaltyTask,
-  QuestCompletedOnChainTasks,
-  QuestCompletedTasks,
-  QuestProgress,
-  TaskProgress,
-} from '../../../../db/entity';
+import { LoyaltyTask, QuestCompletedTasks, QuestProgress, TaskProgress } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import { getConfig } from '../../../config';
 import { AdditionalProgram, LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
@@ -26,6 +20,7 @@ import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/tas
 import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/suggestion.types';
 import { QuizProgressBody, QuizTypesStatus } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
+import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
 
 const config = getConfig();
 
@@ -53,17 +48,13 @@ export const loyaltyTaskBodyMapper = async (
     case LoyaltyTaskType.Partner:
       return partnerTaskBody(loyaltyTask, completedTask as QuestCompletedTasks);
     case LoyaltyTaskType.Token:
-      return baseTokenTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
+      return baseTokenTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.NFT:
-      return baseTokenTaskBody(
-        loyaltyTask,
-        completedTask as QuestCompletedOnChainTasks,
-        (loyaltyTask.body as NFTTaskBody).standard,
-      );
+      return baseTokenTaskBody(loyaltyTask, taskProgress as TaskProgress, (loyaltyTask.body as NFTTaskBody).standard);
     case LoyaltyTaskType.BlockchainUser:
     case LoyaltyTaskType.ValueHolder:
     case LoyaltyTaskType.NativeHolder:
-      return onChainTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
+      return onChainTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.Daily:
       return dailyTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.ImageUpload:
@@ -215,7 +206,7 @@ const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompleted
 
 const baseTokenTaskBody = (
   loyaltyTask: LoyaltyTask,
-  completedTask: QuestCompletedOnChainTasks | undefined,
+  taskProgress: TaskProgress | undefined,
   standard?: NFTTypes | undefined,
 ) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
@@ -223,12 +214,14 @@ const baseTokenTaskBody = (
 
   if (standard) body.standard = standard;
 
-  if (!completedTask) return body;
+  if (!taskProgress) return body;
+
+  const jsonBody = taskProgress.json as OnChainTaskProgressBody;
 
   return {
     ...body,
-    wallet: completedTask.wallet,
-    amount: completedTask.amount,
+    wallet: jsonBody.wallet,
+    amount: jsonBody.amount,
   };
 };
 
@@ -241,16 +234,18 @@ const defaultTaskBody = (body, completedTask: QuestCompletedTasks | undefined) =
   return body;
 };
 
-const onChainTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompletedOnChainTasks | undefined) => {
+const onChainTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
   const body = { ...loyaltyTaskBody };
 
-  if (!completedTask) return body;
+  if (!taskProgress) return body;
+
+  const jsonBody = taskProgress.json as OnChainTaskProgressBody;
 
   return {
     ...body,
-    wallet: completedTask.wallet,
-    amount: completedTask.amount,
+    wallet: jsonBody.wallet,
+    amount: jsonBody.amount,
   };
 };
 
