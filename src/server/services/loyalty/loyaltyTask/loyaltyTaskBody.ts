@@ -330,6 +330,7 @@ export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress
       ...body,
       inviteCode: jsonBody.inviteCode,
       inviteCount: jsonBody.inviteCount,
+      totalEarned: taskProgress.earnedPoints,
     };
   }
 };
