@@ -323,6 +323,8 @@ export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgres
       totalEarned: taskProgress.earnedPoints,
     };
   }
+
+  return { ...body };
 };
 
 export const getStatusOfSubTask = (subTask: DailyTask) =>
