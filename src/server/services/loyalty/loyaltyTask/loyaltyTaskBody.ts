@@ -20,6 +20,7 @@ import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/task
 import { QuizProgressBody, QuizTypesStatus } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
+import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 
 const config = getConfig();
 
@@ -57,6 +58,8 @@ export const loyaltyTaskBodyMapper = async (
       return dailyTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.ImageUpload:
       return imageUploadTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+    case LoyaltyTaskType.Invite:
+      return inviteTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     default:
       return defaultTaskBody(loyaltyTask.body, taskProgress);
   }
@@ -318,6 +321,17 @@ export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskPro
   return {
     description: body.description,
   };
+};
+
+export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+  if (taskProgress) {
+    const jsonBody = taskProgress.json as InviteTaskBody;
+    return {
+      ...body,
+      inviteCode: jsonBody.inviteCode,
+      inviteCount: jsonBody.inviteCount,
+    };
+  }
 };
 
 export const getStatusOfSubTask = (subTask: DailyTask) =>
