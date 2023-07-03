@@ -29,8 +29,6 @@ export const loyaltyTaskBodyMapper = async (
   investorId: number | undefined,
   taskProgress?: TaskProgress,
 ) => {
-  if (!taskProgress) return;
-
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Quiz:
       return quizTaskBody(loyaltyTask.body, taskProgress);
@@ -65,7 +63,7 @@ export const loyaltyTaskBodyMapper = async (
   }
 };
 
-const quizTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+const quizTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
   if (taskProgress && taskProgress.json) {
     const answer = (taskProgress.json as QuizProgressBody[]).find(
       (aAnswer) => aAnswer.status === QuizTypesStatus.COMPLETED,
@@ -90,44 +88,40 @@ const quizTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
   };
 };
 
-const suggestionTaskBody = async (body: LoyaltyTaskBody, completedTask: TaskProgress | undefined) => {
-  if (!completedTask) {
+const suggestionTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
+  if (!taskProgress) {
     return {
       description: body.description,
     };
   }
 
-  const jsonBody = completedTask.json as SuggestionTaskProgressBody;
+  const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
 
   return {
     description: body.description,
     email: jsonBody.email,
     suggestionDescription: jsonBody.description,
-    completedAt: completedTask.createdDate,
+    completedAt: taskProgress.createdDate,
   };
 };
 
-const emailTaskBody = async (body: LoyaltyTaskBody, completedTask: TaskProgress | undefined) => {
-  if (!completedTask) {
+const emailTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
+  if (!taskProgress) {
     return {
       description: body.description,
     };
   }
 
-  const jsonBody = completedTask.json as SuggestionTaskProgressBody;
+  const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
 
   return {
     description: body.description,
     email: jsonBody.email,
-    completedAt: completedTask.createdDate,
+    completedAt: taskProgress.createdDate,
   };
 };
 
-const referralLinkTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  investorId: number | undefined,
-  taskProgress: TaskProgress | undefined,
-) => {
+const referralLinkTaskBody = (loyaltyTask: LoyaltyTask, investorId?: number, taskProgress?: TaskProgress) => {
   if (taskProgress)
     return {
       description: loyaltyTask.body.description,
@@ -142,7 +136,7 @@ const referralLinkTaskBody = (
   };
 };
 
-const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
+const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
   if (taskProgress)
     return {
@@ -158,7 +152,7 @@ const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProg
     mentionUserName: loyaltyTaskBody.mentionUserName,
   };
 };
-const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
+const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
   if (taskProgress)
     return {
@@ -177,7 +171,7 @@ const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: Tas
 
 const getAdditionalProgramBodyResponse = (
   taskAdditionalProgram: AdditionalProgram | null,
-  taskProgress: TaskProgress | undefined,
+  taskProgress?: TaskProgress,
 ) => {
   if (!taskAdditionalProgram || !taskProgress) return false;
 
@@ -192,7 +186,7 @@ const getAdditionalProgramBodyResponse = (
   };
 };
 
-const partnerTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
+const partnerTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
   if (taskProgress)
     return {
@@ -205,11 +199,7 @@ const partnerTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | 
   };
 };
 
-const baseTokenTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  taskProgress: TaskProgress | undefined,
-  standard?: NFTTypes | undefined,
-) => {
+const baseTokenTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress, standard?: NFTTypes | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
   const body: TokenTaskBody & { standard?: NFTTypes } = { ...loyaltyTaskBody };
 
@@ -226,7 +216,7 @@ const baseTokenTaskBody = (
   };
 };
 
-const defaultTaskBody = (body, taskProgress: TaskProgress | undefined) => {
+const defaultTaskBody = (body, taskProgress?: TaskProgress) => {
   if (taskProgress)
     return {
       ...body,
@@ -235,7 +225,7 @@ const defaultTaskBody = (body, taskProgress: TaskProgress | undefined) => {
   return body;
 };
 
-const onChainTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
+const onChainTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
   const body = { ...loyaltyTaskBody };
 
@@ -307,7 +297,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
   return body;
 };
 
-export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
   if (taskProgress && taskProgress.json) {
     const answer = (taskProgress.json as ImageUploadTaskProgressBody).imgSrc;
     if (answer)
@@ -323,7 +313,7 @@ export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskPro
   };
 };
 
-export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
   if (taskProgress) {
     const jsonBody = taskProgress.json as InviteTaskBody;
     return {
