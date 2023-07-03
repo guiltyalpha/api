@@ -25,6 +25,7 @@ import {
   DailyTaskBody,
   CustomWebhookTaskBody,
   ImageUploadTaskBody,
+  InviteTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -161,7 +162,8 @@ export type LoyaltyTaskBody =
   | NativeHolderTaskBody
   | DailyTaskBody
   | CustomWebhookTaskBody
-  | ImageUploadTaskBody;
+  | ImageUploadTaskBody
+  | InviteTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;

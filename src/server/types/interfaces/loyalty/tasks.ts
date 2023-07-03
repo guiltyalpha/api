@@ -208,3 +208,10 @@ export interface DEXTaskBody {
 export interface ImageUploadTaskBody {
   description: string;
 }
+
+export interface InviteTaskBody {
+  inviteCode: string;
+  description: string;
+  inviteCount: number;
+  scorePercentage: number;
+}

@@ -1869,6 +1869,32 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"InviteTaskBody": {
+				"properties": {
+					"inviteCode": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"inviteCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"inviteCode",
+					"description",
+					"inviteCount",
+					"scorePercentage"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1948,6 +1974,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ImageUploadTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/InviteTaskBody"
 					}
 				]
 			},
