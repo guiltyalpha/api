@@ -69,14 +69,6 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
     const investor = await createInvestor();
     log.info(`create investor and referral profile  ${investor.id}`);
 
-    if (phoneVerificationDto.referralCode) {
-      const referral = await becomeReferral(phoneVerificationDto.referralCode, String(investor.id));
-      log.info(`join referral profile to referrer ${investor.id}`);
-      if (referral.message !== 'Referral was successfully joined') {
-        throw new BadRequestError({ errorCode: 400, message: referral });
-      }
-    }
-
     phoneUser.confirmed = true;
     phoneUser.investor = investor;
     phoneUser.investorId = investor.id;
