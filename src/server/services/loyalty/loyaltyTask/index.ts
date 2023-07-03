@@ -3,7 +3,7 @@ import { logger } from '../../logger';
 import { taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
-import { Investor, LoyaltyProject, LoyaltyTask, QuestProgress, TaskProgress } from '../../../../db/entity';
+import { Investor, LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
@@ -65,14 +65,14 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
         if (!isValid && body) {
           result.body = body;
         } else {
-          result.body = await getTasksBody(loyaltyTask, investor.id, undefined, taskProgress, language);
+          result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
           if (result.body && result.body['webhookDetails']) {
             delete result.body['webhookDetails'];
           }
         }
       } else {
-        const questProgressByInvestor = await saveQuestProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, questProgressByInvestor, undefined, language);
+        await saveQuestProgress(investor, loyaltyTask, requestBody);
+        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, language);
 
         if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
           await enqueueMessage(investorId, loyaltyTaskId);
@@ -124,7 +124,6 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
 export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
-  questProgressByInvestor: QuestProgress | undefined,
   taskProgress: TaskProgress | undefined,
   language?: string,
 ) => {
@@ -154,7 +153,7 @@ export const getTasksBody = async (
       }
     }
   }
-  return loyaltyTaskBodyMapper(loyaltyTask, investorId, questProgressByInvestor, taskProgress);
+  return loyaltyTaskBodyMapper(loyaltyTask, investorId, taskProgress);
 };
 
 export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {

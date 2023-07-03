@@ -209,9 +209,6 @@ export class TaskProgressModel {
       .getMany();
   }
 
-  getTwitterUnlimitedTasksQuery = (alias) =>
-    `(${alias} = '${LoyaltyTaskType.ReTweetQuoteTwitter}' OR ${alias} = '${LoyaltyTaskType.MentionTwitter}')`;
-
   getTwitterUnlimitedTasksForChecking() {
     return getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')

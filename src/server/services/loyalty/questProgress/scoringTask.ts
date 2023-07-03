@@ -1,5 +1,4 @@
 import { LoyaltyTask, QuestProgress, TaskProgress } from '../../../../db/entity';
-import { questCompletedTasksModel } from '../../../../db/models/questCompletedTasksModel';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import {
   firstTweetStatsCheck,
@@ -41,58 +40,51 @@ export const scoringTask = async (questProgress: QuestProgress, loyaltyTask: Loy
 };
 
 const scoringQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  const questTask = await questCompletedTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
-    investorId: Number(questProgress.investorId),
-  });
+  const questTask = new TaskProgress();
+  questTask.loyaltyTaskId = loyaltyTask.id;
+  questTask.investorId = questProgress.investorId;
+  questTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questTask.earnedPoints = loyaltyTask.points;
+
+  questTask.completedAt = new Date();
+
+  await taskProgressModel.save([questTask]);
+
   return questTask.completedAt;
 };
 
 const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
-  const questTask = await questCompletedTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
-    investorId: Number(questProgress.investorId),
-  });
-
-  const taskProgress = new TaskProgress();
-  taskProgress.loyaltyTaskId = loyaltyTask.id;
-  taskProgress.investorId = questProgress.investorId;
-  taskProgress.loyaltyProjectId = questProgress.loyaltyProjectId;
-  taskProgress.earnedPoints = loyaltyTask.points;
-  taskProgress.json = {
+  const questTask = new TaskProgress();
+  questTask.loyaltyTaskId = loyaltyTask.id;
+  questTask.investorId = questProgress.investorId;
+  questTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questTask.earnedPoints = loyaltyTask.points;
+  questTask.json = {
     email: requestBody.email,
     description: 'emailLoyaltyTask',
     status: null,
   };
-  taskProgress.completedAt = new Date();
+  questTask.completedAt = new Date();
 
-  await taskProgressModel.save([taskProgress]);
+  await taskProgressModel.save([questTask]);
 
   return questTask.completedAt;
 };
 
 const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
-  const questTask = await questCompletedTasksModel.create({
-    loyaltyTaskId: loyaltyTask.id,
-    questProgressId: questProgress.id,
-    investorId: Number(questProgress.investorId),
-  });
-
-  const taskProgress = new TaskProgress();
-  taskProgress.loyaltyTaskId = loyaltyTask.id;
-  taskProgress.investorId = questProgress.investorId;
-  taskProgress.loyaltyProjectId = questProgress.loyaltyProjectId;
-  taskProgress.earnedPoints = loyaltyTask.points;
-  taskProgress.json = {
+  const questTask = new TaskProgress();
+  questTask.loyaltyTaskId = loyaltyTask.id;
+  questTask.investorId = questProgress.investorId;
+  questTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questTask.earnedPoints = loyaltyTask.points;
+  questTask.json = {
     email: requestBody.email,
     description: requestBody.description,
     status: null,
   };
-  taskProgress.completedAt = new Date();
+  questTask.completedAt = new Date();
 
-  await taskProgressModel.save([taskProgress]);
+  await taskProgressModel.save([questTask]);
 
   return questTask.completedAt;
 };

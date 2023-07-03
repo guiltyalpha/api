@@ -49,6 +49,7 @@ export class TaskProgress {
 
   @Column('jsonb', {
     unique: false,
+    default: {},
   })
   json: TaskProgressBody;
 

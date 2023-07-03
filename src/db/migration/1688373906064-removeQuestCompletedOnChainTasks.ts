@@ -61,7 +61,7 @@ export class removeQuestCompletedOnChainTasks1688373906064 implements MigrationI
                 tp."completedAt" AS "completedAt",
                 qp."id" AS "questProgressId",
                 tp."loyaltyTaskId",
-                tp."investorId",
+                tp."investorId"
             FROM
                 "task_progress" AS tp
                 LEFT JOIN "loyalty_task" AS lt

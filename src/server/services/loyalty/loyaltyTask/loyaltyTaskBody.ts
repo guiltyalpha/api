@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-import { LoyaltyTask, QuestCompletedTasks, QuestProgress, TaskProgress } from '../../../../db/entity';
+import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import { getConfig } from '../../../config';
 import { AdditionalProgram, LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
@@ -14,7 +14,6 @@ import {
   DailyTask,
 } from '../../../types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
-import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/imageUploadTask.types';
 import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/suggestion.types';
@@ -27,26 +26,25 @@ const config = getConfig();
 export const loyaltyTaskBodyMapper = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
-  questProgressByInvestor: QuestProgress | undefined,
-  taskProgress?: TaskProgress | undefined,
+  taskProgress?: TaskProgress,
 ) => {
-  const completedTask = await getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
+  if (!taskProgress) return;
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Quiz:
-      return quizTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+      return quizTaskBody(loyaltyTask.body, taskProgress);
     case LoyaltyTaskType.Suggestion:
-      return suggestionTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+      return suggestionTaskBody(loyaltyTask.body, taskProgress);
     case LoyaltyTaskType.Email:
-      return emailTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+      return emailTaskBody(loyaltyTask.body, taskProgress);
     case LoyaltyTaskType.ReferralLink:
-      return referralLinkTaskBody(loyaltyTask, investorId, completedTask as QuestCompletedTasks);
+      return referralLinkTaskBody(loyaltyTask, investorId, taskProgress);
     case LoyaltyTaskType.MentionTwitter:
-      return mentionTwitterTaskBody(loyaltyTask, taskProgress as TaskProgress);
+      return mentionTwitterTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress as TaskProgress);
+      return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.Partner:
-      return partnerTaskBody(loyaltyTask, completedTask as QuestCompletedTasks);
+      return partnerTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.Token:
       return baseTokenTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.NFT:
@@ -60,7 +58,7 @@ export const loyaltyTaskBodyMapper = async (
     case LoyaltyTaskType.ImageUpload:
       return imageUploadTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     default:
-      return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
+      return defaultTaskBody(loyaltyTask.body, taskProgress);
   }
 };
 
@@ -125,12 +123,12 @@ const emailTaskBody = async (body: LoyaltyTaskBody, completedTask: TaskProgress 
 const referralLinkTaskBody = (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
-  completedTask: QuestCompletedTasks | undefined,
+  taskProgress: TaskProgress | undefined,
 ) => {
-  if (completedTask)
+  if (taskProgress)
     return {
       description: loyaltyTask.body.description,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt || taskProgress.createdDate,
     };
 
   return {
@@ -191,12 +189,12 @@ const getAdditionalProgramBodyResponse = (
   };
 };
 
-const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompletedTasks | undefined) => {
+const partnerTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
-  if (completedTask)
+  if (taskProgress)
     return {
       description: loyaltyTaskBody.description,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt || taskProgress.createdDate,
     };
   return {
     description: loyaltyTaskBody.description,
@@ -225,11 +223,11 @@ const baseTokenTaskBody = (
   };
 };
 
-const defaultTaskBody = (body, completedTask: QuestCompletedTasks | undefined) => {
-  if (completedTask)
+const defaultTaskBody = (body, taskProgress: TaskProgress | undefined) => {
+  if (taskProgress)
     return {
       ...body,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt || taskProgress.createdDate,
     };
   return body;
 };

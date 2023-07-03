@@ -41,7 +41,6 @@ import {
   StickyMenuInvestorInfoLuckDraw,
 } from '../../types/interfaces/loyalty';
 
-import { getCompletedTaskFromQuestProgress } from './loyaltyProjectProgress';
 import { isClaimed } from './loyaltyProjectClaim';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
@@ -54,7 +53,6 @@ import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/
 import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
-import { In, Raw } from 'typeorm';
 
 const log = logger(__filename);
 
@@ -242,7 +240,7 @@ export const getLoyaltyProjects = async (
   const investor = await investorModel.getByInvestorId(investorId);
 
   const questProgressByInvestor = investor
-    ? await questProgressModel.getByInvestorIdWithRelations(investor.id, ['questCompletedTasks'])
+    ? await questProgressModel.getByInvestorIdWithRelations(investor.id, [])
     : [];
 
   const dashboardProjectsSource: any[] = [];
@@ -322,7 +320,7 @@ export const getLoyaltyProject = async (
     const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
       investor.id,
       loyaltyProject.id,
-      ['questCompletedTasks'],
+      [],
     );
 
     const taskProgressByInvestor = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProject.id);
@@ -457,51 +455,12 @@ export function calculateTotalQuests(questProgresses: QuestProgress[]) {
 export async function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
   if (!questProgress) return 0;
 
-  const questCompletedQuizTasks = await taskProgressModel.getCount(
-    {
-      investorId: questProgress.investorId,
-      loyaltyProjectId: questProgress.loyaltyProjectId,
-      loyaltyTask: {
-        type: LoyaltyTaskType.Quiz,
-      },
-    },
-    ['loyaltyTask'],
-  );
+  const questCompletedTasksCount = await taskProgressModel.getCount({
+    investorId: questProgress.investorId,
+    loyaltyProjectId: questProgress.loyaltyProjectId,
+  });
 
-  const questCompletedTwitterUnlimitedTasks = await taskProgressModel.getCount(
-    {
-      investorId: questProgress.investorId,
-      loyaltyProjectId: questProgress.loyaltyProjectId,
-      loyaltyTask: {
-        type: Raw(taskProgressModel.getTwitterUnlimitedTasksQuery),
-      },
-    },
-    ['loyaltyTask'],
-  );
-
-  const questCompletedOnChainTasks = await taskProgressModel.getCount(
-    {
-      investorId: questProgress.investorId,
-      loyaltyProjectId: questProgress.loyaltyProjectId,
-      loyaltyTask: {
-        type: In([
-          LoyaltyTaskType.Token,
-          LoyaltyTaskType.NFT,
-          LoyaltyTaskType.BlockchainUser,
-          LoyaltyTaskType.ValueHolder,
-          LoyaltyTaskType.NativeHolder,
-        ]),
-      },
-    },
-    ['loyaltyTask'],
-  );
-
-  return (
-    (questProgress?.questCompletedTasks?.length || 0) +
-    questCompletedQuizTasks +
-    questCompletedTwitterUnlimitedTasks +
-    questCompletedOnChainTasks
-  );
+  return questCompletedTasksCount;
 }
 
 export async function mappingLoyaltyTasks(
@@ -531,7 +490,7 @@ export async function mappingLoyaltyTasks(
         endAt: aTask.endAt,
         type: aTask.type,
         isOnboardingTask: isOnboardingTask(aTask),
-        body: await getTasksBody(aTask, investorId, questProgressByInvestor, taskProgressOfTask, language),
+        body: await getTasksBody(aTask, investorId, taskProgressOfTask, language),
         status: await getStatus(aTask, questProgressByInvestor, taskProgressOfTask),
       };
     }),
@@ -600,7 +559,12 @@ async function getStatus(
 ) {
   const NOW = new Date();
 
-  const completedTask = await getCompletedTaskFromQuestProgress(task, questProgressByInvestor);
+  const completedTask =
+    questProgressByInvestor &&
+    (await taskProgressModel.getOneByConditionsWithRelations({
+      investorId: questProgressByInvestor.investorId,
+      loyaltyTaskId: task.id,
+    }));
 
   if (task.type === LoyaltyTaskType.Daily) {
     const lastSubTask = (task.body as DailyTaskBody).subTasks[(task.body as DailyTaskBody).subTasks.length - 1];

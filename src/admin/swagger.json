@@ -2515,12 +2515,6 @@
 					"questInviterInvestorId": {
 						"type": "number",
 						"format": "double"
-					},
-					"questCompletedTasks": {
-						"items": {
-							"$ref": "#/components/schemas/QuestCompletedTasks"
-						},
-						"type": "array"
 					}
 				},
 				"required": [
@@ -2535,47 +2529,6 @@
 					"createdDate",
 					"questInvitationCode",
 					"questInviterInvestorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"QuestCompletedTasks": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"completedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"questProgress": {
-						"$ref": "#/components/schemas/QuestProgress"
-					},
-					"questProgressId": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyTask": {
-						"$ref": "#/components/schemas/LoyaltyTask"
-					},
-					"loyaltyTaskId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"completedAt",
-					"investorId",
-					"questProgress",
-					"questProgressId",
-					"loyaltyTask",
-					"loyaltyTaskId"
 				],
 				"type": "object",
 				"additionalProperties": false
