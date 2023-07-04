@@ -836,9 +836,20 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "InviteTaskProgressBody": {
+        "dataType": "refObject",
+        "properties": {
+            "inviteCode": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "inviteCount": {"dataType":"double","required":true},
+            "scorePercentage": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"QuizProgressBody"}},{"ref":"ImageUploadTaskProgressBody"},{"ref":"SuggestionTaskProgressBody"},{"ref":"TwitterTaskProgressBody"},{"ref":"OnChainTaskProgressBody"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"QuizProgressBody"}},{"ref":"ImageUploadTaskProgressBody"},{"ref":"SuggestionTaskProgressBody"},{"ref":"TwitterTaskProgressBody"},{"ref":"OnChainTaskProgressBody"},{"ref":"InviteTaskProgressBody"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTask": {
@@ -2103,13 +2114,11 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string","required":true},
             "type": {"ref":"LoyaltyTaskType.Invite","required":true},
             "scorePercentage": {"dataType":"double","required":true},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "points": {"dataType":"double"},
         },
         "additionalProperties": false,
     },
@@ -2629,13 +2638,11 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
-            "languages": {"dataType":"array","array":{"dataType":"string"}},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "description": {"dataType":"string","required":true},
             "type": {"ref":"LoyaltyTaskType.Invite","required":true},
             "scorePercentage": {"dataType":"double","required":true},
+            "languages": {"dataType":"array","array":{"dataType":"string"}},
+            "points": {"dataType":"double"},
         },
         "additionalProperties": false,
     },
