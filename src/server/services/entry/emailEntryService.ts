@@ -38,10 +38,9 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   log.info(`create new account via email, emailUserId: ${emailUser.id}`);
 
+  const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
+  const isValidInviteCode = await questProgressModel.getByInviteCode(emailEntryDto.referralCode);
   if (emailEntryDto.referralCode) {
-    const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
-    const isValidInviteCode = await questProgressModel.getByInviteCode(emailEntryDto.referralCode);
-
     if (!isValidReferralCode && !isValidInviteCode) {
       throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
     }
@@ -56,6 +55,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
       FRONTEND_DOMAIN,
       emailEntryDto.referralCode,
       emailEntryDto.redirect,
+      isValidReferralCode,
     );
     return {
       flow: 'create',
