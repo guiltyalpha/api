@@ -225,6 +225,9 @@ export const createLoyaltyTask = async (
   if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
     createTaskDto.points = 0;
   }
+  if (createTaskDto.type === LoyaltyTaskType.Invite) {
+    createTaskDto.points = 0;
+  }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProject.id;
