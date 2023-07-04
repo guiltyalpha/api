@@ -194,7 +194,7 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       },
     };
 
-    dataDogLogger.info('enqueueMessage', { ...message, completedTask });
+    // dataDogLogger.info('enqueueMessage', { ...message, completedTask });
     await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
     return true;
   } else {

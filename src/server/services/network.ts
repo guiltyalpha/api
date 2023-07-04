@@ -2,7 +2,6 @@ import { getRepository } from 'typeorm';
 import * as correlator from 'correlation-id';
 
 import { Network } from '../../db/entity/Network';
-import { getConfig } from '../config';
 import { generateS3Path } from './generateS3Path';
 
 import { logger } from './logger';
@@ -15,13 +14,7 @@ export const getNetworks = async () => {
 
   let networks = await getRepository(Network).find();
 
-  const config = getConfig();
-
-  if (config.REACT_APP_ENVIRONMENT === 'prod') {
-    networks = networks.filter((network) => ['BSC', 'ETH'].includes(network.name));
-  }
-
-  const result = networks.map((network) => {
+  return networks.map((network) => {
     return {
       chainId: network.chainId,
       name: network.name,
@@ -35,6 +28,4 @@ export const getNetworks = async () => {
       isTestNet: network.isTestNet,
     };
   });
-
-  return result;
 };

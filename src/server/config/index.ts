@@ -52,12 +52,7 @@ class ConfigDto {
   @Expose()
   @IsNumber()
   @IsOptional()
-  NEW_USER_DAYES_RANGE!: number;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  TWILIO_TEST_NUMBERS!: string;
+  NEW_USER_DAYS_RANGE!: number;
 
   @Expose()
   @IsString()
@@ -94,11 +89,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   PRIVATE_KEY_FOR_SIGN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  REACT_APP_ENVIRONMENT!: 'dev' | 'prod';
 
   @Expose()
   @IsString()

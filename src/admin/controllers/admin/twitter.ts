@@ -13,4 +13,9 @@ export class TwitterController extends Controller {
   public sendAllCompletedTasksToTwitterService() {
     return sendAllCompletedTasksToTwitterService();
   }
+
+  // @Get()
+  // public updateNegativeTweetIdValues() {
+  //   return updateNegativeTweetIdValues();
+  // }
 }

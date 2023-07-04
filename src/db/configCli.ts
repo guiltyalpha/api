@@ -8,5 +8,5 @@ module.exports = getConnectionOptions(
     port: parseInt(process.env.DB_PORT as string, 10),
     username: process.env.DB_USER as string,
   },
-  process.env.DB_HOST_MIGRATION,
+  process.env.DB_HOST,
 );

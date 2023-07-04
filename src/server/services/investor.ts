@@ -28,7 +28,7 @@ import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
 
-const { NEW_USER_DAYES_RANGE } = getConfig();
+const { NEW_USER_DAYS_RANGE } = getConfig();
 
 const $log = logger(__filename);
 
@@ -206,7 +206,7 @@ const isUsernameUnique = async (username: string) => {
 
 export const canBeReferral = (createdAt: Date) => {
   const investorCreatedWithDelay = new Date(
-    new Date(createdAt).getTime() + (NEW_USER_DAYES_RANGE || 7) * 24 * 60 * 1000,
+    new Date(createdAt).getTime() + (NEW_USER_DAYS_RANGE || 7) * 24 * 60 * 1000,
   );
   const today = new Date();
   // TODO: return referralInfo.referrals.length === 0 && !referralInfo.referrer;
