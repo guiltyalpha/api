@@ -11,6 +11,7 @@ import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 import { becomeReferral, validateReferralCode } from '../referral/referralProfile';
+import { questProgressModel } from '../../../db/models';
 
 const { FRONTEND_DOMAIN } = getConfig();
 
@@ -39,8 +40,9 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   if (emailEntryDto.referralCode) {
     const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
-    log.info(`check referral code`);
-    if (!isValidReferralCode) {
+    const isValidInviteCode = await questProgressModel.getByInviteCode(emailEntryDto.referralCode);
+
+    if (!isValidReferralCode && !isValidInviteCode) {
       throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
     }
   }
