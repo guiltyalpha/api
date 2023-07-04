@@ -68,6 +68,7 @@ export class TaskProgressModel {
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      completedAt: new Date(),
       json: requestBody,
       earnedPoints: loyaltyTask.points,
     });
