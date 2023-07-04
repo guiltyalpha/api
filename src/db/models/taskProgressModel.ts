@@ -31,7 +31,6 @@ export class TaskProgressModel {
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: body,
-      earnedAdditionalPoints: 0,
     });
   }
   async findOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
@@ -51,7 +50,6 @@ export class TaskProgressModel {
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [],
-      earnedAdditionalPoints: 0,
     });
   }
   async findOrCreateTaskProgressForCustomWebhook(investorId: number, loyaltyTask: LoyaltyTask, requestBody) {
@@ -72,7 +70,6 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: requestBody,
       earnedPoints: loyaltyTask.points,
-      earnedAdditionalPoints: 0,
     });
   }
   async updateOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) {
@@ -105,13 +102,12 @@ export class TaskProgressModel {
           ...requestBody,
           status: DailyStatus.Confirmed,
         });
-        taskProgress.earnedAdditionalPoints += subTask?.points || 0;
+        taskProgress.earnedPoints += subTask?.points || 0;
         taskProgress.completedAt = new Date();
       }
 
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
-        earnedAdditionalPoints: taskProgress.earnedAdditionalPoints,
         completedAt: taskProgress.completedAt ? taskProgress.completedAt : new Date(),
         earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
@@ -127,7 +123,7 @@ export class TaskProgressModel {
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
-      earnedAdditionalPoints: subTask?.points || 0,
+      earnedPoints: subTask?.points || 0,
     });
 
     return await newTaskProgress.completedAt;
