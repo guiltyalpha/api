@@ -28,6 +28,7 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
     const inviterQuestProgress = await becomeQuestInviter(validatedAddReferralDtoData.code, req['investorId']);
 
     const referralCode = getReferrerCode(inviterQuestProgress.investorId);
+    dataDogLogger.info(req, { inviterQuestProgress, referralCode, investorId: req['investorId'] });
     await becomeReferral(referralCode, req['investorId']);
 
     dataDogLogger.info(req, { response: { success: true } });
