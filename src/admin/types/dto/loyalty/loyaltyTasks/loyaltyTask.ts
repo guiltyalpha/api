@@ -262,10 +262,13 @@ export class UploadImageUploadTaskDTO extends UpdatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ImageUpload;
 }
 
-export class CreateInviteTaskDTO extends CreatingLoyaltyTaskDto {
+export class CreateInviteTaskDTO {
+  title!: string;
   description: string;
   type!: LoyaltyTaskType.Invite;
   scorePercentage: number;
+  languages?: Array<string>;
+  points?: number;
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}

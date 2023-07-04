@@ -2288,6 +2288,32 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"InviteTaskProgressBody": {
+				"properties": {
+					"inviteCode": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"inviteCount": {
+						"type": "number",
+						"format": "double"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"inviteCode",
+					"description",
+					"inviteCount",
+					"scorePercentage"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TaskProgressBody": {
 				"anyOf": [
 					{
@@ -2313,6 +2339,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/OnChainTaskProgressBody"
+					},
+					{
+						"$ref": "#/components/schemas/InviteTaskProgressBody"
 					}
 				]
 			},
@@ -5814,26 +5843,6 @@
 					"title": {
 						"type": "string"
 					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
 					"description": {
 						"type": "string"
 					},
@@ -5843,11 +5852,20 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"title",
-					"points",
 					"description",
 					"type",
 					"scorePercentage"
@@ -7365,26 +7383,6 @@
 					"title": {
 						"type": "string"
 					},
-					"points": {
-						"type": "number",
-						"format": "double"
-					},
-					"startAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"endAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
 					"description": {
 						"type": "string"
 					},
@@ -7394,11 +7392,20 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"title",
-					"points",
 					"description",
 					"type",
 					"scorePercentage"
