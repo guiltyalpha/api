@@ -133,6 +133,7 @@ const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTas
     chainId: (loyaltyTask.body as TokenTaskBody).chainId,
     wallet: wallet?.address as string,
     tokenAddress: (loyaltyTask.body as TokenTaskBody).address,
+    isNft: loyaltyTask.type === LoyaltyTaskType.NFT,
   });
 
   const onChainTask = new TaskProgress();
