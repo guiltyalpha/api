@@ -730,7 +730,7 @@ function addAQTokens(
   aqTokens: number,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): RewardTable[] {
-  if (rewardData.length == 0 || rewardData.reduce((acc, item) => acc + item.placeRewards.length, 0) === 0) {
+  if (rewardData.length == 0) {
     for (let i = 1; i < loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace; i++) {
       const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i, aqTokens);
       rewardData.push({ place: `${i}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
@@ -739,7 +739,9 @@ function addAQTokens(
     rewardData.forEach((reward) => {
       const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, parseInt(reward.place), aqTokens);
       if (aqCount > 0) {
-        reward.placeRewards += ` + ${aqCount}${constants.defaultAQtoken.symbol}`;
+        reward.placeRewards += !reward.placeRewards.length
+          ? `${aqCount}${constants.defaultAQtoken.symbol}`
+          : ` + ${aqCount}${constants.defaultAQtoken.symbol}`;
       }
     });
     if (loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace > rewardData.length) {
