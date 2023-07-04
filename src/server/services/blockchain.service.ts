@@ -4,7 +4,6 @@ import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
 import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
 import { Networks } from '../types/interfaces/common/blockchain.types';
-import { Interface, InterfaceAbi } from 'ethers';
 
 interface IBaseBlockchainParams {
   wallet: string;

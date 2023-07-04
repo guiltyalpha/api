@@ -875,7 +875,6 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "earnedPoints": {"dataType":"double","required":true},
-            "earnedAdditionalPoints": {"dataType":"double","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"double","required":true},
             "investor": {"ref":"Investor","required":true},

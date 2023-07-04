@@ -23,12 +23,6 @@ export class TaskProgress {
   })
   earnedPoints!: number;
 
-  @Column('numeric', {
-    unique: false,
-    default: 0,
-  })
-  earnedAdditionalPoints: number;
-
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   loyaltyProject!: LoyaltyProject;
