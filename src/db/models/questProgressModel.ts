@@ -162,13 +162,15 @@ export class QuestProgressModel {
       loyaltyProjectId: questProgressReferral.loyaltyProjectId,
     });
 
-    const inviterTaskProgress = await getRepository(TaskProgress).findOne({
-      where: {
-        investorId: questProgressReferral.questInviterInvestorId,
+    const inviterTaskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoin('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where('taskProgress.investorId = :investorId', { investorId: questProgressReferral.questInviterInvestorId })
+      .andWhere('taskProgress.loyaltyProjectId = :loyaltyProjectId', {
         loyaltyProjectId: questProgressReferral.loyaltyProjectId,
-        type: 'invite',
-      },
-    });
+      })
+      .andWhere('loyaltyTask.type = :type', { type: 'invite' })
+      .getOne();
 
     if (!inviterQuestProgress || !inviterTaskProgress) {
       return;
