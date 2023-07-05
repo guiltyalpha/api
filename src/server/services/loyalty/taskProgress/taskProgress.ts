@@ -115,6 +115,7 @@ export const saveTaskProgress = async (
       const code = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 7)();
       const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investor.id, loyaltyTask, {
         inviteCode: code,
+        invitedInvestorIds: [],
         ...loyaltyTask.body,
       });
       return taskProgress;
