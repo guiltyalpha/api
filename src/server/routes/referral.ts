@@ -3,13 +3,9 @@ import { Router } from 'express';
 import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { AddReferralDto } from '../types/dto/ReferralDto';
-import {
-  becomeQuestInviter,
-  becomeReferral,
-  getReferralProfile,
-  getReferrerCode,
-} from '../services/referral/referralProfile';
+import { becomeReferral, getReferralProfile } from '../services/referral/referralProfile';
 import { Logger } from '../helpers/dataDogLogger';
+import { taskProgressModel } from '../../db/models';
 const dataDogLogger = new Logger();
 
 export const referral = Router();
@@ -30,10 +26,13 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
 referral.post('/questReferral', authMiddleware, async (req, res, next) => {
   try {
     const validatedAddReferralDtoData = await bodyValidator(AddReferralDto, req.body);
-    const inviterQuestProgress = await becomeQuestInviter(validatedAddReferralDtoData.code, req['investorId']);
+    const inviterTaskProgress = await taskProgressModel.addInvitedInvestor(
+      validatedAddReferralDtoData.code,
+      req['investorId'],
+    );
 
-    const referralProfile = await getReferralProfile(inviterQuestProgress.investorId);
-    dataDogLogger.info(req, { inviterQuestProgress, referralProfile, investorId: req['investorId'] });
+    const referralProfile = await getReferralProfile(inviterTaskProgress.investorId);
+    dataDogLogger.info(req, { inviterTaskProgress, referralProfile, investorId: req['investorId'] });
     await becomeReferral(referralProfile.referralCode, req['investorId']);
 
     dataDogLogger.info(req, { response: { success: true } });
