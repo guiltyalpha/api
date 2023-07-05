@@ -1,9 +1,7 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
-import { investorLevelsRuleModel, questProgressModel, taskProgressModel } from '../../../db/models';
+import { investorLevelsRuleModel } from '../../../db/models';
 import { logger } from '../logger';
-import { getQuestProgress } from '../loyalty/questProgress';
-import { QuestProgress } from '../../../db/entity';
 
 const config = getConfig();
 const $log = logger(__filename);

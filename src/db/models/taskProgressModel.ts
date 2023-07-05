@@ -364,7 +364,7 @@ export class TaskProgressModel {
       return undefined;
     }
 
-    const json = taskProgress!.json as InviteTaskProgressBody;
+    const json = taskProgress.json as InviteTaskProgressBody;
     const invitedInvestorIds =
       json.invitedInvestorIds && json.invitedInvestorIds.length > 0 ? json.invitedInvestorIds : [];
 

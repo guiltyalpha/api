@@ -10,8 +10,8 @@ import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { googleUserModel } from '../../../db/models/googleUserModel';
-import { becomeReferral, validateReferralCode } from '../referral/referralProfile';
-import { questProgressModel, taskProgressModel } from '../../../db/models';
+import { validateReferralCode } from '../referral/referralProfile';
+import { taskProgressModel } from '../../../db/models';
 
 const { FRONTEND_DOMAIN } = getConfig();
 

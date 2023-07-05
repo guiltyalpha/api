@@ -138,7 +138,6 @@ export class QuestProgressModel {
 
   async update(questProgress: QuestProgress) {
     const result = await getRepository(QuestProgress).save(questProgress);
-    // await questProgressModel.updateInviterQuest(result);
     return result;
   }
 
