@@ -41,14 +41,6 @@ export class QuestProgressModel {
     });
   }
 
-  getByInviteCode(questInvitationCode: string) {
-    return getRepository(QuestProgress).findOne({
-      where: {
-        questInvitationCode,
-      },
-    });
-  }
-
   getByProjectIdWithInvestorAndOrder(loyaltyProjectId: number) {
     return getRepository(QuestProgress).find({
       where: {
@@ -146,7 +138,6 @@ export class QuestProgressModel {
 
   async update(questProgress: QuestProgress) {
     const result = await getRepository(QuestProgress).save(questProgress);
-    await questProgressModel.updateInviterQuest(result);
     return result;
   }
 

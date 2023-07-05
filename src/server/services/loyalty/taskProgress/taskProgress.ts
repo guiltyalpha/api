@@ -8,6 +8,7 @@ import { saveImage } from '../../image';
 import { ImageMimeType } from '../../../types/interfaces/image';
 import { customAlphabet } from 'nanoid';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
+import { InviteTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/inviteTask.types';
 
 export const saveTaskProgress = async (
   investor: Investor,
@@ -111,14 +112,10 @@ export const saveTaskProgress = async (
       return taskProgress;
     }
     case LoyaltyTaskType.Invite: {
-      const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
       const code = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 7)();
-      questProgress.questInvitationCode = code;
-      questProgress.lastCompletedAt = new Date(Date.now());
-      await questProgressModel.update(questProgress);
       const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investor.id, loyaltyTask, {
         inviteCode: code,
-        inviteCount: 0,
+        invitedInvestorIds: [],
         ...loyaltyTask.body,
       });
       return taskProgress;
@@ -155,4 +152,20 @@ export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTa
   return {
     isValid: true,
   };
+};
+
+export const addInvitePointsForInviter = async (investorId: number, loyaltyTask: LoyaltyTask): Promise<any> => {
+  const inviterTaskProgress = await taskProgressModel.getInviterTaskProgressByInvestorId(
+    investorId,
+    Number(loyaltyTask.loyaltyProjectId),
+  );
+  if (!inviterTaskProgress) {
+    return false;
+  }
+
+  const json = inviterTaskProgress.json as InviteTaskProgressBody;
+  inviterTaskProgress.earnedPoints += parseFloat(((+loyaltyTask.points / 100) * +json.scorePercentage).toFixed(2));
+  taskProgressModel.save([inviterTaskProgress]);
+
+  return true;
 };

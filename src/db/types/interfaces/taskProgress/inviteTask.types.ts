@@ -3,4 +3,5 @@ export interface InviteTaskProgressBody {
   description: string;
   inviteCount: number;
   scorePercentage: number;
+  invitedInvestorIds: number[];
 }

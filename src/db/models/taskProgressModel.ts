@@ -7,6 +7,7 @@ import { Repository } from 'typeorm/repository/Repository';
 import { QuizProgressBody, QuizTypesStatus } from '../types/interfaces/taskProgress/quiz.types';
 import { TwitterTaskProgressBody } from '../types/interfaces/taskProgress/twitterUnlimited.types';
 import { questProgressModel } from './questProgressModel';
+import { InviteTaskProgressBody } from '../types/interfaces/taskProgress/inviteTask.types';
 
 export interface IUpdateOrCreateQuizTaskProgress {
   taskProgress: TaskProgress;
@@ -330,6 +331,56 @@ export class TaskProgressModel {
     relations?: string[],
   ) {
     return getRepository(TaskProgress).count({ where: conditions, relations });
+  }
+
+  async getByInviteCode(inviteCode: string) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where("json->>'inviteCode' = :inviteCode", { inviteCode })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async getInviterTaskProgressByInvestorId(investorId: number, loyaltyProjectId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where('taskProgress.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
+      .andWhere(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
+        invitedInvestorId: JSON.stringify([investorId]),
+      })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async addInvitedInvestor(inviterInviteCode: string, invitedInvestorId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where("json->>'inviteCode' = :inviterInviteCode", { inviterInviteCode })
+      .getOne();
+
+    if (!taskProgress) {
+      return undefined;
+    }
+
+    const json = taskProgress.json as InviteTaskProgressBody;
+    const invitedInvestorIds =
+      json.invitedInvestorIds && json.invitedInvestorIds.length > 0 ? json.invitedInvestorIds : [];
+
+    if (!invitedInvestorIds.includes(invitedInvestorId)) {
+      invitedInvestorIds.push(invitedInvestorId);
+    }
+
+    const result = await getRepository(TaskProgress)
+      .createQueryBuilder()
+      .update(TaskProgress)
+      .where('id = :id', { id: taskProgress.id })
+      .set({ json: { ...json, ...{ invitedInvestorIds } } })
+      .returning('*')
+      .execute();
+
+    return result.raw[0];
   }
 }
 
