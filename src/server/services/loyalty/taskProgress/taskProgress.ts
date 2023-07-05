@@ -154,7 +154,10 @@ export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTa
 };
 
 export const addInvitePointsForInviter = async (investorId: number, loyaltyTask: LoyaltyTask): Promise<any> => {
-  const inviterTaskProgress = await taskProgressModel.getInviterTaskProgressByInvestorId(investorId);
+  const inviterTaskProgress = await taskProgressModel.getInviterTaskProgressByInvestorId(
+    investorId,
+    Number(loyaltyTask.loyaltyProjectId),
+  );
   if (!inviterTaskProgress) {
     return false;
   }

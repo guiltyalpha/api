@@ -342,12 +342,13 @@ export class TaskProgressModel {
     return taskProgress;
   }
 
-  async getInviterTaskProgressByInvestorId(investorId: number) {
+  async getInviterTaskProgressByInvestorId(investorId: number, loyaltyProjectId: number) {
     const taskProgress = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
       .where(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
         invitedInvestorId: JSON.stringify([investorId]),
       })
+      .andWhere('loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
       .getOne();
 
     return taskProgress;
