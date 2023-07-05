@@ -1,4 +1,4 @@
-import { questProgressModel } from '../../../db/models';
+import { questProgressModel, taskProgressModel } from '../../../db/models';
 import { logger } from '../logger';
 
 const log = logger(__filename);
@@ -11,16 +11,14 @@ export const writeCreatingDate = async () => {
     log.info(`handle ${index + 1}/${questProgresses.length}`);
     let createdDate = questProgress.createdDate;
 
-    questProgress.questCompletedTasks?.forEach((questCompletedTask) => {
-      if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
+    const questCompletedTwitterUnlimitedTasks = await taskProgressModel.getByConditionsWithRelations({
+      investorId: questProgress.investorId,
+      loyaltyProjectId: questProgress.loyaltyProjectId,
     });
 
-    questProgress.questCompletedFulfilledTasks?.forEach((questCompletedTask) => {
-      if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
-    });
-
-    questProgress.questCompletedTwitterUnlimitedTasks?.forEach((questCompletedTask) => {
-      if (questCompletedTask.completedAt < createdDate) createdDate = questCompletedTask.completedAt;
+    questCompletedTwitterUnlimitedTasks.forEach((questCompletedTask) => {
+      if ((questCompletedTask.completedAt || questCompletedTask.createdDate) < createdDate)
+        createdDate = questCompletedTask.completedAt || questCompletedTask.createdDate;
     });
 
     if (createdDate !== questProgress.createdDate) {

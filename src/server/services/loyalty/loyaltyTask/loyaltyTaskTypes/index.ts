@@ -1,7 +1,5 @@
-import { isFulfilledLoyaltyTask } from './fulfilledLoyaltyTask';
-import { isFollowTwitterLoyaltyTask } from './followTwitterLoyaltyTask';
+import { isQuizLoyaltyTask } from './quizLoyaltyTask';
 import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
-import { isMultipleSuggestionLoyaltyTask } from './multipleSuggestionLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
@@ -27,8 +25,8 @@ import { walletUserModel } from '../../../../../db/models';
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      status = await isFulfilledLoyaltyTask(investorId, loyaltyTask);
+    case LoyaltyTaskType.Quiz:
+      status = await isQuizLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.VisitLink:
     case LoyaltyTaskType.Medium:
@@ -40,9 +38,6 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       break;
     case LoyaltyTaskType.Suggestion:
       status = await isSuggestionLoyaltyTask(requestedBody);
-      break;
-    case LoyaltyTaskType.MultipleSuggestion:
-      status = await isMultipleSuggestionLoyaltyTask(investorId, loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.Email:
       status = isEmailLoyaltyTask(requestedBody);
@@ -119,6 +114,10 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       break;
     }
     case LoyaltyTaskType.ImageUpload: {
+      status = true;
+      break;
+    }
+    case LoyaltyTaskType.Invite: {
       status = true;
       break;
     }

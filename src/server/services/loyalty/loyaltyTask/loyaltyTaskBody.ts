@@ -1,25 +1,11 @@
 import crypto from 'crypto';
 
-import {
-  LoyaltyTask,
-  QuestCompletedOnChainTasks,
-  QuestCompletedTasks,
-  QuestCompletedTwitterUnlimitedTasks,
-  QuestProgress,
-  Suggestion,
-  TaskProgress,
-} from '../../../../db/entity';
+import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import { getConfig } from '../../../config';
-import {
-  AdditionalProgram,
-  LoyaltyTaskBody,
-  SuggestionStatus,
-  LoyaltyTaskType,
-} from '../../../types/interfaces/loyalty';
+import { AdditionalProgram, LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
-  MultipleSuggestionLoyaltyTaskBody,
   NFTTaskBody,
   PartnerLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
@@ -28,66 +14,59 @@ import {
   DailyTask,
 } from '../../../types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
-import { getCompletedTaskFromQuestProgress } from '../loyaltyProjectProgress';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import {
-  OpenQuizProgressBody,
-  OpenQuizTypesStatus,
-} from '../../../types/interfaces/loyalty/taskProgress/taskProgress.types';
 import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/imageUploadTask.types';
+import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/suggestion.types';
+import { QuizProgressBody, QuizTypesStatus } from '../../../../db/types/interfaces/taskProgress/quiz.types';
+import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
+import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
+import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 
 const config = getConfig();
 
 export const loyaltyTaskBodyMapper = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
-  questProgressByInvestor: QuestProgress | undefined,
-  taskProgress?: TaskProgress | undefined,
+  taskProgress?: TaskProgress,
 ) => {
-  const completedTask = getCompletedTaskFromQuestProgress(loyaltyTask, questProgressByInvestor);
-
   switch (loyaltyTask.type) {
-    case LoyaltyTaskType.Fulfilled:
-      return fulfilledTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+    case LoyaltyTaskType.Quiz:
+      return quizTaskBody(loyaltyTask.body, taskProgress);
     case LoyaltyTaskType.Suggestion:
-      return suggestionTaskBody(loyaltyTask.body, completedTask as Suggestion);
-    case LoyaltyTaskType.MultipleSuggestion:
-      return multipleSuggestionTaskBody(loyaltyTask, completedTask as Suggestion[]);
+      return suggestionTaskBody(loyaltyTask.body, taskProgress);
     case LoyaltyTaskType.Email:
-      return emailTaskBody(loyaltyTask.body, completedTask as Suggestion);
+      return emailTaskBody(loyaltyTask.body, taskProgress);
     case LoyaltyTaskType.ReferralLink:
-      return referralLinkTaskBody(loyaltyTask, investorId, completedTask as QuestCompletedTasks);
+      return referralLinkTaskBody(loyaltyTask, investorId, taskProgress);
     case LoyaltyTaskType.MentionTwitter:
-      return mentionTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
+      return mentionTwitterTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return reTweetQuoteTwitterTaskBody(loyaltyTask, completedTask as QuestCompletedTwitterUnlimitedTasks);
+      return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.Partner:
-      return partnerTaskBody(loyaltyTask, completedTask as QuestCompletedTasks);
+      return partnerTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.Token:
-      return baseTokenTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
+      return baseTokenTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.NFT:
-      return baseTokenTaskBody(
-        loyaltyTask,
-        completedTask as QuestCompletedOnChainTasks,
-        (loyaltyTask.body as NFTTaskBody).standard,
-      );
+      return baseTokenTaskBody(loyaltyTask, taskProgress as TaskProgress, (loyaltyTask.body as NFTTaskBody).standard);
     case LoyaltyTaskType.BlockchainUser:
     case LoyaltyTaskType.ValueHolder:
     case LoyaltyTaskType.NativeHolder:
-      return onChainTaskBody(loyaltyTask, completedTask as QuestCompletedOnChainTasks);
+      return onChainTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.Daily:
       return dailyTaskBody(loyaltyTask, taskProgress as TaskProgress);
     case LoyaltyTaskType.ImageUpload:
       return imageUploadTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+    case LoyaltyTaskType.Invite:
+      return inviteTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     default:
-      return defaultTaskBody(loyaltyTask.body, completedTask as QuestCompletedTasks);
+      return defaultTaskBody(loyaltyTask.body, taskProgress);
   }
 };
 
-const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+const quizTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
   if (taskProgress && taskProgress.json) {
-    const answer = (taskProgress.json as OpenQuizProgressBody[]).find(
-      (aAnswer) => aAnswer.status === OpenQuizTypesStatus.COMPLETED,
+    const answer = (taskProgress.json as QuizProgressBody[]).find(
+      (aAnswer) => aAnswer.status === QuizTypesStatus.COMPLETED,
     );
 
     if (answer)
@@ -97,7 +76,7 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) =>
         description: body.description,
       };
 
-    if ((taskProgress.json as OpenQuizProgressBody[]).length)
+    if ((taskProgress.json as QuizProgressBody[]).length)
       return {
         description: body.description,
         answer: '-',
@@ -109,68 +88,44 @@ const fulfilledTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) =>
   };
 };
 
-const suggestionTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggestion | undefined) => {
-  if (!completedTask) {
+const suggestionTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
+  if (!taskProgress) {
     return {
       description: body.description,
     };
   }
 
+  const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
+
   return {
     description: body.description,
-    email: completedTask.email,
-    suggestionDescription: completedTask.description,
-    completedAt: completedTask.createdAt,
+    email: jsonBody.email,
+    suggestionDescription: jsonBody.description,
+    completedAt: taskProgress.createdDate,
   };
 };
 
-const multipleSuggestionTaskBody = async (loyaltyTask: LoyaltyTask, suggestions: Suggestion[] | undefined) => {
-  const loyaltyTaskBody = loyaltyTask.body as MultipleSuggestionLoyaltyTaskBody;
-  if (!suggestions)
-    return {
-      attempts: loyaltyTaskBody.attempts,
-      description: loyaltyTaskBody.description,
-    };
-
-  const confirmedList = suggestions.filter((aSuggestion) => aSuggestion.status === SuggestionStatus.Confirmed);
-
-  return {
-    attempts: loyaltyTaskBody.attempts,
-    totalEarned: loyaltyTask.points + confirmedList.length * loyaltyTaskBody.pointsPerConfirmed,
-    description: loyaltyTaskBody.description,
-    suggestions: suggestions.map((aSuggestion) => {
-      return {
-        status: aSuggestion.status,
-        email: aSuggestion.email,
-        description: aSuggestion.description,
-      };
-    }),
-  };
-};
-
-const emailTaskBody = async (body: LoyaltyTaskBody, completedTask: Suggestion | undefined) => {
-  if (!completedTask) {
+const emailTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
+  if (!taskProgress) {
     return {
       description: body.description,
     };
   }
 
+  const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
+
   return {
     description: body.description,
-    email: completedTask.email,
-    completedAt: completedTask.createdAt,
+    email: jsonBody.email,
+    completedAt: taskProgress.createdDate,
   };
 };
 
-const referralLinkTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  investorId: number | undefined,
-  completedTask: QuestCompletedTasks | undefined,
-) => {
-  if (completedTask)
+const referralLinkTaskBody = (loyaltyTask: LoyaltyTask, investorId?: number, taskProgress?: TaskProgress) => {
+  if (taskProgress)
     return {
       description: loyaltyTask.body.description,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt || taskProgress.createdDate,
     };
 
   return {
@@ -181,18 +136,15 @@ const referralLinkTaskBody = (
   };
 };
 
-const mentionTwitterTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
-) => {
+const mentionTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as MentionTwitterLoyaltyTaskBody;
-  if (completedTask)
+  if (taskProgress)
     return {
       description: loyaltyTaskBody.description,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt,
       mentionUserName: loyaltyTaskBody.mentionUserName,
-      taskCompletedTweetId: completedTask.tweetId,
-      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
+      taskCompletedTweetId: (taskProgress.json as TwitterTaskProgressBody).tweetId,
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, taskProgress),
     };
   return {
     description: loyaltyTaskBody.description,
@@ -200,18 +152,15 @@ const mentionTwitterTaskBody = (
     mentionUserName: loyaltyTaskBody.mentionUserName,
   };
 };
-const reTweetQuoteTwitterTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
-) => {
+const reTweetQuoteTwitterTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody;
-  if (completedTask)
+  if (taskProgress)
     return {
       tweetId: loyaltyTaskBody.tweetId,
       description: loyaltyTask.body.description,
-      completedAt: completedTask.completedAt,
-      taskCompletedTweetId: completedTask.tweetId,
-      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, completedTask),
+      completedAt: taskProgress.completedAt,
+      taskCompletedTweetId: (taskProgress.json as TwitterTaskProgressBody).tweetId,
+      additionalProgram: getAdditionalProgramBodyResponse(loyaltyTaskBody.additionalProgram, taskProgress),
     };
   return {
     tweetId: loyaltyTaskBody.tweetId,
@@ -222,25 +171,27 @@ const reTweetQuoteTwitterTaskBody = (
 
 const getAdditionalProgramBodyResponse = (
   taskAdditionalProgram: AdditionalProgram | null,
-  completedTask: QuestCompletedTwitterUnlimitedTasks | undefined,
+  taskProgress?: TaskProgress,
 ) => {
-  if (!taskAdditionalProgram || !completedTask) return false;
+  if (!taskAdditionalProgram || !taskProgress) return false;
+
+  const jsonBody = taskProgress.json as TwitterTaskProgressBody;
 
   return {
-    additionalProgramEndAt: completedTask.unlimitedEndAt,
-    likes: completedTask.unlimitedLikesCount,
-    reTweets: completedTask.unlimitedReTweetsCount,
-    totalEarned: completedTask.unlimitedEarnedPoints,
+    additionalProgramEndAt: jsonBody.unlimitedEndAt,
+    likes: jsonBody.unlimitedLikesCount,
+    reTweets: jsonBody.unlimitedReTweetsCount,
+    totalEarned: jsonBody.unlimitedEarnedPoints,
     individualDuration: !!taskAdditionalProgram.individualDuration,
   };
 };
 
-const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompletedTasks | undefined) => {
+const partnerTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
-  if (completedTask)
+  if (taskProgress)
     return {
       description: loyaltyTaskBody.description,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt || taskProgress.createdDate,
     };
   return {
     description: loyaltyTaskBody.description,
@@ -248,44 +199,44 @@ const partnerTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompleted
   };
 };
 
-const baseTokenTaskBody = (
-  loyaltyTask: LoyaltyTask,
-  completedTask: QuestCompletedOnChainTasks | undefined,
-  standard?: NFTTypes | undefined,
-) => {
+const baseTokenTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress, standard?: NFTTypes | undefined) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
   const body: TokenTaskBody & { standard?: NFTTypes } = { ...loyaltyTaskBody };
 
   if (standard) body.standard = standard;
 
-  if (!completedTask) return body;
+  if (!taskProgress) return body;
+
+  const jsonBody = taskProgress.json as OnChainTaskProgressBody;
 
   return {
     ...body,
-    wallet: completedTask.wallet,
-    amount: completedTask.amount,
+    wallet: jsonBody.wallet,
+    amount: jsonBody.amount,
   };
 };
 
-const defaultTaskBody = (body, completedTask: QuestCompletedTasks | undefined) => {
-  if (completedTask)
+const defaultTaskBody = (body, taskProgress?: TaskProgress) => {
+  if (taskProgress)
     return {
       ...body,
-      completedAt: completedTask.completedAt,
+      completedAt: taskProgress.completedAt || taskProgress.createdDate,
     };
   return body;
 };
 
-const onChainTaskBody = (loyaltyTask: LoyaltyTask, completedTask: QuestCompletedOnChainTasks | undefined) => {
+const onChainTaskBody = (loyaltyTask: LoyaltyTask, taskProgress?: TaskProgress) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody | NFTTaskBody;
   const body = { ...loyaltyTaskBody };
 
-  if (!completedTask) return body;
+  if (!taskProgress) return body;
+
+  const jsonBody = taskProgress.json as OnChainTaskProgressBody;
 
   return {
     ...body,
-    wallet: completedTask.wallet,
-    amount: completedTask.amount,
+    wallet: jsonBody.wallet,
+    amount: jsonBody.amount,
   };
 };
 
@@ -346,7 +297,7 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
   return body;
 };
 
-export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskProgress) => {
+export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
   if (taskProgress && taskProgress.json) {
     const answer = (taskProgress.json as ImageUploadTaskProgressBody).imgSrc;
     if (answer)
@@ -360,6 +311,20 @@ export const imageUploadTaskBody = (body: LoyaltyTaskBody, taskProgress: TaskPro
   return {
     description: body.description,
   };
+};
+
+export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
+  if (taskProgress) {
+    const jsonBody = taskProgress.json as InviteTaskBody;
+    return {
+      ...body,
+      inviteCode: jsonBody.inviteCode,
+      inviteCount: jsonBody.inviteCount,
+      totalEarned: taskProgress.earnedPoints,
+    };
+  }
+
+  return { ...body };
 };
 
 export const getStatusOfSubTask = (subTask: DailyTask) =>

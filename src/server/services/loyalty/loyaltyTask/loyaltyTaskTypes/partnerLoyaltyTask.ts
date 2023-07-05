@@ -1,4 +1,5 @@
 import { LoyaltyTask } from '../../../../../db/entity';
+import { taskProgressModel } from '../../../../../db/models';
 import { questProgressModel } from '../../../../../db/models/questProgressModel';
 import { PartnerTask } from '../../../../types/interfaces/loyalty';
 import { PartnerLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
@@ -14,13 +15,15 @@ const isCompletedPartnerTasks = async (investorId: number, partnerTask: PartnerT
   const questProgress = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
     investorId,
     partnerTask.projectId,
-    ['questCompletedTasks', 'questCompletedFulfilledTasks', 'questCompletedTwitterUnlimitedTasks'],
+    [],
   );
 
-  const countOfCompletedTasks =
-    (questProgress?.questCompletedTasks?.length || 0) +
-    (questProgress?.questCompletedFulfilledTasks?.length || 0) +
-    (questProgress?.questCompletedTwitterUnlimitedTasks?.length || 0);
+  if (!questProgress) return 0 >= partnerTask.tasksCount;
+
+  const countOfCompletedTasks = await taskProgressModel.getCount({
+    investorId: questProgress.investorId,
+    loyaltyProjectId: questProgress.loyaltyProjectId,
+  });
 
   return countOfCompletedTasks >= partnerTask.tasksCount;
 };

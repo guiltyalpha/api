@@ -2,7 +2,7 @@ import 'jest';
 import request from 'supertest';
 
 import { admin } from '../../../src/admin/app';
-import { generateToken } from '../../../src/shared/services/generateToken';
+import { generateToken } from '../../helpers/generateToken';
 import { ShortLink } from '../../../src/db/entity/ShortLink';
 import { loginCredentials } from '../../assets/login';
 import { createShortLink, failedCreateShortLink, updateShortLink } from '../../assets/shortLink';

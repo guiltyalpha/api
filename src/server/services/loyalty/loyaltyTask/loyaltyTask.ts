@@ -38,7 +38,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         redirectLink: data.redirectLink,
         description: data.description || null,
       };
-    case LoyaltyTaskType.Fulfilled:
+    case LoyaltyTaskType.Quiz:
       return {
         description: data.description,
         answers: Array.isArray(data.answers) ? data.answers : data.answers.split(','),
@@ -79,12 +79,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.CustomWebhook:
       return {
         description: data.description,
-      };
-    case LoyaltyTaskType.MultipleSuggestion:
-      return {
-        description: data.description,
-        attempts: data.attempts,
-        pointsPerConfirmed: data.pointsPerConfirmed,
       };
     case LoyaltyTaskType.JoinDiscord:
       return {
@@ -184,6 +178,10 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
       };
+    case LoyaltyTaskType.Invite:
+      return {
+        description: data.description,
+      };
   }
 };
 
@@ -225,6 +223,9 @@ export const createLoyaltyTask = async (
     createTaskDto.partnerTask.projectLink = partnerLoyaltyProject.linkTitle;
   }
   if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
+    createTaskDto.points = 0;
+  }
+  if (createTaskDto.type === LoyaltyTaskType.Invite) {
     createTaskDto.points = 0;
   }
 

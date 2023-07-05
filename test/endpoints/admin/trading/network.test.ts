@@ -2,7 +2,7 @@ import 'jest';
 import request from 'supertest';
 
 import { admin } from '../../../../src/admin/app';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { Network } from '../../../../src/db/entity/Network';
 import { loginCredentials } from '../../../assets/login';
 import { createNetwork, failedCreateNetwork, updateNetwork } from '../../../assets/network';

@@ -1,6 +1,6 @@
 import {
   CreateCompletedOnboardingLoyaltyTaskDto,
-  CreateFulfilledLoyaltyTaskDto,
+  CreateQuizLoyaltyTaskDto,
   CreateNFTLoyaltyTaskDto,
   CreatePartnerLoyaltyTaskDto,
   CreateReferralLinkLoyaltyTaskDto,
@@ -9,7 +9,7 @@ import {
   CreateVisitLinkLoyaltyTaskDto,
   CreateWatchVideoLoyaltyTaskDto,
   UpdateCompletedOnboardingLoyaltyTaskDto,
-  UpdateFulfilledLoyaltyTaskDto,
+  UpdateQuizLoyaltyTaskDto,
   UpdateNFTLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,
   UpdateReferralLinkLoyaltyTaskDto,
@@ -29,6 +29,8 @@ import {
   UpdateDEXLiquidityProviderTaskDTO,
   CreateImageUploadTaskDTO,
   UploadImageUploadTaskDTO,
+  CreateInviteTaskDTO,
+  UpdateInviteTaskDTO,
 } from './loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
@@ -54,10 +56,8 @@ import {
 } from './loyaltyTasks/socialTasks';
 import {
   CreateEmailLoyaltyTaskDto,
-  CreateMultipleSuggestionLoyaltyTaskDto,
   CreateSuggestionLoyaltyTaskDto,
   UpdateEmailLoyaltyTaskDto,
-  UpdateMultipleSuggestionLoyaltyTaskDto,
   UpdateSuggestionLoyaltyTaskDto,
 } from './loyaltyTasks/suggestions';
 
@@ -67,12 +67,11 @@ export type CreateLoyaltyTaskDto =
   | CreateCompletedOnboardingLoyaltyTaskDto
   | CreateEmailLoyaltyTaskDto
   | CreateFollowTwitterLoyaltyTaskDto
-  | CreateFulfilledLoyaltyTaskDto
+  | CreateQuizLoyaltyTaskDto
   | CreateJoinDiscordLoyaltyTaskDto
   | CreateJoinTelegramLoyaltyTaskDto
   | CreateMediumLoyaltyTaskDto
   | CreateMentionTwitterLoyaltyTaskDto
-  | CreateMultipleSuggestionLoyaltyTaskDto
   | CreateNativeHolderLoyaltyTaskDto
   | CreateNFTLoyaltyTaskDto
   | CreatePartnerLoyaltyTaskDto
@@ -89,7 +88,8 @@ export type CreateLoyaltyTaskDto =
   | CreateWatchVideoLoyaltyTaskDto
   | CreateDailyTasksDto
   | CreateDEXLiquidityProviderTaskDTO
-  | CreateImageUploadTaskDTO;
+  | CreateImageUploadTaskDTO
+  | CreateInviteTaskDTO;
 
 export type UpdateLoyaltyTaskDto =
   | UpdateBlockchainUserLoyaltyTaskDto
@@ -97,12 +97,11 @@ export type UpdateLoyaltyTaskDto =
   | UpdateCompletedOnboardingLoyaltyTaskDto
   | UpdateEmailLoyaltyTaskDto
   | UpdateFollowTwitterLoyaltyTaskDto
-  | UpdateFulfilledLoyaltyTaskDto
+  | UpdateQuizLoyaltyTaskDto
   | UpdateJoinDiscordLoyaltyTaskDto
   | UpdateJoinTelegramLoyaltyTaskDto
   | UpdateMediumLoyaltyTaskDto
   | UpdateMentionTwitterLoyaltyTaskDto
-  | UpdateMultipleSuggestionLoyaltyTaskDto
   | UpdateNativeHolderLoyaltyTaskDto
   | UpdateNFTLoyaltyTaskDto
   | UpdatePartnerLoyaltyTaskDto
@@ -119,7 +118,8 @@ export type UpdateLoyaltyTaskDto =
   | UpdateWatchVideoLoyaltyTaskDto
   | UpdateDEXLiquidityProviderTaskDTO
   | UpdateDailyTasksDto
-  | UploadImageUploadTaskDTO;
+  | UploadImageUploadTaskDTO
+  | UpdateInviteTaskDTO;
 
 export const UpdateLoyaltyTaskDtoTypes = [
   UpdateBlockchainUserLoyaltyTaskDto,
@@ -127,12 +127,11 @@ export const UpdateLoyaltyTaskDtoTypes = [
   UpdateCompletedOnboardingLoyaltyTaskDto,
   UpdateEmailLoyaltyTaskDto,
   UpdateFollowTwitterLoyaltyTaskDto,
-  UpdateFulfilledLoyaltyTaskDto,
+  UpdateQuizLoyaltyTaskDto,
   UpdateJoinDiscordLoyaltyTaskDto,
   UpdateJoinTelegramLoyaltyTaskDto,
   UpdateMediumLoyaltyTaskDto,
   UpdateMentionTwitterLoyaltyTaskDto,
-  UpdateMultipleSuggestionLoyaltyTaskDto,
   UpdateNativeHolderLoyaltyTaskDto,
   UpdateNFTLoyaltyTaskDto,
   UpdatePartnerLoyaltyTaskDto,

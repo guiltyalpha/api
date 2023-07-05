@@ -11,6 +11,7 @@ import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 import { becomeReferral, validateReferralCode } from '../referral/referralProfile';
+import { questProgressModel } from '../../../db/models';
 
 const { FRONTEND_DOMAIN } = getConfig();
 
@@ -37,10 +38,10 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   log.info(`create new account via email, emailUserId: ${emailUser.id}`);
 
+  const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
+  const isValidInviteCode = await questProgressModel.getByInviteCode(emailEntryDto.referralCode);
   if (emailEntryDto.referralCode) {
-    const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
-    log.info(`check referral code`);
-    if (!isValidReferralCode) {
+    if (!isValidReferralCode && !isValidInviteCode) {
       throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
     }
   }
@@ -54,6 +55,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
       FRONTEND_DOMAIN,
       emailEntryDto.referralCode,
       emailEntryDto.redirect,
+      isValidReferralCode,
     );
     return {
       flow: 'create',
@@ -94,14 +96,6 @@ export const registrationEmailConfirmEntryService = async (emailVerificationDto:
   if (emailUser && !emailUser.confirmed) {
     const investor = await createInvestor();
     log.info(`create investor and referral profile  ${investor.id}`);
-
-    if (emailVerificationDto.referralCode) {
-      const referral = await becomeReferral(emailVerificationDto.referralCode, String(investor.id));
-      log.info(`join referral profile to referrer ${investor.id}`);
-      if (referral.message !== 'Referral was successfully joined') {
-        throw new BadRequestError({ errorCode: 400, message: referral });
-      }
-    }
 
     emailUser.confirmed = true;
     emailUser.investor = investor;

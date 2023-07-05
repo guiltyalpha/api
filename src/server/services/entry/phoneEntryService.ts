@@ -15,6 +15,7 @@ import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { phoneHider } from '../../helpers';
 import { becomeReferral, validateReferralCode } from '../referral/referralProfile';
+import { questProgressModel } from '../../../db/models';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
@@ -35,8 +36,10 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   log.info(`send verification code to phoneUserId: ${phoneUser.id}`);
   if (phoneEntryDto.referralCode) {
     const isValidReferralCode = await validateReferralCode(phoneEntryDto.referralCode);
+    const isValidInviteCode = await questProgressModel.getByInviteCode(phoneEntryDto.referralCode);
+
     log.info(`check referral code`);
-    if (!isValidReferralCode) {
+    if (!isValidReferralCode && !isValidInviteCode) {
       throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
     }
   }
@@ -68,14 +71,6 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
 
     const investor = await createInvestor();
     log.info(`create investor and referral profile  ${investor.id}`);
-
-    if (phoneVerificationDto.referralCode) {
-      const referral = await becomeReferral(phoneVerificationDto.referralCode, String(investor.id));
-      log.info(`join referral profile to referrer ${investor.id}`);
-      if (referral.message !== 'Referral was successfully joined') {
-        throw new BadRequestError({ errorCode: 400, message: referral });
-      }
-    }
 
     phoneUser.confirmed = true;
     phoneUser.investor = investor;

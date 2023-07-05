@@ -1,14 +1,9 @@
 import { sendMessage } from '../../db/helpers/rabbitmq';
-import { twitterTokenModel } from '../../db/models';
-import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
-import { questCompletedTwitterUnlimitedTasksModel } from '../../db/models/questCompletedTwitterUnlimitedTasksModel';
-import { isTaskCompleted } from '../../server/services/loyalty/loyaltyTask/loyaltyTaskTypes';
-import { getTwitterIdForCompletedTask } from '../../server/services/loyalty/loyaltyTask/unlimitedFeature';
-import { logger } from './logger';
-const log = logger(__filename);
+import { taskProgressModel, twitterTokenModel } from '../../db/models';
+import { TwitterTaskProgressBody } from '../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const sendAllCompletedTasksToTwitterService = async () => {
-  const completedUnlimitedTasks: any = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+  const completedUnlimitedTasks: any = await taskProgressModel.getTwitterUnlimitedTasksForChecking();
 
   for (const completedUnlimitedTask of completedUnlimitedTasks) {
     const twitterToken = await twitterTokenModel.getByInvestorId(completedUnlimitedTask.investorId);
@@ -31,8 +26,8 @@ export const sendAllCompletedTasksToTwitterService = async () => {
     const message = {
       investorId: completedUnlimitedTask.investorId,
       taskId: completedUnlimitedTask.loyaltyTaskId,
-      tweetId: completedUnlimitedTask.tweetId,
-      unlimitedEndAt: completedUnlimitedTask.unlimitedEndAt,
+      tweetId: (completedUnlimitedTask.json as TwitterTaskProgressBody).tweetId,
+      unlimitedEndAt: (completedUnlimitedTask.json as TwitterTaskProgressBody).unlimitedEndAt,
       pointsPerLike: 1,
       pointsPerReTweet: 1,
       oauth,
@@ -55,34 +50,36 @@ export const sendAllCompletedTasksToTwitterService = async () => {
   };
 };
 
-export const updateNegativeTweetIdValues = async () => {
-  const completedTwitterTasks = await questCompletedTwitterUnlimitedTasksModel.getForChecking();
+// export const updateNegativeTweetIdValues = async () => {
+//   const completedTwitterTasks = await taskProgressModel.getTwitterUnlimitedTasksForChecking();
 
-  for (const completedTwitterTask of completedTwitterTasks) {
-    if (completedTwitterTask.tweetId == '-1') {
-      // await completeLoyaltyTask(
-      //   Number(completedTwitterTask.investorId),
-      //   Number(completedTwitterTask.loyaltyTaskId),
-      //   {},
-      //   'en',
-      // );
+//   for (const completedTwitterTask of completedTwitterTasks) {
+//     const jsonBody = completedTwitterTask.json as TwitterTaskProgressBody;
 
-      try {
-        const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(completedTwitterTask.loyaltyTask.id);
+//     if (jsonBody.tweetId == '-1') {
+//       // await completeLoyaltyTask(
+//       //   Number(completedTwitterTask.investorId),
+//       //   Number(completedTwitterTask.loyaltyTaskId),
+//       //   {},
+//       //   'en',
+//       // );
 
-        const status = await isTaskCompleted(Number(completedTwitterTask.investorId), loyaltyTask, {});
-        log.info(`status ${status}`);
+//       try {
+//         const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(completedTwitterTask.loyaltyTask.id);
 
-        if (status) {
-          const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, Number(completedTwitterTask.investorId));
-          completedTwitterTask.tweetId = tweetId;
-          await questCompletedTwitterUnlimitedTasksModel.update(completedTwitterTask);
-          log.info('status-updated');
-        }
-      } catch (err) {
-        log.error(err, 'error-on-status-update');
-      }
-    }
-  }
-  return true;
-};
+//         const status = await isTaskCompleted(Number(completedTwitterTask.investorId), loyaltyTask, {});
+//         log.info(`status ${status}`);
+
+//         if (status) {
+//           const tweetId = await getTwitterIdForCompletedTask(loyaltyTask, Number(completedTwitterTask.investorId));
+//           jsonBody.tweetId = tweetId;
+//           await taskProgressModel.save([completedTwitterTask]);
+//           log.info('status-updated');
+//         }
+//       } catch (err) {
+//         log.error(err, 'error-on-status-update');
+//       }
+//     }
+//   }
+//   return true;
+// };

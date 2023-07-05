@@ -2,9 +2,9 @@ import { SocialConnectionError } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
-import { questProgressModel } from '../../../db/models';
+import { questProgressModel, taskProgressModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { questCompletedTasksModel } from '../../../db/models/questCompletedTasksModel';
+import { In } from 'typeorm';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
@@ -60,24 +60,29 @@ export const refreshDiscordAccessToken = async (investorId: number) => {
 };
 
 export const clearDiscordProgresses = async (investorId: number) => {
-  const questProgresses = await questProgressModel.getByInvestorIdWithRelations(investorId, [
-    'questCompletedTasks',
-    'questCompletedTasks.loyaltyTask',
-  ]);
+  const questProgresses = await questProgressModel.getByInvestorIdWithRelations(investorId, []);
 
   for (const questProgress of questProgresses) {
-    const discordCompletedTasks = questProgress.questCompletedTasks?.filter((item) =>
-      [LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord].includes(item.loyaltyTask.type),
+    const discordCompletedTasks = await taskProgressModel.getByConditionsWithRelations(
+      {
+        investorId: questProgress.investorId,
+        loyaltyProjectId: questProgress.loyaltyProjectId,
+        loyaltyTask: {
+          type: In([LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord]),
+        },
+      },
+      ['loyaltyTask'],
     );
+
     if (!discordCompletedTasks) return;
 
     let removePoints = 0;
     for (const discordCompletedTask of discordCompletedTasks) {
-      await questCompletedTasksModel.delete(discordCompletedTask.id);
+      await taskProgressModel.deleteById(discordCompletedTask.id);
       removePoints += discordCompletedTask.loyaltyTask.points;
     }
 
-    questProgressModel.update({ ...questProgress, earnedPoints: questProgress.earnedPoints - removePoints });
+    await questProgressModel.update({ ...questProgress, earnedPoints: questProgress.earnedPoints - removePoints });
   }
 };
 

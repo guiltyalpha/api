@@ -1,5 +1,5 @@
 import { dbClear, dbConnection, TestDb } from '../../../testDb';
-import { generateToken } from '../../../../src/shared/services/generateToken';
+import { generateToken } from '../../../helpers/generateToken';
 import { loginCredentials } from '../../../assets/login';
 import { constants } from '../../../../src/admin/config/constants';
 import { Partner, PartnerProject } from '../../../../src/db/entity';

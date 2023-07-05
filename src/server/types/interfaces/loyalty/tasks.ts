@@ -11,7 +11,7 @@ export interface ReferralLinkLoyaltyTaskBody {
   description: string | null;
 }
 
-export interface FulfilledLoyaltyTaskBody {
+export interface QuizLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
   languages: Array<string>;
@@ -55,12 +55,6 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 export interface SuggestionLoyaltyTaskBody {
   description: string;
   email: string;
-}
-
-export interface MultipleSuggestionLoyaltyTaskBody {
-  description: string;
-  attempts: number;
-  pointsPerConfirmed: number;
 }
 
 export interface EmailLoyaltyTaskBody {
@@ -213,4 +207,11 @@ export interface DEXTaskBody {
 
 export interface ImageUploadTaskBody {
   description: string;
+}
+
+export interface InviteTaskBody {
+  inviteCode: string;
+  description: string;
+  inviteCount: number;
+  scorePercentage: number;
 }

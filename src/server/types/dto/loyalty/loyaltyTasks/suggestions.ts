@@ -13,22 +13,6 @@ export class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 }
 // Suggestion --------- END
 
-// MultipleSuggestion ------- START
-export class CreateMultipleSuggestionLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
-  type!: LoyaltyTaskType.MultipleSuggestion;
-  description!: string;
-  attempts!: number;
-  pointsPerConfirmed!: number;
-}
-
-export class UpdateMultipleSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.MultipleSuggestion;
-  description?: string;
-  attempts?: number;
-  pointsPerConfirmed!: number;
-}
-// MultipleSuggestion --------- END
-
 // Email ------- START
 export class CreateEmailLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Email;
