@@ -9,7 +9,7 @@ import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
+import { addInvitePointsForInviter, saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
@@ -60,6 +60,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
           LoyaltyTaskType.Invite,
         ].includes(loyaltyTask.type)
       ) {
+        await addInvitePointsForInviter(investor.id, loyaltyTask);
         const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
         const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
         if (!isValid && body) {

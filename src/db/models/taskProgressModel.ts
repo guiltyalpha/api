@@ -333,6 +333,26 @@ export class TaskProgressModel {
     return getRepository(TaskProgress).count({ where: conditions, relations });
   }
 
+  async getByInviteCode(inviteCode: string) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where("json->>'inviteCode' = :inviteCode", { inviteCode })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async getInviterTaskProgressByInvestorId(investorId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
+        invitedInvestorId: JSON.stringify([investorId]),
+      })
+      .getOne();
+
+    return taskProgress;
+  }
+
   async addInvitedInvestor(inviterInviteCode: string, invitedInvestorId: number) {
     const taskProgress = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
