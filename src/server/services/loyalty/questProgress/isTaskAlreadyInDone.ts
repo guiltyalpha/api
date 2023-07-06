@@ -12,12 +12,12 @@ export const isTaskAlreadyInDone = async ({
   investorId: number;
   loyaltyTask: LoyaltyTask;
   requestBody?: any;
-}) => {
+}): Promise<boolean> => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Quiz:
       return quizChecker(investorId, loyaltyTask.id, requestBody);
     case LoyaltyTaskType.Daily:
-      return onDailyTaskChecker(investorId, loyaltyTask.id, requestBody);
+      return dailyTaskChecker(investorId, loyaltyTask.id, requestBody);
     case LoyaltyTaskType.CustomWebhook:
     case LoyaltyTaskType.Invite:
       return false;
@@ -32,11 +32,11 @@ const quizChecker = async (investorId: number, loyaltyTaskId: number, requestBod
   if (!taskProgress) return false;
 
   if ((taskProgress.json as QuizProgressBody[]).find((answer) => answer.id === requestBody.id)) {
-    return taskProgress;
+    return true;
   } else return false;
 };
 
-const onDailyTaskChecker = async (investorId: number, loyaltyTaskId: number, requestBody: any) => {
+const dailyTaskChecker = async (investorId: number, loyaltyTaskId: number, requestBody: any) => {
   const taskProgress = await taskProgressModel.getOneByConditionsWithRelations({ investorId, loyaltyTaskId });
 
   if (!taskProgress) return false;
@@ -46,7 +46,7 @@ const onDailyTaskChecker = async (investorId: number, loyaltyTaskId: number, req
       (subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id,
     )
   ) {
-    return taskProgress;
+    return true;
   } else return false;
 };
 
@@ -56,5 +56,5 @@ const defaultChecker = async (investorId: number, loyaltyTaskId: number) => {
     loyaltyTaskId,
   });
 
-  return completedTask || false;
+  return Boolean(completedTask) || false;
 };

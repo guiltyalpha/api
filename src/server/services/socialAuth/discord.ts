@@ -4,7 +4,7 @@ import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
 import { taskProgressModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { In } from 'typeorm';
+import { In, MoreThan } from 'typeorm';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
@@ -65,6 +65,7 @@ export const clearDiscordProgresses = async (investorId: number) => {
       investorId: investorId,
       loyaltyTask: {
         type: In([LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord]),
+        endAt: MoreThan(new Date()),
       },
     },
     ['loyaltyTask'],
