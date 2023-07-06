@@ -2516,17 +2516,6 @@
 					"inviteCode": {
 						"type": "string"
 					},
-					"description": {
-						"type": "string"
-					},
-					"inviteCount": {
-						"type": "number",
-						"format": "double"
-					},
-					"scorePercentage": {
-						"type": "number",
-						"format": "double"
-					},
 					"invitedInvestorIds": {
 						"items": {
 							"type": "number",
@@ -2537,9 +2526,6 @@
 				},
 				"required": [
 					"inviteCode",
-					"description",
-					"inviteCount",
-					"scorePercentage",
 					"invitedInvestorIds"
 				],
 				"type": "object",

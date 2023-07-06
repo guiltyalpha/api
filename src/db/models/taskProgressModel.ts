@@ -25,7 +25,7 @@ export interface IUpdateOrCreateQuizTaskProgress {
 }
 
 export class TaskProgressModel {
-  async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body) {
+  async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body: InviteTaskProgressBody) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -41,6 +41,7 @@ export class TaskProgressModel {
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      completedAt: new Date(),
       json: body,
     });
   }
@@ -452,6 +453,7 @@ export class TaskProgressModel {
   async getInviterTaskProgressByInvestorId(investorId: number, loyaltyProjectId: number) {
     const taskProgress = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
       .where('taskProgress.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
       .andWhere(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
         invitedInvestorId: JSON.stringify([investorId]),

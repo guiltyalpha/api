@@ -925,9 +925,6 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "inviteCode": {"dataType":"string","required":true},
-            "description": {"dataType":"string","required":true},
-            "inviteCount": {"dataType":"double","required":true},
-            "scorePercentage": {"dataType":"double","required":true},
             "invitedInvestorIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
         },
         "additionalProperties": false,
