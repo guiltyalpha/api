@@ -102,6 +102,7 @@ export interface LoyaltyProjectTokenAmountReward {
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  Guaranteed = 'guaranteed',
 }
 
 export enum LoyaltyTaskType {
