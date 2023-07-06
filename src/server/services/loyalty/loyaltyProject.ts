@@ -634,6 +634,10 @@ async function getStatus(
     return LoyaltyTaskStatus.Done;
   }
 
+  if (task.type === LoyaltyTaskType.Invite && taskProgress) {
+    return LoyaltyTaskStatus.Done;
+  }
+
   return LoyaltyTaskStatus.Active;
 }
 
