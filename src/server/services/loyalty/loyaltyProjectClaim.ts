@@ -48,7 +48,6 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
 const claimScoreBoard = async (loyaltyProject: LoyaltyProject, rewards: Rewards, investorId) => {
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
-  console.log('rewards', rewards);
   const aqTokenReward = rewards.tokens.find((token) => {
     return token.symbol === constants.defaultAQtoken.symbol;
   }) || { amount: 0 };
