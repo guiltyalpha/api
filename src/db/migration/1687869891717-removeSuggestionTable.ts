@@ -4,8 +4,8 @@ export class removeSuggestionTable1687869891717 implements MigrationInterface {
   name = 'removeSuggestionTable1687869891717';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "task_progress" DROP COLUMN "pointsPerLike"`);
-    await queryRunner.query(`ALTER TABLE "task_progress" DROP COLUMN "pointsPerRetweet"`);
+    await queryRunner.query(`ALTER TABLE "task_progress" DROP COLUMN IF EXISTS "pointsPerLike"`);
+    await queryRunner.query(`ALTER TABLE "task_progress" DROP COLUMN IF EXISTS "pointsPerRetweet"`);
 
     await queryRunner.query(
       `
