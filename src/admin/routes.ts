@@ -915,6 +915,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "wallet": {"dataType":"string","required":true},
             "amount": {"dataType":"double","required":true},
+            "transaction": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
