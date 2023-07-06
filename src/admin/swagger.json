@@ -1274,6 +1274,31 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"GuaranteedRewards": {
+				"properties": {
+					"rewards": {
+						"items": {
+							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
+						},
+						"type": "array"
+					},
+					"minTokenAmount": {
+						"type": "number",
+						"format": "double"
+					},
+					"guaranteedThreshold": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"rewards",
+					"minTokenAmount",
+					"guaranteedThreshold"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyProjectBody": {
 				"properties": {
 					"minTokenAmount": {
@@ -1285,11 +1310,15 @@
 					},
 					"luckyDrawRewards": {
 						"$ref": "#/components/schemas/LuckyDrawRewards"
+					},
+					"guaranteedRewards": {
+						"$ref": "#/components/schemas/GuaranteedRewards"
 					}
 				},
 				"required": [
 					"scoreboardRewards",
-					"luckyDrawRewards"
+					"luckyDrawRewards",
+					"guaranteedRewards"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1297,7 +1326,8 @@
 			"QuestType": {
 				"enum": [
 					"scoreboard",
-					"luckyDraw"
+					"luckyDraw",
+					"guaranteed"
 				],
 				"type": "string"
 			},
@@ -6022,6 +6052,12 @@
 						},
 						"type": "array"
 					},
+					"guaranteedRewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+						},
+						"type": "array"
+					},
 					"visible": {
 						"type": "boolean"
 					},
@@ -6039,6 +6075,10 @@
 						"format": "double"
 					},
 					"luckyDrawThreshold": {
+						"type": "number",
+						"format": "double"
+					},
+					"guaranteedThreshold": {
 						"type": "number",
 						"format": "double"
 					}
@@ -6125,10 +6165,20 @@
 						},
 						"type": "array"
 					},
+					"guaranteedRewards": {
+						"items": {
+							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
+						},
+						"type": "array"
+					},
 					"projectType": {
 						"$ref": "#/components/schemas/QuestType"
 					},
 					"luckyDrawThreshold": {
+						"type": "number",
+						"format": "double"
+					},
+					"guaranteedThreshold": {
 						"type": "number",
 						"format": "double"
 					},
