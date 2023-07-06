@@ -8,11 +8,10 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { addInvitePointsForInviter, saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
+import { saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 const $log = logger(__filename);
@@ -48,32 +47,19 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      if (
-        [
-          LoyaltyTaskType.Daily,
-          LoyaltyTaskType.CustomWebhook,
-          LoyaltyTaskType.Quiz,
-          LoyaltyTaskType.ImageUpload,
-          LoyaltyTaskType.Invite,
-        ].includes(loyaltyTask.type)
-      ) {
-        await addInvitePointsForInviter(investor.id, loyaltyTask);
-        const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
-        const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
-        if (!isValid && body) {
-          result.body = body;
-        } else {
-          result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
-          if (result.body && result.body['webhookDetails']) {
-            delete result.body['webhookDetails'];
-          }
-        }
+      const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
+      const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+      if (!isValid && body) {
+        result.body = body;
       } else {
-        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, language);
-
-        if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
-          await enqueueMessage(investorId, loyaltyTaskId);
+        result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+        if (result.body && result.body['webhookDetails']) {
+          delete result.body['webhookDetails'];
         }
+      }
+
+      if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
+        await enqueueMessage(investorId, loyaltyTaskId);
       }
     } catch (e) {
       error = e;

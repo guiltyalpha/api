@@ -11,8 +11,18 @@ import {
 } from '../../../types/interfaces/loyalty/tasks';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
+import { ImageMimeType } from '../../../types/interfaces/image';
+import { saveImage } from '../../image';
+import { customAlphabet } from 'nanoid';
+import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
 
-export const scoringTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+export const scoringTask = async (
+  investorId: number,
+  loyaltyTask: LoyaltyTask,
+  requestBody: any,
+): Promise<TaskProgress> => {
+  await addInvitePointsForInviter(investorId, loyaltyTask);
+
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Email:
       return await scoringEmailSuggestion(investorId, loyaltyTask, requestBody);
@@ -30,6 +40,16 @@ export const scoringTask = async (investorId: number, loyaltyTask: LoyaltyTask, 
       return await scoringValueHolderTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.NativeHolder:
       return await scoringNativeHolderTasks(investorId, loyaltyTask);
+    case LoyaltyTaskType.Daily:
+      return scoringDailyTasks(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.CustomWebhook:
+      return scoringCustomWebhookTasks(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.Quiz:
+      return scoringQuizTask(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.ImageUpload:
+      return scoringImageUploadTask(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.Invite:
+      return scoringInviteTask(investorId, loyaltyTask);
     default:
       return await scoringQuestTask(investorId, loyaltyTask);
   }
@@ -46,7 +66,7 @@ const scoringQuestTask = async (investorId: number, loyaltyTask: LoyaltyTask) =>
 
   await taskProgressModel.save([questTask]);
 
-  return questTask.completedAt;
+  return questTask;
 };
 
 const scoringEmailSuggestion = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
@@ -64,7 +84,7 @@ const scoringEmailSuggestion = async (investorId: number, loyaltyTask: LoyaltyTa
 
   await taskProgressModel.save([questTask]);
 
-  return questTask.completedAt;
+  return questTask;
 };
 
 const scoringSuggestion = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
@@ -82,7 +102,7 @@ const scoringSuggestion = async (investorId: number, loyaltyTask: LoyaltyTask, r
 
   await taskProgressModel.save([questTask]);
 
-  return questTask.completedAt;
+  return questTask;
 };
 
 const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
@@ -122,7 +142,7 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
 
   await taskProgressModel.save([questUnlimitedTask]);
 
-  return questUnlimitedTask.completedAt;
+  return questUnlimitedTask;
 };
 
 const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
@@ -147,6 +167,7 @@ const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: Loyalty
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
 };
 
 const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
@@ -168,6 +189,7 @@ const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTa
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
 };
 
 const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
@@ -189,6 +211,7 @@ const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyT
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
 };
 
 const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
@@ -210,4 +233,48 @@ const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: Loyalty
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
+};
+
+const scoringDailyTasks = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  await taskProgressModel.updateOrCreateDailyTaskProgress(investorId, loyaltyTask, requestBody);
+
+  return (await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id)) as TaskProgress;
+};
+
+const scoringCustomWebhookTasks = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  return taskProgressModel.findOrCreateTaskProgressForCustomWebhook(investorId, loyaltyTask, requestBody);
+};
+
+const scoringQuizTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  const { taskProgress } = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
+
+  return taskProgress;
+};
+
+const scoringImageUploadTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  const compressedSize = requestBody.buffer.toString().length;
+  const fileName = `imageUploadTask_${requestBody.originalname}_${new Date().getTime()}`;
+  const imageUrl = await saveImage({
+    name: fileName,
+    data: compressedSize.buffer,
+    size: compressedSize,
+    mimeType: ImageMimeType.PNG,
+  });
+
+  if (!imageUrl) throw new Error('Image upload failed');
+
+  const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investorId, loyaltyTask, imageUrl);
+
+  return taskProgress;
+};
+
+const scoringInviteTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const code = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 7)();
+  const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investorId, loyaltyTask, {
+    inviteCode: code,
+    invitedInvestorIds: [],
+    ...loyaltyTask.body,
+  });
+  return taskProgress;
 };
