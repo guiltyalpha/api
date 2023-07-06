@@ -1,5 +1,5 @@
 import { pullMessage, sendMessage } from '../../../db/helpers/rabbitmq';
-import { questProgressModel, taskProgressModel } from '../../../db/models';
+import { taskProgressModel } from '../../../db/models';
 import { TwitterTaskProgressBody } from '../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { Logger } from '../../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
@@ -43,17 +43,6 @@ export const handleMessageFromTwitterService = async () => {
             (completedJsonBody.unlimitedEarnedPoints || 0),
         },
       ]);
-
-      const questProgress = await questProgressModel.getByInvestorIdAndProjectId(
-        previousCompletedTwitterTask.investorId,
-        previousCompletedTwitterTask.loyaltyProjectId,
-      );
-
-      if (!questProgress) throw new Error();
-
-      await questProgressModel.decrementEarnedPoints(questProgress.id, prevJsonBody.unlimitedEarnedPoints || 0);
-
-      await questProgressModel.incrementEarnedPoints(questProgress.id, completedJsonBody.unlimitedEarnedPoints || 0);
     } else {
       throw new Error('Error while consuming message from twitter service');
     }

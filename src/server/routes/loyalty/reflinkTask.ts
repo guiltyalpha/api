@@ -1,19 +1,16 @@
 import { Router } from 'express';
 import { getRepository } from 'typeorm';
-import * as path from 'path';
-
 import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
 import { decryptRefLink } from '../../services/crypto';
 import { Investor, LoyaltyTask } from '../../../db/entity';
 import { getConfig } from '../../config';
 import { ReferralLinkLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
-import { saveQuestProgress } from '../../services/loyalty/questProgress';
 
 const config = getConfig();
 
 export const reflinkLoyaltyTask = Router();
 
-reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
+reflinkLoyaltyTask.get('/reflink/:code', async (req, res) => {
   try {
     const code = req.params.code;
     const language = req.header('language');
@@ -33,7 +30,6 @@ reflinkLoyaltyTask.get('/reflink/:code', async (req, res, next) => {
     if (success.status) {
       const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail(loyaltyTaskId);
       const loyaltyTaskBody = loyaltyTask.body as ReferralLinkLoyaltyTaskBody;
-      saveQuestProgress(investor, loyaltyTask, { redirectLink: path.join(config.APP_HOST, req.url) });
       redirectLink = loyaltyTaskBody.redirectLink;
     }
 

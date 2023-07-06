@@ -32,7 +32,6 @@ import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { PartnerProject } from './PartnerProject';
-import { QuestProgress } from './QuestProgress';
 import { EmailUser } from './EmailUser';
 import { Token } from './Token';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
@@ -76,7 +75,6 @@ export const entities = [
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
   PartnerProject,
-  QuestProgress,
   EmailUser,
   Token,
   TrendingLoyaltyProjects,
@@ -120,7 +118,6 @@ export {
   TwoFactorAuth,
   TwoFactorCodeSendHistory,
   PartnerProject,
-  QuestProgress,
   EmailUser,
   Token,
   TrendingLoyaltyProjects,

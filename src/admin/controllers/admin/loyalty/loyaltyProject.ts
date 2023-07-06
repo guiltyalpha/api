@@ -1,4 +1,4 @@
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security, Query, Hidden } from 'tsoa';
+import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 
 import {
   createLoyaltyProject,
@@ -8,10 +8,9 @@ import {
   updateLoyaltyProject,
 } from '../../../services/loyalty/loyaltyProject';
 
-import { getLoyaltyProjectRewards, createOrReplaceRewards } from '../../../services/loyalty/rewards';
+import { getLoyaltyProjectRewards } from '../../../services/loyalty/rewards';
 
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
-import { CreateOrReplaceRewardsDto } from '../../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization, getLocalization } from '../../../services/localization';
@@ -20,7 +19,6 @@ import { getRepository } from 'typeorm';
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { bodyValidator } from '../../../helpers/bodyValidator';
 import { RewardsEtl } from '../../../../db/etl/rewards.etl';
-import { progressesRestore } from '../../../../db/restore/progresses.restore';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -188,12 +186,5 @@ export class LoyaltyProjectController extends Controller {
   public async migrateRewards(@Path() projectId: number) {
     await RewardsEtl.fixScoreboardRewardsById(projectId).catch(console.error);
     return await getLoyaltyProject(projectId);
-  }
-
-  @Get('{projectId}/questProgressRestore')
-  public async questProgressRestore(@Path() projectId: number) {
-    const errors: any[] = [];
-    await progressesRestore.restoreQuestProgress(projectId).catch((e: any) => errors.push(e.message));
-    return errors.length ? { errors } : { success: true };
   }
 }

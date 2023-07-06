@@ -38,15 +38,11 @@ class LoyaltyProjectModel {
       .getOne();
   }
 
-  getByLinkTitle(linkTitle: string, joinQuestProgresses?: boolean) {
+  getByLinkTitle(linkTitle: string) {
     const query = getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects');
-
-    if (joinQuestProgresses) {
-      query.leftJoinAndSelect('loyaltyProject.questProgresses', 'questProgresses');
-    }
 
     return query.where('loyaltyProject.linkTitle = :linkTitle', { linkTitle }).getOneOrFail();
   }

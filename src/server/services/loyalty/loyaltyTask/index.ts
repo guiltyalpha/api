@@ -7,16 +7,13 @@ import { Investor, LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../..
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
-import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { addInvitePointsForInviter, saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import { Logger } from '../../../helpers';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
-const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
 
@@ -72,7 +69,6 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
           }
         }
       } else {
-        await saveQuestProgress(investor, loyaltyTask, requestBody);
         result.body = await getTasksBody(loyaltyTask, investor.id, undefined, language);
 
         if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {

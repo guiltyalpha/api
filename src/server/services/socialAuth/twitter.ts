@@ -1,10 +1,9 @@
 import { SocialConnectionError } from '../../errors';
-import { questProgressModel, taskProgressModel, twitterTokenModel } from '../../../db/models';
+import { taskProgressModel, twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { In } from 'typeorm';
-import { TwitterTaskProgressBody } from '../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -55,18 +54,6 @@ export const twitterDisconnectUserService = async (investorId: number) => {
   });
 
   for (const questTwitterTask of questTwitterTasks) {
-    const questProgress = await questProgressModel.getByInvestorIdAndProjectId(
-      questTwitterTask.investorId,
-      questTwitterTask.loyaltyProjectId,
-    );
-
-    if (!questProgress) continue;
-
-    await questProgressModel.decrementEarnedPoints(
-      questProgress.id,
-      (questTwitterTask.json as TwitterTaskProgressBody).unlimitedEarnedPoints,
-    );
-
     await taskProgressModel.deleteById(questTwitterTask.id);
   }
 

@@ -1,9 +1,8 @@
 import { Investor, LoyaltyTask, TaskProgress } from '../../../../db/entity';
-import { questProgressModel, taskProgressModel } from '../../../../db/models';
-import { getQuestProgress } from '../questProgress';
+import { taskProgressModel } from '../../../../db/models';
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { QuizLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { saveImage } from '../../image';
 import { ImageMimeType } from '../../../types/interfaces/image';
 import { customAlphabet } from 'nanoid';
@@ -18,7 +17,6 @@ export const saveTaskProgress = async (
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Daily: {
       const taskProgress = await taskProgressModel.findOrCreateDailyTaskProgress(investor.id, loyaltyTask);
-      const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
 
       const taskAlreadyInDone = await isTaskAlreadyInDone({
         progressId: taskProgress.id,
@@ -28,24 +26,11 @@ export const saveTaskProgress = async (
       });
       if (taskAlreadyInDone) return taskProgress;
 
-      const completedAt = await taskProgressModel.updateOrCreateDailyTaskProgress(
-        investor.id,
-        loyaltyTask,
-        requestBody,
-      );
-      if (completedAt) {
-        const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
+      await taskProgressModel.updateOrCreateDailyTaskProgress(investor.id, loyaltyTask, requestBody);
 
-        questProgress.earnedPoints += subTask!.points;
-        if (completedAt) questProgress.lastCompletedAt = completedAt;
-
-        await questProgressModel.update(questProgress);
-      }
       return (await taskProgressModel.getByInvestorAndTaskId(investor.id, loyaltyTask.id)) as TaskProgress;
     }
     case LoyaltyTaskType.CustomWebhook: {
-      const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
-
       const taskAlreadyInDone = await isTaskAlreadyInDone({
         investorId: investor.id,
         progressId: investor.id,
@@ -55,9 +40,6 @@ export const saveTaskProgress = async (
       if (taskAlreadyInDone)
         return (await taskProgressModel.getByInvestorAndTaskId(investor, loyaltyTask.id)) as TaskProgress;
 
-      questProgress.earnedPoints += loyaltyTask.points;
-      questProgress.lastCompletedAt = new Date(Date.now());
-      await questProgressModel.update(questProgress);
       return await taskProgressModel.findOrCreateTaskProgressForCustomWebhook(investor.id, loyaltyTask, requestBody);
     }
     case LoyaltyTaskType.Quiz: {
@@ -73,19 +55,11 @@ export const saveTaskProgress = async (
       )
         return _taskProgress;
 
-      const { taskProgress, completed } = await taskProgressModel.updateOrCreateQuizTaskProgress(
+      const { taskProgress } = await taskProgressModel.updateOrCreateQuizTaskProgress(
         investor.id,
         loyaltyTask,
         requestBody,
       );
-
-      if (completed) {
-        const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
-
-        questProgress.earnedPoints += loyaltyTask.points;
-        questProgress.lastCompletedAt = new Date();
-        await questProgressModel.update(questProgress);
-      }
 
       return taskProgress as TaskProgress;
     }
@@ -104,11 +78,6 @@ export const saveTaskProgress = async (
 
       const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investor.id, loyaltyTask, imageUrl);
 
-      const questProgress = await getQuestProgress(investor.id, loyaltyTask.loyaltyProjectId);
-
-      questProgress.earnedPoints += loyaltyTask.points;
-      questProgress.lastCompletedAt = new Date();
-      await questProgressModel.update(questProgress);
       return taskProgress;
     }
     case LoyaltyTaskType.Invite: {
