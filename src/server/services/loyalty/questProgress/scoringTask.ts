@@ -1,4 +1,4 @@
-import { LoyaltyTask, QuestProgress, TaskProgress } from '../../../../db/entity';
+import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { getAdditionalProgramEnd } from '../loyaltyTask/unlimitedFeature';
 import { taskProgressModel, walletUserModel } from '../../../../db/models';
@@ -11,49 +11,69 @@ import {
 } from '../../../types/interfaces/loyalty/tasks';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
+import { ImageMimeType } from '../../../types/interfaces/image';
+import { saveImage } from '../../image';
+import { customAlphabet } from 'nanoid';
+import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
 
-export const scoringTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+export const scoringTask = async (
+  investorId: number,
+  loyaltyTask: LoyaltyTask,
+  requestBody: any,
+): Promise<TaskProgress> => {
+  await addInvitePointsForInviter(investorId, loyaltyTask);
+
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Email:
-      return await scoringEmailSuggestion(questProgress, loyaltyTask, requestBody);
+      return await scoringEmailSuggestion(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.Suggestion:
-      return await scoringSuggestion(questProgress, loyaltyTask, requestBody);
+      return await scoringSuggestion(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return await scoringTwitterUnlimitedQuestTask(questProgress, loyaltyTask);
+      return await scoringTwitterUnlimitedQuestTask(investorId, loyaltyTask);
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
-      return await scoringOnChainTokenTasks(questProgress, loyaltyTask);
+      return await scoringOnChainTokenTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.BlockchainUser:
-      return await scoringBlockchainTasks(questProgress, loyaltyTask);
+      return await scoringBlockchainTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.ValueHolder:
-      return await scoringValueHolderTasks(questProgress, loyaltyTask);
+      return await scoringValueHolderTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.NativeHolder:
-      return await scoringNativeHolderTasks(questProgress, loyaltyTask);
+      return await scoringNativeHolderTasks(investorId, loyaltyTask);
+    case LoyaltyTaskType.Daily:
+      return scoringDailyTasks(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.CustomWebhook:
+      return scoringCustomWebhookTasks(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.Quiz:
+      return scoringQuizTask(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.ImageUpload:
+      return scoringImageUploadTask(investorId, loyaltyTask, requestBody);
+    case LoyaltyTaskType.Invite:
+      return scoringInviteTask(investorId, loyaltyTask);
     default:
-      return await scoringQuestTask(questProgress, loyaltyTask);
+      return await scoringQuestTask(investorId, loyaltyTask);
   }
 };
 
-const scoringQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
+const scoringQuestTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const questTask = new TaskProgress();
   questTask.loyaltyTaskId = loyaltyTask.id;
-  questTask.investorId = questProgress.investorId;
-  questTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questTask.investorId = investorId;
+  questTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   questTask.earnedPoints = loyaltyTask.points;
 
   questTask.completedAt = new Date();
 
   await taskProgressModel.save([questTask]);
 
-  return questTask.completedAt;
+  return questTask;
 };
 
-const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+const scoringEmailSuggestion = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
   const questTask = new TaskProgress();
   questTask.loyaltyTaskId = loyaltyTask.id;
-  questTask.investorId = questProgress.investorId;
-  questTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questTask.investorId = investorId;
+  questTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   questTask.earnedPoints = loyaltyTask.points;
   questTask.json = {
     email: requestBody.email,
@@ -64,14 +84,14 @@ const scoringEmailSuggestion = async (questProgress: QuestProgress, loyaltyTask:
 
   await taskProgressModel.save([questTask]);
 
-  return questTask.completedAt;
+  return questTask;
 };
 
-const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+const scoringSuggestion = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
   const questTask = new TaskProgress();
   questTask.loyaltyTaskId = loyaltyTask.id;
-  questTask.investorId = questProgress.investorId;
-  questTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questTask.investorId = investorId;
+  questTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   questTask.earnedPoints = loyaltyTask.points;
   questTask.json = {
     email: requestBody.email,
@@ -82,11 +102,11 @@ const scoringSuggestion = async (questProgress: QuestProgress, loyaltyTask: Loya
 
   await taskProgressModel.save([questTask]);
 
-  return questTask.completedAt;
+  return questTask;
 };
 
-const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  const tweetId = '-1'; // await getTwitterIdForCompletedTask(loyaltyTask, questProgress.investorId);
+const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const tweetId = '-1'; // await getTwitterIdForCompletedTask(loyaltyTask, investorId);
   let unlimitedEarnedPoints: null | number = null;
   let unlimitedEndAt: null | Date = null;
   let unlimitedLikesCount: null | number = null;
@@ -102,15 +122,14 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
     //   tweetId,
     //   loyaltyTask,
     //   loyaltyTask.body.additionalProgram,
-    //   questProgress.investorId,
-    //   questProgress.id,
+    //   investorId,
     // );
   }
 
   const questUnlimitedTask = new TaskProgress();
   questUnlimitedTask.loyaltyTaskId = loyaltyTask.id;
-  questUnlimitedTask.investorId = questProgress.investorId;
-  questUnlimitedTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  questUnlimitedTask.investorId = investorId;
+  questUnlimitedTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   questUnlimitedTask.earnedPoints = unlimitedEarnedPoints || loyaltyTask.points || 0;
   questUnlimitedTask.json = {
     tweetId,
@@ -123,11 +142,11 @@ const scoringTwitterUnlimitedQuestTask = async (questProgress: QuestProgress, lo
 
   await taskProgressModel.save([questUnlimitedTask]);
 
-  return questUnlimitedTask.completedAt;
+  return questUnlimitedTask;
 };
 
-const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  const wallet = await walletUserModel.getByInvestorId(questProgress.investorId);
+const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
 
   const amount = await blockchainService.getTokenBalanceOfWallet({
     chainId: (loyaltyTask.body as TokenTaskBody).chainId,
@@ -138,8 +157,8 @@ const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTas
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
-  onChainTask.investorId = questProgress.investorId;
-  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.investorId = investorId;
+  onChainTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   onChainTask.earnedPoints = loyaltyTask.points;
   onChainTask.json = {
     wallet: wallet?.address as string,
@@ -148,10 +167,11 @@ const scoringOnChainTokenTasks = async (questProgress: QuestProgress, loyaltyTas
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
 };
 
-const scoringBlockchainTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  const wallet = await walletUserModel.getByInvestorId(questProgress.investorId);
+const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
   const amount = await blockchainService.getTransactionCount({
     chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
     wallet: wallet?.address as string,
@@ -159,8 +179,8 @@ const scoringBlockchainTasks = async (questProgress: QuestProgress, loyaltyTask:
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
-  onChainTask.investorId = questProgress.investorId;
-  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.investorId = investorId;
+  onChainTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   onChainTask.earnedPoints = loyaltyTask.points;
   onChainTask.json = {
     wallet: wallet?.address as string,
@@ -169,10 +189,11 @@ const scoringBlockchainTasks = async (questProgress: QuestProgress, loyaltyTask:
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
 };
 
-const scoringValueHolderTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  const wallet = await walletUserModel.getByInvestorId(questProgress.investorId);
+const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
 
   const amount = await blockchainService.getValuesInUsd({
     chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
@@ -180,8 +201,8 @@ const scoringValueHolderTasks = async (questProgress: QuestProgress, loyaltyTask
   });
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
-  onChainTask.investorId = questProgress.investorId;
-  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.investorId = investorId;
+  onChainTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   onChainTask.earnedPoints = loyaltyTask.points;
   onChainTask.json = {
     wallet: wallet?.address as string,
@@ -190,10 +211,11 @@ const scoringValueHolderTasks = async (questProgress: QuestProgress, loyaltyTask
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
 };
 
-const scoringNativeHolderTasks = async (questProgress: QuestProgress, loyaltyTask: LoyaltyTask) => {
-  const wallet = await walletUserModel.getByInvestorId(questProgress.investorId);
+const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
   const amount = await blockchainService.getCoinsOfWallet({
     chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
     wallet: wallet?.address as string,
@@ -201,8 +223,8 @@ const scoringNativeHolderTasks = async (questProgress: QuestProgress, loyaltyTas
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
-  onChainTask.investorId = questProgress.investorId;
-  onChainTask.loyaltyProjectId = questProgress.loyaltyProjectId;
+  onChainTask.investorId = investorId;
+  onChainTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   onChainTask.earnedPoints = loyaltyTask.points;
   onChainTask.json = {
     wallet: wallet?.address as string,
@@ -211,4 +233,49 @@ const scoringNativeHolderTasks = async (questProgress: QuestProgress, loyaltyTas
   onChainTask.completedAt = new Date();
 
   await taskProgressModel.save([onChainTask]);
+  return onChainTask;
+};
+
+const scoringDailyTasks = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  await taskProgressModel.updateOrCreateDailyTaskProgress(investorId, loyaltyTask, requestBody);
+
+  return (await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id)) as TaskProgress;
+};
+
+const scoringCustomWebhookTasks = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  return taskProgressModel.findOrCreateTaskProgressForCustomWebhook(investorId, loyaltyTask, requestBody);
+};
+
+const scoringQuizTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  const { taskProgress } = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
+
+  return taskProgress;
+};
+
+const scoringImageUploadTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+  const compressedSize = requestBody.buffer.toString().length;
+  const fileName = `imageUploadTask_${requestBody.originalname}_${new Date().getTime()}`;
+  const imageUrl = await saveImage({
+    name: fileName,
+    data: compressedSize.buffer,
+    size: compressedSize,
+    mimeType: ImageMimeType.PNG,
+  });
+
+  if (!imageUrl) throw new Error('Image upload failed');
+
+  const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investorId, loyaltyTask, imageUrl);
+
+  return taskProgress;
+};
+
+const scoringInviteTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const code = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 7)();
+  const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investorId, loyaltyTask, {
+    inviteCode: code,
+    invitedInvestorIds: [],
+    completedAt: new Date(),
+    ...loyaltyTask.body,
+  });
+  return taskProgress;
 };

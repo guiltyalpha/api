@@ -1,6 +1,5 @@
 import { getRepository } from 'typeorm';
 
-import { QuestProgress } from '../../../db/entity';
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
@@ -10,68 +9,92 @@ import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { SuggestionTaskProgressBody } from '../../../db/types/interfaces/taskProgress/suggestion.types';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
-  let investors: any[] = [];
+  const taskProgresses = await taskProgressModel.getByConditionsWithRelations({ loyaltyProjectId: id }, [
+    'investor',
+    'investor.walletUser',
+    'loyaltyTask',
+  ]);
 
-  const progresses = await getRepository(QuestProgress).find({
-    where: { loyaltyProjectId: id },
-    relations: ['investor', 'investor.walletUser'],
-  });
-
-  for (const progress of progresses) {
-    const suggestionTasks: any[] = [];
-
-    const suggestions = await taskProgressModel.getByConditionsWithRelations(
-      {
-        loyaltyTask: { type: LoyaltyTaskType.Suggestion },
-        loyaltyProjectId: id,
-        investorId: progress.investorId,
-      },
-      ['loyaltyTask'],
-    );
-
-    suggestions.forEach((task) => {
-      const jsonBody = task.json as SuggestionTaskProgressBody;
-
-      suggestionTasks.push({
-        Email: jsonBody.email,
-        description: jsonBody.description,
-      });
-    });
-
-    const twitterToken = await getRepository(TwitterToken).findOne({ where: { investorId: progress.investorId } });
-    const discordToken = await getRepository(DiscordToken).findOne({ where: { investorId: progress.investorId } });
-
-    let encodedWallet;
-    if (progress.investor.walletUser?.address) {
-      encodedWallet = progress.investor.walletUser.address.split(':').length > 1;
-    }
-
-    const investorData = {
-      username: progress.investor.username,
-      wallet: encodedWallet
-        ? decryptData(progress.investor.walletUser?.address)
-        : progress.investor.walletUser?.address,
-      suggestionTasks,
-      earnedPoints: progress.earnedPoints,
-      lastCompletedAt: new Date().getTime(),
+  const investors: {
+    [investorId: number | string]: {
+      username: string | null;
+      wallet?: string;
+      suggestionTasks: { Email: string; description: string }[];
+      earnedPoints: number;
+      lastCompletedAt: number;
+      Twitter?: string | null;
+      Discord?: string;
     };
+  } = {};
 
-    if (twitterToken) {
-      investorData['Twitter'] = twitterToken.twitterUsername || twitterToken.twitterId;
+  for (const taskProgress of taskProgresses) {
+    if (!investors[taskProgress.investorId]) {
+      const suggestionTasks: { Email: string; description: string }[] = [];
+
+      if (taskProgress.loyaltyTask.type === LoyaltyTaskType.Suggestion) {
+        const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
+
+        suggestionTasks.push({
+          Email: jsonBody.email,
+          description: jsonBody.description,
+        });
+      }
+
+      let encodedWallet;
+      if (taskProgress.investor.walletUser?.address) {
+        encodedWallet = taskProgress.investor.walletUser.address.split(':').length > 1;
+      }
+
+      const twitterToken = await getRepository(TwitterToken).findOne({
+        where: { investorId: taskProgress.investorId },
+      });
+      const discordToken = await getRepository(DiscordToken).findOne({
+        where: { investorId: taskProgress.investorId },
+      });
+
+      investors[taskProgress.investorId] = {
+        username: taskProgress.investor.username,
+        wallet: encodedWallet
+          ? decryptData(taskProgress.investor.walletUser?.address)
+          : taskProgress.investor.walletUser?.address,
+        suggestionTasks,
+        earnedPoints: taskProgress.earnedPoints,
+        lastCompletedAt: taskProgress.completedAt?.getTime() || taskProgress.createdDate.getTime(),
+      };
+
+      if (twitterToken) {
+        investors[taskProgress.investorId]['Twitter'] = twitterToken.twitterUsername || twitterToken.twitterId;
+      }
+
+      if (discordToken) {
+        investors[taskProgress.investorId]['Discord'] = discordToken.discordUsername || discordToken.discordId;
+      }
+    } else {
+      if (taskProgress.loyaltyTask.type === LoyaltyTaskType.Suggestion) {
+        const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
+
+        investors[taskProgress.investorId].suggestionTasks.push({
+          Email: jsonBody.email,
+          description: jsonBody.description,
+        });
+      }
+      if (
+        investors[taskProgress.investorId].lastCompletedAt <
+        (taskProgress.completedAt?.getTime() || taskProgress.createdDate.getTime())
+      ) {
+        investors[taskProgress.investorId].lastCompletedAt =
+          taskProgress.completedAt?.getTime() || taskProgress.createdDate.getTime();
+      }
+
+      investors[taskProgress.investorId].earnedPoints += taskProgress.earnedPoints;
     }
-
-    if (discordToken) {
-      investorData['Discord'] = discordToken.discordUsername || discordToken.discordId;
-    }
-
-    investors.push(investorData);
   }
 
-  investors.sort((a, b) => b['earnedPoints'] - a['earnedPoints'] || a['lastCompletedAt'] - b['lastCompletedAt']);
+  const investorsAsArray = Object.values(investors).sort(
+    (a, b) => b['earnedPoints'] - a['earnedPoints'] || a['lastCompletedAt'] - b['lastCompletedAt'],
+  );
 
-  investors = investors.map((item, index) => {
+  return investorsAsArray.map((item, index) => {
     return { 'Scoreboard place': index + 1, ...item };
   });
-
-  return investors;
 };

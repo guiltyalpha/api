@@ -1,6 +1,6 @@
 import { constants } from '../../config/constants';
 
-import { tokensStorageModel } from '../../../db/models';
+import { taskProgressModel, tokensStorageModel } from '../../../db/models';
 import { loyaltyProjectModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
@@ -10,13 +10,13 @@ import { TokensStorageHistoryTypes } from '../../types/interfaces';
 import { QuestType, Rewards } from '../../types/interfaces/loyalty';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
-import { loyaltyProjectTokensEarnRuleModel, questProgressModel } from '../../../db/models';
+import { loyaltyProjectTokensEarnRuleModel } from '../../../db/models';
 import { getRewardsCurrentPrizePool } from './loyaltyProject';
 import { LoyaltyProject } from '../../../db/entity';
 
 export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);
-  const investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
+  const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   const rewards =

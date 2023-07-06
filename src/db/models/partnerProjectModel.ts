@@ -16,7 +16,6 @@ class PartnerProjectModel {
     return getRepository(PartnerProject)
       .createQueryBuilder('partnerProject')
       .leftJoinAndSelect('partnerProject.loyaltyProjects', 'loyaltyProjects')
-      .leftJoinAndSelect('loyaltyProjects.questProgresses', 'questProgresses')
       .where('partnerProject.linkTitle = :linkTitle', { linkTitle })
       .getOneOrFail();
   }
@@ -33,7 +32,6 @@ class PartnerProjectModel {
     return getRepository(PartnerProject)
       .createQueryBuilder('partnerProject')
       .leftJoinAndSelect('partnerProject.loyaltyProjects', 'loyaltyProjects')
-      .leftJoinAndSelect('loyaltyProjects.questProgresses', 'questProgresses')
       .where('partnerProject.investorId = :investorId', { investorId })
       .getMany();
   }

@@ -1,7 +1,7 @@
 import { PartnerProject } from '../../../db/entity';
 import * as correlator from 'correlation-id';
 import { logger } from '../logger';
-import { partnerProjectModel } from '../../../db/models';
+import { partnerProjectModel, taskProgressModel } from '../../../db/models';
 import { PartnerProjectBaseInfo } from '../../types/interfaces/partnerProject';
 import { getLocalization } from '../localization';
 import { getConfig } from '../../config';
@@ -109,8 +109,9 @@ async function getPartnerProjectBaseInfo(
     createdAt: null,
   };
 
+  result.participants = await taskProgressModel.getPartnerProjectParticipants(partnerProject.id);
+
   partnerProject.loyaltyProjects.forEach((loyaltyProject) => {
-    result.participants += loyaltyProject.questProgresses.length;
     if (!result.createdAt || new Date(result.createdAt).getTime() > new Date(loyaltyProject.startAt).getTime()) {
       result.createdAt = loyaltyProject.startAt;
     }

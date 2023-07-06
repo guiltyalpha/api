@@ -805,12 +805,6 @@
 						},
 						"type": "array"
 					},
-					"questProgresses": {
-						"items": {
-							"$ref": "#/components/schemas/QuestProgress"
-						},
-						"type": "array"
-					},
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
 					},
@@ -869,7 +863,6 @@
 					"gamesSessions",
 					"createdAt",
 					"updatedAt",
-					"questProgresses",
 					"twitterTokens",
 					"twitterUser",
 					"discordUser",
@@ -934,6 +927,235 @@
 					"investorId",
 					"createdAt",
 					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwitterToken": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"twitterId": {
+						"type": "string"
+					},
+					"twitterUsername": {
+						"type": "string",
+						"nullable": true
+					},
+					"oauthAccessToken": {
+						"type": "string"
+					},
+					"oauthAccessTokenSecret": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"twitterId",
+					"twitterUsername",
+					"oauthAccessToken",
+					"oauthAccessTokenSecret",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TwitterUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"twitterId": {
+						"type": "string"
+					},
+					"twitterUsername": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"twitterId",
+					"twitterUsername",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DiscordUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"discordId": {
+						"type": "string"
+					},
+					"discordUsername": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"discordId",
+					"discordUsername",
+					"createdAt",
+					"investor",
+					"investorId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DiscordToken": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"discordId": {
+						"type": "string"
+					},
+					"discordUsername": {
+						"type": "string"
+					},
+					"accessToken": {
+						"type": "string"
+					},
+					"refreshToken": {
+						"type": "string"
+					},
+					"expiredIn": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"discordId",
+					"discordUsername",
+					"accessToken",
+					"refreshToken",
+					"expiredIn",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TelegramUser": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"telegramId": {
+						"type": "string"
+					},
+					"telegramUsername": {
+						"type": "string",
+						"nullable": true
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"telegramId",
+					"telegramUsername"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TokensStorageHistoryTypes": {
+				"enum": [
+					"loyaltyProject",
+					"referral",
+					"game_bet",
+					"game_win",
+					"game_cancel"
+				],
+				"type": "string"
+			},
+			"TokensStorage": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"tokensStorageHistory": {
+						"items": {
+							"$ref": "#/components/schemas/TokensStorageHistory"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"tokensStorageHistory"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1877,13 +2099,21 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"invitedInvestorIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"inviteCode",
 					"description",
 					"inviteCount",
-					"scorePercentage"
+					"scorePercentage",
+					"invitedInvestorIds"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2056,12 +2286,6 @@
 						},
 						"type": "array"
 					},
-					"questProgresses": {
-						"items": {
-							"$ref": "#/components/schemas/QuestProgress"
-						},
-						"type": "array"
-					},
 					"tokensStorageHistories": {
 						"items": {
 							"$ref": "#/components/schemas/TokensStorageHistory"
@@ -2108,7 +2332,6 @@
 					"visible",
 					"body",
 					"projectType",
-					"questProgresses",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
 					"partnerProjects",
@@ -2303,13 +2526,21 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"invitedInvestorIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"inviteCode",
 					"description",
 					"inviteCount",
-					"scorePercentage"
+					"scorePercentage",
+					"invitedInvestorIds"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2467,76 +2698,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"QuestProgress": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"earnedPoints": {
-						"type": "number",
-						"format": "double"
-					},
-					"loyaltyProject": {
-						"$ref": "#/components/schemas/LoyaltyProject"
-					},
-					"loyaltyProjectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"lastCompletedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedDate": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"createdDate": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"questInvitationCode": {
-						"type": "string"
-					},
-					"questInviterInvestorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"earnedPoints",
-					"loyaltyProject",
-					"loyaltyProjectId",
-					"investor",
-					"investorId",
-					"lastCompletedAt",
-					"updatedDate",
-					"createdDate",
-					"questInvitationCode",
-					"questInviterInvestorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TokensStorageHistoryTypes": {
-				"enum": [
-					"loyaltyProject",
-					"referral",
-					"game_bet",
-					"game_win",
-					"game_cancel"
-				],
-				"type": "string"
-			},
 			"TokensStorageHistory": {
 				"properties": {
 					"id": {
@@ -2578,38 +2739,6 @@
 					"amount",
 					"type",
 					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TokensStorage": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"tokensStorageHistory": {
-						"items": {
-							"$ref": "#/components/schemas/TokensStorageHistory"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"amount",
-					"tokensStorageHistory"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2736,193 +2865,6 @@
 					"investorId",
 					"updatedDate",
 					"createdDate"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TwitterToken": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"twitterId": {
-						"type": "string"
-					},
-					"twitterUsername": {
-						"type": "string",
-						"nullable": true
-					},
-					"oauthAccessToken": {
-						"type": "string"
-					},
-					"oauthAccessTokenSecret": {
-						"type": "string"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"twitterId",
-					"twitterUsername",
-					"oauthAccessToken",
-					"oauthAccessTokenSecret",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TwitterUser": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"twitterId": {
-						"type": "string"
-					},
-					"twitterUsername": {
-						"type": "string"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"twitterId",
-					"twitterUsername",
-					"createdAt",
-					"investor",
-					"investorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"DiscordUser": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"discordId": {
-						"type": "string"
-					},
-					"discordUsername": {
-						"type": "string"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"discordId",
-					"discordUsername",
-					"createdAt",
-					"investor",
-					"investorId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"DiscordToken": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"discordId": {
-						"type": "string"
-					},
-					"discordUsername": {
-						"type": "string"
-					},
-					"accessToken": {
-						"type": "string"
-					},
-					"refreshToken": {
-						"type": "string"
-					},
-					"expiredIn": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"discordId",
-					"discordUsername",
-					"accessToken",
-					"refreshToken",
-					"expiredIn",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TelegramUser": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"telegramId": {
-						"type": "string"
-					},
-					"telegramUsername": {
-						"type": "string",
-						"nullable": true
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"telegramId",
-					"telegramUsername"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -10285,88 +10227,6 @@
 				]
 			}
 		},
-		"/admin/loyalty-project/{projectId}/questProgressRestore": {
-			"get": {
-				"operationId": "QuestProgressRestore",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"anyOf": [
-										{
-											"properties": {
-												"success": {},
-												"errors": {
-													"items": {},
-													"type": "array"
-												}
-											},
-											"required": [
-												"errors"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"errors": {},
-												"success": {
-													"type": "boolean"
-												}
-											},
-											"required": [
-												"success"
-											],
-											"type": "object"
-										}
-									]
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/loyalty-project-progresses/write-creating-date": {
-			"post": {
-				"operationId": "ReWrite",
-				"responses": {
-					"204": {
-						"description": "No content"
-					}
-				},
-				"description": "writeCreatingDate",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
 		"/admin/loyalty-project-progresses/update-trending-projects": {
 			"post": {
 				"operationId": "UpdateTrendingProjects",
@@ -10396,7 +10256,60 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"items": {},
+									"items": {
+										"properties": {
+											"Scoreboard place": {
+												"type": "number",
+												"format": "double"
+											},
+											"Discord": {
+												"type": "string"
+											},
+											"Twitter": {
+												"type": "string"
+											},
+											"lastCompletedAt": {
+												"type": "number",
+												"format": "double"
+											},
+											"earnedPoints": {
+												"type": "number",
+												"format": "double"
+											},
+											"suggestionTasks": {
+												"items": {
+													"properties": {
+														"description": {
+															"type": "string"
+														},
+														"Email": {
+															"type": "string"
+														}
+													},
+													"required": [
+														"description",
+														"Email"
+													],
+													"type": "object"
+												},
+												"type": "array"
+											},
+											"wallet": {
+												"type": "string"
+											},
+											"username": {
+												"type": "string"
+											}
+										},
+										"required": [
+											"Scoreboard place",
+											"lastCompletedAt",
+											"earnedPoints",
+											"suggestionTasks",
+											"username"
+										],
+										"type": "object"
+									},
 									"type": "array"
 								}
 							}
