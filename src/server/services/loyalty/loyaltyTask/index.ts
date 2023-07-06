@@ -69,6 +69,8 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
         } for loyaltyTask  ${loyaltyTaskId}: ${error}`,
       );
     }
+  } else {
+    await taskProgressModel.deleteByConditions({ investorId: investorId, loyaltyTaskId: loyaltyTask.id });
   }
 
   if (error) result.body = error;

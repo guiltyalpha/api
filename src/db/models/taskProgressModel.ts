@@ -1,4 +1,4 @@
-import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
@@ -433,6 +433,21 @@ export class TaskProgressModel {
 
   deleteById(id: number) {
     return getRepository(TaskProgress).delete({ id });
+  }
+
+  deleteByConditions(
+    conditions:
+      | string
+      | number
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[]
+      | FindConditions<TaskProgress>,
+  ) {
+    return getRepository(TaskProgress).delete(conditions);
   }
 
   getCount(
