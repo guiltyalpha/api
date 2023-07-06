@@ -2132,8 +2132,8 @@ const models: TsoaRoute.Models = {
     "CreateOrReplaceRewardsDto": {
         "dataType": "refObject",
         "properties": {
-            "startPlace": {"dataType":"double","required":true},
-            "endPlace": {"dataType":"double","required":true},
+            "startPlace": {"dataType":"double"},
+            "endPlace": {"dataType":"double"},
             "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"TokenAmount"},"required":true},
             "whitelisting": {"dataType":"boolean"},
         },
