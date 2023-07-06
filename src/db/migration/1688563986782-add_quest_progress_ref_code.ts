@@ -1,17 +1,15 @@
-import {MigrationInterface, QueryRunner} from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddQuestProgressRefCode1688563986782 implements MigrationInterface {
-    name = 'addQuestProgressRefCode1688563986782'
+  name = 'addQuestProgressRefCode1688563986782';
 
-    public async up(queryRunner: QueryRunner): Promise<void> {
-      await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questInvitationCode" character varying`);
-      await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questInviterInvestorId" integer`);
-    }
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questInvitationCode" character varying`);
+    await queryRunner.query(`ALTER TABLE "quest_progress" ADD "questInviterInvestorId" integer`);
+  }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "questInviterInvestorId"`);
-        await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "questInvitationCode"`);
-
-    }
-
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "questInviterInvestorId"`);
+    await queryRunner.query(`ALTER TABLE "quest_progress" DROP COLUMN "questInvitationCode"`);
+  }
 }
