@@ -274,6 +274,7 @@ const scoringInviteTask = async (investorId: number, loyaltyTask: LoyaltyTask) =
   const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investorId, loyaltyTask, {
     inviteCode: code,
     invitedInvestorIds: [],
+    completedAt: new Date(),
     ...loyaltyTask.body,
   });
   return taskProgress;
