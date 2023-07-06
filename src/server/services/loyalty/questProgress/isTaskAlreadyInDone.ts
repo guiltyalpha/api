@@ -12,7 +12,7 @@ export const isTaskAlreadyInDone = async ({
   investorId: number;
   loyaltyTask: LoyaltyTask;
   requestBody?: any;
-}) => {
+}): Promise<boolean> => {
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Quiz:
       return quizChecker(investorId, loyaltyTask.id, requestBody);
@@ -32,7 +32,7 @@ const quizChecker = async (investorId: number, loyaltyTaskId: number, requestBod
   if (!taskProgress) return false;
 
   if ((taskProgress.json as QuizProgressBody[]).find((answer) => answer.id === requestBody.id)) {
-    return taskProgress;
+    return true;
   } else return false;
 };
 
@@ -46,7 +46,7 @@ const dailyTaskChecker = async (investorId: number, loyaltyTaskId: number, reque
       (subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id,
     )
   ) {
-    return taskProgress;
+    return true;
   } else return false;
 };
 
@@ -56,5 +56,5 @@ const defaultChecker = async (investorId: number, loyaltyTaskId: number) => {
     loyaltyTaskId,
   });
 
-  return completedTask || false;
+  return Boolean(completedTask) || false;
 };

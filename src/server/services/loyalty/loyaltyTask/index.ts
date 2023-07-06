@@ -8,11 +8,13 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
+import { validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
+import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
+import { scoringTask } from '../questProgress/scoringTask';
 
 const $log = logger(__filename);
 
@@ -36,6 +38,16 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
     return result;
   }
 
+  const taskAlreadyInDone = await isTaskAlreadyInDone({
+    investorId: investor.id,
+    loyaltyTask,
+    requestBody,
+  });
+  if (taskAlreadyInDone) {
+    $log.error(`loyaltyTask ${loyaltyTaskId} is already done`);
+    return result;
+  }
+
   let error: any = null;
 
   try {
@@ -47,7 +59,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
+      const taskProgress = await scoringTask(investorId, loyaltyTask, requestBody);
       const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
       if (!isValid && body) {
         result.body = body;

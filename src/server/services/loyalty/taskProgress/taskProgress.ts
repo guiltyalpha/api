@@ -6,21 +6,6 @@ import { InviteTaskBody, QuizLoyaltyTaskBody } from '../../../types/interfaces/l
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { scoringTask } from '../questProgress/scoringTask';
 
-export const saveTaskProgress = async (
-  investor: Investor,
-  loyaltyTask: LoyaltyTask,
-  requestBody: any,
-): Promise<TaskProgress> => {
-  const taskAlreadyInDone = await isTaskAlreadyInDone({
-    investorId: investor.id,
-    loyaltyTask,
-    requestBody,
-  });
-  if (taskAlreadyInDone) return taskAlreadyInDone;
-
-  return scoringTask(investor.id, loyaltyTask, requestBody);
-};
-
 export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   if (loyaltyTask.type === LoyaltyTaskType.Quiz) {
     const taskBody = loyaltyTask.body as QuizLoyaltyTaskBody;
