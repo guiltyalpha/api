@@ -10214,7 +10214,7 @@
 						}
 					}
 				},
-				"description": "Create localization og existing projects",
+				"description": "Create new project",
 				"tags": [
 					"loyalty-project"
 				],
