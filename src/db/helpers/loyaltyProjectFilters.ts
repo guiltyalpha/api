@@ -6,8 +6,8 @@ const STATUSES_QUERY = `(
   CASE
     WHEN (loyaltyProject.startAt IS NULL OR loyaltyProject.startAt > NOW()) THEN :soon
     WHEN (loyaltyProject.endAt <= NOW()) THEN :expired
-    WHEN ((loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id))) THEN :participating
-    WHEN (loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND NOT EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id)) THEN :active
+    WHEN ((loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND EXISTS(SELECT * FROM task_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id))) THEN :participating
+    WHEN (loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND NOT EXISTS(SELECT * FROM task_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id)) THEN :active
     ELSE :soon
   END
 )`;
