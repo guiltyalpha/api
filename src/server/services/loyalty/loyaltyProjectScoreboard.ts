@@ -106,7 +106,10 @@ const getScoreboardDataFromProgressAndIndex = async (
           ? walletShortener(taskProgress.investorAddress)
           : `default_${taskProgress.investorId}`),
       earnedPoints: taskProgress.earnedPoints,
-      status: 'participant',
+      status:
+        taskProgress.earnedPoints >= loyaltyProject.body.guaranteedRewards.guaranteedThreshold
+          ? 'winner'
+          : 'participant',
     });
   } else {
     response.scoreboard.push({
