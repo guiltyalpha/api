@@ -257,6 +257,7 @@ const scoringDexLiquidityProviderTasks = async (investorId: number, loyaltyTask:
   onChainTask.json = {
     wallet: wallet?.address as string,
     amount,
+    transaction: transaction?.result?.hash,
   } as OnChainTaskProgressBody;
   onChainTask.completedAt = new Date();
 
