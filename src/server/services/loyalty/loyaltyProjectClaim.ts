@@ -13,34 +13,42 @@ import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 import { loyaltyProjectTokensEarnRuleModel } from '../../../db/models';
 import { getRewardsCurrentPrizePool } from './loyaltyProject';
 import { LoyaltyProject } from '../../../db/entity';
+import { claimGuaranteedRewards, getGuaranteedCurrentPrizePool } from './guaranteed.service';
 
 export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);
   const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
-  const rewards =
-    loyaltyProject.projectType === QuestType.LuckyDraw
-      ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
-      : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
-
   if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+    const rewards = await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId);
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
     const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
     if (!alreadyClaimed) {
       await claimLuckyDrawRewards(loyaltyProject, investorId, rewards);
     }
     return true;
+  } else if (loyaltyProject.projectType === QuestType.Guaranteed) {
+    const rewards = await getGuaranteedCurrentPrizePool(loyaltyProject, investorId);
+    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+    const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+    if (!alreadyClaimed) {
+      console.log(rewards);
+      await claimGuaranteedRewards(loyaltyProject, investorId, rewards);
+    }
+    return true;
+  } else {
+    const rewards = getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
+    await claimScoreBoard(loyaltyProject, rewards, investorId);
+
+    return true;
   }
-
-  await claimScoreBoard(loyaltyProject, rewards, investorId);
-
-  return true;
 };
 
 const claimScoreBoard = async (loyaltyProject: LoyaltyProject, rewards: Rewards, investorId) => {
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+  console.log('rewards', rewards);
   const aqTokenReward = rewards.tokens.find((token) => {
     return token.symbol === constants.defaultAQtoken.symbol;
   }) || { amount: 0 };
