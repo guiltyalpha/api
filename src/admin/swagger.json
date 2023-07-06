@@ -2493,6 +2493,9 @@
 					"amount": {
 						"type": "number",
 						"format": "double"
+					},
+					"transaction": {
+						"type": "string"
 					}
 				},
 				"required": [

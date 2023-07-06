@@ -7,6 +7,11 @@ import * as swaggerJson from './swagger.json';
 import { parseFormData } from './services/formDataParser';
 import { errorHandler } from './controllers/errorHandling';
 import { getConfig } from './config';
+import { createNamespace } from 'cls-hooked';
+const session = createNamespace('cls-session');
+import { v4 as uuidv4 } from 'uuid';
+import { Logger } from './helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 const config = getConfig();
 export const admin: Application = express();
@@ -18,6 +23,19 @@ admin.use(
 );
 admin.use(bodyParser.json());
 admin.use(parseFormData);
+
+admin.use((req, _res, next) => {
+  try {
+    session.run(() => {
+      const logTraceId = uuidv4();
+      session.set('logTraceId', logTraceId);
+      dataDogLogger.info(req, { logTraceId });
+      next();
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 RegisterRoutes(admin);
 

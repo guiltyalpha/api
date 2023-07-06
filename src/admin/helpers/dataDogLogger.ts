@@ -1,4 +1,5 @@
 import { createLogger, format, transports } from 'winston';
+import { getNamespace } from 'cls-hooked';
 
 export class Logger {
   private logger: any;
@@ -40,7 +41,10 @@ export class Logger {
     if (additionalData) {
       additionalData = this.maskObjectValues(additionalData);
     }
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
     const message = {
+      logTraceId,
       request: {
         method: req.method,
         url: req.originalUrl,
@@ -62,7 +66,10 @@ export class Logger {
     if (additionalData) {
       additionalData = this.maskObjectValues(additionalData);
     }
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
     const message = {
+      logTraceId,
       request: {
         method: req.method,
         url: req.originalUrl,
