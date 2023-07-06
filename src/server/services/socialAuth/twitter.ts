@@ -3,7 +3,7 @@ import { taskProgressModel, twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { In } from 'typeorm';
+import { In, MoreThan } from 'typeorm';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -50,12 +50,11 @@ export const twitterDisconnectUserService = async (investorId: number) => {
         LoyaltyTaskType.TweetTwitter,
         LoyaltyTaskType.ReTweetTwitter,
       ]),
+      endAt: MoreThan(new Date()),
     },
   });
 
-  for (const questTwitterTask of questTwitterTasks) {
-    await taskProgressModel.deleteById(questTwitterTask.id);
-  }
+  await taskProgressModel.removeTaskProgresses(questTwitterTasks);
 
   await twitterTokenModel.delete(twitterToken);
 };

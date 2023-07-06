@@ -17,7 +17,7 @@ import {
   GET_SCOREBOARD_PAGINATE,
   getCountAndGroupByProjectIdsQuery,
   getRandomForLuckyDrawQuery,
-} from '../queries/taskProgresQueries';
+} from '../queries/taskProgressQueries';
 
 export interface IUpdateOrCreateQuizTaskProgress {
   taskProgress: TaskProgress;
@@ -265,6 +265,7 @@ export class TaskProgressModel {
       .createQueryBuilder('taskProgress')
       .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
       .where(`taskProgress.json ->> 'wallet' LIKE :wallet`, { wallet: `%${wallet}%` })
+      .andWhere('loyaltyTask.endAt>NOW()')
       .getMany();
 
     await this.removeTaskProgresses(completedTasks);
