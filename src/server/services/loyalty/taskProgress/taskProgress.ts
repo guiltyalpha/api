@@ -116,6 +116,7 @@ export const saveTaskProgress = async (
       const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investor.id, loyaltyTask, {
         inviteCode: code,
         invitedInvestorIds: [],
+        completedAt: new Date(),
         ...loyaltyTask.body,
       });
       return taskProgress;
