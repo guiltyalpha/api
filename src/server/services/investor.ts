@@ -27,6 +27,7 @@ import { confirmingVerificationCode } from './2fa';
 import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
+import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -237,12 +238,14 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
         throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
 
       if (investor.username && !investorWithSameWallet.username) {
+        await inviteTaskSubtractPoints(investor.id, 'wallet');
         await taskProgressModel.removeOnChainTaskProgress(investorWithSameWallet.walletUser.address);
         await walletUserModel.deleteById(investorWithSameWallet.walletUser.id);
       }
     }
 
     if (investor.walletUser) {
+      await inviteTaskSubtractPoints(investor.id, 'wallet');
       await taskProgressModel.removeOnChainTaskProgress(investor.walletUser?.address);
       return await walletUserModel.update(investor.walletUser.id, { address: wallet });
     } else {
@@ -253,6 +256,7 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
     }
   }
   if (investor.walletUser && (wallet === null || wallet === '')) {
+    await inviteTaskSubtractPoints(investor.id, 'wallet');
     await taskProgressModel.removeOnChainTaskProgress(investor.walletUser.address);
     await walletUserModel.deleteById(investor.walletUser.id);
     return null;

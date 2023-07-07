@@ -277,7 +277,10 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
   return isValidBody;
 };
 
-export const inviteTaskSubtractPoints = async (invitedInvestorId: number, type: string) => {
+export const inviteTaskSubtractPoints = async (
+  invitedInvestorId: number,
+  type: 'discord' | 'twitter' | 'telegram' | 'wallet',
+) => {
   const inviterTaskProgress = await taskProgressModel.getInviterTaskProgressByInvitedInvestorId(invitedInvestorId);
 
   if (!inviterTaskProgress) {
@@ -301,6 +304,15 @@ export const inviteTaskSubtractPoints = async (invitedInvestorId: number, type: 
   } else if (type === 'telegram') {
     taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
       LoyaltyTaskType.JoinTelegram,
+    ]);
+  } else if (type === 'wallet') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.Token,
+      LoyaltyTaskType.NFT,
+      LoyaltyTaskType.BlockchainUser,
+      LoyaltyTaskType.ValueHolder,
+      LoyaltyTaskType.NativeHolder,
+      LoyaltyTaskType.DEXLiquidityProvider,
     ]);
   }
 
