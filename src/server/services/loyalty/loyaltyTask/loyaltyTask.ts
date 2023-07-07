@@ -1,5 +1,5 @@
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
-import { loyaltyProjectModel } from '../../../../db/models';
+import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
@@ -274,4 +274,29 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
   });
 
   return isValidBody;
+};
+
+export const inviteTaskSubtractPoints = async (invitedInvestorId: number, type: string) => {
+  let taskProgresses;
+  if (type === 'discord') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.JoinDiscord,
+      LoyaltyTaskType.RoleDiscord,
+    ]);
+  } else if (type === 'twitter') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.TweetTwitter,
+      LoyaltyTaskType.FollowTwitter,
+      LoyaltyTaskType.ReTweetQuoteTwitter,
+      LoyaltyTaskType.ReTweetTwitter,
+      LoyaltyTaskType.MentionTwitter,
+    ]);
+  } else if (type === 'telegram') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.JoinTelegram,
+    ]);
+  }
+  // console.log(taskProgresses);
+
+  // const inviterTaskProgress = taskProgressModel.getInviterTaskProgressByInvitedInvestorId(invitedInvestorId);
 };
