@@ -4,6 +4,7 @@ import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { InviteTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
 
@@ -277,6 +278,12 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
 };
 
 export const inviteTaskSubtractPoints = async (invitedInvestorId: number, type: string) => {
+  const inviterTaskProgress = await taskProgressModel.getInviterTaskProgressByInvitedInvestorId(invitedInvestorId);
+
+  if (!inviterTaskProgress) {
+    return;
+  }
+
   let taskProgresses;
   if (type === 'discord') {
     taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
@@ -296,7 +303,17 @@ export const inviteTaskSubtractPoints = async (invitedInvestorId: number, type: 
       LoyaltyTaskType.JoinTelegram,
     ]);
   }
-  // console.log(taskProgresses);
 
-  // const inviterTaskProgress = taskProgressModel.getInviterTaskProgressByInvitedInvestorId(invitedInvestorId);
+  let totalEarnedInvitePoints = 0;
+  for (const taskProgress of taskProgresses) {
+    totalEarnedInvitePoints += parseFloat(
+      (
+        (+taskProgress.earnedPoints / 100) *
+        +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage
+      ).toFixed(2),
+    );
+  }
+
+  inviterTaskProgress.earnedPoints -= totalEarnedInvitePoints;
+  taskProgressModel.save([inviterTaskProgress]);
 };
