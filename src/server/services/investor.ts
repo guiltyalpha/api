@@ -157,6 +157,8 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
       throw new BadRequestError(BadRequestTypes.WrongDeleteToken);
     }
   }
+
+  await inviteTaskSubtractPoints(investorId, 'allTypes');
   await investorModel.delete(investor);
 };
 
