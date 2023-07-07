@@ -33,7 +33,6 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
     const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
     if (!alreadyClaimed) {
-      console.log(rewards);
       await claimGuaranteedRewards(loyaltyProject, investorId, rewards);
     }
     return true;

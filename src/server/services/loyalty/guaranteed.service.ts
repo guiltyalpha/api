@@ -24,21 +24,7 @@ export const getGuaranteedCurrentPrizePool = async (loyaltyProject: LoyaltyProje
 
   const totalEarnedPoints = completedTasks.reduce((sum, completedTask) => sum + completedTask.earnedPoints, 0);
 
-  const rewards = loyaltyProject.body.guaranteedRewards.rewards;
-
   if (totalEarnedPoints >= loyaltyProject.body.guaranteedRewards.guaranteedThreshold) {
-    rewards.forEach((reward) => {
-      if (reward.whitelisting) initRewardPool.whitelisting = true;
-
-      //   reward.tokens.forEach((token) => {
-      //     initRewardPool.tokens.push({
-      //       symbol: token.token.symbol,
-      //       amount: token.amount,
-      //       logo: token.token.logo,
-      //     });
-      //   });
-    });
-
     initRewardPool.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
       amount: loyaltyProject.body.guaranteedRewards.minTokenAmount,
