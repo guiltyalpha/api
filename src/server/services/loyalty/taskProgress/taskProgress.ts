@@ -2,25 +2,9 @@ import { Investor, LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { taskProgressModel } from '../../../../db/models';
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import { QuizLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { InviteTaskBody, QuizLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
-import { InviteTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/inviteTask.types';
 import { scoringTask } from '../questProgress/scoringTask';
-
-export const saveTaskProgress = async (
-  investor: Investor,
-  loyaltyTask: LoyaltyTask,
-  requestBody: any,
-): Promise<TaskProgress> => {
-  const taskAlreadyInDone = await isTaskAlreadyInDone({
-    investorId: investor.id,
-    loyaltyTask,
-    requestBody,
-  });
-  if (taskAlreadyInDone) return taskAlreadyInDone;
-
-  return scoringTask(investor.id, loyaltyTask, requestBody);
-};
 
 export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   if (loyaltyTask.type === LoyaltyTaskType.Quiz) {
@@ -60,8 +44,11 @@ export const addInvitePointsForInviter = async (investorId: number, loyaltyTask:
     return false;
   }
 
-  const json = inviterTaskProgress.json as InviteTaskProgressBody;
-  inviterTaskProgress.earnedPoints += parseFloat(((+loyaltyTask.points / 100) * +json.scorePercentage).toFixed(2));
+  inviterTaskProgress.earnedPoints += parseFloat(
+    ((+loyaltyTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(
+      2,
+    ),
+  );
   taskProgressModel.save([inviterTaskProgress]);
 
   return true;

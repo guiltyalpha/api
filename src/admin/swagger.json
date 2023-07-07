@@ -2248,9 +2248,6 @@
 					"shortDescription": {
 						"type": "string"
 					},
-					"localizationId": {
-						"type": "string"
-					},
 					"projectName": {
 						"type": "string"
 					},
@@ -2286,10 +2283,6 @@
 					"claimingEndAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"tokensAmount": {
-						"type": "number",
-						"format": "double"
 					},
 					"completed": {
 						"type": "boolean"
@@ -2346,7 +2339,6 @@
 					"linkTitle",
 					"title",
 					"shortDescription",
-					"localizationId",
 					"projectName",
 					"previewImage",
 					"projectDescription",
@@ -2356,7 +2348,6 @@
 					"endAt",
 					"claimingStartAt",
 					"claimingEndAt",
-					"tokensAmount",
 					"featured",
 					"preview_img",
 					"visible",
@@ -2532,6 +2523,9 @@
 					"amount": {
 						"type": "number",
 						"format": "double"
+					},
+					"transaction": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -2546,17 +2540,6 @@
 					"inviteCode": {
 						"type": "string"
 					},
-					"description": {
-						"type": "string"
-					},
-					"inviteCount": {
-						"type": "number",
-						"format": "double"
-					},
-					"scorePercentage": {
-						"type": "number",
-						"format": "double"
-					},
 					"invitedInvestorIds": {
 						"items": {
 							"type": "number",
@@ -2567,9 +2550,6 @@
 				},
 				"required": [
 					"inviteCode",
-					"description",
-					"inviteCount",
-					"scorePercentage",
 					"invitedInvestorIds"
 				],
 				"type": "object",
@@ -10141,65 +10121,6 @@
 						}
 					}
 				]
-			}
-		},
-		"/admin/loyalty-project/localize": {
-			"post": {
-				"operationId": "LocalizeProjects",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"languages": {
-											"items": {
-												"type": "string"
-											},
-											"type": "array"
-										}
-									},
-									"required": [
-										"languages"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create localization og existing projects",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"properties": {
-									"languages": {
-										"items": {
-											"type": "string"
-										},
-										"type": "array"
-									}
-								},
-								"required": [
-									"languages"
-								],
-								"type": "object"
-							}
-						}
-					}
-				}
 			}
 		},
 		"/admin/loyalty-project/{projectId}/rewards": {

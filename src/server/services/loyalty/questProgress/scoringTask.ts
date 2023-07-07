@@ -5,6 +5,7 @@ import { taskProgressModel, walletUserModel } from '../../../../db/models';
 import { blockchainService } from '../../blockchain.service';
 import {
   BlockchainUserTaskBody,
+  DEXTaskBody,
   NativeHolderTaskBody,
   TokenTaskBody,
   ValueHolderTaskBody,
@@ -25,21 +26,23 @@ export const scoringTask = async (
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Email:
-      return await scoringEmailSuggestion(investorId, loyaltyTask, requestBody);
+      return scoringEmailSuggestion(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.Suggestion:
-      return await scoringSuggestion(investorId, loyaltyTask, requestBody);
+      return scoringSuggestion(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.MentionTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
-      return await scoringTwitterUnlimitedQuestTask(investorId, loyaltyTask);
+      return scoringTwitterUnlimitedQuestTask(investorId, loyaltyTask);
     case LoyaltyTaskType.Token:
     case LoyaltyTaskType.NFT:
-      return await scoringOnChainTokenTasks(investorId, loyaltyTask);
+      return scoringOnChainTokenTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.BlockchainUser:
-      return await scoringBlockchainTasks(investorId, loyaltyTask);
+      return scoringBlockchainTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.ValueHolder:
-      return await scoringValueHolderTasks(investorId, loyaltyTask);
+      return scoringValueHolderTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.NativeHolder:
-      return await scoringNativeHolderTasks(investorId, loyaltyTask);
+      return scoringNativeHolderTasks(investorId, loyaltyTask);
+    case LoyaltyTaskType.DEXLiquidityProvider:
+      return scoringDexLiquidityProviderTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.Daily:
       return scoringDailyTasks(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.CustomWebhook:
@@ -51,7 +54,7 @@ export const scoringTask = async (
     case LoyaltyTaskType.Invite:
       return scoringInviteTask(investorId, loyaltyTask);
     default:
-      return await scoringQuestTask(investorId, loyaltyTask);
+      return scoringQuestTask(investorId, loyaltyTask);
   }
 };
 
@@ -236,6 +239,32 @@ const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: Loyalty
   return onChainTask;
 };
 
+const scoringDexLiquidityProviderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
+  const transaction = await blockchainService.getTransactionOfWalletByContractAddressAndFilter({
+    wallet: wallet?.address as string,
+    chainId: (loyaltyTask.body as DEXTaskBody).chainId,
+    contractAddress: (loyaltyTask.body as DEXTaskBody).contractAddress,
+  });
+
+  const amount = (transaction?.result?.logs || []).length;
+
+  const onChainTask = new TaskProgress();
+  onChainTask.loyaltyTaskId = loyaltyTask.id;
+  onChainTask.investorId = investorId;
+  onChainTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
+  onChainTask.earnedPoints = loyaltyTask.points;
+  onChainTask.json = {
+    wallet: wallet?.address as string,
+    amount,
+    transaction: transaction?.result?.hash,
+  } as OnChainTaskProgressBody;
+  onChainTask.completedAt = new Date();
+
+  await taskProgressModel.save([onChainTask]);
+  return onChainTask;
+};
+
 const scoringDailyTasks = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
   await taskProgressModel.updateOrCreateDailyTaskProgress(investorId, loyaltyTask, requestBody);
 
@@ -274,8 +303,6 @@ const scoringInviteTask = async (investorId: number, loyaltyTask: LoyaltyTask) =
   const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investorId, loyaltyTask, {
     inviteCode: code,
     invitedInvestorIds: [],
-    completedAt: new Date(),
-    ...loyaltyTask.body,
   });
   return taskProgress;
 };

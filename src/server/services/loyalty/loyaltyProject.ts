@@ -291,12 +291,8 @@ export const getLoyaltyProject = async (
         ...(await getBaseProjectInfo(loyaltyProject)),
         claimingStartAt: loyaltyProject.claimingStartAt,
         claimingEndAt: loyaltyProject.claimingEndAt,
-        shortDescription:
-          (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
-          loyaltyProject.shortDescription,
-        projectDescription:
-          (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
-          loyaltyProject.projectDescription,
+        shortDescription: loyaltyProject.shortDescription,
+        projectDescription: loyaltyProject.projectDescription,
         socialDescription: loyaltyProject.socialDescription,
         tasks: await calculateProjectTasksCount(loyaltyProject.id),
         loyaltyTasks: await mappingLoyaltyTasks({ actualLoyaltyTasks }),
@@ -310,12 +306,8 @@ export const getLoyaltyProject = async (
       ...(await getBaseProjectInfo(loyaltyProject, investorId)),
       claimingStartAt: loyaltyProject.claimingStartAt,
       claimingEndAt: loyaltyProject.claimingEndAt,
-      shortDescription:
-        (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
-        loyaltyProject.shortDescription,
-      projectDescription:
-        (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
-        loyaltyProject.projectDescription,
+      shortDescription: loyaltyProject.shortDescription,
+      projectDescription: loyaltyProject.projectDescription,
       socialDescription: loyaltyProject.socialDescription,
       loyaltyTasks,
       projectInvestorInfo,

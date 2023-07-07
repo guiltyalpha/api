@@ -6,11 +6,14 @@ import { logger } from '../services/logger';
 import { getConfig } from '../config';
 import { WrongParameterError, WhitelistingError } from '../errors';
 import { AuthenticationError } from '../errors';
+import { Logger } from '../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 const log = logger(__filename);
 const { ADMIN_NODE_ENV } = getConfig();
 
 export function errorHandler(err, _req: Request, res: Response, next: NextFunction): Response | void {
+  dataDogLogger.error(_req, { err, errorStack: err.stack });
   let statusCode;
   let response;
   switch (true) {

@@ -828,7 +828,6 @@ const models: TsoaRoute.Models = {
             "linkTitle": {"dataType":"string","required":true},
             "title": {"dataType":"string","required":true},
             "shortDescription": {"dataType":"string","required":true},
-            "localizationId": {"dataType":"string","required":true},
             "projectName": {"dataType":"string","required":true},
             "backgroundImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
             "previewImage": {"dataType":"string","required":true},
@@ -839,7 +838,6 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"datetime","required":true},
             "claimingStartAt": {"dataType":"datetime","required":true},
             "claimingEndAt": {"dataType":"datetime","required":true},
-            "tokensAmount": {"dataType":"double","required":true},
             "completed": {"dataType":"boolean"},
             "featured": {"dataType":"boolean","required":true},
             "preview_img": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
@@ -928,6 +926,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "wallet": {"dataType":"string","required":true},
             "amount": {"dataType":"double","required":true},
+            "transaction": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -936,9 +935,6 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "inviteCode": {"dataType":"string","required":true},
-            "description": {"dataType":"string","required":true},
-            "inviteCount": {"dataType":"double","required":true},
-            "scorePercentage": {"dataType":"double","required":true},
             "invitedInvestorIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
         },
         "additionalProperties": false,
@@ -4162,32 +4158,6 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getProjectById.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.post('/admin/loyalty-project/localize',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController)),
-            ...(fetchMiddlewares<RequestHandler>(LoyaltyProjectController.prototype.localizeProjects)),
-
-            function LoyaltyProjectController_localizeProjects(request: any, response: any, next: any) {
-            const args = {
-                    data: {"in":"body","name":"data","required":true,"dataType":"nestedObjectLiteral","nestedProperties":{"languages":{"dataType":"array","array":{"dataType":"string"},"required":true}}},
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new LoyaltyProjectController();
-
-
-              const promise = controller.localizeProjects.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

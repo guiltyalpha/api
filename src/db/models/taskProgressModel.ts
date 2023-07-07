@@ -1,4 +1,4 @@
-import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
@@ -17,7 +17,7 @@ import {
   GET_SCOREBOARD_PAGINATE,
   getCountAndGroupByProjectIdsQuery,
   getRandomForLuckyDrawQuery,
-} from '../queries/taskProgresQueries';
+} from '../queries/taskProgressQueries';
 
 export interface IUpdateOrCreateQuizTaskProgress {
   taskProgress: TaskProgress;
@@ -25,7 +25,7 @@ export interface IUpdateOrCreateQuizTaskProgress {
 }
 
 export class TaskProgressModel {
-  async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body) {
+  async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body: InviteTaskProgressBody) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -41,6 +41,7 @@ export class TaskProgressModel {
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      completedAt: new Date(),
       json: body,
     });
   }
@@ -264,6 +265,7 @@ export class TaskProgressModel {
       .createQueryBuilder('taskProgress')
       .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
       .where(`taskProgress.json ->> 'wallet' LIKE :wallet`, { wallet: `%${wallet}%` })
+      .andWhere('loyaltyTask.endAt>NOW()')
       .getMany();
 
     await this.removeTaskProgresses(completedTasks);
@@ -433,6 +435,21 @@ export class TaskProgressModel {
     return getRepository(TaskProgress).delete({ id });
   }
 
+  deleteByConditions(
+    conditions:
+      | string
+      | number
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[]
+      | FindConditions<TaskProgress>,
+  ) {
+    return getRepository(TaskProgress).delete(conditions);
+  }
+
   getCount(
     conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
     relations?: string[],
@@ -452,6 +469,7 @@ export class TaskProgressModel {
   async getInviterTaskProgressByInvestorId(investorId: number, loyaltyProjectId: number) {
     const taskProgress = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
       .where('taskProgress.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
       .andWhere(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
         invitedInvestorId: JSON.stringify([investorId]),
