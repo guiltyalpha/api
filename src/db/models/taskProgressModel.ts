@@ -466,7 +466,7 @@ export class TaskProgressModel {
     return taskProgress;
   }
 
-  async getInviterTaskProgressByInvestorId(investorId: number, loyaltyProjectId: number) {
+  async getInviterTaskProgress(investorId: number, loyaltyProjectId: number) {
     const taskProgress = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
       .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
@@ -477,6 +477,29 @@ export class TaskProgressModel {
       .getOne();
 
     return taskProgress;
+  }
+
+  async getInviterTaskProgressByInvitedInvestorId(invitedInvestorId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
+        invitedInvestorId: JSON.stringify([invitedInvestorId]),
+      })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async getByInvestorAndTaskTypes(investorId: number, types: string[]) {
+    const taskProgresses = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where('loyaltyTask.type IN (:...types)', { types })
+      .andWhere('taskProgress.investorId = :investorId', { investorId })
+      .getMany();
+
+    return taskProgresses;
   }
 
   async addInvitedInvestor(inviterInviteCode: string, invitedInvestorId: number) {

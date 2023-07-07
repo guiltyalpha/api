@@ -9,6 +9,7 @@ import {
 } from '../../services/socialAuth/twitter';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { Logger } from '../../helpers/dataDogLogger';
+import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 const dataDogLogger = new Logger();
 
 export const twitter = Router();
@@ -37,6 +38,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
 
 twitter.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
+    await inviteTaskSubtractPoints(req['investorId'] as number, 'twitter');
     const results = await twitterDisconnectUserService(req['investorId']);
     dataDogLogger.info(req, { response: { results } });
     res.send(results);
