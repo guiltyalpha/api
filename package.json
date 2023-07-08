@@ -111,7 +111,7 @@
     "twilio": "^4.7.2",
     "typeorm": "^0.2.41",
     "unique-names-generator": "^4.7.1",
-    "web3": "^1.8.0",
+    "web3": "^4.0.2",
     "winston": "^3.9.0"
   }
 }
