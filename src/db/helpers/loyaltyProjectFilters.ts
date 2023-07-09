@@ -1,222 +1,214 @@
-import { Brackets, SelectQueryBuilder, getRepository } from 'typeorm';
-import { LoyaltyProject } from '../entity';
-import { LoyaltyProjectCampaign, LoyaltyProjectRewards, LoyaltyProjectStatuses } from '../types/interfaces/loyalty';
+import {
+  LoyaltyProjectCampaign,
+  LoyaltyProjectRewards,
+  LoyaltyProjectStatuses,
+  QuestShort,
+  QuestType,
+} from '../types/interfaces/loyalty';
+import {
+  FILTER_BY_ACTIVE,
+  FILTER_BY_EXPIRED,
+  FILTER_BY_FEATURED,
+  filterByNewest,
+  FILTER_BY_NFT,
+  FILTER_BY_PARTICIPATING,
+  FILTER_BY_SEARCH_TITLE,
+  FILTER_BY_SOON,
+  FILTER_BY_TOKEN,
+  FILTER_BY_VISIBLE,
+  FILTER_BY_WHITELiST,
+  GET_LOYALTY_PROJECTS,
+  PAGINATE,
+  SORT_BY_CUSTOM_SORT_ORDER,
+  filterByPartnerQuery,
+  filterByTrendingQuery,
+  GET_LOYALTY_PROJECTS_COUNT,
+} from '../queries/loyaltyProjectQueries';
+import { getManager } from 'typeorm';
 
-const STATUSES_QUERY = `(
-  CASE
-    WHEN (loyaltyProject.startAt IS NULL OR loyaltyProject.startAt > NOW()) THEN :soon
-    WHEN (loyaltyProject.endAt <= NOW()) THEN :expired
-    WHEN ((loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id))) THEN :participating
-    WHEN (loyaltyProject.startAt <= NOW() AND NOW() <= loyaltyProject.endAt AND NOT EXISTS(SELECT * FROM quest_progress WHERE "investorId" = :investorId AND "loyaltyProjectId" = loyaltyProject.id)) THEN :active
-    ELSE :soon
-  END
-)`;
+export const createBaseRequest = () => GET_LOYALTY_PROJECTS;
 
-const getStatusesParams = (investorId?: number | null) => ({
-  soon: LoyaltyProjectStatuses.Soon,
-  expired: LoyaltyProjectStatuses.Expired,
-  participating: LoyaltyProjectStatuses.Participating,
-  active: LoyaltyProjectStatuses.Active,
-  investorId: investorId || null,
-});
+export const createCountQuery = () => GET_LOYALTY_PROJECTS_COUNT;
 
-const SORT_COEFFICIENT_QUERY = `(
-  CASE
-    WHEN (loyaltyProject.sortOrder IS NOT NULL) THEN 10000000000 + loyaltyProject.sortOrder
-    WHEN (${STATUSES_QUERY} = :active OR ${STATUSES_QUERY} = :participating) THEN 20000000000 + (CASE WHEN (loyaltyProject.endAt IS NULL) THEN 0 ELSE (SELECT EXTRACT(EPOCH FROM loyaltyProject.endAt)) END) - (SELECT EXTRACT(EPOCH FROM NOW()))
-    WHEN (${STATUSES_QUERY} = :soon AND loyaltyProject.startAt IS NOT NULL) THEN 30000000000 + (SELECT EXTRACT(EPOCH FROM loyaltyProject.startAt))
-    WHEN (${STATUSES_QUERY} = :soon AND loyaltyProject.startAt IS NULL) THEN 40000000000 + loyaltyProject.id
-    WHEN (${STATUSES_QUERY} = :expired) THEN 50000000000 - (SELECT EXTRACT(EPOCH FROM loyaltyProject.endAt))
-    ELSE 50000000000
-  END
-)`;
+export const filterBySearchTitle = () => `WHERE ${FILTER_BY_SEARCH_TITLE}`;
 
-export const createBaseRequest = ({ searchTitle }: { searchTitle?: string }) =>
-  getRepository(LoyaltyProject)
-    .createQueryBuilder('loyaltyProject')
-    .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects')
-    .where(
-      `(LOWER(loyaltyProject.projectName) LIKE '%' || LOWER(:searchTitle) || '%' OR LOWER(loyaltyProject.title) LIKE '%' || LOWER(:searchTitle) || '%')`,
-      {
-        searchTitle: searchTitle || '',
-      },
-    );
-
-export const filterVisible = ({
-  request,
-  visible,
-}: {
-  request: SelectQueryBuilder<LoyaltyProject>;
-  visible: boolean;
-}) => {
+export const filterVisible = ({ query, visible }: { query: string; visible: boolean }) => {
   if (visible) {
-    request.andWhere('loyaltyProject.visible=TRUE');
+    return `${query} AND ${FILTER_BY_VISIBLE}`;
   }
+  return query;
 };
 
-export const filterFeatured = ({
-  request,
-  featured,
-}: {
-  request: SelectQueryBuilder<LoyaltyProject>;
-  featured: boolean;
-}) => {
+export const filterFeatured = ({ query, featured }: { query: string; featured: boolean }) => {
   if (featured) {
-    request.andWhere('loyaltyProject.featured=TRUE');
+    return `${query} AND ${FILTER_BY_FEATURED}`;
   }
+  return query;
 };
 
-export const filterPartner = ({
-  request,
-  partner,
-}: {
-  request: SelectQueryBuilder<LoyaltyProject>;
-  partner: string | null;
-}) => {
+export const filterPartner = ({ query, partner }: { query: string; partner: string | null }) => {
   if (partner) {
-    request.andWhere('partnerProjects.linkTitle = :partner', { partner: partner });
+    return `${query} AND ${filterByPartnerQuery(partner)}`;
   }
+  return query;
 };
 
 export const filterTrending = ({
-  request,
+  query,
   trendingProjectIds,
   trending,
 }: {
-  request: SelectQueryBuilder<LoyaltyProject>;
+  query: string;
   trendingProjectIds: number[];
   trending: boolean;
 }) => {
   if (trending && trendingProjectIds.length) {
-    request.andWhere('loyaltyProject.id IN (:...trendingProjectIds)', {
-      trendingProjectIds,
-    });
+    return `${query} AND ${filterByTrendingQuery(trendingProjectIds)}`;
   }
+  return query;
 };
 
 export const filterCampaign = ({
-  request,
+  query,
   trendingProjectIds,
   campaign,
 }: {
-  request: SelectQueryBuilder<LoyaltyProject>;
+  query: string;
   trendingProjectIds: number[];
   campaign: LoyaltyProjectCampaign[];
 }) => {
   const campaignQueries = {
-    [LoyaltyProjectCampaign.Trending]: 'loyaltyProject.id IN (:...trendingProjectIds)',
-    [LoyaltyProjectCampaign.Newest]: 'loyaltyProject.startAt > :minDate',
-  };
-
-  const campaignParams = {
-    [LoyaltyProjectCampaign.Trending]: {
-      trendingProjectIds,
-    },
-    [LoyaltyProjectCampaign.Newest]: {
-      minDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
-    },
+    [LoyaltyProjectCampaign.Trending]: filterByTrendingQuery(trendingProjectIds),
+    [LoyaltyProjectCampaign.Newest]: filterByNewest(new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString()),
   };
 
   if (campaign.length > 0) {
-    request.andWhere(
-      new Brackets((qb) => {
-        campaign.forEach((campaignOption) =>
-          qb.orWhere(campaignQueries[campaignOption], campaignParams[campaignOption]),
-        );
-
-        return qb;
-      }),
+    return (
+      campaign.reduce((acc, campaignOption, index) => {
+        if (index === 0) {
+          return `${acc} ${campaignQueries[campaignOption]}`;
+        }
+        return `${acc} OR ${campaignQueries[campaignOption]}`;
+      }, `${query} AND (`) + ')'
     );
   }
+  return query;
 };
 
-export const filterReward = ({
-  request,
-  reward,
-}: {
-  request: SelectQueryBuilder<LoyaltyProject>;
-  reward: LoyaltyProjectRewards[];
-}) => {
+export const filterReward = ({ query, reward }: { query: string; reward: LoyaltyProjectRewards[] }) => {
   const rewardQueries = {
-    [LoyaltyProjectRewards.Whitelist]: `("loyaltyProject".body->'scoreboardRewards'->'rewards' @> '${JSON.stringify([
-      { whitelisting: true },
-    ])}'::jsonb)`,
-    [LoyaltyProjectRewards.NFT]: `(LOWER("loyaltyProject".body->'scoreboardRewards'->>'rewards') LIKE '%nft%')`,
-    [LoyaltyProjectRewards.Token]: `
-    ("loyaltyProject".body->'scoreboardRewards'->>'rewards' LIKE '%tokens%'
-    AND LOWER("loyaltyProject".body->'scoreboardRewards'->>'rewards') NOT LIKE '%nft%'
-    AND LOWER("loyaltyProject".body->'scoreboardRewards'->>'rewards') NOT LIKE '%aq%')`,
+    [LoyaltyProjectRewards.Whitelist]: FILTER_BY_WHITELiST,
+    [LoyaltyProjectRewards.NFT]: FILTER_BY_NFT,
+    [LoyaltyProjectRewards.Token]: FILTER_BY_TOKEN,
   };
 
   if (reward.length > 0) {
-    request.andWhere(
-      new Brackets((qb) => {
-        reward.forEach((rewardOption) => qb.orWhere(rewardQueries[rewardOption]));
-
-        return qb;
-      }),
+    return (
+      reward.reduce((acc, rewardOption, index) => {
+        if (index === 0) {
+          return `${acc} ${rewardQueries[rewardOption]}`;
+        }
+        return `${acc} OR ${rewardQueries[rewardOption]}`;
+      }, `${query} AND (`) + ')'
     );
   }
+  return query;
 };
 
-export const filterStatus = ({
-  request,
-  status,
-  investorId,
-}: {
-  request: SelectQueryBuilder<LoyaltyProject>;
-  status: LoyaltyProjectStatuses[];
-  investorId: number | null;
-}) => {
+export const filterStatus = ({ query, status }: { query: string; status: LoyaltyProjectStatuses[] }) => {
   const statusQueries = {
-    [LoyaltyProjectStatuses.Active]: `(${STATUSES_QUERY} = :active)`,
-    [LoyaltyProjectStatuses.Expired]: `(${STATUSES_QUERY} = :expired)`,
-    [LoyaltyProjectStatuses.Participating]: `(${STATUSES_QUERY} = :participating)`,
-    [LoyaltyProjectStatuses.Soon]: `(${STATUSES_QUERY} = :soon)`,
+    [LoyaltyProjectStatuses.Active]: FILTER_BY_ACTIVE,
+    [LoyaltyProjectStatuses.Expired]: FILTER_BY_EXPIRED,
+    [LoyaltyProjectStatuses.Participating]: FILTER_BY_PARTICIPATING,
+    [LoyaltyProjectStatuses.Soon]: FILTER_BY_SOON,
   };
 
   if (status.length > 0) {
-    request.andWhere(
-      new Brackets((qb) => {
-        status.forEach((statusOption) => qb.orWhere(statusQueries[statusOption], getStatusesParams(investorId)));
-
-        return qb;
-      }),
+    return (
+      status.reduce((acc, statusOption, index) => {
+        if (index === 0) {
+          return `${acc} ${statusQueries[statusOption]}`;
+        }
+        return `${acc} OR ${statusQueries[statusOption]}`;
+      }, `${query} AND (`) + ')'
     );
   }
+
+  return query;
 };
 
-export const getTotalCount = ({ request }: { request: SelectQueryBuilder<LoyaltyProject> }) => request.getCount();
+export const sort = ({ query }: { query: string }) => `${query} ${SORT_BY_CUSTOM_SORT_ORDER}`;
 
-export const sort = ({
-  request,
+export const paginate = ({ query, paginate }: { query: string; paginate?: boolean }) => {
+  if (!paginate) return query;
+
+  return `${query} ${PAGINATE}`;
+};
+
+export const getResult = async ({
+  baseQuery,
+  filterBaseQuery,
+  countQuery,
+  filterCountQuery,
   investorId,
-}: {
-  request: SelectQueryBuilder<LoyaltyProject>;
-  investorId: number | null;
-}) => {
-  request
-    .setParameters(getStatusesParams(investorId))
-    .addSelect(SORT_COEFFICIENT_QUERY, 'custom_sort_order')
-    .orderBy('custom_sort_order', 'ASC');
-};
-
-export const paginate = ({
-  request,
+  searchTitle,
   page,
-  paginate,
+  reward,
 }: {
-  request: SelectQueryBuilder<LoyaltyProject>;
+  baseQuery: string;
+  filterBaseQuery: string;
+  countQuery: string;
+  filterCountQuery: string;
+  investorId?: number;
+  searchTitle: string;
   page: number;
-  paginate?: boolean;
+  reward: LoyaltyProjectRewards[];
 }) => {
-  if (!paginate) return;
   const PER_PAGE = 9;
   const skip = (page - 1) * PER_PAGE;
 
-  request.take(PER_PAGE).skip(skip);
-};
+  const baseParameters = [
+    LoyaltyProjectStatuses.Soon,
+    LoyaltyProjectStatuses.Expired,
+    LoyaltyProjectStatuses.Participating,
+    LoyaltyProjectStatuses.Active,
+    investorId || null,
+    searchTitle || '',
+    QuestType.Scoreboard,
+    PER_PAGE,
+    skip,
+  ];
 
-export const getResult = ({ request }: { request: SelectQueryBuilder<LoyaltyProject> }) => {
-  return request.getMany();
+  const countParameters =
+    reward.length > 0
+      ? [
+          LoyaltyProjectStatuses.Soon,
+          LoyaltyProjectStatuses.Expired,
+          LoyaltyProjectStatuses.Participating,
+          LoyaltyProjectStatuses.Active,
+          investorId || null,
+          searchTitle || '',
+          QuestType.Scoreboard,
+        ]
+      : [
+          LoyaltyProjectStatuses.Soon,
+          LoyaltyProjectStatuses.Expired,
+          LoyaltyProjectStatuses.Participating,
+          LoyaltyProjectStatuses.Active,
+          investorId || null,
+          searchTitle || '',
+        ];
+
+  const manager = getManager();
+
+  const projects = (await manager.query(`${baseQuery} ${filterBaseQuery}`, baseParameters)) as QuestShort[];
+
+  const [{ total }] = (await manager.query(`${countQuery} ${filterCountQuery}`, countParameters)) as [
+    { total: number },
+  ];
+
+  return {
+    projects,
+    total,
+  };
 };
