@@ -89,6 +89,7 @@ export const GET_LOYALTY_PROJECTS = `
     		 CASE
     	    	WHEN lp."startAt" IS NULL OR lp."startAt" > NOW() THEN $1
     		    WHEN lp."endAt" <= NOW() THEN $2
+				WHEN $5::integer IS NULL THEN $4
     		    WHEN EXISTS (
     			      SELECT 1
     	    		  FROM "task_progress"

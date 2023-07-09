@@ -201,11 +201,10 @@ export const getResult = async ({
 
   const manager = getManager();
 
-  const projects = (await manager.query(`${baseQuery} ${filterBaseQuery}`, baseParameters)) as QuestShort[];
-
-  const [{ total }] = (await manager.query(`${countQuery} ${filterCountQuery}`, countParameters)) as [
-    { total: number },
-  ];
+  const [projects, [{ total }]] = await Promise.all([
+    manager.query(`${baseQuery} ${filterBaseQuery}`, baseParameters) as Promise<QuestShort[]>,
+    manager.query(`${countQuery} ${filterCountQuery}`, countParameters) as Promise<[{ total: number }]>,
+  ]);
 
   return {
     projects,
