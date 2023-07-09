@@ -1,4 +1,4 @@
-import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
@@ -17,7 +17,7 @@ import {
   GET_SCOREBOARD_PAGINATE,
   getCountAndGroupByProjectIdsQuery,
   getRandomForLuckyDrawQuery,
-} from '../queries/taskProgresQueries';
+} from '../queries/taskProgressQueries';
 
 export interface IUpdateOrCreateQuizTaskProgress {
   taskProgress: TaskProgress;
@@ -265,6 +265,7 @@ export class TaskProgressModel {
       .createQueryBuilder('taskProgress')
       .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
       .where(`taskProgress.json ->> 'wallet' LIKE :wallet`, { wallet: `%${wallet}%` })
+      .andWhere('loyaltyTask.endAt>NOW()')
       .getMany();
 
     await this.removeTaskProgresses(completedTasks);
@@ -434,6 +435,21 @@ export class TaskProgressModel {
     return getRepository(TaskProgress).delete({ id });
   }
 
+  deleteByConditions(
+    conditions:
+      | string
+      | number
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[]
+      | FindConditions<TaskProgress>,
+  ) {
+    return getRepository(TaskProgress).delete(conditions);
+  }
+
   getCount(
     conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
     relations?: string[],
@@ -450,7 +466,7 @@ export class TaskProgressModel {
     return taskProgress;
   }
 
-  async getInviterTaskProgressByInvestorId(investorId: number, loyaltyProjectId: number) {
+  async getInviterTaskProgress(investorId: number, loyaltyProjectId: number) {
     const taskProgress = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
       .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
@@ -461,6 +477,29 @@ export class TaskProgressModel {
       .getOne();
 
     return taskProgress;
+  }
+
+  async getInviterTaskProgressByInvitedInvestorId(invitedInvestorId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
+        invitedInvestorId: JSON.stringify([invitedInvestorId]),
+      })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async getByInvestorAndTaskTypes(investorId: number, types: string[]) {
+    const taskProgresses = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where('loyaltyTask.type IN (:...types)', { types })
+      .andWhere('taskProgress.investorId = :investorId', { investorId })
+      .getMany();
+
+    return taskProgresses;
   }
 
   async addInvitedInvestor(inviterInviteCode: string, invitedInvestorId: number) {
