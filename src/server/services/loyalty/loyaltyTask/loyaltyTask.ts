@@ -279,7 +279,7 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
 
 export const inviteTaskSubtractPoints = async (
   invitedInvestorId: number,
-  type: 'discord' | 'twitter' | 'telegram' | 'wallet',
+  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | 'allTypes',
 ) => {
   const inviterTaskProgress = await taskProgressModel.getInviterTaskProgressByInvitedInvestorId(invitedInvestorId);
 
@@ -314,6 +314,16 @@ export const inviteTaskSubtractPoints = async (
       LoyaltyTaskType.NativeHolder,
       LoyaltyTaskType.DEXLiquidityProvider,
     ]);
+  } else if (type === 'allTypes') {
+    const json = inviterTaskProgress.json as InviteTaskBody;
+    json.invitedInvestorIds = json.invitedInvestorIds.filter((investorId) => investorId !== invitedInvestorId);
+    inviterTaskProgress.json = json;
+    await taskProgressModel.save([inviterTaskProgress]);
+
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(
+      invitedInvestorId,
+      Object.values(LoyaltyTaskType),
+    );
   }
 
   let totalEarnedInvitePoints = 0;
