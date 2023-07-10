@@ -287,11 +287,6 @@ export const inviteTaskSubtractPoints = async (
     return;
   }
 
-  const json = inviterTaskProgress.json as InviteTaskBody;
-  json.invitedInvestorIds = json.invitedInvestorIds.filter((investorId) => investorId !== invitedInvestorId);
-  inviterTaskProgress.json = json;
-  await taskProgressModel.save([inviterTaskProgress]);
-
   let taskProgresses;
   if (type === 'discord') {
     taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
