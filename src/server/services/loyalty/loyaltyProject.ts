@@ -19,7 +19,6 @@ import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
 import {
   GetLoyaltyProject,
-  GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectScoreboardReward,
@@ -225,8 +224,6 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
 export const getLoyaltyProjects = async (
   investorId: number | undefined,
   filterOptions: LoyaltyProjectFilterOptions,
-  page: number,
-  searchTitle: string | undefined,
 ): Promise<GetLoyaltyProjectsResponse> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
@@ -235,34 +232,17 @@ export const getLoyaltyProjects = async (
 
   const loyaltyProjects = await loyaltyProjectModel.getAllFiltered({
     filterOptions,
-    page,
-    searchTitle,
     trendingProjectIds,
     investorId,
   });
 
-  const dashboardProjectsSource: any[] = [];
-
-  for (const loyaltyProject of loyaltyProjects.result) {
-    dashboardProjectsSource.push(
-      filterOptions.full
-        ? {
-            ...(await getBaseProjectInfo(loyaltyProject, investorId, true)),
-            shortDescription: loyaltyProject.shortDescription,
-            projectDescription: loyaltyProject.projectDescription,
-            loyaltyTasks: loyaltyProject.loyaltyTasks,
-          }
-        : await getBaseProjectInfo(loyaltyProject, investorId, true),
-    );
-  }
-
-  const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
+  const paginationIndex = filterOptions.page <= 1 ? 0 : (filterOptions.page - 1) * 9;
 
   return {
-    loyaltyProjects: dashboardProjectsSource,
+    loyaltyProjects: loyaltyProjects.result,
     isShowMore: loyaltyProjects.total - paginationIndex - 9 > 0,
-    projectsTitle: loyaltyProjects.result.filter((aProject) => aProject.title).map((aProject) => aProject.title),
-    searchCount: searchTitle ? loyaltyProjects.total : null,
+    projectsTitle: loyaltyProjects.result.map((aProject) => aProject.title),
+    searchCount: filterOptions.search ? loyaltyProjects.total : null,
   };
 };
 
@@ -334,11 +314,7 @@ export const getLoyaltyProject = async (
   }
 };
 
-export async function getBaseProjectInfo(
-  loyaltyProject: LoyaltyProject,
-  investorId?: number,
-  common?: boolean,
-): Promise<GetLoyaltyProjectShort> {
+export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investorId?: number, common?: boolean) {
   const partnerProjects: PartnerProject[] = [];
 
   const allTasksDoneStatus = await calculateProjectTasksCount(loyaltyProject.id, investorId);
@@ -352,7 +328,7 @@ export async function getBaseProjectInfo(
     });
   });
 
-  const project: GetLoyaltyProjectShort = {
+  const project = {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     title: loyaltyProject.title,

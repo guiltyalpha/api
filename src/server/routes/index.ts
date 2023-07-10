@@ -29,7 +29,7 @@ import { resetPassword } from './resetPassword';
 import { partnerProject } from './loyalty/partnerProjects';
 import { token } from './token';
 import { twitter } from './twitter';
-import { quest } from './admin/loyalty/quest';
+import { quest as questAdminPanel } from './admin/loyalty/quest';
 import { task } from './admin/loyalty/task';
 import { project as loyaltyPartnerProject } from './admin/loyalty/project';
 import { Logger } from '../helpers';
@@ -68,7 +68,7 @@ router.use((req, _res, next) => {
   }
 });
 
-router.get('/healthcheck', async (req, res, next) => {
+router.get('/healthcheck', async (req, res) => {
   return res.send({ success: true });
 });
 
@@ -131,7 +131,7 @@ api.use(resetPassword);
 api.use(token);
 api.use(twitter);
 api.use(loyaltyPartnerProject);
-api.use(quest);
+api.use(questAdminPanel);
 api.use(task);
 api.use(games);
 router.use(errorRequestHandler);

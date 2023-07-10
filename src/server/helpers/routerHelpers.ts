@@ -12,10 +12,11 @@ interface IGetFilterOptionsQuery {
   partner?: string;
   visible?: string;
   featured?: string;
-  all?: string;
   trending?: string;
   paginate?: string;
   full?: string;
+  search?: string;
+  page?: string;
 }
 
 export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectFilterOptions => {
@@ -26,19 +27,17 @@ export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectF
     partner: null,
     visible: !query.visible || query.visible === 'true',
     featured: query.featured === 'true',
-    all: query.all === 'true',
     trending: query.trending === 'true',
     paginate: !query.paginate || query.paginate === 'true',
     full: query.full === 'true',
+    page: 1,
+    search: query.search || '',
   };
 
-  if (query.partner) filterOptions.partner = query.partner;
+  const stringPage = query.page;
+  filterOptions.page = isNaN(Number(stringPage)) || Number(stringPage) < 1 ? 1 : Number(stringPage);
 
-  if (query.all) {
-    filterOptions.all = true;
-    filterOptions.featured = false;
-    return filterOptions;
-  }
+  if (query.partner) filterOptions.partner = query.partner;
 
   if (query.campaign)
     filterOptions.campaign = addOptions<LoyaltyProjectCampaign>(query.campaign, LoyaltyProjectCampaign);

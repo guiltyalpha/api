@@ -16,15 +16,8 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
   try {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
 
-    const stringPage = req.query.page;
-    const page = isNaN(Number(stringPage)) || Number(stringPage) < 1 ? 1 : Number(req.query.page);
     const filterOptions = getFilterOptions(req.query);
-    const loyaltyProjects = await getLoyaltyProjects(
-      investorId,
-      filterOptions,
-      page,
-      req.query.search ? String(req.query.search) : undefined,
-    );
+    const loyaltyProjects = await getLoyaltyProjects(investorId, filterOptions);
     dataDogLogger.info(req, { response: { loyaltyProjects } });
     res.send(loyaltyProjects);
   } catch (err) {
