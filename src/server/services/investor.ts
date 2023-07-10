@@ -11,7 +11,6 @@ import {
   investorModel,
   tokensStorageModel,
   taskProgressModel,
-  questCompletedOnChainTasksModel,
   walletUserModel,
 } from '../../db/models/';
 
@@ -49,7 +48,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     analytics_id: investor.analytics_id,
     wallet: investor.walletUser?.address || null,
     currentLevel,
-    activeQuests: calculateActiveQuests(investor.questProgresses),
+    activeQuests: await calculateActiveQuests(investor.questProgresses),
     totalQuests: calculateTotalQuests(investor.questProgresses),
     investorCreatingTime: new Date(investor.createdAt).getTime(),
     investorId: investor.id,
@@ -238,13 +237,13 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
         throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
 
       if (investor.username && !investorWithSameWallet.username) {
-        await questCompletedOnChainTasksModel.removeProgress(investorWithSameWallet.walletUser.address);
+        await taskProgressModel.removeOnChainTaskProgress(investorWithSameWallet.walletUser.address);
         await walletUserModel.deleteById(investorWithSameWallet.walletUser.id);
       }
     }
 
     if (investor.walletUser) {
-      await questCompletedOnChainTasksModel.removeProgress(investor.walletUser?.address);
+      await taskProgressModel.removeOnChainTaskProgress(investor.walletUser?.address);
       return await walletUserModel.update(investor.walletUser.id, { address: wallet });
     } else {
       return await walletUserModel.create({
@@ -254,7 +253,7 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
     }
   }
   if (investor.walletUser && (wallet === null || wallet === '')) {
-    await questCompletedOnChainTasksModel.removeProgress(investor.walletUser.address);
+    await taskProgressModel.removeOnChainTaskProgress(investor.walletUser.address);
     await walletUserModel.deleteById(investor.walletUser.id);
     return null;
   }

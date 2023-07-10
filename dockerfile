@@ -9,7 +9,6 @@ RUN npm ci
 COPY tsconfig.json ./
 COPY src/server/ src/server/
 COPY src/db/ src/db/
-COPY src/shared src/shared
 
 RUN npm run build
 

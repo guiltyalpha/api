@@ -6,11 +6,23 @@ const sendGridClient = new MailService();
 sendGridClient.setApiKey(SENDGRID_API_KEY);
 
 class SendGridApiService {
-  async sendToken(to: string, token: string, frontendDomain: string, referralCode: string, redirectUrl: string) {
+  async sendToken(
+    to: string,
+    token: string,
+    frontendDomain: string,
+    referralCode: string,
+    redirectUrl: string,
+    isValidReferralCode: boolean,
+  ) {
     let link = `${frontendDomain}verify-email?token=${token}&email=${to}&redirect=${redirectUrl}`;
-    if (referralCode) {
+    if (referralCode && isValidReferralCode) {
       link = link + `&referral_code=${referralCode}`;
     }
+
+    if (referralCode && !isValidReferralCode) {
+      link = link + `&quest_referral_code=${referralCode}`;
+    }
+
     const msg = {
       to,
       from: SENDGRID_EMAIL, // Use the email address or domain you verified above

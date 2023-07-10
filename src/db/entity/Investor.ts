@@ -10,9 +10,7 @@ import {
 
 import { Candidate } from './Candidate';
 import { Participation } from './Participation';
-import { LoyaltyProjectProgress } from './LoyaltyProjectProgress';
 import { TwitterUser } from './TwitterUser';
-import { Suggestion } from './Suggestion';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
 import { DiscordUser } from './DiscordUser';
@@ -22,7 +20,6 @@ import { GoogleUser } from './GoogleUser';
 import { EmailUser } from './EmailUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
-import { QuestCompletedTwitterUnlimitedTasks } from './QuestCompletedTwitterTasks';
 import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
 import { PartnerProject } from './PartnerProject';
@@ -62,14 +59,8 @@ export class Investor {
   @OneToMany(() => Participation, (c) => c.investor)
   participation?: Participation[];
 
-  @OneToMany(() => LoyaltyProjectProgress, (lpp) => lpp.investor)
-  loyaltyProjectProgresses!: LoyaltyProjectProgress[];
-
   @OneToMany(() => QuestProgress, (qp) => qp.investor)
   questProgresses!: QuestProgress[];
-
-  @OneToMany(() => Suggestion, (s) => s.investor)
-  suggestions!: Suggestion[];
 
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
@@ -106,9 +97,6 @@ export class Investor {
 
   @OneToMany(() => TwoFactorCodeSendHistory, (tfa) => tfa.investor)
   twoFactorCodeSendHistory!: TwoFactorCodeSendHistory[];
-
-  @OneToMany(() => QuestCompletedTwitterUnlimitedTasks, (tfa) => tfa.investor)
-  questCompletedTwitterUnlimitedTasks!: QuestCompletedTwitterUnlimitedTasks[];
 
   @OneToMany(() => PartnerProject, (partnerProject) => partnerProject.investor)
   partnerProjects!: PartnerProject[];

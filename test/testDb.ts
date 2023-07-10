@@ -2,7 +2,7 @@ import { Connection, FindManyOptions, getManager, In } from 'typeorm';
 
 import { entities } from '../src/db/entity';
 import { initDBConnection } from '../src/db/initDBConnection';
-import { getConfig } from '../src/shared/config';
+import { getConfig } from './config';
 
 const config = getConfig();
 

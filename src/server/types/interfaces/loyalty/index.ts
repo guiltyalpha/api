@@ -2,11 +2,10 @@ import {
   CheckSpaceTwitterLoyaltyTaskBody,
   EmailLoyaltyTaskBody,
   FollowTwitterLoyaltyTaskBody,
-  FulfilledLoyaltyTaskBody,
+  QuizLoyaltyTaskBody,
   JoinDiscordLoyaltyTaskBody,
   JoinTelegramLoyaltyTaskBody,
   MentionTwitterLoyaltyTaskBody,
-  MultipleSuggestionLoyaltyTaskBody,
   PartnerLoyaltyTaskBody,
   ReferralLinkLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
@@ -27,6 +26,7 @@ import {
   CustomWebhookTaskBody,
   DEXTaskBody,
   ImageUploadTaskBody,
+  InviteTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
 import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
@@ -35,9 +35,8 @@ export enum LoyaltyTaskType {
   VisitLink = 'visitLink',
   Medium = 'medium',
   ReferralLink = 'referralLink',
-  Fulfilled = 'fulfilled',
+  Quiz = 'quiz',
   Suggestion = 'suggestion',
-  MultipleSuggestion = 'multipleSuggestion',
   Email = 'email',
   FollowTwitter = 'followTwitter',
   MentionTwitter = 'mentionTwitter',
@@ -61,6 +60,7 @@ export enum LoyaltyTaskType {
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
   ImageUpload = 'imageUpload',
+  Invite = 'invite',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -89,11 +89,10 @@ enum CommonLoyaltyTaskTypeEnum {
 // }
 
 export const CommonLoyaltyTaskType = {
-  [LoyaltyTaskType.Fulfilled]: CommonLoyaltyTaskTypeEnum.Quest,
+  [LoyaltyTaskType.Quiz]: CommonLoyaltyTaskTypeEnum.Quest,
   [LoyaltyTaskType.VisitLink]: CommonLoyaltyTaskTypeEnum.VisitSite,
   [LoyaltyTaskType.ReferralLink]: CommonLoyaltyTaskTypeEnum.ReferFriend,
   [LoyaltyTaskType.Suggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
-  [LoyaltyTaskType.MultipleSuggestion]: CommonLoyaltyTaskTypeEnum.Suggestions,
   [LoyaltyTaskType.Email]: CommonLoyaltyTaskTypeEnum.Suggestions,
   [LoyaltyTaskType.Medium]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
   [LoyaltyTaskType.FollowTwitter]: CommonLoyaltyTaskTypeEnum.SocialInteraction,
@@ -198,12 +197,6 @@ export type SuggestionProgress = {
   description?: string;
 };
 
-export type MultipleSuggestionProgress = {
-  onReview: number[];
-  confirmed: number[];
-  rejected: number[];
-};
-
 export type PartnerTask = {
   projectId: number;
   projectLink?: string;
@@ -225,7 +218,6 @@ export type CompletedLoyaltyTask = {
 export type CompletedLoyaltyTaskBody = {
   additionalProgram?: AdditionalProgramProgress;
   suggestion?: SuggestionProgress;
-  multipleSuggestion?: MultipleSuggestionProgress;
   email?: string;
   answer?: string;
   redirectLink?: string;
@@ -239,7 +231,6 @@ export enum LoyaltyTaskStatus {
   Done = 'done',
   Expired = 'expired',
   AdditionalProgram = 'additionalProgram',
-  MultipleDone = 'multipleDone',
 }
 
 export enum LoyaltyProjectStatuses {
@@ -405,7 +396,7 @@ export enum QuestType {
 
 export type LoyaltyTaskBody =
   | VisitLinkLoyaltyTaskBody
-  | FulfilledLoyaltyTaskBody
+  | QuizLoyaltyTaskBody
   | ReferralLinkLoyaltyTaskBody
   | FollowTwitterLoyaltyTaskBody
   | MentionTwitterLoyaltyTaskBody
@@ -414,7 +405,6 @@ export type LoyaltyTaskBody =
   | ReTweetQuoteTwitterLoyaltyTaskBody
   | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
-  | MultipleSuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
   | JoinDiscordLoyaltyTaskBody
   | RoleDiscordLoyaltyTaskBody
@@ -431,4 +421,5 @@ export type LoyaltyTaskBody =
   | DailyTaskBody
   | CustomWebhookTaskBody
   | DEXTaskBody
-  | ImageUploadTaskBody;
+  | ImageUploadTaskBody
+  | InviteTaskBody;

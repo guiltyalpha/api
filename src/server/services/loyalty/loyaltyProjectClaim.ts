@@ -13,9 +13,6 @@ import { getLuckyDrawCurrentPrizePool } from './luckyDraw.service';
 import { loyaltyProjectTokensEarnRuleModel, questProgressModel } from '../../../db/models';
 import { getRewardsCurrentPrizePool } from './loyaltyProject';
 import { LoyaltyProject } from '../../../db/entity';
-import { logger } from '../logger';
-
-const log = logger(__filename);
 
 export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);

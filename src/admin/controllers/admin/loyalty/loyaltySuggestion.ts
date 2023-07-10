@@ -2,20 +2,11 @@ import { Body, Controller, Get, Post, Request, Route, Security, Tags } from 'tso
 import { ReadableString } from '../../../helpers';
 import { getLoyaltySuggestions, setStatusLoyaltySuggestion } from '../../../services/loyalty/loyaltySuggestion';
 import { ChangeStatusSuggestionDto } from '../../../types/dto/loyalty/LoyaltySuggestionDto';
-import { suggestionsModel } from '../../../../db/models/suggestionsModel';
 
 @Route('admin/loyalty-suggestion')
 @Tags('loyalty-suggestion')
 @Security('jwt')
 export class LoyaltySuggestionController extends Controller {
-  /**
-   * Decrypt emails
-   */
-  @Get('decrypt-suggestion-emails')
-  public async decryptSuggestionEmails() {
-    return suggestionsModel.decryptEmails();
-  }
-
   /**
    * Get all on review suggestions
    */
