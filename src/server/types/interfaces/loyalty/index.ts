@@ -152,7 +152,7 @@ export interface StickyMenuInvestorInfoLuckDraw {
   requiredPoints: number;
 }
 
-export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner';
+export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner' | 'participant';
 
 export interface LoyaltyProject {
   previewImage: string;
@@ -392,6 +392,7 @@ export interface LoyaltyProjectTokenAmountReward {
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  Guaranteed = 'guaranteed',
 }
 
 export type LoyaltyTaskBody =

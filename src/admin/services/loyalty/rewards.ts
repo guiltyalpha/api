@@ -27,7 +27,7 @@ export const createOrReplaceRewards = async (
 
 const validateRules = (rewards: CreateOrReplaceRewardsDto[]) => {
   rewards.forEach((reward) => {
-    if (reward.startPlace > reward.endPlace)
+    if (reward.startPlace && reward.endPlace && reward.startPlace > reward.endPlace)
       throw new WrongParameterError(`endPlace (${reward.endPlace}) cant be less then startPlace(${reward.startPlace})`);
   }, 0);
 };

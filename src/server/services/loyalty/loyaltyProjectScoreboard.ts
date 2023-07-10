@@ -96,6 +96,21 @@ const getScoreboardDataFromProgressAndIndex = async (
       earnedPoints: taskProgress.earnedPoints,
       status: await computeLuckyDrawStatus(loyaltyProject, taskProgress.earnedPoints, taskProgress.investorId),
     });
+  } else if (loyaltyProject.projectType === QuestType.Guaranteed) {
+    response.scoreboard.push({
+      id: taskProgress.investorId,
+      place: index + 1,
+      wallet:
+        taskProgress.investorUsername ||
+        (taskProgress.investorAddress
+          ? walletShortener(taskProgress.investorAddress)
+          : `default_${taskProgress.investorId}`),
+      earnedPoints: taskProgress.earnedPoints,
+      status:
+        taskProgress.earnedPoints >= loyaltyProject.body.guaranteedRewards.guaranteedThreshold
+          ? 'winner'
+          : 'participant',
+    });
   } else {
     response.scoreboard.push({
       id: taskProgress.investorId,
