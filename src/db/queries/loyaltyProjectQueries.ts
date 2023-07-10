@@ -5,11 +5,13 @@ export const GET_LOYALTY_PROJECTS = `
     		lp."projectType" AS "projectType",
     		(CASE
     			WHEN lp."projectType"=$7 THEN lp."body" -> 'scoreboardRewards' -> 'rewards'
-    		 	ELSE lp."body" -> 'luckyDrawRewards' -> 'rewards'
+				WHEN lp."projectType"=$8 THEN lp."body" -> 'luckyDrawRewards' -> 'rewards'
+    		 	ELSE lp."body" -> 'guaranteedRewards' -> 'rewards'
     		 END) AS "rewards",
     		(CASE
     			WHEN lp."projectType"=$7 THEN (lp."body" -> 'scoreboardRewards' -> 'minTokenAmount')::int
-    		 	ELSE (lp."body" -> 'luckyDrawRewards' -> 'minTokenAmount')::int
+				WHEN lp."projectType"=$8 THEN (lp."body" -> 'luckyDrawRewards' -> 'minTokenAmount')::int
+    		 	ELSE (lp."body" -> 'guaranteedRewards' -> 'minTokenAmount')::int
     		 END) AS "minTokenAmount",
     		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount"
     	FROM "loyalty_project" AS lp
@@ -43,7 +45,8 @@ export const GET_LOYALTY_PROJECTS = `
     		("tokens"."token" -> 'token' ->> 'logo')::varchar AS "logo",
     		(CASE
     			WHEN "projectRewards"."projectType"=$7 THEN SUM(("tokens"."token" -> 'amount')::int * ("tokens"."endPlace" - "tokens"."startPlace" + 1))
-    		 	ELSE SUM(("tokens"."token" -> 'amount')::int * "projectRewards"."eligibleUsersCount")
+				WHEN "projectRewards"."projectType"=$8 THEN SUM(("tokens"."token" -> 'amount')::int * "projectRewards"."eligibleUsersCount")
+    		 	ELSE SUM(("tokens"."token" -> 'amount')::int)
     		 END) AS "amount"
     	FROM "tokens"
     		LEFT JOIN "projectRewards" ON "projectRewards"."loyaltyProjectId" = "tokens"."loyaltyProjectId"
@@ -55,7 +58,8 @@ export const GET_LOYALTY_PROJECTS = `
     		NULL AS "logo",
     	 	(CASE
     			WHEN "projectRewards"."projectType"=$7 THEN "projectRewards"."minTokenAmount"
-    		 	ELSE "projectRewards"."minTokenAmount" * "projectRewards"."eligibleUsersCount"
+				WHEN "projectRewards"."projectType"=$8 THEN "projectRewards"."minTokenAmount" * "projectRewards"."eligibleUsersCount"
+    		 	ELSE "projectRewards"."minTokenAmount"
     		 END) AS "amount"
     	FROM "projectRewards" 
     	WHERE "projectRewards"."minTokenAmount">0)
@@ -109,9 +113,14 @@ export const GET_LOYALTY_PROJECTS = `
     						'whitelisting', lp."body"->'scoreboardRewards'->'rewards'@>'[{"whitelisting": true}]',
     						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
     						)
+					WHEN (lp."projectType"=$8) THEN
+						jsonb_build_object(
+    						'whitelisting', lp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]',
+    						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
+    					)
     				ELSE 
     					jsonb_build_object(
-    						'whitelisting', lp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]',
+    						'whitelisting', lp."body"->'guaranteedRewards'->'rewards'@>'[{"whitelisting": true}]',
     						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
     					)
     			END
@@ -220,8 +229,10 @@ export const FILTER_BY_WHITELiST = `
         CASE
             WHEN (rlp."projectType"=$7) THEN
                 rlp."body"->'scoreboardRewards'->'rewards'@>'[{"whitelisting": true}]'
+			WHEN (rlp."projectType"=$8) THEN
+				rlp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]'
             ELSE
-                rlp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]'
+                rlp."body"->'guaranteedRewards'->'rewards'@>'[{"whitelisting": true}]'
         END
     )
 `;
@@ -231,8 +242,10 @@ export const FILTER_BY_NFT = `
         CASE
             WHEN (rlp."projectType"=$7) THEN
                 (LOWER(rlp."body"->'scoreboardRewards'->>'rewards') LIKE '%nft%')
-            ELSE
+			WHEN (rlp."projectType"=$8) THEN
                 (LOWER(rlp."body"->'luckyDrawRewards'->>'rewards') LIKE '%nft%')
+            ELSE
+                (LOWER(rlp."body"->'guaranteedRewards'->>'rewards') LIKE '%nft%')
         END
     )
 `;
@@ -246,11 +259,17 @@ export const FILTER_BY_TOKEN = `
                     AND LOWER(rlp."body"->'scoreboardRewards'->>'rewards') NOT LIKE '%nft%'
                     AND LOWER(rlp.body->'scoreboardRewards'->>'rewards') NOT LIKE '%aq%'
                 )
-            ELSE
+			WHEN (rlp."projectType"=$8) THEN
                 (
                     rlp."body"->'luckyDrawRewards'->>'rewards' LIKE '%tokens%'
                     AND LOWER(rlp."body"->'luckyDrawRewards'->>'rewards') NOT LIKE '%nft%'
                     AND LOWER(rlp.body->'luckyDrawRewards'->>'rewards') NOT LIKE '%aq%'
+                )
+            ELSE
+                (
+                    rlp."body"->'guaranteedRewards'->>'rewards' LIKE '%tokens%'
+                    AND LOWER(rlp."body"->'guaranteedRewards'->>'rewards') NOT LIKE '%nft%'
+                    AND LOWER(rlp.body->'guaranteedRewards'->>'rewards') NOT LIKE '%aq%'
                 )
         END
     )
@@ -286,5 +305,5 @@ export const SORT_BY_CUSTOM_SORT_ORDER = `
 `;
 
 export const PAGINATE = `
-    LIMIT $8 OFFSET $9
+    LIMIT $9 OFFSET $10
 `;

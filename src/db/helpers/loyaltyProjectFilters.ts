@@ -175,6 +175,7 @@ export const getResult = async ({
     investorId || null,
     searchTitle || '',
     QuestType.Scoreboard,
+    QuestType.LuckyDraw,
     PER_PAGE,
     skip,
   ];
@@ -189,6 +190,7 @@ export const getResult = async ({
           investorId || null,
           searchTitle || '',
           QuestType.Scoreboard,
+          QuestType.LuckyDraw,
         ]
       : [
           LoyaltyProjectStatuses.Soon,
