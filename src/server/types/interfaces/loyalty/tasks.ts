@@ -214,4 +214,5 @@ export interface InviteTaskBody {
   description: string;
   inviteCount: number;
   scorePercentage: number;
+  invitedInvestorIds: number[];
 }
