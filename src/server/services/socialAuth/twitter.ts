@@ -40,19 +40,22 @@ export const twitterDisconnectUserService = async (investorId: number) => {
 
   if (!twitterToken) throw new Error('User does not have twitter token or twitter user');
 
-  const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations({
-    investorId,
-    loyaltyTask: {
-      type: In([
-        LoyaltyTaskType.MentionTwitter,
-        LoyaltyTaskType.ReTweetQuoteTwitter,
-        LoyaltyTaskType.FollowTwitter,
-        LoyaltyTaskType.TweetTwitter,
-        LoyaltyTaskType.ReTweetTwitter,
-      ]),
-      endAt: MoreThan(new Date()),
+  const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId,
+      loyaltyTask: {
+        type: In([
+          LoyaltyTaskType.MentionTwitter,
+          LoyaltyTaskType.ReTweetQuoteTwitter,
+          LoyaltyTaskType.FollowTwitter,
+          LoyaltyTaskType.TweetTwitter,
+          LoyaltyTaskType.ReTweetTwitter,
+        ]),
+        endAt: MoreThan(new Date()),
+      },
     },
-  });
+    ['loyaltyTask'],
+  );
 
   await taskProgressModel.removeTaskProgresses(questTwitterTasks);
 
