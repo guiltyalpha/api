@@ -37,7 +37,7 @@ export const GET_SCOREBOARD = `
     FROM task_progress AS tp
         LEFT JOIN investor AS i ON i.id=tp."investorId"
         LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
-    WHERE tp."loyaltyProjectId"=$1
+    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
     GROUP BY tp."investorId", i."username", wu."address"
     ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
 `;
@@ -51,7 +51,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     FROM task_progress AS tp
         LEFT JOIN investor AS i ON i.id=tp."investorId"
         LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
-    WHERE tp."loyaltyProjectId"=$1
+    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
     GROUP BY tp."investorId", i."username", wu."address"
     ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
     LIMIT $2 OFFSET $3
@@ -73,7 +73,7 @@ export const GET_INVESTOR_SCOREBOARD_INFO = `
         FROM task_progress AS tp
 		    LEFT JOIN investor AS i ON i.id=tp."investorId"
             LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
-	    WHERE tp."loyaltyProjectId"=$1
+	    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
 	    GROUP BY tp."investorId", i."username", wu."address"
     ) AS "subQuery"
     WHERE "subQuery"."investorId"=$2
