@@ -472,19 +472,30 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "GuaranteedRewards": {
+        "dataType": "refObject",
+        "properties": {
+            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
+            "minTokenAmount": {"dataType":"double","required":true},
+            "guaranteedThreshold": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyProjectBody": {
         "dataType": "refObject",
         "properties": {
             "minTokenAmount": {"dataType":"double"},
             "scoreboardRewards": {"ref":"ScoreboardRewards","required":true},
             "luckyDrawRewards": {"ref":"LuckyDrawRewards","required":true},
+            "guaranteedRewards": {"ref":"GuaranteedRewards","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "QuestType": {
         "dataType": "refEnum",
-        "enums": ["scoreboard","luckyDraw"],
+        "enums": ["scoreboard","luckyDraw","guaranteed"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskType": {
@@ -2117,8 +2128,8 @@ const models: TsoaRoute.Models = {
     "CreateOrReplaceRewardsDto": {
         "dataType": "refObject",
         "properties": {
-            "startPlace": {"dataType":"double","required":true},
-            "endPlace": {"dataType":"double","required":true},
+            "startPlace": {"dataType":"double"},
+            "endPlace": {"dataType":"double"},
             "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"TokenAmount"},"required":true},
             "whitelisting": {"dataType":"boolean"},
         },
@@ -2145,12 +2156,14 @@ const models: TsoaRoute.Models = {
             "partnerIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
             "scoreboardRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
             "luckyDrawRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
+            "guaranteedRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
             "visible": {"dataType":"boolean"},
             "featured": {"dataType":"boolean"},
             "preview_img": {"dataType":"string"},
             "projectType": {"ref":"QuestType"},
             "eligibleUsersCount": {"dataType":"double"},
             "luckyDrawThreshold": {"dataType":"double"},
+            "guaranteedThreshold": {"dataType":"double"},
         },
         "additionalProperties": false,
     },
@@ -2173,8 +2186,10 @@ const models: TsoaRoute.Models = {
             "partnerIds": {"dataType":"array","array":{"dataType":"double"}},
             "scoreboardRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
             "luckyDrawRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
+            "guaranteedRewards": {"dataType":"array","array":{"dataType":"refObject","ref":"CreateOrReplaceRewardsDto"}},
             "projectType": {"ref":"QuestType"},
             "luckyDrawThreshold": {"dataType":"double"},
+            "guaranteedThreshold": {"dataType":"double"},
             "eligibleUsersCount": {"dataType":"double"},
         },
         "additionalProperties": false,

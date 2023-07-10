@@ -107,6 +107,7 @@ export interface LoyaltyProjectBody {
   minTokenAmount?: number;
   scoreboardRewards: ScoreboardRewards;
   luckyDrawRewards: LuckyDrawRewards;
+  guaranteedRewards: GuaranteedRewards;
 }
 
 export interface ScoreboardRewards {
@@ -119,6 +120,12 @@ export interface LuckyDrawRewards {
   minTokenAmount: number;
   eligibleUsersCount: number;
   luckyDrawThreshold: number;
+}
+
+export interface GuaranteedRewards {
+  rewards: LoyaltyProjectScoreboardReward[];
+  minTokenAmount: number;
+  guaranteedThreshold: number;
 }
 
 export interface LoyaltyProjectScoreboardReward {
@@ -141,6 +148,7 @@ export interface LoyaltyProjectTokenAmountReward {
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  Guaranteed = 'guaranteed',
 }
 
 export enum LoyaltyTaskType {

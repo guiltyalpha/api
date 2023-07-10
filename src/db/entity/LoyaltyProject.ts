@@ -104,6 +104,11 @@ export class LoyaltyProject {
         eligibleUsersCount: 0,
         luckyDrawThreshold: 0,
       },
+      guaranteedRewards: {
+        rewards: [],
+        minTokenAmount: 0,
+        guaranteedThreshold: 0,
+      },
     } as LoyaltyProjectBody,
   })
   body: LoyaltyProjectBody;

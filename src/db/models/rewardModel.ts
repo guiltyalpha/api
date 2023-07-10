@@ -7,10 +7,16 @@ class RewardModel {
     const repository: Repository<LoyaltyProject> = getRepository(LoyaltyProject);
     const loyaltyProject = await repository.findOne({ id: loyaltyProjectId });
     const computeId = () => {
-      const rewards =
-        loyaltyProject?.projectType === QuestType.LuckyDraw
-          ? loyaltyProject?.body.luckyDrawRewards.rewards
-          : (loyaltyProject?.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[]);
+      let rewards;
+
+      if (loyaltyProject && loyaltyProject.projectType === QuestType.LuckyDraw) {
+        rewards = loyaltyProject.body.luckyDrawRewards.rewards;
+      } else if (loyaltyProject && loyaltyProject.projectType === QuestType.Scoreboard) {
+        rewards = loyaltyProject.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[];
+      } else if (loyaltyProject && loyaltyProject.projectType === QuestType.Guaranteed) {
+        rewards = loyaltyProject.body.guaranteedRewards.rewards;
+      }
+
       const lastReward = rewards[rewards.length - 1];
       return lastReward ? lastReward.id + 1 : 1;
     };
@@ -21,8 +27,14 @@ class RewardModel {
         id: computeId(),
         tokens: [],
       });
-    } else {
+    } else if (loyaltyProject?.projectType === QuestType.Scoreboard) {
       loyaltyProject?.body.scoreboardRewards.rewards.push({
+        ...reward,
+        id: computeId(),
+        tokens: [],
+      });
+    } else if (loyaltyProject?.projectType === QuestType.Guaranteed) {
+      loyaltyProject?.body.guaranteedRewards.rewards.push({
         ...reward,
         id: computeId(),
         tokens: [],
@@ -31,10 +43,16 @@ class RewardModel {
 
     await repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
 
-    const rewards =
-      loyaltyProject?.projectType === QuestType.LuckyDraw
-        ? loyaltyProject?.body.luckyDrawRewards.rewards
-        : (loyaltyProject?.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[]);
+    let rewards;
+
+    if (loyaltyProject?.projectType === QuestType.LuckyDraw) {
+      rewards = loyaltyProject?.body.luckyDrawRewards.rewards;
+    } else if (loyaltyProject?.projectType === QuestType.Scoreboard) {
+      rewards = loyaltyProject?.body.scoreboardRewards.rewards;
+    } else if (loyaltyProject?.projectType === QuestType.Guaranteed) {
+      rewards = loyaltyProject?.body.guaranteedRewards.rewards;
+    }
+
     return rewards[rewards.length - 1];
   }
 

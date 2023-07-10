@@ -4,8 +4,8 @@ export class TokenAmount {
 }
 
 export class CreateOrReplaceRewardsDto {
-  startPlace!: number;
-  endPlace!: number;
+  startPlace?: number;
+  endPlace?: number;
   tokens!: TokenAmount[];
   whitelisting?: boolean;
 }

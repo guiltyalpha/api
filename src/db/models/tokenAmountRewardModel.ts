@@ -14,6 +14,8 @@ class TokenAmountRewardModel {
       reward = await project.body.scoreboardRewards.rewards.find((p) => p.id === rewardId);
     } else if (project.projectType === QuestType.LuckyDraw) {
       reward = await project.body.luckyDrawRewards.rewards.find((p) => p.id === rewardId);
+    } else if (project.projectType === QuestType.Guaranteed) {
+      reward = await project.body.guaranteedRewards.rewards.find((p) => p.id === rewardId);
     }
 
     if (!reward)
