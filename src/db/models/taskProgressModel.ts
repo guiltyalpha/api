@@ -260,19 +260,6 @@ export class TaskProgressModel {
     return updatedEntity;
   }
 
-  async removeOnChainTaskProgress(wallet: string) {
-    const completedTasks = await getRepository(TaskProgress)
-      .createQueryBuilder('taskProgress')
-      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
-      .where(`taskProgress.json ->> 'wallet' LIKE :wallet`, { wallet: `%${wallet}%` })
-      .andWhere('loyaltyTask.endAt>NOW()')
-      .getMany();
-
-    await this.removeTaskProgresses(completedTasks);
-
-    return completedTasks;
-  }
-
   async getParticipants(loyaltyProjectId: number) {
     const manager = getManager();
 
