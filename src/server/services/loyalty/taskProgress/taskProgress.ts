@@ -36,7 +36,7 @@ export const saveTaskProgress = async (
         const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
 
         questProgress.earnedPoints += subTask!.points;
-        if (completedAt) questProgress.lastCompletedAt = new Date(completedAt);
+        questProgress.lastCompletedAt = new Date(completedAt);
 
         await questProgressModel.update(questProgress);
       }
