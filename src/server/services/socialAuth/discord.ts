@@ -4,7 +4,7 @@ import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
 import { taskProgressModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { In, MoreThan, Raw } from 'typeorm';
+import { In, Raw } from 'typeorm';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
