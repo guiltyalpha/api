@@ -94,7 +94,14 @@ const getScoreboardDataFromProgressAndIndex = async (
           ? walletShortener(taskProgress.investorAddress)
           : `default_${taskProgress.investorId}`),
       earnedPoints: taskProgress.earnedPoints,
-      status: await computeLuckyDrawStatus(loyaltyProject, taskProgress.earnedPoints, taskProgress.investorId),
+      status: await computeLuckyDrawStatus(
+        loyaltyProject.endAt,
+        loyaltyProject.completed || false,
+        loyaltyProject.id,
+        loyaltyProject.body,
+        taskProgress.earnedPoints,
+        taskProgress.investorId,
+      ),
     });
   } else if (loyaltyProject.projectType === QuestType.Guaranteed) {
     response.scoreboard.push({

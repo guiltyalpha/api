@@ -28,12 +28,10 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
 loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-    const language = req.header('language');
-    const full = req.query.full === 'true';
     if (!projectLinkTitle) throw new Error('no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language, full);
+    const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId);
     dataDogLogger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {

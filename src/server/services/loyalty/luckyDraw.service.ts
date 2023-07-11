@@ -1,11 +1,15 @@
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { constants } from '../../config/constants';
-import { LoyaltyProject } from '../../../db/entity';
 import { Rewards, StickyMenuInvestorInfoLuckDraw } from '../../types/interfaces/loyalty';
 import { taskProgressModel, tokensStorageModel } from '../../../db/models';
 import { isClaimed } from './loyaltyProjectClaim';
+import { LoyaltyProjectBody } from '../../../db/types/interfaces/loyalty';
 
-export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProject, investorId?: number) => {
+export const getLuckyDrawCurrentPrizePool = async (
+  loyaltyProjectId: number,
+  body: LoyaltyProjectBody,
+  investorId?: number,
+) => {
   const initRewardPool: Rewards = {
     tokens: [],
   };
@@ -14,17 +18,17 @@ export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProjec
 
   const luckyDrawProgress = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(
     investorId,
-    loyaltyProject.id,
+    loyaltyProjectId,
   );
 
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
-  const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
+  const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProjectId);
 
   if (!luckyDrawProgress || alreadyClaimed) {
     return initRewardPool;
   }
 
-  const rewards = loyaltyProject.body.luckyDrawRewards.rewards;
+  const rewards = body.luckyDrawRewards.rewards;
 
   rewards.forEach((reward) => {
     if (reward.whitelisting) initRewardPool.whitelisting = true;
@@ -37,10 +41,10 @@ export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProjec
     });
   });
 
-  if (loyaltyProject.body.luckyDrawRewards.minTokenAmount > 0) {
+  if (body.luckyDrawRewards.minTokenAmount > 0) {
     initRewardPool.tokens.push({
       symbol: constants.defaultAQtoken.symbol,
-      amount: loyaltyProject.body.luckyDrawRewards.minTokenAmount,
+      amount: body.luckyDrawRewards.minTokenAmount,
       logo: null,
     });
   }
@@ -49,35 +53,37 @@ export const getLuckyDrawCurrentPrizePool = async (loyaltyProject: LoyaltyProjec
 
 export const getUserLuckyDrawInfo = async (
   investorId: number,
-  loyaltyProject: LoyaltyProject,
+  endAt: Date | null,
+  completed: boolean,
+  id: number,
+  body: LoyaltyProjectBody,
 ): Promise<StickyMenuInvestorInfoLuckDraw> => {
-  const earnedPoints = await taskProgressModel.getEarnedPoints(loyaltyProject.id, investorId);
+  const earnedPoints = await taskProgressModel.getEarnedPoints(id, investorId);
 
   return {
-    requiredPoints: computeLuckyDrawRequiredPoints(loyaltyProject, earnedPoints),
-    status: await computeLuckyDrawStatus(loyaltyProject, earnedPoints, investorId),
+    requiredPoints: computeLuckyDrawRequiredPoints(body, earnedPoints),
+    status: await computeLuckyDrawStatus(endAt, completed, id, body, earnedPoints, investorId),
   };
 };
 
 export const computeLuckyDrawStatus = async (
-  loyaltyProject: LoyaltyProject,
+  endAt: Date | null,
+  completed: boolean,
+  id: number,
+  body: LoyaltyProjectBody,
   earnedPoints: number,
   investorId: number,
 ): Promise<StickyMenuInvestorInfoLuckDraw['status']> => {
-  if (
-    loyaltyProject.endAt &&
-    new Date().getTime() >= new Date(loyaltyProject.endAt).getTime() &&
-    loyaltyProject.completed
-  ) {
-    const winner = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, loyaltyProject.id);
+  if (endAt && new Date().getTime() >= new Date(endAt).getTime() && completed) {
+    const winner = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, id);
     return winner ? 'winner' : 'loser';
   }
 
-  return computeLuckyDrawRequiredPoints(loyaltyProject, earnedPoints) ? 'notEligible' : 'eligible';
+  return computeLuckyDrawRequiredPoints(body, earnedPoints) ? 'notEligible' : 'eligible';
 };
 
-const computeLuckyDrawRequiredPoints = (loyaltyProject: LoyaltyProject, earnedPoints: number): number => {
-  if (earnedPoints >= loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold) return 0;
+const computeLuckyDrawRequiredPoints = (body: LoyaltyProjectBody, earnedPoints: number): number => {
+  if (earnedPoints >= body.luckyDrawRewards.luckyDrawThreshold) return 0;
 
-  return loyaltyProject.body.luckyDrawRewards.luckyDrawThreshold - earnedPoints;
+  return body.luckyDrawRewards.luckyDrawThreshold - earnedPoints;
 };
