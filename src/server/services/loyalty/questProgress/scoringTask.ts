@@ -22,7 +22,7 @@ export const scoringTask = async (
   loyaltyTask: LoyaltyTask,
   requestBody: any,
 ): Promise<TaskProgress> => {
-  await addInvitePointsForInviter(investorId, loyaltyTask);
+  await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Email:
