@@ -54,7 +54,7 @@ export const addInvitePointsForInviter = async (
     return false;
   }
 
-  if (loyaltyTask.type !== LoyaltyTaskType.Daily) {
+  if (loyaltyTask.type !== LoyaltyTaskType.Daily && loyaltyTask.type !== LoyaltyTaskType.Quiz) {
     inviterTaskProgress.earnedPoints += parseFloat(
       ((+loyaltyTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(
         2,
@@ -91,7 +91,7 @@ export const addInvitePointsForInviter = async (
         ),
       );
     }
-  } else if (loyaltyTask.type !== LoyaltyTaskType.Quiz) {
+  } else if (loyaltyTask.type === LoyaltyTaskType.Quiz) {
     const status = (loyaltyTask.body as QuizLoyaltyTaskBody).answers
       .map((a) => a.toLowerCase())
       .includes(requestBody.answer.toLowerCase());
