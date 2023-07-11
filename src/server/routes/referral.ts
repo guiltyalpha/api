@@ -5,8 +5,9 @@ import { authMiddleware } from '../middlewares/authValidating';
 import { AddReferralDto } from '../types/dto/ReferralDto';
 import { becomeReferral, getReferralProfile } from '../services/referral/referralProfile';
 import { Logger } from '../helpers/dataDogLogger';
-import { investorModel, taskProgressModel } from '../../db/models';
+import { investorModel, loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { Investor } from '../../db/entity';
+import { loyaltyProject } from './loyalty/loyaltyProjects';
 const dataDogLogger = new Logger();
 
 export const referral = Router();
@@ -48,8 +49,9 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
     dataDogLogger.info(req, { inviterTaskProgress, referralProfile, investorId: req['investorId'] });
     await becomeReferral(referralProfile.referralCode, req['investorId']);
 
+    const quest = await loyaltyProjectModel.getById(inviterTaskProgress.loyaltyProjectId);
     dataDogLogger.info(req, { response: { success: true } });
-    res.send({ success: true });
+    res.send({ success: true, response: { questLinkTitle: quest?.linkTitle } });
   } catch (error) {
     next(error);
   }
