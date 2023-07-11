@@ -50,7 +50,7 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
     await becomeReferral(referralProfile.referralCode, req['investorId']);
 
     const quest = await loyaltyProjectModel.getById(inviterTaskProgress.loyaltyProjectId);
-    dataDogLogger.info(req, { response: { success: true } });
+    dataDogLogger.info(req, { response: { success: true, response: { questLinkTitle: quest?.linkTitle } } });
     res.send({ success: true, response: { questLinkTitle: quest?.linkTitle } });
   } catch (error) {
     next(error);
