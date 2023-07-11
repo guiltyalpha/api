@@ -124,7 +124,6 @@ api.use(loyaltyTasks);
 api.use(loyaltyProject);
 api.use(partnerProject);
 api.use(referral);
-api.use(investor);
 api.use(socials);
 api.use(twoFactorAuth);
 api.use(resetPassword);
