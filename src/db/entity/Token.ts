@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Investor } from './Investor';
 
 @Entity()
 export class Token {
@@ -20,4 +21,10 @@ export class Token {
     nullable: true,
   })
   logo!: string;
+
+  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn()
+  investor!: Investor;
+  @Column({ nullable: true })
+  investorId!: number | null;
 }
