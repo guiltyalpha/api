@@ -79,7 +79,7 @@ const quizTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
     if ((taskProgress.json as QuizProgressBody[]).length)
       return {
         description: body.description,
-        answer: '-',
+        answer: taskProgress.json[(taskProgress.json as []).length - 1].answer,
       };
   }
 
