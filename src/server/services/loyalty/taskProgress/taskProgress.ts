@@ -40,11 +40,16 @@ export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTa
   };
 };
 
-export const addInvitePointsForInviter = async (investorId: number, loyaltyTask: LoyaltyTask): Promise<any> => {
+export const addInvitePointsForInviter = async (
+  investorId: number,
+  loyaltyTask: LoyaltyTask,
+  requestBody?: any,
+): Promise<any> => {
   const inviterTaskProgress = await taskProgressModel.getInviterTaskProgress(
     investorId,
     Number(loyaltyTask.loyaltyProjectId),
   );
+
   if (!inviterTaskProgress) {
     return false;
   }
@@ -86,6 +91,20 @@ export const addInvitePointsForInviter = async (investorId: number, loyaltyTask:
         ),
       );
     }
+  } else if (loyaltyTask.type !== LoyaltyTaskType.Quiz) {
+    const status = (loyaltyTask.body as QuizLoyaltyTaskBody).answers
+      .map((a) => a.toLowerCase())
+      .includes(requestBody.answer.toLowerCase());
+
+    if (!status) {
+      return true;
+    }
+
+    inviterTaskProgress.earnedPoints += parseFloat(
+      ((+loyaltyTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(
+        2,
+      ),
+    );
   }
 
   taskProgressModel.save([inviterTaskProgress]);
