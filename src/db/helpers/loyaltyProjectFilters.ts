@@ -154,6 +154,7 @@ export const getResult = async ({
   searchTitle,
   page,
   reward,
+  paginate,
 }: {
   baseQuery: string;
   filterBaseQuery: string;
@@ -163,22 +164,34 @@ export const getResult = async ({
   searchTitle: string;
   page: number;
   reward: LoyaltyProjectRewards[];
+  paginate?: boolean;
 }) => {
   const PER_PAGE = 9;
   const skip = (page - 1) * PER_PAGE;
 
-  const baseParameters = [
-    LoyaltyProjectStatuses.Soon,
-    LoyaltyProjectStatuses.Expired,
-    LoyaltyProjectStatuses.Participating,
-    LoyaltyProjectStatuses.Active,
-    investorId || null,
-    searchTitle || '',
-    QuestType.Scoreboard,
-    QuestType.LuckyDraw,
-    PER_PAGE,
-    skip,
-  ];
+  const baseParameters = paginate
+    ? [
+        LoyaltyProjectStatuses.Soon,
+        LoyaltyProjectStatuses.Expired,
+        LoyaltyProjectStatuses.Participating,
+        LoyaltyProjectStatuses.Active,
+        investorId || null,
+        searchTitle || '',
+        QuestType.Scoreboard,
+        QuestType.LuckyDraw,
+        PER_PAGE,
+        skip,
+      ]
+    : [
+        LoyaltyProjectStatuses.Soon,
+        LoyaltyProjectStatuses.Expired,
+        LoyaltyProjectStatuses.Participating,
+        LoyaltyProjectStatuses.Active,
+        investorId || null,
+        searchTitle || '',
+        QuestType.Scoreboard,
+        QuestType.LuckyDraw,
+      ];
 
   const countParameters =
     reward.length > 0
