@@ -111,7 +111,7 @@ export class TaskProgressModel {
     if (taskProgress) {
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
-        (taskProgress.json as QuizProgressBody[]).push({
+        (taskProgress.json as DailyTaskProgressBody[]).push({
           ...requestBody,
           status: DailyStatus.Confirmed,
         });

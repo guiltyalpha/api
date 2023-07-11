@@ -2,7 +2,12 @@ import { Investor, LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { taskProgressModel } from '../../../../db/models';
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import { InviteTaskBody, QuizLoyaltyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import {
+  DailyTaskBody,
+  DailyTaskProgressBody,
+  InviteTaskBody,
+  QuizLoyaltyTaskBody,
+} from '../../../types/interfaces/loyalty/tasks';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { scoringTask } from '../questProgress/scoringTask';
 
@@ -44,11 +49,36 @@ export const addInvitePointsForInviter = async (investorId: number, loyaltyTask:
     return false;
   }
 
-  inviterTaskProgress.earnedPoints += parseFloat(
-    ((+loyaltyTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(
-      2,
-    ),
-  );
+  if (loyaltyTask.type !== LoyaltyTaskType.Daily) {
+    inviterTaskProgress.earnedPoints += parseFloat(
+      ((+loyaltyTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(
+        2,
+      ),
+    );
+  } else if (loyaltyTask.type === LoyaltyTaskType.Daily) {
+    const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find(
+      (subTask) =>
+        new Date(subTask.startAt).getTime() <= new Date().getTime() &&
+        new Date().getTime() <= new Date(subTask.endAt).getTime(),
+    );
+
+    const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
+
+    if (!subTask || !taskProgress) {
+      return true;
+    }
+
+    for (const dailyTaskProgress of taskProgress.json as DailyTaskProgressBody[]) {
+      if (dailyTaskProgress.id === subTask.id) {
+        return true;
+      }
+    }
+
+    inviterTaskProgress.earnedPoints += parseFloat(
+      ((+subTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(2),
+    );
+  }
+
   taskProgressModel.save([inviterTaskProgress]);
 
   return true;
