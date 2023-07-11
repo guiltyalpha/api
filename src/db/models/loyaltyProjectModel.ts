@@ -135,6 +135,7 @@ class LoyaltyProjectModel {
       searchTitle: filterOptions.search || '',
       page: filterOptions.page,
       reward: filterOptions.reward,
+      paginate: filterOptions.paginate,
     });
 
     return { result: result.projects, total: result.total };
