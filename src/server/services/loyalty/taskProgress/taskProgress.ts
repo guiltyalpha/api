@@ -64,19 +64,28 @@ export const addInvitePointsForInviter = async (investorId: number, loyaltyTask:
 
     const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
 
-    if (!subTask || !taskProgress) {
+    if (!subTask) {
       return true;
-    }
-
-    for (const dailyTaskProgress of taskProgress.json as DailyTaskProgressBody[]) {
-      if (dailyTaskProgress.id === subTask.id) {
-        return true;
+    } else if (subTask && !taskProgress) {
+      // we need this if block because on first daily task complete task progress is not created yet
+      inviterTaskProgress.earnedPoints += parseFloat(
+        ((+subTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(
+          2,
+        ),
+      );
+    } else if (subTask && taskProgress) {
+      for (const dailyTaskProgress of taskProgress.json as DailyTaskProgressBody[]) {
+        if (dailyTaskProgress.id === subTask.id) {
+          return true;
+        }
       }
-    }
 
-    inviterTaskProgress.earnedPoints += parseFloat(
-      ((+subTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(2),
-    );
+      inviterTaskProgress.earnedPoints += parseFloat(
+        ((+subTask.points / 100) * +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage).toFixed(
+          2,
+        ),
+      );
+    }
   }
 
   taskProgressModel.save([inviterTaskProgress]);
