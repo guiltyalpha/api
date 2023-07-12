@@ -505,7 +505,7 @@ async function generateInvestorInfo(
     luckyDraw,
     guaranteed: {
       status:
-        investorProgress.earnedPoints >= loyaltyProject.body.guaranteedRewards.guaranteedThreshold
+        investorProgress.earnedPoints >= loyaltyProject.body?.guaranteedRewards?.guaranteedThreshold
           ? 'winner'
           : 'participant',
     },
