@@ -214,11 +214,12 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
   };
 
   if (investorId) {
-    const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.loyaltyProjectId);
+    const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
 
     if (!taskProgress) return selectedSubTask;
 
-    const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.day === subTaskId);
+    const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.id === subTaskId);
+
     if (completedSubTask) {
       selectedSubTask = {
         ...selectedSubTask,
