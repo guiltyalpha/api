@@ -145,7 +145,7 @@ export interface StickyMenuInvestorInfo {
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
   luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
-  guaranteed: { status: string };
+  guaranteed?: { status: string };
 }
 
 export interface StickyMenuInvestorInfoLuckDraw {
