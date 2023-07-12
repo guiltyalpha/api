@@ -503,6 +503,12 @@ async function generateInvestorInfo(
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
     luckyDraw,
+    guaranteed: {
+      status:
+        investorProgress.earnedPoints >= loyaltyProject.body.guaranteedRewards.guaranteedThreshold
+          ? 'winner'
+          : 'participant',
+    },
   };
 }
 
