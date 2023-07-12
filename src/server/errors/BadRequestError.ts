@@ -95,6 +95,10 @@ export const BadRequestTypes = {
     errorCode: 1024,
     message: 'not valid data provided',
   },
+  DiscordRefreshToken: {
+    errorCode: 1025,
+    message: 'discord refresh token error',
+  },
 };
 
 export class BadRequestError extends Error {
