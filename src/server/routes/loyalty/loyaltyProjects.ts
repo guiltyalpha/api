@@ -2,7 +2,7 @@ import { Router } from 'express';
 
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
-import { getLoyaltyProjects, getLoyaltyProject } from '../../services/loyalty/loyaltyProject';
+import { getLoyaltyProjects, getLoyaltyProject, generateInvestorInfo } from '../../services/loyalty/loyaltyProject';
 import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
@@ -32,6 +32,20 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId);
+    dataDogLogger.info(req, { response: { loyaltyProject } });
+    res.send(loyaltyProject);
+  } catch (err) {
+    next(err);
+  }
+});
+
+loyaltyProject.get('/loyalty-project/:link/investor', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    if (!projectLinkTitle) throw new Error('no link');
+
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const loyaltyProject = await generateInvestorInfo(projectLinkTitle, investorId);
     dataDogLogger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {

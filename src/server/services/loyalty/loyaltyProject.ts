@@ -13,7 +13,6 @@ import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
 import {
-  GetLoyaltyProject,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectScoreboardReward,
@@ -249,9 +248,7 @@ export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], 
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull(linkTitle, investorId);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
 
-    const projectInvestorInfo = await generateInvestorInfo(loyaltyProject, investorId);
-
-    return { ...loyaltyProject, projectInvestorInfo };
+    return loyaltyProject;
   } catch (e) {
     log.error(e, 'ERROR');
     return null;
@@ -394,15 +391,17 @@ export async function mappingLoyaltyTasks({
   );
 }
 
-async function generateInvestorInfo(
-  loyaltyProject: GetLoyaltyProject,
+export async function generateInvestorInfo(
+  projectLinkTitle: string,
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(projectLinkTitle);
+
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   let rewardsTable: RewardTable[];
 
-  const reward = getRewardByProjectType(loyaltyProject.projectType, loyaltyProject.fullRewards);
+  const reward = getRewardByProjectType(loyaltyProject.projectType, loyaltyProject.body);
 
   if (reward.minTokenAmount == 0) {
     rewardsTable = getRewardsTable(reward.rewards);
@@ -420,11 +419,11 @@ async function generateInvestorInfo(
 
   const currentPrizePool =
     loyaltyProject.projectType === QuestType.LuckyDraw
-      ? await getLuckyDrawCurrentPrizePool(loyaltyProject.id, loyaltyProject.fullRewards, investorId)
+      ? await getLuckyDrawCurrentPrizePool(loyaltyProject.id, loyaltyProject.body, investorId)
       : getRewardsCurrentPrizePool(
           loyaltyProject.projectType,
           loyaltyProject.endAt,
-          loyaltyProject.fullRewards,
+          loyaltyProject.body,
           investorProgress.place,
           loyaltyProjectTokensEarnRules,
         );
@@ -444,9 +443,9 @@ async function generateInvestorInfo(
     luckyDraw = await getUserLuckyDrawInfo(
       investorId,
       loyaltyProject.endAt,
-      loyaltyProject.completed,
+      loyaltyProject.completed || false,
       loyaltyProject.id,
-      loyaltyProject.fullRewards,
+      loyaltyProject.body,
     );
   }
 
