@@ -85,7 +85,7 @@ export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], d
 	    tp."loyaltyProjectId" AS "loyaltyProjectId",
 	    COUNT(DISTINCT tp."investorId") as "count"
     FROM task_progress AS tp
-    WHERE tp."loyaltyProjectId" IN (${loyaltyProjectIds})
+    WHERE tp."loyaltyProjectId" IN (${loyaltyProjectIds.length ? loyaltyProjectIds : [0]})
 	    AND "createdDate" > NOW() - interval '${days} DAYS'
     GROUP BY tp."loyaltyProjectId";
   `;
