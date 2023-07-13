@@ -19,6 +19,8 @@ import { ImageMimeType } from '../../../types/interfaces/image';
 import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
+import { createToken } from '../../../services/loyalty/tokens';
+import { CreateTokenDto } from '../../../types/dto/loyalty/Token.dto';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
@@ -272,6 +274,20 @@ quest.post('/admin/loyalty/quest/:link/task/many', authMiddleware, async (req, r
 
     dataDogLogger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.post('/admin/loyalty/quest/:link/token', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as CreateTokenDto;
+
+    const createdToken = await createToken(data, investorId);
+    dataDogLogger.info(req, { createdToken });
+    res.send(createdToken);
   } catch (error) {
     next(error);
   }
