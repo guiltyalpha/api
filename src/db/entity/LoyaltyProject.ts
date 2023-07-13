@@ -1,6 +1,5 @@
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn, ManyToMany, JoinTable } from 'typeorm';
 import { LoyaltyTask } from './LoyaltyTask';
-import { QuestProgress } from './QuestProgress';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
@@ -29,12 +28,6 @@ export class LoyaltyProject {
     nullable: true,
   })
   shortDescription!: string;
-
-  @Column('varchar', {
-    unique: false,
-    nullable: true,
-  })
-  localizationId!: string;
 
   @Column('varchar', {
     unique: false,
@@ -86,9 +79,6 @@ export class LoyaltyProject {
   @Column('timestamp', { nullable: true })
   claimingEndAt!: Date;
 
-  @Column('numeric', { default: 0 })
-  tokensAmount!: number;
-
   @Column('boolean', { default: false })
   completed?: boolean;
 
@@ -114,6 +104,11 @@ export class LoyaltyProject {
         eligibleUsersCount: 0,
         luckyDrawThreshold: 0,
       },
+      guaranteedRewards: {
+        rewards: [],
+        minTokenAmount: 0,
+        guaranteedThreshold: 0,
+      },
     } as LoyaltyProjectBody,
   })
   body: LoyaltyProjectBody;
@@ -127,10 +122,6 @@ export class LoyaltyProject {
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];
-
-  @OneToMany(() => QuestProgress, (qp) => qp.loyaltyProject)
-  @JoinTable()
-  questProgresses!: QuestProgress[];
 
   @OneToMany(() => TokensStorageHistory, (tsh) => tsh.loyaltyProject)
   tokensStorageHistories!: TokensStorageHistory[];

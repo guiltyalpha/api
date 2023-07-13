@@ -14,8 +14,8 @@ import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { phoneHider } from '../../helpers';
-import { becomeReferral, validateReferralCode } from '../referral/referralProfile';
-import { questProgressModel } from '../../../db/models';
+import { validateReferralCode } from '../referral/referralProfile';
+import { taskProgressModel } from '../../../db/models';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
@@ -36,7 +36,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   log.info(`send verification code to phoneUserId: ${phoneUser.id}`);
   if (phoneEntryDto.referralCode) {
     const isValidReferralCode = await validateReferralCode(phoneEntryDto.referralCode);
-    const isValidInviteCode = await questProgressModel.getByInviteCode(phoneEntryDto.referralCode);
+    const isValidInviteCode = await taskProgressModel.getByInviteCode(phoneEntryDto.referralCode);
 
     log.info(`check referral code`);
     if (!isValidReferralCode && !isValidInviteCode) {

@@ -52,6 +52,24 @@ export enum LoyaltyProjectCampaign {
   Newest = 'newest',
 }
 
+interface RewardToken {
+  symbol: string;
+  amount: number;
+  logo?: string | null;
+}
+
+export interface Rewards {
+  whitelisting?: boolean | undefined;
+  tokens: RewardToken[];
+}
+
+export interface PartnerProject {
+  logo?: string | null | undefined;
+  verificationIcon: boolean;
+  name: string;
+  linkTitle?: string | null;
+}
+
 export interface LoyaltyProjectFilterOptions {
   campaign: LoyaltyProjectCampaign[];
   reward: LoyaltyProjectRewards[];
@@ -59,15 +77,37 @@ export interface LoyaltyProjectFilterOptions {
   partner: string | null;
   visible: boolean;
   featured: boolean;
-  all: boolean;
   trending: boolean;
   paginate: boolean;
+  full: boolean;
+  page: number;
+  search: string;
+}
+
+export interface QuestShort {
+  // common
+  id: number;
+  partnerProjects: PartnerProject[];
+  status: LoyaltyProjectStatuses;
+  startAt: Date | null;
+  endAt: Date | null;
+  title: string; // or projectName
+  rewards: Rewards;
+  linkTitle: string;
+
+  // admin panel
+  projectType: QuestType;
+  shortDescription: string;
+
+  // homepage
+  preview_img: string | null;
 }
 
 export interface LoyaltyProjectBody {
   minTokenAmount?: number;
   scoreboardRewards: ScoreboardRewards;
   luckyDrawRewards: LuckyDrawRewards;
+  guaranteedRewards: GuaranteedRewards;
 }
 
 export interface ScoreboardRewards {
@@ -80,6 +120,12 @@ export interface LuckyDrawRewards {
   minTokenAmount: number;
   eligibleUsersCount: number;
   luckyDrawThreshold: number;
+}
+
+export interface GuaranteedRewards {
+  rewards: LoyaltyProjectScoreboardReward[];
+  minTokenAmount: number;
+  guaranteedThreshold: number;
 }
 
 export interface LoyaltyProjectScoreboardReward {
@@ -102,6 +148,7 @@ export interface LoyaltyProjectTokenAmountReward {
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  Guaranteed = 'guaranteed',
 }
 
 export enum LoyaltyTaskType {

@@ -1,10 +1,9 @@
 import { SocialConnectionError } from '../../errors';
-import { questProgressModel, taskProgressModel, twitterTokenModel } from '../../../db/models';
+import { taskProgressModel, twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { In } from 'typeorm';
-import { TwitterTaskProgressBody } from '../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
+import { In, Raw } from 'typeorm';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -41,34 +40,24 @@ export const twitterDisconnectUserService = async (investorId: number) => {
 
   if (!twitterToken) throw new Error('User does not have twitter token or twitter user');
 
-  const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations({
-    investorId,
-    loyaltyTask: {
-      type: In([
-        LoyaltyTaskType.MentionTwitter,
-        LoyaltyTaskType.ReTweetQuoteTwitter,
-        LoyaltyTaskType.FollowTwitter,
-        LoyaltyTaskType.TweetTwitter,
-        LoyaltyTaskType.ReTweetTwitter,
-      ]),
+  const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId,
+      loyaltyTask: {
+        type: In([
+          LoyaltyTaskType.MentionTwitter,
+          LoyaltyTaskType.ReTweetQuoteTwitter,
+          LoyaltyTaskType.FollowTwitter,
+          LoyaltyTaskType.TweetTwitter,
+          LoyaltyTaskType.ReTweetTwitter,
+        ]),
+        endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+      },
     },
-  });
+    ['loyaltyTask'],
+  );
 
-  for (const questTwitterTask of questTwitterTasks) {
-    const questProgress = await questProgressModel.getByInvestorIdAndProjectId(
-      questTwitterTask.investorId,
-      questTwitterTask.loyaltyProjectId,
-    );
-
-    if (!questProgress) continue;
-
-    await questProgressModel.decrementEarnedPoints(
-      questProgress.id,
-      (questTwitterTask.json as TwitterTaskProgressBody).unlimitedEarnedPoints,
-    );
-
-    await taskProgressModel.deleteById(questTwitterTask.id);
-  }
+  await taskProgressModel.removeTaskProgresses(questTwitterTasks);
 
   await twitterTokenModel.delete(twitterToken);
 };

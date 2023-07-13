@@ -3,7 +3,17 @@ import { Token } from '../../db/entity';
 
 class TokenModel {
   getAll() {
-    return getRepository(Token).find();
+    return getRepository(Token).find({
+      where: {
+        investorId: null,
+      },
+    });
+  }
+
+  getAllWithInvestorId(investorId: number) {
+    return getRepository(Token).find({
+      where: [{ investorId: investorId }, { investorId: null }],
+    });
   }
 
   getById(id: number) {
@@ -22,6 +32,12 @@ class TokenModel {
 
   delete(id) {
     return getRepository(Token).delete({ id });
+  }
+
+  getTokensOfInvestor(investorId: number) {
+    return getRepository(Token).find({
+      investorId,
+    });
   }
 }
 

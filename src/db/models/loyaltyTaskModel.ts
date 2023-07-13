@@ -25,6 +25,10 @@ export class LoyaltyTaskModel {
   async delete(id: LoyaltyTask['id']) {
     return getRepository(LoyaltyTask).delete({ id });
   }
+
+  async getCount(loyaltyProjectId: number) {
+    return getRepository(LoyaltyTask).count({ where: { loyaltyProjectId } });
+  }
 }
 
 export const loyaltyTaskModel = new LoyaltyTaskModel();

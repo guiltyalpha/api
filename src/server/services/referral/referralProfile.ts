@@ -1,9 +1,7 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
-import { investorLevelsRuleModel, questProgressModel } from '../../../db/models';
+import { investorLevelsRuleModel } from '../../../db/models';
 import { logger } from '../logger';
-import { getQuestProgress } from '../loyalty/questProgress';
-import { QuestProgress } from '../../../db/entity';
 
 const config = getConfig();
 const $log = logger(__filename);
@@ -51,21 +49,6 @@ export const becomeReferral = async (referrerCode, investorId: string) => {
     referrer_code: referrerCode,
   });
   return response.data;
-};
-
-export const becomeQuestInviter = async (questInviteCode, investorId: string) => {
-  const inviterQuestProgress: QuestProgress | undefined = await questProgressModel.getByInviteCode(questInviteCode);
-
-  if (!inviterQuestProgress) {
-    throw Error(`Referral quest progress does not exist. referrerCode: ${questInviteCode}, investorId: ${investorId}`);
-  }
-
-  const questProgress = await getQuestProgress(Number(investorId), Number(inviterQuestProgress.loyaltyProjectId));
-  questProgress.questInviterInvestorId = inviterQuestProgress.investorId;
-  questProgress.lastCompletedAt = new Date(Date.now());
-  await questProgressModel.update(questProgress);
-
-  return inviterQuestProgress;
 };
 
 export const getReferralStats = async (investorId: number) => {

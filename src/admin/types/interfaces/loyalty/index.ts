@@ -150,6 +150,7 @@ export type AdditionalLoyaltyTaskBody = MentionTwitterLoyaltyTaskBody | ReTweetQ
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  Guaranteed = 'guaranteed',
 }
 
 export type LoyaltyTaskBody =

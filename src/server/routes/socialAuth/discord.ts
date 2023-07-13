@@ -9,6 +9,7 @@ import {
 } from '../../services/socialAuth/discord';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { Logger } from '../../helpers/dataDogLogger';
+import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 const dataDogLogger = new Logger();
 
 export const discord = Router();
@@ -37,6 +38,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
 
 discord.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
+    await inviteTaskSubtractPoints(req['investorId'] as number, 'discord');
     const results = await discordDisconnectUserService(req['investorId'] as number);
     dataDogLogger.info(req, { response: { results } });
     res.send(results);

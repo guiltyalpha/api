@@ -2,9 +2,9 @@ import { SocialConnectionError } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
-import { questProgressModel, taskProgressModel } from '../../../db/models';
+import { taskProgressModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { In } from 'typeorm';
+import { In, Raw } from 'typeorm';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
@@ -60,30 +60,18 @@ export const refreshDiscordAccessToken = async (investorId: number) => {
 };
 
 export const clearDiscordProgresses = async (investorId: number) => {
-  const questProgresses = await questProgressModel.getByInvestorIdWithRelations(investorId, []);
-
-  for (const questProgress of questProgresses) {
-    const discordCompletedTasks = await taskProgressModel.getByConditionsWithRelations(
-      {
-        investorId: questProgress.investorId,
-        loyaltyProjectId: questProgress.loyaltyProjectId,
-        loyaltyTask: {
-          type: In([LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord]),
-        },
+  const discordCompletedTasks = await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId: investorId,
+      loyaltyTask: {
+        type: In([LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord]),
+        endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
       },
-      ['loyaltyTask'],
-    );
+    },
+    ['loyaltyTask'],
+  );
 
-    if (!discordCompletedTasks) return;
-
-    let removePoints = 0;
-    for (const discordCompletedTask of discordCompletedTasks) {
-      await taskProgressModel.deleteById(discordCompletedTask.id);
-      removePoints += discordCompletedTask.loyaltyTask.points;
-    }
-
-    await questProgressModel.update({ ...questProgress, earnedPoints: questProgress.earnedPoints - removePoints });
-  }
+  await taskProgressModel.removeTaskProgresses(discordCompletedTasks);
 };
 
 export const discordDisconnectUserService = async (investorId: number) => {

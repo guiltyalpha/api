@@ -45,13 +45,11 @@ export const firstTweetStatsCheck = async (
   loyaltyTask: LoyaltyTask,
   additionalProgram: AdditionalProgram,
   investorId: number,
-  questProgressId: number,
 ) => {
   const tweetAnalyzerData = {
     investorId,
     analyzingData: [
       {
-        questProgressId,
         loyaltyTaskId: loyaltyTask.id,
         tweetId,
       },

@@ -1,9 +1,10 @@
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
-import { loyaltyProjectModel } from '../../../../db/models';
+import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { InviteTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
 
@@ -274,4 +275,67 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
   });
 
   return isValidBody;
+};
+
+export const inviteTaskSubtractPoints = async (
+  invitedInvestorId: number,
+  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | 'allTypes',
+) => {
+  const inviterTaskProgress = await taskProgressModel.getInviterTaskProgressByInvitedInvestorId(invitedInvestorId);
+
+  if (!inviterTaskProgress) {
+    return;
+  }
+
+  let taskProgresses;
+  if (type === 'discord') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.JoinDiscord,
+      LoyaltyTaskType.RoleDiscord,
+    ]);
+  } else if (type === 'twitter') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.TweetTwitter,
+      LoyaltyTaskType.FollowTwitter,
+      LoyaltyTaskType.ReTweetQuoteTwitter,
+      LoyaltyTaskType.ReTweetTwitter,
+      LoyaltyTaskType.MentionTwitter,
+    ]);
+  } else if (type === 'telegram') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.JoinTelegram,
+    ]);
+  } else if (type === 'wallet') {
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
+      LoyaltyTaskType.Token,
+      LoyaltyTaskType.NFT,
+      LoyaltyTaskType.BlockchainUser,
+      LoyaltyTaskType.ValueHolder,
+      LoyaltyTaskType.NativeHolder,
+      LoyaltyTaskType.DEXLiquidityProvider,
+    ]);
+  } else if (type === 'allTypes') {
+    const json = inviterTaskProgress.json as InviteTaskBody;
+    json.invitedInvestorIds = json.invitedInvestorIds.filter((investorId) => investorId !== invitedInvestorId);
+    inviterTaskProgress.json = json;
+    await taskProgressModel.save([inviterTaskProgress]);
+
+    taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(
+      invitedInvestorId,
+      Object.values(LoyaltyTaskType),
+    );
+  }
+
+  let totalEarnedInvitePoints = 0;
+  for (const taskProgress of taskProgresses) {
+    totalEarnedInvitePoints += parseFloat(
+      (
+        (+taskProgress.earnedPoints / 100) *
+        +(inviterTaskProgress.loyaltyTask.body as InviteTaskBody).scorePercentage
+      ).toFixed(2),
+    );
+  }
+
+  inviterTaskProgress.earnedPoints -= totalEarnedInvitePoints;
+  taskProgressModel.save([inviterTaskProgress]);
 };
