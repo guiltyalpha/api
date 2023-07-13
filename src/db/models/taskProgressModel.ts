@@ -137,6 +137,7 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
       earnedPoints: subTask?.points || 0,
+      completedAt: new Date(),
     });
 
     return await newTaskProgress.completedAt;
