@@ -1,6 +1,6 @@
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
-import { BadRequestError, AuthenticationError, BadRequestErrorKeys } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import { logger } from '../logger';
 import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
@@ -84,7 +84,7 @@ export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
     }
   }
 
-  throw new AuthenticationError('Bad login or password');
+  throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
 };
 
 export const registrationEmailConfirmEntryService = async (emailVerificationDto: EmailVerificationDto) => {

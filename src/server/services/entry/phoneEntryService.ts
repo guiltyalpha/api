@@ -5,7 +5,7 @@ import {
   PhoneVerificationDto,
 } from '../../types/dto/entry/phoneEntryDto';
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
-import { BadRequestError, AuthenticationError, BadRequestErrorKeys } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import bcrypt from 'bcrypt';
 import { logger } from '../../services/logger';
 const log = logger(__filename);
@@ -105,7 +105,7 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
     }
   }
 
-  throw new AuthenticationError('Bad login or password');
+  throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
 };
 
 export const sendPhoneVerificationCode = async (confirmToken: ConfirmTokenDto) => {

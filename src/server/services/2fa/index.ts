@@ -1,4 +1,4 @@
-import { BadRequestError, BadRequestErrorKeys, RateLimitError } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
 import { phoneHider } from '../../helpers/phoneHider';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { generateEntryResponse } from '../entry/jwt';
@@ -19,7 +19,7 @@ export const connect2FA = async (investorId: number, phoneNumber: string) => {
   await saveTwoFactorRecord(investorId, phoneNumber);
 
   const { isLimitUsed } = await getLimitInfo(investorId);
-  if (isLimitUsed) throw new RateLimitError('Limit sms is used');
+  if (isLimitUsed) throw new RateLimitError(RateLimitErrorKeys.SmsLimitIsUsed);
 
   await sendCodeToInvestor(investorId, phoneNumber);
 };
@@ -52,7 +52,7 @@ export const confirmLogin = async (investorId: number, code: string) => {
 
 export const sendVerificationCode = async (investorId: number) => {
   const { isLimitUsed } = await getLimitInfo(investorId);
-  if (isLimitUsed) throw new RateLimitError('Limit sms is used');
+  if (isLimitUsed) throw new RateLimitError(RateLimitErrorKeys.SmsLimitIsUsed);
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (!twoFactorRecord) throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
@@ -69,7 +69,7 @@ export const confirmingVerificationCode = async (investorId: number, code: strin
 
 export const retrySendVerificationCode = async (investorId: number) => {
   const { isLimitUsed, isRetryLimitUsed } = await getLimitInfo(investorId);
-  if (isLimitUsed) throw new RateLimitError('Limit sms is used');
+  if (isLimitUsed) throw new RateLimitError(RateLimitErrorKeys.SmsLimitIsUsed);
   if (isRetryLimitUsed) throw new BadRequestError(BadRequestErrorKeys.RetrySendCodeLimit);
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);

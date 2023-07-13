@@ -11,7 +11,7 @@ import { ConfirmTokenDto, PhoneVerificationDto } from '../types/dto/entry/phoneE
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { EmailVerificationDto } from './../types/dto/entry/emailEntryDto';
 import { Logger } from '../helpers/dataDogLogger';
-import { AuthenticationError, BadRequestError, BadRequestErrorKeys } from '../errors';
+import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../errors';
 import { EntryFlowEnum } from '../types/interfaces';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
 import { entryValidator } from '../helpers/entryValidator';
@@ -84,7 +84,7 @@ entry.post('/entry/2fa/login', async (req, res, next) => {
   try {
     const validatedLogin2FADtoData = await bodyValidator(Login2FADto, req.body);
     const { investorId } = verify2FAAccessToken(validatedLogin2FADtoData.twoFactorAuthToken);
-    if (!investorId) throw new AuthenticationError('wrong token');
+    if (!investorId) throw new ForbiddenError(ForbiddenErrorKeys.TokenIsNotValid);
     await sendVerificationCode(investorId);
     dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
@@ -97,7 +97,7 @@ entry.post('/entry/2fa/confirm', async (req, res, next) => {
   try {
     const validatedConfirm2FADtoData = await bodyValidator(LoginConfirm2FADto, req.body);
     const { investorId } = verify2FAAccessToken(validatedConfirm2FADtoData.twoFactorAuthToken);
-    if (!investorId) throw new AuthenticationError('wrong token');
+    if (!investorId) throw new ForbiddenError(ForbiddenErrorKeys.TokenIsNotValid);
     const result = await confirmLogin(investorId, validatedConfirm2FADtoData.code);
     dataDogLogger.info(req, { response: { result } });
     res.send(result);
@@ -110,7 +110,7 @@ entry.post('/entry/2fa/retry', async (req, res, next) => {
   try {
     const validatedLogin2FADtoData = await bodyValidator(Login2FADto, req.body);
     const { investorId } = verify2FAAccessToken(validatedLogin2FADtoData.twoFactorAuthToken);
-    if (!investorId) throw new AuthenticationError('wrong token');
+    if (!investorId) throw new ForbiddenError(ForbiddenErrorKeys.TokenIsNotValid);
     await retrySendVerificationCode(investorId);
     dataDogLogger.info(req, { response: { success: true } });
     res.send({ success: true });
