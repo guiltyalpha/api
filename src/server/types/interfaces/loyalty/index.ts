@@ -132,6 +132,22 @@ export interface RewardTable {
   placeRewards: string;
 }
 
+export interface StickyMenuInvestorInfo {
+  rewardsTable: RewardTable[];
+  place: number;
+  earnedPoints: number;
+  currentPrizePool: Rewards;
+  nextPrizePool: NextPrizePool | undefined;
+  isClaimed: boolean | undefined;
+  luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
+  guaranteed?: { status: string };
+}
+
+export interface StickyMenuInvestorInfoLuckDraw {
+  status: StickyMenuInvestorInfoLuckDrawStatus;
+  requiredPoints: number;
+}
+
 export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner' | 'participant';
 
 export interface LoyaltyProject {

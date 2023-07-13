@@ -7,6 +7,14 @@ export class removeQuestCompletedTwitterUnlimitedTasks1688122438715 implements M
     await queryRunner.query(`DROP TABLE "checked_twitter_users_stats_history"`);
     await queryRunner.query(`DROP TABLE "checked_twitter_users"`);
 
+    await queryRunner.query(`
+        UPDATE quest_completed_twitter_unlimited_tasks SET 
+	        "unlimitedEarnedPoints"=0,
+	        "unlimitedLikesCount"=0,
+	        "unlimitedReTweetsCount"=0
+        WHERE "unlimitedEarnedPoints" IS NULL
+      `);
+
     await queryRunner.query(
       `
       INSERT INTO "task_progress" (

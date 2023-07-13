@@ -1,6 +1,9 @@
 import { SocialConnectionError } from '../../errors';
 import { telegramUserModel } from '../../../db/models/telegramUserModel';
 import { telegramAuthService } from '../apis/telegram/telegramAuthService';
+import { taskProgressModel } from '../../../db/models';
+import { In, Raw } from 'typeorm';
+import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 
 export const telegramLoginService = () => {
   return telegramAuthService.getUrl();
@@ -22,6 +25,19 @@ export const telegramAccessTokenService = async (telegramData: any, investorId: 
 export const telegramDisconnectUserService = async (investorId: number) => {
   const telegramUser = await telegramUserModel.getByInvestorId(investorId);
   if (!telegramUser) throw new Error('User does not have telegram data');
+
+  const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId,
+      loyaltyTask: {
+        type: In([LoyaltyTaskType.JoinTelegram]),
+        endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+      },
+    },
+    ['loyaltyTask'],
+  );
+
+  await taskProgressModel.removeTaskProgresses(questTwitterTasks);
 
   await telegramUserModel.delete(telegramUser);
 };

@@ -1,10 +1,10 @@
-import { Token } from '../../db/entity';
-import { tokenModel } from '../../db/models';
+import { Investor, Token } from '../../db/entity';
+import { investorModel, tokenModel } from '../../db/models';
 import { WrongParameterError } from '../errors';
 import { getConfig } from '../config';
 import { CreateTokenDto, UpdateTokenDto } from '../types/dto/TokenDto';
 
-const dataToToken = (data: CreateTokenDto) => {
+const dataToToken = (data: CreateTokenDto, investor?: Investor | null) => {
   const token = new Token();
   const config = getConfig();
   if (data.logo) {
@@ -12,6 +12,8 @@ const dataToToken = (data: CreateTokenDto) => {
   }
   token.name = data.name;
   token.symbol = data.symbol;
+  token.investorId = data.investorId || null;
+  if (investor) token.investor = investor;
 
   return token;
 };
@@ -25,7 +27,17 @@ export const getToken = async (id: Token['id']) => {
 };
 
 export const createToken = async (data: CreateTokenDto) => {
-  const token = dataToToken(data);
+  const investor = data.investorId ? await investorModel.getByInvestorId(data.investorId) : null;
+  const token = dataToToken(data, investor);
+  if (data.investorId) {
+    const tokens = await tokenModel.getTokensOfInvestor(data.investorId);
+    const computeTokenOfInvestorIsExist = (token: Token) => {
+      if (token.name.toLowerCase() === data.name.toLowerCase()) return true;
+      return token.symbol.toLowerCase() === data.symbol.toLowerCase();
+    };
+    if (tokens.some(computeTokenOfInvestorIsExist))
+      throw new WrongParameterError(`Token with name: ${data.name} is already exist`);
+  }
   const savedToken = await tokenModel.create(token);
   return savedToken.id;
 };

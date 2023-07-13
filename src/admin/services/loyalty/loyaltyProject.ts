@@ -16,6 +16,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
+  project.projectType = data.projectType ?? QuestType.Scoreboard;
   project.visible = !!data.visible;
   project.featured = !!data.featured;
   project.preview_img = data.preview_img || null;

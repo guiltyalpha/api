@@ -28,6 +28,8 @@ import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
 import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
+import { In, Raw } from 'typeorm';
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -241,14 +243,51 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
 
       if (investor.username && !investorWithSameWallet.username) {
         await inviteTaskSubtractPoints(investor.id, 'wallet');
-        await taskProgressModel.removeOnChainTaskProgress(investorWithSameWallet.walletUser.address);
+        const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
+          {
+            investorId: investor.id,
+            loyaltyTask: {
+              type: In([
+                LoyaltyTaskType.Token,
+                LoyaltyTaskType.NFT,
+                LoyaltyTaskType.BlockchainUser,
+                LoyaltyTaskType.NativeHolder,
+                LoyaltyTaskType.ValueHolder,
+                LoyaltyTaskType.DEXLiquidityProvider,
+              ]),
+              endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+            },
+          },
+          ['loyaltyTask'],
+        );
+
+        await taskProgressModel.removeTaskProgresses(questOnChainTasks);
+
         await walletUserModel.deleteById(investorWithSameWallet.walletUser.id);
       }
     }
 
     if (investor.walletUser) {
       await inviteTaskSubtractPoints(investor.id, 'wallet');
-      await taskProgressModel.removeOnChainTaskProgress(investor.walletUser?.address);
+      const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
+        {
+          investorId: investor.id,
+          loyaltyTask: {
+            type: In([
+              LoyaltyTaskType.Token,
+              LoyaltyTaskType.NFT,
+              LoyaltyTaskType.BlockchainUser,
+              LoyaltyTaskType.NativeHolder,
+              LoyaltyTaskType.ValueHolder,
+              LoyaltyTaskType.DEXLiquidityProvider,
+            ]),
+            endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+          },
+        },
+        ['loyaltyTask'],
+      );
+
+      await taskProgressModel.removeTaskProgresses(questOnChainTasks);
       return await walletUserModel.update(investor.walletUser.id, { address: wallet });
     } else {
       return await walletUserModel.create({
@@ -259,7 +298,25 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
   }
   if (investor.walletUser && (wallet === null || wallet === '')) {
     await inviteTaskSubtractPoints(investor.id, 'wallet');
-    await taskProgressModel.removeOnChainTaskProgress(investor.walletUser.address);
+    const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
+      {
+        investorId: investor.id,
+        loyaltyTask: {
+          type: In([
+            LoyaltyTaskType.Token,
+            LoyaltyTaskType.NFT,
+            LoyaltyTaskType.BlockchainUser,
+            LoyaltyTaskType.NativeHolder,
+            LoyaltyTaskType.ValueHolder,
+            LoyaltyTaskType.DEXLiquidityProvider,
+          ]),
+          endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+        },
+      },
+      ['loyaltyTask'],
+    );
+
+    await taskProgressModel.removeTaskProgresses(questOnChainTasks);
     await walletUserModel.deleteById(investor.walletUser.id);
     return null;
   }

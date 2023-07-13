@@ -4118,13 +4118,23 @@
 					},
 					"logo": {
 						"type": "string"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
 					}
 				},
 				"required": [
 					"id",
 					"name",
 					"symbol",
-					"logo"
+					"logo",
+					"investor",
+					"investorId"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4139,6 +4149,10 @@
 					},
 					"logo": {
 						"type": "string"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -4158,6 +4172,10 @@
 					},
 					"logo": {
 						"type": "string"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"type": "object",

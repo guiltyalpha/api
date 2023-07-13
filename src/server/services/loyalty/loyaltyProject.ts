@@ -404,9 +404,14 @@ export async function generateInvestorInfo(
   const reward = getRewardByProjectType(loyaltyProject.projectType, loyaltyProject.body);
 
   if (reward.minTokenAmount == 0) {
-    rewardsTable = getRewardsTable(reward.rewards);
+    rewardsTable = await getRewardsTable(reward.rewards, loyaltyProject);
   } else {
-    rewardsTable = getRewardsTableWithAQ(reward.rewards, loyaltyProjectTokensEarnRules, reward.minTokenAmount);
+    rewardsTable = await getRewardsTableWithAQ(
+      reward.rewards,
+      loyaltyProjectTokensEarnRules,
+      reward.minTokenAmount,
+      loyaltyProject,
+    );
   }
 
   let investorProgress;
@@ -457,6 +462,12 @@ export async function generateInvestorInfo(
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
     luckyDraw,
+    guaranteed: {
+      status:
+        investorProgress.earnedPoints >= loyaltyProject.body?.guaranteedRewards?.guaranteedThreshold
+          ? 'winner'
+          : 'participant',
+    },
   };
 }
 
@@ -552,7 +563,7 @@ function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
         ? amount * loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
         : amount * (reward.endPlace - reward.startPlace + 1);
     }
-    return loyaltyProject.projectType === QuestType.LuckyDraw
+    return loyaltyProject.projectType === QuestType.LuckyDraw || loyaltyProject.projectType === QuestType.Guaranteed
       ? amount
       : amount * (reward.endPlace - reward.startPlace + 1);
   };
@@ -592,11 +603,41 @@ function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
   return rewards;
 }
 
-function getRewardsTableWithAQ(
+async function getRewardsTableWithAQ(
   rewards: LoyaltyProjectScoreboardReward[],
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
   tokensAmount: number,
-): RewardTable[] {
+  loyaltyProject?: LoyaltyProject,
+): Promise<RewardTable[]> {
+  if (loyaltyProject?.projectType === QuestType.Guaranteed) {
+    let rewardsString = '';
+    let rewardData: RewardTable[] = [];
+
+    rewards.forEach((reward) => {
+      const { tokens } = reward;
+      if (tokens) {
+        rewardsString = tokens.map((t) => `${t.amount}${t.token.symbol}`).join(' + ');
+      }
+
+      if (reward.whitelisting) {
+        if (rewardsString.length > 0) rewardsString += ' + WL';
+        else rewardsString += 'WL';
+      }
+
+      rewardData = [
+        {
+          place: '1',
+          placeRewards:
+            rewardsString +
+            (loyaltyProject?.body?.guaranteedRewards?.minTokenAmount
+              ? ' + ' + loyaltyProject.body.guaranteedRewards.minTokenAmount + `AG`
+              : ''),
+        },
+      ];
+    });
+    return rewardData;
+  }
+
   const rewardsMap = new Map<number, string>();
 
   rewards.forEach((reward) => {
@@ -692,7 +733,27 @@ function groupRewardByPlace(rewards: RewardTable[]): RewardTable[] {
   return groupedRewards;
 }
 
-function getRewardsTable(rewards: LoyaltyProjectScoreboardReward[]): RewardTable[] {
+async function getRewardsTable(
+  rewards: LoyaltyProjectScoreboardReward[],
+  loyaltyProject?: LoyaltyProject,
+): Promise<RewardTable[]> {
+  if (loyaltyProject?.projectType === QuestType.Guaranteed) {
+    const rewardTable: RewardTable[] = [];
+    let placeRewards = '';
+
+    for (const reward of rewards) {
+      if (reward.tokens) {
+        placeRewards = reward.tokens.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
+      }
+
+      if (reward.whitelisting) {
+        if (placeRewards.length > 0) placeRewards += ' + WL';
+        else placeRewards += 'WL';
+      }
+    }
+    rewardTable.push({ place: '1', placeRewards });
+    return rewardTable;
+  }
   const rewardTable: RewardTable[] = [];
   rewards
     .sort((a, b) => a.startPlace - b.startPlace)

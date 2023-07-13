@@ -111,7 +111,7 @@ export class TaskProgressModel {
     if (taskProgress) {
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
-        (taskProgress.json as QuizProgressBody[]).push({
+        (taskProgress.json as DailyTaskProgressBody[]).push({
           ...requestBody,
           status: DailyStatus.Confirmed,
         });
@@ -121,7 +121,7 @@ export class TaskProgressModel {
 
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
-        completedAt: taskProgress.completedAt ? taskProgress.completedAt : new Date(),
+        completedAt: new Date(),
         earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
       return taskProgress.completedAt;
@@ -137,6 +137,7 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
       earnedPoints: subTask?.points || 0,
+      completedAt: new Date(),
     });
 
     return await newTaskProgress.completedAt;
@@ -258,19 +259,6 @@ export class TaskProgressModel {
 
     const updatedEntity = await this.getTwitterUnlimitedTaskByTweetId(tweetId, loyaltyTaskId, investorId);
     return updatedEntity;
-  }
-
-  async removeOnChainTaskProgress(wallet: string) {
-    const completedTasks = await getRepository(TaskProgress)
-      .createQueryBuilder('taskProgress')
-      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
-      .where(`taskProgress.json ->> 'wallet' LIKE :wallet`, { wallet: `%${wallet}%` })
-      .andWhere('loyaltyTask.endAt>NOW()')
-      .getMany();
-
-    await this.removeTaskProgresses(completedTasks);
-
-    return completedTasks;
   }
 
   async getParticipants(loyaltyProjectId: number) {
