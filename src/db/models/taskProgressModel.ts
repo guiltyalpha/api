@@ -1,4 +1,4 @@
-import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository, Not, In } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
@@ -350,24 +350,40 @@ export class TaskProgressModel {
     >;
   }
 
-  getRandomForLuckyDraw(
+  getLuckyDrawUsers(
     loyaltyProjectId: number,
-    minTokenAmount: number,
+    luckyDrawThreshold: number,
     maxCount: number,
     excludedInvestorIds: number[],
   ) {
-    const manager = getManager();
+    const taskProgressRepository = getRepository(TaskProgress);
 
-    return manager.query(getRandomForLuckyDrawQuery(excludedInvestorIds), [
-      loyaltyProjectId,
-      minTokenAmount,
-      maxCount,
-    ]) as Promise<
-      {
-        loyaltyProjectId: number;
-        investorId: number;
-      }[]
-    >;
+    return taskProgressRepository
+      .find({
+        select: ['loyaltyProjectId', 'investorId', 'earnedPoints'],
+        where: {
+          loyaltyProjectId: loyaltyProjectId,
+          investorId: Not(In(excludedInvestorIds)),
+        },
+      })
+      .then((results) => {
+        const grouped = results.reduce((acc, curr) => {
+          const key = `${curr.loyaltyProjectId}-${curr.investorId}`;
+          if (!acc[key]) {
+            acc[key] = {
+              loyaltyProjectId: curr.loyaltyProjectId,
+              investorId: curr.investorId,
+              earnedPoints: 0,
+            };
+          }
+          acc[key].earnedPoints += curr.earnedPoints;
+          return acc;
+        }, {});
+
+        const filtered = Object.values(grouped).filter((item: any) => item.earnedPoints >= luckyDrawThreshold);
+
+        return filtered.slice(0, maxCount);
+      });
   }
 
   // Base Methods
