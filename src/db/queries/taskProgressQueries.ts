@@ -1,7 +1,7 @@
 export const GET_PARTICIPANTS = `
-    SELECT 
+    SELECT
         COUNT(DISTINCT tp."investorId") as "participants"
-    FROM task_progress as tp 
+    FROM task_progress as tp
     WHERE tp."loyaltyProjectId"=$1
 `;
 
@@ -15,14 +15,14 @@ export const GET_PARTNER_PROJECT_PARTICIPANTS = `
 `;
 
 export const GET_PARTICIPATED_PROJECTS_COUNT = `
-    SELECT 
+    SELECT
 	    COUNT(DISTINCT tp."loyaltyProjectId") as "projectsCount"
-    FROM task_progress as tp 
+    FROM task_progress as tp
     WHERE tp."investorId"=$1
 `;
 
 export const GET_EARNED_POINTS = `
-    SELECT 
+    SELECT
         SUM(tp."earnedPoints") AS "totalPoints"
     FROM task_progress AS tp
     WHERE tp."loyaltyProjectId"=$1 AND tp."investorId"=$2
@@ -58,7 +58,7 @@ export const GET_SCOREBOARD_PAGINATE = `
 `;
 
 export const GET_INVESTOR_SCOREBOARD_INFO = `
-    SELECT 
+    SELECT
 	    "place",
 	    "investorAddress",
 	    "earnedPoints"
@@ -95,13 +95,13 @@ export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
 	    "subQuery"."loyaltyProjectId" AS "loyaltyProjectId",
 	    "subQuery"."investorId" AS "investorId"
     FROM (
-	    SELECT 
+	    SELECT
 		    tp."loyaltyProjectId" AS "loyaltyProjectId",
 		    tp."investorId" AS "investorId",
 		    SUM(tp."earnedPoints") AS "earnedPoints"
 	    FROM task_progress AS tp
 	    WHERE tp."loyaltyProjectId"=$1
-		    AND tp."investorId" NOT IN (${excludedInvestorIds})
+		    ${excludedInvestorIds.length ? `AND tp."investorId" NOT IN (${excludedInvestorIds})` : ''}
 	    GROUP BY tp."investorId", tp."loyaltyProjectId"
 	    ORDER BY RANDOM()
     ) AS "subQuery"
