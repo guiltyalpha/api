@@ -121,7 +121,7 @@ export class TaskProgressModel {
 
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
-        completedAt: taskProgress.completedAt ? taskProgress.completedAt : new Date(),
+        completedAt: new Date(),
         earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
       return taskProgress.completedAt;
