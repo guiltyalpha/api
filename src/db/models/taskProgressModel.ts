@@ -1,7 +1,13 @@
 import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
-import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
+import {
+  LoyaltyProjectUsersScoreboard,
+  LoyaltyProjectsScoreboard,
+  LoyaltyTaskType,
+  QuestType,
+  SuggestionStatus,
+} from '../types/interfaces/loyalty';
 import { DailyTaskBody, QuizLoyaltyTaskBody } from '../types/interfaces/loyalty/tasks';
 import { Repository } from 'typeorm/repository/Repository';
 import { QuizProgressBody, QuizTypesStatus } from '../types/interfaces/taskProgress/quiz.types';
@@ -302,29 +308,32 @@ export class TaskProgressModel {
     return totalPoints as number;
   }
 
-  getScoreboard(
-    loyaltyProjectId: number,
+  async getScoreboard(
+    linkTitle: string,
+    investorId: number | undefined,
     page: number,
     pageSize: number,
     usePagination = true,
-  ): Promise<
-    {
-      earnedPoints: number;
-      investorId: number;
-      investorUsername: string;
-      investorAddress: string;
-    }[]
-  > {
+  ): Promise<{
+    total: number;
+    userInfo: LoyaltyProjectUsersScoreboard | null;
+    scoreboard: LoyaltyProjectsScoreboard[];
+    luckyDrawWinnersCount: number;
+  }> {
     const manager = getManager();
 
-    if (usePagination) {
-      const skip = (page - 1) * pageSize;
-      const take = pageSize;
+    const skip = (page - 1) * pageSize;
+    const take = pageSize;
 
-      return manager.query(GET_SCOREBOARD_PAGINATE, [loyaltyProjectId, take, skip]);
-    } else {
-      return manager.query(GET_SCOREBOARD, [loyaltyProjectId]);
-    }
+    const query = usePagination ? GET_SCOREBOARD_PAGINATE : GET_SCOREBOARD;
+
+    const params = usePagination
+      ? [linkTitle, investorId || null, QuestType.LuckyDraw, QuestType.Guaranteed, take, skip]
+      : [linkTitle, investorId || null, QuestType.LuckyDraw, QuestType.Guaranteed];
+
+    const [{ result }] = await manager.query(query, params);
+
+    return result;
   }
 
   async getInvestorScoreboardInfo(loyaltyProjectId: number, investorId: number) {

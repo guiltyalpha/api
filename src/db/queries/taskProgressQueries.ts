@@ -29,32 +29,202 @@ export const GET_EARNED_POINTS = `
 `;
 
 export const GET_SCOREBOARD = `
+    WITH "loyaltyProject" AS (
+    	SELECT
+    		lp."id" AS "id",
+    		lp."projectType" AS "type",
+    		lp."endAt" AS "endAt",
+    		COALESCE(lp."completed", FALSE) AS "completed",
+    		(lp."body" -> 'luckyDrawRewards' -> 'luckyDrawThreshold')::int AS "luckyDrawThreshold",
+    		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount",
+    		(lp."body" -> 'guaranteedRewards' -> 'guaranteedThreshold')::int AS "guaranteedThreshold"
+    	FROM "loyalty_project" AS lp
+    	WHERE lp."linkTitle"=$1
+    ),
+    "scoreboard" AS (
+    	SELECT
+    		tp."investorId" AS "id",
+    		(ROW_NUMBER() OVER(
+    			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
+    		) AS "place",
+    		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
+            SUM(tp."earnedPoints") AS "earnedPoints"
+        FROM task_progress AS tp
+            LEFT JOIN investor AS i ON i.id=tp."investorId"
+            LEFT JOIN "loyaltyProject" AS lp ON TRUE
+        WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
+        GROUP BY 
+    		tp."investorId",
+    		i."username"
+        ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+    ),
+    "userInfo" AS (
+    	SELECT 
+    		jsonb_build_object(
+    			'wallet', s."wallet",
+    			'earnedPoints', s."earnedPoints",
+    			'place', s."place"
+    		) AS "info"
+    	FROM "scoreboard" AS s
+    	WHERE s."id"=$2
+    )
     SELECT
-        SUM(tp."earnedPoints") AS "earnedPoints",
-        tp."investorId" AS "investorId",
-        i."username" AS "investorUsername",
-        wu."address" AS "investorAddress"
-    FROM task_progress AS tp
-        LEFT JOIN investor AS i ON i.id=tp."investorId"
-        LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
-    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
-    GROUP BY tp."investorId", i."username", wu."address"
-    ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+    	jsonb_build_object(
+    		'total', COUNT(s."id"),
+    		'scoreboard', jsonb_agg(
+    			jsonb_build_object(
+    				'id', s."id",
+    				'place', s."place",
+    				'wallet', s."wallet",
+    				'earnedPoints', s."earnedPoints",
+    				'status', (
+    					CASE
+    						WHEN (lp."type"=$3) THEN
+    							(
+    								CASE
+    									WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    										(
+    											CASE
+    												WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    													'winner'
+    												ELSE 'loser'
+    											END
+    										)
+    									ELSE (
+    										CASE
+    											WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    												'notEligible'
+    											ELSE 'eligible'
+    										END
+    									)
+    								END
+    							)
+    						WHEN (lp."type"=$3) THEN
+    							(
+    								CASE
+    									WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
+    										'winner'
+    									ELSE 'participant'
+    								END
+    		 					)
+    						ELSE NULL
+    					END
+    				)
+    			)
+    		),
+    		'luckyDrawWinnersCount', (
+    			CASE
+    				WHEN (lp."type"=$3) THEN
+    					lp."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
+    		'userInfo', ui."info"
+    	) AS "result"
+    FROM "scoreboard" AS s
+    	LEFT JOIN "userInfo" AS ui ON TRUE
+    	LEFT JOIN "loyaltyProject" AS lp ON TRUE
+    GROUP BY lp."eligibleUsersCount", lp."type", ui."info"
 `;
 
 export const GET_SCOREBOARD_PAGINATE = `
+    WITH "loyaltyProject" AS (
+    	SELECT
+    		lp."id" AS "id",
+    		lp."projectType" AS "type",
+    		lp."endAt" AS "endAt",
+    		COALESCE(lp."completed", FALSE) AS "completed",
+    		(lp."body" -> 'luckyDrawRewards' -> 'luckyDrawThreshold')::int AS "luckyDrawThreshold",
+    		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount",
+    		(lp."body" -> 'guaranteedRewards' -> 'guaranteedThreshold')::int AS "guaranteedThreshold"
+    	FROM "loyalty_project" AS lp
+    	WHERE lp."linkTitle"=$1
+    ),
+    "scoreboard" AS (
+    	SELECT
+    		tp."investorId" AS "id",
+    		(ROW_NUMBER() OVER(
+    			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
+    		) AS "place",
+    		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
+            SUM(tp."earnedPoints") AS "earnedPoints"
+        FROM task_progress AS tp
+            LEFT JOIN investor AS i ON i.id=tp."investorId"
+            LEFT JOIN "loyaltyProject" AS lp ON TRUE
+        WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
+        GROUP BY 
+    		tp."investorId",
+    		i."username"
+        ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+    	LIMIT $5 OFFSET $6
+    ),
+    "userInfo" AS (
+    	SELECT 
+    		jsonb_build_object(
+    			'wallet', s."wallet",
+    			'earnedPoints', s."earnedPoints",
+    			'place', s."place"
+    		) AS "info"
+    	FROM "scoreboard" AS s
+    	WHERE s."id"=$2
+    )
     SELECT
-        SUM(tp."earnedPoints") AS "earnedPoints",
-        tp."investorId" AS "investorId",
-        i."username" AS "investorUsername",
-        wu."address" AS "investorAddress"
-    FROM task_progress AS tp
-        LEFT JOIN investor AS i ON i.id=tp."investorId"
-        LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
-    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
-    GROUP BY tp."investorId", i."username", wu."address"
-    ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
-    LIMIT $2 OFFSET $3
+    	jsonb_build_object(
+    		'total', COUNT(s."id"),
+    		'scoreboard', jsonb_agg(
+    			jsonb_build_object(
+    				'id', s."id",
+    				'place', s."place",
+    				'wallet', s."wallet",
+    				'earnedPoints', s."earnedPoints",
+    				'status', (
+    					CASE
+    						WHEN (lp."type"=$3) THEN
+    							(
+    								CASE
+    									WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    										(
+    											CASE
+    												WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    													'winner'
+    												ELSE 'loser'
+    											END
+    										)
+    									ELSE (
+    										CASE
+    											WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    												'notEligible'
+    											ELSE 'eligible'
+    										END
+    									)
+    								END
+    							)
+    						WHEN (lp."type"=$4) THEN
+    							(
+    								CASE
+    									WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
+    										'winner'
+    									ELSE 'participant'
+    								END
+    		 					)
+    						ELSE NULL
+    					END
+    				)
+    			)
+    		),
+    		'luckyDrawWinnersCount', (
+    			CASE
+    				WHEN (lp."type"=$3) THEN
+    					lp."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
+    		'userInfo', ui."info"
+    	) AS "result"
+    FROM "scoreboard" AS s
+    	LEFT JOIN "userInfo" AS ui ON TRUE
+    	LEFT JOIN "loyaltyProject" AS lp ON TRUE
+    GROUP BY lp."eligibleUsersCount", lp."type", ui."info"
 `;
 
 export const GET_INVESTOR_SCOREBOARD_INFO = `

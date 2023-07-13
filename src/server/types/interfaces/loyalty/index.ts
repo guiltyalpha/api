@@ -369,10 +369,10 @@ export interface LoyaltyProjectUsersScoreboard {
 
 export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
   scoreboard: LoyaltyProjectsScoreboard[];
-  userInfo?: LoyaltyProjectUsersScoreboard;
+  userInfo?: LoyaltyProjectUsersScoreboard | null;
   page: number;
   pageSize: number;
-  luckyDrawWinnersCount?: number;
+  luckyDrawWinnersCount?: number | null;
 }
 
 export interface GetLoyaltyEvent {
