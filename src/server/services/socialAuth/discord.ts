@@ -1,4 +1,4 @@
-import { SocialConnectionError } from '../../errors';
+import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
@@ -19,7 +19,7 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
     const isDiscordAccountUsed = await discordTokenModel.getAllByDiscordId(discordOathData.discordId);
 
     const newAccount = isDiscordAccountUsed.find((acc) => acc.investor?.username); // old users don't have a username
-    if (newAccount) throw new SocialConnectionError('Account already in use', discordOathData.discordUsername);
+    if (newAccount) throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, discordOathData.discordUsername);
 
     await discordTokenModel.create({
       investorId,

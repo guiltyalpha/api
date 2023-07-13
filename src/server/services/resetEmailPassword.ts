@@ -1,7 +1,7 @@
 import { emailUserModel } from '../../db/models/emailUserModel';
 import { phoneUserModel } from '../../db/models/phoneUserModel';
 import * as bcrypt from 'bcrypt';
-import { BadRequestError, BadRequestTypes } from '../errors';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { twilioApiService } from './apis/twilioApiService';
 import { phoneHider } from '../helpers/phoneHider';
 import {
@@ -14,14 +14,14 @@ import { signResetPasswordToken, verifyResetPasswordToken } from './entry/jwt';
 
 export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerificationSendDto) => {
   if ((data.type === 'phone' && data.email) || (data.type === 'email' && data.phone)) {
-    throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
   if (data.type === 'phone' && data.phone) {
     const phoneUser = await phoneUserModel.getByPhone(data.phone);
 
     if (!phoneUser) {
-      throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
+      throw new BadRequestError(BadRequestErrorKeys.UserDoesNotExist);
     }
 
     await twilioApiService.sendCode(phoneUser.phone);
@@ -35,7 +35,7 @@ export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerif
   } else if (data.type === 'email' && data.email) {
     const emailUser = await emailUserModel.getByEmail(data.email);
     if (!emailUser) {
-      throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
+      throw new BadRequestError(BadRequestErrorKeys.UserDoesNotExist);
     }
 
     await twilioApiService.sendCodeToEmail(emailUser.email);
@@ -53,13 +53,13 @@ export const resendResetPasswordVerificationCode = async (data: ResetPasswordVer
   const { userId, type } = verifyResetPasswordToken(data.confirmToken);
 
   if (type != data.type) {
-    throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
   if (data.type === 'phone') {
     const phoneUser = await phoneUserModel.getOneById(userId);
     if (!phoneUser) {
-      throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
+      throw new BadRequestError(BadRequestErrorKeys.UserDoesNotExist);
     }
 
     await twilioApiService.sendCode(phoneUser.phone);
@@ -73,7 +73,7 @@ export const resendResetPasswordVerificationCode = async (data: ResetPasswordVer
   } else if (data.type === 'email') {
     const emailUser = await emailUserModel.getOneById(userId);
     if (!emailUser) {
-      throw new BadRequestError(BadRequestTypes.UserDoesNotExist);
+      throw new BadRequestError(BadRequestErrorKeys.UserDoesNotExist);
     }
 
     await twilioApiService.sendCodeToEmail(emailUser.email);
@@ -91,14 +91,14 @@ export const confirmResetPasswordVerificationCode = async (data: ResetPasswordVe
   const { userId, type } = verifyResetPasswordToken(data.confirmToken);
 
   if (type != data.type) {
-    throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
   if (type === 'phone') {
     const phoneUser = await phoneUserModel.getOneById(userId);
 
     if (!phoneUser || !phoneUser.phone) {
-      throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+      throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
     }
 
     const result = await twilioApiService.fetchVerified(phoneUser.phone, data.code);
@@ -109,13 +109,13 @@ export const confirmResetPasswordVerificationCode = async (data: ResetPasswordVe
         type: 'phone',
       };
     } else {
-      throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+      throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
     }
   } else if (type === 'email') {
     const emailUser = await emailUserModel.getOneById(userId);
 
     if (!emailUser || !emailUser.email) {
-      throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+      throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
     }
 
     const result = await twilioApiService.fetchVerified(emailUser.email, data.code);
@@ -126,20 +126,20 @@ export const confirmResetPasswordVerificationCode = async (data: ResetPasswordVe
         type: 'email',
       };
     } else {
-      throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+      throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
     }
   }
 };
 
 export const resetPasswordService = async (data: ResetPasswordDto) => {
   if (data.resetToken.length === 0) {
-    throw new BadRequestError(BadRequestTypes.PasswordCanNotBeEmpty);
+    throw new BadRequestError(BadRequestErrorKeys.PasswordCanNotBeEmpty);
   }
 
   const { userId, type } = verifyResetPasswordToken(data.resetToken);
 
   if (type != data.type) {
-    throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
   const password = await bcrypt.hash(data.newPassword, 10);

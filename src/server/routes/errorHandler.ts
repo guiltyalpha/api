@@ -1,6 +1,16 @@
 import { ErrorRequestHandler } from 'express';
 import { JsonWebTokenError } from 'jsonwebtoken';
-import { AuthenticationError, BadRequestError, ForbiddenError, SocialConnectionError, RateLimitError } from '../errors';
+import {
+  BadRequestError,
+  ForbiddenError,
+  RateLimitError,
+  ConflictError,
+  UnauthorizedError,
+  UnauthorizedErrorKeys,
+  ConflictErrorKeys,
+  InternalServerError,
+  InternalServerErrorKeys,
+} from '../errors';
 
 import { errorToLoggerProps, logger } from '../services/logger';
 import { Logger } from '../helpers/dataDogLogger';
@@ -9,14 +19,37 @@ const dataDogLogger = new Logger();
 const log = logger(__filename);
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
-  dataDogLogger.error(req, { err, errorStack: err.stack });
-  if (err instanceof JsonWebTokenError && err.name === 'TokenExpiredError') return res.status(401).send();
-  if (err instanceof AuthenticationError) return res.status(401).send();
-  if (err instanceof ForbiddenError) return res.status(403).send();
-  if (err instanceof BadRequestError) return res.status(400).send(err.body);
-  if (err instanceof SocialConnectionError) return res.status(409).send({ username: err.username });
-  if (err instanceof RateLimitError) return res.status(429).send({ message: 'Too many requests' });
+  dataDogLogger.error(req, {
+    err,
+    errorStack: err.stack,
+    errorKeys: Object.keys(err),
+    countErrorKeys: Object.keys(err).length,
+  });
+
+  if (err instanceof JsonWebTokenError && err.name === 'TokenExpiredError') {
+    err = new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature);
+  }
+
+  if (err.code && err.code === 23505) {
+    err = new ConflictError(ConflictErrorKeys.AccountAlreadyExists);
+  }
+
+  if (
+    err instanceof UnauthorizedError ||
+    err instanceof ForbiddenError ||
+    err instanceof BadRequestError ||
+    err instanceof ConflictError
+    // err instanceof RateLimitError
+  ) {
+    return res.status(err.body.statusCode).send({ success: 'false', ...err.body });
+  }
+
+  // TODO: ask front end to check if we use message in conditions
+  if (err instanceof RateLimitError)
+    return res.status(429).send({ message: 'Too many requests', success: 'false', ...err.body });
 
   log.error({ props: errorToLoggerProps(err) });
-  return res.status(400).send({ success: false });
+
+  err = new InternalServerError(InternalServerErrorKeys.Default);
+  return res.status(err.body.statusCode).send({ success: false, ...err.body });
 };

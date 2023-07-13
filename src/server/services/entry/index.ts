@@ -7,7 +7,7 @@ import { twitterApiService } from '../../services/apis/twitterApiService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
 import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
-import { BadRequestError, BadRequestTypes, ForbiddenError } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
@@ -26,10 +26,7 @@ export const getEntryUrl = async (entryType: EntryTypesEnum) => {
     case EntryTypesEnum.Google:
       return googleApiService.getAuthUrl();
     default:
-      throw new BadRequestError({
-        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
-        message: `entryType: ${entryType} is not implemented`,
-      });
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 };
 
@@ -38,11 +35,11 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
     const { investorId } = verifyRefreshToken(data.refreshToken);
 
     const investor = await investorModel.getByInvestorId(investorId);
-    if (!investor) throw new BadRequestError(BadRequestTypes.WrongRefreshToken);
+    if (!investor) throw new BadRequestError(BadRequestErrorKeys.WrongRefreshToken);
 
     return generateAccessTokenResponse(investorId);
   } catch (error) {
-    throw new ForbiddenError('Token is expired');
+    throw new ForbiddenError(ForbiddenErrorKeys.TokenExpired);
   }
 };
 
@@ -72,10 +69,7 @@ export const entryLogin = async (entryType: EntryTypesEnum, entryBodyDto: EntryD
       return walletEntryService(entryBodyDto as WalletEntryDto);
 
     default:
-      throw new BadRequestError({
-        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
-        message: `entryType: ${entryType} is not implemented`,
-      });
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 };
 
@@ -97,9 +91,6 @@ export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: Entry
       return walletEntryService(entryBodyDto as WalletEntryDto);
 
     default:
-      throw new BadRequestError({
-        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
-        message: `entryType: ${entryType} is not implemented`,
-      });
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 };

@@ -1,5 +1,5 @@
 import { walletUserModel } from '../../../db/models';
-import { SocialConnectionError } from '../../errors';
+import { ConflictError, ConflictErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../../errors';
 import { hideWallet } from '../../helpers';
 import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
 import { EntryFlowEnum } from '../../types/interfaces';
@@ -13,13 +13,14 @@ const SIGNED_MESSAGE = 'Sign this message to authenticate via your wallet';
 export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
   const signer = verifyMessage(SIGNED_MESSAGE, walletEntryDto.signature);
 
-  if (signer !== walletEntryDto.address) throw new SocialConnectionError('Invalid signature', walletEntryDto.address);
+  if (signer !== walletEntryDto.address)
+    throw new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature, walletEntryDto.address);
 
   const existedWalletUser = await walletUserModel.getByWallet(walletEntryDto.address.toLowerCase());
 
   if (existedWalletUser) {
     if (!existedWalletUser.isAuth)
-      throw new SocialConnectionError('Account already in use', hideWallet(walletEntryDto.address));
+      throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, hideWallet(walletEntryDto.address));
     else {
       if (existedWalletUser.investor.twoFactorAuth?.confirmed) {
         return generate2FAEntryResponse(

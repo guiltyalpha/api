@@ -1,6 +1,6 @@
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
-import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import { logger } from '../logger';
 import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
@@ -21,12 +21,12 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
   let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
 
   if (emailUser && emailUser.confirmed) {
-    throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+    throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
 
   const googleUser = await googleUserModel.getByEmail(emailEntryDto.email);
   if (googleUser) {
-    throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+    throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
   if (!emailUser) {
     const password = await bcrypt.hash(emailEntryDto.password, 10);
@@ -42,7 +42,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
   const isValidInviteCode = await taskProgressModel.getByInviteCode(emailEntryDto.referralCode);
   if (emailEntryDto.referralCode) {
     if (!isValidReferralCode && !isValidInviteCode) {
-      throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
+      throw new BadRequestError(BadRequestErrorKeys.WrongReferrerCode);
     }
   }
 
@@ -84,7 +84,7 @@ export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
     }
   }
 
-  throw new AuthenticationError('Bad login or password');
+  throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
 };
 
 export const registrationEmailConfirmEntryService = async (emailVerificationDto: EmailVerificationDto) => {
