@@ -9,6 +9,9 @@ const dataDogLogger = new Logger();
 const log = logger(__filename);
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
+  console.log('--------------');
+  console.log(err.body);
+
   dataDogLogger.error(req, { err, errorStack: err.stack });
   if (err instanceof JsonWebTokenError && err.name === 'TokenExpiredError') return res.status(401).send();
   if (err instanceof AuthenticationError) return res.status(401).send();

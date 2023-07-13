@@ -11,7 +11,7 @@ import { ConfirmTokenDto, PhoneVerificationDto } from '../types/dto/entry/phoneE
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';
 import { EmailVerificationDto } from './../types/dto/entry/emailEntryDto';
 import { Logger } from '../helpers/dataDogLogger';
-import { AuthenticationError, BadRequestError, BadRequestTypes } from '../errors';
+import { AuthenticationError, BadRequestError, BadRequestErrorKeys } from '../errors';
 import { EntryFlowEnum } from '../types/interfaces';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
 import { entryValidator } from '../helpers/entryValidator';
@@ -26,10 +26,7 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
       !req.params.entryType ||
       !Object.values(EntryTypesEnum).includes(req.params.entryType as unknown as EntryTypesEnum)
     ) {
-      throw new BadRequestError({
-        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
-        message: 'Wrong parameter',
-      });
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
     }
 
     const validatedBody = await entryValidator(req.params.entryType as EntryTypesEnum, req.body, EntryFlowEnum.Create);
@@ -160,10 +157,7 @@ entry.post('/entry/login/:entryType', async (req, res, next) => {
       !req.params.entryType ||
       !Object.values(EntryTypesEnum).includes(req.params.entryType as unknown as EntryTypesEnum)
     ) {
-      throw new BadRequestError({
-        errorCode: BadRequestTypes.NotValidDataProvided.errorCode,
-        message: 'Wrong parameter',
-      });
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
     }
 
     const validatedBody = await entryValidator(req.params.entryType as EntryTypesEnum, req.body, EntryFlowEnum.Login);

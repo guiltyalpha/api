@@ -5,7 +5,7 @@ import {
   PhoneVerificationDto,
 } from '../../types/dto/entry/phoneEntryDto';
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
-import { BadRequestError, BadRequestTypes, AuthenticationError } from '../../errors';
+import { BadRequestError, AuthenticationError, BadRequestErrorKeys } from '../../errors';
 import bcrypt from 'bcrypt';
 import { logger } from '../../services/logger';
 const log = logger(__filename);
@@ -21,7 +21,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
   if (phoneUser && phoneUser.confirmed) {
-    throw new BadRequestError(BadRequestTypes.UserAlreadyExist);
+    throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
 
   if (!phoneUser) {
@@ -40,7 +40,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
 
     log.info(`check referral code`);
     if (!isValidReferralCode && !isValidInviteCode) {
-      throw new BadRequestError({ errorCode: 400, message: BadRequestTypes.WrongReferrerCode.message });
+      throw new BadRequestError(BadRequestErrorKeys.WrongReferrerCode);
     }
   }
   try {
@@ -120,6 +120,6 @@ export const sendPhoneVerificationCode = async (confirmToken: ConfirmTokenDto) =
       phoneNumber: phoneHider(phoneUser.phone),
     };
   } else {
-    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+    throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
   }
 };

@@ -1,4 +1,4 @@
-import { BadRequestError, BadRequestTypes, RateLimitError } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, RateLimitError } from '../../errors';
 import { phoneHider } from '../../helpers/phoneHider';
 import { EntryFlowEnum } from '../../types/interfaces';
 import { generateEntryResponse } from '../entry/jwt';
@@ -14,7 +14,7 @@ import { codeValidating, sendCodeToInvestor } from './2faValidating';
 export const connect2FA = async (investorId: number, phoneNumber: string) => {
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (twoFactorRecord && twoFactorRecord.confirmed)
-    throw new BadRequestError(BadRequestTypes.TwoFactorAuthAlreadyConnected);
+    throw new BadRequestError(BadRequestErrorKeys.TwoFactorAuthAlreadyConnected);
 
   await saveTwoFactorRecord(investorId, phoneNumber);
 
@@ -26,15 +26,15 @@ export const connect2FA = async (investorId: number, phoneNumber: string) => {
 
 export const confirmConnect2FA = async (investorId: number, code: string) => {
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
-  if (!twoFactorRecord) throw new BadRequestError(BadRequestTypes.TwoFactorRecordNotFound);
+  if (!twoFactorRecord) throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
 
   if (twoFactorRecord && twoFactorRecord.confirmed)
-    throw new BadRequestError(BadRequestTypes.TwoFactorAuthAlreadyConnected);
+    throw new BadRequestError(BadRequestErrorKeys.TwoFactorAuthAlreadyConnected);
 
   const isCodeValid = await codeValidating(twoFactorRecord.phoneNumber, code);
 
   if (!isCodeValid) {
-    throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+    throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
   }
 
   await confirm2FARecord(investorId);
@@ -47,7 +47,7 @@ export const confirmLogin = async (investorId: number, code: string) => {
   const isCodeValid = await confirmingVerificationCode(investorId, code);
   if (isCodeValid) return generateEntryResponse(investorId, EntryFlowEnum.Login);
 
-  throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+  throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
 };
 
 export const sendVerificationCode = async (investorId: number) => {
@@ -55,7 +55,7 @@ export const sendVerificationCode = async (investorId: number) => {
   if (isLimitUsed) throw new RateLimitError('Limit sms is used');
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
-  if (!twoFactorRecord) throw new BadRequestError(BadRequestTypes.TwoFactorRecordNotFound);
+  if (!twoFactorRecord) throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
 
   await sendCodeToInvestor(investorId, twoFactorRecord.phoneNumber);
 };
@@ -63,17 +63,17 @@ export const sendVerificationCode = async (investorId: number) => {
 export const confirmingVerificationCode = async (investorId: number, code: string) => {
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (!twoFactorRecord || !twoFactorRecord.confirmed)
-    throw new BadRequestError(BadRequestTypes.TwoFactorRecordNotFound);
+    throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
   return await codeValidating(twoFactorRecord.phoneNumber, code);
 };
 
 export const retrySendVerificationCode = async (investorId: number) => {
   const { isLimitUsed, isRetryLimitUsed } = await getLimitInfo(investorId);
   if (isLimitUsed) throw new RateLimitError('Limit sms is used');
-  if (isRetryLimitUsed) throw new BadRequestError(BadRequestTypes.RetrySendCodeLimit);
+  if (isRetryLimitUsed) throw new BadRequestError(BadRequestErrorKeys.RetrySendCodeLimit);
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
-  if (!twoFactorRecord) throw new BadRequestError(BadRequestTypes.TwoFactorRecordNotFound);
+  if (!twoFactorRecord) throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
 
   await sendCodeToInvestor(investorId, twoFactorRecord.phoneNumber);
 };
@@ -82,5 +82,5 @@ export const confirmDisconnect2FA = async (investorId: number, code: string) => 
   const isCodeValid = await confirmingVerificationCode(investorId, code);
   if (isCodeValid) return await confirmDisconnect2FARecord(investorId);
 
-  throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+  throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
 };

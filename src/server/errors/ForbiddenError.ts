@@ -1,38 +1,31 @@
-interface ForbiddenErrorData {
-  [key: string]: {
-    errorCode: number;
-    message: string;
-  };
-}
+export const ForbiddenErrorKeys = Object.freeze({
+  TokenExpired: 'TokenExpired',
+});
 
-const forbiddenErrorData: ForbiddenErrorData = {
-  InvalidToken: {
-    errorCode: 1001,
-    message: 'Invalid access token',
-  },
-  ExpiredToken: {
-    errorCode: 1002,
-    message: 'Expired access token',
-  },
-  InsufficientPermissions: {
-    errorCode: 1003,
-    message: 'Insufficient permissions',
+const ForbiddenErrorData = {
+  TokenExpired: {
+    errorCode: 2000,
+    message: 'Access token is expired',
   },
 };
 
+type ErrorKeysType = keyof typeof ForbiddenErrorData;
 export class ForbiddenError extends Error {
   public errorCode: number;
   public message: string;
   public statusCode: number;
+  public body: any;
 
-  constructor(errorKey: keyof ForbiddenErrorData, customMessage?: string) {
-    const errorData = forbiddenErrorData[errorKey];
+  constructor(errorKey: ErrorKeysType, customMessage?: string) {
+    const errorData = ForbiddenErrorData[errorKey];
     const message = customMessage || errorData.message;
 
     super(message);
-    this.name = 'ForbiddenError';
-    this.errorCode = errorData.errorCode;
-    this.statusCode = 403;
-    this.message = message;
+    this.body = {
+      name: 'ForbiddenError',
+      errorCode: errorData.errorCode,
+      statusCode: 403,
+      message: message,
+    };
   }
 }
