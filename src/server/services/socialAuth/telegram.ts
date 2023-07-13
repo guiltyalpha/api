@@ -1,4 +1,4 @@
-import { SocialConnectionError } from '../../errors';
+import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { telegramUserModel } from '../../../db/models/telegramUserModel';
 import { telegramAuthService } from '../apis/telegram/telegramAuthService';
 import { taskProgressModel } from '../../../db/models';
@@ -13,7 +13,7 @@ export const telegramAccessTokenService = async (telegramData: any, investorId: 
   if (!telegramAuthService.isValid(telegramData)) throw new Error('parameters is not valid');
 
   const accountUsed = await telegramUserModel.isAccountUsed(telegramData.id);
-  if (accountUsed) throw new SocialConnectionError('Account already in use', getUsername(telegramData));
+  if (accountUsed) throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, getUsername(telegramData));
 
   await telegramUserModel.store(telegramData.id, getUsername(telegramData), investorId);
   return {
