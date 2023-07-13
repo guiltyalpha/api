@@ -1,6 +1,5 @@
-import { Investor, LoyaltyTask, TaskProgress } from '../../../../db/entity';
+import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { taskProgressModel } from '../../../../db/models';
-import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import {
   DailyTaskBody,
@@ -9,7 +8,6 @@ import {
   QuizLoyaltyTaskBody,
 } from '../../../types/interfaces/loyalty/tasks';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
-import { scoringTask } from '../questProgress/scoringTask';
 
 export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   if (loyaltyTask.type === LoyaltyTaskType.Quiz) {
