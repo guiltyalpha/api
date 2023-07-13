@@ -23,10 +23,11 @@ import {
   filterByPartnerQuery,
   filterByTrendingQuery,
   GET_LOYALTY_PROJECTS_COUNT,
+  COMPILE_REWARDS,
 } from '../queries/loyaltyProjectQueries';
 import { getManager } from 'typeorm';
 
-export const createBaseRequest = () => GET_LOYALTY_PROJECTS;
+export const createBaseRequest = () => `${COMPILE_REWARDS} ${GET_LOYALTY_PROJECTS}`;
 
 export const createCountQuery = () => GET_LOYALTY_PROJECTS_COUNT;
 

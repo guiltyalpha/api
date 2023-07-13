@@ -101,7 +101,7 @@ const suggestionTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProg
     description: body.description,
     email: jsonBody.email,
     suggestionDescription: jsonBody.description,
-    completedAt: taskProgress.createdDate,
+    completedAt: taskProgress.completedAt || taskProgress.createdDate,
   };
 };
 
@@ -117,7 +117,7 @@ const emailTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProgress)
   return {
     description: body.description,
     email: jsonBody.email,
-    completedAt: taskProgress.createdDate,
+    completedAt: taskProgress.completedAt || taskProgress.createdDate,
   };
 };
 

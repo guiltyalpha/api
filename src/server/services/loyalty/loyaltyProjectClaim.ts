@@ -21,7 +21,7 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   if (loyaltyProject.projectType === QuestType.LuckyDraw) {
-    const rewards = await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId);
+    const rewards = await getLuckyDrawCurrentPrizePool(loyaltyProject.id, loyaltyProject.body, investorId);
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
     const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
     if (!alreadyClaimed) {
@@ -37,7 +37,13 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
     }
     return true;
   } else {
-    const rewards = getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
+    const rewards = getRewardsCurrentPrizePool(
+      loyaltyProject.projectType,
+      loyaltyProject.endAt,
+      loyaltyProject.body,
+      investorProgress.place,
+      loyaltyProjectTokensEarnRules,
+    );
     await claimScoreBoard(loyaltyProject, rewards, investorId);
 
     return true;

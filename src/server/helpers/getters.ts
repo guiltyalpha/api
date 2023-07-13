@@ -1,5 +1,5 @@
 import { LoyaltyProject } from '../../db/entity';
-import { QuestType } from '../../db/types/interfaces/loyalty';
+import { LoyaltyProjectBody, QuestType } from '../../db/types/interfaces/loyalty';
 
 export const getRewardByProject = (project: LoyaltyProject) => {
   if (project.projectType === QuestType.LuckyDraw) {
@@ -10,6 +10,9 @@ export const getRewardByProject = (project: LoyaltyProject) => {
     return project.body.scoreboardRewards;
   }
 };
+
+export const getRewardByProjectType = (projectType: QuestType, body: LoyaltyProjectBody) =>
+  projectType === QuestType.LuckyDraw ? body.luckyDrawRewards : body.scoreboardRewards;
 
 export const getRewardKeyFromOfRewardBody = (loyaltyProject: LoyaltyProject) => {
   if (loyaltyProject.projectType === QuestType.LuckyDraw) {

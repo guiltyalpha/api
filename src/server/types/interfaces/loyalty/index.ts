@@ -127,11 +127,6 @@ export interface Rewards {
   tokens: RewardToken[];
 }
 
-export interface NextPrizePool {
-  pointsToNextLevel: string;
-  rewards: string;
-}
-
 export interface RewardTable {
   place: string;
   placeRewards: string;
@@ -304,12 +299,34 @@ export interface PartnerProject {
   linkTitle?: string | null;
 }
 
+export interface StickyMenuInvestorInfoLuckDraw {
+  status: StickyMenuInvestorInfoLuckDrawStatus;
+  requiredPoints: number;
+}
+
+export interface NextPrizePool {
+  pointsToNextLevel: string;
+  rewards: string;
+}
+
+export interface StickyMenuInvestorInfo {
+  rewardsTable: RewardTable[];
+  place: number;
+  earnedPoints: number;
+  currentPrizePool: Rewards;
+  nextPrizePool: NextPrizePool | undefined;
+  isClaimed: boolean | undefined;
+  luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
+}
+
 export interface GetLoyaltyProject {
+  id: number;
+  completed: boolean;
   linkTitle: string;
   title: string;
-  name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
+  projectType: QuestType;
   rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
@@ -319,19 +336,9 @@ export interface GetLoyaltyProject {
   shortDescription: string;
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
-  projectInvestorInfo: StickyMenuInvestorInfo;
-  fullRewards?: LoyaltyProjectBody;
-  tokensAmount?: number;
-  participants?: number;
-  // tasks: {
-  //   total: number;
-  //   done: number;
-  // };
-  // points: {
-  //   total: number;
-  //   earned: number;
-  // };
-  // taskTypes: string[];
+  preview_img: string | null;
+  fullRewards: LoyaltyProjectBody;
+  participants: number;
 }
 
 export interface LoyaltyTaskDashboard {

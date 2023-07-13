@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { getManager, getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
@@ -15,7 +15,15 @@ import {
   paginate,
   sort,
 } from '../helpers/loyaltyProjectFilters';
-import { LoyaltyProjectFilterOptions, QuestType } from '../types/interfaces/loyalty';
+import {
+  GetLoyaltyProject,
+  LoyaltyProjectFilterOptions,
+  LoyaltyProjectStatuses,
+  LoyaltyTaskStatus,
+  LoyaltyTaskType,
+  QuestType,
+} from '../types/interfaces/loyalty';
+import { GET_LOYALTY_PROJECT } from '../queries/loyaltyProjectQueries';
 
 class LoyaltyProjectModel {
   getCompleted() {
@@ -46,6 +54,43 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects');
 
     return query.where('loyaltyProject.linkTitle = :linkTitle', { linkTitle }).getOneOrFail();
+  }
+
+  async getByLinkTitleFull(linkTitle: string, investorId?: number) {
+    const params = [
+      linkTitle,
+      investorId || null,
+      LoyaltyTaskStatus.Active,
+      LoyaltyTaskStatus.Expired,
+      LoyaltyTaskType.Quiz,
+      LoyaltyTaskType.Suggestion,
+      LoyaltyTaskType.Email,
+      LoyaltyTaskType.ReferralLink,
+      LoyaltyTaskType.MentionTwitter,
+      LoyaltyTaskType.ReTweetQuoteTwitter,
+      LoyaltyTaskType.Partner,
+      LoyaltyTaskType.Token,
+      LoyaltyTaskType.NFT,
+      LoyaltyTaskType.BlockchainUser,
+      LoyaltyTaskType.ValueHolder,
+      LoyaltyTaskType.NativeHolder,
+      LoyaltyTaskType.Daily,
+      LoyaltyTaskType.ImageUpload,
+      LoyaltyTaskType.Invite,
+      LoyaltyTaskStatus.Done,
+      LoyaltyTaskStatus.AdditionalProgram,
+      QuestType.Scoreboard,
+      QuestType.LuckyDraw,
+      LoyaltyProjectStatuses.Soon,
+      LoyaltyProjectStatuses.Expired,
+      LoyaltyProjectStatuses.Participating,
+      LoyaltyProjectStatuses.Active,
+    ];
+
+    const manager = getManager();
+    const [loyaltyProject] = await manager.query(GET_LOYALTY_PROJECT, params);
+
+    return loyaltyProject as GetLoyaltyProject;
   }
 
   getByLinkTitleShort(linkTitle: string) {

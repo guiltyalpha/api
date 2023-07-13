@@ -5,12 +5,7 @@ import { generateS3Path } from '../generateS3Path';
 import { constants } from '../../config/constants';
 import { getLocalization } from '../localization';
 
-import {
-  investorModel,
-  loyaltyProjectModel,
-  loyaltyProjectTokensEarnRuleModel,
-  partnerProjectModel,
-} from '../../../db/models';
+import { loyaltyProjectModel, loyaltyProjectTokensEarnRuleModel, partnerProjectModel } from '../../../db/models';
 import { LoyaltyProject, LoyaltyProjectTokensEarnRule, LoyaltyTask, TaskProgress } from '../../../db/entity';
 
 import { getTasksBody, isOnboardingTask } from './loyaltyTask';
@@ -18,7 +13,6 @@ import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
 import {
-  GetLoyaltyProject,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectScoreboardReward,
@@ -41,7 +35,7 @@ import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dt
 import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
-import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
+import { getRewardByProject, getRewardByProjectType, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
 import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
@@ -246,68 +240,15 @@ export const getLoyaltyProjects = async (
   };
 };
 
-export const getLoyaltyProject = async (
-  linkTitle: LoyaltyProject['linkTitle'],
-  investorId: number | undefined,
-  language: string | undefined,
-  full?: boolean,
-) => {
+export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number | undefined) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull(linkTitle, investorId);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
 
-    if (full && investorId) {
-      const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
-      if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
-
-      const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
-      if (!partnerProject) throw new Error('Partner project not found');
-    } // else if (!loyaltyProject.visible) throw new Error(`project doesn't exist`);
-
-    const actualLoyaltyTasks = loyaltyProject.loyaltyTasks || [];
-
-    const investor = await investorModel.getByInvestorId(investorId);
-
-    const projectInvestorInfo = await generateInvestorInfo(loyaltyProject, investor?.id);
-
-    const participants = await taskProgressModel.getParticipants(loyaltyProject.id);
-
-    if (!investor)
-      return {
-        ...(await getBaseProjectInfo(loyaltyProject)),
-        claimingStartAt: loyaltyProject.claimingStartAt,
-        claimingEndAt: loyaltyProject.claimingEndAt,
-        shortDescription: loyaltyProject.shortDescription,
-        projectDescription: loyaltyProject.projectDescription,
-        socialDescription: loyaltyProject.socialDescription,
-        tasks: await calculateProjectTasksCount(loyaltyProject.id),
-        loyaltyTasks: await mappingLoyaltyTasks({ actualLoyaltyTasks }),
-        projectInvestorInfo,
-        participants,
-      };
-
-    const loyaltyTasks = await mappingLoyaltyTasks({ actualLoyaltyTasks, investorId: investor?.id });
-
-    const response: GetLoyaltyProject = {
-      ...(await getBaseProjectInfo(loyaltyProject, investorId)),
-      claimingStartAt: loyaltyProject.claimingStartAt,
-      claimingEndAt: loyaltyProject.claimingEndAt,
-      shortDescription: loyaltyProject.shortDescription,
-      projectDescription: loyaltyProject.projectDescription,
-      socialDescription: loyaltyProject.socialDescription,
-      loyaltyTasks,
-      projectInvestorInfo,
-      participants,
-    };
-
-    if (full) {
-      response.fullRewards = loyaltyProject.body;
-    }
-
-    return response;
+    return loyaltyProject;
   } catch (e) {
     log.error(e, 'ERROR');
     return null;
@@ -331,8 +272,7 @@ export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investo
   const project = {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
-    title: loyaltyProject.title,
-    name: loyaltyProject.projectName,
+    title: loyaltyProject.title || loyaltyProject.projectName,
     startAt: loyaltyProject.startAt,
     endAt: loyaltyProject.endAt,
     sortOrder: loyaltyProject.sortOrder,
@@ -451,15 +391,17 @@ export async function mappingLoyaltyTasks({
   );
 }
 
-async function generateInvestorInfo(
-  loyaltyProject: LoyaltyProject,
+export async function generateInvestorInfo(
+  projectLinkTitle: string,
   investorId: number | undefined,
 ): Promise<StickyMenuInvestorInfo> {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(projectLinkTitle);
+
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   let rewardsTable: RewardTable[];
 
-  const reward = getRewardByProject(loyaltyProject);
+  const reward = getRewardByProjectType(loyaltyProject.projectType, loyaltyProject.body);
 
   if (reward.minTokenAmount == 0) {
     rewardsTable = await getRewardsTable(reward.rewards, loyaltyProject);
@@ -482,8 +424,14 @@ async function generateInvestorInfo(
 
   const currentPrizePool =
     loyaltyProject.projectType === QuestType.LuckyDraw
-      ? await getLuckyDrawCurrentPrizePool(loyaltyProject, investorId)
-      : getRewardsCurrentPrizePool(loyaltyProject, investorProgress.place, loyaltyProjectTokensEarnRules);
+      ? await getLuckyDrawCurrentPrizePool(loyaltyProject.id, loyaltyProject.body, investorId)
+      : getRewardsCurrentPrizePool(
+          loyaltyProject.projectType,
+          loyaltyProject.endAt,
+          loyaltyProject.body,
+          investorProgress.place,
+          loyaltyProjectTokensEarnRules,
+        );
 
   const nextPrizePool = { pointsToNextLevel: '', rewards: '' };
 
@@ -497,7 +445,13 @@ async function generateInvestorInfo(
   }
 
   if (loyaltyProject.projectType === QuestType.LuckyDraw && investorId) {
-    luckyDraw = await getUserLuckyDrawInfo(investorId, loyaltyProject);
+    luckyDraw = await getUserLuckyDrawInfo(
+      investorId,
+      loyaltyProject.endAt,
+      loyaltyProject.completed || false,
+      loyaltyProject.id,
+      loyaltyProject.body,
+    );
   }
 
   return {
@@ -827,7 +781,9 @@ async function getRewardsTable(
 }
 
 export function getRewardsCurrentPrizePool(
-  loyaltyProject: LoyaltyProject,
+  projectType: QuestType,
+  endAt: Date | null,
+  body: LoyaltyProjectBody,
   currentPlace: number,
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
 ): Rewards {
@@ -835,9 +791,9 @@ export function getRewardsCurrentPrizePool(
     tokens: [],
   };
 
-  const projectEnded = loyaltyProject.endAt < new Date(Date.now());
+  const projectEnded = endAt ? new Date(endAt) < new Date(Date.now()) : false;
 
-  const reward = getRewardByProject(loyaltyProject);
+  const reward = getRewardByProjectType(projectType, body);
 
   if (reward.rewards.length > 0) {
     reward.rewards.forEach((reward) => {

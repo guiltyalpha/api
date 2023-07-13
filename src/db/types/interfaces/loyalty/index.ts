@@ -103,6 +103,67 @@ export interface QuestShort {
   preview_img: string | null;
 }
 
+export interface RewardTable {
+  place: string;
+  placeRewards: string;
+}
+
+export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner' | 'participant';
+
+export interface StickyMenuInvestorInfoLuckDraw {
+  status: StickyMenuInvestorInfoLuckDrawStatus;
+  requiredPoints: number;
+}
+
+export interface NextPrizePool {
+  pointsToNextLevel: string;
+  rewards: string;
+}
+
+export interface StickyMenuInvestorInfo {
+  rewardsTable: RewardTable[];
+  place: number;
+  earnedPoints: number;
+  currentPrizePool: Rewards;
+  nextPrizePool: NextPrizePool | undefined;
+  isClaimed: boolean | undefined;
+  luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
+}
+
+export interface GetLoyaltyProject {
+  id: number;
+  completed: boolean;
+  linkTitle: string;
+  title: string;
+  partnerProjects: PartnerProject[];
+  status: LoyaltyProjectStatuses;
+  projectType: QuestType;
+  rewards: Rewards;
+  startAt: Date | null;
+  endAt: Date | null;
+  claimingStartAt: Date | null;
+  claimingEndAt: Date | null;
+  projectDescription: string;
+  shortDescription: string;
+  socialDescription: string;
+  loyaltyTasks?: LoyaltyTaskDashboard[];
+  preview_img: string | null;
+  fullRewards: LoyaltyProjectBody;
+  participants: number;
+}
+
+export interface LoyaltyTaskDashboard {
+  id: number;
+  title: string;
+  points: number;
+  startAt?: Date;
+  endAt?: Date;
+  type: LoyaltyTaskType;
+  isOnboardingTask: boolean;
+  body: any;
+  status: LoyaltyTaskStatus;
+}
+
 export interface LoyaltyProjectBody {
   minTokenAmount?: number;
   scoreboardRewards: ScoreboardRewards;
