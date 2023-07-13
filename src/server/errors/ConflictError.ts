@@ -25,7 +25,7 @@ export class ConflictError extends Error {
       username: username,
       name: 'ConflictError',
       errorCode: errorData.errorCode,
-      statusCode: 429,
+      statusCode: 409,
       message: message,
     };
   }

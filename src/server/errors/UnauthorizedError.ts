@@ -25,7 +25,7 @@ export class UnauthorizedError extends Error {
       username: username,
       name: 'UnauthorizedError',
       errorCode: errorData.errorCode,
-      statusCode: 429,
+      statusCode: 401,
       message: message,
     };
   }
