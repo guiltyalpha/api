@@ -1,4 +1,4 @@
-import { SocialConnectionError } from '../../errors';
+import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { taskProgressModel, twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
@@ -18,7 +18,8 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
     const isTwitterTokenUsed = await twitterTokenModel.getAllByTwitterId(twitterOathData.results.user_id);
 
     const newAccount = isTwitterTokenUsed.find((acc) => acc.investor?.username); // old users don't have a username
-    if (newAccount) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
+    if (newAccount)
+      throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, twitterOathData.results.screen_name);
 
     await twitterTokenModel.create({
       investorId,

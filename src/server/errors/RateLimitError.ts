@@ -1,7 +1,31 @@
+export const RateLimitErrorKeys = Object.freeze({
+  SmsLimitIsUsed: 'SmsLimitIsUsed',
+});
+
+const RateLimitErrorData = {
+  SmsLimitIsUsed: {
+    errorCode: 3000,
+    message: 'Limit sms is used',
+  },
+};
+
+type RateLimitErrorType = keyof typeof RateLimitErrorData;
 export class RateLimitError extends Error {
-  constructor(message: string) {
+  public errorCode: number;
+  public message: string;
+  public statusCode: number;
+  public body: any;
+
+  constructor(errorKey: RateLimitErrorType, customMessage?: string) {
+    const errorData = RateLimitErrorData[errorKey];
+    const message = customMessage || errorData.message;
+
     super(message);
-    // because we are extending a built-in class
-    Object.setPrototypeOf(this, RateLimitError.prototype);
+    this.body = {
+      name: 'RateLimitError',
+      errorCode: errorData.errorCode,
+      statusCode: 429,
+      message: message,
+    };
   }
 }

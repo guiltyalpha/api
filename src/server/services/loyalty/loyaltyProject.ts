@@ -626,7 +626,7 @@ async function getRewardsTableWithAQ(
 
       rewardData = [
         {
-          place: '1',
+          place: 'For each',
           placeRewards:
             rewardsString +
             (loyaltyProject?.body?.guaranteedRewards?.minTokenAmount
@@ -751,7 +751,7 @@ async function getRewardsTable(
         else placeRewards += 'WL';
       }
     }
-    rewardTable.push({ place: '1', placeRewards });
+    rewardTable.push({ place: 'For each', placeRewards });
     return rewardTable;
   }
   const rewardTable: RewardTable[] = [];

@@ -1,4 +1,32 @@
-export const BadRequestTypes = {
+export const BadRequestErrorKeys = Object.freeze({
+  EmailAlreadyExist: 'EmailAlreadyExist',
+  CodeIsNotValid: 'CodeIsNotValid',
+  TwoFactorAuthAlreadyConnected: 'TwoFactorAuthAlreadyConnected',
+  RetrySendCodeLimit: 'RetrySendCodeLimit',
+  TwoFactorRecordNotFound: 'TwoFactorRecordNotFound',
+  UserHasTwoFactorAuth: 'UserHasTwoFactorAuth',
+  UserHasNotTwoFactorAuth: 'UserHasNotTwoFactorAuth',
+  WrongDeleteToken: 'WrongDeleteToken',
+  WrongRefreshToken: 'WrongRefreshToken',
+  AlreadyHaveReferrer: 'AlreadyHaveReferrer',
+  WrongReferrerCode: 'WrongReferrerCode',
+  ExpiredReferrerAddingPeriod: 'ExpiredReferrerAddingPeriod',
+  WrongWallet: 'WrongWallet',
+  WalletAlreadyUsed: 'WalletAlreadyUsed',
+  AlreadyHaveReferrals: 'AlreadyHaveReferrals',
+  UserAlreadyExist: 'UserAlreadyExist',
+  UserWithEmailDoesNotExist: 'UserWithEmailDoesNotExist',
+  EmailIsNotValid: 'EmailIsNotValid',
+  EmailIsNotVerified: 'EmailIsNotVerified',
+  PasswordNotMatch: 'PasswordNotMatch',
+  ResetCodeIsNotValid: 'ResetCodeIsNotValid',
+  UserDoesNotExist: 'UserDoesNotExist',
+  PasswordCanNotBeEmpty: 'PasswordCanNotBeEmpty',
+  NotValidDataProvided: 'NotValidDataProvided',
+  DiscordRefreshToken: 'DiscordRefreshToken',
+});
+
+export const BadRequestErrorData = {
   EmailAlreadyExist: {
     errorCode: 1000,
     message: 'Email already exist',
@@ -95,20 +123,30 @@ export const BadRequestTypes = {
     errorCode: 1024,
     message: 'not valid data provided',
   },
+  DiscordRefreshToken: {
+    errorCode: 1025,
+    message: 'discord refresh token error',
+  },
 };
 
+type errorKeysType = keyof typeof BadRequestErrorData;
+
 export class BadRequestError extends Error {
-  body: {
-    errorCode: number;
-    message: string;
-  };
-  constructor(errorType: { errorCode: number; message: string }) {
-    super(errorType.message);
+  public errorCode: number;
+  public message: string;
+  public statusCode: number;
+  public body: any;
+
+  constructor(errorKey: errorKeysType, customMessage?: string) {
+    const errorData = BadRequestErrorData[errorKey];
+    const message = customMessage || errorData.message;
+
+    super(message);
     this.body = {
-      errorCode: errorType.errorCode,
-      message: errorType.message,
+      name: 'BadRequest',
+      errorCode: errorData.errorCode,
+      statusCode: 400,
+      message: message,
     };
-    // because we are extending a built-in class
-    Object.setPrototypeOf(this, BadRequestError.prototype);
   }
 }

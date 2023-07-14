@@ -220,7 +220,7 @@ export const filterByPartnerQuery = (partner: string) => `
 `;
 
 export const filterByTrendingQuery = (trendingIds: number[]) => `
-    (rlp."id" IN (${trendingIds}))
+    (rlp."id" IN (${trendingIds.length ? trendingIds : [0]}))
 `;
 
 export const filterByNewest = (minDate: string) => `

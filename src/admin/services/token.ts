@@ -4,7 +4,7 @@ import { WrongParameterError } from '../errors';
 import { getConfig } from '../config';
 import { CreateTokenDto, UpdateTokenDto } from '../types/dto/TokenDto';
 
-const dataToToken = (data: CreateTokenDto, investor?: Investor | null) => {
+const dataToToken = (data: CreateTokenDto) => {
   const token = new Token();
   const config = getConfig();
   if (data.logo) {
@@ -12,8 +12,7 @@ const dataToToken = (data: CreateTokenDto, investor?: Investor | null) => {
   }
   token.name = data.name;
   token.symbol = data.symbol;
-  token.investorId = data.investorId || null;
-  if (investor) token.investor = investor;
+  token.investorId = null;
 
   return token;
 };
@@ -28,7 +27,7 @@ export const getToken = async (id: Token['id']) => {
 
 export const createToken = async (data: CreateTokenDto) => {
   const investor = data.investorId ? await investorModel.getByInvestorId(data.investorId) : null;
-  const token = dataToToken(data, investor);
+  const token = dataToToken(data);
   if (data.investorId) {
     const tokens = await tokenModel.getTokensOfInvestor(data.investorId);
     const computeTokenOfInvestorIsExist = (token: Token) => {
