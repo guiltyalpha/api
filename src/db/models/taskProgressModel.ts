@@ -319,7 +319,7 @@ export class TaskProgressModel {
     userInfo: LoyaltyProjectUsersScoreboard | null;
     scoreboard: LoyaltyProjectsScoreboard[];
     luckyDrawWinnersCount: number;
-  }> {
+  } | null> {
     const manager = getManager();
 
     const skip = (page - 1) * pageSize;
@@ -331,9 +331,9 @@ export class TaskProgressModel {
       ? [linkTitle, investorId || null, QuestType.LuckyDraw, QuestType.Guaranteed, take, skip]
       : [linkTitle, investorId || null, QuestType.LuckyDraw, QuestType.Guaranteed];
 
-    const [{ result }] = await manager.query(query, params);
+    const [response] = await manager.query(query, params);
 
-    return result;
+    return response?.result || null;
   }
 
   async getInvestorScoreboardInfo(loyaltyProjectId: number, investorId: number) {

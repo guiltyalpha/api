@@ -71,47 +71,52 @@ export const GET_SCOREBOARD = `
     SELECT
     	jsonb_build_object(
     		'total', COUNT(s."id"),
-    		'scoreboard', jsonb_agg(
-    			jsonb_build_object(
-    				'id', s."id",
-    				'place', s."place",
-    				'wallet', s."wallet",
-    				'earnedPoints', s."earnedPoints",
-    				'status', (
-    					CASE
-    						WHEN (lp."type"=$3) THEN
-    							(
+    		'scoreboard', (
+				CASE
+					WHEN (COUNT(s."id") = 0) THEN '[]'::jsonb
+					ELSE jsonb_agg(
+    						jsonb_build_object(
+    							'id', s."id",
+    							'place', s."place",
+    							'wallet', s."wallet",
+    							'earnedPoints', s."earnedPoints",
+    							'status', (
     								CASE
-    									WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    									WHEN (lp."type"=$3) THEN
     										(
     											CASE
-    												WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
-    													'winner'
-    												ELSE 'loser'
+    												WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    													(
+    														CASE
+    															WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    																'winner'
+    															ELSE 'loser'
+    														END
+    													)
+    												ELSE (
+    													CASE
+    														WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    															'notEligible'
+    														ELSE 'eligible'
+    													END
+    												)
     											END
     										)
-    									ELSE (
-    										CASE
-    											WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
-    												'notEligible'
-    											ELSE 'eligible'
-    										END
-    									)
+    									WHEN (lp."type"=$4) THEN
+    										(
+    											CASE
+    												WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
+    													'winner'
+    												ELSE 'participant'
+    											END
+    					 					)
+    									ELSE NULL
     								END
     							)
-    						WHEN (lp."type"=$3) THEN
-    							(
-    								CASE
-    									WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
-    										'winner'
-    									ELSE 'participant'
-    								END
-    		 					)
-    						ELSE NULL
-    					END
-    				)
-    			)
-    		),
+    						)
+    					)
+				END
+			),
     		'luckyDrawWinnersCount', (
     			CASE
     				WHEN (lp."type"=$3) THEN
@@ -123,7 +128,7 @@ export const GET_SCOREBOARD = `
     	) AS "result"
     FROM "scoreboard" AS s
     	LEFT JOIN "userInfo" AS ui ON TRUE
-    	LEFT JOIN "loyaltyProject" AS lp ON TRUE
+    	RIGHT JOIN "loyaltyProject" AS lp ON TRUE
     GROUP BY lp."eligibleUsersCount", lp."type", ui."info"
 `;
 
@@ -171,47 +176,52 @@ export const GET_SCOREBOARD_PAGINATE = `
     SELECT
     	jsonb_build_object(
     		'total', COUNT(s."id"),
-    		'scoreboard', jsonb_agg(
-    			jsonb_build_object(
-    				'id', s."id",
-    				'place', s."place",
-    				'wallet', s."wallet",
-    				'earnedPoints', s."earnedPoints",
-    				'status', (
-    					CASE
-    						WHEN (lp."type"=$3) THEN
-    							(
+    		'scoreboard', (
+				CASE
+					WHEN (COUNT(s."id") = 0) THEN '[]'::jsonb
+					ELSE jsonb_agg(
+    						jsonb_build_object(
+    							'id', s."id",
+    							'place', s."place",
+    							'wallet', s."wallet",
+    							'earnedPoints', s."earnedPoints",
+    							'status', (
     								CASE
-    									WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    									WHEN (lp."type"=$3) THEN
     										(
     											CASE
-    												WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
-    													'winner'
-    												ELSE 'loser'
+    												WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    													(
+    														CASE
+    															WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    																'winner'
+    															ELSE 'loser'
+    														END
+    													)
+    												ELSE (
+    													CASE
+    														WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    															'notEligible'
+    														ELSE 'eligible'
+    													END
+    												)
     											END
     										)
-    									ELSE (
-    										CASE
-    											WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
-    												'notEligible'
-    											ELSE 'eligible'
-    										END
-    									)
+    									WHEN (lp."type"=$4) THEN
+    										(
+    											CASE
+    												WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
+    													'winner'
+    												ELSE 'participant'
+    											END
+    					 					)
+    									ELSE NULL
     								END
     							)
-    						WHEN (lp."type"=$4) THEN
-    							(
-    								CASE
-    									WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
-    										'winner'
-    									ELSE 'participant'
-    								END
-    		 					)
-    						ELSE NULL
-    					END
-    				)
-    			)
-    		),
+    						)
+    					)
+				END
+			),
     		'luckyDrawWinnersCount', (
     			CASE
     				WHEN (lp."type"=$3) THEN
@@ -223,7 +233,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     	) AS "result"
     FROM "scoreboard" AS s
     	LEFT JOIN "userInfo" AS ui ON TRUE
-    	LEFT JOIN "loyaltyProject" AS lp ON TRUE
+    	RIGHT JOIN "loyaltyProject" AS lp ON TRUE
     GROUP BY lp."eligibleUsersCount", lp."type", ui."info"
 `;
 
