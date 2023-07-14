@@ -1,7 +1,7 @@
 import { investorModel, tokenModel } from '../../../db/models';
 import { Investor, Token } from '../../../db/entity';
 import { CreateTokenDto } from '../../types/dto/loyalty/Token.dto';
-import { getConfig } from '../../../admin/config';
+import { getConfig } from '../../config';
 
 export const createToken = async (data: CreateTokenDto, investorId: number) => {
   const investor = (await investorModel.getByInvestorId(investorId)) as Investor;
