@@ -35,11 +35,11 @@ export const getLoyaltyProjectsScoreboardByProject = async (
   );
 
   const response: LoyaltyProjectsScoreboardResponse = {
-    scoreboard: scoreboardData.scoreboard,
+    scoreboard: scoreboardData?.scoreboard || [],
     page: page as number,
     pageSize: pageSize as number,
-    total: scoreboardData.total,
-    luckyDrawWinnersCount: scoreboardData.luckyDrawWinnersCount,
+    total: scoreboardData?.total || 0,
+    luckyDrawWinnersCount: scoreboardData?.luckyDrawWinnersCount || 0,
   };
 
   return response;
