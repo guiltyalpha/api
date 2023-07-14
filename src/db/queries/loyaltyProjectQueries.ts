@@ -790,7 +790,6 @@ export const GET_LOYALTY_PROJECT = `
 		   		("tokens"."token" -> 'token' ->> 'logo')::varchar AS "logo",
 		   		(CASE
 		   			WHEN "projectRewards"."projectType"=$22 THEN SUM(("tokens"."token" -> 'amount')::int * ("tokens"."endPlace" - "tokens"."startPlace" + 1))
-					WHEN "projectRewards"."projectType"=$23 THEN SUM(("tokens"."token" -> 'amount')::int * "projectRewards"."eligibleUsersCount")
 		   		 	ELSE SUM(("tokens"."token" -> 'amount')::int)
 		   		 END) AS "amount"
 		   	FROM "tokens"
@@ -801,11 +800,7 @@ export const GET_LOYALTY_PROJECT = `
 		   		"projectRewards"."loyaltyProjectId" AS "loyaltyProjectId",
 		   		'AQ' AS "symbol",
 		   		NULL AS "logo",
-		   	 	(CASE
-		   			WHEN "projectRewards"."projectType"=$22 THEN "projectRewards"."minTokenAmount"
-					WHEN "projectRewards"."projectType"=$23 THEN "projectRewards"."minTokenAmount" * "projectRewards"."eligibleUsersCount"
-		   		 	ELSE "projectRewards"."minTokenAmount"
-		   		 END) AS "amount"
+		   	 	"projectRewards"."minTokenAmount" AS "amount"
 		   	FROM "projectRewards" 
 		   	WHERE "projectRewards"."minTokenAmount">0)
 		),
