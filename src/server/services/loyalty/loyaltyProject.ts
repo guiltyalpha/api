@@ -240,12 +240,16 @@ export const getLoyaltyProjects = async (
   };
 };
 
-export const getLoyaltyProject = async (linkTitle: LoyaltyProject['linkTitle'], investorId: number | undefined) => {
+export const getLoyaltyProject = async (
+  linkTitle: LoyaltyProject['linkTitle'],
+  investorId: number | undefined,
+  language?: string,
+) => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull(linkTitle, investorId);
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull({ linkTitle, investorId, language });
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
 
     return loyaltyProject;
