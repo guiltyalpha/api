@@ -6,7 +6,6 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../types/interfaces/loyalty
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
-import { BadRequestError } from '../../../server/errors';
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.title = data.title;
