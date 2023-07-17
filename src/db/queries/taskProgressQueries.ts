@@ -48,14 +48,17 @@ export const GET_SCOREBOARD = `
     			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
     		) AS "place",
     		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
-            SUM(tp."earnedPoints") AS "earnedPoints"
+            SUM(tp."earnedPoints") AS "earnedPoints",
+			(NOT ldp."id" IS NULL) AS "isWinner"
         FROM task_progress AS tp
             LEFT JOIN investor AS i ON i.id=tp."investorId"
             LEFT JOIN "loyaltyProject" AS lp ON TRUE
+			LEFT JOIN "lucky_draw_progress" AS ldp ON lp."id"=ldp."loyaltyProjectId" AND ldp."investorId"=i."id"
         WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
         GROUP BY 
     		tp."investorId",
-    		i."username"
+    		i."username",
+			ldp."id"
         ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
     ),
     "userInfo" AS (
@@ -88,7 +91,7 @@ export const GET_SCOREBOARD = `
     												WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
     													(
     														CASE
-    															WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    															WHEN (s."isWinner") THEN
     																'winner'
     															ELSE 'loser'
     														END
@@ -96,8 +99,8 @@ export const GET_SCOREBOARD = `
     												ELSE (
     													CASE
     														WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
-    															'notEligible'
-    														ELSE 'eligible'
+    															'eligible'
+    														ELSE 'notEligible'
     													END
     												)
     											END
@@ -152,14 +155,17 @@ export const GET_SCOREBOARD_PAGINATE = `
     			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
     		) AS "place",
     		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
-            SUM(tp."earnedPoints") AS "earnedPoints"
+            SUM(tp."earnedPoints") AS "earnedPoints",
+			(NOT ldp."id" IS NULL) AS "isWinner"
         FROM task_progress AS tp
             LEFT JOIN investor AS i ON i.id=tp."investorId"
             LEFT JOIN "loyaltyProject" AS lp ON TRUE
+			LEFT JOIN "lucky_draw_progress" AS ldp ON lp."id"=ldp."loyaltyProjectId" AND ldp."investorId"=i."id"
         WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
         GROUP BY 
     		tp."investorId",
-    		i."username"
+    		i."username",
+			ldp."id"
         ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
     	LIMIT $5 OFFSET $6
     ),
@@ -193,7 +199,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     												WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
     													(
     														CASE
-    															WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    															WHEN (s."isWinner") THEN
     																'winner'
     															ELSE 'loser'
     														END
@@ -201,8 +207,8 @@ export const GET_SCOREBOARD_PAGINATE = `
     												ELSE (
     													CASE
     														WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
-    															'notEligible'
-    														ELSE 'eligible'
+    															'eligible'
+    														ELSE 'notEligible'
     													END
     												)
     											END
