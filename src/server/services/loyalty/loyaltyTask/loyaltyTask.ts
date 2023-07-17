@@ -1,6 +1,7 @@
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
@@ -230,6 +231,14 @@ export const createLoyaltyTask = async (
     createTaskDto.points = 0;
   }
 
+  if (
+    createTaskDto.type === LoyaltyTaskType.Invite &&
+    createTaskDto.scorePercentage &&
+    createTaskDto.scorePercentage > 100
+  ) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+  }
+
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProject.id;
   loyaltyTask.taskProgress = [];
@@ -258,6 +267,14 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
   }
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
     throw new Error(`body doesn't have required fields with this type`);
+
+  if (
+    updateTaskDto.type === LoyaltyTaskType.Invite &&
+    updateTaskDto.scorePercentage &&
+    updateTaskDto.scorePercentage > 100
+  ) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+  }
 
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
 
