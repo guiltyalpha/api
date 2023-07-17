@@ -6,6 +6,7 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../types/interfaces/loyalty
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
+import { BadRequestError } from '../../../server/errors';
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.title = data.title;
@@ -221,6 +222,14 @@ export const createLoyaltyTask = async (
     createTaskDto.points = 0;
   }
 
+  if (
+    createTaskDto.type === LoyaltyTaskType.Invite &&
+    createTaskDto.scorePercentage &&
+    createTaskDto.scorePercentage > 100
+  ) {
+    throw new Error('Check if request correct: score Percentage should be less or equal than 100');
+  }
+
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProjectId;
   loyaltyTask.localizationId = `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`;
@@ -250,6 +259,14 @@ export const updateLoyaltyTask = async (
   }
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
     throw new WrongParameterError(`body doesn't have required fields with this type`);
+
+  if (
+    updateTaskDto.type === LoyaltyTaskType.Invite &&
+    updateTaskDto.scorePercentage &&
+    updateTaskDto.scorePercentage > 100
+  ) {
+    throw new Error('Check if request correct: score Percentage should be less or equal than 100');
+  }
 
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
 
