@@ -54,7 +54,6 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 
 export interface SuggestionLoyaltyTaskBody {
   description: string;
-  email: string;
 }
 
 export interface EmailLoyaltyTaskBody {

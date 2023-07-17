@@ -13,12 +13,6 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
-import {
-  isMentionTwitterLoyaltyTask,
-  isReTweetTwitterLoyaltyTask,
-  isReTweetQuoteTwitterLoyaltyTask,
-  hasTweetWithText,
-} from '../../../apis/scraper';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
 

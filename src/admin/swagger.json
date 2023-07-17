@@ -1573,14 +1573,10 @@
 				"properties": {
 					"description": {
 						"type": "string"
-					},
-					"email": {
-						"type": "string"
 					}
 				},
 				"required": [
-					"description",
-					"email"
+					"description"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -2380,9 +2376,6 @@
 					"answer": {
 						"type": "string"
 					},
-					"email": {
-						"type": "string"
-					},
 					"day": {
 						"type": "number",
 						"format": "double"
@@ -2394,7 +2387,6 @@
 				"required": [
 					"id",
 					"answer",
-					"email",
 					"day",
 					"status"
 				],
@@ -2459,6 +2451,24 @@
 					"description": {
 						"type": "string"
 					},
+					"status": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/SuggestionStatus"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"description",
+					"status"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"EmailTaskProgressBody": {
+				"properties": {
 					"email": {
 						"type": "string"
 					},
@@ -2472,7 +2482,6 @@
 					}
 				},
 				"required": [
-					"description",
 					"email",
 					"status"
 				],
@@ -2574,6 +2583,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/SuggestionTaskProgressBody"
+					},
+					{
+						"$ref": "#/components/schemas/EmailTaskProgressBody"
 					},
 					{
 						"$ref": "#/components/schemas/TwitterTaskProgressBody"
@@ -10268,14 +10280,10 @@
 													"properties": {
 														"description": {
 															"type": "string"
-														},
-														"Email": {
-															"type": "string"
 														}
 													},
 													"required": [
-														"description",
-														"Email"
+														"description"
 													],
 													"type": "object"
 												},
@@ -11117,49 +11125,6 @@
 													"title",
 													"id",
 													"redirectLink",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"email": {
-														"type": "string"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"email",
 													"description"
 												],
 												"type": "object"
@@ -12496,49 +12461,6 @@
 												"title",
 												"id",
 												"redirectLink",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"email": {
-													"type": "string"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"email",
 												"description"
 											],
 											"type": "object"

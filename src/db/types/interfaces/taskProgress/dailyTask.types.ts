@@ -1,7 +1,6 @@
 export interface DailyTaskProgressBody {
   id: number;
   answer: string;
-  email: string;
   day: number;
   status: DailyStatus;
 }

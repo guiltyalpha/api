@@ -205,23 +205,6 @@ export type TweetStatus = {
   reTweets: number;
 };
 
-export type CompletedLoyaltyTask = {
-  loyaltyTaskId: number;
-  completedAt: Date;
-  body: CompletedLoyaltyTaskBody;
-};
-
-export type CompletedLoyaltyTaskBody = {
-  additionalProgram?: AdditionalProgramProgress;
-  suggestion?: SuggestionProgress;
-  email?: string;
-  answer?: string;
-  redirectLink?: string;
-  description?: string;
-};
-
-export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
-
 export enum LoyaltyTaskStatus {
   Active = 'active',
   Done = 'done',
