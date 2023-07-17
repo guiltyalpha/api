@@ -709,29 +709,37 @@ export const GET_LOYALTY_PROJECT = `
 					END
 				) AS "status"
 			FROM "loyalty_project" AS lp
-				LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
+				RIGHT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
 				LEFT JOIN "task_progress" AS tp ON tp."loyaltyTaskId"=lt."id" AND tp."investorId"=$2
 				LEFT JOIN "dailyTaskBodies" AS dtb ON lt."id"=dtb."loyaltyTaskId"
 			WHERE lp."linkTitle"=$1
 		),
 		"loyaltyTasks" AS (
 			SELECT
-				td."loyaltyProjectId" AS "loyaltyProjectId",
-				jsonb_agg(
-					jsonb_build_object(
-						'id', td."id",
-						'title', td."title",
-						'points', td."points",
-						'startAt', td."startAt",
-						'endAt', td."endAt",
-						'type', td."type",
-						'isOnboardingTask', td."isOnboardingTask",
-						'body', td."body",
-						'status', td."status"
-					)
+				lp."id" AS "loyaltyProjectId",
+				(
+					CASE
+						WHEN (COUNT(td."id")=0) THEN '[]'::jsonb
+					ELSE
+						jsonb_agg(
+							jsonb_build_object(
+								'id', td."id",
+								'title', td."title",
+								'points', td."points",
+								'startAt', td."startAt",
+								'endAt', td."endAt",
+								'type', td."type",
+								'isOnboardingTask', td."isOnboardingTask",
+								'body', td."body",
+								'status', td."status"
+							)
+						)
+					END
 				) AS "loyaltyTasks"
-			FROM "tasksData" AS td
-			GROUP BY td."loyaltyProjectId"
+			FROM "loyalty_project" AS lp
+				LEFT JOIN "tasksData" AS td ON lp."id"=td."loyaltyProjectId"
+			WHERE lp."linkTitle"=$1
+			GROUP BY lp."id"
 		),
 		"projectRewards" AS (
 			SELECT
@@ -1359,7 +1367,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 				END
 			) AS "status"
 		FROM "loyalty_project" AS lp
-			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
+			RIGHT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
 			LEFT JOIN "task_progress" AS tp ON tp."loyaltyTaskId"=lt."id" AND tp."investorId"=$2
 			LEFT JOIN "dailyTaskBodies" AS dtb ON lt."id"=dtb."loyaltyTaskId"
 	        LEFT JOIN "localizedTasksData" AS ltd ON ltd."id"=lt."id"
@@ -1367,22 +1375,30 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	),
 	"loyaltyTasks" AS (
 		SELECT
-			td."loyaltyProjectId" AS "loyaltyProjectId",
-			jsonb_agg(
-				jsonb_build_object(
-					'id', td."id",
-					'title', td."title",
-					'points', td."points",
-					'startAt', td."startAt",
-					'endAt', td."endAt",
-					'type', td."type",
-					'isOnboardingTask', td."isOnboardingTask",
-					'body', td."body",
-					'status', td."status"
-				)
+			lp."id" AS "loyaltyProjectId",
+			(
+				CASE
+					WHEN (COUNT(td."id")=0) THEN '[]'::jsonb
+					ELSE
+						jsonb_agg(
+							jsonb_build_object(
+								'id', td."id",
+								'title', td."title",
+								'points', td."points",
+								'startAt', td."startAt",
+								'endAt', td."endAt",
+								'type', td."type",
+								'isOnboardingTask', td."isOnboardingTask",
+								'body', td."body",
+								'status', td."status"
+							)
+						)
+				END
 			) AS "loyaltyTasks"
-		FROM "tasksData" AS td
-		GROUP BY td."loyaltyProjectId"
+		FROM "loyalty_project" AS lp
+			LEFT JOIN "tasksData" AS td ON lp."id"=td."loyaltyProjectId"
+		WHERE lp."linkTitle"=$1
+		GROUP BY lp."id"
 	),
 	"projectRewards" AS (
 		SELECT
