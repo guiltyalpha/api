@@ -54,7 +54,6 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 
 export interface SuggestionLoyaltyTaskBody {
   description: string;
-  email: string;
 }
 
 export interface EmailLoyaltyTaskBody {
@@ -156,7 +155,6 @@ export interface DailyTask {
 export interface DailyTaskProgressBody {
   id: number;
   answer: string;
-  email: string;
   day: number;
   status: DailyStatus;
 }

@@ -359,7 +359,6 @@ export const GET_LOYALTY_PROJECT = `
 			SELECT
 				"dailyCompletedSubTasks"."loyaltyTaskId" AS "loyaltyTaskId",
 				("dailyCompletedSubTasks"."completedSubTask" -> 'id')::int AS "id",
-				("dailyCompletedSubTasks"."completedSubTask" ->> 'email')::varchar AS "email",
 				("dailyCompletedSubTasks"."completedSubTask" ->> 'answer')::varchar AS "answer",
 				("dailyCompletedSubTasks"."completedSubTask" ->> 'status')::varchar AS "status"
 			FROM "dailyCompletedSubTasks"
@@ -399,7 +398,6 @@ export const GET_LOYALTY_PROJECT = `
 										'endAt', dst."endAt",
 										'points', dst."points",
 										'answer', dcst."answer",
-										'email', dcst."email",
 										'status', dcst."status"
 									)
 							END
@@ -454,7 +452,6 @@ export const GET_LOYALTY_PROJECT = `
 										jsonb_build_object('description', lt."body" ->> 'description')
 									ELSE jsonb_build_object(
 										'description', lt."body" ->> 'description',
-										'email', tp."json" ->> 'email',
 										'suggestionDescription', tp."json" ->> 'description',
 										'completedAt', tp."completedAt"
 									)
@@ -952,7 +949,6 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 		SELECT
 			"dailyCompletedSubTasks"."loyaltyTaskId" AS "loyaltyTaskId",
 			("dailyCompletedSubTasks"."completedSubTask" -> 'id')::int AS "id",
-			("dailyCompletedSubTasks"."completedSubTask" ->> 'email')::varchar AS "email",
 			("dailyCompletedSubTasks"."completedSubTask" ->> 'answer')::varchar AS "answer",
 			("dailyCompletedSubTasks"."completedSubTask" ->> 'status')::varchar AS "status"
 		FROM "dailyCompletedSubTasks"
@@ -992,7 +988,6 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									'endAt', dst."endAt",
 									'points', dst."points",
 									'answer', dcst."answer",
-									'email', dcst."email",
 									'status', dcst."status"
 								)
 						END
@@ -1066,7 +1061,6 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
 								ELSE jsonb_build_object(
 									'description', COALESCE(ltd."description", lt."body" ->> 'description'),
-									'email', tp."json" ->> 'email',
 									'suggestionDescription', tp."json" ->> 'description',
 									'completedAt', tp."completedAt"
 								)

@@ -27,7 +27,7 @@ export const scoringTask = async (
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Email:
-      return scoringEmailSuggestion(investorId, loyaltyTask, requestBody);
+      return scoringEmail(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.Suggestion:
       return scoringSuggestion(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.MentionTwitter:
@@ -73,7 +73,7 @@ const scoringQuestTask = async (investorId: number, loyaltyTask: LoyaltyTask) =>
   return questTask;
 };
 
-const scoringEmailSuggestion = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
+const scoringEmail = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
   const questTask = new TaskProgress();
   questTask.loyaltyTaskId = loyaltyTask.id;
   questTask.investorId = investorId;
@@ -81,7 +81,6 @@ const scoringEmailSuggestion = async (investorId: number, loyaltyTask: LoyaltyTa
   questTask.earnedPoints = loyaltyTask.points;
   questTask.json = {
     email: requestBody.email,
-    description: 'emailLoyaltyTask',
     status: null,
   };
   questTask.completedAt = new Date();
@@ -98,7 +97,6 @@ const scoringSuggestion = async (investorId: number, loyaltyTask: LoyaltyTask, r
   questTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
   questTask.earnedPoints = loyaltyTask.points;
   questTask.json = {
-    email: requestBody.email,
     description: requestBody.description,
     status: null,
   };
