@@ -6,6 +6,7 @@ import { blockchainService } from '../../blockchain.service';
 import {
   BlockchainUserTaskBody,
   DEXTaskBody,
+  InviteTaskBody,
   NativeHolderTaskBody,
   TokenTaskBody,
   ValueHolderTaskBody,
@@ -300,9 +301,11 @@ const scoringImageUploadTask = async (investorId: number, loyaltyTask: LoyaltyTa
 
 const scoringInviteTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const code = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', 7)();
+  const body = loyaltyTask.body as InviteTaskBody;
   const taskProgress = await taskProgressModel.findOrCreateInviteTaskProgress(investorId, loyaltyTask, {
     inviteCode: code,
     invitedInvestorIds: [],
+    scorePercentage: body.scorePercentage,
   });
   return taskProgress;
 };
