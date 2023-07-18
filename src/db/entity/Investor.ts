@@ -20,7 +20,6 @@ import { GoogleUser } from './GoogleUser';
 import { EmailUser } from './EmailUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
-import { QuestProgress } from './QuestProgress';
 import { PhoneUser } from './PhoneUser';
 import { PartnerProject } from './PartnerProject';
 import { WalletUser } from './WalletUser';
@@ -58,9 +57,6 @@ export class Investor {
 
   @OneToMany(() => Participation, (c) => c.investor)
   participation?: Participation[];
-
-  @OneToMany(() => QuestProgress, (qp) => qp.investor)
-  questProgresses!: QuestProgress[];
 
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;

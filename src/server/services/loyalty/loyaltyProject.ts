@@ -10,15 +10,8 @@ import {
   loyaltyProjectModel,
   loyaltyProjectTokensEarnRuleModel,
   partnerProjectModel,
-  questProgressModel,
 } from '../../../db/models';
-import {
-  LoyaltyProject,
-  LoyaltyProjectTokensEarnRule,
-  LoyaltyTask,
-  QuestProgress,
-  TaskProgress,
-} from '../../../db/entity';
+import { LoyaltyProject, LoyaltyProjectTokensEarnRule, LoyaltyTask, TaskProgress } from '../../../db/entity';
 
 import { getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
@@ -26,7 +19,6 @@ import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 
 import {
   GetLoyaltyProject,
-  GetLoyaltyProjectShort,
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectScoreboardReward,
@@ -53,6 +45,8 @@ import { getRewardByProject, getRewardKeyFromOfRewardBody } from '../../helpers/
 import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
+import { MoreThan } from 'typeorm';
+import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 
 const log = logger(__filename);
 
@@ -104,33 +98,42 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
-  const newBody: LoyaltyProjectBody =
-    loyaltyProject.projectType === QuestType.Scoreboard
-      ? {
-          ...loyaltyProject.body,
-          scoreboardRewards: {
-            ...loyaltyProject.body.scoreboardRewards,
-            minTokenAmount:
-              data.tokensAmount || data.tokensAmount === 0
-                ? data.tokensAmount
-                : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
-          },
-        }
-      : {
-          ...loyaltyProject.body,
-          luckyDrawRewards: {
-            ...loyaltyProject.body.luckyDrawRewards,
-            minTokenAmount:
-              data.tokensAmount || data.tokensAmount === 0
-                ? data.tokensAmount
-                : loyaltyProject.body.luckyDrawRewards.minTokenAmount || 0,
-            eligibleUsersCount:
-              data.eligibleUsersCount || data.eligibleUsersCount === 0
-                ? data.eligibleUsersCount
-                : loyaltyProject.body.luckyDrawRewards.eligibleUsersCount || 0,
-            luckyDrawThreshold: getLuckyDrawThreshold(loyaltyProject.loyaltyTasks || []),
-          },
-        };
+  let newBody: LoyaltyProjectBody;
+  if (loyaltyProject.projectType === QuestType.Guaranteed) {
+    newBody = {
+      ...loyaltyProject.body,
+      guaranteedRewards: {
+        ...loyaltyProject.body.guaranteedRewards,
+      },
+    };
+  } else if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+    newBody = {
+      ...loyaltyProject.body,
+      luckyDrawRewards: {
+        ...loyaltyProject.body.luckyDrawRewards,
+        minTokenAmount:
+          data.tokensAmount || data.tokensAmount === 0
+            ? data.tokensAmount
+            : loyaltyProject.body.luckyDrawRewards.minTokenAmount || 0,
+        eligibleUsersCount:
+          data.eligibleUsersCount || data.eligibleUsersCount === 0
+            ? data.eligibleUsersCount
+            : loyaltyProject.body.luckyDrawRewards.eligibleUsersCount || 0,
+        luckyDrawThreshold: getLuckyDrawThreshold(loyaltyProject.loyaltyTasks || []),
+      },
+    };
+  } else {
+    newBody = {
+      ...loyaltyProject.body,
+      scoreboardRewards: {
+        ...loyaltyProject.body.scoreboardRewards,
+        minTokenAmount:
+          data.tokensAmount || data.tokensAmount === 0
+            ? data.tokensAmount
+            : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
+      },
+    };
+  }
 
   const updatedProject = {
     ...loyaltyProject,
@@ -221,8 +224,6 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
 export const getLoyaltyProjects = async (
   investorId: number | undefined,
   filterOptions: LoyaltyProjectFilterOptions,
-  page: number,
-  searchTitle: string | undefined,
 ): Promise<GetLoyaltyProjectsResponse> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
   $log.trace('getLoyaltyProjects');
@@ -231,44 +232,17 @@ export const getLoyaltyProjects = async (
 
   const loyaltyProjects = await loyaltyProjectModel.getAllFiltered({
     filterOptions,
-    page,
-    searchTitle,
     trendingProjectIds,
     investorId,
   });
 
-  const investor = await investorModel.getByInvestorId(investorId);
-
-  const questProgressByInvestor = investor
-    ? await questProgressModel.getByInvestorIdWithRelations(investor.id, [])
-    : [];
-
-  const dashboardProjectsSource: any[] = [];
-
-  for (const loyaltyProject of loyaltyProjects.result) {
-    const questProgressByInvestorProject = questProgressByInvestor.find(
-      (aQuestProgress) => aQuestProgress.loyaltyProjectId === loyaltyProject.id,
-    );
-
-    dashboardProjectsSource.push(
-      filterOptions.full
-        ? {
-            ...(await getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true)),
-            shortDescription: loyaltyProject.shortDescription,
-            projectDescription: loyaltyProject.projectDescription,
-            loyaltyTasks: loyaltyProject.loyaltyTasks,
-          }
-        : await getBaseProjectInfo(loyaltyProject, questProgressByInvestorProject, true),
-    );
-  }
-
-  const paginationIndex = page <= 1 ? 0 : (page - 1) * 9;
+  const paginationIndex = filterOptions.page <= 1 ? 0 : (filterOptions.page - 1) * 9;
 
   return {
-    loyaltyProjects: dashboardProjectsSource,
+    loyaltyProjects: loyaltyProjects.result,
     isShowMore: loyaltyProjects.total - paginationIndex - 9 > 0,
-    projectsTitle: loyaltyProjects.result.filter((aProject) => aProject.title).map((aProject) => aProject.title),
-    searchCount: searchTitle ? loyaltyProjects.total : null,
+    projectsTitle: loyaltyProjects.result.map((aProject) => aProject.title),
+    searchCount: filterOptions.search ? loyaltyProjects.total : null,
   };
 };
 
@@ -282,7 +256,7 @@ export const getLoyaltyProject = async (
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle, true);
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
 
     if (full && investorId) {
@@ -299,53 +273,34 @@ export const getLoyaltyProject = async (
 
     const projectInvestorInfo = await generateInvestorInfo(loyaltyProject, investor?.id);
 
+    const participants = await taskProgressModel.getParticipants(loyaltyProject.id);
+
     if (!investor)
       return {
         ...(await getBaseProjectInfo(loyaltyProject)),
         claimingStartAt: loyaltyProject.claimingStartAt,
         claimingEndAt: loyaltyProject.claimingEndAt,
-        shortDescription:
-          (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
-          loyaltyProject.shortDescription,
-        projectDescription:
-          (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
-          loyaltyProject.projectDescription,
+        shortDescription: loyaltyProject.shortDescription,
+        projectDescription: loyaltyProject.projectDescription,
         socialDescription: loyaltyProject.socialDescription,
-        tasks: await calculateProjectTasksCount(actualLoyaltyTasks, undefined),
-        loyaltyTasks: await mappingLoyaltyTasks(actualLoyaltyTasks, undefined, undefined),
+        tasks: await calculateProjectTasksCount(loyaltyProject.id),
+        loyaltyTasks: await mappingLoyaltyTasks({ actualLoyaltyTasks }),
         projectInvestorInfo,
-        participants: loyaltyProject.questProgresses.length,
+        participants,
       };
 
-    const questProgressByInvestor = await questProgressModel.getByInvestorIdAndProjectIdWithRelations(
-      investor.id,
-      loyaltyProject.id,
-      [],
-    );
-
-    const taskProgressByInvestor = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProject.id);
-
-    const loyaltyTasks = await mappingLoyaltyTasks(
-      actualLoyaltyTasks,
-      questProgressByInvestor,
-      investor?.id,
-      taskProgressByInvestor,
-    );
+    const loyaltyTasks = await mappingLoyaltyTasks({ actualLoyaltyTasks, investorId: investor?.id });
 
     const response: GetLoyaltyProject = {
-      ...(await getBaseProjectInfo(loyaltyProject, questProgressByInvestor)),
+      ...(await getBaseProjectInfo(loyaltyProject, investorId)),
       claimingStartAt: loyaltyProject.claimingStartAt,
       claimingEndAt: loyaltyProject.claimingEndAt,
-      shortDescription:
-        (await getLocalization(loyaltyProject.localizationId, language, 'shortDescription')) ||
-        loyaltyProject.shortDescription,
-      projectDescription:
-        (await getLocalization(loyaltyProject.localizationId, language, 'projectDescription')) ||
-        loyaltyProject.projectDescription,
+      shortDescription: loyaltyProject.shortDescription,
+      projectDescription: loyaltyProject.projectDescription,
       socialDescription: loyaltyProject.socialDescription,
       loyaltyTasks,
       projectInvestorInfo,
-      participants: loyaltyProject.questProgresses.length,
+      participants,
     };
 
     if (full) {
@@ -359,17 +314,10 @@ export const getLoyaltyProject = async (
   }
 };
 
-export async function getBaseProjectInfo(
-  loyaltyProject: LoyaltyProject,
-  questProgressByInvestorProject?: QuestProgress | undefined,
-  common?: boolean,
-): Promise<GetLoyaltyProjectShort> {
+export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investorId?: number, common?: boolean) {
   const partnerProjects: PartnerProject[] = [];
 
-  const allTasksDoneStatus = await calculateProjectTasksCount(
-    loyaltyProject.loyaltyTasks || [],
-    questProgressByInvestorProject,
-  );
+  const allTasksDoneStatus = await calculateProjectTasksCount(loyaltyProject.id, investorId);
 
   loyaltyProject.partnerProjects.forEach((partnerProject) => {
     partnerProjects.push({
@@ -380,7 +328,7 @@ export async function getBaseProjectInfo(
     });
   });
 
-  const project: GetLoyaltyProjectShort = {
+  const project = {
     id: loyaltyProject.id,
     linkTitle: loyaltyProject.linkTitle,
     title: loyaltyProject.title,
@@ -418,25 +366,27 @@ function defineProjectStatus(
   return status;
 }
 
-async function calculateProjectTasksCount(actualLoyaltyTasks: LoyaltyTask[], questProgress: QuestProgress | undefined) {
-  const countOfCompletedTasks = await calculateCountOfCompletedTasks(questProgress);
+async function calculateProjectTasksCount(loyaltyProjectId: number, investorId?: number) {
+  const countOfCompletedTasks = await calculateCountOfCompletedTasks(loyaltyProjectId, investorId);
 
   return {
-    total: actualLoyaltyTasks.length,
+    total: await loyaltyTaskModel.getCount(loyaltyProjectId),
     done: countOfCompletedTasks,
   };
 }
 
-export async function calculateActiveQuests(questProgresses: QuestProgress[]) {
+export async function calculateActiveQuests(investorId: number) {
+  const taskProgresses = await taskProgressModel.getWithUniqueLoyaltyProjectIds(investorId);
+
   let value = 0;
 
-  for (const progress of questProgresses) {
-    const allTasksDoneStatus = await calculateProjectTasksCount(progress.loyaltyProject.loyaltyTasks || [], progress);
+  for (const progress of taskProgresses) {
+    const allTasksDoneStatus = await calculateProjectTasksCount(progress.loyaltyProjectId, progress.investorId);
 
     const projectStatus = defineProjectStatus(progress.loyaltyProject, allTasksDoneStatus);
 
     if (
-      progress.loyaltyProject.loyaltyTasks?.length === allTasksDoneStatus.done ||
+      allTasksDoneStatus.total === allTasksDoneStatus.done ||
       projectStatus === LoyaltyProjectStatuses.Expired ||
       projectStatus === LoyaltyProjectStatuses.Soon
     ) {
@@ -448,28 +398,31 @@ export async function calculateActiveQuests(questProgresses: QuestProgress[]) {
   return value;
 }
 
-export function calculateTotalQuests(questProgresses: QuestProgress[]) {
-  return questProgresses.length;
+export function calculateTotalQuests(investorId: number) {
+  return taskProgressModel.getCountWithUniqueLoyaltyProjectIds(investorId);
 }
 
-export async function calculateCountOfCompletedTasks(questProgress: QuestProgress | undefined) {
-  if (!questProgress) return 0;
+export async function calculateCountOfCompletedTasks(loyaltyProjectId: number, investorId?: number) {
+  if (!investorId) return 0;
 
   const questCompletedTasksCount = await taskProgressModel.getCount({
-    investorId: questProgress.investorId,
-    loyaltyProjectId: questProgress.loyaltyProjectId,
+    investorId: investorId,
+    loyaltyProjectId: loyaltyProjectId,
+    earnedPoints: MoreThan(0),
   });
 
   return questCompletedTasksCount;
 }
 
-export async function mappingLoyaltyTasks(
-  actualLoyaltyTasks: LoyaltyTask[],
-  questProgressByInvestor: QuestProgress | undefined,
-  investorId?: number,
-  taskProgress?: TaskProgress[] | undefined,
-  language?: string,
-): Promise<LoyaltyTaskDashboard[]> {
+export async function mappingLoyaltyTasks({
+  actualLoyaltyTasks,
+  investorId,
+  language,
+}: {
+  actualLoyaltyTasks: LoyaltyTask[];
+  investorId?: number;
+  language?: string;
+}): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
       const title = isOnboardingTask(aTask)
@@ -478,20 +431,21 @@ export async function mappingLoyaltyTasks(
             else return aTask.title;
           })
         : aTask.title;
-      const taskProgressOfTask = taskProgress
-        ? taskProgress.find((taskProgress) => taskProgress.loyaltyTaskId === aTask.id)
-        : undefined;
+      const taskProgress = await taskProgressModel.getOneByConditionsWithRelations({
+        investorId,
+        loyaltyTaskId: aTask.id,
+      });
 
       return {
         id: aTask.id,
-        title: title,
+        title,
         points: aTask.points,
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
         isOnboardingTask: isOnboardingTask(aTask),
-        body: await getTasksBody(aTask, investorId, taskProgressOfTask, language),
-        status: await getStatus(aTask, questProgressByInvestor, taskProgressOfTask),
+        body: await getTasksBody(aTask, investorId, taskProgress, language),
+        status: await getStatus(aTask, taskProgress),
       };
     }),
   );
@@ -508,9 +462,14 @@ async function generateInvestorInfo(
   const reward = getRewardByProject(loyaltyProject);
 
   if (reward.minTokenAmount == 0) {
-    rewardsTable = getRewardsTable(reward.rewards);
+    rewardsTable = await getRewardsTable(reward.rewards, loyaltyProject);
   } else {
-    rewardsTable = getRewardsTableWithAQ(reward.rewards, loyaltyProjectTokensEarnRules, reward.minTokenAmount);
+    rewardsTable = await getRewardsTableWithAQ(
+      reward.rewards,
+      loyaltyProjectTokensEarnRules,
+      reward.minTokenAmount,
+      loyaltyProject,
+    );
   }
 
   let investorProgress;
@@ -518,7 +477,7 @@ async function generateInvestorInfo(
   if (!investorId) {
     investorProgress = { place: 0, earnedPoints: 0, wallet: '', scoreboard: [] };
   } else {
-    investorProgress = await questProgressModel.getStatsByProjectIdAndInvestorId(loyaltyProject.id, investorId);
+    investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
   }
 
   const currentPrizePool =
@@ -549,22 +508,17 @@ async function generateInvestorInfo(
     nextPrizePool,
     isClaimed: alreadyClaimed || undefined,
     luckyDraw,
+    guaranteed: {
+      status:
+        investorProgress.earnedPoints >= loyaltyProject.body?.guaranteedRewards?.guaranteedThreshold
+          ? 'winner'
+          : 'participant',
+    },
   };
 }
 
-async function getStatus(
-  task: LoyaltyTask,
-  questProgressByInvestor: QuestProgress | undefined,
-  taskProgress: TaskProgress | undefined,
-) {
+async function getStatus(task: LoyaltyTask, taskProgress?: TaskProgress) {
   const NOW = new Date();
-
-  const completedTask =
-    questProgressByInvestor &&
-    (await taskProgressModel.getOneByConditionsWithRelations({
-      investorId: questProgressByInvestor.investorId,
-      loyaltyTaskId: task.id,
-    }));
 
   if (task.type === LoyaltyTaskType.Daily) {
     const lastSubTask = (task.body as DailyTaskBody).subTasks[(task.body as DailyTaskBody).subTasks.length - 1];
@@ -619,8 +573,8 @@ async function getStatus(
     return LoyaltyTaskStatus.Active;
   }
 
-  if (completedTask) {
-    const completedTaskJson = (completedTask as TaskProgress).json;
+  if (taskProgress) {
+    const completedTaskJson = taskProgress.json;
     if (completedTaskJson && 'unlimitedEndAt' in completedTaskJson && completedTaskJson.unlimitedEndAt) {
       if (NOW > new Date(completedTaskJson.unlimitedEndAt)) return LoyaltyTaskStatus.Done;
       return LoyaltyTaskStatus.AdditionalProgram;
@@ -631,6 +585,10 @@ async function getStatus(
   if (task.endAt && NOW > new Date(task.endAt)) return LoyaltyTaskStatus.Expired;
 
   if (task.type === LoyaltyTaskType.CustomWebhook && taskProgress) {
+    return LoyaltyTaskStatus.Done;
+  }
+
+  if (task.type === LoyaltyTaskType.Invite && taskProgress) {
     return LoyaltyTaskStatus.Done;
   }
 
@@ -651,7 +609,7 @@ function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
         ? amount * loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
         : amount * (reward.endPlace - reward.startPlace + 1);
     }
-    return loyaltyProject.projectType === QuestType.LuckyDraw
+    return loyaltyProject.projectType === QuestType.LuckyDraw || loyaltyProject.projectType === QuestType.Guaranteed
       ? amount
       : amount * (reward.endPlace - reward.startPlace + 1);
   };
@@ -691,11 +649,41 @@ function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
   return rewards;
 }
 
-function getRewardsTableWithAQ(
+async function getRewardsTableWithAQ(
   rewards: LoyaltyProjectScoreboardReward[],
   loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
   tokensAmount: number,
-): RewardTable[] {
+  loyaltyProject?: LoyaltyProject,
+): Promise<RewardTable[]> {
+  if (loyaltyProject?.projectType === QuestType.Guaranteed) {
+    let rewardsString = '';
+    let rewardData: RewardTable[] = [];
+
+    rewards.forEach((reward) => {
+      const { tokens } = reward;
+      if (tokens) {
+        rewardsString = tokens.map((t) => `${t.amount}${t.token.symbol}`).join(' + ');
+      }
+
+      if (reward.whitelisting) {
+        if (rewardsString.length > 0) rewardsString += ' + WL';
+        else rewardsString += 'WL';
+      }
+
+      rewardData = [
+        {
+          place: 'For each',
+          placeRewards:
+            rewardsString +
+            (loyaltyProject?.body?.guaranteedRewards?.minTokenAmount
+              ? ' + ' + loyaltyProject.body.guaranteedRewards.minTokenAmount + `AG`
+              : ''),
+        },
+      ];
+    });
+    return rewardData;
+  }
+
   const rewardsMap = new Map<number, string>();
 
   rewards.forEach((reward) => {
@@ -791,7 +779,27 @@ function groupRewardByPlace(rewards: RewardTable[]): RewardTable[] {
   return groupedRewards;
 }
 
-function getRewardsTable(rewards: LoyaltyProjectScoreboardReward[]): RewardTable[] {
+async function getRewardsTable(
+  rewards: LoyaltyProjectScoreboardReward[],
+  loyaltyProject?: LoyaltyProject,
+): Promise<RewardTable[]> {
+  if (loyaltyProject?.projectType === QuestType.Guaranteed) {
+    const rewardTable: RewardTable[] = [];
+    let placeRewards = '';
+
+    for (const reward of rewards) {
+      if (reward.tokens) {
+        placeRewards = reward.tokens.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
+      }
+
+      if (reward.whitelisting) {
+        if (placeRewards.length > 0) placeRewards += ' + WL';
+        else placeRewards += 'WL';
+      }
+    }
+    rewardTable.push({ place: 'For each', placeRewards });
+    return rewardTable;
+  }
   const rewardTable: RewardTable[] = [];
   rewards
     .sort((a, b) => a.startPlace - b.startPlace)

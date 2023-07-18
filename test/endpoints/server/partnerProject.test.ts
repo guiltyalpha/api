@@ -2,7 +2,7 @@ import 'jest';
 import request from 'supertest';
 import { Connection } from 'typeorm';
 import { TestDb, dbConnection } from '../../testDb';
-import { Investor, LoyaltyProject, PartnerProject, QuestProgress } from '../../../src/db/entity';
+import { Investor, LoyaltyProject, PartnerProject } from '../../../src/db/entity';
 import { projectPartner } from '../../assets/projectPartners';
 import { AssetLoyaltyProjectType, createLoyaltyProject } from '../../assets/loyaltyProject';
 import { testWallet } from '../../assets/authToken';
@@ -22,10 +22,8 @@ describe('test server partner projects endpoint', () => {
 
     const partnerProjectsIds: number[] = await db.findAllIds(PartnerProject);
     const loyaltyProjectIds: number[] = await db.findAllIds(LoyaltyProject);
-    const questProgressIds: number[] = await db.findAllIds(QuestProgress);
     const investorIds: number[] = await db.findAllIds(Investor);
 
-    await db.deleteByIds(QuestProgress, questProgressIds);
     await db.deleteByIds(LoyaltyProject, loyaltyProjectIds);
     await db.deleteByIds(PartnerProject, partnerProjectsIds);
     await db.deleteByIds(Investor, investorIds);
@@ -51,11 +49,6 @@ describe('test server partner projects endpoint', () => {
       ...createLoyaltyProject(AssetLoyaltyProjectType.Active, [partner]),
       id: 1,
     });
-
-    await db.save<QuestProgress>(
-      QuestProgress,
-      loyaltyProjectProgressTemplate(investor, activeLoyaltyProject, earnedPoints.mainInvestor),
-    );
 
     const res = await request(server).get(`/api/partner-projects/${partner.linkTitle}`);
 

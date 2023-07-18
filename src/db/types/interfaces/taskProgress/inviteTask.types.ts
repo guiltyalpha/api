@@ -1,6 +1,5 @@
 export interface InviteTaskProgressBody {
   inviteCode: string;
-  description: string;
-  inviteCount: number;
+  invitedInvestorIds: number[];
   scorePercentage: number;
 }

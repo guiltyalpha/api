@@ -145,6 +145,7 @@ export interface StickyMenuInvestorInfo {
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
   luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
+  guaranteed?: { status: string };
 }
 
 export interface StickyMenuInvestorInfoLuckDraw {
@@ -152,7 +153,7 @@ export interface StickyMenuInvestorInfoLuckDraw {
   requiredPoints: number;
 }
 
-export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner';
+export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner' | 'participant';
 
 export interface LoyaltyProject {
   previewImage: string;
@@ -257,28 +258,32 @@ export interface LoyaltyProjectFilterOptions {
   partner: string | null;
   visible: boolean;
   featured: boolean;
-  all: boolean;
   trending: boolean;
   paginate: boolean;
   full: boolean;
+  page: number;
+  search: string;
 }
 
 export interface GetLoyaltyProjectShort {
+  // common
   id: number;
-  linkTitle: string;
-  title: string;
-  name: string;
   partnerProjects: PartnerProject[];
   status: LoyaltyProjectStatuses;
-  sortOrder: number | null;
-  rewards: Rewards;
   startAt: Date | null;
   endAt: Date | null;
-  visible: boolean;
-  featured: boolean;
-  preview_img: string | null;
+  title: string; // or projectName
+  rewards: Rewards;
+  linkTitle: string;
+
+  // admin panel
   projectType: QuestType;
+  shortDescription: string;
+
+  // homepage
+  preview_img: string | null;
 }
+
 export interface GetLoyaltyProjectsResponse {
   loyaltyProjects: GetLoyaltyProjectShort[];
   projectsTitle: string[];
@@ -392,6 +397,7 @@ export interface LoyaltyProjectTokenAmountReward {
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
+  Guaranteed = 'guaranteed',
 }
 
 export type LoyaltyTaskBody =

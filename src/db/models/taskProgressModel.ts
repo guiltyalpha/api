@@ -1,4 +1,4 @@
-import { FindConditions, ObjectLiteral, getRepository } from 'typeorm';
+import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import { LoyaltyTaskType, SuggestionStatus } from '../types/interfaces/loyalty';
@@ -6,7 +6,18 @@ import { DailyTaskBody, QuizLoyaltyTaskBody } from '../types/interfaces/loyalty/
 import { Repository } from 'typeorm/repository/Repository';
 import { QuizProgressBody, QuizTypesStatus } from '../types/interfaces/taskProgress/quiz.types';
 import { TwitterTaskProgressBody } from '../types/interfaces/taskProgress/twitterUnlimited.types';
-import { questProgressModel } from './questProgressModel';
+import { InviteTaskProgressBody } from '../types/interfaces/taskProgress/inviteTask.types';
+import {
+  GET_EARNED_POINTS,
+  GET_INVESTOR_SCOREBOARD_INFO,
+  GET_PARTICIPANTS,
+  GET_PARTICIPATED_PROJECTS_COUNT,
+  GET_PARTNER_PROJECT_PARTICIPANTS,
+  GET_SCOREBOARD,
+  GET_SCOREBOARD_PAGINATE,
+  getCountAndGroupByProjectIdsQuery,
+  getRandomForLuckyDrawQuery,
+} from '../queries/taskProgressQueries';
 
 export interface IUpdateOrCreateQuizTaskProgress {
   taskProgress: TaskProgress;
@@ -14,7 +25,7 @@ export interface IUpdateOrCreateQuizTaskProgress {
 }
 
 export class TaskProgressModel {
-  async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body) {
+  async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body: InviteTaskProgressBody) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 
     const taskProgress = await repository.findOne({
@@ -30,6 +41,7 @@ export class TaskProgressModel {
       investorId,
       loyaltyTaskId: loyaltyTask.id,
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      completedAt: new Date(),
       json: body,
     });
   }
@@ -99,7 +111,7 @@ export class TaskProgressModel {
     if (taskProgress) {
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
-        (taskProgress.json as QuizProgressBody[]).push({
+        (taskProgress.json as DailyTaskProgressBody[]).push({
           ...requestBody,
           status: DailyStatus.Confirmed,
         });
@@ -109,7 +121,7 @@ export class TaskProgressModel {
 
       await repository.update(taskProgress.id, {
         json: taskProgress.json,
-        completedAt: taskProgress.completedAt ? taskProgress.completedAt : new Date(),
+        completedAt: new Date(),
         earnedPoints: taskProgress.earnedPoints ? taskProgress.earnedPoints : 0,
       });
       return taskProgress.completedAt;
@@ -125,6 +137,7 @@ export class TaskProgressModel {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
       json: [requestBody],
       earnedPoints: subTask?.points || 0,
+      completedAt: new Date(),
     });
 
     return await newTaskProgress.completedAt;
@@ -248,28 +261,113 @@ export class TaskProgressModel {
     return updatedEntity;
   }
 
-  async removeOnChainTaskProgress(wallet: string) {
-    const completedTasks = await getRepository(TaskProgress)
+  async getParticipants(loyaltyProjectId: number) {
+    const manager = getManager();
+
+    const [{ participants }] = await manager.query(GET_PARTICIPANTS, [loyaltyProjectId]);
+
+    return participants;
+  }
+
+  async getPartnerProjectParticipants(partnerProjectId: number) {
+    const manager = getManager();
+
+    const [{ participants }] = await manager.query(GET_PARTNER_PROJECT_PARTICIPANTS, [partnerProjectId]);
+
+    return participants;
+  }
+
+  getWithUniqueLoyaltyProjectIds(investorId: number) {
+    return getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
-      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
-      .where(`taskProgress.json ->> 'wallet' LIKE :wallet`, { wallet: `%${wallet}%` })
+      .leftJoinAndSelect('taskProgress.loyaltyProject', 'loyaltyProject')
+      .where('taskProgress.investorId=:investorId', { investorId })
+      .distinctOn(['taskProgress.loyaltyProjectId'])
       .getMany();
+  }
 
-    for (const completedTask of completedTasks) {
-      await this.deleteById(completedTask.id);
+  async getCountWithUniqueLoyaltyProjectIds(investorId: number) {
+    const manager = getManager();
 
-      if (completedTask.loyaltyTask.points) {
-        const questProgress = await questProgressModel.getByInvestorIdAndProjectId(
-          completedTask.investorId,
-          completedTask.loyaltyProjectId,
-        );
-        if (questProgress) {
-          await questProgressModel.decrementEarnedPoints(questProgress.id, completedTask.loyaltyTask.points);
-        }
-      }
+    const [{ projectsCount }] = await manager.query(GET_PARTICIPATED_PROJECTS_COUNT, [investorId]);
+
+    return projectsCount;
+  }
+
+  async getEarnedPoints(loyaltyProjectId: number, investorId: number) {
+    const manager = getManager();
+
+    const [{ totalPoints }] = await manager.query(GET_EARNED_POINTS, [loyaltyProjectId, investorId]);
+
+    return totalPoints as number;
+  }
+
+  getScoreboard(
+    loyaltyProjectId: number,
+    page: number,
+    pageSize: number,
+    usePagination = true,
+  ): Promise<
+    {
+      earnedPoints: number;
+      investorId: number;
+      investorUsername: string;
+      investorAddress: string;
+    }[]
+  > {
+    const manager = getManager();
+
+    if (usePagination) {
+      const skip = (page - 1) * pageSize;
+      const take = pageSize;
+
+      return manager.query(GET_SCOREBOARD_PAGINATE, [loyaltyProjectId, take, skip]);
+    } else {
+      return manager.query(GET_SCOREBOARD, [loyaltyProjectId]);
     }
+  }
 
-    return completedTasks;
+  async getInvestorScoreboardInfo(loyaltyProjectId: number, investorId: number) {
+    const manager = getManager();
+
+    const res = await manager.query(GET_INVESTOR_SCOREBOARD_INFO, [loyaltyProjectId, investorId]);
+
+    return {
+      place: res[0]?.place || 0,
+      earnedPoints: res[0]?.earnedPoints,
+      wallet: res[0]?.investorAddress || '',
+    };
+  }
+
+  getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
+    const manager = getManager();
+
+    return manager.query(getCountAndGroupByProjectIdsQuery(loyaltyProjectIds, days)) as Promise<
+      {
+        loyaltyProjectId: number;
+        count: number;
+      }[]
+    >;
+  }
+
+  getRandomForLuckyDraw(
+    loyaltyProjectId: number,
+    minTokenAmount: number,
+    maxCount: number,
+    excludedInvestorIds: number[],
+  ) {
+    const manager = getManager();
+
+    return manager.query(getRandomForLuckyDrawQuery(excludedInvestorIds), [
+      loyaltyProjectId,
+      minTokenAmount,
+      maxCount,
+    ]) as Promise<
+      {
+        loyaltyProjectId: number;
+        investorId: number;
+      }[]
+    >;
   }
 
   // Base Methods
@@ -325,11 +423,104 @@ export class TaskProgressModel {
     return getRepository(TaskProgress).delete({ id });
   }
 
+  deleteByConditions(
+    conditions:
+      | string
+      | number
+      | Date
+      | ObjectID
+      | string[]
+      | number[]
+      | Date[]
+      | ObjectID[]
+      | FindConditions<TaskProgress>,
+  ) {
+    return getRepository(TaskProgress).delete(conditions);
+  }
+
   getCount(
     conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
     relations?: string[],
   ) {
     return getRepository(TaskProgress).count({ where: conditions, relations });
+  }
+
+  async getByInviteCode(inviteCode: string) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where("json->>'inviteCode' = :inviteCode", { inviteCode })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async getInviterTaskProgress(investorId: number, loyaltyProjectId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where('taskProgress.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
+      .andWhere(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
+        invitedInvestorId: JSON.stringify([investorId]),
+      })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async getInviterTaskProgressByInvitedInvestorId(invitedInvestorId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where(`json->'invitedInvestorIds' @> :invitedInvestorId::jsonb`, {
+        invitedInvestorId: JSON.stringify([invitedInvestorId]),
+      })
+      .getOne();
+
+    return taskProgress;
+  }
+
+  async getByInvestorAndTaskTypes(investorId: number, types: string[]) {
+    const taskProgresses = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where('loyaltyTask.type IN (:...types)', { types })
+      .andWhere('taskProgress.investorId = :investorId', { investorId })
+      .getMany();
+
+    return taskProgresses;
+  }
+
+  async addInvitedInvestor(inviterInviteCode: string, invitedInvestorId: number) {
+    const taskProgress = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where("json->>'inviteCode' = :inviterInviteCode", { inviterInviteCode })
+      .getOne();
+
+    if (!taskProgress) {
+      return undefined;
+    }
+
+    const json = taskProgress.json as InviteTaskProgressBody;
+    const invitedInvestorIds =
+      json.invitedInvestorIds && json.invitedInvestorIds.length > 0 ? json.invitedInvestorIds : [];
+
+    if (!invitedInvestorIds.includes(invitedInvestorId)) {
+      invitedInvestorIds.push(invitedInvestorId);
+    }
+
+    const result = await getRepository(TaskProgress)
+      .createQueryBuilder()
+      .update(TaskProgress)
+      .where('id = :id', { id: taskProgress.id })
+      .set({ json: { ...json, ...{ invitedInvestorIds } } })
+      .returning('*')
+      .execute();
+
+    return result.raw[0];
+  }
+
+  removeTaskProgresses(taskProgresses: TaskProgress[]) {
+    return getRepository(TaskProgress).remove(taskProgresses);
   }
 }
 

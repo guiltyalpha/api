@@ -7,16 +7,14 @@ import { Investor, LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../..
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
-import { saveQuestProgress } from '../questProgress';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { saveTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
+import { validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import { Logger } from '../../../helpers';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
-const dataDogLogger = new Logger();
+import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
+import { scoringTask } from '../questProgress/scoringTask';
 
 const $log = logger(__filename);
 
@@ -40,6 +38,16 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
     return result;
   }
 
+  const taskAlreadyInDone = await isTaskAlreadyInDone({
+    investorId: investor.id,
+    loyaltyTask,
+    requestBody,
+  });
+  if (taskAlreadyInDone) {
+    $log.error(`loyaltyTask ${loyaltyTaskId} is already done`);
+    return result;
+  }
+
   let error: any = null;
 
   try {
@@ -51,32 +59,19 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
 
   if (result.status) {
     try {
-      if (
-        [
-          LoyaltyTaskType.Daily,
-          LoyaltyTaskType.CustomWebhook,
-          LoyaltyTaskType.Quiz,
-          LoyaltyTaskType.ImageUpload,
-          LoyaltyTaskType.Invite,
-        ].includes(loyaltyTask.type)
-      ) {
-        const taskProgress = await saveTaskProgress(investor, loyaltyTask, requestBody);
-        const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
-        if (!isValid && body) {
-          result.body = body;
-        } else {
-          result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
-          if (result.body && result.body['webhookDetails']) {
-            delete result.body['webhookDetails'];
-          }
-        }
+      const taskProgress = await scoringTask(investorId, loyaltyTask, requestBody);
+      const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+      if (!isValid && body) {
+        result.body = body;
       } else {
-        await saveQuestProgress(investor, loyaltyTask, requestBody);
-        result.body = await getTasksBody(loyaltyTask, investor.id, undefined, language);
-
-        if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
-          await enqueueMessage(investorId, loyaltyTaskId);
+        result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+        if (result.body && result.body['webhookDetails']) {
+          delete result.body['webhookDetails'];
         }
+      }
+
+      if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
+        await enqueueMessage(investorId, loyaltyTaskId);
       }
     } catch (e) {
       error = e;
@@ -86,6 +81,8 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
         } for loyaltyTask  ${loyaltyTaskId}: ${error}`,
       );
     }
+  } else {
+    await taskProgressModel.deleteByConditions({ investorId: investorId, loyaltyTaskId: loyaltyTask.id });
   }
 
   if (error) result.body = error;
@@ -217,11 +214,12 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
   };
 
   if (investorId) {
-    const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.loyaltyProjectId);
+    const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
 
     if (!taskProgress) return selectedSubTask;
 
-    const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.day === subTaskId);
+    const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.id === subTaskId);
+
     if (completedSubTask) {
       selectedSubTask = {
         ...selectedSubTask,

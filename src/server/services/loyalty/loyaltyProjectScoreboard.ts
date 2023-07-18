@@ -1,9 +1,9 @@
 import { LoyaltyProject } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models/loyaltyProjectModel';
-import { questProgressModel } from '../../../db/models/questProgressModel';
 import { LoyaltyProjectsScoreboardResponse, QuestType } from '../../types/interfaces/loyalty';
 import { IPaginationQuery } from '../../types/interfaces/common/common.types';
 import { computeLuckyDrawStatus } from './luckyDraw.service';
+import { taskProgressModel } from '../../../db/models';
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
@@ -31,17 +31,18 @@ export const getLoyaltyProjectsScoreboardByProject = async (
   investorId: number | undefined,
   { usePagination, pageSize, page }: IPaginationQuery,
 ): Promise<LoyaltyProjectsScoreboardResponse> => {
-  const questProgresses = await questProgressModel.getByProjectIdWithInvestorAndOrderWithPagination(
+  const taskProgresses = await taskProgressModel.getScoreboard(
     loyaltyProject.id,
     page as number,
     pageSize as number,
     usePagination,
   );
+
   const response: LoyaltyProjectsScoreboardResponse = {
     scoreboard: [],
     page: page as number,
     pageSize: pageSize as number,
-    total: questProgresses.total,
+    total: taskProgresses.length,
     luckyDrawWinnersCount:
       loyaltyProject.projectType === QuestType.LuckyDraw
         ? loyaltyProject.body.luckyDrawRewards.eligibleUsersCount
@@ -49,56 +50,80 @@ export const getLoyaltyProjectsScoreboardByProject = async (
   };
 
   await Promise.all(
-    questProgresses.results.map(async (aProgressRecord, index) => {
-      if (loyaltyProject.projectType === QuestType.LuckyDraw) {
-        response.scoreboard.push({
-          id: aProgressRecord.id,
-          place: index + 1,
-          wallet:
-            aProgressRecord.investor.username ||
-            (aProgressRecord.investor.walletUser?.address
-              ? walletShortener(aProgressRecord.investor.walletUser.address)
-              : `default_${aProgressRecord.investor.id}`),
-          earnedPoints: aProgressRecord.earnedPoints,
-          status: await computeLuckyDrawStatus(loyaltyProject, aProgressRecord, aProgressRecord.investorId),
-        });
-      } else {
-        response.scoreboard.push({
-          id: aProgressRecord.id,
-          place: index + 1,
-          wallet:
-            aProgressRecord.investor.username ||
-            (aProgressRecord.investor.walletUser?.address
-              ? walletShortener(aProgressRecord.investor.walletUser.address)
-              : `default_${aProgressRecord.investor.id}`),
-          earnedPoints: aProgressRecord.earnedPoints,
-        });
-      }
-    }),
+    investorId
+      ? taskProgresses.map(async (taskProgress, index) => {
+          await getScoreboardDataFromProgressAndIndex(taskProgress, index, loyaltyProject, response);
+          if (taskProgress.investorId === investorId) {
+            response.userInfo = {
+              wallet:
+                taskProgress.investorUsername ||
+                (taskProgress.investorAddress
+                  ? walletShortener(taskProgress.investorAddress)
+                  : `default_${taskProgress.investorId}`),
+              earnedPoints: taskProgress?.earnedPoints || 0,
+              place: index + 1,
+            };
+          }
+        })
+      : taskProgresses.map(async (taskProgress, index) => {
+          await getScoreboardDataFromProgressAndIndex(taskProgress, index, loyaltyProject, response);
+        }),
   );
-
-  if (investorId) {
-    const investorProgress = questProgresses.results.find((progress) => progress.investorId === investorId);
-    if (investorProgress) {
-      response.userInfo = {
-        wallet:
-          investorProgress.investor.username ||
-          (investorProgress.investor.walletUser?.address
-            ? walletShortener(investorProgress.investor.walletUser.address)
-            : `default_${investorProgress.investor.id}`),
-        earnedPoints: investorProgress?.earnedPoints || 0,
-      };
-      response.userInfo.place =
-        response.scoreboard.find((investor) => investor.wallet === response.userInfo?.wallet)?.place || 0;
-    }
-  }
 
   return response;
 };
 
+const getScoreboardDataFromProgressAndIndex = async (
+  taskProgress: {
+    earnedPoints: number;
+    investorId: number;
+    investorUsername: string;
+    investorAddress: string;
+  },
+  index: number,
+  loyaltyProject: LoyaltyProject,
+  response: LoyaltyProjectsScoreboardResponse,
+) => {
+  if (loyaltyProject.projectType === QuestType.LuckyDraw) {
+    response.scoreboard.push({
+      id: taskProgress.investorId,
+      place: index + 1,
+      wallet:
+        taskProgress.investorUsername ||
+        (taskProgress.investorAddress
+          ? walletShortener(taskProgress.investorAddress)
+          : `default_${taskProgress.investorId}`),
+      earnedPoints: taskProgress?.earnedPoints || 0,
+      status: await computeLuckyDrawStatus(loyaltyProject, taskProgress.earnedPoints, taskProgress.investorId),
+    });
+  } else if (loyaltyProject.projectType === QuestType.Guaranteed) {
+    response.scoreboard.push({
+      id: taskProgress.investorId,
+      place: index + 1,
+      wallet:
+        taskProgress.investorUsername ||
+        (taskProgress.investorAddress
+          ? walletShortener(taskProgress.investorAddress)
+          : `default_${taskProgress.investorId}`),
+      earnedPoints: taskProgress?.earnedPoints || 0,
+      status:
+        taskProgress.earnedPoints >= loyaltyProject.body.guaranteedRewards.guaranteedThreshold
+          ? 'winner'
+          : 'participant',
+    });
+  } else {
+    response.scoreboard.push({
+      id: taskProgress.investorId,
+      place: index + 1,
+      wallet:
+        taskProgress.investorUsername ||
+        (taskProgress.investorAddress
+          ? walletShortener(taskProgress.investorAddress)
+          : `default_${taskProgress.investorId}`),
+      earnedPoints: taskProgress?.earnedPoints || 0,
+    });
+  }
+};
+
 const walletShortener = (wallet: string | undefined) =>
   wallet ? `${wallet.slice(0, 4)}...${wallet.slice(-4)}` : 'empty';
-
-// const getProjectTasksCount = (loyaltyProject: LoyaltyProject) => {
-//   return loyaltyProject.loyaltyTasks?.length || 0;
-// };

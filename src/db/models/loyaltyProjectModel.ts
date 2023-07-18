@@ -2,6 +2,8 @@ import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
+  createCountQuery,
+  filterBySearchTitle,
   filterCampaign,
   filterFeatured,
   filterPartner,
@@ -10,7 +12,6 @@ import {
   filterTrending,
   filterVisible,
   getResult,
-  getTotalCount,
   paginate,
   sort,
 } from '../helpers/loyaltyProjectFilters';
@@ -38,15 +39,11 @@ class LoyaltyProjectModel {
       .getOne();
   }
 
-  getByLinkTitle(linkTitle: string, joinQuestProgresses?: boolean) {
+  getByLinkTitle(linkTitle: string) {
     const query = getRepository(LoyaltyProject)
       .createQueryBuilder('loyaltyProject')
       .leftJoinAndSelect('loyaltyProject.loyaltyTasks', 'loyaltyTasks')
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects');
-
-    if (joinQuestProgresses) {
-      query.leftJoinAndSelect('loyaltyProject.questProgresses', 'questProgresses');
-    }
 
     return query.where('loyaltyProject.linkTitle = :linkTitle', { linkTitle }).getOneOrFail();
   }
@@ -87,42 +84,61 @@ class LoyaltyProjectModel {
 
   async getAllFiltered({
     filterOptions,
-    page,
-    searchTitle,
     trendingProjectIds,
     investorId,
   }: {
     filterOptions: LoyaltyProjectFilterOptions;
-    page: number;
-    searchTitle?: string;
     trendingProjectIds: number[];
     investorId?: number;
   }) {
-    const request = createBaseRequest({ searchTitle });
+    const baseQuery = createBaseRequest();
 
-    filterVisible({ request, visible: filterOptions.visible });
+    const countQuery = createCountQuery();
 
-    filterFeatured({ request, featured: filterOptions.featured });
+    const filteredBySearchTitle = filterBySearchTitle();
 
-    filterPartner({ request, partner: filterOptions.partner });
+    const filteredByVisible = filterVisible({ query: filteredBySearchTitle, visible: filterOptions.visible });
 
-    filterTrending({ request, trendingProjectIds, trending: filterOptions.trending });
+    const filteredByFeatured = filterFeatured({ query: filteredByVisible, featured: filterOptions.featured });
 
-    filterCampaign({ request, trendingProjectIds, campaign: filterOptions.campaign });
+    const filteredByPartner = filterPartner({ query: filteredByFeatured, partner: filterOptions.partner });
 
-    filterReward({ request, reward: filterOptions.reward });
+    const filteredByTrending = filterTrending({
+      query: filteredByPartner,
+      trendingProjectIds,
+      trending: filterOptions.trending,
+    });
 
-    filterStatus({ request, status: filterOptions.status, investorId: investorId || null });
+    const filteredByCampaign = filterCampaign({
+      query: filteredByTrending,
+      trendingProjectIds,
+      campaign: filterOptions.campaign,
+    });
 
-    const total = await getTotalCount({ request });
+    const filteredByReward = filterReward({ query: filteredByCampaign, reward: filterOptions.reward });
 
-    sort({ request, investorId: investorId || null });
+    const filteredByStatus = filterStatus({
+      query: filteredByReward,
+      status: filterOptions.status,
+    });
 
-    paginate({ request, page, paginate: filterOptions.paginate });
+    const sorted = sort({ query: filteredByStatus });
 
-    const result = await getResult({ request });
+    const paginated = paginate({ query: sorted, paginate: filterOptions.paginate });
 
-    return { result, total };
+    const result = await getResult({
+      baseQuery: baseQuery,
+      filterBaseQuery: paginated,
+      countQuery: countQuery,
+      filterCountQuery: filteredByStatus,
+      investorId,
+      searchTitle: filterOptions.search || '',
+      page: filterOptions.page,
+      reward: filterOptions.reward,
+      paginate: filterOptions.paginate,
+    });
+
+    return { result: result.projects, total: result.total };
   }
 
   getAllFull() {

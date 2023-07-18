@@ -1,4 +1,4 @@
-import { loyaltyProjectModel, questProgressModel } from '../../../db/models';
+import { loyaltyProjectModel, taskProgressModel } from '../../../db/models';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { getConfig } from '../../config';
 
@@ -11,7 +11,7 @@ export const updateTrendingLoyaltyProjects = async () => {
     (aLoyaltyProject) => aLoyaltyProject.startAt <= now && now <= aLoyaltyProject.endAt,
   );
 
-  const countOfCompletedRecipientsByProject = await questProgressModel.getCountAndGroupByProjectIds(
+  const countOfCompletedRecipientsByProject = await taskProgressModel.getCountAndGroupByProjectIds(
     activeLoyaltyProjects.map((alp) => alp.id),
     TRENDING_DATES || 14,
   );
@@ -19,7 +19,7 @@ export const updateTrendingLoyaltyProjects = async () => {
   const trendingProjectIds = countOfCompletedRecipientsByProject
     .sort((a, b) => Number(b.count) - Number(a.count))
     .slice(0, TRENDING_TOP_RECORDS || 14)
-    .map((aRecord) => aRecord.questProgress_loyaltyProjectId);
+    .map((aRecord) => aRecord.loyaltyProjectId);
 
   await trendingLoyaltyProjectsModel.purge();
   await trendingLoyaltyProjectsModel.create(trendingProjectIds);

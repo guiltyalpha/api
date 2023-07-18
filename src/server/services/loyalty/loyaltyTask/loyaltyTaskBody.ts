@@ -79,7 +79,7 @@ const quizTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
     if ((taskProgress.json as QuizProgressBody[]).length)
       return {
         description: body.description,
-        answer: '-',
+        answer: taskProgress.json[(taskProgress.json as []).length - 1].answer,
       };
   }
 
@@ -319,7 +319,7 @@ export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgres
     return {
       ...body,
       inviteCode: jsonBody.inviteCode,
-      inviteCount: jsonBody.inviteCount,
+      inviteCount: jsonBody.invitedInvestorIds ? jsonBody.invitedInvestorIds.length : 0,
       totalEarned: taskProgress.earnedPoints,
     };
   }
