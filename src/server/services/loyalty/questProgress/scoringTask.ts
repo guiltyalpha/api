@@ -117,7 +117,7 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
   let unlimitedReTweetsCount: null | number = null;
 
   if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
-    unlimitedEarnedPoints = loyaltyTask.points;
+    unlimitedEarnedPoints = 0;
     unlimitedEndAt = getAdditionalProgramEnd(loyaltyTask, loyaltyTask.body.additionalProgram);
     unlimitedLikesCount = 0;
     unlimitedReTweetsCount = 0;
@@ -134,7 +134,7 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
   questUnlimitedTask.loyaltyTaskId = loyaltyTask.id;
   questUnlimitedTask.investorId = investorId;
   questUnlimitedTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
-  questUnlimitedTask.earnedPoints = unlimitedEarnedPoints || loyaltyTask.points || 0;
+  questUnlimitedTask.earnedPoints = (unlimitedEarnedPoints || 0) + (loyaltyTask.points || 0);
   questUnlimitedTask.json = {
     tweetId,
     unlimitedEarnedPoints,
