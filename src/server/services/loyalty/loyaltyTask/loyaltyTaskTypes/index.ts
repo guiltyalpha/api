@@ -21,6 +21,7 @@ import {
 } from '../../../apis/scraper';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
+import { isBridgeLoyaltyTaskLiquidityProvider } from './isBridgeLoyaltyTaskLiquidityProvider';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -119,6 +120,11 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     }
     case LoyaltyTaskType.Invite: {
       status = true;
+      break;
+    }
+    case LoyaltyTaskType.Bridge: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isBridgeLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask);
       break;
     }
   }
