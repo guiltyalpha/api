@@ -27,6 +27,7 @@ import {
   DEXTaskBody,
   ImageUploadTaskBody,
   InviteTaskBody,
+  BridgeTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
 import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
@@ -419,4 +420,5 @@ export type LoyaltyTaskBody =
   | CustomWebhookTaskBody
   | DEXTaskBody
   | ImageUploadTaskBody
-  | InviteTaskBody;
+  | InviteTaskBody
+  | BridgeTaskBody;

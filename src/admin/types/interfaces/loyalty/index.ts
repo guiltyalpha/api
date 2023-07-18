@@ -27,6 +27,7 @@ import {
   DEXTaskBody,
   ImageUploadTaskBody,
   InviteTaskBody,
+  BridgeTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskType {
@@ -181,4 +182,5 @@ export type LoyaltyTaskBody =
   | CustomWebhookTaskBody
   | DEXTaskBody
   | ImageUploadTaskBody
-  | InviteTaskBody;
+  | InviteTaskBody
+  | BridgeTaskBody;

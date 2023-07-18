@@ -203,6 +203,14 @@ export interface DEXTaskBody {
   methodAbi: any[];
 }
 
+export interface BridgeTaskBody {
+  bridgeAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  tokenAddress: string;
+}
+
 export interface ImageUploadTaskBody {
   description: string;
 }

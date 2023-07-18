@@ -1,13 +1,13 @@
 import { Interface, getAddress, AbiCoder } from 'ethers';
 import { blockchainService } from '../../../blockchain.service';
 import { LoyaltyTask } from '../../../../../db/entity';
-import { DEXTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { BridgeTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 
 export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {
-  const { contractAddress, chainId, methodAbi } = loyaltyTask.body as DEXTaskBody;
+  const { bridgeAddress, chainId, methodAbi, tokenAddress } = loyaltyTask.body as BridgeTaskBody;
 
   const transaction = await blockchainService.getTransactionsOfContractByMethodABI(
-    contractAddress,
+    bridgeAddress,
     methodAbi[0].name,
     chainId,
   );
@@ -16,9 +16,15 @@ export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyal
     const parsed = contract.parseTransaction({ data: tx.input });
     const decodedValue = AbiCoder.defaultAbiCoder().decode(['bytes32'], parsed?.args[1]);
     const extractedAddress = '0x' + decodedValue[0].slice(26);
-    return getAddress(extractedAddress).toLowerCase() === wallet.toLowerCase();
+    const decodedTokenAddress = AbiCoder.defaultAbiCoder().decode(['bytes32'], parsed?.args[3]);
+    const extractedTokenAddress = '0x' + decodedTokenAddress[0].slice(26);
+
+    return (
+      getAddress(extractedAddress).toLowerCase() === wallet.toLowerCase() &&
+      getAddress(extractedTokenAddress).toLowerCase() === tokenAddress.toLowerCase()
+    );
   });
 
-  if (!tx) throw new Error(`No transactions found for wallet: ${wallet} and contract: ${contractAddress}`);
+  if (!tx) throw new Error(`No transactions found for wallet: ${wallet} and contract: ${bridgeAddress}`);
   return tx;
 };
