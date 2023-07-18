@@ -59,6 +59,7 @@ export enum LoyaltyTaskType {
   DEXLiquidityProvider = 'dexLiquidityProvider',
   ImageUpload = 'imageUpload',
   Invite = 'invite',
+  Bridge = 'bridge',
 }
 
 export enum SuggestionStatus {

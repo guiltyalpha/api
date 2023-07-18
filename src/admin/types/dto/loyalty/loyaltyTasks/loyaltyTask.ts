@@ -272,3 +272,19 @@ export class CreateInviteTaskDTO {
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}
+
+export class CreateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.Bridge;
+}
+
+export class UpdateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.Bridge;
+}
