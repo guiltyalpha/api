@@ -6,6 +6,7 @@ import {
   NativeHolderTaskBody,
   ValueHolderTaskBody,
   DEXTaskBody,
+  BridgeTaskBody,
 } from '../../../interfaces/loyalty/tasks';
 
 export abstract class CreatingLoyaltyTaskDto {
@@ -263,3 +264,21 @@ export class CreateInviteTaskDTO {
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}
+
+export class CreateBridgeLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements BridgeTaskBody {
+  tokenAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+  bridgeAddress: string;
+}
+
+export class UpdateBridgeLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto implements BridgeTaskBody {
+  tokenAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: string[];
+  type!: LoyaltyTaskType.DEXLiquidityProvider;
+  bridgeAddress: string;
+}
