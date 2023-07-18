@@ -181,7 +181,7 @@ const getAdditionalProgramBodyResponse = (
     additionalProgramEndAt: jsonBody.unlimitedEndAt,
     likes: jsonBody.unlimitedLikesCount,
     reTweets: jsonBody.unlimitedReTweetsCount,
-    totalEarned: jsonBody.unlimitedEarnedPoints,
+    totalEarned: taskProgress.earnedPoints,
     individualDuration: !!taskAdditionalProgram.individualDuration,
   };
 };
