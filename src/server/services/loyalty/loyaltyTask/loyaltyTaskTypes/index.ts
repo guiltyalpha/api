@@ -124,7 +124,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     }
     case LoyaltyTaskType.Bridge: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
-      status = await isBridgeLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask);
+      status = !!(await isBridgeLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask));
       break;
     }
   }
