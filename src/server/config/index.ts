@@ -336,9 +336,7 @@ class ConfigDto {
   @IsNotEmpty()
   ARBISCAN_API_KEY!: string;
 
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   ETHERSCAN_API_KEY!: string;
 }
 
