@@ -1,6 +1,7 @@
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
 import {
   BlockchainUserTaskBody,
+  BridgeTaskBody,
   DEXTaskBody,
   NativeHolderTaskBody,
   NFTTaskBody,
@@ -272,3 +273,21 @@ export class CreateInviteTaskDTO {
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}
+
+export class CreateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements BridgeTaskBody {
+  bridgeAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.Bridge;
+  tokenAddress: string;
+}
+
+export class UpdateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements BridgeTaskBody {
+  bridgeAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  type!: LoyaltyTaskType.Bridge;
+  tokenAddress: string;
+}

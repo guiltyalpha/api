@@ -27,6 +27,7 @@ import {
   DEXTaskBody,
   ImageUploadTaskBody,
   InviteTaskBody,
+  BridgeTaskBody,
 } from './tasks';
 import { IPagination } from '../common/common.types';
 import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
@@ -61,6 +62,7 @@ export enum LoyaltyTaskType {
   DEXLiquidityProvider = 'dexLiquidityProvider',
   ImageUpload = 'imageUpload',
   Invite = 'invite',
+  Bridge = 'allBridge',
 }
 
 enum CommonLoyaltyTaskTypeEnum {
@@ -428,4 +430,5 @@ export type LoyaltyTaskBody =
   | CustomWebhookTaskBody
   | DEXTaskBody
   | ImageUploadTaskBody
-  | InviteTaskBody;
+  | InviteTaskBody
+  | BridgeTaskBody;
