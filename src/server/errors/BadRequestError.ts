@@ -24,6 +24,8 @@ export const BadRequestErrorKeys = Object.freeze({
   PasswordCanNotBeEmpty: 'PasswordCanNotBeEmpty',
   NotValidDataProvided: 'NotValidDataProvided',
   DiscordRefreshToken: 'DiscordRefreshToken',
+  TaskWasNotFound: 'TaskWasNotFound',
+  NotValidParameter: 'NotValidParameter',
 });
 
 export const BadRequestErrorData = {
@@ -126,6 +128,14 @@ export const BadRequestErrorData = {
   DiscordRefreshToken: {
     errorCode: 1025,
     message: 'discord refresh token error',
+  },
+  TaskWasNotFound: {
+    errorCode: 1025,
+    message: 'task was not found',
+  },
+  NotValidParameter: {
+    errorCode: 1026,
+    message: 'Wrong Parameter',
   },
 };
 
