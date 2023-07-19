@@ -95,6 +95,18 @@ export const BadRequestTypes = {
     errorCode: 1024,
     message: 'not valid data provided',
   },
+  DiscordRefreshToken: {
+    errorCode: 1025,
+    message: 'discord refresh token error',
+  },
+  TaskWasNotFound: {
+    errorCode: 1025,
+    message: 'task was not found',
+  },
+  NotValidParameter: {
+    errorCode: 1026,
+    message: 'Wrong Parameter',
+  },
 };
 
 export class BadRequestError extends Error {

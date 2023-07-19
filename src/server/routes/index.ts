@@ -38,6 +38,7 @@ import { createNamespace } from 'cls-hooked';
 import { verifyAccessToken } from '../services/entry/jwt';
 import { isExcludedToValidateRoutePath } from '../services/serverRouter.service';
 import { games } from './games';
+import { checkTaskRouter } from './checkTask/checkTask';
 const session = createNamespace('cls-session');
 
 const dataDogLogger = new Logger();
@@ -133,4 +134,5 @@ api.use(loyaltyPartnerProject);
 api.use(questAdminPanel);
 api.use(task);
 api.use(games);
+api.use(checkTaskRouter);
 router.use(errorRequestHandler);
