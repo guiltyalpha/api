@@ -119,7 +119,7 @@ export class BlockchainService {
     functionName: string,
     chainId: string,
   ): Promise<IEtherscanTx[]> {
-    const { scan, apiKey } = BlockchainService.chainsWithScanMapper(chainId);
+    const { scan, apiKey } = BlockchainService.chainsWithScanMapper();
 
     const response: any = await axios
       .get(
@@ -146,20 +146,12 @@ export class BlockchainService {
   }
 
   //utils
-  static chainsWithScanMapper(chainId: string) {
-    const { ETHERSCAN_API_KEY, ARBISCAN_API_KEY } = getConfig();
-    switch (chainId) {
-      case '0xa4b1':
-        return {
-          scan: 'arbiscan',
-          apiKey: ARBISCAN_API_KEY,
-        };
-      default:
-        return {
-          scan: 'etherscan',
-          apiKey: ETHERSCAN_API_KEY,
-        };
-    }
+  static chainsWithScanMapper() {
+    const { ARBISCAN_API_KEY } = getConfig();
+    return {
+      scan: 'arbiscan',
+      apiKey: ARBISCAN_API_KEY,
+    };
   }
 }
 
