@@ -193,6 +193,13 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         scorePercentage: data.scorePercentage,
       };
+    case LoyaltyTaskType.Bridge:
+      return {
+        contractAddress: data.contractAddress,
+        description: data.description,
+        chainId: data.chainId,
+        methodAbi: data.methodAbi,
+      };
   }
 };
 
