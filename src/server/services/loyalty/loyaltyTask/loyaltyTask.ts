@@ -187,10 +187,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       };
     case LoyaltyTaskType.Bridge:
       return {
-        contractAddress: data.contractAddress,
+        bridgeAddress: data.contractAddress,
         description: data.description,
         chainId: data.chainId,
         methodAbi: typeof data.methodAbi === 'string' ? JSON.parse(data.methodAbi) : data.methodAbi,
+        tokenAddress: data.tokenAddress,
       };
   }
 };
