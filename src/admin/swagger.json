@@ -1362,7 +1362,7 @@
 					"dexLiquidityProvider",
 					"imageUpload",
 					"invite",
-					"bridge"
+					"allBridge"
 				],
 				"type": "string"
 			},
@@ -5858,7 +5858,7 @@
 			},
 			"LoyaltyTaskType.Bridge": {
 				"enum": [
-					"bridge"
+					"allBridge"
 				],
 				"type": "string"
 			},
