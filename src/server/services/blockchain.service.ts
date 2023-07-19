@@ -6,7 +6,6 @@ import { LogErrors } from '../helpers/logError.decorator';
 import { Networks } from '../types/interfaces/common/blockchain.types';
 import axios from 'axios';
 import { IEtherscanTx } from '../types/interfaces/blockchain.types';
-import { Interface } from 'ethers';
 
 interface IBaseBlockchainParams {
   wallet: string;
