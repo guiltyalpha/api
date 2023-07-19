@@ -3,6 +3,7 @@ import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { CheckTaskDto } from '../../types/dto/checkTask/checkTask.dto';
 import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
 import { isDEXLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isDEXLoyaltyTaskLiquidityProvider';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<boolean> => {
   switch (body.type) {
@@ -12,5 +13,8 @@ export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<
       return !!(await isBridgeLoyaltyTaskLiquidityProvider(body.wallet, task));
   }
 
-  throw new Error(`Task with id ${task.id} doesnt implemented for checking`);
+  throw new BadRequestError(
+    BadRequestErrorKeys.NotValidParameter,
+    `Task with id ${task.id} doesnt implemented for checking`,
+  );
 };
