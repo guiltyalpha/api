@@ -2,7 +2,7 @@ import { Interface, getAddress, AbiCoder } from 'ethers';
 import { blockchainService } from '../../../blockchain.service';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { BridgeTaskBody } from '../../../../types/interfaces/loyalty/tasks';
-import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
+import { BadRequestError, BadRequestTypes } from '../../../../errors';
 
 export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const { bridgeAddress, chainId, methodAbi, tokenAddress } = loyaltyTask.body as BridgeTaskBody;
@@ -27,9 +27,9 @@ export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyal
   });
 
   if (!tx)
-    throw new BadRequestError(
-      BadRequestErrorKeys.NotValidParameter,
-      `No transactions found for wallet: ${wallet} and contract: ${bridgeAddress}`,
-    );
+    throw new BadRequestError({
+      errorCode: BadRequestTypes.NotValidParameter.errorCode,
+      message: `No transactions found for wallet: ${wallet} and contract: ${bridgeAddress}`,
+    });
   return tx;
 };
