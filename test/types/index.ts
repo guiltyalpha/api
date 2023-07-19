@@ -28,5 +28,5 @@ export enum LoyaltyTaskType {
   CustomWebhook = 'customWebhook',
   DEXLiquidityProvider = 'dexLiquidityProvider',
   ImageUpload = 'imageUpload',
-  Bridge = 'bridge',
+  Bridge = 'allBridge',
 }
