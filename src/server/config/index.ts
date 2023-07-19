@@ -335,9 +335,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   ARBISCAN_API_KEY!: string;
-
-  @IsOptional()
-  ETHERSCAN_API_KEY!: string;
 }
 
 export const getConfig = (): ConfigDto => {
