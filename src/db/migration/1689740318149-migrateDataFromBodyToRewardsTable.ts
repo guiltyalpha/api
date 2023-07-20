@@ -7,7 +7,7 @@ export class migrateDataFromBodyToRewardsTable1689740318149 implements Migration
     await queryRunner.query(`
     INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "tokenId")
     SELECT 
-        token->>'amount' AS "amount",
+        (token->>'amount')::numeric AS "amount",
         true AS "isClaimable",
         CASE "loyalty_project"."projectType"
             WHEN 'scoreboard' THEN 'Scoreboard Reward'
@@ -15,9 +15,9 @@ export class migrateDataFromBodyToRewardsTable1689740318149 implements Migration
             WHEN 'guaranteed' THEN 'Guaranteed Reward'
             ELSE 'Unknown Reward Type'
         END AS "description",
-        reward->>'startPlace' AS "startPlace",
-        reward->>'endPlace' AS "endPlace",
-        token->'token'->>'id' AS "tokenId"
+        (reward->>'startPlace')::numeric AS "startPlace",
+        (reward->>'endPlace')::numeric AS "endPlace",
+        (token->'token'->>'id')::numeric AS "tokenId"
     FROM 
         "loyalty_project",
         jsonb_array_elements(

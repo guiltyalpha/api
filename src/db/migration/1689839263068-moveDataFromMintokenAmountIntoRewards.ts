@@ -4,9 +4,9 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
   name = 'moveDataFromMintokenAmountIntoRewards1689839263068';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`INSERT INTO "token" ("name", "symbol") VALUES ("AG", "AG");`);
-    const agToken = await queryRunner.query(`SELECT FROM "token" where name = "AG"`);
-
+    await queryRunner.query(`INSERT INTO "token" ("name", "symbol") VALUES ('AG', 'AG');`);
+    const tokens = await queryRunner.query(`SELECT * FROM "token" where name = 'AG'`);
+    const agToken = tokens[0];
     await queryRunner.query(`
         INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "tokenId")
         SELECT 
@@ -102,8 +102,8 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const agToken = await queryRunner.query(`SELECT FROM "token" where name = "AG"`);
+    const agToken = await queryRunner.query(`SELECT FROM "token" where name = 'AG'`);
     await queryRunner.query(`DELETE FROM "rewards" where "tokenId" = ${agToken.id}`);
-    await queryRunner.query(`DELETE FROM "token" where name = "AG"`);
+    await queryRunner.query(`DELETE FROM "token" where name = 'AG'`);
   }
 }
