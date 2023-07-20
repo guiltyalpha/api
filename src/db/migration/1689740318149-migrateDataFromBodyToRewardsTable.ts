@@ -5,7 +5,7 @@ export class migrateDataFromBodyToRewardsTable1689740318149 implements Migration
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
-    INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "tokenId")
+    INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
     SELECT 
         (token->>'amount')::numeric AS "amount",
         true AS "isClaimable",
@@ -17,6 +17,7 @@ export class migrateDataFromBodyToRewardsTable1689740318149 implements Migration
         END AS "description",
         (reward->>'startPlace')::numeric AS "startPlace",
         (reward->>'endPlace')::numeric AS "endPlace",
+        "loyalty_project"."id" AS "loyaltyProjectId",
         (token->'token'->>'id')::numeric AS "tokenId"
     FROM 
         "loyalty_project",
