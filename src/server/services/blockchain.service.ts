@@ -4,6 +4,8 @@ import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
 import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
 import { Networks } from '../types/interfaces/common/blockchain.types';
+import axios from 'axios';
+import { IEtherscanTx } from '../types/interfaces/blockchain.types';
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -112,6 +114,21 @@ export class BlockchainService {
       });
     }
   }
+  async getTransactionsOfContractByMethodABI(
+    contractAddress: string,
+    functionName: string,
+    chainId: string,
+  ): Promise<IEtherscanTx[]> {
+    const { scan, apiKey } = BlockchainService.chainsWithScanMapper();
+
+    const response: any = await axios
+      .get(
+        `https://api.${scan}.io/api?module=account&action=txlist&address=${contractAddress}&sort=asc&apikey=${apiKey}`,
+      )
+      .then((res) => res.data);
+
+    return response.result.filter((tx: IEtherscanTx) => tx.functionName.includes(functionName));
+  }
 
   @LogErrors(log)
   private async getERC20TokensInWallet({ wallet, chainId }: IBaseBlockchainParams) {
@@ -126,6 +143,15 @@ export class BlockchainService {
   @LogErrors(log)
   private fixNumber(number: string | number, decimals = 18 as number): number {
     return +number / Math.pow(10, decimals);
+  }
+
+  //utils
+  static chainsWithScanMapper() {
+    const { ARBISCAN_API_KEY } = getConfig();
+    return {
+      scan: 'arbiscan',
+      apiKey: ARBISCAN_API_KEY,
+    };
   }
 }
 

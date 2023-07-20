@@ -200,7 +200,15 @@ export interface DEXTaskBody {
   contractAddress: string;
   description: string;
   chainId: Networks;
-  methodAbi: string[];
+  methodAbi: any[];
+}
+
+export interface BridgeTaskBody {
+  bridgeAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  tokenAddress: string;
 }
 
 export interface ImageUploadTaskBody {
