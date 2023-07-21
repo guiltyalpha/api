@@ -2,7 +2,7 @@ import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
-import { twitterApiService } from '../../../services/apis/twitterApiService';
+// import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { InviteTaskBody } from '../../../types/interfaces/loyalty/tasks';
@@ -220,13 +220,13 @@ export const createLoyaltyTask = async (
     return updateLoyaltyTask(oldTask.id, createTaskDto);
   }
 
-  if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
-    createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
-  }
+  // if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
+  //   createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
+  // }
 
-  if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
-    createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
-  }
+  // if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
+  //   createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
+  // }
 
   if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
     const partnerLoyaltyProject = await loyaltyProjectModel.getById(createTaskDto.partnerTask.projectId);
@@ -263,17 +263,17 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new Error('Task does not exist');
 
-  if (
-    updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
-    !updateTaskDto.mentionUserId &&
-    updateTaskDto.mentionUserName
-  ) {
-    updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.mentionUserName);
-  }
+  // if (
+  //   updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
+  //   !updateTaskDto.mentionUserId &&
+  //   updateTaskDto.mentionUserName
+  // ) {
+  //   updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.mentionUserName);
+  // }
 
-  if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
-    updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
-  }
+  // if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
+  //   updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
+  // }
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
     throw new Error(`body doesn't have required fields with this type`);
 
