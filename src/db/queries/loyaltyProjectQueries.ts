@@ -428,16 +428,11 @@ export const GET_LOYALTY_PROJECT = `
 									WHEN ((NOT tp IS NULL) AND (NOT tp."json" IS NULL)) THEN
 										(
 											CASE
-												WHEN ((tp."json" -> -1 ->> 'status')::varchar = 'completed') THEN
+												WHEN (jsonb_array_length(tp."json") > 0) THEN
 													jsonb_build_object(
 														'answer', (tp."json" -> -1 ->> 'answer')::varchar,
 														'completedAt', tp."completedAt",
 														'description', lt."body" ->> 'description'
-													)
-												WHEN (jsonb_array_length(tp."json") > 0) THEN
-													jsonb_build_object(
-														'description', lt."body" ->> 'description',
-														'answer', '-'
 													)
 												ELSE jsonb_build_object('description', lt."body" ->> 'description')
 											END
@@ -1045,16 +1040,11 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								WHEN ((NOT tp IS NULL) AND (NOT tp."json" IS NULL)) THEN
 									(
 										CASE
-											WHEN ((tp."json" -> -1 ->> 'status')::varchar = 'completed') THEN
+											WHEN (jsonb_array_length(tp."json") > 0) THEN
 												jsonb_build_object(
 													'answer', (tp."json" -> -1 ->> 'answer')::varchar,
 													'completedAt', tp."completedAt",
 													'description', COALESCE(ltd."description", lt."body" ->> 'description')
-												)
-											WHEN (jsonb_array_length(tp."json") > 0) THEN
-												jsonb_build_object(
-													'description', COALESCE(ltd."description", lt."body" ->> 'description'),
-													'answer', '-'
 												)
 											ELSE jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
 										END
