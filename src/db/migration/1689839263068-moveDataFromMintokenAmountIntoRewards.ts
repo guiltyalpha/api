@@ -16,7 +16,7 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
                 WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
                 WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
-            END * 0.1 -- Moved the closing parenthesis after "* 0.1"
+            END * 0.1
         AS numeric) AS "amount",
             true AS "isClaimable",
             '1st place' AS "description",
@@ -37,7 +37,7 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
                 WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
                 WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
-            END * 0.08 -- Moved the closing parenthesis after "* 0.1"
+            END * 0.08
         AS numeric) AS "amount",
             true AS "isClaimable",
             '2nd place' AS "description",
@@ -58,7 +58,7 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
                 WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
                 WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
-            END * 0.05 -- Moved the closing parenthesis after "* 0.1"
+            END * 0.05
         AS numeric) AS "amount",
             true AS "isClaimable",
             '3rd place' AS "description",
@@ -79,7 +79,7 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
                 WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
                 WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
-            END * 0.03571428571 -- Moved the closing parenthesis after "* 0.1"
+            END * 0.03571428571
         AS numeric) AS "amount",
             true AS "isClaimable",
             '4-10 places' AS "description",
@@ -100,7 +100,7 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
                 WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
                 WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
-            END *0.02 -- Moved the closing parenthesis after "* 0.1"
+            END *0.02
         AS numeric) AS "amount",
             true AS "isClaimable",
             '11-20 places' AS "description",
@@ -121,7 +121,7 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
                 WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
                 WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
-            END * 0.00666666666 -- Moved the closing parenthesis after "* 0.1"
+            END * 0.00666666666
         AS numeric) AS "amount",
             true AS "isClaimable",
             '21-50 places' AS "description",
@@ -142,7 +142,7 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
                 WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
                 WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
-            END * 0.0024 -- Moved the closing parenthesis after "* 0.1"
+            END * 0.0024
         AS numeric) AS "amount",
             true AS "isClaimable",
             '51-100 places' AS "description",
