@@ -570,7 +570,7 @@ export const GET_LOYALTY_PROJECT = `
 										lt."body"
 									ELSE lt."body" || jsonb_build_object(
 										'wallet', tp."json" ->> 'wallet',
-										'amount', (tp."json" ->> 'amount')::int
+										'amount', (tp."json" ->> 'amount')::numeric
 									)
 								END
 							)
@@ -1189,7 +1189,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	                                )
 								ELSE lt."body" || jsonb_build_object(
 									'wallet', tp."json" ->> 'wallet',
-									'amount', (tp."json" ->> 'amount')::int
+									'amount', (tp."json" ->> 'amount')::numeric
 								) || jsonb_build_object(
 	                                    'description', COALESCE(ltd."description", lt."body" ->> 'description')
 	                                )
