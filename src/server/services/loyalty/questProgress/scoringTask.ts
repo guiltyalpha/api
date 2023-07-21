@@ -1,5 +1,4 @@
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
 import { getAdditionalProgramEnd } from '../loyaltyTask/unlimitedFeature';
 import { taskProgressModel, walletUserModel } from '../../../../db/models';
 import { blockchainService } from '../../blockchain.service';
@@ -17,6 +16,8 @@ import { ImageMimeType } from '../../../types/interfaces/image';
 import { saveImage } from '../../image';
 import { customAlphabet } from 'nanoid';
 import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
+import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
 
 export const scoringTask = async (
   investorId: number,
@@ -54,6 +55,8 @@ export const scoringTask = async (
       return scoringImageUploadTask(investorId, loyaltyTask, requestBody);
     case LoyaltyTaskType.Invite:
       return scoringInviteTask(investorId, loyaltyTask);
+    case LoyaltyTaskType.Bridge:
+      return scoringBridgeLiquidityProviderTasks(investorId, loyaltyTask);
     default:
       return scoringQuestTask(investorId, loyaltyTask);
   }
@@ -308,4 +311,24 @@ const scoringInviteTask = async (investorId: number, loyaltyTask: LoyaltyTask) =
     scorePercentage: body.scorePercentage,
   });
   return taskProgress;
+};
+
+const scoringBridgeLiquidityProviderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
+  const transaction = await isBridgeLoyaltyTaskLiquidityProvider(wallet!.address, loyaltyTask);
+
+  const onChainTask = new TaskProgress();
+  onChainTask.loyaltyTaskId = loyaltyTask.id;
+  onChainTask.investorId = investorId;
+  onChainTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
+  onChainTask.earnedPoints = loyaltyTask.points;
+  onChainTask.json = {
+    wallet: wallet?.address as string,
+    amount: transaction ? 1 : 0,
+    transaction: transaction?.hash,
+  } as OnChainTaskProgressBody;
+  onChainTask.completedAt = new Date();
+
+  await taskProgressModel.save([onChainTask]);
+  return onChainTask;
 };

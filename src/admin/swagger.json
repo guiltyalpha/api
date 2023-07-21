@@ -1361,7 +1361,8 @@
 					"customWebhook",
 					"dexLiquidityProvider",
 					"imageUpload",
-					"invite"
+					"invite",
+					"allBridge"
 				],
 				"type": "string"
 			},
@@ -2546,11 +2547,16 @@
 							"format": "double"
 						},
 						"type": "array"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"inviteCode",
-					"invitedInvestorIds"
+					"invitedInvestorIds",
+					"scorePercentage"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5838,6 +5844,70 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.Bridge": {
+				"enum": [
+					"allBridge"
+				],
+				"type": "string"
+			},
+			"CreateBridgeTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"bridgeAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {},
+						"type": "array"
+					},
+					"tokenAddress": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"bridgeAddress",
+					"description",
+					"chainId",
+					"methodAbi",
+					"tokenAddress",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -5926,6 +5996,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateInviteTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateBridgeTaskDTO"
 					}
 				]
 			},
@@ -7396,6 +7469,64 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateBridgeTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"bridgeAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {},
+						"type": "array"
+					},
+					"tokenAddress": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"bridgeAddress",
+					"description",
+					"chainId",
+					"methodAbi",
+					"tokenAddress",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -7484,6 +7615,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/UpdateInviteTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/UpdateBridgeTaskDTO"
 					}
 				]
 			},
@@ -10727,6 +10861,62 @@
 														"type": "number",
 														"format": "double"
 													},
+													"tokenAddress": {
+														"type": "string"
+													},
+													"methodAbi": {
+														"items": {},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"description": {
+														"type": "string"
+													},
+													"bridgeAddress": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"tokenAddress",
+													"methodAbi",
+													"chainId",
+													"description",
+													"bridgeAddress"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"description": {
 														"type": "string"
 													},
@@ -12079,6 +12269,62 @@
 												"chainId",
 												"description",
 												"contractAddress"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"tokenAddress": {
+													"type": "string"
+												},
+												"methodAbi": {
+													"items": {},
+													"type": "array"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"description": {
+													"type": "string"
+												},
+												"bridgeAddress": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"tokenAddress",
+												"methodAbi",
+												"chainId",
+												"description",
+												"bridgeAddress"
 											],
 											"type": "object"
 										},

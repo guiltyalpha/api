@@ -330,6 +330,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   SCRAPERAPI_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ARBISCAN_API_KEY!: string;
 }
 
 export const getConfig = (): ConfigDto => {

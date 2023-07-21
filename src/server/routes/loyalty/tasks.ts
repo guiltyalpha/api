@@ -9,6 +9,10 @@ import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardin
 const { APP_SECRET } = getConfig();
 import { Logger } from '../../helpers/dataDogLogger';
 import { fileUpload } from '../../middlewares/fileUpload';
+import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
+import { BadRequestError, BadRequestTypes } from '../../errors';
+import { CheckTaskDto } from '../../types/dto/checkTask/checkTask.dto';
+import { checkTask } from '../../services/checkTask/checkTask.service';
 const dataDogLogger = new Logger();
 
 export const loyaltyTasks = Router();
@@ -45,6 +49,26 @@ loyaltyTasks.post(
     }
   },
 );
+
+loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/checkTask', async (req, res, next) => {
+  const task = await loyaltyTaskModel.getByLoyaltyTaskId(+req.params.loyaltyTaskId);
+
+  if (!task)
+    throw new BadRequestError({
+      errorCode: BadRequestTypes.TaskWasNotFound.errorCode,
+      message: `Task with id ${req.params.loyaltyTaskId} was not found`,
+    });
+  try {
+    const body = req.body as CheckTaskDto;
+    const result = await checkTask(task, body);
+    res.send({
+      status: 200,
+      result,
+    });
+  } catch (e) {
+    next(e);
+  }
+});
 
 loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req, res, next) => {
   try {
