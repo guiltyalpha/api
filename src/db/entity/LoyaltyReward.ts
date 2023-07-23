@@ -4,7 +4,7 @@ import { LoyaltyProject } from './LoyaltyProject';
 import { Token } from './Token';
 
 @Entity()
-export class Rewards {
+export class LoyaltyReward {
   @PrimaryGeneratedColumn()
   id!: number;
 
