@@ -306,12 +306,12 @@ quest.post('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res
       loyaltyProjectLinkTitle: projectLinkTitle,
     });
 
-    await createLoyaltyRewad(loyaltyProject.linkTitle, rewards[0]);
+    for (const reward of rewards) {
+      await createLoyaltyRewad(loyaltyProject.linkTitle, reward);
+    }
 
-    const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
-
-    dataDogLogger.info(req, { newLoyaltyProject });
-    res.send(newLoyaltyProject);
+    dataDogLogger.info(req, { loyaltyProject });
+    res.send({ success: true });
   } catch (error) {
     next(error);
   }
