@@ -5,6 +5,13 @@ class LoyaltyRewardModel {
   create(loyaltyReward) {
     return getRepository(LoyaltyReward).save(loyaltyReward);
   }
+
+  getAll() {
+    return getRepository(LoyaltyReward)
+      .createQueryBuilder('loyaltyReward')
+      .leftJoinAndSelect('loyaltyReward.token', 'token')
+      .getMany();
+  }
 }
 
 export const loyaltyRewardModel = new LoyaltyRewardModel();
