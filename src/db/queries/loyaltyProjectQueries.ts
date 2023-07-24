@@ -1,83 +1,38 @@
 export const COMPILE_REWARDS = `
-	WITH "projectRewards" AS (
-    	SELECT
-    		lp."id" AS "loyaltyProjectId",
-    		lp."projectType" AS "projectType",
-    		(CASE
-    			WHEN lp."projectType"=$7 THEN lp."body" -> 'scoreboardRewards' -> 'rewards'
-				WHEN lp."projectType"=$8 THEN lp."body" -> 'luckyDrawRewards' -> 'rewards'
-    		 	ELSE lp."body" -> 'guaranteedRewards' -> 'rewards'
-    		 END) AS "rewards",
-    		(CASE
-    			WHEN lp."projectType"=$7 THEN (lp."body" -> 'scoreboardRewards' -> 'minTokenAmount')::int
-				WHEN lp."projectType"=$8 THEN (lp."body" -> 'luckyDrawRewards' -> 'minTokenAmount')::int
-    		 	ELSE (lp."body" -> 'guaranteedRewards' -> 'minTokenAmount')::int
-    		 END) AS "minTokenAmount",
-    		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount"
-    	FROM "loyalty_project" AS lp
-    ),
-    "rewards" AS (
-    	SELECT
-    		"projectRewards"."loyaltyProjectId" AS "loyaltyProjectId",
-    		jsonb_array_elements("projectRewards"."rewards") AS "reward"
-    	FROM "projectRewards"
-    ),
-    "projectTokens" AS (
-    	SELECT
-    		"rewards"."loyaltyProjectId" AS "loyaltyProjectId",
-    		("rewards"."reward" -> 'startPlace')::int AS "startPlace",
-    		("rewards"."reward" -> 'endPlace')::int AS "endPlace",
-    		"rewards"."reward" -> 'tokens' AS "tokens"
-    	FROM "rewards"
-    ),
-    "tokens" AS (
-    	SELECT
-    		"projectTokens"."loyaltyProjectId" AS "loyaltyProjectId",
-    		"projectTokens"."startPlace" AS "startPlace",
-    		"projectTokens"."endPlace" AS "endPlace",
-    		jsonb_array_elements("projectTokens"."tokens") AS "token"
-    	FROM "projectTokens"
-    ),
-    "resultTokens" AS (
-    	(SELECT 
-    		"tokens"."loyaltyProjectId" AS "loyaltyProjectId",
-    		("tokens"."token" -> 'token' ->> 'symbol')::varchar AS "symbol",
-    		("tokens"."token" -> 'token' ->> 'logo')::varchar AS "logo",
-    		(CASE
-    			WHEN "projectRewards"."projectType"=$7 THEN SUM(("tokens"."token" -> 'amount')::int * ("tokens"."endPlace" - "tokens"."startPlace" + 1))
-				WHEN "projectRewards"."projectType"=$8 THEN SUM(("tokens"."token" -> 'amount')::int * "projectRewards"."eligibleUsersCount")
-    		 	ELSE SUM(("tokens"."token" -> 'amount')::int)
-    		 END) AS "amount"
-    	FROM "tokens"
-    		LEFT JOIN "projectRewards" ON "projectRewards"."loyaltyProjectId" = "tokens"."loyaltyProjectId"
-    	GROUP BY "tokens"."loyaltyProjectId", "symbol", "logo", "projectRewards"."projectType")
-    	UNION ALL
-    	(SELECT 
-    		"projectRewards"."loyaltyProjectId" AS "loyaltyProjectId",
-    		'AQ' AS "symbol",
-    		NULL AS "logo",
-    	 	(CASE
-    			WHEN "projectRewards"."projectType"=$7 THEN "projectRewards"."minTokenAmount"
-				WHEN "projectRewards"."projectType"=$8 THEN "projectRewards"."minTokenAmount" * "projectRewards"."eligibleUsersCount"
-    		 	ELSE "projectRewards"."minTokenAmount"
-    		 END) AS "amount"
-    	FROM "projectRewards" 
-    	WHERE "projectRewards"."minTokenAmount">0)
-    ),
-    "resultRewards" AS (
-    	SELECT
-    		"resultTokens"."loyaltyProjectId" AS "loyaltyProjectId",
-    		jsonb_agg(
-    			jsonb_build_object(
-    				'symbol', "resultTokens"."symbol",
-    				'logo', "resultTokens"."logo",
-    				'amount', "resultTokens"."amount"
-    			)
-    		) AS "rewards"
-    	FROM "resultTokens"
-    	WHERE "resultTokens"."amount">0
-    	GROUP BY "resultTokens"."loyaltyProjectId"
-    )
+	WITH "resultTokens" AS (
+		SELECT
+			lr."loyaltyProjectId" AS "loyaltyProjectId",
+			t."symbol" AS "symbol",
+			t."logo" AS "logo",
+			(CASE
+	 			WHEN lp."projectType"=$7 THEN SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
+				WHEN lp."projectType"=$8 THEN SUM(lr."amount" * lp."eligibleUsersCount")
+	   	 		ELSE SUM(lr."amount")
+			 END) AS "amount"
+		FROM "loyalty_reward" AS lr
+			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
+		GROUP BY 
+			lr."loyaltyProjectId", 
+			lr."tokenId",
+			t."symbol",
+			t."logo",
+			lp."projectType"
+	),
+	"resultRewards" AS (
+		SELECT
+	    	"resultTokens"."loyaltyProjectId" AS "loyaltyProjectId",
+	    	jsonb_agg(
+	   			jsonb_build_object(
+	   				'symbol', "resultTokens"."symbol",
+	   				'logo', "resultTokens"."logo",
+	   				'amount', "resultTokens"."amount"
+	   			)
+	   		) AS "rewards"
+	   	FROM "resultTokens"
+	   	WHERE "resultTokens"."amount">0
+	   	GROUP BY "resultTokens"."loyaltyProjectId"
+	)
 `;
 
 export const GET_LOYALTY_PROJECTS = `
@@ -110,23 +65,9 @@ export const GET_LOYALTY_PROJECTS = `
     		lp."endAt" AS "endAt",
     		COALESCE(lp."title", lp."projectName") AS "title",
     		(
-    			CASE
-    				WHEN (lp."projectType"=$7) THEN 
-    					jsonb_build_object(
-    						'whitelisting', lp."body"->'scoreboardRewards'->'rewards'@>'[{"whitelisting": true}]',
-    						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-    						)
-					WHEN (lp."projectType"=$8) THEN
-						jsonb_build_object(
-    						'whitelisting', lp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]',
-    						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-    					)
-    				ELSE 
-    					jsonb_build_object(
-    						'whitelisting', lp."body"->'guaranteedRewards'->'rewards'@>'[{"whitelisting": true}]',
-    						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-    					)
-    			END
+				jsonb_build_object(
+    				'tokens', COALESCE(rr."rewards", '[]'::jsonb)
+    			)
     		) AS "rewards",
     		lp."linkTitle" AS "linkTitle",
     		lp."projectType" AS "projectType",
@@ -227,7 +168,7 @@ export const filterByNewest = (minDate: string) => `
     (rlp."startAt" > '${minDate}')
 `;
 
-export const FILTER_BY_WHITELiST = `
+export const FILTER_BY_WHITELIST = `
     (
         CASE
             WHEN (rlp."projectType"=$7) THEN
@@ -698,7 +639,7 @@ export const GET_LOYALTY_PROJECT = `
 							)
 						WHEN ((NOT lt."endAt" IS NULL) AND (NOW() > lt."endAt")) THEN
 							$4
-						WHEN ((lt."type" = $28 OR lt."type" = $19) AND (NOT tp IS NULL)) THEN
+						WHEN ((lt."type" = $27 OR lt."type" = $19) AND (NOT tp IS NULL)) THEN
 							$20
 						ELSE $3
 					END
@@ -736,80 +677,39 @@ export const GET_LOYALTY_PROJECT = `
 			WHERE lp."linkTitle"=$1
 			GROUP BY lp."id"
 		),
-		"projectRewards" AS (
-			SELECT
-		   		lp."id" AS "loyaltyProjectId",
-		   		lp."projectType" AS "projectType",
-		   		(CASE
-		   			WHEN lp."projectType"=$22 THEN lp."body" -> 'scoreboardRewards' -> 'rewards'
-					WHEN lp."projectType"=$23 THEN lp."body" -> 'luckyDrawRewards' -> 'rewards'
-		   		 	ELSE lp."body" -> 'guaranteedRewards' -> 'rewards'
-		   		 END) AS "rewards",
-		   		(CASE
-		   			WHEN lp."projectType"=$22 THEN (lp."body" -> 'scoreboardRewards' -> 'minTokenAmount')::int
-					WHEN lp."projectType"=$23 THEN (lp."body" -> 'luckyDrawRewards' -> 'minTokenAmount')::int
-		   		 	ELSE (lp."body" -> 'guaranteedRewards' -> 'minTokenAmount')::int
-		   		 END) AS "minTokenAmount",
-		   		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount"
-		   	FROM "loyalty_project" AS lp
-			WHERE lp."linkTitle"=$1
-		),
-		"rewards" AS (
-		   	SELECT
-		   		"projectRewards"."loyaltyProjectId" AS "loyaltyProjectId",
-		   		jsonb_array_elements("projectRewards"."rewards") AS "reward"
-		   	FROM "projectRewards"
-		),
-		"projectTokens" AS (
-		   	SELECT
-		   		"rewards"."loyaltyProjectId" AS "loyaltyProjectId",
-		   		("rewards"."reward" -> 'startPlace')::int AS "startPlace",
-		   		("rewards"."reward" -> 'endPlace')::int AS "endPlace",
-		   		"rewards"."reward" -> 'tokens' AS "tokens"
-		   	FROM "rewards"
-		),
-		"tokens" AS (
-		   	SELECT
-		   		"projectTokens"."loyaltyProjectId" AS "loyaltyProjectId",
-		   		"projectTokens"."startPlace" AS "startPlace",
-		   		"projectTokens"."endPlace" AS "endPlace",
-		   		jsonb_array_elements("projectTokens"."tokens") AS "token"
-		   	FROM "projectTokens"
-		),
 		"resultTokens" AS (
-		   	(SELECT 
-		   		"tokens"."loyaltyProjectId" AS "loyaltyProjectId",
-		   		("tokens"."token" -> 'token' ->> 'symbol')::varchar AS "symbol",
-		   		("tokens"."token" -> 'token' ->> 'logo')::varchar AS "logo",
-		   		(CASE
-		   			WHEN "projectRewards"."projectType"=$22 THEN SUM(("tokens"."token" -> 'amount')::int * ("tokens"."endPlace" - "tokens"."startPlace" + 1))
-		   		 	ELSE SUM(("tokens"."token" -> 'amount')::int)
-		   		 END) AS "amount"
-		   	FROM "tokens"
-		   		LEFT JOIN "projectRewards" ON "projectRewards"."loyaltyProjectId" = "tokens"."loyaltyProjectId"
-		   	GROUP BY "tokens"."loyaltyProjectId", "symbol", "logo", "projectRewards"."projectType")
-		   	UNION ALL
-		   	(SELECT 
-		   		"projectRewards"."loyaltyProjectId" AS "loyaltyProjectId",
-		   		'AQ' AS "symbol",
-		   		NULL AS "logo",
-		   	 	"projectRewards"."minTokenAmount" AS "amount"
-		   	FROM "projectRewards" 
-		   	WHERE "projectRewards"."minTokenAmount">0)
+		   	SELECT
+				lr."loyaltyProjectId" AS "loyaltyProjectId",
+				t."symbol" AS "symbol",
+				t."logo" AS "logo",
+				(CASE
+		 			WHEN lp."projectType"=$22 THEN SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
+		   	 		ELSE SUM(lr."amount")
+				 END) AS "amount"
+			FROM "loyalty_reward" AS lr
+				LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+				LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
+			WHERE lp."linkTitle"=$1
+			GROUP BY 
+				lr."loyaltyProjectId", 
+				lr."tokenId",
+				t."symbol",
+				t."logo",
+				lp."projectType"
 		),
 		"resultRewards" AS (
 		   	SELECT
-		   		"resultTokens"."loyaltyProjectId" AS "loyaltyProjectId",
-		   		jsonb_agg(
-		   			jsonb_build_object(
-		   				'symbol', "resultTokens"."symbol",
-		   				'logo', "resultTokens"."logo",
-		   				'amount', "resultTokens"."amount"
-		   			)
-		   		) AS "rewards"
-		   	FROM "resultTokens"
-		   	WHERE "resultTokens"."amount">0
-		   	GROUP BY "resultTokens"."loyaltyProjectId"
+    			"resultTokens"."loyaltyProjectId" AS "loyaltyProjectId",
+    			jsonb_agg(
+   					jsonb_build_object(
+   						'symbol', "resultTokens"."symbol",
+   						'logo', "resultTokens"."logo",
+   						'amount', "resultTokens"."amount"
+   					)
+   				) AS "rewards"
+   			FROM "resultTokens"
+   			WHERE "resultTokens"."amount">0
+   			GROUP BY "resultTokens"."loyaltyProjectId"
 		),
 		"resultLoyaltyProject" AS (
 		   	SELECT 
@@ -825,16 +725,16 @@ export const GET_LOYALTY_PROJECT = `
 		    	) AS "partnerProjects",
 		    	(
 		   		 CASE
-		   	    	WHEN lp."startAt" IS NULL OR lp."startAt" > NOW() THEN $24
-		   		    WHEN lp."endAt" <= NOW() THEN $25
-					WHEN NULL::integer IS NULL THEN $27
+		   	    	WHEN lp."startAt" IS NULL OR lp."startAt" > NOW() THEN $23
+		   		    WHEN lp."endAt" <= NOW() THEN $24
+					WHEN NULL::integer IS NULL THEN $26
 		   		    WHEN EXISTS (
 		   			      SELECT 1
 		   	    		  FROM "task_progress"
 		   			      WHERE "task_progress"."loyaltyProjectId" = lp."id"
 		   	    		    AND "task_progress"."investorId" = $2
-		   			    ) THEN $26
-		   	    	ELSE $27
+		   			    ) THEN $25
+		   	    	ELSE $26
 		   		  END
 		   		) AS "status",
 		   		lp."startAt" AS "startAt",
@@ -843,23 +743,9 @@ export const GET_LOYALTY_PROJECT = `
 				lp."claimingEndAt" AS "claimingEndAt",
 		   		COALESCE(lp."title", lp."projectName") AS "title",
 		   		(
-		   			CASE
-		   				WHEN (lp."projectType"=$22) THEN 
-		   					jsonb_build_object(
-		   						'whitelisting', lp."body"->'scoreboardRewards'->'rewards'@>'[{"whitelisting": true}]',
-		   						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-		   						)
-						WHEN (lp."projectType"=$23) THEN
-							jsonb_build_object(
-		   						'whitelisting', lp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]',
-		   						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-		   					)
-		   				ELSE 
-		   					jsonb_build_object(
-		   						'whitelisting', lp."body"->'guaranteedRewards'->'rewards'@>'[{"whitelisting": true}]',
-		   						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-		   					)
-		   			END
+					jsonb_build_object(
+						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
+		   			)
 		   		) AS "rewards",
 		   		lp."linkTitle" AS "linkTitle",
 		   		lp."projectType" AS "projectType",
@@ -1014,12 +900,12 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	        lzod."body" AS "onboardingDescription"
 		FROM "loyalty_project" AS lp
 			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
-			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$29
-	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$29
-	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$29
-	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$29
-	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$29
-	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$29
+			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$28
+	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$28
+	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$28
+	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$28
+	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$28
+	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$28
 		WHERE lp."linkTitle"=$1
 	),
 	"tasksData" AS (	
@@ -1351,7 +1237,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 						)
 					WHEN ((NOT lt."endAt" IS NULL) AND (NOW() > lt."endAt")) THEN
 						$4
-					WHEN ((lt."type" = $28 OR lt."type" = $19) AND (NOT tp IS NULL)) THEN
+					WHEN ((lt."type" = $27 OR lt."type" = $19) AND (NOT tp IS NULL)) THEN
 						$20
 					ELSE $3
 				END
@@ -1390,80 +1276,39 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 		WHERE lp."linkTitle"=$1
 		GROUP BY lp."id"
 	),
-	"projectRewards" AS (
-		SELECT
-	   		lp."id" AS "loyaltyProjectId",
-	   		lp."projectType" AS "projectType",
-	   		(CASE
-	   			WHEN lp."projectType"=$22 THEN lp."body" -> 'scoreboardRewards' -> 'rewards'
-				WHEN lp."projectType"=$23 THEN lp."body" -> 'luckyDrawRewards' -> 'rewards'
-	   		 	ELSE lp."body" -> 'guaranteedRewards' -> 'rewards'
-	   		 END) AS "rewards",
-	   		(CASE
-	   			WHEN lp."projectType"=$22 THEN (lp."body" -> 'scoreboardRewards' -> 'minTokenAmount')::int
-				WHEN lp."projectType"=$23 THEN (lp."body" -> 'luckyDrawRewards' -> 'minTokenAmount')::int
-	   		 	ELSE (lp."body" -> 'guaranteedRewards' -> 'minTokenAmount')::int
-	   		 END) AS "minTokenAmount",
-	   		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount"
-	   	FROM "loyalty_project" AS lp
-		WHERE lp."linkTitle"=$1
-	),
-	"rewards" AS (
-	   	SELECT
-	   		"projectRewards"."loyaltyProjectId" AS "loyaltyProjectId",
-	   		jsonb_array_elements("projectRewards"."rewards") AS "reward"
-	   	FROM "projectRewards"
-	),
-	"projectTokens" AS (
-	   	SELECT
-	   		"rewards"."loyaltyProjectId" AS "loyaltyProjectId",
-	   		("rewards"."reward" -> 'startPlace')::int AS "startPlace",
-	   		("rewards"."reward" -> 'endPlace')::int AS "endPlace",
-	   		"rewards"."reward" -> 'tokens' AS "tokens"
-	   	FROM "rewards"
-	),
-	"tokens" AS (
-	   	SELECT
-	   		"projectTokens"."loyaltyProjectId" AS "loyaltyProjectId",
-	   		"projectTokens"."startPlace" AS "startPlace",
-	   		"projectTokens"."endPlace" AS "endPlace",
-	   		jsonb_array_elements("projectTokens"."tokens") AS "token"
-	   	FROM "projectTokens"
-	),
 	"resultTokens" AS (
-	   	(SELECT 
-	   		"tokens"."loyaltyProjectId" AS "loyaltyProjectId",
-	   		("tokens"."token" -> 'token' ->> 'symbol')::varchar AS "symbol",
-	   		("tokens"."token" -> 'token' ->> 'logo')::varchar AS "logo",
-	   		(CASE
-	   			WHEN "projectRewards"."projectType"=$22 THEN SUM(("tokens"."token" -> 'amount')::int * ("tokens"."endPlace" - "tokens"."startPlace" + 1))
-	   		 	ELSE SUM(("tokens"."token" -> 'amount')::int)
-	   		 END) AS "amount"
-	   	FROM "tokens"
-	   		LEFT JOIN "projectRewards" ON "projectRewards"."loyaltyProjectId" = "tokens"."loyaltyProjectId"
-	   	GROUP BY "tokens"."loyaltyProjectId", "symbol", "logo", "projectRewards"."projectType")
-	   	UNION ALL
-	   	(SELECT 
-	   		"projectRewards"."loyaltyProjectId" AS "loyaltyProjectId",
-	   		'AQ' AS "symbol",
-	   		NULL AS "logo",
-	   	 	"projectRewards"."minTokenAmount" AS "amount"
-	   	FROM "projectRewards" 
-	   	WHERE "projectRewards"."minTokenAmount">0)
+	   	SELECT
+			lr."loyaltyProjectId" AS "loyaltyProjectId",
+			t."symbol" AS "symbol",
+			t."logo" AS "logo",
+			(CASE
+	 			WHEN lp."projectType"=$22 THEN SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
+	   	 		ELSE SUM(lr."amount")
+			 END) AS "amount"
+		FROM "loyalty_reward" AS lr
+			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
+		WHERE lp."linkTitle"=$1
+		GROUP BY 
+			lr."loyaltyProjectId", 
+			lr."tokenId",
+			t."symbol",
+			t."logo",
+			lp."projectType"
 	),
 	"resultRewards" AS (
 	   	SELECT
-	   		"resultTokens"."loyaltyProjectId" AS "loyaltyProjectId",
-	   		jsonb_agg(
-	   			jsonb_build_object(
-	   				'symbol', "resultTokens"."symbol",
-	   				'logo', "resultTokens"."logo",
-	   				'amount', "resultTokens"."amount"
-	   			)
-	   		) AS "rewards"
-	   	FROM "resultTokens"
-	   	WHERE "resultTokens"."amount">0
-	   	GROUP BY "resultTokens"."loyaltyProjectId"
+    		"resultTokens"."loyaltyProjectId" AS "loyaltyProjectId",
+    		jsonb_agg(
+   				jsonb_build_object(
+   					'symbol', "resultTokens"."symbol",
+   					'logo', "resultTokens"."logo",
+   					'amount', "resultTokens"."amount"
+   				)
+   			) AS "rewards"
+   		FROM "resultTokens"
+   		WHERE "resultTokens"."amount">0
+   		GROUP BY "resultTokens"."loyaltyProjectId"
 	),
 	"resultLoyaltyProject" AS (
 	   	SELECT 
@@ -1478,16 +1323,16 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	    	) AS "partnerProjects",
 	    	(
 	   		 CASE
-	   	    	WHEN lp."startAt" IS NULL OR lp."startAt" > NOW() THEN $24
-	   		    WHEN lp."endAt" <= NOW() THEN $25
-				WHEN NULL::integer IS NULL THEN $27
+	   	    	WHEN lp."startAt" IS NULL OR lp."startAt" > NOW() THEN $23
+	   		    WHEN lp."endAt" <= NOW() THEN $24
+				WHEN NULL::integer IS NULL THEN $26
 	   		    WHEN EXISTS (
 	   			      SELECT 1
 	   	    		  FROM "task_progress"
 	   			      WHERE "task_progress"."loyaltyProjectId" = lp."id"
 	   	    		    AND "task_progress"."investorId" = $2
-	   			    ) THEN $26
-	   	    	ELSE $27
+	   			    ) THEN $25
+	   	    	ELSE $26
 	   		  END
 	   		) AS "status",
 	   		lp."startAt" AS "startAt",
@@ -1496,23 +1341,9 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 			lp."claimingEndAt" AS "claimingEndAt",
 	   		COALESCE(lp."title", lp."projectName") AS "title",
 	   		(
-	   			CASE
-	   				WHEN (lp."projectType"=$22) THEN 
-	   					jsonb_build_object(
-	   						'whitelisting', lp."body"->'scoreboardRewards'->'rewards'@>'[{"whitelisting": true}]',
-	   						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-	   						)
-					WHEN (lp."projectType"=$23) THEN
-						jsonb_build_object(
-	   						'whitelisting', lp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]',
-	   						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-	   					)
-	   				ELSE 
-	   					jsonb_build_object(
-	   						'whitelisting', lp."body"->'guaranteedRewards'->'rewards'@>'[{"whitelisting": true}]',
-	   						'tokens', COALESCE(rr."rewards", '[]'::jsonb)
-	   					)
-	   			END
+				jsonb_build_object(
+	   				'tokens', COALESCE(rr."rewards", '[]'::jsonb)
+	   			)
 	   		) AS "rewards",
 	   		lp."linkTitle" AS "linkTitle",
 	   		lp."projectType" AS "projectType",
