@@ -38,6 +38,7 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       startPlace: reward.startPlace,
       endPlace: reward.endPlace,
       whitelisting: reward.whitelisting,
+      whitelistingName: reward.whitelistingName,
       loyaltyProjectId: loyaltyProjectId,
     };
     const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
