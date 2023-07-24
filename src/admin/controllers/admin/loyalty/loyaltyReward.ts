@@ -1,4 +1,4 @@
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
+import { Controller, Path, Body, Get, Post, Delete, Route, Tags, Security } from 'tsoa';
 import {
   createLoyaltyReward,
   deleteLoyaltyReward,
