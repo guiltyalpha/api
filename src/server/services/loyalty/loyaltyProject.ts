@@ -699,6 +699,17 @@ async function getRewardsTableWithAQ(
         },
       ];
     });
+    if (rewardData.length) {
+      rewardData[0].placeRewards += ' + ' + tokensAmount + `AQ`;
+    } else {
+      rewardData = [
+        {
+          place: 'For each',
+          placeRewards: tokensAmount + `AQ`,
+        },
+      ];
+    }
+
     return rewardData;
   }
 
