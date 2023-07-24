@@ -12,6 +12,10 @@ class LoyaltyRewardModel {
       .leftJoinAndSelect('loyaltyReward.token', 'token')
       .getMany();
   }
+
+  async getById(id: number) {
+    return await getRepository(LoyaltyReward).findOne(id);
+  }
 }
 
 export const loyaltyRewardModel = new LoyaltyRewardModel();

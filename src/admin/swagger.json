@@ -2294,6 +2294,16 @@
 					"visible": {
 						"type": "boolean"
 					},
+					"threshold": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"eligibleUsersCount": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
 					"body": {
 						"$ref": "#/components/schemas/LoyaltyProjectBody"
 					},
@@ -6268,6 +6278,108 @@
 						"format": "double"
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyReward": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"isClaimable": {
+						"type": "boolean"
+					},
+					"description": {
+						"type": "string"
+					},
+					"startPlace": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"loyaltyProject": {
+						"$ref": "#/components/schemas/LoyaltyProject"
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"token": {
+						"$ref": "#/components/schemas/Token"
+					},
+					"tokenId": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					}
+				},
+				"required": [
+					"id",
+					"amount",
+					"isClaimable",
+					"description",
+					"loyaltyProject",
+					"loyaltyProjectId",
+					"token",
+					"tokenId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateLoyaltyRewardDto": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"amount": {
+						"type": "number",
+						"format": "double"
+					},
+					"isClaimable": {
+						"type": "boolean"
+					},
+					"description": {
+						"type": "string"
+					},
+					"startPlace": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"endPlace": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"loyaltyProjectId": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"tokenId": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					}
+				},
+				"required": [
+					"amount",
+					"isClaimable",
+					"description",
+					"tokenId"
+				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -10458,6 +10570,176 @@
 					{
 						"in": "path",
 						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/loyalty-project/{projectId}/loyalty-reward": {
+			"get": {
+				"operationId": "GetLoyaltyRewards",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyReward"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"loyalty-reward"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"post": {
+				"operationId": "CreateLoyaltyReward",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"id": {}
+									},
+									"required": [
+										"id"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new loyaltyReward",
+				"tags": [
+					"loyalty-reward"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateLoyaltyRewardDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/loyalty-project/{projectId}/loyalty-reward/{loyaltyRewardId}": {
+			"get": {
+				"operationId": "GetProjectById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/LoyaltyReward"
+								}
+							}
+						}
+					}
+				},
+				"description": "Get loyaltyReward by projectId and loyaltyRewardId",
+				"tags": [
+					"loyalty-reward"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "loyaltyRewardId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			},
+			"delete": {
+				"operationId": "DeleteLoyaltyReward",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete loyaltyReward by loyaltyRewardId",
+				"tags": [
+					"loyalty-reward"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "loyaltyRewardId",
 						"required": true,
 						"schema": {
 							"format": "double",

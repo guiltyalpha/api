@@ -2,7 +2,7 @@ import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateLoyaltyRewardDto {
   @IsNumber()
-  id!: number;
+  id?: number;
 
   @IsNumber()
   amount!: number;
@@ -23,7 +23,7 @@ export class CreateLoyaltyRewardDto {
 
   @IsNumber()
   @IsOptional()
-  loyaltyProjectId!: number | null;
+  loyaltyProjectId?: number | null;
 
   @IsNumber()
   @IsOptional()
