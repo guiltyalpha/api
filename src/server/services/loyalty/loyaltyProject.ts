@@ -417,7 +417,7 @@ export async function generateInvestorInfo(
 
   for (const reward of rewards) {
     const currElem = {
-      place: `${reward.startPlace} ${reward.endPlace}`,
+      place: `${reward.startPlace} - ${reward.endPlace}`,
       placeRewards: `${reward.amount} ${reward.token.name}`,
     };
 
