@@ -118,7 +118,7 @@ export enum SuggestionStatus {
   Rejected = 'rejected',
 }
 
-interface RewardToken {
+export interface RewardToken {
   symbol: string;
   amount: number;
   logo?: string | null;

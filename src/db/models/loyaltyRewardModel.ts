@@ -13,6 +13,14 @@ class LoyaltyRewardModel {
       .getMany();
   }
 
+  getAllByProjectId(projectId: number) {
+    return getRepository(LoyaltyReward)
+      .createQueryBuilder('loyaltyReward')
+      .leftJoinAndSelect('loyaltyReward.token', 'token')
+      .where({ loyaltyProjectId: projectId })
+      .getMany();
+  }
+
   async getById(id: number) {
     return await getRepository(LoyaltyReward).findOne(id);
   }

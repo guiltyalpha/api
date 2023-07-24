@@ -30,6 +30,7 @@ import {
   PartnerProject,
   Rewards,
   RewardTable,
+  RewardToken,
   StickyMenuInvestorInfo,
   StickyMenuInvestorInfoLuckDraw,
 } from '../../types/interfaces/loyalty';
@@ -412,7 +413,7 @@ export async function generateInvestorInfo(
   const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
 
   const rewardsTable: RewardTable[] = [];
-  const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAll();
+  const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
 
   for (const reward of rewards) {
     const currElem = {
@@ -483,6 +484,7 @@ export async function generateInvestorInfo(
       });
     }
   }
+  currentPrizePool.tokens = getUniqueTokens(currentPrizePool.tokens);
 
   // const currentPrizePool =
   //   loyaltyProject.projectType === QuestType.LuckyDraw
@@ -909,3 +911,21 @@ const getLuckyDrawThreshold = (loyaltyTasks: LoyaltyTask[]) =>
 
     return acc;
   }, 0);
+
+function getUniqueTokens(tokens): RewardToken[] {
+  const uniqueTokens: { [symbol: string]: RewardToken } = {};
+
+  tokens.forEach((token) => {
+    if (!uniqueTokens[token.symbol]) {
+      uniqueTokens[token.symbol] = {
+        symbol: token.symbol,
+        amount: token.amount,
+        logo: token.logo,
+      };
+    } else {
+      uniqueTokens[token.symbol].amount += token.amount;
+    }
+  });
+
+  return Object.values(uniqueTokens);
+}

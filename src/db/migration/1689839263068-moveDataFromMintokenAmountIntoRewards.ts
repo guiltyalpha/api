@@ -13,8 +13,6 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
             CAST(
             CASE 
                 WHEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
             END * 0.1
         AS numeric) AS "amount",
@@ -27,15 +25,13 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
         FROM 
             "loyalty_project" lp
         WHERE 
-            lp."projectType" IN ('scoreboard', 'guaranteed', 'luckyDraw');
+            lp."projectType" IN ('scoreboard');
 
         INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
         SELECT 
             CAST(
             CASE 
                 WHEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
             END * 0.08
         AS numeric) AS "amount",
@@ -48,15 +44,13 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
         FROM 
             "loyalty_project" lp
         WHERE 
-            lp."projectType" IN ('scoreboard', 'guaranteed', 'luckyDraw');
+            lp."projectType" IN ('scoreboard');
 
         INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
         SELECT 
             CAST(
             CASE 
                 WHEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
             END * 0.05
         AS numeric) AS "amount",
@@ -69,15 +63,13 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
         FROM 
             "loyalty_project" lp
         WHERE 
-            lp."projectType" IN ('scoreboard', 'guaranteed', 'luckyDraw');
+            lp."projectType" IN ('scoreboard');
 
         INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
         SELECT 
             CAST(
             CASE 
                 WHEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
             END * 0.03571428571
         AS numeric) AS "amount",
@@ -90,15 +82,13 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
         FROM 
             "loyalty_project" lp
         WHERE 
-            lp."projectType" IN ('scoreboard', 'guaranteed', 'luckyDraw');
+            lp."projectType" IN ('scoreboard');
 
         INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
         SELECT 
             CAST(
             CASE 
                 WHEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
             END *0.02
         AS numeric) AS "amount",
@@ -111,15 +101,13 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
         FROM 
             "loyalty_project" lp
         WHERE 
-            lp."projectType" IN ('scoreboard', 'guaranteed', 'luckyDraw');
+            lp."projectType" IN ('scoreboard');
 
         INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
         SELECT 
             CAST(
             CASE 
                 WHEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
             END * 0.00666666666
         AS numeric) AS "amount",
@@ -132,15 +120,13 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
         FROM 
             "loyalty_project" lp
         WHERE 
-            lp."projectType" IN ('scoreboard', 'guaranteed', 'luckyDraw');
+            lp."projectType" IN ('scoreboard');
 
         INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
         SELECT 
             CAST(
             CASE 
                 WHEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'scoreboardRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
-                WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
                 ELSE 0
             END * 0.0024
         AS numeric) AS "amount",
@@ -153,8 +139,29 @@ export class moveDataFromMintokenAmountIntoRewards1689839263068 implements Migra
         FROM 
             "loyalty_project" lp
         WHERE 
-            lp."projectType" IN ('scoreboard', 'guaranteed', 'luckyDraw');
+            lp."projectType" IN ('scoreboard');
     `);
+
+    await queryRunner.query(`
+    INSERT INTO "rewards" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
+    SELECT 
+        CAST(
+        CASE 
+            WHEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'luckyDrawRewards'->>'minTokenAmount')::numeric
+            WHEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric > 0 THEN (lp."body"->'guaranteedRewards'->>'minTokenAmount')::numeric
+            ELSE 0
+        END
+    AS numeric) AS "amount",
+        true AS "isClaimable",
+        'description' AS "description",
+        0 AS "startPlace",
+        0 AS "endPlace",
+        lp.id as "loyaltyProjectId",
+        ${agToken.id} AS "tokenId"
+    FROM 
+        "loyalty_project" lp
+    WHERE 
+        lp."projectType" IN ('guaranteed', 'luckyDraw');`);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
