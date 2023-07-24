@@ -11,9 +11,12 @@ export const getRewardByProject = (project: LoyaltyProject) => {
   }
 };
 
-export const getRewardByProjectType = (projectType: QuestType, body: LoyaltyProjectBody) =>
-  projectType === QuestType.LuckyDraw ? body.luckyDrawRewards : body.scoreboardRewards;
-
+export const getRewardByProjectType = (projectType: QuestType, body: LoyaltyProjectBody) => {
+  if (projectType === QuestType.Scoreboard) return body.scoreboardRewards;
+  if (projectType === QuestType.Guaranteed) return body.guaranteedRewards;
+  if (projectType === QuestType.LuckyDraw) return body.luckyDrawRewards;
+  return body.scoreboardRewards;
+};
 export const getRewardKeyFromOfRewardBody = (loyaltyProject: LoyaltyProject) => {
   if (loyaltyProject.projectType === QuestType.LuckyDraw) {
     return 'luckyDrawRewards';
