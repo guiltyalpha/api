@@ -6,6 +6,10 @@ class LoyaltyRewardModel {
     return getRepository(LoyaltyReward).save(loyaltyReward);
   }
 
+  update(loyaltyReward: LoyaltyReward) {
+    return getRepository(LoyaltyReward).save(loyaltyReward);
+  }
+
   getAll() {
     return getRepository(LoyaltyReward)
       .createQueryBuilder('loyaltyReward')
