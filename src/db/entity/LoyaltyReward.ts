@@ -2,7 +2,6 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 't
 
 import { LoyaltyProject } from './LoyaltyProject';
 import { Token } from './Token';
-import { LoyaltyRewardType } from '../types/interfaces/loyalty';
 
 @Entity()
 export class LoyaltyReward {
@@ -19,9 +18,6 @@ export class LoyaltyReward {
     unique: false,
   })
   description!: string;
-
-  @Column({ type: 'enum', enum: LoyaltyRewardType })
-  type!: LoyaltyRewardType;
 
   @Column('numeric', { nullable: true, default: null })
   startPlace?: number | null;

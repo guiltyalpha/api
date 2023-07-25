@@ -225,7 +225,7 @@ export enum QuestType {
   Guaranteed = 'guaranteed',
 }
 
-export enum LoyaltyRewardType {
+export enum TokenType {
   Nft = 'nft',
   Aq = 'aq',
   Token = 'token',

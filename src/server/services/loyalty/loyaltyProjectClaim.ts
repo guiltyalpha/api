@@ -15,7 +15,7 @@ export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);
 
   const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
-  const aqRewards = rewards.filter((reward) => reward.type === 'aq');
+  const aqRewards = rewards.filter((reward) => reward.token.type === 'aq');
 
   if (loyaltyProject.projectType === QuestType.LuckyDraw) {
     const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
