@@ -21,8 +21,8 @@ export const createLoyaltyRewad = async (
   loyaltyReward.amount = data.amount;
   loyaltyReward.isClaimable = data.isClaimable;
   loyaltyReward.description = data.description;
-  loyaltyReward.startPlace = data.startPlace;
-  loyaltyReward.endPlace = data.endPlace;
+  loyaltyReward.startPlace = data.startPlace ?? 0;
+  loyaltyReward.endPlace = data.endPlace ?? 0;
   loyaltyReward.loyaltyProjectId = loyaltyProject.id;
   loyaltyReward.tokenId = data.tokenId;
 

@@ -5,9 +5,9 @@ export const COMPILE_REWARDS = `
 			t."symbol" AS "symbol",
 			t."logo" AS "logo",
 			(CASE
-	 			WHEN lp."projectType"=$7 THEN SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
-				WHEN lp."projectType"=$8 THEN SUM(lr."amount" * lp."eligibleUsersCount")
-	   	 		ELSE SUM(lr."amount")
+	 			WHEN lp."projectType"=$7 THEN CEIL(SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1)))
+				WHEN lp."projectType"=$8 THEN CEIL(SUM(lr."amount" * lp."eligibleUsersCount"))
+	   	 		ELSE CEIL(SUM(lr."amount"))
 			 END) AS "amount"
 		FROM "loyalty_reward" AS lr
 			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
@@ -683,8 +683,8 @@ export const GET_LOYALTY_PROJECT = `
 				t."symbol" AS "symbol",
 				t."logo" AS "logo",
 				(CASE
-		 			WHEN lp."projectType"=$22 THEN SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
-		   	 		ELSE SUM(lr."amount")
+		 			WHEN lp."projectType"=$22 THEN CEIL(SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1)))
+		   	 		ELSE CEIL(SUM(lr."amount"))
 				 END) AS "amount"
 			FROM "loyalty_reward" AS lr
 				LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
@@ -1282,8 +1282,8 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 			t."symbol" AS "symbol",
 			t."logo" AS "logo",
 			(CASE
-	 			WHEN lp."projectType"=$22 THEN SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
-	   	 		ELSE SUM(lr."amount")
+	 			WHEN lp."projectType"=$22 THEN CEIL(SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1)))
+	   	 		ELSE CEIL(SUM(lr."amount"))
 			 END) AS "amount"
 		FROM "loyalty_reward" AS lr
 			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"

@@ -15,11 +15,11 @@ export class CreateLoyaltyRewardDto {
 
   @IsNumber()
   @IsOptional()
-  startPlace?: number | null;
+  startPlace?: number;
 
   @IsNumber()
   @IsOptional()
-  endPlace?: number | null;
+  endPlace?: number;
 
   @IsNumber()
   @IsOptional()

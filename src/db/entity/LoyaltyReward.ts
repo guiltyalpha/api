@@ -19,11 +19,11 @@ export class LoyaltyReward {
   })
   description!: string;
 
-  @Column('numeric', { nullable: true, default: null })
-  startPlace?: number | null;
+  @Column('numeric', { nullable: false, default: 0 })
+  startPlace!: number;
 
-  @Column('numeric', { nullable: true, default: null })
-  endPlace?: number | null;
+  @Column('numeric', { nullable: false, default: 0 })
+  endPlace!: number;
 
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
