@@ -14,8 +14,8 @@ export const createLoyaltyReward = async (loyaltyProjectId: number, createTaskDt
   loyaltyReward.amount = createTaskDto.amount;
   loyaltyReward.isClaimable = createTaskDto.isClaimable;
   loyaltyReward.description = createTaskDto.description;
-  loyaltyReward.startPlace = createTaskDto.startPlace;
-  loyaltyReward.endPlace = createTaskDto.endPlace;
+  loyaltyReward.startPlace = createTaskDto.startPlace ?? 0;
+  loyaltyReward.endPlace = createTaskDto.endPlace ?? 0;
   loyaltyReward.loyaltyProjectId = loyaltyProject.id;
   loyaltyReward.tokenId = createTaskDto.tokenId;
 
