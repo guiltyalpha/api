@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Investor } from './Investor';
+import { TokenType } from '../types/interfaces/loyalty';
 
 @Entity()
 export class Token {
@@ -21,6 +22,9 @@ export class Token {
     nullable: true,
   })
   logo!: string;
+
+  @Column({ type: 'enum', enum: TokenType })
+  type!: TokenType;
 
   @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
