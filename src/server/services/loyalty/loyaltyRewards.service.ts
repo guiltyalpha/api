@@ -3,6 +3,7 @@ import { LoyaltyReward } from '../../../db/entity/LoyaltyReward';
 import { loyaltyProjectModel, tokenModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { Logger } from '../../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 
@@ -14,7 +15,7 @@ export const createLoyaltyRewad = async (
   if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
 
   const token = await tokenModel.getById(Number(data.tokenId));
-  if (!token) throw new Error(`token doesn't exist`);
+  if (!token) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, "token doesn't exist");
 
   const loyaltyReward = new LoyaltyReward();
   loyaltyReward.amount = data.amount;
@@ -25,6 +26,13 @@ export const createLoyaltyRewad = async (
   loyaltyReward.loyaltyProjectId = loyaltyProject.id;
   loyaltyReward.tokenId = data.tokenId;
 
+  if (data.id) {
+    const existingReward = await loyaltyRewardModel.getById(Number(data.id || 0));
+    if (!existingReward)
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Provided id is not valid');
+    loyaltyReward.id = Number(data.id);
+  }
+
   dataDogLogger.info('createLoyaltyRewad', { loyaltyReward });
-  await loyaltyRewardModel.create(loyaltyReward);
+  await loyaltyRewardModel.update(loyaltyReward);
 };
