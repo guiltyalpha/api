@@ -1,5 +1,5 @@
 import { constants } from '../../config/constants';
-import { LoyaltyProject } from '../../../db/entity';
+import { LoyaltyProject, LoyaltyReward } from '../../../db/entity';
 import { Rewards } from '../../types/interfaces/loyalty';
 import { taskProgressModel, tokensStorageHistoryModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
@@ -35,14 +35,18 @@ export const getGuaranteedCurrentPrizePool = async (loyaltyProject: LoyaltyProje
   return initRewardPool;
 };
 
-export const claimGuaranteedRewards = async (loyaltyProject: LoyaltyProject, investorId: number, rewards: Rewards) => {
+export const claimGuaranteedRewards = async (
+  loyaltyProject: LoyaltyProject,
+  investorId: number,
+  aqRewards: LoyaltyReward[],
+) => {
   await Promise.all(
-    rewards.tokens.map(async (token) => {
-      await updateReferralProfile(investorId, token.amount)
-        .then(() => updateTokensStorage(investorId, token.amount))
+    aqRewards.map(async (reward) => {
+      await updateReferralProfile(investorId, reward.amount)
+        .then(() => updateTokensStorage(investorId, reward.amount))
         .then((tokenStorage) =>
           tokensStorageHistoryModel.updateTokensHistory({
-            tokenAmount: token.amount,
+            tokenAmount: reward.amount,
             tokenStorageId: tokenStorage.id,
             type: TokensStorageHistoryTypes.loyaltyProject,
             loyaltyProjectId: loyaltyProject.id,
