@@ -486,17 +486,6 @@ export async function generateInvestorInfo(
   }
   currentPrizePool.tokens = getUniqueTokens(currentPrizePool.tokens);
 
-  // const currentPrizePool =
-  //   loyaltyProject.projectType === QuestType.LuckyDraw
-  //     ? await getLuckyDrawCurrentPrizePool(loyaltyProject.id, loyaltyProject.body, investorId)
-  //     : getRewardsCurrentPrizePool(
-  //         loyaltyProject.projectType,
-  //         loyaltyProject.endAt,
-  //         loyaltyProject.body,
-  //         investorProgress.place,
-  //         loyaltyProjectTokensEarnRules,
-  //       );
-
   const nextPrizePool = { pointsToNextLevel: '', rewards: '' };
 
   let alreadyClaimed;
@@ -853,61 +842,6 @@ async function getRewardsTable(
       rewardTable.push({ place, placeRewards });
     });
   return rewardTable;
-}
-
-export function getRewardsCurrentPrizePool(
-  projectType: QuestType,
-  endAt: Date | null,
-  body: LoyaltyProjectBody,
-  currentPlace: number,
-  loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
-): Rewards {
-  const initRewardPool: Rewards = {
-    tokens: [],
-  };
-
-  const projectEnded = endAt ? new Date(endAt) < new Date(Date.now()) : false;
-
-  const reward = getRewardByProjectType(projectType, body);
-
-  if (reward.rewards.length > 0) {
-    reward.rewards.forEach((reward) => {
-      if (!projectEnded && reward.whitelisting) {
-        initRewardPool.whitelisting = true;
-      }
-      reward.tokens.forEach((tokenAmountReward) => {
-        const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
-        if (tokenIndex === -1) {
-          initRewardPool.tokens.push({
-            symbol: tokenAmountReward.token.symbol,
-            amount: 0,
-            logo: tokenAmountReward.token.logo || null,
-          });
-        }
-      });
-    });
-  }
-  const currentReward = reward.rewards.find(
-    (reward) => reward.startPlace <= currentPlace && reward.endPlace >= currentPlace,
-  );
-  if (currentReward) {
-    if (currentReward.whitelisting) {
-      initRewardPool.whitelisting = true;
-    }
-    currentReward.tokens.forEach((tokenAmountReward) => {
-      const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
-      if (tokenIndex != -1) {
-        initRewardPool.tokens[tokenIndex].amount = tokenAmountReward.amount;
-      }
-    });
-  }
-
-  if (reward.minTokenAmount > 0) {
-    const aqAmount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, currentPlace, reward.minTokenAmount);
-    initRewardPool.tokens.push({ symbol: constants.defaultAQtoken.symbol, amount: aqAmount, logo: null });
-  }
-
-  return initRewardPool;
 }
 
 const getLuckyDrawThreshold = (loyaltyTasks: LoyaltyTask[]) =>
