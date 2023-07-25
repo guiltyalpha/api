@@ -35,9 +35,8 @@ export const GET_SCOREBOARD = `
     		lp."projectType" AS "type",
     		lp."endAt" AS "endAt",
     		COALESCE(lp."completed", FALSE) AS "completed",
-    		(lp."body" -> 'luckyDrawRewards' -> 'luckyDrawThreshold')::int AS "luckyDrawThreshold",
-    		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount",
-    		(lp."body" -> 'guaranteedRewards' -> 'guaranteedThreshold')::int AS "guaranteedThreshold"
+    		lp."threshold" AS "threshold",
+    		lp."eligibleUsersCount" AS "eligibleUsersCount"
     	FROM "loyalty_project" AS lp
     	WHERE lp."linkTitle"=$1
     ),
@@ -98,7 +97,7 @@ export const GET_SCOREBOARD = `
     													)
     												ELSE (
     													CASE
-    														WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    														WHEN (s."earnedPoints" >= lp."threshold") THEN
     															'eligible'
     														ELSE 'notEligible'
     													END
@@ -108,7 +107,7 @@ export const GET_SCOREBOARD = `
     									WHEN (lp."type"=$4) THEN
     										(
     											CASE
-    												WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
+    												WHEN (s."earnedPoints">=lp."threshold") THEN
     													'winner'
     												ELSE 'participant'
     											END
@@ -142,9 +141,8 @@ export const GET_SCOREBOARD_PAGINATE = `
     		lp."projectType" AS "type",
     		lp."endAt" AS "endAt",
     		COALESCE(lp."completed", FALSE) AS "completed",
-    		(lp."body" -> 'luckyDrawRewards' -> 'luckyDrawThreshold')::int AS "luckyDrawThreshold",
-    		(lp."body" -> 'luckyDrawRewards' -> 'eligibleUsersCount')::int AS "eligibleUsersCount",
-    		(lp."body" -> 'guaranteedRewards' -> 'guaranteedThreshold')::int AS "guaranteedThreshold"
+    		lp."threshold" AS "threshold",
+    		lp."eligibleUsersCount" AS "eligibleUsersCount"
     	FROM "loyalty_project" AS lp
     	WHERE lp."linkTitle"=$1
     ),
@@ -206,7 +204,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     													)
     												ELSE (
     													CASE
-    														WHEN (s."earnedPoints" >= lp."luckyDrawThreshold") THEN
+    														WHEN (s."earnedPoints" >= lp."threshold") THEN
     															'eligible'
     														ELSE 'notEligible'
     													END
@@ -216,7 +214,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     									WHEN (lp."type"=$4) THEN
     										(
     											CASE
-    												WHEN (s."earnedPoints">=lp."guaranteedThreshold") THEN
+    												WHEN (s."earnedPoints">=lp."threshold") THEN
     													'winner'
     												ELSE 'participant'
     											END

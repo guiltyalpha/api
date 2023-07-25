@@ -16,7 +16,7 @@ import {
   FILTER_BY_SOON,
   FILTER_BY_TOKEN,
   FILTER_BY_VISIBLE,
-  FILTER_BY_WHITELiST,
+  FILTER_BY_WHITELIST,
   GET_LOYALTY_PROJECTS,
   PAGINATE,
   SORT_BY_CUSTOM_SORT_ORDER,
@@ -98,7 +98,7 @@ export const filterCampaign = ({
 
 export const filterReward = ({ query, reward }: { query: string; reward: LoyaltyProjectRewards[] }) => {
   const rewardQueries = {
-    [LoyaltyProjectRewards.Whitelist]: FILTER_BY_WHITELiST,
+    [LoyaltyProjectRewards.Whitelist]: FILTER_BY_WHITELIST,
     [LoyaltyProjectRewards.NFT]: FILTER_BY_NFT,
     [LoyaltyProjectRewards.Token]: FILTER_BY_TOKEN,
   };
