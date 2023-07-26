@@ -4139,7 +4139,8 @@
 				"enum": [
 					"nft",
 					"aq",
-					"token"
+					"token",
+					"whitelist"
 				],
 				"type": "string"
 			},
@@ -4196,11 +4197,15 @@
 					"investorId": {
 						"type": "number",
 						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TokenType"
 					}
 				},
 				"required": [
 					"symbol",
-					"name"
+					"name",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6189,6 +6194,10 @@
 						"format": "double"
 					},
 					"guaranteedThreshold": {
+						"type": "number",
+						"format": "double"
+					},
+					"threshold": {
 						"type": "number",
 						"format": "double"
 					}
