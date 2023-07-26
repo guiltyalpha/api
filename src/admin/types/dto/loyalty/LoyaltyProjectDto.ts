@@ -95,6 +95,10 @@ export class CreateLoyaltyProjectDto {
   @IsOptional()
   @IsNumber()
   guaranteedThreshold?: number;
+
+  @IsOptional()
+  @IsNumber()
+  threshold?: number;
 }
 
 export class UpdateLoyaltyProjectDto {
