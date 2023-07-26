@@ -43,9 +43,8 @@ import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dt
 import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
-import { getRewardByProject, getRewardByProjectType, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
-import { LoyaltyProjectBody, LuckyDrawRewards, QuestType, TokenType } from '../../../db/types/interfaces/loyalty';
-import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
+import { LoyaltyProjectBody, QuestType, TokenType } from '../../../db/types/interfaces/loyalty';
+import { getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
 import { MoreThan } from 'typeorm';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
