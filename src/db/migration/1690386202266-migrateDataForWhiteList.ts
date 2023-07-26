@@ -1,11 +1,11 @@
+/* eslint-disable @typescript-eslint/no-empty-function */
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class createRewardsForWhiteList1690369857057 implements MigrationInterface {
-  name = 'createRewardsForWhiteList1690369857057';
+export class migrateDataForWhiteList1690386202266 implements MigrationInterface {
+  name = 'migrateDataForWhiteList1690386202266';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`INSERT INTO "token" ("name", "symbol", "type") VALUES ('WL', 'WL', 'whitelist');`);
-    const tokens = await queryRunner.query(`SELECT * FROM "token" where name = 'whitelist'`);
+    const tokens = await queryRunner.query(`SELECT * FROM "token" where name = 'WL' and type = 'whitelist'`);
     const whitelistToken = tokens[0];
     await queryRunner.query(`
         INSERT INTO "loyalty_reward" ("amount", "isClaimable", "description", "startPlace", "endPlace", "loyaltyProjectId", "tokenId")
@@ -40,10 +40,8 @@ FROM
     jsonb_array_elements(lp."body"->'scoreboardRewards'->'rewards') WITH ORDINALITY AS reward(reward, i)
 WHERE
     lp."projectType" = 'scoreboard'
-    AND reward->>'whitelisting' = 'true';
-`);
+    AND reward->>'whitelisting' = 'true';`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
   public async down(queryRunner: QueryRunner): Promise<void> {}
 }
