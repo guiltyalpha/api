@@ -1,35 +1,35 @@
-import { getConfig } from '../config';
-import { logger } from './logger';
-import { isAddress } from 'web3-utils';
-import { sign, verify } from 'jsonwebtoken';
+import { getConfig } from "../config";
+import { logger } from "./logger";
+import { isAddress } from "web3-utils";
+import { sign, verify } from "jsonwebtoken";
 
-import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+import { NumberDictionary, starWars, uniqueNamesGenerator } from "unique-names-generator";
 
-import { Investor } from '../../db/entity/';
+import { Investor } from "../../db/entity/";
 import {
   investorLevelsRuleModel,
   investorModel,
-  tokensStorageModel,
   taskProgressModel,
-  walletUserModel,
-} from '../../db/models/';
+  tokensStorageModel,
+  walletUserModel
+} from "../../db/models/";
 
 import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
-  UpdateInvestorDto,
-} from '../types/dto/InvestorDto';
+  UpdateInvestorDto
+} from "../types/dto/InvestorDto";
 
-import { BadRequestError, BadRequestErrorKeys } from '../errors';
-import { phoneHider } from '../helpers';
-import { confirmingVerificationCode } from './2fa';
+import { BadRequestError, BadRequestErrorKeys } from "../errors";
+import { phoneHider } from "../helpers";
+import { confirmingVerificationCode } from "./2fa";
 
-import { TokensStorageHistoryTypes } from '../types/interfaces';
-import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
-import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
-import { In, Raw } from 'typeorm';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { TokensStorageHistoryTypes } from "../types/interfaces";
+import { calculateActiveQuests, calculateTotalQuests } from "./loyalty/loyaltyProject";
+import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from "./referral/referralProfile";
+import { inviteTaskSubtractPoints } from "./loyalty/loyaltyTask/loyaltyTask";
+import { In, Raw } from "typeorm";
+import { LoyaltyTaskType } from "../../db/types/interfaces/loyalty";
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -309,6 +309,7 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
             LoyaltyTaskType.NativeHolder,
             LoyaltyTaskType.ValueHolder,
             LoyaltyTaskType.DEXLiquidityProvider,
+            LoyaltyTaskType.Bridge,
           ]),
           endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
         },
