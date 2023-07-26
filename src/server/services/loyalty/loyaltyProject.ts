@@ -44,7 +44,7 @@ import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { getRewardByProject, getRewardByProjectType, getRewardKeyFromOfRewardBody } from '../../helpers/getters';
-import { LoyaltyProjectBody, LuckyDrawRewards, QuestType } from '../../../db/types/interfaces/loyalty';
+import { LoyaltyProjectBody, LuckyDrawRewards, QuestType, TokenType } from '../../../db/types/interfaces/loyalty';
 import { getLuckyDrawCurrentPrizePool, getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
 import { MoreThan } from 'typeorm';
@@ -260,7 +260,18 @@ export const getLoyaltyProject = async (
   try {
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull({ linkTitle, investorId, language });
     if (!loyaltyProject) throw new Error(`project doesn't exist`);
+    const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
+    const fullRewards: Array<LoyaltyReward & { tokenType?: TokenType }> = [];
 
+    for (let i = 0; i < rewards.length; i++) {
+      const reward: LoyaltyReward & { tokenType?: TokenType } = rewards[i];
+      reward.tokenType = reward.token.type;
+      fullRewards.push(reward);
+    }
+
+    loyaltyProject.fullRewards = {
+      rewards: fullRewards,
+    };
     return loyaltyProject;
   } catch (e) {
     log.error(e, 'ERROR');
