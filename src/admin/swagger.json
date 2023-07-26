@@ -1207,6 +1207,9 @@
 					"whitelisting": {
 						"type": "boolean"
 					},
+					"whitelistingName": {
+						"type": "string"
+					},
 					"tokens": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
@@ -4132,6 +4135,14 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"TokenType": {
+				"enum": [
+					"nft",
+					"aq",
+					"token"
+				],
+				"type": "string"
+			},
 			"Token": {
 				"properties": {
 					"id": {
@@ -4147,6 +4158,9 @@
 					"logo": {
 						"type": "string"
 					},
+					"type": {
+						"$ref": "#/components/schemas/TokenType"
+					},
 					"investor": {
 						"$ref": "#/components/schemas/Investor"
 					},
@@ -4161,6 +4175,7 @@
 					"name",
 					"symbol",
 					"logo",
+					"type",
 					"investor",
 					"investorId"
 				],
@@ -6060,10 +6075,14 @@
 					},
 					"whitelisting": {
 						"type": "boolean"
+					},
+					"whitelistingName": {
+						"type": "boolean"
 					}
 				},
 				"required": [
-					"tokens"
+					"tokens",
+					"whitelistingName"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6299,13 +6318,11 @@
 					},
 					"startPlace": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"endPlace": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"loyaltyProject": {
 						"$ref": "#/components/schemas/LoyaltyProject"
@@ -6329,6 +6346,8 @@
 					"amount",
 					"isClaimable",
 					"description",
+					"startPlace",
+					"endPlace",
 					"loyaltyProject",
 					"loyaltyProjectId",
 					"token",
@@ -6355,13 +6374,11 @@
 					},
 					"startPlace": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"endPlace": {
 						"type": "number",
-						"format": "double",
-						"nullable": true
+						"format": "double"
 					},
 					"loyaltyProjectId": {
 						"type": "number",

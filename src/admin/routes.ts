@@ -449,6 +449,7 @@ const models: TsoaRoute.Models = {
             "startPlace": {"dataType":"double","required":true},
             "endPlace": {"dataType":"double","required":true},
             "whitelisting": {"dataType":"boolean","required":true},
+            "whitelistingName": {"dataType":"string"},
             "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokenAmountReward"},"required":true},
         },
         "additionalProperties": false,
@@ -1456,6 +1457,11 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TokenType": {
+        "dataType": "refEnum",
+        "enums": ["nft","aq","token"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Token": {
         "dataType": "refObject",
         "properties": {
@@ -1463,6 +1469,7 @@ const models: TsoaRoute.Models = {
             "name": {"dataType":"string","required":true},
             "symbol": {"dataType":"string","required":true},
             "logo": {"dataType":"string","required":true},
+            "type": {"ref":"TokenType","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
         },
@@ -2170,6 +2177,7 @@ const models: TsoaRoute.Models = {
             "endPlace": {"dataType":"double"},
             "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"TokenAmount"},"required":true},
             "whitelisting": {"dataType":"boolean"},
+            "whitelistingName": {"dataType":"boolean","required":true},
         },
         "additionalProperties": false,
     },
@@ -2240,8 +2248,8 @@ const models: TsoaRoute.Models = {
             "amount": {"dataType":"double","required":true},
             "isClaimable": {"dataType":"boolean","required":true},
             "description": {"dataType":"string","required":true},
-            "startPlace": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "endPlace": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startPlace": {"dataType":"double","required":true},
+            "endPlace": {"dataType":"double","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "token": {"ref":"Token","required":true},
@@ -2257,8 +2265,8 @@ const models: TsoaRoute.Models = {
             "amount": {"dataType":"double","required":true},
             "isClaimable": {"dataType":"boolean","required":true},
             "description": {"dataType":"string","required":true},
-            "startPlace": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "endPlace": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
+            "startPlace": {"dataType":"double"},
+            "endPlace": {"dataType":"double"},
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "tokenId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
         },
