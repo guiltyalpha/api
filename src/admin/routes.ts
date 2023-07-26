@@ -1459,7 +1459,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokenType": {
         "dataType": "refEnum",
-        "enums": ["nft","aq","token"],
+        "enums": ["nft","aq","token","whitelist"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Token": {
@@ -1483,6 +1483,7 @@ const models: TsoaRoute.Models = {
             "name": {"dataType":"string","required":true},
             "logo": {"dataType":"string"},
             "investorId": {"dataType":"double"},
+            "type": {"ref":"TokenType","required":true},
         },
         "additionalProperties": false,
     },
@@ -2210,6 +2211,7 @@ const models: TsoaRoute.Models = {
             "eligibleUsersCount": {"dataType":"double"},
             "luckyDrawThreshold": {"dataType":"double"},
             "guaranteedThreshold": {"dataType":"double"},
+            "threshold": {"dataType":"double"},
         },
         "additionalProperties": false,
     },

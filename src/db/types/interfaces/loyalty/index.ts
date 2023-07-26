@@ -1,3 +1,4 @@
+import { LoyaltyReward } from '../../../entity';
 import {
   CheckSpaceTwitterLoyaltyTaskBody,
   EmailLoyaltyTaskBody,
@@ -160,7 +161,7 @@ export interface GetLoyaltyProject {
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   preview_img: string | null;
-  fullRewards: LoyaltyProjectBody;
+  fullRewards: { rewards: Array<LoyaltyReward & { tokenType?: TokenType }> };
   participants: number;
 }
 
@@ -229,6 +230,7 @@ export enum TokenType {
   Nft = 'nft',
   Aq = 'aq',
   Token = 'token',
+  Whitelist = 'whitelist',
 }
 
 export enum LoyaltyTaskType {

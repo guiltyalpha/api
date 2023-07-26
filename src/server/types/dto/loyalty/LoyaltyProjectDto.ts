@@ -37,6 +37,14 @@ export class CreateLoyaltyProjectDto {
   @IsOptional()
   @IsEnum(QuestType)
   projectType?: QuestType;
+
+  @IsOptional()
+  @IsNumber()
+  eligibleUsersCount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  threshold?: number;
 }
 
 export class UpdateLoyaltyProjectDto {

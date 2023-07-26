@@ -20,9 +20,9 @@ import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto'
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { createToken } from '../../../services/loyalty/tokens';
-import { CreateTokenDto } from '../../../types/dto/loyalty/Token.dto';
 import { createLoyaltyRewad } from '../../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
+import { CreateTokenDto } from '../../../../db/types/interfaces/token';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
