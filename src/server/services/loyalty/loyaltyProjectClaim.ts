@@ -1,4 +1,4 @@
-import { tokensStorageModel } from '../../../db/models';
+import { taskProgressModel, tokensStorageModel } from '../../../db/models';
 import { loyaltyProjectModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
@@ -42,19 +42,22 @@ const claimScoreBoard = async (loyaltyProject: LoyaltyProject, aqRewards: Loyalt
   const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
   const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
 
+  const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
   if (!alreadyClaimed && aqRewards.length > 0) {
     for (const reward of aqRewards) {
-      await updateReferralProfile(investorId, reward.amount)
-        .then(() => updateTokensStorage(investorId, reward.amount))
-        .then((tokenStorage) =>
-          tokensStorageHistoryModel.updateTokensHistory({
-            tokenAmount: reward.amount,
-            tokenStorageId: tokenStorage.id,
-            type: TokensStorageHistoryTypes.loyaltyProject,
-            loyaltyProjectId: loyaltyProject.id,
-          }),
-        );
-      return true;
+      if (reward.startPlace <= investorProgress.place && reward.endPlace >= investorProgress.place) {
+        await updateReferralProfile(investorId, reward.amount)
+          .then(() => updateTokensStorage(investorId, reward.amount))
+          .then((tokenStorage) =>
+            tokensStorageHistoryModel.updateTokensHistory({
+              tokenAmount: reward.amount,
+              tokenStorageId: tokenStorage.id,
+              type: TokensStorageHistoryTypes.loyaltyProject,
+              loyaltyProjectId: loyaltyProject.id,
+            }),
+          );
+        return true;
+      }
     }
   }
   return true;
