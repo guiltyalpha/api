@@ -229,6 +229,7 @@ export enum TokenType {
   Nft = 'nft',
   Aq = 'aq',
   Token = 'token',
+  Whitelist = 'whitelist',
 }
 
 export enum LoyaltyTaskType {
