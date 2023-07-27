@@ -100,42 +100,9 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new Error('Project does not exist');
 
-  let newBody: LoyaltyProjectBody;
-  if (loyaltyProject.projectType === QuestType.Guaranteed) {
-    newBody = {
-      ...loyaltyProject.body,
-      guaranteedRewards: {
-        ...loyaltyProject.body.guaranteedRewards,
-      },
-    };
-  } else if (loyaltyProject.projectType === QuestType.LuckyDraw) {
-    newBody = {
-      ...loyaltyProject.body,
-      luckyDrawRewards: {
-        ...loyaltyProject.body.luckyDrawRewards,
-        minTokenAmount:
-          data.tokensAmount || data.tokensAmount === 0
-            ? data.tokensAmount
-            : loyaltyProject.body.luckyDrawRewards.minTokenAmount || 0,
-        eligibleUsersCount:
-          data.eligibleUsersCount || data.eligibleUsersCount === 0
-            ? data.eligibleUsersCount
-            : loyaltyProject.body.luckyDrawRewards.eligibleUsersCount || 0,
-        luckyDrawThreshold: getLuckyDrawThreshold(loyaltyProject.loyaltyTasks || []),
-      },
-    };
-  } else {
-    newBody = {
-      ...loyaltyProject.body,
-      scoreboardRewards: {
-        ...loyaltyProject.body.scoreboardRewards,
-        minTokenAmount:
-          data.tokensAmount || data.tokensAmount === 0
-            ? data.tokensAmount
-            : loyaltyProject.body.scoreboardRewards.minTokenAmount || 0,
-      },
-    };
-  }
+  const newBody: LoyaltyProjectBody = {
+    ...loyaltyProject.body,
+  };
 
   const updatedProject = {
     ...loyaltyProject,
@@ -149,18 +116,23 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   await loyaltyProjectModel.update(updatedProject);
 
-  if (data.rewards?.length) {
-    await createRewards(data.rewards, loyaltyProject.id);
-  }
-
   const savedProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+
+  const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
+  const fullRewards: Array<LoyaltyReward & { tokenType?: TokenType }> = [];
+
+  for (let i = 0; i < rewards.length; i++) {
+    const reward: LoyaltyReward & { tokenType?: TokenType } = rewards[i];
+    reward.tokenType = reward.token.type;
+    fullRewards.push(reward);
+  }
 
   return {
     ...(await getBaseProjectInfo(savedProject)),
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards: savedProject.body,
+    fullRewards,
   };
 };
 

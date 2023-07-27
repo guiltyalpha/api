@@ -81,10 +81,6 @@ export class UpdateLoyaltyProjectDto {
   shortDescription?: string;
 
   @IsOptional()
-  @IsArray()
-  rewards?: CreateOrReplaceRewardsDto[];
-
-  @IsOptional()
   @IsBoolean()
   visible?: boolean;
 

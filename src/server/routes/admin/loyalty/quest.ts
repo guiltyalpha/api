@@ -24,6 +24,7 @@ import { createLoyaltyRewad } from '../../../services/loyalty/loyaltyRewards.ser
 import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
 import { CreateTokenDto } from '../../../../db/types/interfaces/token';
 import { loyaltyRewardModel } from '../../../../db/models/loyaltyRewardModel';
+import { loyaltyProjectModel } from '../../../../db/models';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
