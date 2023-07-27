@@ -20,7 +20,7 @@ import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto'
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { createToken } from '../../../services/loyalty/tokens';
-import { createLoyaltyRewads, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
+import { createLoyaltyRewards, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
 import { CreateTokenDto } from '../../../../db/types/interfaces/token';
 const dataDogLogger = new Logger();
@@ -309,7 +309,7 @@ quest.post('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res
       loyaltyProjectLinkTitle: projectLinkTitle,
     });
 
-    await createLoyaltyRewads(loyaltyProject.linkTitle, rewards);
+    await createLoyaltyRewards(loyaltyProject.linkTitle, rewards);
 
     dataDogLogger.info(req, { loyaltyProject });
     res.send({ success: true });

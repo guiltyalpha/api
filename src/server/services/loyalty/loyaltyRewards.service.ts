@@ -8,7 +8,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { Logger } from '../../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 
-export const createLoyaltyRewads = async (
+export const createLoyaltyRewards = async (
   loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
   rewards: CreateLoyaltyRewardDto[],
 ) => {
@@ -66,5 +66,5 @@ export const updateLoyaltyRewads = async (
     }
   }
 
-  await createLoyaltyRewads(loyaltyProjectLinkTitle, rewards);
+  await createLoyaltyRewards(loyaltyProjectLinkTitle, rewards);
 };

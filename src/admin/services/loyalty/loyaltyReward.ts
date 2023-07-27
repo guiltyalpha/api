@@ -1,25 +1,66 @@
-import { getRepository } from 'typeorm';
+import { getConnection, getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyReward } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
 import { getLoyaltyProject } from './loyaltyProject';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
+import { Logger } from '../../helpers/dataDogLogger';
+import { loyaltyProjectModel, tokenModel } from '../../../db/models';
+const dataDogLogger = new Logger();
 
-export const createLoyaltyReward = async (loyaltyProjectId: number, createTaskDto: CreateLoyaltyRewardDto) => {
-  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
+export const createLoyaltyRewards = async (projectId: number, rewards: CreateLoyaltyRewardDto[]) => {
+  const queryRunner = getConnection().createQueryRunner();
+  await queryRunner.startTransaction();
 
-  const loyaltyReward = new LoyaltyReward();
-  loyaltyReward.amount = createTaskDto.amount;
-  loyaltyReward.isClaimable = createTaskDto.isClaimable;
-  loyaltyReward.description = createTaskDto.description;
-  loyaltyReward.startPlace = createTaskDto.startPlace ?? 0;
-  loyaltyReward.endPlace = createTaskDto.endPlace ?? 0;
-  loyaltyReward.loyaltyProjectId = loyaltyProject.id;
-  loyaltyReward.tokenId = createTaskDto.tokenId;
+  try {
+    for (const reward of rewards) {
+      const loyaltyProject = await loyaltyProjectModel.getById(projectId);
+      if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
 
-  return await loyaltyRewardModel.create(loyaltyReward);
+      const token = await tokenModel.getById(Number(reward.tokenId));
+      if (!token) throw new Error("token doesn't exist");
+
+      if (reward.amount <= 0) {
+        throw new Error('amount can not be less than 0');
+      }
+
+      const loyaltyReward = new LoyaltyReward();
+      loyaltyReward.amount = reward.amount;
+      loyaltyReward.isClaimable = reward.isClaimable;
+      loyaltyReward.description = reward.description;
+      loyaltyReward.startPlace = reward.startPlace ?? 0;
+      loyaltyReward.endPlace = reward.endPlace ?? 0;
+      loyaltyReward.loyaltyProjectId = loyaltyProject.id;
+      loyaltyReward.tokenId = reward.tokenId;
+
+      if (reward.id) {
+        const existingReward = await loyaltyRewardModel.getById(Number(reward.id || 0));
+        if (!existingReward) throw new Error('Provided id is not valid');
+        loyaltyReward.id = Number(reward.id);
+      }
+
+      dataDogLogger.info('createLoyaltyRewad', { loyaltyReward });
+      await queryRunner.manager.save(LoyaltyReward, loyaltyReward);
+    }
+
+    await queryRunner.commitTransaction();
+  } catch (error) {
+    await queryRunner.rollbackTransaction();
+    throw error;
+  } finally {
+    await queryRunner.release();
+  }
+};
+
+export const updateLoyaltyRewads = async (projectId: number, rewards: CreateLoyaltyRewardDto[]) => {
+  for (const reward of rewards) {
+    if (!reward.id) {
+      throw new Error('single reward is requred for put method');
+    }
+  }
+
+  await createLoyaltyRewards(projectId, rewards);
 };
 
 export const getLoyaltyRewards = async (loyaltyProjectId: LoyaltyProject['id']) => {

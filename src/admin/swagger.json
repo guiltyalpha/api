@@ -10491,10 +10491,12 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"id": {}
+										"success": {
+											"type": "boolean"
+										}
 									},
 									"required": [
-										"id"
+										"success"
 									],
 									"type": "object"
 								}
@@ -10527,7 +10529,10 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateLoyaltyRewardDto"
+								"items": {
+									"$ref": "#/components/schemas/CreateLoyaltyRewardDto"
+								},
+								"type": "array"
 							}
 						}
 					}
