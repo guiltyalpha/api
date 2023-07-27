@@ -1,4 +1,4 @@
-import { getManager, getConnection } from 'typeorm';
+import { getConnection } from 'typeorm';
 import { LoyaltyProject } from '../../../db/entity';
 import { LoyaltyReward } from '../../../db/entity/LoyaltyReward';
 import { loyaltyProjectModel, tokenModel } from '../../../db/models';

@@ -23,9 +23,6 @@ import { createToken } from '../../../services/loyalty/tokens';
 import { createLoyaltyRewads, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
 import { CreateTokenDto } from '../../../../db/types/interfaces/token';
-import { loyaltyRewardModel } from '../../../../db/models/loyaltyRewardModel';
-import { loyaltyProjectModel } from '../../../../db/models';
-import { LoyaltyProject } from '../../../../db/entity';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
