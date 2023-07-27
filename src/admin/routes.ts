@@ -4423,7 +4423,7 @@ export function RegisterRoutes(app: express.Router) {
             function LoyaltyRewardController_createLoyaltyReward(request: any, response: any, next: any) {
             const args = {
                     projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
-                    createRewardDto: {"in":"body","name":"createRewardDto","required":true,"ref":"CreateLoyaltyRewardDto"},
+                    rewards: {"in":"body","name":"rewards","required":true,"dataType":"array","array":{"dataType":"refObject","ref":"CreateLoyaltyRewardDto"}},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
