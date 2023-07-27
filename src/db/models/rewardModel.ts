@@ -9,37 +9,9 @@ class RewardModel {
     const computeId = () => {
       let rewards;
 
-      if (loyaltyProject && loyaltyProject.projectType === QuestType.LuckyDraw) {
-        rewards = loyaltyProject.body.luckyDrawRewards.rewards;
-      } else if (loyaltyProject && loyaltyProject.projectType === QuestType.Scoreboard) {
-        rewards = loyaltyProject.body.scoreboardRewards.rewards as LoyaltyProjectScoreboardReward[];
-      } else if (loyaltyProject && loyaltyProject.projectType === QuestType.Guaranteed) {
-        rewards = loyaltyProject.body.guaranteedRewards.rewards;
-      }
-
       const lastReward = rewards[rewards.length - 1];
       return lastReward ? lastReward.id + 1 : 1;
     };
-
-    if (loyaltyProject?.projectType === QuestType.LuckyDraw) {
-      loyaltyProject?.body.luckyDrawRewards.rewards.push({
-        ...reward,
-        id: computeId(),
-        tokens: [],
-      });
-    } else if (loyaltyProject?.projectType === QuestType.Scoreboard) {
-      loyaltyProject?.body.scoreboardRewards.rewards.push({
-        ...reward,
-        id: computeId(),
-        tokens: [],
-      });
-    } else if (loyaltyProject?.projectType === QuestType.Guaranteed) {
-      loyaltyProject?.body.guaranteedRewards.rewards.push({
-        ...reward,
-        id: computeId(),
-        tokens: [],
-      });
-    }
 
     await repository.update({ id: loyaltyProjectId }, { body: loyaltyProject?.body });
 

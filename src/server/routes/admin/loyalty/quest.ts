@@ -20,11 +20,9 @@ import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto'
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { createToken } from '../../../services/loyalty/tokens';
-import { createLoyaltyRewad } from '../../../services/loyalty/loyaltyRewards.service';
+import { createLoyaltyRewads, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
 import { CreateTokenDto } from '../../../../db/types/interfaces/token';
-import { loyaltyRewardModel } from '../../../../db/models/loyaltyRewardModel';
-import { loyaltyProjectModel } from '../../../../db/models';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
@@ -311,9 +309,7 @@ quest.post('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res
       loyaltyProjectLinkTitle: projectLinkTitle,
     });
 
-    for (const reward of rewards) {
-      await createLoyaltyRewad(loyaltyProject.linkTitle, reward);
-    }
+    await createLoyaltyRewads(loyaltyProject.linkTitle, rewards);
 
     dataDogLogger.info(req, { loyaltyProject });
     res.send({ success: true });
@@ -333,10 +329,7 @@ quest.put('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res,
       loyaltyProjectLinkTitle: projectLinkTitle,
     });
 
-    loyaltyRewardModel.deleteByProjectId(loyaltyProject.id);
-    for (const reward of rewards) {
-      await createLoyaltyRewad(loyaltyProject.linkTitle, reward);
-    }
+    await updateLoyaltyRewads(loyaltyProject.linkTitle, rewards);
 
     dataDogLogger.info(req, { loyaltyProject });
     res.send({ success: true });
