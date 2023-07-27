@@ -6044,54 +6044,6 @@
 					}
 				]
 			},
-			"TokenAmount": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"amount"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateOrReplaceRewardsDto": {
-				"properties": {
-					"startPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"endPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"tokens": {
-						"items": {
-							"$ref": "#/components/schemas/TokenAmount"
-						},
-						"type": "array"
-					},
-					"whitelisting": {
-						"type": "boolean"
-					},
-					"whitelistingName": {
-						"type": "boolean"
-					}
-				},
-				"required": [
-					"tokens",
-					"whitelistingName"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"CreateLoyaltyProjectDto": {
 				"properties": {
 					"projectName": {
@@ -6155,24 +6107,6 @@
 						},
 						"type": "array"
 					},
-					"scoreboardRewards": {
-						"items": {
-							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-						},
-						"type": "array"
-					},
-					"luckyDrawRewards": {
-						"items": {
-							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-						},
-						"type": "array"
-					},
-					"guaranteedRewards": {
-						"items": {
-							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-						},
-						"type": "array"
-					},
 					"visible": {
 						"type": "boolean"
 					},
@@ -6186,14 +6120,6 @@
 						"$ref": "#/components/schemas/QuestType"
 					},
 					"eligibleUsersCount": {
-						"type": "number",
-						"format": "double"
-					},
-					"luckyDrawThreshold": {
-						"type": "number",
-						"format": "double"
-					},
-					"guaranteedThreshold": {
 						"type": "number",
 						"format": "double"
 					},
@@ -6272,32 +6198,10 @@
 						},
 						"type": "array"
 					},
-					"scoreboardRewards": {
-						"items": {
-							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-						},
-						"type": "array"
-					},
-					"luckyDrawRewards": {
-						"items": {
-							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-						},
-						"type": "array"
-					},
-					"guaranteedRewards": {
-						"items": {
-							"$ref": "#/components/schemas/CreateOrReplaceRewardsDto"
-						},
-						"type": "array"
-					},
 					"projectType": {
 						"$ref": "#/components/schemas/QuestType"
 					},
-					"luckyDrawThreshold": {
-						"type": "number",
-						"format": "double"
-					},
-					"guaranteedThreshold": {
+					"threshold": {
 						"type": "number",
 						"format": "double"
 					},
@@ -10259,35 +10163,6 @@
 				}
 			}
 		},
-		"/admin/loyalty-project/migrate-rewards": {
-			"get": {
-				"operationId": "MigrateRewardsByProjectId",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/LoyaltyProject"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
 		"/admin/loyalty-project/{projectId}": {
 			"get": {
 				"operationId": "GetProjectById",
@@ -10441,42 +10316,6 @@
 					}
 				},
 				"description": "Get rewards for project",
-				"tags": [
-					"loyalty-project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/loyalty-project/{projectId}/migrate-reward": {
-			"get": {
-				"operationId": "MigrateRewards",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/LoyaltyProject"
-								}
-							}
-						}
-					}
-				},
 				"tags": [
 					"loyalty-project"
 				],

@@ -1,5 +1,4 @@
-import { IsArray, IsBoolean, IsDateString, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
+import { IsBoolean, IsDateString, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { QuestType } from '../../interfaces/loyalty';
 
 export class CreateLoyaltyProjectDto {

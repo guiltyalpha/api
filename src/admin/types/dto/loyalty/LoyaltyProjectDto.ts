@@ -57,18 +57,6 @@ export class CreateLoyaltyProjectDto {
   partnerIds!: number[];
 
   @IsOptional()
-  @IsArray()
-  scoreboardRewards?: CreateOrReplaceRewardsDto[];
-
-  @IsOptional()
-  @IsArray()
-  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
-
-  @IsOptional()
-  @IsArray()
-  guaranteedRewards?: CreateOrReplaceRewardsDto[];
-
-  @IsOptional()
   @IsBoolean()
   visible?: boolean;
 
@@ -90,14 +78,6 @@ export class CreateLoyaltyProjectDto {
 
   @IsOptional()
   @IsNumber()
-  luckyDrawThreshold?: number;
-
-  @IsOptional()
-  @IsNumber()
-  guaranteedThreshold?: number;
-
-  @IsOptional()
-  @IsNumber()
   threshold?: number;
 }
 
@@ -115,13 +95,7 @@ export class UpdateLoyaltyProjectDto {
   linkTitle?: string | null;
   title?: string;
   partnerIds?: number[];
-  scoreboardRewards?: CreateOrReplaceRewardsDto[];
-  luckyDrawRewards?: CreateOrReplaceRewardsDto[];
-  guaranteedRewards?: CreateOrReplaceRewardsDto[];
-
   projectType?: QuestType;
-
-  luckyDrawThreshold?: number;
-  guaranteedThreshold?: number;
+  threshold?: number;
   eligibleUsersCount?: number;
 }
