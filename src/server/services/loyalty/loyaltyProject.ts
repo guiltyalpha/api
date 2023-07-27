@@ -81,12 +81,22 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
 
   const loyaltyProject = await dataToLoyaltyProject(data, partnerProjectId);
   const savedProject = await loyaltyProjectModel.create(loyaltyProject);
+
+  const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
+  const fullRewards: Array<LoyaltyReward & { tokenType?: TokenType }> = [];
+
+  for (let i = 0; i < rewards.length; i++) {
+    const reward: LoyaltyReward & { tokenType?: TokenType } = rewards[i];
+    reward.tokenType = reward.token.type;
+    fullRewards.push(reward);
+  }
+
   return {
     ...(await getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(savedProject.linkTitle))),
     shortDescription: savedProject.shortDescription,
     projectDescription: savedProject.projectDescription,
     loyaltyTasks: savedProject.loyaltyTasks,
-    fullRewards: savedProject.body,
+    fullRewards,
   };
 };
 
