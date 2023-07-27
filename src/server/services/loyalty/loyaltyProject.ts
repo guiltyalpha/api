@@ -420,28 +420,51 @@ export async function generateInvestorInfo(
 ): Promise<StickyMenuInvestorInfo> {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(projectLinkTitle);
 
-  const loyaltyProjectTokensEarnRules = await loyaltyProjectTokensEarnRuleModel.getAll();
-
   const rewardsTable: RewardTable[] = [];
   const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
 
-  for (const reward of rewards) {
-    const currElem = {
-      place: `${reward.startPlace} - ${reward.endPlace}`,
-      placeRewards: `${reward.amount} ${reward.token.name}`,
-    };
+  if (loyaltyProject.projectType === QuestType.Guaranteed) {
+    const placeRewards = rewards.reduce((acc: string, reward) => {
+      const prefix = acc.length ? ' + ' : '';
+      switch (reward.token.type) {
+        case 'token':
+          acc += `${prefix}${reward.amount}${reward.token.symbol}`;
+          break;
+        case 'whitelist':
+          acc += `${prefix}WL`;
+          break;
+        case 'nft':
+          acc += `${prefix}${reward.amount}${reward.token.symbol} NFT`;
+          break;
+        case 'aq':
+          acc += `${prefix}${reward.amount} AQ`;
+          break;
+      }
+      return acc;
+    }, '');
+    rewardsTable.push({
+      place: 'For Each',
+      placeRewards,
+    });
+  } else {
+    rewards.forEach((reward) => {
+      const currElem = {
+        place: `${reward.startPlace} - ${reward.endPlace}`,
+        placeRewards: `${reward.amount} ${reward.token.name}`,
+      };
 
-    if (reward.startPlace == reward.endPlace) {
-      currElem.place = reward.startPlace + '';
-    }
+      if (reward.startPlace == reward.endPlace) {
+        currElem.place = reward.startPlace + '';
+      }
 
-    const existingElemIndex = rewardsTable.findIndex((elem) => elem.place === currElem.place);
+      const existingElemIndex = rewardsTable.findIndex((elem) => elem.place === currElem.place);
 
-    if (existingElemIndex !== -1) {
-      rewardsTable[existingElemIndex].placeRewards += ` + ${currElem.placeRewards}`;
-    } else {
-      rewardsTable.push(currElem);
-    }
+      if (existingElemIndex !== -1) {
+        rewardsTable[existingElemIndex].placeRewards += ` + ${currElem.placeRewards}`;
+      } else {
+        rewardsTable.push(currElem);
+      }
+    });
   }
 
   const uniqueTokensArray: Token[] = [];
