@@ -289,7 +289,10 @@ quest.post('/admin/loyalty/quest/:link/token', authMiddleware, async (req, res, 
 
     const createdToken = await createToken(data, investorId);
     dataDogLogger.info(req, { createdToken });
-    res.send(createdToken);
+    res.send({
+      success: true,
+      response: createdToken,
+    });
   } catch (error) {
     next(error);
   }

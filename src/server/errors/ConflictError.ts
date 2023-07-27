@@ -1,11 +1,16 @@
 export const ConflictErrorKeys = Object.freeze({
   AccountAlreadyExists: 'AccountAlreadyExists',
+  TokenAlreadyExists: 'TokenAlreadyExists',
 });
 
 const ConflictErrorData = {
   AccountAlreadyExists: {
     errorCode: 4000,
     message: 'Account already in use',
+  },
+  TokenAlreadyExists: {
+    errorCode: 4001,
+    message: 'Token already in use',
   },
 };
 
