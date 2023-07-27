@@ -28,6 +28,10 @@ class LoyaltyRewardModel {
   async getById(id: number) {
     return await getRepository(LoyaltyReward).findOne(id);
   }
+
+  async deleteByProjectId(projectId: number) {
+    return getRepository(LoyaltyReward).delete({ loyaltyProjectId: projectId });
+  }
 }
 
 export const loyaltyRewardModel = new LoyaltyRewardModel();
