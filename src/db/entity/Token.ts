@@ -9,6 +9,7 @@ export class Token {
 
   @Column('varchar', {
     unique: false,
+    nullable: false,
   })
   name!: string;
 
