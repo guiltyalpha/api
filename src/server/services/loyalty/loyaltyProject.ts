@@ -518,7 +518,7 @@ export async function generateInvestorInfo(
       loyaltyProject.endAt,
       loyaltyProject.completed || false,
       loyaltyProject.id,
-      loyaltyProject.body,
+      loyaltyProject.threshold || 0,
     );
   }
 
