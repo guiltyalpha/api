@@ -531,10 +531,7 @@ export async function generateInvestorInfo(
     isClaimed: alreadyClaimed || undefined,
     luckyDraw,
     guaranteed: {
-      status:
-        investorProgress.earnedPoints >= loyaltyProject.body?.guaranteedRewards?.guaranteedThreshold
-          ? 'winner'
-          : 'participant',
+      status: investorProgress.earnedPoints >= (loyaltyProject.threshold || 0) ? 'winner' : 'participant',
     },
   };
 }
