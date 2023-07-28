@@ -425,7 +425,7 @@ export async function generateInvestorInfo(
       return acc;
     }, '');
     rewardsTable.push({
-      place: 'For Each',
+      place: 'For each',
       placeRewards,
     });
   } else {
