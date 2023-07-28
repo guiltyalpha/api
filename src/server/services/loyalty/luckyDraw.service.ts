@@ -56,13 +56,13 @@ export const getUserLuckyDrawInfo = async (
   endAt: Date | null,
   completed: boolean,
   id: number,
-  body: LoyaltyProjectBody,
+  threshold: number,
 ): Promise<StickyMenuInvestorInfoLuckDraw> => {
   const earnedPoints = await taskProgressModel.getEarnedPoints(id, investorId);
 
   return {
-    requiredPoints: computeLuckyDrawRequiredPoints(body, earnedPoints),
-    status: await computeLuckyDrawStatus(endAt, completed, id, body, earnedPoints, investorId),
+    requiredPoints: computeLuckyDrawRequiredPoints(threshold, earnedPoints),
+    status: await computeLuckyDrawStatus(endAt, completed, id, threshold, earnedPoints, investorId),
   };
 };
 
@@ -70,7 +70,7 @@ export const computeLuckyDrawStatus = async (
   endAt: Date | null,
   completed: boolean,
   id: number,
-  body: LoyaltyProjectBody,
+  threshold: number,
   earnedPoints: number,
   investorId: number,
 ): Promise<StickyMenuInvestorInfoLuckDraw['status']> => {
@@ -79,11 +79,11 @@ export const computeLuckyDrawStatus = async (
     return winner ? 'winner' : 'loser';
   }
 
-  return computeLuckyDrawRequiredPoints(body, earnedPoints) ? 'notEligible' : 'eligible';
+  return computeLuckyDrawRequiredPoints(threshold, earnedPoints) ? 'notEligible' : 'eligible';
 };
 
-const computeLuckyDrawRequiredPoints = (body: LoyaltyProjectBody, earnedPoints: number): number => {
-  if (earnedPoints >= body.luckyDrawRewards.luckyDrawThreshold) return 0;
+const computeLuckyDrawRequiredPoints = (threshold: number, earnedPoints: number): number => {
+  if (earnedPoints >= threshold) return 0;
 
-  return body.luckyDrawRewards.luckyDrawThreshold - earnedPoints;
+  return threshold - earnedPoints;
 };
