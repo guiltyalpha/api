@@ -43,7 +43,7 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     },
   );
 
-  const successMatch = checkAllOptionsMatch(response, request.successfulResponseOptions);
+  const successMatch: boolean = checkAllOptionsMatch(response, request.successfulResponseOptions);
   return successMatch;
 };
 
