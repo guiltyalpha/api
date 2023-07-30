@@ -410,16 +410,16 @@ export async function generateInvestorInfo(
       const prefix = acc.length ? ' + ' : '';
       switch (reward.token.type) {
         case 'token':
-          acc += `${prefix}${reward.amount}${reward.token.symbol}`;
+          acc += `${prefix}${reward.amount.toFixed(2)}${reward.token.symbol}`;
           break;
         case 'whitelist':
           acc += `${prefix}WL`;
           break;
         case 'nft':
-          acc += `${prefix}${reward.amount}${reward.token.symbol} NFT`;
+          acc += `${prefix}${reward.amount.toFixed(2)}${reward.token.symbol} NFT`;
           break;
         case 'aq':
-          acc += `${prefix}${reward.amount} AQ`;
+          acc += `${prefix}${reward.amount.toFixed(2)} AQ`;
           break;
       }
       return acc;
@@ -432,7 +432,7 @@ export async function generateInvestorInfo(
     rewards.forEach((reward) => {
       const currElem = {
         place: `${reward.startPlace} - ${reward.endPlace}`,
-        placeRewards: `${reward.amount} ${reward.token.name}`,
+        placeRewards: `${reward.amount.toFixed(2)} ${reward.token.name}`,
       };
 
       if (reward.startPlace == reward.endPlace) {
@@ -481,7 +481,7 @@ export async function generateInvestorInfo(
 
       currentPrizePool.tokens.push({
         symbol: reward.token.symbol,
-        amount,
+        amount: Number(amount.toFixed(2)),
         logo: reward.token.logo,
       });
     }
@@ -494,7 +494,7 @@ export async function generateInvestorInfo(
 
       currentPrizePool.tokens.push({
         symbol: reward.token.symbol,
-        amount,
+        amount: Number(amount.toFixed(2)),
         logo: reward.token.logo,
       });
     }
