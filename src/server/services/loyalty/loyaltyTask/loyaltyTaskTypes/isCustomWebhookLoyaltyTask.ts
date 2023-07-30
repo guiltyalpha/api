@@ -43,6 +43,33 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     },
   );
 
-  const successMatch = request.successfulResponseOptions.some((option) => response.data[option.key] === option.value);
+  const successMatch = checkAllOptionsMatch(response, request.successfulResponseOptions);
   return successMatch;
 };
+
+function checkNestedMatch(data, key, value) {
+  const keys = key.split('.');
+  let nestedData = data;
+
+  for (const k of keys) {
+    if (!nestedData || typeof nestedData !== 'object') {
+      return false;
+    }
+    nestedData = nestedData[k];
+  }
+
+  return nestedData === value;
+}
+
+function checkAllOptionsMatch(response, options) {
+  for (const option of options) {
+    const { key, value } = option;
+    const isMatch = checkNestedMatch(response.data, key, value);
+
+    if (isMatch) {
+      return true;
+    }
+  }
+
+  return false;
+}
