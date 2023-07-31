@@ -10,6 +10,10 @@ class LoyaltyRewardModel {
     return getRepository(LoyaltyReward).save(loyaltyReward);
   }
 
+  deleteById(loyaltyRewardId: number) {
+    return getRepository(LoyaltyReward).delete({ id: loyaltyRewardId });
+  }
+
   getAll() {
     return getRepository(LoyaltyReward)
       .createQueryBuilder('loyaltyReward')

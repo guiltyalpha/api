@@ -309,7 +309,7 @@ quest.post('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res
       loyaltyProjectLinkTitle: projectLinkTitle,
     });
 
-    await createLoyaltyRewards(loyaltyProject.linkTitle, rewards);
+    await createLoyaltyRewards(loyaltyProject, rewards);
 
     dataDogLogger.info(req, { loyaltyProject });
     res.send({ success: true });
@@ -329,7 +329,7 @@ quest.put('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res,
       loyaltyProjectLinkTitle: projectLinkTitle,
     });
 
-    await updateLoyaltyRewads(loyaltyProject.linkTitle, rewards);
+    await updateLoyaltyRewads(loyaltyProject, rewards);
 
     dataDogLogger.info(req, { loyaltyProject });
     res.send({ success: true });
