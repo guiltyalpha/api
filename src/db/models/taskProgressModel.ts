@@ -318,7 +318,8 @@ export class TaskProgressModel {
     total: number;
     userInfo: LoyaltyProjectUsersScoreboard | null;
     scoreboard: LoyaltyProjectsScoreboard[];
-    luckyDrawWinnersCount: number;
+    luckyDrawWinnersCount: number | null;
+    eligibleUsersCount: number | null;
   } | null> {
     const manager = getManager();
 
