@@ -1,6 +1,7 @@
 export const ConflictErrorKeys = Object.freeze({
   AccountAlreadyExists: 'AccountAlreadyExists',
   TokenAlreadyExists: 'TokenAlreadyExists',
+  MaxTokensLimit: 'MaxTokensLimit',
 });
 
 const ConflictErrorData = {
@@ -11,6 +12,10 @@ const ConflictErrorData = {
   TokenAlreadyExists: {
     errorCode: 4001,
     message: 'Token already in use',
+  },
+  MaxTokensLimit: {
+    errorCode: 4002,
+    message: 'Max tokens limit is 5',
   },
 };
 
