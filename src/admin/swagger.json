@@ -1987,6 +1987,9 @@
 			},
 			"webhookDetails": {
 				"properties": {
+					"uniqueOnly": {
+						"type": "boolean"
+					},
 					"failureResponseOptions": {
 						"items": {
 							"properties": {
@@ -2583,6 +2586,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CustomWebhookTaskProgressBody": {
+				"properties": {
+					"successfulResponse": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"successfulResponse"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TaskProgressBody": {
 				"anyOf": [
 					{
@@ -2614,6 +2629,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/InviteTaskProgressBody"
+					},
+					{
+						"$ref": "#/components/schemas/CustomWebhookTaskProgressBody"
 					}
 				]
 			},

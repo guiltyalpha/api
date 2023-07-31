@@ -51,6 +51,20 @@ export class TaskProgressModel {
       json: body,
     });
   }
+
+  async getByLoyaltyTaskId(loyaltyTaskId: number): Promise<TaskProgress[] | []> {
+    const taskProgresses = await getRepository(TaskProgress).find({
+      where: {
+        loyaltyTaskId,
+      },
+    });
+
+    if (!taskProgresses) {
+      return [];
+    }
+    return taskProgresses;
+  }
+
   async findOrCreateDailyTaskProgress(investorId: number, loyaltyTask: LoyaltyTask) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
 

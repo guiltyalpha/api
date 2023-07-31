@@ -14,7 +14,7 @@ import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
-import { walletUserModel } from '../../../../../db/models';
+import { taskProgressModel, walletUserModel } from '../../../../../db/models';
 import { isBridgeLoyaltyTaskLiquidityProvider } from './isBridgeLoyaltyTaskLiquidityProvider';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
@@ -101,7 +101,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
       status = isDailyLoyaltyTask(loyaltyTask, requestedBody);
       break;
     case LoyaltyTaskType.CustomWebhook:
-      status = await isCustomWebhookLoyaltyTask(requestedBody, loyaltyTask);
+      status = await isCustomWebhookLoyaltyTask(requestedBody, loyaltyTask, investorId);
       break;
     case LoyaltyTaskType.DEXLiquidityProvider: {
       const wallet = await walletUserModel.getByInvestorId(investorId);

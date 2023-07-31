@@ -6,6 +6,7 @@ import { TwitterTaskProgressBody } from './twitterUnlimited.types';
 import { OnChainTaskProgressBody } from './onChainTask.type';
 import { InviteTaskProgressBody } from './inviteTask.types';
 import { EmailTaskProgressBody } from './email.types';
+import { CustomWebhookTaskProgressBody } from './customWebhook.types';
 
 export type TaskProgressBody =
   | DailyTaskProgressBody[]
@@ -15,4 +16,5 @@ export type TaskProgressBody =
   | EmailTaskProgressBody
   | TwitterTaskProgressBody
   | OnChainTaskProgressBody
-  | InviteTaskProgressBody;
+  | InviteTaskProgressBody
+  | CustomWebhookTaskProgressBody;
