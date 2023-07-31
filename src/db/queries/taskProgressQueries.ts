@@ -184,8 +184,13 @@ export const GET_SCOREBOARD_PAGINATE = `
     		tp."investorId",
     		i."username",
 			ldp."id",
-			lp."threshold"
-        ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+			lp."threshold",
+			lp."type"
+        ORDER BY 
+			CASE WHEN lp."type"='luckyDraw' THEN (NOT ldp."id" IS NULL) END DESC,
+			"earnedPoints" DESC,
+			MAX(tp."completedAt") ASC,
+			MAX(tp."createdDate") ASC
     	LIMIT $5 OFFSET $6
     ),
     "userInfo" AS (
