@@ -40,6 +40,7 @@ export const getLoyaltyProjectsScoreboardByProject = async (
     pageSize: pageSize as number,
     total: scoreboardData?.total || 0,
     luckyDrawWinnersCount: scoreboardData?.luckyDrawWinnersCount || 0,
+    eligibleUsersCount: scoreboardData?.eligibleUsersCount || 0,
   };
 
   return response;

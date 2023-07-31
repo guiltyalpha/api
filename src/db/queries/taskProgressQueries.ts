@@ -42,13 +42,19 @@ export const GET_SCOREBOARD = `
     ),
     "scoreboard" AS (
     	SELECT
+			COUNT(tp."investorId") OVER() AS "total",
     		tp."investorId" AS "id",
     		(ROW_NUMBER() OVER(
     			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
     		) AS "place",
     		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
             SUM(tp."earnedPoints") AS "earnedPoints",
-			(NOT ldp."id" IS NULL) AS "isWinner"
+			(NOT ldp."id" IS NULL) AS "isWinner",
+			COUNT(
+				CASE
+					WHEN (SUM(tp."earnedPoints")>=lp."threshold") THEN 1
+				END	 
+			) OVER() AS "eligibleUsersCount"
         FROM task_progress AS tp
             LEFT JOIN investor AS i ON i.id=tp."investorId"
             LEFT JOIN "loyaltyProject" AS lp ON TRUE
@@ -57,7 +63,8 @@ export const GET_SCOREBOARD = `
         GROUP BY 
     		tp."investorId",
     		i."username",
-			ldp."id"
+			ldp."id",
+			lp."threshold"
         ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
     ),
     "userInfo" AS (
@@ -72,7 +79,7 @@ export const GET_SCOREBOARD = `
     )
     SELECT
     	jsonb_build_object(
-    		'total', COUNT(s."id"),
+    		'total', s."total",
     		'scoreboard', (
 				CASE
 					WHEN (COUNT(s."id") = 0) THEN '[]'::jsonb
@@ -126,12 +133,19 @@ export const GET_SCOREBOARD = `
     				ELSE NULL
     			END
     		),
+			'eligibleUsersCount', (
+    			CASE
+    				WHEN (lp."type"='luckyDraw') THEN
+    					s."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
     		'userInfo', ui."info"
     	) AS "result"
     FROM "scoreboard" AS s
     	LEFT JOIN "userInfo" AS ui ON TRUE
     	RIGHT JOIN "loyaltyProject" AS lp ON TRUE
-    GROUP BY lp."eligibleUsersCount", lp."type", ui."info"
+    GROUP BY lp."eligibleUsersCount", lp."type", ui."info", s."total", s."eligibleUsersCount"
 `;
 
 export const GET_SCOREBOARD_PAGINATE = `
@@ -148,13 +162,19 @@ export const GET_SCOREBOARD_PAGINATE = `
     ),
     "scoreboard" AS (
     	SELECT
+			COUNT(tp."investorId") OVER() AS "total",
     		tp."investorId" AS "id",
     		(ROW_NUMBER() OVER(
     			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
     		) AS "place",
     		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
             SUM(tp."earnedPoints") AS "earnedPoints",
-			(NOT ldp."id" IS NULL) AS "isWinner"
+			(NOT ldp."id" IS NULL) AS "isWinner",
+			COUNT(
+				CASE
+					WHEN (SUM(tp."earnedPoints")>=lp."threshold") THEN 1
+				END	 
+			) OVER() AS "eligibleUsersCount"
         FROM task_progress AS tp
             LEFT JOIN investor AS i ON i.id=tp."investorId"
             LEFT JOIN "loyaltyProject" AS lp ON TRUE
@@ -163,7 +183,8 @@ export const GET_SCOREBOARD_PAGINATE = `
         GROUP BY 
     		tp."investorId",
     		i."username",
-			ldp."id"
+			ldp."id",
+			lp."threshold"
         ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
     	LIMIT $5 OFFSET $6
     ),
@@ -179,7 +200,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     )
     SELECT
     	jsonb_build_object(
-    		'total', COUNT(s."id"),
+    		'total', s."total",
     		'scoreboard', (
 				CASE
 					WHEN (COUNT(s."id") = 0) THEN '[]'::jsonb
@@ -233,12 +254,19 @@ export const GET_SCOREBOARD_PAGINATE = `
     				ELSE NULL
     			END
     		),
+			'eligibleUsersCount', (
+    			CASE
+    				WHEN (lp."type"='luckyDraw') THEN
+    					s."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
     		'userInfo', ui."info"
     	) AS "result"
     FROM "scoreboard" AS s
     	LEFT JOIN "userInfo" AS ui ON TRUE
     	RIGHT JOIN "loyaltyProject" AS lp ON TRUE
-    GROUP BY lp."eligibleUsersCount", lp."type", ui."info"
+    GROUP BY lp."eligibleUsersCount", lp."type", ui."info", s."total", s."eligibleUsersCount"
 `;
 
 export const GET_INVESTOR_SCOREBOARD_INFO = `
