@@ -1,4 +1,4 @@
-import { getConnection } from 'typeorm';
+import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../../db/entity';
 import { LoyaltyReward } from '../../../db/entity/LoyaltyReward';
 import { tokenModel } from '../../../db/models';
@@ -9,10 +9,14 @@ import { Logger } from '../../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 
 export const createLoyaltyRewards = async (loyaltyProject: LoyaltyProject, rewards: CreateLoyaltyRewardDto[]) => {
-  const queryRunner = getConnection().createQueryRunner();
-  await queryRunner.startTransaction();
+  // const queryRunner = getConnection().createQueryRunner();
+  // await queryRunner.startTransaction();
 
   try {
+    await removeLoyaltyRewards(
+      loyaltyProject.id,
+      rewards.map((reward) => reward.id || null),
+    );
     for (const reward of rewards) {
       const token = await tokenModel.getById(Number(reward.tokenId));
       if (!token) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, "token doesn't exist");
@@ -29,6 +33,7 @@ export const createLoyaltyRewards = async (loyaltyProject: LoyaltyProject, rewar
       loyaltyReward.endPlace = reward.endPlace ?? 0;
       loyaltyReward.loyaltyProjectId = loyaltyProject.id;
       loyaltyReward.tokenId = reward.tokenId;
+      const repository = getRepository(LoyaltyReward);
 
       if (reward.id) {
         const existingReward = await loyaltyRewardModel.getById(Number(reward.id || 0));
@@ -37,16 +42,18 @@ export const createLoyaltyRewards = async (loyaltyProject: LoyaltyProject, rewar
         loyaltyReward.id = Number(reward.id);
       }
 
-      dataDogLogger.info('createLoyaltyRewad', { loyaltyReward });
-      await queryRunner.manager.save(LoyaltyReward, loyaltyReward);
+      dataDogLogger.info('createLoyaltyReward', { loyaltyReward });
+      await repository.save(loyaltyReward);
+      // await queryRunner.manager.save(LoyaltyReward, loyaltyReward);
     }
 
-    await queryRunner.commitTransaction();
+    // await queryRunner.commitTransaction();
   } catch (error) {
-    await queryRunner.rollbackTransaction();
+    console.log('rollbackTransaction', error);
+    // await queryRunner.rollbackTransaction();
     throw error;
   } finally {
-    await queryRunner.release();
+    // await queryRunner.release();
   }
 };
 
@@ -66,4 +73,26 @@ export const updateLoyaltyRewads = async (loyaltyProject: LoyaltyProject, reward
       await loyaltyRewardModel.deleteById(reward.id);
     }
   }
+};
+
+const removeLoyaltyRewards = async (loyaltyProjectId: number, excludeRewardIds: Array<number | null>) => {
+  const repository = getRepository(LoyaltyReward);
+  const allRewardsByProjects = await repository.find({
+    loyaltyProjectId,
+  });
+
+  const idsForDelete = allRewardsByProjects.reduce((acc, currentValue) => {
+    if (!excludeRewardIds.includes(currentValue.id)) {
+      acc.push(currentValue.id);
+    }
+    return acc;
+  }, [] as number[]);
+  return Promise.all(
+    idsForDelete.map((id) =>
+      repository.delete({
+        id,
+        loyaltyProjectId,
+      }),
+    ),
+  );
 };
