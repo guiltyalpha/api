@@ -1,25 +1,19 @@
 import { getConnection } from 'typeorm';
 import { LoyaltyProject } from '../../../db/entity';
 import { LoyaltyReward } from '../../../db/entity/LoyaltyReward';
-import { loyaltyProjectModel, tokenModel } from '../../../db/models';
+import { tokenModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { Logger } from '../../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 
-export const createLoyaltyRewards = async (
-  loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
-  rewards: CreateLoyaltyRewardDto[],
-) => {
+export const createLoyaltyRewards = async (loyaltyProject: LoyaltyProject, rewards: CreateLoyaltyRewardDto[]) => {
   const queryRunner = getConnection().createQueryRunner();
   await queryRunner.startTransaction();
 
   try {
     for (const reward of rewards) {
-      const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
-      if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
-
       const token = await tokenModel.getById(Number(reward.tokenId));
       if (!token) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, "token doesn't exist");
 
@@ -56,15 +50,20 @@ export const createLoyaltyRewards = async (
   }
 };
 
-export const updateLoyaltyRewads = async (
-  loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
-  rewards: CreateLoyaltyRewardDto[],
-) => {
+export const updateLoyaltyRewads = async (loyaltyProject: LoyaltyProject, rewards: CreateLoyaltyRewardDto[]) => {
   for (const reward of rewards) {
     if (!reward.id) {
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'single reward is requred for put method');
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'id is requred for reward put method');
     }
   }
 
-  await createLoyaltyRewards(loyaltyProjectLinkTitle, rewards);
+  await createLoyaltyRewards(loyaltyProject, rewards);
+
+  const projectRewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
+  for (const reward of projectRewards) {
+    const found = rewards.some((bodyElem) => reward.id === bodyElem.id);
+    if (!found) {
+      await loyaltyRewardModel.deleteById(reward.id);
+    }
+  }
 };
