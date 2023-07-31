@@ -190,6 +190,7 @@ export type webhookDetails = {
     key: string;
     value: any;
   }[];
+  uniqueOnly?: boolean;
 };
 export interface CustomWebhookTaskBody {
   description: string;
