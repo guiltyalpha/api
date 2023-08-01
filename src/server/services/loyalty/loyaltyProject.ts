@@ -489,9 +489,10 @@ export async function generateInvestorInfo(
     tokens: [],
   };
 
+  const rewardsForCurrentPrizePool = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
   switch (loyaltyProject.projectType) {
     case QuestType.Scoreboard:
-      for (const reward of rewards) {
+      for (const reward of rewardsForCurrentPrizePool) {
         const amount =
           reward.startPlace &&
           reward.endPlace &&
@@ -509,7 +510,7 @@ export async function generateInvestorInfo(
       break;
     case QuestType.Guaranteed:
       if (loyaltyProject.threshold) {
-        for (const reward of rewards) {
+        for (const reward of rewardsForCurrentPrizePool) {
           const amount = loyaltyProject.threshold <= investorProgress.earnedPoints ? reward.amount : 0;
 
           currentPrizePool.tokens.push({
@@ -527,7 +528,7 @@ export async function generateInvestorInfo(
           loyaltyProject.id,
         );
         isWinner &&
-          rewards.forEach((reward) => {
+          rewardsForCurrentPrizePool.forEach((reward) => {
             const amount = (loyaltyProject.threshold as number) <= investorProgress.earnedPoints ? reward.amount : 0;
 
             currentPrizePool.tokens.push({
