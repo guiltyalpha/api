@@ -14,7 +14,7 @@ import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
 import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
-import { taskProgressModel, walletUserModel } from '../../../../../db/models';
+import { walletUserModel } from '../../../../../db/models';
 import { isBridgeLoyaltyTaskLiquidityProvider } from './isBridgeLoyaltyTaskLiquidityProvider';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
