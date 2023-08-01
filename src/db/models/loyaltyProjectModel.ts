@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { getManager, getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
@@ -15,7 +15,15 @@ import {
   paginate,
   sort,
 } from '../helpers/loyaltyProjectFilters';
-import { LoyaltyProjectFilterOptions, QuestType } from '../types/interfaces/loyalty';
+import {
+  GetLoyaltyProject,
+  LoyaltyProjectFilterOptions,
+  LoyaltyProjectStatuses,
+  LoyaltyTaskStatus,
+  LoyaltyTaskType,
+  QuestType,
+} from '../types/interfaces/loyalty';
+import { GET_LOYALTY_PROJECT, GET_LOYALTY_PROJECT_LOCALIZED } from '../queries/loyaltyProjectQueries';
 
 class LoyaltyProjectModel {
   getCompleted() {
@@ -46,6 +54,85 @@ class LoyaltyProjectModel {
       .leftJoinAndSelect('loyaltyProject.partnerProjects', 'partnerProjects');
 
     return query.where('loyaltyProject.linkTitle = :linkTitle', { linkTitle }).getOneOrFail();
+  }
+
+  async getByLinkTitleFull({
+    linkTitle,
+    investorId,
+    language,
+  }: {
+    linkTitle: string;
+    investorId?: number;
+    language?: string;
+  }) {
+    const params =
+      !language || language === 'en'
+        ? [
+            linkTitle,
+            investorId || null,
+            LoyaltyTaskStatus.Active,
+            LoyaltyTaskStatus.Expired,
+            LoyaltyTaskType.Quiz,
+            LoyaltyTaskType.Suggestion,
+            LoyaltyTaskType.Email,
+            LoyaltyTaskType.ReferralLink,
+            LoyaltyTaskType.MentionTwitter,
+            LoyaltyTaskType.ReTweetQuoteTwitter,
+            LoyaltyTaskType.Partner,
+            LoyaltyTaskType.Token,
+            LoyaltyTaskType.NFT,
+            LoyaltyTaskType.BlockchainUser,
+            LoyaltyTaskType.ValueHolder,
+            LoyaltyTaskType.NativeHolder,
+            LoyaltyTaskType.Daily,
+            LoyaltyTaskType.ImageUpload,
+            LoyaltyTaskType.Invite,
+            LoyaltyTaskStatus.Done,
+            LoyaltyTaskStatus.AdditionalProgram,
+            QuestType.Scoreboard,
+            LoyaltyProjectStatuses.Soon,
+            LoyaltyProjectStatuses.Expired,
+            LoyaltyProjectStatuses.Participating,
+            LoyaltyProjectStatuses.Active,
+            LoyaltyTaskType.CustomWebhook,
+          ]
+        : [
+            linkTitle,
+            investorId || null,
+            LoyaltyTaskStatus.Active,
+            LoyaltyTaskStatus.Expired,
+            LoyaltyTaskType.Quiz,
+            LoyaltyTaskType.Suggestion,
+            LoyaltyTaskType.Email,
+            LoyaltyTaskType.ReferralLink,
+            LoyaltyTaskType.MentionTwitter,
+            LoyaltyTaskType.ReTweetQuoteTwitter,
+            LoyaltyTaskType.Partner,
+            LoyaltyTaskType.Token,
+            LoyaltyTaskType.NFT,
+            LoyaltyTaskType.BlockchainUser,
+            LoyaltyTaskType.ValueHolder,
+            LoyaltyTaskType.NativeHolder,
+            LoyaltyTaskType.Daily,
+            LoyaltyTaskType.ImageUpload,
+            LoyaltyTaskType.Invite,
+            LoyaltyTaskStatus.Done,
+            LoyaltyTaskStatus.AdditionalProgram,
+            QuestType.Scoreboard,
+            LoyaltyProjectStatuses.Soon,
+            LoyaltyProjectStatuses.Expired,
+            LoyaltyProjectStatuses.Participating,
+            LoyaltyProjectStatuses.Active,
+            LoyaltyTaskType.CustomWebhook,
+            language,
+          ];
+
+    const query = !language || language === 'en' ? GET_LOYALTY_PROJECT : GET_LOYALTY_PROJECT_LOCALIZED;
+
+    const manager = getManager();
+    const [loyaltyProject] = await manager.query(query, params);
+
+    return loyaltyProject as GetLoyaltyProject;
   }
 
   getByLinkTitleShort(linkTitle: string) {

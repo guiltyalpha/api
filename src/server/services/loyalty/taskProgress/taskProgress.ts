@@ -105,6 +105,7 @@ export const addInvitePointsForInviter = async (
     );
   }
 
+  inviterTaskProgress.completedAt = new Date();
   taskProgressModel.save([inviterTaskProgress]);
 
   return true;

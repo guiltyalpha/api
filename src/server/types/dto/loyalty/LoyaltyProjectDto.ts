@@ -1,5 +1,4 @@
-import { IsArray, IsBoolean, IsDateString, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
+import { IsBoolean, IsDateString, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { QuestType } from '../../interfaces/loyalty';
 
 export class CreateLoyaltyProjectDto {
@@ -37,6 +36,14 @@ export class CreateLoyaltyProjectDto {
   @IsOptional()
   @IsEnum(QuestType)
   projectType?: QuestType;
+
+  @IsOptional()
+  @IsNumber()
+  eligibleUsersCount?: number;
+
+  @IsOptional()
+  @IsNumber()
+  threshold?: number;
 }
 
 export class UpdateLoyaltyProjectDto {
@@ -71,10 +78,6 @@ export class UpdateLoyaltyProjectDto {
   @IsOptional()
   @IsString()
   shortDescription?: string;
-
-  @IsOptional()
-  @IsArray()
-  rewards?: CreateOrReplaceRewardsDto[];
 
   @IsOptional()
   @IsBoolean()

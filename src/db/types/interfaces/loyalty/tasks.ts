@@ -53,7 +53,6 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 
 export interface SuggestionLoyaltyTaskBody {
   description: string;
-  email: string;
 }
 
 export interface EmailLoyaltyTaskBody {
@@ -157,7 +156,6 @@ interface DailyTask {
 export interface DailyTaskProgressBody {
   id: number;
   answer: string;
-  email: string;
   day: number;
   status: DailyStatus;
 }
@@ -193,6 +191,7 @@ export type webhookDetails = {
     key: string;
     value: any;
   }[];
+  uniqueOnly?: boolean;
 };
 export interface CustomWebhookTaskBody {
   description: string;

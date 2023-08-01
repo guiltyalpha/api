@@ -4,7 +4,7 @@ import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
-import { SocialConnectionError } from '../../errors';
+import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { EntryFlowEnum } from '../../types/interfaces';
 
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
@@ -30,7 +30,8 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   if (isTwitterAccountUsed.length > 0) {
     // error only for new users
     const newAccount = isTwitterAccountUsed.find((acc) => acc.investor?.username); // old users don't have a username
-    if (newAccount) throw new SocialConnectionError('Account already in use', twitterOathData.results.screen_name);
+    if (newAccount)
+      throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, twitterOathData.results.screen_name);
   }
 
   const investor = await createInvestor();

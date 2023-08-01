@@ -54,7 +54,6 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 
 export interface SuggestionLoyaltyTaskBody {
   description: string;
-  email: string;
 }
 
 export interface EmailLoyaltyTaskBody {
@@ -175,6 +174,7 @@ export type webhookDetails = {
     key: string;
     value: any;
   }[];
+  uniqueOnly?: boolean;
 };
 export interface CustomWebhookTaskBody {
   description: string;

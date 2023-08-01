@@ -16,7 +16,6 @@ import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { bodyValidator } from '../../../helpers/bodyValidator';
-import { RewardsEtl } from '../../../../db/etl/rewards.etl';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -24,12 +23,6 @@ import { RewardsEtl } from '../../../../db/etl/rewards.etl';
 export class LoyaltyProjectController extends Controller {
   @Get()
   public getLoyaltyProjects() {
-    return getLoyaltyProjects();
-  }
-
-  @Get('migrate-rewards')
-  public async migrateRewardsByProjectId() {
-    await RewardsEtl.fixScoreboardRewards().catch(console.error);
     return getLoyaltyProjects();
   }
 
@@ -89,11 +82,5 @@ export class LoyaltyProjectController extends Controller {
     const rewardsResp = await getLoyaltyProjectRewards(projectId);
 
     return rewardsResp;
-  }
-
-  @Get('{projectId}/migrate-reward')
-  public async migrateRewards(@Path() projectId: number) {
-    await RewardsEtl.fixScoreboardRewardsById(projectId).catch(console.error);
-    return await getLoyaltyProject(projectId);
   }
 }

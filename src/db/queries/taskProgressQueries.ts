@@ -29,32 +29,249 @@ export const GET_EARNED_POINTS = `
 `;
 
 export const GET_SCOREBOARD = `
+    WITH "loyaltyProject" AS (
+    	SELECT
+    		lp."id" AS "id",
+    		lp."projectType" AS "type",
+    		lp."endAt" AS "endAt",
+    		COALESCE(lp."completed", FALSE) AS "completed",
+    		lp."threshold" AS "threshold",
+    		lp."eligibleUsersCount" AS "eligibleUsersCount"
+    	FROM "loyalty_project" AS lp
+    	WHERE lp."linkTitle"=$1
+    ),
+    "scoreboard" AS (
+    	SELECT
+			COUNT(tp."investorId") OVER() AS "total",
+    		tp."investorId" AS "id",
+    		(ROW_NUMBER() OVER(
+    			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
+    		) AS "place",
+    		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
+            SUM(tp."earnedPoints") AS "earnedPoints",
+			(NOT ldp."id" IS NULL) AS "isWinner",
+			COUNT(
+				CASE
+					WHEN (SUM(tp."earnedPoints")>=lp."threshold") THEN 1
+				END	 
+			) OVER() AS "eligibleUsersCount"
+        FROM task_progress AS tp
+            LEFT JOIN investor AS i ON i.id=tp."investorId"
+            LEFT JOIN "loyaltyProject" AS lp ON TRUE
+			LEFT JOIN "lucky_draw_progress" AS ldp ON lp."id"=ldp."loyaltyProjectId" AND ldp."investorId"=i."id"
+        WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
+        GROUP BY 
+    		tp."investorId",
+    		i."username",
+			ldp."id",
+			lp."threshold"
+        ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+    ),
+    "userInfo" AS (
+    	SELECT 
+    		jsonb_build_object(
+    			'wallet', s."wallet",
+    			'earnedPoints', s."earnedPoints",
+    			'place', s."place"
+    		) AS "info"
+    	FROM "scoreboard" AS s
+    	WHERE s."id"=$2
+    )
     SELECT
-        SUM(tp."earnedPoints") AS "earnedPoints",
-        tp."investorId" AS "investorId",
-        i."username" AS "investorUsername",
-        wu."address" AS "investorAddress"
-    FROM task_progress AS tp
-        LEFT JOIN investor AS i ON i.id=tp."investorId"
-        LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
-    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
-    GROUP BY tp."investorId", i."username", wu."address"
-    ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+    	jsonb_build_object(
+    		'total', s."total",
+    		'scoreboard', (
+				CASE
+					WHEN (COUNT(s."id") = 0) THEN '[]'::jsonb
+					ELSE jsonb_agg(
+    						jsonb_build_object(
+    							'id', s."id",
+    							'place', s."place",
+    							'wallet', s."wallet",
+    							'earnedPoints', s."earnedPoints",
+    							'status', (
+    								CASE
+    									WHEN (lp."type"=$3) THEN
+    										(
+    											CASE
+    												WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    													(
+    														CASE
+    															WHEN (s."isWinner") THEN
+    																'winner'
+    															ELSE 'loser'
+    														END
+    													)
+    												ELSE (
+    													CASE
+    														WHEN (s."earnedPoints" >= lp."threshold") THEN
+    															'eligible'
+    														ELSE 'notEligible'
+    													END
+    												)
+    											END
+    										)
+    									WHEN (lp."type"=$4) THEN
+    										(
+    											CASE
+    												WHEN (s."earnedPoints">=lp."threshold") THEN
+    													'winner'
+    												ELSE 'participant'
+    											END
+    					 					)
+    									ELSE NULL
+    								END
+    							)
+    						)
+    					)
+				END
+			),
+    		'luckyDrawWinnersCount', (
+    			CASE
+    				WHEN (lp."type"=$3) THEN
+    					lp."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
+			'eligibleUsersCount', (
+    			CASE
+    				WHEN (lp."type"='luckyDraw') THEN
+    					s."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
+    		'userInfo', ui."info"
+    	) AS "result"
+    FROM "scoreboard" AS s
+    	LEFT JOIN "userInfo" AS ui ON TRUE
+    	RIGHT JOIN "loyaltyProject" AS lp ON TRUE
+    GROUP BY lp."eligibleUsersCount", lp."type", ui."info", s."total", s."eligibleUsersCount"
 `;
 
 export const GET_SCOREBOARD_PAGINATE = `
+    WITH "loyaltyProject" AS (
+    	SELECT
+    		lp."id" AS "id",
+    		lp."projectType" AS "type",
+    		lp."endAt" AS "endAt",
+    		COALESCE(lp."completed", FALSE) AS "completed",
+    		lp."threshold" AS "threshold",
+    		lp."eligibleUsersCount" AS "eligibleUsersCount"
+    	FROM "loyalty_project" AS lp
+    	WHERE lp."linkTitle"=$1
+    ),
+    "scoreboard" AS (
+    	SELECT
+			COUNT(tp."investorId") OVER() AS "total",
+    		tp."investorId" AS "id",
+    		(ROW_NUMBER() OVER(
+    			ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC)
+    		) AS "place",
+    		COALESCE(i."username", ('default_'|| tp."investorId")) AS "wallet",
+            SUM(tp."earnedPoints") AS "earnedPoints",
+			(NOT ldp."id" IS NULL) AS "isWinner",
+			COUNT(
+				CASE
+					WHEN (SUM(tp."earnedPoints")>=lp."threshold") THEN 1
+				END	 
+			) OVER() AS "eligibleUsersCount"
+        FROM task_progress AS tp
+            LEFT JOIN investor AS i ON i.id=tp."investorId"
+            LEFT JOIN "loyaltyProject" AS lp ON TRUE
+			LEFT JOIN "lucky_draw_progress" AS ldp ON lp."id"=ldp."loyaltyProjectId" AND ldp."investorId"=i."id"
+        WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
+        GROUP BY 
+    		tp."investorId",
+    		i."username",
+			ldp."id",
+			lp."threshold",
+			lp."type"
+        ORDER BY 
+			CASE WHEN lp."type"='luckyDraw' THEN (NOT ldp."id" IS NULL) END DESC,
+			"earnedPoints" DESC,
+			MAX(tp."completedAt") ASC,
+			MAX(tp."createdDate") ASC
+    	LIMIT $5 OFFSET $6
+    ),
+    "userInfo" AS (
+    	SELECT 
+    		jsonb_build_object(
+    			'wallet', s."wallet",
+    			'earnedPoints', s."earnedPoints",
+    			'place', s."place"
+    		) AS "info"
+    	FROM "scoreboard" AS s
+    	WHERE s."id"=$2
+    )
     SELECT
-        SUM(tp."earnedPoints") AS "earnedPoints",
-        tp."investorId" AS "investorId",
-        i."username" AS "investorUsername",
-        wu."address" AS "investorAddress"
-    FROM task_progress AS tp
-        LEFT JOIN investor AS i ON i.id=tp."investorId"
-        LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
-    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
-    GROUP BY tp."investorId", i."username", wu."address"
-    ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
-    LIMIT $2 OFFSET $3
+    	jsonb_build_object(
+    		'total', s."total",
+    		'scoreboard', (
+				CASE
+					WHEN (COUNT(s."id") = 0) THEN '[]'::jsonb
+					ELSE jsonb_agg(
+    						jsonb_build_object(
+    							'id', s."id",
+    							'place', s."place",
+    							'wallet', s."wallet",
+    							'earnedPoints', s."earnedPoints",
+    							'status', (
+    								CASE
+    									WHEN (lp."type"=$3) THEN
+    										(
+    											CASE
+    												WHEN ((NOT lp."endAt" IS NULL) AND (NOW() >= lp."endAt") AND lp."completed") THEN
+    													(
+    														CASE
+    															WHEN (s."isWinner") THEN
+    																'winner'
+    															ELSE 'loser'
+    														END
+    													)
+    												ELSE (
+    													CASE
+    														WHEN (s."earnedPoints" >= lp."threshold") THEN
+    															'eligible'
+    														ELSE 'notEligible'
+    													END
+    												)
+    											END
+    										)
+    									WHEN (lp."type"=$4) THEN
+    										(
+    											CASE
+    												WHEN (s."earnedPoints">=lp."threshold") THEN
+    													'winner'
+    												ELSE 'participant'
+    											END
+    					 					)
+    									ELSE NULL
+    								END
+    							)
+    						)
+    					)
+				END
+			),
+    		'luckyDrawWinnersCount', (
+    			CASE
+    				WHEN (lp."type"=$3) THEN
+    					lp."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
+			'eligibleUsersCount', (
+    			CASE
+    				WHEN (lp."type"='luckyDraw') THEN
+    					s."eligibleUsersCount"
+    				ELSE NULL
+    			END
+    		),
+    		'userInfo', ui."info"
+    	) AS "result"
+    FROM "scoreboard" AS s
+    	LEFT JOIN "userInfo" AS ui ON TRUE
+    	RIGHT JOIN "loyaltyProject" AS lp ON TRUE
+    GROUP BY lp."eligibleUsersCount", lp."type", ui."info", s."total", s."eligibleUsersCount"
 `;
 
 export const GET_INVESTOR_SCOREBOARD_INFO = `
@@ -85,7 +302,7 @@ export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], d
 	    tp."loyaltyProjectId" AS "loyaltyProjectId",
 	    COUNT(DISTINCT tp."investorId") as "count"
     FROM task_progress AS tp
-    WHERE tp."loyaltyProjectId" IN (${loyaltyProjectIds})
+    WHERE tp."loyaltyProjectId" IN (${loyaltyProjectIds.length ? loyaltyProjectIds : [0]})
 	    AND "createdDate" > NOW() - interval '${days} DAYS'
     GROUP BY tp."loyaltyProjectId";
   `;

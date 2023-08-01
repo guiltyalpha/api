@@ -7,6 +7,7 @@ import { updateTrendingLoyaltyProjects } from './services/loyalty/loyaltyProject
 import { getTweetIdsAndEnqueue, handleMessageFromTwitterService } from './services/twitterAnalyzer/twitterService';
 import { addWinnersToLuckyDraw } from './services/loyalty/luckyDraw.service';
 import { cleanInvestorsGamesSessions } from './services/investor';
+import { refreshDiscordTokens } from './services/discord';
 
 const log = logger(__filename);
 
@@ -63,6 +64,14 @@ export const runCronJobs = () => {
       await cleanInvestorsGamesSessions();
     } catch (error) {
       log.error(error, 'happen error: cleanInvestorsGamesSessions');
+    }
+  });
+
+  schedule(EVERY_DAY, async () => {
+    try {
+      await refreshDiscordTokens();
+    } catch (error) {
+      log.error(error, 'happen error: refreshDiscordTokens');
     }
   });
 };

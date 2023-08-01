@@ -91,6 +91,12 @@ export class LoyaltyProject {
   @Column('boolean', { default: true })
   visible: boolean;
 
+  @Column('numeric', { nullable: true, default: null })
+  threshold?: number | null;
+
+  @Column('numeric', { nullable: true, default: null })
+  eligibleUsersCount?: number | null;
+
   @Column('jsonb', {
     unique: false,
     default: {

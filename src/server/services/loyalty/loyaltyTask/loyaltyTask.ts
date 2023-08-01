@@ -1,7 +1,7 @@
 import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
-import { BadRequestError, BadRequestTypes } from '../../../errors';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
@@ -245,7 +245,7 @@ export const createLoyaltyTask = async (
     createTaskDto.scorePercentage &&
     createTaskDto.scorePercentage > 100
   ) {
-    throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
@@ -282,7 +282,7 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
     updateTaskDto.scorePercentage &&
     updateTaskDto.scorePercentage > 100
   ) {
-    throw new BadRequestError(BadRequestTypes.NotValidDataProvided);
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });

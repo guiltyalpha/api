@@ -1,8 +1,6 @@
-export { AuthenticationError } from './authenticationError';
-export { BadRequestError, BadRequestTypes } from './BadRequestError';
-export { ForbiddenError } from './ForbiddenError';
-export { OriginError } from './originErrorError';
-export { RateLimitError } from './RateLimitError';
-export { SocialConnectionError } from './SocialConnectionError';
-export { SocialAuthError } from './SocialAuthError';
-export { DiscordRefreshTokenError } from './DiscordRefreshTokenError';
+export { BadRequestError, BadRequestErrorKeys } from './BadRequestError';
+export { ForbiddenError, ForbiddenErrorKeys } from './ForbiddenError';
+export { RateLimitError, RateLimitErrorKeys } from './RateLimitError';
+export { ConflictError, ConflictErrorKeys } from './ConflictError';
+export { UnauthorizedError, UnauthorizedErrorKeys } from './UnauthorizedError';
+export { InternalServerError, InternalServerErrorKeys } from './InternalServerError';

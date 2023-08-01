@@ -19,6 +19,12 @@ import { ImageMimeType } from '../../../types/interfaces/image';
 import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
+import { createToken } from '../../../services/loyalty/tokens';
+import { createLoyaltyRewards, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
+import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
+import { CreateTokenDto } from '../../../../db/types/interfaces/token';
+import { investorModel } from '../../../../db/models';
+import { Investor } from '../../../../db/entity';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
@@ -272,6 +278,65 @@ quest.post('/admin/loyalty/quest/:link/task/many', authMiddleware, async (req, r
 
     dataDogLogger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.post('/admin/loyalty/quest/:link/token', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as CreateTokenDto;
+
+    const createdToken = await createToken(data, investorId);
+    dataDogLogger.info(req, { createdToken });
+    res.send({
+      success: true,
+      response: createdToken,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.post('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const rewards = req.body as CreateLoyaltyRewardDto[];
+
+    const projectLinkTitle = req.params.link;
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    const investor = await investorModel.getByInvestorId(investorId);
+    await createLoyaltyRewards(loyaltyProject, rewards, investor as Investor);
+
+    dataDogLogger.info(req, { loyaltyProject });
+    res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.put('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const rewards = req.body as CreateLoyaltyRewardDto[];
+
+    const projectLinkTitle = req.params.link;
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    const investor = await investorModel.getByInvestorId(investorId);
+    await updateLoyaltyRewads(loyaltyProject, rewards, investor as Investor);
+
+    dataDogLogger.info(req, { loyaltyProject });
+    res.send({ success: true });
   } catch (error) {
     next(error);
   }

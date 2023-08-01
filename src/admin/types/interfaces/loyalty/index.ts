@@ -108,7 +108,6 @@ export type TweetStatsRecord = {
 };
 
 export type SuggestionProgress = {
-  email: string;
   description?: string;
 };
 

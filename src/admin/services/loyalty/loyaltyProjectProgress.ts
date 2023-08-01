@@ -19,7 +19,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
     [investorId: number | string]: {
       username: string | null;
       wallet?: string;
-      suggestionTasks: { Email: string; description: string }[];
+      suggestionTasks: { description: string }[];
       earnedPoints: number;
       lastCompletedAt: number;
       Twitter?: string | null;
@@ -29,13 +29,12 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
 
   for (const taskProgress of taskProgresses) {
     if (!investors[taskProgress.investorId]) {
-      const suggestionTasks: { Email: string; description: string }[] = [];
+      const suggestionTasks: { description: string }[] = [];
 
       if (taskProgress.loyaltyTask.type === LoyaltyTaskType.Suggestion) {
         const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
 
         suggestionTasks.push({
-          Email: jsonBody.email,
           description: jsonBody.description,
         });
       }
@@ -74,7 +73,6 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
         const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
 
         investors[taskProgress.investorId].suggestionTasks.push({
-          Email: jsonBody.email,
           description: jsonBody.description,
         });
       }
