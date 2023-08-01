@@ -1,4 +1,5 @@
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
+import { TokenType } from './index';
 
 export class CreateLoyaltyRewardDto {
   @IsNumber()
@@ -28,4 +29,12 @@ export class CreateLoyaltyRewardDto {
   @IsNumber()
   @IsOptional()
   tokenId!: number | null;
+
+  @IsString()
+  @IsEnum(TokenType)
+  type: TokenType;
+
+  @IsString()
+  @IsOptional()
+  whiteListingName?: string;
 }

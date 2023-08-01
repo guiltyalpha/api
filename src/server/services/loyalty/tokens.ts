@@ -35,7 +35,7 @@ export const createToken = async (data: CreateTokenDto, investorId: number) => {
   return savedToken.id;
 };
 
-const dataToToken = (data: CreateTokenDto, investor: Investor) => {
+export const dataToToken = (data: CreateTokenDto, investor: Investor) => {
   const token = new Token();
   const config = getConfig();
   if (data.logo) {
