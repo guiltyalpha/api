@@ -441,18 +441,16 @@ export async function generateInvestorInfo(
     });
 
     for (let i = 0; i < values.length; i++) {
-      values[i].rewards = `${values[i].amount.toFixed(2)} ${values[i].token.name}`;
+      values[i].rewards = `${values[i].amount.toFixed(2)} ${values[i].token.symbol}`;
 
       for (let j = i + 1; j < values.length; j++) {
         if (i != j && values[i].startPlace == values[j].startPlace) {
-          values[i].rewards += ` + ${values[j].amount.toFixed(2)} ${values[j].token.name}`;
+          values[i].rewards += ` + ${values[j].amount.toFixed(2)} ${values[j].token.symbol}`;
 
-          console.log(Number(values[i].endPlace) + 1);
           values[j].startPlace = Number(values[i].endPlace) + 1;
         }
       }
     }
-    console.log(values);
     values.forEach((value) => {
       if (value.startPlace <= value.endPlace) {
         const currElem = {

@@ -24,9 +24,6 @@ export const createToken = async (data: CreateTokenDto, investorId: number) => {
     throw new ConflictError(ConflictErrorKeys.MaxTokensLimit, `Max tokens limit is ${LIMIT_OF_MAX_TOKENS}`);
   }
 
-  if (tokens.length >= LIMIT_OF_MAX_TOKENS) {
-    throw new ConflictError(ConflictErrorKeys.MaxTokensLimit, `Max tokens limit is ${LIMIT_OF_MAX_TOKENS}`);
-  }
   const computeTokenOfInvestorIsExist = (token: Token) => token.symbol.toLowerCase() === data.symbol.toLowerCase();
 
   if (tokens.some(computeTokenOfInvestorIsExist))
