@@ -8,6 +8,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { Logger } from '../../helpers/dataDogLogger';
 import { dataToToken } from './tokens';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
+
 const dataDogLogger = new Logger();
 
 export const createLoyaltyRewards = async (
@@ -74,7 +75,7 @@ export const createLoyaltyRewards = async (
       }
 
       const loyaltyReward = new LoyaltyReward();
-      loyaltyReward.amount = reward.amount || reward.endPlace || 1;
+      loyaltyReward.amount = (token.type === TokenType.Whitelist ? 1 : reward.amount) || 1;
       loyaltyReward.isClaimable = reward.isClaimable;
       loyaltyReward.description = reward.description;
       loyaltyReward.startPlace = reward.startPlace ?? 0;
