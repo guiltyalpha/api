@@ -1069,6 +1069,10 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
 					"investor": {
 						"$ref": "#/components/schemas/Investor"
 					},
@@ -1084,7 +1088,8 @@
 					"accessToken",
 					"refreshToken",
 					"expiredIn",
-					"createdAt"
+					"createdAt",
+					"updatedAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -6320,13 +6325,20 @@
 						"type": "number",
 						"format": "double",
 						"nullable": true
+					},
+					"type": {
+						"$ref": "#/components/schemas/TokenType"
+					},
+					"whiteListingName": {
+						"type": "string"
 					}
 				},
 				"required": [
 					"amount",
 					"isClaimable",
 					"description",
-					"tokenId"
+					"tokenId",
+					"type"
 				],
 				"type": "object",
 				"additionalProperties": false
