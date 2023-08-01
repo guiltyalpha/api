@@ -429,21 +429,39 @@ export async function generateInvestorInfo(
       placeRewards,
     });
   } else {
-    rewards.forEach((reward) => {
-      const currElem = {
-        place: `${reward.startPlace} - ${reward.endPlace}`,
-        placeRewards: `${reward.amount.toFixed(2)} ${reward.token.name}`,
-      };
+    const values: any = rewards;
 
-      if (reward.startPlace == reward.endPlace) {
-        currElem.place = reward.startPlace + '';
+    values.sort(function (a, b) {
+      if (a.endPlace == b.endPlace) {
+        return a.startPlace - b.startPlace;
       }
+      return a.endPlace - b.endPlace;
+    });
 
-      const existingElemIndex = rewardsTable.findIndex((elem) => elem.place === currElem.place);
+    for (let i = 0; i < values.length; i++) {
+      values[i].rewards = `${values[i].amount} ${values[i].token.name}`;
 
-      if (existingElemIndex !== -1) {
-        rewardsTable[existingElemIndex].placeRewards += ` + ${currElem.placeRewards}`;
-      } else {
+      for (let j = i + 1; j < values.length; j++) {
+        if (i != j && values[i].startPlace == values[j].startPlace) {
+          values[i].rewards += ` + ${values[j].amount.toFixed(2)} ${values[j].token.name}`;
+
+          console.log(Number(values[i].endPlace) + 1);
+          values[j].startPlace = Number(values[i].endPlace) + 1;
+        }
+      }
+    }
+    console.log(values);
+    values.forEach((value) => {
+      if (value.startPlace <= value.endPlace) {
+        const currElem = {
+          place: `${value.startPlace} - ${value.endPlace}`,
+          placeRewards: `${value.rewards}`,
+        };
+
+        if (value.startPlace == value.endPlace) {
+          currElem.place = value.startPlace;
+        }
+
         rewardsTable.push(currElem);
       }
     });
