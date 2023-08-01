@@ -49,6 +49,7 @@ import { MoreThan } from 'typeorm';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
+import { fixNumber } from '../../helpers/common.utils';
 
 const log = logger(__filename);
 
@@ -412,16 +413,16 @@ export async function generateInvestorInfo(
       const prefix = acc.length ? ' + ' : '';
       switch (reward.token.type) {
         case 'token':
-          acc += `${prefix}${reward.amount.toFixed(2)}${reward.token.symbol}`;
+          acc += `${prefix}${fixNumber(reward.amount)}${reward.token.symbol}`;
           break;
         case 'whitelist':
           acc += `${prefix}WL`;
           break;
         case 'nft':
-          acc += `${prefix}${reward.amount.toFixed(2)}${reward.token.symbol} NFT`;
+          acc += `${prefix}${fixNumber(reward.amount)}${reward.token.symbol} NFT`;
           break;
         case 'aq':
-          acc += `${prefix}${reward.amount.toFixed(2)} AQ`;
+          acc += `${prefix}${fixNumber(reward.amount)} AQ`;
           break;
       }
       return acc;
@@ -441,11 +442,11 @@ export async function generateInvestorInfo(
     });
 
     for (let i = 0; i < values.length; i++) {
-      values[i].rewards = `${values[i].amount.toFixed(2)} ${values[i].token.symbol}`;
+      values[i].rewards = `${fixNumber(values[i].amount)} ${values[i].token.symbol}`;
 
       for (let j = i + 1; j < values.length; j++) {
         if (i != j && values[i].startPlace == values[j].startPlace) {
-          values[i].rewards += ` + ${values[j].amount.toFixed(2)} ${values[j].token.symbol}`;
+          values[i].rewards += ` + ${fixNumber(values[j].amount)} ${values[j].token.symbol}`;
 
           values[j].startPlace = Number(values[i].endPlace) + 1;
         }
@@ -501,7 +502,7 @@ export async function generateInvestorInfo(
 
         currentPrizePool.tokens.push({
           symbol: reward.token.symbol,
-          amount: Number(amount.toFixed(2)),
+          amount: fixNumber(+amount),
           logo: reward.token.logo,
         });
       }
@@ -513,7 +514,7 @@ export async function generateInvestorInfo(
 
           currentPrizePool.tokens.push({
             symbol: reward.token.symbol,
-            amount: Number(amount.toFixed(2)),
+            amount: fixNumber(+amount),
             logo: reward.token.logo,
           });
         }
@@ -531,7 +532,7 @@ export async function generateInvestorInfo(
 
             currentPrizePool.tokens.push({
               symbol: reward.token.symbol,
-              amount: Number(amount.toFixed(2)),
+              amount: fixNumber(+amount),
               logo: reward.token.logo,
             });
           });
