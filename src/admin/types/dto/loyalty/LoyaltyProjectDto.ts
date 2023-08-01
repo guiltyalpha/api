@@ -98,4 +98,5 @@ export class UpdateLoyaltyProjectDto {
   projectType?: QuestType;
   threshold?: number;
   eligibleUsersCount?: number;
+  visible?: boolean;
 }
