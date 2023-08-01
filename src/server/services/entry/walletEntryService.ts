@@ -1,4 +1,5 @@
 import { walletUserModel } from '../../../db/models';
+import { constants } from '../../config/constants';
 import { ConflictError, ConflictErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../../errors';
 import { hideWallet } from '../../helpers';
 import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
@@ -8,10 +9,8 @@ import { generateEntryResponse } from './jwt';
 import { generate2FAEntryResponse } from './jwt';
 import { verifyMessage } from 'ethers';
 
-const SIGNED_MESSAGE = 'Sign this message to authenticate via your wallet';
-
 export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
-  const signer = verifyMessage(SIGNED_MESSAGE, walletEntryDto.signature);
+  const signer = verifyMessage(constants.wallet.signedMessage, walletEntryDto.signature);
 
   if (signer !== walletEntryDto.address)
     throw new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature, walletEntryDto.address);
