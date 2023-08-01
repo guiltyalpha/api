@@ -16,7 +16,6 @@ export const getLoyaltySuggestions = async () => {
       id: aSuggestion.id,
       wallet: aSuggestion.investor.walletUser?.address,
       project: aSuggestion.loyaltyTask.loyaltyProject.projectName,
-      email: jsonBody.email,
       description: jsonBody.description,
       status: jsonBody.status,
       createdAt: aSuggestion.createdDate,

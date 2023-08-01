@@ -21,6 +21,7 @@ import { QuizProgressBody, QuizTypesStatus } from '../../../../db/types/interfac
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
+import { EmailTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/email.types';
 
 const config = getConfig();
 
@@ -99,9 +100,8 @@ const suggestionTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProg
 
   return {
     description: body.description,
-    email: jsonBody.email,
     suggestionDescription: jsonBody.description,
-    completedAt: taskProgress.createdDate,
+    completedAt: taskProgress.completedAt || taskProgress.createdDate,
   };
 };
 
@@ -112,12 +112,12 @@ const emailTaskBody = async (body: LoyaltyTaskBody, taskProgress?: TaskProgress)
     };
   }
 
-  const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
+  const jsonBody = taskProgress.json as EmailTaskProgressBody;
 
   return {
     description: body.description,
     email: jsonBody.email,
-    completedAt: taskProgress.createdDate,
+    completedAt: taskProgress.completedAt || taskProgress.createdDate,
   };
 };
 
@@ -289,7 +289,6 @@ const dailyTaskBody = (loyaltyTask: LoyaltyTask, taskProgress: TaskProgress) => 
       return {
         ...subTask,
         answer: completedSubTask.answer,
-        email: completedSubTask.email,
         status: completedSubTask.status,
       };
     });

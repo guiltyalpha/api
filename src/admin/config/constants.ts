@@ -23,6 +23,7 @@ export const constants = {
     oauthTokenUrl: 'https://discord.com/api/oauth2/token',
     grandType: 'authorization_code',
     getApiUrl: 'https://discord.com/api/',
+    refreshGrantType: 'refresh_token',
   },
   botometer: {
     checkUrl: 'https://botometer-pro.p.rapidapi.com/4/check_account',

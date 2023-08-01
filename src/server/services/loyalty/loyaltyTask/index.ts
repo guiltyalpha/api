@@ -55,6 +55,7 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
   } catch (e) {
     error = e.message;
     $log.error(`error while completing loyaltyTask ${loyaltyTaskId}: ${error}`);
+    throw e;
   }
 
   if (result.status) {

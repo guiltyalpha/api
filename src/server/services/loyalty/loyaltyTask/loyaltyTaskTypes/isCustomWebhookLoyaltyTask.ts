@@ -2,9 +2,14 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import axios from 'axios';
 import { CustomWebhookTaskBody } from '../../../../types/interfaces/loyalty/tasks';
 import { Logger } from '../../../../helpers';
+import { taskProgressModel } from '../../../../../db/models';
+import { CustomWebhookTaskProgressBody } from '../../../../../db/types/interfaces/taskProgress/customWebhook.types';
+import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 const dataDogLogger = new Logger();
 
-export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: LoyaltyTask) => {
+export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: LoyaltyTask, investorId) => {
+  let taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
+
   const loyaltyTaskBody = loyaltyTask.body as CustomWebhookTaskBody;
   const request = loyaltyTaskBody.webhookDetails;
 
@@ -43,6 +48,62 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     },
   );
 
-  const successMatch = request.successfulResponseOptions.some((option) => response.data[option.key] === option.value);
+  if (taskProgress) {
+    return true;
+  }
+
+  if (request.uniqueOnly) {
+    const taskProgresses = await taskProgressModel.getByLoyaltyTaskId(loyaltyTask.id);
+    const userInput = requestedBody[requestKey];
+    for (const currTaskProgress of taskProgresses) {
+      const json = currTaskProgress.json as CustomWebhookTaskProgressBody;
+      if (json.successfulResponse && json.successfulResponse === userInput) {
+        throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Value already used');
+      }
+    }
+  }
+
+  taskProgress = await taskProgressModel.findOrCreateTaskProgressForCustomWebhook(
+    investorId,
+    loyaltyTask,
+    requestedBody,
+  );
+
+  const successMatch: boolean = checkAllOptionsMatch(response, request.successfulResponseOptions);
+
+  if (successMatch) {
+    const json = taskProgress.json as CustomWebhookTaskProgressBody;
+    json.successfulResponse = requestedBody[requestKey];
+    taskProgress.json = json;
+    await taskProgressModel.save([taskProgress]);
+  }
+
   return successMatch;
 };
+
+function getNestedValue(data, key) {
+  const keys = key.split('.');
+  let nestedData = data;
+
+  for (const k of keys) {
+    if (!nestedData || typeof nestedData !== 'object') {
+      return false;
+    }
+    nestedData = nestedData[k];
+  }
+
+  return nestedData;
+}
+
+function checkAllOptionsMatch(response, options) {
+  for (const option of options) {
+    const { key, value } = option;
+    const isMatch = getNestedValue(response.data, key) === value;
+
+    if (isMatch) {
+      return true;
+    }
+  }
+
+  return false;
+}

@@ -10,6 +10,6 @@ export const fileUpload = (type: 'file' | 'image') => {
       }
       cb(null, true);
     },
-    limits: { fileSize: constants.maxImageSize },
+    limits: { fileSize: constants.maxImageSizeUploadTask },
   });
 };

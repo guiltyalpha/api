@@ -1,35 +1,35 @@
-import { getConfig } from '../config';
-import { logger } from './logger';
-import { isAddress } from 'web3-utils';
-import { sign, verify } from 'jsonwebtoken';
+import { getConfig } from "../config";
+import { logger } from "./logger";
+import { isAddress } from "web3-utils";
+import { sign, verify } from "jsonwebtoken";
 
-import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
+import { NumberDictionary, starWars, uniqueNamesGenerator } from "unique-names-generator";
 
-import { Investor } from '../../db/entity/';
+import { Investor } from "../../db/entity/";
 import {
   investorLevelsRuleModel,
   investorModel,
-  tokensStorageModel,
   taskProgressModel,
-  walletUserModel,
-} from '../../db/models/';
+  tokensStorageModel,
+  walletUserModel
+} from "../../db/models/";
 
 import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
-  UpdateInvestorDto,
-} from '../types/dto/InvestorDto';
+  UpdateInvestorDto
+} from "../types/dto/InvestorDto";
 
-import { BadRequestError, BadRequestTypes } from '../errors';
-import { phoneHider } from '../helpers';
-import { confirmingVerificationCode } from './2fa';
+import { BadRequestError, BadRequestErrorKeys } from "../errors";
+import { phoneHider } from "../helpers";
+import { confirmingVerificationCode } from "./2fa";
 
-import { TokensStorageHistoryTypes } from '../types/interfaces';
-import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { createReferralProfile, claimProfit, getReferralProfile, getReferrerCode } from './referral/referralProfile';
-import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
-import { In, Raw } from 'typeorm';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { TokensStorageHistoryTypes } from "../types/interfaces";
+import { calculateActiveQuests, calculateTotalQuests } from "./loyalty/loyaltyProject";
+import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from "./referral/referralProfile";
+import { inviteTaskSubtractPoints } from "./loyalty/loyaltyTask/loyaltyTask";
+import { In, Raw } from "typeorm";
+import { LoyaltyTaskType } from "../../db/types/interfaces/loyalty";
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -115,7 +115,7 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
   if (updatedInvestorDto.username) {
     const usernameIsUnique = await isUsernameUnique(updatedInvestorDto.username);
-    if (!usernameIsUnique) throw new BadRequestError(BadRequestTypes.EmailAlreadyExist);
+    if (!usernameIsUnique) throw new BadRequestError(BadRequestErrorKeys.EmailAlreadyExist);
   }
 
   const walletUser = await updateInvestorWallet({
@@ -145,7 +145,7 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
   const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
   if (investor.twoFactorAuth?.confirmed) {
     if (!deleteToken) {
-      throw new BadRequestError(BadRequestTypes.UserHasTwoFactorAuth);
+      throw new BadRequestError(BadRequestErrorKeys.UserHasTwoFactorAuth);
     }
     try {
       const { investorId: decryptedInvestorId } = verify(
@@ -154,9 +154,9 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
       ) as {
         investorId: number;
       };
-      if (decryptedInvestorId !== investor.id) throw new BadRequestError(BadRequestTypes.WrongDeleteToken);
+      if (decryptedInvestorId !== investor.id) throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
     } catch (error) {
-      throw new BadRequestError(BadRequestTypes.WrongDeleteToken);
+      throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
     }
   }
 
@@ -166,10 +166,10 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
 
 export const deletingInvestorWith2FA = async (investorId: number, code: string) => {
   const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
-  if (!investor.twoFactorAuth?.confirmed) throw new BadRequestError(BadRequestTypes.UserHasNotTwoFactorAuth);
+  if (!investor.twoFactorAuth?.confirmed) throw new BadRequestError(BadRequestErrorKeys.UserHasNotTwoFactorAuth);
 
   const isCodeValid = await confirmingVerificationCode(investorId, code);
-  if (!isCodeValid) throw new BadRequestError(BadRequestTypes.CodeIsNotValid);
+  if (!isCodeValid) throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
   return {
     deleteToken: sign({ investorId }, `remove_${investor.twoFactorAuth.phoneNumber}`, { expiresIn: '60m' }),
   };
@@ -232,14 +232,14 @@ const defineCurrentLevel = (
 
 const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | null; investor: Investor }) => {
   if (wallet) {
-    if (!isAddress(wallet)) throw new BadRequestError(BadRequestTypes.WrongWallet);
+    if (!isAddress(wallet)) throw new BadRequestError(BadRequestErrorKeys.WrongWallet);
 
     if (wallet === investor.walletUser?.address) return investor.walletUser;
 
     const investorWithSameWallet = await investorModel.getByWallet(wallet);
     if (investorWithSameWallet && investorWithSameWallet.walletUser) {
       if (investor.id !== investorWithSameWallet.id && investor.username && investorWithSameWallet.username)
-        throw new BadRequestError(BadRequestTypes.WalletAlreadyUsed);
+        throw new BadRequestError(BadRequestErrorKeys.WalletAlreadyUsed);
 
       if (investor.username && !investorWithSameWallet.username) {
         await inviteTaskSubtractPoints(investor.id, 'wallet');
@@ -309,6 +309,7 @@ const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | nu
             LoyaltyTaskType.NativeHolder,
             LoyaltyTaskType.ValueHolder,
             LoyaltyTaskType.DEXLiquidityProvider,
+            LoyaltyTaskType.Bridge,
           ]),
           endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
         },

@@ -6,7 +6,7 @@ import { logger } from '../logger';
 import { getConfig } from '../../config';
 import { discordTokenModel } from '../../../db/models';
 import { discordDisconnectUserService, refreshDiscordAccessToken } from '../socialAuth/discord';
-import { DiscordRefreshTokenError } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
   getConfig();
@@ -101,7 +101,7 @@ class DiscordApiService {
     } catch (error) {
       await discordDisconnectUserService(investorId);
       log.error(error.response?.data, 'Error discord api get oauth token');
-      throw new DiscordRefreshTokenError();
+      throw new BadRequestError(BadRequestErrorKeys.DiscordRefreshToken);
     }
   }
 

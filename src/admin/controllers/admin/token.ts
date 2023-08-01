@@ -1,7 +1,8 @@
 import { Controller, Body, Post, Route, Tags, Security, Get, Put, Patch, Delete } from 'tsoa';
 
 import { createToken, deleteToken, getTokens, updateToken } from '../../services/token';
-import { CreateTokenDto, UpdateTokenDto } from '../../types/dto/TokenDto';
+import { UpdateTokenDto } from '../../types/dto/TokenDto';
+import { CreateTokenDto } from '../../../db/types/interfaces/token';
 
 @Route('admin/token')
 @Tags('token')
