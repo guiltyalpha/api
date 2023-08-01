@@ -74,7 +74,7 @@ export const createLoyaltyRewards = async (
       }
 
       const loyaltyReward = new LoyaltyReward();
-      loyaltyReward.amount = reward.amount || reward.endPlace || 1;
+      loyaltyReward.amount = reward.amount || 1;
       loyaltyReward.isClaimable = reward.isClaimable;
       loyaltyReward.description = reward.description;
       loyaltyReward.startPlace = reward.startPlace ?? 0;
