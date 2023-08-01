@@ -288,6 +288,8 @@ export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investo
     visible: loyaltyProject.visible,
     preview_img: loyaltyProject.preview_img,
     projectType: loyaltyProject.projectType,
+    threshold: loyaltyProject.threshold,
+    eligibleUsersCount: loyaltyProject.eligibleUsersCount,
   };
 
   return project;
