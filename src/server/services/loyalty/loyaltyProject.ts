@@ -5,7 +5,7 @@ import { generateS3Path } from '../generateS3Path';
 import { constants } from '../../config/constants';
 import { getLocalization } from '../localization';
 
-import { loyaltyProjectModel, loyaltyProjectTokensEarnRuleModel, partnerProjectModel } from '../../../db/models';
+import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import {
   LoyaltyProject,
   LoyaltyProjectTokensEarnRule,
@@ -40,7 +40,6 @@ import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyP
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody, QuizLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
 import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
-import { createRewards } from './rewards';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { LoyaltyProjectBody, QuestType, TokenType } from '../../../db/types/interfaces/loyalty';
@@ -49,6 +48,7 @@ import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz
 import { MoreThan } from 'typeorm';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
+import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 
 const log = logger(__filename);
 
@@ -469,35 +469,55 @@ export async function generateInvestorInfo(
     tokens: [],
   };
 
-  if (loyaltyProject.projectType === QuestType.Scoreboard) {
-    for (const reward of rewards) {
-      const amount =
-        reward.startPlace &&
-        reward.endPlace &&
-        reward.startPlace <= investorProgress.place &&
-        reward.endPlace >= investorProgress.place
-          ? reward.amount
-          : 0;
+  switch (loyaltyProject.projectType) {
+    case QuestType.Scoreboard:
+      for (const reward of rewards) {
+        const amount =
+          reward.startPlace &&
+          reward.endPlace &&
+          reward.startPlace <= investorProgress.place &&
+          reward.endPlace >= investorProgress.place
+            ? reward.amount
+            : 0;
 
-      currentPrizePool.tokens.push({
-        symbol: reward.token.symbol,
-        amount: Number(amount.toFixed(2)),
-        logo: reward.token.logo,
-      });
-    }
-  } else if (
-    (loyaltyProject.projectType === QuestType.Guaranteed || loyaltyProject.projectType === QuestType.LuckyDraw) &&
-    loyaltyProject.threshold
-  ) {
-    for (const reward of rewards) {
-      const amount = loyaltyProject.threshold <= investorProgress.earnedPoints ? reward.amount : 0;
+        currentPrizePool.tokens.push({
+          symbol: reward.token.symbol,
+          amount: Number(amount.toFixed(2)),
+          logo: reward.token.logo,
+        });
+      }
+      break;
+    case QuestType.Guaranteed:
+      if (loyaltyProject.threshold) {
+        for (const reward of rewards) {
+          const amount = loyaltyProject.threshold <= investorProgress.earnedPoints ? reward.amount : 0;
 
-      currentPrizePool.tokens.push({
-        symbol: reward.token.symbol,
-        amount: Number(amount.toFixed(2)),
-        logo: reward.token.logo,
-      });
-    }
+          currentPrizePool.tokens.push({
+            symbol: reward.token.symbol,
+            amount: Number(amount.toFixed(2)),
+            logo: reward.token.logo,
+          });
+        }
+      }
+      break;
+    case QuestType.LuckyDraw:
+      if (loyaltyProject.threshold && investorId) {
+        const isWinner = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(
+          investorId as number,
+          loyaltyProject.id,
+        );
+        isWinner &&
+          rewards.forEach((reward) => {
+            const amount = (loyaltyProject.threshold as number) <= investorProgress.earnedPoints ? reward.amount : 0;
+
+            currentPrizePool.tokens.push({
+              symbol: reward.token.symbol,
+              amount: Number(amount.toFixed(2)),
+              logo: reward.token.logo,
+            });
+          });
+      }
+      break;
   }
   currentPrizePool.tokens = getUniqueTokens(currentPrizePool.tokens);
 
