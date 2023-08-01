@@ -439,7 +439,7 @@ export async function generateInvestorInfo(
     });
 
     for (let i = 0; i < values.length; i++) {
-      values[i].rewards = `${values[i].amount} ${values[i].token.name}`;
+      values[i].rewards = `${values[i].amount.toFixed(2)} ${values[i].token.name}`;
 
       for (let j = i + 1; j < values.length; j++) {
         if (i != j && values[i].startPlace == values[j].startPlace) {
