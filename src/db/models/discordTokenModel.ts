@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { Raw, getRepository } from 'typeorm';
 
 import { DiscordToken } from '../entity';
 import { discordApiService } from '../helpers/apis/discordApiService';
@@ -15,6 +15,12 @@ interface CreateDiscordToken {
 class DiscordTokenModel {
   getAllByDiscordId(discordId: string) {
     return getRepository(DiscordToken).find({ where: { discordId }, relations: ['investor'] });
+  }
+
+  getAllToRefresh() {
+    return getRepository(DiscordToken).find({
+      where: { updatedAt: Raw((alias) => `(${alias} <= (NOW() - INTERVAL '7 days'))`) },
+    });
   }
 
   getByInvestorId(investorId: number) {
