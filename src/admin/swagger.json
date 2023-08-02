@@ -6234,6 +6234,9 @@
 					},
 					"visible": {
 						"type": "boolean"
+					},
+					"previewImage": {
+						"type": "string"
 					}
 				},
 				"type": "object",
