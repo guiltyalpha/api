@@ -246,7 +246,8 @@ const updateInvestorWallet = async ({
     if (!isAddress(wallet) || !signature) throw new BadRequestError(BadRequestErrorKeys.WrongWallet);
     const signer = verifyMessage(constants.wallet.signedMessage, signature);
 
-    if (signer !== wallet) throw new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature, wallet);
+    if (signer.toLocaleLowerCase() !== wallet)
+      throw new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature, wallet);
 
     if (wallet === investor.walletUser?.address) return investor.walletUser;
 
