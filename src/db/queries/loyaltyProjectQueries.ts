@@ -426,7 +426,7 @@ export const GET_LOYALTY_PROJECT = `
 										jsonb_build_object(
 											'description', lt."body" ->> 'description',
 										 	'mentionUserName', lt."body" ->> 'mentionUserName',
-											'additionalProgram', ((lt."body" -> 'additionalProgram') IS NULL)
+											'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
 										)
 									ELSE jsonb_build_object(
 										'description', lt."body" ->> 'description',
@@ -434,14 +434,14 @@ export const GET_LOYALTY_PROJECT = `
 										'taskCompletedTweetId', tp."json" ->> 'tweetId',
 										'additionalProgram', (
 											CASE
-												WHEN (((lt."body" -> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
+												WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
 													NULL
 												ELSE jsonb_build_object(
 													'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
 													'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
 													'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
 													'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
-													'individualDuration', ((lt."body" -> 'additionalProgram' -> 'individualDuration') IS NULL)
+													'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
 												)
 											END
 										),
@@ -456,7 +456,7 @@ export const GET_LOYALTY_PROJECT = `
 										jsonb_build_object(
 											'description', lt."body" ->> 'description',
 										 	'tweetId', lt."body" ->> 'tweetId',
-											'additionalProgram', ((lt."body" -> 'additionalProgram') IS NULL)
+											'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
 										)
 									ELSE jsonb_build_object(
 										'description', lt."body" ->> 'description',
@@ -464,14 +464,14 @@ export const GET_LOYALTY_PROJECT = `
 										'taskCompletedTweetId', tp."json" ->> 'tweetId',
 										'additionalProgram', (
 											CASE
-												WHEN (((lt."body" -> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
+												WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
 													NULL
 												ELSE jsonb_build_object(
 													'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
 													'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
 													'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
 													'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
-													'individualDuration', ((lt."body" -> 'additionalProgram' -> 'individualDuration') IS NULL)
+													'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
 												)
 											END
 										),
@@ -983,7 +983,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									jsonb_build_object(
 										'description', COALESCE(ltd."description", lt."body" ->> 'description'),
 									 	'mentionUserName', lt."body" ->> 'mentionUserName',
-										'additionalProgram', ((lt."body" -> 'additionalProgram') IS NULL)
+										'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
 									)
 								ELSE jsonb_build_object(
 									'description', COALESCE(ltd."description", lt."body" ->> 'description'),
@@ -991,14 +991,14 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									'taskCompletedTweetId', tp."json" ->> 'tweetId',
 									'additionalProgram', (
 										CASE
-											WHEN (((lt."body" -> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
+											WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
 												NULL
 											ELSE jsonb_build_object(
 												'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
 												'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
 												'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
 												'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
-												'individualDuration', ((lt."body" -> 'additionalProgram' -> 'individualDuration') IS NULL)
+												'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
 											)
 										END
 									),
@@ -1013,7 +1013,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									jsonb_build_object(
 										'description', COALESCE(ltd."description", lt."body" ->> 'description'),
 									 	'tweetId', lt."body" ->> 'tweetId',
-										'additionalProgram', ((lt."body" -> 'additionalProgram') IS NULL)
+										'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
 									)
 								ELSE jsonb_build_object(
 									'description', COALESCE(ltd."description", lt."body" ->> 'description'),
@@ -1021,14 +1021,14 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									'taskCompletedTweetId', tp."json" ->> 'tweetId',
 									'additionalProgram', (
 										CASE
-											WHEN (((lt."body" -> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
+											WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
 												NULL
 											ELSE jsonb_build_object(
 												'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
 												'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
 												'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
 												'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
-												'individualDuration', ((lt."body" -> 'additionalProgram' -> 'individualDuration') IS NULL)
+												'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
 											)
 										END
 									),
