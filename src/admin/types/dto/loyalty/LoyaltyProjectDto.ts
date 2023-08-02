@@ -98,9 +98,6 @@ export class UpdateLoyaltyProjectDto {
   projectType?: QuestType;
   threshold?: number;
   eligibleUsersCount?: number;
-<<<<<<< Updated upstream
-=======
   visible?: boolean;
   previewImage?: string;
->>>>>>> Stashed changes
 }

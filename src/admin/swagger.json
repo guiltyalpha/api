@@ -6226,15 +6226,12 @@
 					"eligibleUsersCount": {
 						"type": "number",
 						"format": "double"
-<<<<<<< Updated upstream
-=======
 					},
 					"visible": {
 						"type": "boolean"
 					},
 					"previewImage": {
 						"type": "string"
->>>>>>> Stashed changes
 					}
 				},
 				"type": "object",

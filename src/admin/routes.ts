@@ -2217,11 +2217,8 @@ const models: TsoaRoute.Models = {
             "projectType": {"ref":"QuestType"},
             "threshold": {"dataType":"double"},
             "eligibleUsersCount": {"dataType":"double"},
-<<<<<<< Updated upstream
-=======
             "visible": {"dataType":"boolean"},
             "previewImage": {"dataType":"string"},
->>>>>>> Stashed changes
         },
         "additionalProperties": false,
     },
