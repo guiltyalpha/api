@@ -2219,6 +2219,7 @@ const models: TsoaRoute.Models = {
             "threshold": {"dataType":"double"},
             "eligibleUsersCount": {"dataType":"double"},
             "visible": {"dataType":"boolean"},
+            "previewImage": {"dataType":"string"},
         },
         "additionalProperties": false,
     },

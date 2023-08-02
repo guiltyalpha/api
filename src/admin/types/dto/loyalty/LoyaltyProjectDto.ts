@@ -99,4 +99,5 @@ export class UpdateLoyaltyProjectDto {
   threshold?: number;
   eligibleUsersCount?: number;
   visible?: boolean;
+  previewImage?: string;
 }
