@@ -11,7 +11,7 @@ import {
   getInvestorProfileInfo,
 } from '../services/investor';
 import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
-import { DeleteInvestorDto, UpdateInvestorDto } from '../types/dto/InvestorDto';
+import { DeleteInvestorDto, UpdateInvestorDto } from '../../db/types/interfaces/InvestorDto';
 import { userNameValidating } from '../middlewares/usernameValidating';
 import { getReferralStats } from '../services/referral/referralProfile';
 import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';

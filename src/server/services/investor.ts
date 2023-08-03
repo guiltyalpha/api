@@ -18,7 +18,7 @@ import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
   UpdateInvestorDto,
-} from '../types/dto/InvestorDto';
+} from '../../db/types/interfaces/InvestorDto';
 
 import { BadRequestError, BadRequestErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../errors';
 import { phoneHider } from '../helpers';

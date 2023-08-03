@@ -1,4 +1,4 @@
-import { PartnerProject } from '../../../db/entity';
+import { PartnerProject } from '../../entity';
 
 export interface PartnerProjectBaseInfo {
   linkTitle: PartnerProject['linkTitle'];

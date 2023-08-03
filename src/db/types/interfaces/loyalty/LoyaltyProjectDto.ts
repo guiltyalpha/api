@@ -1,7 +1,6 @@
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
-import { CreateOrReplaceRewardsDto } from './LoyaltyProjectRewardDto';
 import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
-import { QuestType } from '../../interfaces/loyalty';
+import { QuestType } from '../../../../admin/types/interfaces/loyalty';
 
 export class CreateLoyaltyProjectDto {
   @IsString()
@@ -53,6 +52,7 @@ export class CreateLoyaltyProjectDto {
   @IsArray()
   loyaltyTasks?: CreateLoyaltyTaskDto[];
 
+  @IsOptional()
   @IsArray()
   partnerIds!: number[];
 
@@ -70,11 +70,19 @@ export class CreateLoyaltyProjectDto {
 
   @IsOptional()
   @IsString()
+  previewImage: string;
+
+  @IsOptional()
+  @IsString()
   projectType?: QuestType;
 
   @IsOptional()
   @IsNumber()
   eligibleUsersCount?: number;
+
+  @IsOptional()
+  @IsString()
+  partnerLinkTitle!: string;
 
   @IsOptional()
   @IsNumber()

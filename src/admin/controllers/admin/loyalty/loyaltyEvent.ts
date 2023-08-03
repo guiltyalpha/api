@@ -5,7 +5,7 @@ import {
   getAllLoyaltyEvents,
   updateLoyaltyEvent,
 } from '../../../services/loyalty/loyaltyEvent';
-import { CreateLoyaltyEventDto, UpdateLoyaltyEventDto } from '../../../types/dto/loyalty/LoyaltyEventDto';
+import { CreateLoyaltyEventDto, UpdateLoyaltyEventDto } from '../../../../db/types/interfaces/loyalty/LoyaltyEventDto';
 
 @Route('admin/loyalty-event')
 @Tags('loyalty-event')

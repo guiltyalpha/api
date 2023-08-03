@@ -10,7 +10,10 @@ import {
 
 import { getLoyaltyProjectRewards } from '../../../services/loyalty/rewards';
 
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
+import {
+  CreateLoyaltyProjectDto,
+  UpdateLoyaltyProjectDto,
+} from '../../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { plainToClass } from 'class-transformer';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
