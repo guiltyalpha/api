@@ -78,7 +78,7 @@ loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req
     const subTaskId = Number(req.params.subTaskId);
 
     if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
-    if (!subTaskId && subTaskId !== 0) throw new Error('no subTaskId');
+    if (!subTaskId && subTaskId !== 0) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no subTaskId');
 
     const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
     dataDogLogger.info(req, { subTask });

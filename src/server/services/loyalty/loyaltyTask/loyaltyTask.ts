@@ -262,7 +262,7 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
   $log.trace({ props: { loyaltyTaskId, updateTaskDto } }, 'updateLoyaltyTask');
 
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
-  if (!loyaltyTask) throw new Error('Task does not exist');
+  if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
 
   if (
     updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
