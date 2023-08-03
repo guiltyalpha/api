@@ -8,10 +8,10 @@ import {
 import { createPartnerProject, updatePartnerProject } from '../../../services/loyalty/partnerProject';
 import { fileUpload } from '../../../middlewares/fileUpload';
 import { plainToClass } from 'class-transformer';
-import { ImageDto } from '../../../types/dto/ImageDto';
+import { ImageDto } from '../../../../db/types/interfaces/ImageDto';
 import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../../services/image';
-import { ImageMimeType } from '../../../types/interfaces/image';
+import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
 import { getConfig } from '../../../config';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';

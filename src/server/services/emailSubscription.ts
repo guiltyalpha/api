@@ -1,7 +1,7 @@
 import { createQueryBuilder } from 'typeorm';
 
 import { EmailSubscription } from '../../db/entity/EmailSubscription';
-import { EmailSubscriptionDto } from '../types/dto/EmailSubscriptionDto';
+import { EmailSubscriptionDto } from '../../db/types/interfaces/EmailSubscriptionDto';
 import { verifyReCaptcha } from './recaptcha';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 

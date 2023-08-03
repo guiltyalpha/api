@@ -2,7 +2,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 import express from 'express';
 import { subscribeEmail } from '../services/emailSubscription';
-import { EmailSubscriptionDto } from '../types/dto/EmailSubscriptionDto';
+import { EmailSubscriptionDto } from '../../db/types/interfaces/EmailSubscriptionDto';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 export const email = express.Router();
