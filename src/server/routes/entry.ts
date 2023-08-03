@@ -139,7 +139,7 @@ entry.get('/entry/:entryType', async (req, res, next) => {
       !req.params.entryType ||
       !Object.values(EntryTypesEnum).includes(req.params.entryType as unknown as EntryTypesEnum)
     ) {
-      throw new Error('Wrong parameter');
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Wrong parameter');
     }
 
     const result = await getEntryUrl(req.params.entryType as EntryTypesEnum);

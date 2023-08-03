@@ -75,7 +75,7 @@ function isHandledError(err): boolean {
     err instanceof ForbiddenError ||
     err instanceof BadRequestError ||
     err instanceof ConflictError ||
-    (err instanceof JsonWebTokenError && err.name === 'TokenExpiredError') ||
+    err instanceof JsonWebTokenError ||
     (err.code && err.code === 23505) ||
     err instanceof RateLimitError
   ) {

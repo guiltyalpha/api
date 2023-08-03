@@ -1,11 +1,16 @@
 export const UnauthorizedErrorKeys = Object.freeze({
   InvalidSignature: 'InvalidSignature',
+  WrongToken: 'WrongToken',
 });
 
 const UnauthorizedErrorData = {
   InvalidSignature: {
     errorCode: 5000,
     message: 'Invalid signature',
+  },
+  WrongToken: {
+    errorCode: 5000,
+    message: 'Wrong token',
   },
 };
 
