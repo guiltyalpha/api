@@ -281,6 +281,7 @@ export class CreateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements Bridg
   methodAbi: any[];
   type!: LoyaltyTaskType.Bridge;
   tokenAddress: string;
+  threshold?: number;
 }
 
 export class UpdateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements BridgeTaskBody {
@@ -290,4 +291,5 @@ export class UpdateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements Bridg
   methodAbi: any[];
   type!: LoyaltyTaskType.Bridge;
   tokenAddress: string;
+  threshold?: number;
 }

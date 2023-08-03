@@ -200,6 +200,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chainId: data.chainId,
         methodAbi: data.methodAbi,
         tokenAddress: data.tokenAddress,
+        threshold: data.threshold || 0,
       };
   }
 };

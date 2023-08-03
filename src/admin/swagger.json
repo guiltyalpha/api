@@ -5956,6 +5956,10 @@
 					"tokenAddress": {
 						"type": "string"
 					},
+					"threshold": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
 					}
@@ -7599,6 +7603,10 @@
 					},
 					"tokenAddress": {
 						"type": "string"
+					},
+					"threshold": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
@@ -11057,6 +11065,10 @@
 														"type": "number",
 														"format": "double"
 													},
+													"threshold": {
+														"type": "number",
+														"format": "double"
+													},
 													"tokenAddress": {
 														"type": "string"
 													},
@@ -12446,6 +12458,10 @@
 													"type": "string"
 												},
 												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"threshold": {
 													"type": "number",
 													"format": "double"
 												},
