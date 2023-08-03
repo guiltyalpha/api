@@ -18,6 +18,7 @@ import { customAlphabet } from 'nanoid';
 import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 
 export const scoringTask = async (
   investorId: number,
@@ -293,7 +294,7 @@ const scoringImageUploadTask = async (investorId: number, loyaltyTask: LoyaltyTa
     mimeType: ImageMimeType.PNG,
   });
 
-  if (!imageUrl) throw new Error('Image upload failed');
+  if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
 
   const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investorId, loyaltyTask, imageUrl);
 

@@ -33,6 +33,7 @@ import { getPrecision } from '../helpers/getPrecision';
 import { generateS3Path } from './generateS3Path';
 import { checkIsCandidateInWhitelist } from './whitelist';
 import { checkIsTransactionTokenCorrect, generateTransactionToken, saveTransactionToken } from './authToken';
+import { BadRequestError, BadRequestErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../errors';
 
 const log = logger(__filename);
 
@@ -192,7 +193,7 @@ export const saveFulfilledAllocationForSale = async (
 
   const isTokenCorrect = await checkIsTransactionTokenCorrect(saveFulfilledAllocationDto.transactionToken);
 
-  if (!isTokenCorrect) throw new Error('Token is wrong');
+  if (!isTokenCorrect) throw new UnauthorizedError(UnauthorizedErrorKeys.WrongToken, 'Token is wrong');
 
   const saleRepository = getRepository(Sale);
   const sale = await saleRepository.findOneOrFail({ where: { id }, relations: ['project'] });
@@ -258,7 +259,11 @@ export const getTransactionData = async (transactionDto: GenerateTransactionHash
       wallet: transactionDto.wallet,
       projectId: sale.projectId,
     });
-    if (!isWalletWhitelisted) throw new Error('wallet is not whitelisted in project with whitelist');
+    if (!isWalletWhitelisted)
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        'wallet is not whitelisted in project with whitelist',
+      );
   }
 
   const chain = await getChain(sale.project.network);

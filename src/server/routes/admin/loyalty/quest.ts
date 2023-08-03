@@ -25,6 +25,8 @@ import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/
 import { CreateTokenDto } from '../../../../db/types/interfaces/token';
 import { investorModel } from '../../../../db/models';
 import { Investor } from '../../../../db/entity';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
@@ -46,7 +48,7 @@ quest.put(
   fileUpload('file').single('preview'),
   async (req, res, next) => {
     try {
-      if (!req.file) throw new Error("File doesn't exist");
+      if (!req.file) throw new NotFoundError(NotFoundErrorKeys.NotFound, "File doesn't exist");
 
       const saveImageDto = plainToClass(
         ImageDto,
@@ -74,7 +76,7 @@ quest.put(
         mimeType: ImageMimeType.PNG,
       });
 
-      if (!imageUrl) throw new Error('Image upload failed');
+      if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
 
       dataDogLogger.info(req, { response: { imageUrl } });
       res.send(imageUrl);
@@ -162,7 +164,7 @@ quest.put(
 
       const projectLinkTitle = req.params.link;
 
-      if (!req.file) throw new Error("File doesn't exist");
+      if (!req.file) throw new NotFoundError(NotFoundErrorKeys.NotFound, "File doesn't exist");
 
       const { loyaltyProject } = await checkLoyaltyProjectOwnership({
         investorId,
@@ -195,7 +197,7 @@ quest.put(
         mimeType: ImageMimeType.PNG,
       });
 
-      if (!imageUrl) throw new Error('Image upload failed');
+      if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
 
       const newLoyaltyProject = await updateLoyaltyProject({ previewImage: imageUrl }, loyaltyProject.linkTitle);
 

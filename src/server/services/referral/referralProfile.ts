@@ -2,6 +2,7 @@ import axios from 'axios';
 import { getConfig } from '../../config';
 import { investorLevelsRuleModel } from '../../../db/models';
 import { logger } from '../logger';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const config = getConfig();
 const $log = logger(__filename);
@@ -41,7 +42,10 @@ export const getReferralProfile = async (investorId: number) => {
 
 export const becomeReferral = async (referrerCode, investorId: string) => {
   if (!investorId) {
-    throw new Error('Investor is required to make a request to the referral service');
+    throw new NotFoundError(
+      NotFoundErrorKeys.NotFound,
+      'Investor is required to make a request to the referral service',
+    );
   }
 
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/joinReferral/`, {

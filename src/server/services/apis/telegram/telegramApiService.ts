@@ -3,6 +3,7 @@ import axios from 'axios';
 import { getConfig } from '../../../config';
 import { constants } from '../../../config/constants';
 import { logger } from '../../logger';
+import { ForbiddenError, ForbiddenErrorKeys } from '../../../errors';
 
 const { TELEGRAM_API_KEY } = getConfig();
 
@@ -24,7 +25,7 @@ class TelegramApiService {
       return data;
     } catch (error) {
       log.error(error.response?.data, 'Error telegram custom api get membership');
-      throw new Error('Error telegram custom api get membership');
+      throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials, 'Error telegram custom api get membership');
     }
   }
 }

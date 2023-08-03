@@ -3,6 +3,8 @@ import { rewardModel, tokenAmountModel, tokenModel } from '../../../db/models';
 import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
 import * as correlator from 'correlation-id';
 import { logger } from '../logger';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 const log = logger(__filename);
 
@@ -21,11 +23,11 @@ export const createRewards = async (rewards: CreateOrReplaceRewardsDto[], loyalt
       loyaltyProjectId: loyaltyProjectId,
     };
     const createdReward = await rewardModel.createRewardsByProjectIdToLoyaltyProject(rewardData, loyaltyProjectId);
-    if (!createdReward) throw new Error('Reward creation failure');
+    if (!createdReward) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Reward creation failure');
     for (const token of reward.tokens) {
       const exToken = await tokenModel.getById(token.id);
       if (!exToken) {
-        throw new Error(`Token with token.id = ${token.id} doesn't exist `);
+        throw new NotFoundError(NotFoundErrorKeys.NotFound, `Token with token.id = ${token.id} doesn't exist `);
       }
       const tokenRewardData = {
         amount: token.amount,

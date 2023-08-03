@@ -2,6 +2,7 @@ import { OAuth } from 'oauth';
 
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
+import { UnauthorizedError, UnauthorizedErrorKeys } from '../../errors';
 
 const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET } = getConfig();
 
@@ -40,7 +41,7 @@ class TwitterApiRequests {
     return new Promise((resolve, reject) => {
       this.oauthConsumer.getOAuthRequestToken((error, oauthRequestToken, oauthRequestTokenSecret, results) => {
         return error
-          ? reject(new Error('Error getting OAuth request token'))
+          ? reject(new UnauthorizedError(UnauthorizedErrorKeys.OAuthError, 'Error getting OAuth request token'))
           : resolve({ oauthRequestToken, oauthRequestTokenSecret });
       });
     });
@@ -54,7 +55,7 @@ class TwitterApiRequests {
         auth.oauthVerifier,
         function (error, oauthAccessToken, oauthAccessTokenSecret, results) {
           return error
-            ? reject(new Error('Error getting OAuth access token'))
+            ? reject(new UnauthorizedError(UnauthorizedErrorKeys.OAuthError, 'Error getting OAuth access token'))
             : resolve({ oauthAccessToken, oauthAccessTokenSecret, results });
         },
       );

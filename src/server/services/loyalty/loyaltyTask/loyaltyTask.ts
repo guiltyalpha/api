@@ -2,6 +2,7 @@ import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
@@ -198,7 +199,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
 
 export const checkLoyaltyTaskExists = async (id: number) => {
   const loyaltyTask = await loyaltyTaskModel.getById(Number(id));
-  if (!loyaltyTask) throw new Error('Task does not exist');
+  if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
 
   return loyaltyTask;
 };
@@ -213,7 +214,7 @@ export const createLoyaltyTask = async (
   $log.trace({ props: { loyaltyProjectLinkTitle, createTaskDto } }, 'createLoyaltyProject');
 
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
-  if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
 
   const oldTask = loyaltyProject.loyaltyTasks?.find((item) => item.type === createTaskDto.type);
   if (oldTask) {
@@ -230,7 +231,7 @@ export const createLoyaltyTask = async (
 
   if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
     const partnerLoyaltyProject = await loyaltyProjectModel.getById(createTaskDto.partnerTask.projectId);
-    if (!partnerLoyaltyProject) throw new Error('Partner project does not exist');
+    if (!partnerLoyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Partner project does not exist');
     createTaskDto.partnerTask.projectLink = partnerLoyaltyProject.linkTitle;
   }
   if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
@@ -275,7 +276,10 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
     updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
   }
   if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
-    throw new Error(`body doesn't have required fields with this type`);
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `body doesn't have required fields with this type`,
+    );
 
   if (
     updateTaskDto.type === LoyaltyTaskType.Invite &&

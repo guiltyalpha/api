@@ -40,7 +40,7 @@ project.put(
   async (req, res, next) => {
     try {
       const projectLinkTitle = req.params.link;
-      if (!projectLinkTitle) throw new Error('no link');
+      if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
       const investorId = req['investorId'];
 
       const partnerProject = await updatePartnerProject(req.body, investorId, projectLinkTitle);

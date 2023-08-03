@@ -1,6 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { TwoFactorAuth } from '../entity';
+import { NotFoundError, NotFoundErrorKeys } from '../../server/errors/NotFoundError';
 
 interface SaveTwoFactorAuthDto {
   investorId: number;
@@ -27,7 +28,7 @@ class TwoFactorAuthModel {
 
   async confirm(investorId: number) {
     const record = await this.findByInvestorId(investorId);
-    if (!record) throw new Error('record by investorId not found');
+    if (!record) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'record by investorId not found');
 
     record.confirmed = true;
     return getRepository(TwoFactorAuth).save(record);
@@ -35,7 +36,7 @@ class TwoFactorAuthModel {
 
   async confirmDisconnect(investorId: number) {
     const record = await this.findByInvestorId(investorId);
-    if (!record) throw new Error('record by investorId not found');
+    if (!record) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'record by investorId not found');
 
     return getRepository(TwoFactorAuth).remove(record);
   }

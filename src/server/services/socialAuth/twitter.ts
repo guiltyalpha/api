@@ -4,6 +4,7 @@ import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -39,7 +40,8 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
 export const twitterDisconnectUserService = async (investorId: number) => {
   const twitterToken = await twitterTokenModel.getByInvestorId(investorId);
 
-  if (!twitterToken) throw new Error('User does not have twitter token or twitter user');
+  if (!twitterToken)
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User does not have twitter token or twitter user');
 
   const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations(
     {

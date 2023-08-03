@@ -7,6 +7,7 @@ import { getConfig } from '../../config';
 import { discordTokenModel } from '../../../db/models';
 import { discordDisconnectUserService, refreshDiscordAccessToken } from '../socialAuth/discord';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
   getConfig();
@@ -34,7 +35,7 @@ class DiscordApiService {
         return this.fetchUserInfo(accessToken);
       }
 
-      throw new Error('Error discord api get userInfo');
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get userInfo');
     }
   }
 
@@ -71,7 +72,7 @@ class DiscordApiService {
       };
     } catch (error) {
       log.error(error.response?.data, 'Error discord api get oauth token');
-      throw new Error('Error discord api get oauth token');
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get oauth token');
     }
   }
 
@@ -123,7 +124,7 @@ class DiscordApiService {
         return this.fetchGuilds(investorId, accessToken);
       }
 
-      throw new Error('Error discord api get guilds');
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guilds');
     }
   }
 
@@ -142,7 +143,7 @@ class DiscordApiService {
         return this.fetchGuildRoles(investorId, guildId, accessToken);
       }
       log.error(error.response?.data, 'Error discord api get guild member info');
-      throw new Error('Error discord api get guild member info');
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guild member info');
     }
   }
 }

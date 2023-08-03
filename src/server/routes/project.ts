@@ -34,7 +34,7 @@ project.get('/project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
 
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const result = await getProject(projectLinkTitle);
     dataDogLogger.info(req, { response: { result } });
@@ -73,7 +73,7 @@ project.get('/project/:link/whitelist', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
 
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const result = await getWhitelistForProject(projectLinkTitle);
     dataDogLogger.info(req, { response: { result } });

@@ -2,6 +2,7 @@ export const ConflictErrorKeys = Object.freeze({
   AccountAlreadyExists: 'AccountAlreadyExists',
   TokenAlreadyExists: 'TokenAlreadyExists',
   MaxTokensLimit: 'MaxTokensLimit',
+  ConflictError: 'ConflictError',
 });
 
 const ConflictErrorData = {
@@ -16,6 +17,10 @@ const ConflictErrorData = {
   MaxTokensLimit: {
     errorCode: 4002,
     message: 'Max tokens limit is 5',
+  },
+  ConflictError: {
+    errorCode: 4003,
+    message: 'ConflictError',
   },
 };
 

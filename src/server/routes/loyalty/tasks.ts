@@ -13,6 +13,7 @@ import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { CheckTaskDto } from '../../types/dto/checkTask/checkTask.dto';
 import { checkTask } from '../../services/checkTask/checkTask.service';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 const dataDogLogger = new Logger();
 
 export const loyaltyTasks = Router();
@@ -38,7 +39,7 @@ loyaltyTasks.post(
       const loyaltyTaskId = Number(req.params.loyaltyTaskId);
 
       const language = req.header('language');
-      if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
+      if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
 
       const body = req.file || req.body;
       const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, body, language);
@@ -76,7 +77,7 @@ loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
     const subTaskId = Number(req.params.subTaskId);
 
-    if (!loyaltyTaskId) throw new Error('no loyaltyTaskId');
+    if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
     if (!subTaskId && subTaskId !== 0) throw new Error('no subTaskId');
 
     const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
