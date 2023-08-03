@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../../middlewares/authValidating';
 import { dtoValidationMiddleware } from '../../../middlewares/dtoValidating';
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../../types/dto/loyalty/PartnerProjectDto';
+import {
+  CreatePartnerProjectDto,
+  UpdatePartnerProjectDto,
+} from '../../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { createPartnerProject, updatePartnerProject } from '../../../services/loyalty/partnerProject';
 import { fileUpload } from '../../../middlewares/fileUpload';
 import { plainToClass } from 'class-transformer';

@@ -39,7 +39,10 @@ import { isClaimed } from './loyaltyProjectClaim';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
 import { DailyTaskBody, DailyTaskProgressBody, QuizLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import {
+  CreateLoyaltyProjectDto,
+  UpdateLoyaltyProjectDto,
+} from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
 import { LoyaltyProjectBody, QuestType, TokenType } from '../../../db/types/interfaces/loyalty';

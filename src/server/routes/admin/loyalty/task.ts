@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../../middlewares/authValidating';
-import { UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import {
   checkLoyaltyTaskExists,
   deleteById,

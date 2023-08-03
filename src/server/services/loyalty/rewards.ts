@@ -1,6 +1,6 @@
 import { LoyaltyProject } from '../../../db/entity';
 import { rewardModel, tokenAmountModel, tokenModel } from '../../../db/models';
-import { CreateOrReplaceRewardsDto } from '../../types/dto/loyalty/LoyaltyProjectRewardDto';
+import { CreateOrReplaceRewardsDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectRewardDto';
 import * as correlator from 'correlation-id';
 import { logger } from '../logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';

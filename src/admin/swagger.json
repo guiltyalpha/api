@@ -6139,12 +6139,18 @@
 					"preview_img": {
 						"type": "string"
 					},
+					"previewImage": {
+						"type": "string"
+					},
 					"projectType": {
 						"$ref": "#/components/schemas/QuestType"
 					},
 					"eligibleUsersCount": {
 						"type": "number",
 						"format": "double"
+					},
+					"partnerLinkTitle": {
+						"type": "string"
 					},
 					"threshold": {
 						"type": "number",
@@ -6159,7 +6165,9 @@
 					"endAt",
 					"shortDescription",
 					"linkTitle",
-					"partnerIds"
+					"partnerIds",
+					"previewImage",
+					"partnerLinkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false

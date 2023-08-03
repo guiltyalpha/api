@@ -1,6 +1,6 @@
 import { TaskProgress } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
-import { ChangeStatusSuggestionDto } from '../../types/dto/loyalty/LoyaltySuggestionDto';
+import { ChangeStatusSuggestionDto } from '../../../db/types/interfaces/loyalty/LoyaltySuggestionDto';
 import { SuggestionStatus } from '../../types/interfaces/loyalty';
 import { convertToCSV } from '../../helpers';
 import { taskProgressModel } from '../../../db/models';

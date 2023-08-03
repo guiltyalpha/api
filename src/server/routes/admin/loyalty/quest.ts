@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../../middlewares/authValidating';
 import { dtoValidationMiddleware } from '../../../middlewares/dtoValidating';
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
+import {
+  CreateLoyaltyProjectDto,
+  UpdateLoyaltyProjectDto,
+} from '../../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { checkPartnerProjectOwnership } from '../../../services/loyalty/partnerProject';
 import {
   checkLoyaltyProjectOwnership,
@@ -16,7 +19,7 @@ import { ImageDto } from '../../../types/dto/ImageDto';
 import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../../services/image';
 import { ImageMimeType } from '../../../types/interfaces/image';
-import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { CreateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { createToken } from '../../../services/loyalty/tokens';

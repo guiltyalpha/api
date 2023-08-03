@@ -5,7 +5,10 @@ import { partnerProjectModel, taskProgressModel } from '../../../db/models';
 import { PartnerProjectBaseInfo } from '../../types/interfaces/partnerProject';
 import { getLocalization } from '../localization';
 import { getConfig } from '../../config';
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../types/dto/loyalty/PartnerProjectDto';
+import {
+  CreatePartnerProjectDto,
+  UpdatePartnerProjectDto,
+} from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const log = logger(__filename);

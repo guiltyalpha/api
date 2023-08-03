@@ -35,7 +35,7 @@ import {
   UpdateInviteTaskDTO,
   CreateBridgeTaskDTO,
   UpdateBridgeTaskDTO,
-} from './loyaltyTasks/loyaltyTask';
+} from '../../../../admin/types/dto/loyalty/loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
   CreateFollowTwitterLoyaltyTaskDto,
@@ -57,13 +57,13 @@ import {
   UpdateReTweetTwitterLoyaltyTaskDto,
   UpdateRoleDiscordLoyaltyTaskDto,
   UpdateTweetTwitterLoyaltyTaskDto,
-} from './loyaltyTasks/socialTasks';
+} from '../../../../admin/types/dto/loyalty/loyaltyTasks/socialTasks';
 import {
   CreateEmailLoyaltyTaskDto,
   CreateSuggestionLoyaltyTaskDto,
   UpdateEmailLoyaltyTaskDto,
   UpdateSuggestionLoyaltyTaskDto,
-} from './loyaltyTasks/suggestions';
+} from '../../../../admin/types/dto/loyalty/loyaltyTasks/suggestions';
 
 export type CreateLoyaltyTaskDto =
   | CreateBlockchainUserLoyaltyTaskDto
