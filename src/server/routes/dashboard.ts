@@ -3,7 +3,7 @@ import { plainToClass } from 'class-transformer';
 import { validate } from 'class-validator';
 
 import { Project } from '../../db/entity/Project';
-import { UpdateClaimedAllocationDto } from '../types/dto/UpdateClaimedAllocationDto';
+import { UpdateClaimedAllocationDto } from '../../db/types/interfaces/UpdateClaimedAllocationDto';
 import {
   dashboardUpdateClaimedAllocation,
   getDashboardAllocations,
