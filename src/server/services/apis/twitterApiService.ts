@@ -4,6 +4,7 @@ import { twitterApiRequests } from '../apis/twitterApiRequests';
 import { logger } from '../../services/logger';
 import axios from 'axios';
 import { getConfig } from '../../config';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();
@@ -101,7 +102,7 @@ class TwitterApiService {
       return data.user_id;
     } catch (error) {
       log.error(error.response?.data, 'Error twitter api get username');
-      throw new Error(error);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, error);
     }
   }
 }

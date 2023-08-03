@@ -4,6 +4,7 @@ import { AGABI20 } from '../config/contractsData/AGABI20';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 import { projectCurrencyABI } from '../config/projectCurrencyABI';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 
 export const abiFunctions = express.Router();
 
@@ -12,7 +13,8 @@ abiFunctions.get('/abi/:type', async (req, res, next) => {
   try {
     const type = req.params.type;
 
-    if (!['erc20', 'erc721'].includes(type)) throw new Error('no type');
+    if (!['erc20', 'erc721'].includes(type))
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'no type');
     dataDogLogger.info(req, { response: type === 'erc20' ? AGABI20 : AGABI721 });
     res.send(type === 'erc20' ? AGABI20 : AGABI721);
   } catch (err) {

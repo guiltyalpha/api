@@ -50,6 +50,7 @@ import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { fixNumber } from '../../helpers/common.utils';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const log = logger(__filename);
 
@@ -109,7 +110,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
-  if (!loyaltyProject) throw new Error('Project does not exist');
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   const newBody: LoyaltyProjectBody = {
     ...loyaltyProject.body,
@@ -149,14 +150,14 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
 export const checkLoyaltyProjectExistsByLinkTitle = async (loyaltyProjectLinkTitle: string) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
-  if (!loyaltyProject) throw new Error('Project does not exist');
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   return loyaltyProject;
 };
 
 export const checkLoyaltyProjectExistsById = async (loyaltyProjectId: number) => {
   const loyaltyProject = await loyaltyProjectModel.getById(loyaltyProjectId);
-  if (!loyaltyProject) throw new Error('Project does not exist');
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   return loyaltyProject;
 };
@@ -170,7 +171,8 @@ export const checkLoyaltyProjectOwnership = async ({
   loyaltyProjectLinkTitle?: string;
   loyaltyProjectId?: number;
 }) => {
-  if (!loyaltyProjectLinkTitle && !loyaltyProjectId) throw new Error('Project does not exist');
+  if (!loyaltyProjectLinkTitle && !loyaltyProjectId)
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   let loyaltyProject: LoyaltyProject | undefined;
 
@@ -182,10 +184,10 @@ export const checkLoyaltyProjectOwnership = async ({
     loyaltyProject = await checkLoyaltyProjectExistsById(loyaltyProjectId);
   }
 
-  if (!loyaltyProject) throw new Error('Project does not exist');
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
-  if (!partnerProjectLinkTitle) throw new Error('Project does not exist');
+  if (!partnerProjectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   const partnerProject = await checkPartnerProjectOwnership(partnerProjectLinkTitle, investorId);
 
@@ -241,7 +243,7 @@ export const getLoyaltyProject = async (
 
   try {
     const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull({ linkTitle, investorId, language });
-    if (!loyaltyProject) throw new Error(`project doesn't exist`);
+    if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `project doesn't exist`);
     const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
     const fullRewards: Array<LoyaltyReward & { tokenType?: TokenType }> = [];
 

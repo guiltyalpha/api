@@ -15,6 +15,7 @@ import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgr
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { scoringTask } from '../questProgress/scoringTask';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 
 const $log = logger(__filename);
 
@@ -98,7 +99,7 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
     relations: ['loyaltyProject'],
   });
 
-  if (!loyaltyTask) throw new Error(`loyaltyTask doesn't exist`);
+  if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyTask doesn't exist`);
 
   return loyaltyTask;
 };
@@ -202,11 +203,11 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
 
 export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: number, investorId?: number) => {
   const loyaltyTask = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
-  if (!loyaltyTask) throw new Error(`loyaltyTask doesn't exist`);
+  if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyTask doesn't exist`);
 
   const taskBody = loyaltyTask.body as DailyTaskBody;
 
-  if (!taskBody.subTasks) throw new Error(`loyaltyTask subTasks doesn't exist`);
+  if (!taskBody.subTasks) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyTask subTasks doesn't exist`);
 
   let selectedSubTask: any = taskBody.subTasks.find((item) => item.id === subTaskId);
   selectedSubTask = {

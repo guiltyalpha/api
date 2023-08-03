@@ -1,3 +1,4 @@
+import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { EmailEntryDto, EmailRegistrationDto } from '../types/dto/entry/emailEntryDto';
 import { GoogleEntryDto } from '../types/dto/entry/googleDto';
@@ -21,6 +22,6 @@ export const entryValidator = (entryType: EntryTypesEnum, body, flow: EntryFlowE
       return bodyValidator(WalletEntryDto, body);
 
     default:
-      throw new Error(`entryType: ${entryType} is not implemented`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
   }
 };
