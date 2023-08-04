@@ -5958,6 +5958,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
+					},
+					"threshold": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -7610,6 +7614,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
+					},
+					"threshold": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -11046,6 +11054,20 @@
 														"type": "number",
 														"format": "double"
 													},
+													"threshold": {
+														"type": "number",
+														"format": "double"
+													},
+													"tokenAddress": {
+														"type": "string"
+													},
+													"methodAbi": {
+														"items": {},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
 													"description": {
 														"type": "string"
 													},
@@ -12000,6 +12022,10 @@
 														"type": "string"
 													},
 													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"threshold": {
 														"type": "number",
 														"format": "double"
 													},
@@ -13392,6 +13418,10 @@
 													"type": "string"
 												},
 												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"threshold": {
 													"type": "number",
 													"format": "double"
 												},

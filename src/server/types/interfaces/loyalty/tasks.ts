@@ -210,6 +210,7 @@ export interface BridgeTaskBody {
   chainId: Networks;
   methodAbi: any[];
   tokenAddress: string;
+  threshold?: number;
 }
 
 export interface ImageUploadTaskBody {
