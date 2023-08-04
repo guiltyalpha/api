@@ -209,3 +209,18 @@ export interface InviteTaskBody {
   scorePercentage: number;
   invitedInvestorIds: number[];
 }
+
+export interface DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+}
+
+export interface BridgeTaskBody {
+  bridgeAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  tokenAddress: string;
+}
