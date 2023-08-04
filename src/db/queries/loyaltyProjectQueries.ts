@@ -282,7 +282,7 @@ export const GET_LOYALTY_PROJECT = `
 				("dailySubTasks"."subTask" -> 'points')::int AS "points",
 				("dailySubTasks"."subTask" ->> 'startAt')::timestamptz AS "startAt",
 				("dailySubTasks"."subTask" ->> 'description')::varchar AS "description",
-				(row_number() over())::int AS "index",
+				(row_number() over(PARTITION BY "dailySubTasks"."loyaltyTaskId"))::int AS "index",
 				"dailySubTasks"."length" AS "length",
 				"dailySubTasks"."description" AS "taskDescription"
 			FROM "dailySubTasks"
@@ -820,7 +820,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 			("dailySubTasks"."subTask" -> 'points')::int AS "points",
 			("dailySubTasks"."subTask" ->> 'startAt')::timestamptz AS "startAt",
 			("dailySubTasks"."subTask" ->> 'description')::varchar AS "description",
-			(row_number() over())::int AS "index",
+			(row_number() over(PARTITION BY "dailySubTasks"."loyaltyTaskId"))::int AS "index",
 			"dailySubTasks"."length" AS "length",
 			"dailySubTasks"."description" AS "taskDescription"
 		FROM "dailySubTasks"
