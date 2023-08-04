@@ -1,7 +1,13 @@
 import { Expose } from 'class-transformer';
 import { IsEnum, IsInstance, IsNumber, Max } from 'class-validator';
-import { ImageMimeType } from '../interfaces/image';
-import { constants } from '../../config/constants';
+import { constants } from '../../constants';
+
+export enum ImageMimeType {
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  GIF = 'image/gif',
+  SVG = 'image/svg+xml',
+}
 
 export class ImageDto {
   @Expose()

@@ -3,7 +3,7 @@ import { authMiddleware } from '../middlewares/authValidating';
 import { Logger } from '../helpers';
 import { getGameInvestorInfo, getIframeResponse, postGameBet, postGameCancel, postGameWin } from '../services/games';
 import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
-import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../types/dto/GamesDto';
+import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../../db/types/interfaces/GamesDto';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 
 const dataDogLogger = new Logger();

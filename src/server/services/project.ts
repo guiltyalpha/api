@@ -23,8 +23,8 @@ import {
 
 import { getConfig } from '../config';
 
-import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+import { GenerateTransactionHashDto } from '../../db/types/interfaces/GenerateTransactionHashDto';
+import { SaveFulfilledAllocationForSaleDto } from '../../db/types/interfaces/SaveFulfilledAllocationForSaleDto';
 
 import { getChain } from './chainId';
 import { logger } from './logger';

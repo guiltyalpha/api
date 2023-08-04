@@ -12,7 +12,7 @@ import {
 } from '../../../types/interfaces/loyalty/tasks';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
-import { ImageMimeType } from '../../../types/interfaces/image';
+import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
 import { saveImage } from '../../image';
 import { customAlphabet } from 'nanoid';
 import { addInvitePointsForInviter } from '../taskProgress/taskProgress';

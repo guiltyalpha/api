@@ -12,8 +12,8 @@ import {
   getWhitelistForProject,
   getProjectStatus,
 } from '../services/project';
-import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+import { GenerateTransactionHashDto } from '../../db/types/interfaces/GenerateTransactionHashDto';
+import { SaveFulfilledAllocationForSaleDto } from '../../db/types/interfaces/SaveFulfilledAllocationForSaleDto';
 import { Logger } from '../helpers/dataDogLogger';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 const dataDogLogger = new Logger();

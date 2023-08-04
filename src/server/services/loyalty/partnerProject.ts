@@ -2,10 +2,13 @@ import { PartnerProject } from '../../../db/entity';
 import * as correlator from 'correlation-id';
 import { logger } from '../logger';
 import { partnerProjectModel, taskProgressModel } from '../../../db/models';
-import { PartnerProjectBaseInfo } from '../../types/interfaces/partnerProject';
+import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
 import { getLocalization } from '../localization';
 import { getConfig } from '../../config';
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../types/dto/loyalty/PartnerProjectDto';
+import {
+  CreatePartnerProjectDto,
+  UpdatePartnerProjectDto,
+} from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const log = logger(__filename);

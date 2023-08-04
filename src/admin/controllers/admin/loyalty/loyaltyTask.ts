@@ -7,7 +7,7 @@ import {
   updateLoyaltyTask,
 } from '../../../services/loyalty/loyaltyTask';
 
-import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { saveLocalization } from '../../../services/localization';
 import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
 import { plainToClass } from 'class-transformer';

@@ -5956,12 +5956,12 @@
 					"tokenAddress": {
 						"type": "string"
 					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
+					},
 					"threshold": {
 						"type": "number",
 						"format": "double"
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
 					}
 				},
 				"required": [
@@ -6143,12 +6143,18 @@
 					"preview_img": {
 						"type": "string"
 					},
+					"previewImage": {
+						"type": "string"
+					},
 					"projectType": {
 						"$ref": "#/components/schemas/QuestType"
 					},
 					"eligibleUsersCount": {
 						"type": "number",
 						"format": "double"
+					},
+					"partnerLinkTitle": {
+						"type": "string"
 					},
 					"threshold": {
 						"type": "number",
@@ -6163,7 +6169,9 @@
 					"endAt",
 					"shortDescription",
 					"linkTitle",
-					"partnerIds"
+					"partnerIds",
+					"previewImage",
+					"partnerLinkTitle"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7604,12 +7612,12 @@
 					"tokenAddress": {
 						"type": "string"
 					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
+					},
 					"threshold": {
 						"type": "number",
 						"format": "double"
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
 					}
 				},
 				"required": [
@@ -10761,370 +10769,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"minTransactions": {
-														"type": "number",
-														"format": "double"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"chainId",
-													"minTransactions",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"minValue": {
-														"type": "number",
-														"format": "double"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"chainId",
-													"minValue",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"minTokenAmount": {
-														"type": "number",
-														"format": "double"
-													},
-													"address": {
-														"type": "string"
-													},
-													"description": {
-														"type": "string"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"standard": {
-														"$ref": "#/components/schemas/NFTTypes"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"minTokenAmount",
-													"address",
-													"description",
-													"chainId",
-													"standard"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"minTokenAmount": {
-														"type": "number",
-														"format": "double"
-													},
-													"address": {
-														"type": "string"
-													},
-													"description": {
-														"type": "string"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"minTokenAmount",
-													"address",
-													"description",
-													"chainId"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"minUSDValue": {
-														"type": "number",
-														"format": "double"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"chainId",
-													"minUSDValue",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"methodAbi": {
-														"items": {},
-														"type": "array"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"description": {
-														"type": "string"
-													},
-													"contractAddress": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"methodAbi",
-													"chainId",
-													"description",
-													"contractAddress"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"threshold": {
-														"type": "number",
-														"format": "double"
-													},
-													"tokenAddress": {
-														"type": "string"
-													},
-													"methodAbi": {
-														"items": {},
-														"type": "array"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"description": {
-														"type": "string"
-													},
-													"bridgeAddress": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"tokenAddress",
-													"methodAbi",
-													"chainId",
-													"description",
-													"bridgeAddress"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
 													"description": {
 														"type": "string"
 													},
@@ -11409,6 +11053,20 @@
 													"id": {
 														"type": "number",
 														"format": "double"
+													},
+													"threshold": {
+														"type": "number",
+														"format": "double"
+													},
+													"tokenAddress": {
+														"type": "string"
+													},
+													"methodAbi": {
+														"items": {},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
 													},
 													"description": {
 														"type": "string"
@@ -11930,6 +11588,258 @@
 														"type": "number",
 														"format": "double"
 													},
+													"minTokenAmount": {
+														"type": "number",
+														"format": "double"
+													},
+													"address": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"minTokenAmount",
+													"address",
+													"description",
+													"chainId"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"minTokenAmount": {
+														"type": "number",
+														"format": "double"
+													},
+													"address": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"standard": {
+														"$ref": "#/components/schemas/NFTTypes"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"minTokenAmount",
+													"address",
+													"description",
+													"chainId",
+													"standard"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minTransactions": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minTransactions",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minUSDValue": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minUSDValue",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"minValue": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"minValue",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"subTasks": {
 														"items": {
 															"$ref": "#/components/schemas/DailyTask"
@@ -12019,6 +11929,58 @@
 														"type": "number",
 														"format": "double"
 													},
+													"methodAbi": {
+														"items": {},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"description": {
+														"type": "string"
+													},
+													"contractAddress": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"methodAbi",
+													"chainId",
+													"description",
+													"contractAddress"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"scorePercentage": {
 														"type": "number",
 														"format": "double"
@@ -12036,6 +11998,66 @@
 													"id",
 													"scorePercentage",
 													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"threshold": {
+														"type": "number",
+														"format": "double"
+													},
+													"tokenAddress": {
+														"type": "string"
+													},
+													"methodAbi": {
+														"items": {},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"description": {
+														"type": "string"
+													},
+													"bridgeAddress": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"tokenAddress",
+													"methodAbi",
+													"chainId",
+													"description",
+													"bridgeAddress"
 												],
 												"type": "object"
 											}
@@ -12133,370 +12155,6 @@
 							"application/json": {
 								"schema": {
 									"anyOf": [
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"minTransactions": {
-													"type": "number",
-													"format": "double"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"chainId",
-												"minTransactions",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"minValue": {
-													"type": "number",
-													"format": "double"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"chainId",
-												"minValue",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"minTokenAmount": {
-													"type": "number",
-													"format": "double"
-												},
-												"address": {
-													"type": "string"
-												},
-												"description": {
-													"type": "string"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"standard": {
-													"$ref": "#/components/schemas/NFTTypes"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"minTokenAmount",
-												"address",
-												"description",
-												"chainId",
-												"standard"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"minTokenAmount": {
-													"type": "number",
-													"format": "double"
-												},
-												"address": {
-													"type": "string"
-												},
-												"description": {
-													"type": "string"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"minTokenAmount",
-												"address",
-												"description",
-												"chainId"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"minUSDValue": {
-													"type": "number",
-													"format": "double"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"chainId",
-												"minUSDValue",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"methodAbi": {
-													"items": {},
-													"type": "array"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"description": {
-													"type": "string"
-												},
-												"contractAddress": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"methodAbi",
-												"chainId",
-												"description",
-												"contractAddress"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"threshold": {
-													"type": "number",
-													"format": "double"
-												},
-												"tokenAddress": {
-													"type": "string"
-												},
-												"methodAbi": {
-													"items": {},
-													"type": "array"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"description": {
-													"type": "string"
-												},
-												"bridgeAddress": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"tokenAddress",
-												"methodAbi",
-												"chainId",
-												"description",
-												"bridgeAddress"
-											],
-											"type": "object"
-										},
 										{
 											"properties": {
 												"type": {
@@ -13326,6 +12984,258 @@
 													"type": "number",
 													"format": "double"
 												},
+												"minTokenAmount": {
+													"type": "number",
+													"format": "double"
+												},
+												"address": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"minTokenAmount",
+												"address",
+												"description",
+												"chainId"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"minTokenAmount": {
+													"type": "number",
+													"format": "double"
+												},
+												"address": {
+													"type": "string"
+												},
+												"description": {
+													"type": "string"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"standard": {
+													"$ref": "#/components/schemas/NFTTypes"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"minTokenAmount",
+												"address",
+												"description",
+												"chainId",
+												"standard"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minTransactions": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minTransactions",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minUSDValue": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minUSDValue",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"minValue": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"chainId",
+												"minValue",
+												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
 												"subTasks": {
 													"items": {
 														"$ref": "#/components/schemas/DailyTask"
@@ -13415,6 +13325,58 @@
 													"type": "number",
 													"format": "double"
 												},
+												"methodAbi": {
+													"items": {},
+													"type": "array"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"description": {
+													"type": "string"
+												},
+												"contractAddress": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"methodAbi",
+												"chainId",
+												"description",
+												"contractAddress"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
 												"scorePercentage": {
 													"type": "number",
 													"format": "double"
@@ -13432,6 +13394,66 @@
 												"id",
 												"scorePercentage",
 												"description"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"threshold": {
+													"type": "number",
+													"format": "double"
+												},
+												"tokenAddress": {
+													"type": "string"
+												},
+												"methodAbi": {
+													"items": {},
+													"type": "array"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"description": {
+													"type": "string"
+												},
+												"bridgeAddress": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"tokenAddress",
+												"methodAbi",
+												"chainId",
+												"description",
+												"bridgeAddress"
 											],
 											"type": "object"
 										}

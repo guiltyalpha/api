@@ -3,7 +3,7 @@ import { investorModel, tokensStorageHistoryModel } from '../../db/models';
 import { getConfig } from '../config';
 import { getCurrentLevelByInvestor } from './investor';
 import axios, { AxiosResponse } from 'axios';
-import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../types/dto/GamesDto';
+import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../../db/types/interfaces/GamesDto';
 import { updateTokensStorage } from './tokenStorage';
 import { TokensStorageHistoryTypes } from '../types/interfaces';
 import { v4 as uuidv4 } from 'uuid';
