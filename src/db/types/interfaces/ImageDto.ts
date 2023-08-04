@@ -1,6 +1,6 @@
 import { Expose } from 'class-transformer';
 import { IsEnum, IsInstance, IsNumber, Max } from 'class-validator';
-import { constants } from '../../../server/config/constants';
+import { constants } from '../../constants';
 
 export enum ImageMimeType {
   JPEG = 'image/jpeg',

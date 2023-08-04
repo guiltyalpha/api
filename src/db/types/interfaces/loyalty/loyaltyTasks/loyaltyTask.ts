@@ -7,7 +7,7 @@ import {
   NFTTaskBody,
   ValueHolderTaskBody,
   webhookDetails,
-} from '../../../interfaces/loyalty/tasks';
+} from '../tasks';
 import { Networks, NFTTypes } from '../../../interfaces/blockchain.types';
 
 export abstract class CreatingLoyaltyTaskDto {

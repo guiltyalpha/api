@@ -1,6 +1,6 @@
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
-import { QuestType } from '../../../../admin/types/interfaces/loyalty';
+import { QuestType } from '.';
 
 export class CreateLoyaltyProjectDto {
   @IsString()
