@@ -1,4 +1,4 @@
-import { LoyaltyTaskType } from '../../../../../admin/types/interfaces/loyalty';
+import { LoyaltyTaskType } from '..';
 import { CreatingLoyaltyTaskDto, UpdatingLoyaltyTaskDto } from './loyaltyTask';
 
 // Suggestion ------- START
