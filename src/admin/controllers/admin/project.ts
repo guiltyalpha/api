@@ -3,7 +3,7 @@ import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security }
 import { createProject, deleteProject, getProject, updateProject } from '../../services/project/project';
 import { getWhitelistCandidates } from '../../services/project/whitelist';
 
-import { CreateProjectDto, UpdateProjectDto } from '../../types/dto/project/ProjectDto';
+import { CreateProjectDto, UpdateProjectDto } from '../../../db/types/interfaces/project/ProjectDto';
 
 @Route('admin/project')
 @Tags('project')

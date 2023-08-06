@@ -1,4 +1,4 @@
-import { SocialMedia } from '../../interfaces';
+import { SocialMedia } from '../../../../admin/types/interfaces';
 
 export class CreateSocialTaskDto {
   socialMedia!: SocialMedia;
