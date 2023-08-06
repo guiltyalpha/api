@@ -1,4 +1,4 @@
-import { DashboardProject, DashboardSale } from '../../types/interfaces';
+import { DashboardProject, DashboardSale } from '../../../db/types/interfaces/interface-index';
 
 export interface DashboardAllocations {
   active: DashboardSale[];

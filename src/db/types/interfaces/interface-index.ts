@@ -1,4 +1,4 @@
-import { Project } from '../../../db/entity/Project';
+import { Project } from '../../entity/Project';
 
 export interface GetProjects {
   id: number;
@@ -174,4 +174,9 @@ export enum TokensStorageHistoryTypes {
   gameBet = 'game_bet',
   gameWin = 'game_win',
   gameCancel = 'game_cancel',
+}
+
+export interface UserStatsObject {
+  id: string;
+  username: string;
 }

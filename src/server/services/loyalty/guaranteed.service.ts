@@ -4,7 +4,7 @@ import { Rewards } from '../../types/interfaces/loyalty';
 import { taskProgressModel, tokensStorageHistoryModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
-import { TokensStorageHistoryTypes } from '../../types/interfaces';
+import { TokensStorageHistoryTypes } from '../../../db/types/interfaces/interface-index';
 
 export const getGuaranteedCurrentPrizePool = async (loyaltyProject: LoyaltyProject, investorId?: number) => {
   const initRewardPool: Rewards = {

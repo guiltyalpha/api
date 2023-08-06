@@ -12,7 +12,7 @@ import { RefreshEntryDto } from '../../db/types/interfaces/entry/refreshDto';
 import { EmailVerificationDto } from '../../db/types/interfaces/entry/emailEntryDto';
 import { Logger } from '../helpers/dataDogLogger';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../errors';
-import { EntryFlowEnum } from '../types/interfaces';
+import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
 import { entryValidator } from '../helpers/entryValidator';
 const dataDogLogger = new Logger();

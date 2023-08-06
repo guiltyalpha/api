@@ -5,7 +5,7 @@ import { twitterApiService } from '../../services/apis/twitterApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { ConflictError, ConflictErrorKeys } from '../../errors';
-import { EntryFlowEnum } from '../../types/interfaces';
+import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterEntryDto);
