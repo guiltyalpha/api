@@ -1,4 +1,4 @@
-import { NFTTypes, Networks } from '../../../interfaces/common/blockchain.types';
+import { NFTTypes, Networks } from '../../../../../db/types/interfaces/blockchain.types';
 import { LoyaltyTaskType, PartnerTask } from '../../../interfaces/loyalty';
 import {
   BlockchainUserTaskBody,
