@@ -7,7 +7,7 @@ import { getChain } from '../chainId';
 import { callProjectContract, ContractMethod } from '../../services/contract';
 import { getConfig } from '../../config';
 import { WrongParameterError } from '../../errors';
-import { CreateSaleDto, UpdateSaleDto } from '../../types/dto/SaleDto';
+import { CreateSaleDto, UpdateSaleDto } from '../../../db/types/interfaces/SaleDto';
 
 const validateVestingAmount = (vesting: VestingItem[]) => {
   let commonVesting = 0;

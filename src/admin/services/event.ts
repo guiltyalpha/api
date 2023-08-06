@@ -2,7 +2,7 @@ import { WrongParameterError } from './../errors/wrongParameterError';
 import { getRepository, Not } from 'typeorm';
 
 import { Event } from '../../db/entity/Event';
-import { CreateEventDto, UpdateEventDto } from '../types/dto/EventDto';
+import { CreateEventDto, UpdateEventDto } from '../../db/types/interfaces/EventDto';
 
 const dataToEvent = (eventDto: CreateEventDto) => {
   const event = new Event();

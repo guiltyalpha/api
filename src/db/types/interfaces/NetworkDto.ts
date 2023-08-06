@@ -1,4 +1,4 @@
-import { Network } from '../../../db/entity/Network';
+import { Network } from '../../entity/Network';
 
 export class CreateNetworkDto {
   name!: Network['name'];

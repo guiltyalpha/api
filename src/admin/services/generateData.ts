@@ -1,4 +1,4 @@
-import { GenerateDataDto } from '../types/dto/GenerateDataDto';
+import { GenerateDataDto } from '../../db/types/interfaces/GenerateDataDto';
 
 // export const calculateDecimalsAndExchangeRate = (data: GenerateDataDto) => {
 //   const tokenDecimalsOriginal = data.tokenDecimals;

@@ -1,6 +1,6 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 import { createEvent, deleteEvent, getAllEvents, updateEvent } from '../../services/event';
-import { CreateEventDto, UpdateEventDto } from '../../types/dto/EventDto';
+import { CreateEventDto, UpdateEventDto } from '../../../db/types/interfaces/EventDto';
 
 @Route('admin/event')
 @Tags('event')

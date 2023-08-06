@@ -15,7 +15,7 @@ import {
   UpdateLoyaltyProjectDto,
 } from '../../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { plainToClass } from 'class-transformer';
-import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
+import { CreateLocalizationDto } from '../../../../db/types/interfaces/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { bodyValidator } from '../../../helpers/bodyValidator';

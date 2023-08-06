@@ -5,7 +5,7 @@ import {
   getHeroSections,
   updateHeroSection,
 } from '../../services/project/heroSection';
-import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../../types/dto/HeroSectionDto';
+import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../../../db/types/interfaces/HeroSectionDto';
 
 @Route('admin/main')
 @Tags('main')

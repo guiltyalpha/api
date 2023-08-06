@@ -1,7 +1,7 @@
 import { Controller, Body, Get, Post, Route, Tags, Security } from 'tsoa';
 import { getInvestorLevelsRules, createOrReplaceInvestorLevelsRule } from '../../services/investorLevelsRule';
 
-import { CreateOrReplaceInvestorLevelsRuleDto } from '../../types/dto/InvestorLevelsRuleDto';
+import { CreateOrReplaceInvestorLevelsRuleDto } from '../../../db/types/interfaces/InvestorLevelsRuleDto';
 
 @Route('admin/investor-levels-rules')
 @Tags('investor-levels-rules')
