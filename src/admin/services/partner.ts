@@ -1,8 +1,8 @@
-import { UpdatePartnerDto } from './../types/dto/PartnerDto';
+import { UpdatePartnerDto } from '../../db/types/interfaces/PartnerDto';
 import { getRepository } from 'typeorm';
 import { Partner } from '../../db/entity/Partner';
 import { WrongParameterError } from '../errors';
-import { CreatePartnerDto } from '../types/dto/PartnerDto';
+import { CreatePartnerDto } from '../../db/types/interfaces/PartnerDto';
 
 const dataToPartner = (partnerDto: CreatePartnerDto) => {
   const partner = new Partner();

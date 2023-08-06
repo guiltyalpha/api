@@ -4,7 +4,7 @@ import { Account } from 'web3-core';
 
 import { getChain } from './chainId';
 import { getConfig } from '../config';
-import { SetupContractDto } from '../types/dto/SetupContractDto';
+import { SetupContractDto } from '../../db/types/interfaces/SetupContractDto';
 
 import { ERC20ABI } from '../contractsData/ERC20ABI';
 import { ERC20BIN } from '../contractsData/ERC20BIN';
@@ -15,7 +15,7 @@ import { AGBIN20 } from '../contractsData/AGBIN20';
 import { AGABI20 } from '../contractsData/AGABI20';
 import { ERC721BIN } from '../contractsData/ERC721BIN';
 import { ERC721ABI } from '../contractsData/ERC721ABI';
-import { MintContractDto } from '../types/dto/MintContractDto';
+import { MintContractDto } from '../../db/types/interfaces/MintContractDto';
 
 export const setupContract = async (setupContracDto: SetupContractDto) => {
   const chain = await getChain(setupContracDto.network);

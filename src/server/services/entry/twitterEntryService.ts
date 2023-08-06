@@ -1,6 +1,6 @@
 import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
 import { twitterUserModel } from '../../../db/models/twitterUserModel';
-import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
+import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';

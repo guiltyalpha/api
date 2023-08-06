@@ -5,7 +5,6 @@ export interface IPagination<T> {
   pageSize: number;
 }
 
-
 export interface IPaginationQuery {
   page?: number;
   pageSize?: number;

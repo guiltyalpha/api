@@ -7,7 +7,7 @@ import {
   twitterGetLoginUrlService,
   twitterDisconnectUserService,
 } from '../../services/socialAuth/twitter';
-import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
+import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { Logger } from '../../helpers/dataDogLogger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 const dataDogLogger = new Logger();

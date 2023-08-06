@@ -11,7 +11,7 @@ import {
   ResetPasswordVerificationSendDto,
   ResetPasswordVerificationConfirmDto,
   ResetPasswordDto,
-} from '../types/dto/entry/resetPasswordDto';
+} from '../../db/types/interfaces/entry/resetPasswordDto';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 

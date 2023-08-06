@@ -1,7 +1,7 @@
 import { Controller, Body, Post, Route, Tags, Security, Get, Put, Patch, Delete } from 'tsoa';
 
 import { createNetwork, deleteNetwork, getNetworks, updateNetwork } from '../../services/network';
-import { CreateNetworkDto, UpdateNetworkDto } from '../../types/dto/NetworkDto';
+import { CreateNetworkDto, UpdateNetworkDto } from '../../../db/types/interfaces/NetworkDto';
 
 @Route('admin/network')
 @Tags('network')

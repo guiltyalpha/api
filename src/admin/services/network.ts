@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 import { Network } from '../../db/entity/Network';
 import { WrongParameterError } from '../errors';
-import { CreateNetworkDto, UpdateNetworkDto } from '../types/dto/NetworkDto';
+import { CreateNetworkDto, UpdateNetworkDto } from '../../db/types/interfaces/NetworkDto';
 
 export const getNetworks = async () => {
   return getRepository(Network).find();

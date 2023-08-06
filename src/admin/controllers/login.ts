@@ -1,6 +1,6 @@
 import { Controller, Post, Route, Body } from 'tsoa';
 import { generateToken } from '../services/generateToken';
-import { LoginDto } from '../types/dto/loginDto';
+import { LoginDto } from '../../db/types/interfaces/loginDto';
 import { constants } from '../config/constants';
 @Route('login')
 export class LoginController extends Controller {

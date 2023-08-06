@@ -29,7 +29,7 @@ import {
   InviteTaskBody,
   BridgeTaskBody,
 } from './tasks';
-import { IPagination } from '../common/common.types';
+import { IPagination } from '../../../../db/types/interfaces/common/common.types';
 import { LoyaltyProjectBody } from '../../../../db/types/interfaces/loyalty';
 
 export enum LoyaltyTaskType {

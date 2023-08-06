@@ -3,7 +3,7 @@ import {
   PhoneEntryDto,
   PhoneRegistrationDto,
   PhoneVerificationDto,
-} from '../../types/dto/entry/phoneEntryDto';
+} from '../../../db/types/interfaces/entry/phoneEntryDto';
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import bcrypt from 'bcrypt';

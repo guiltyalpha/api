@@ -1,4 +1,4 @@
-import { Project } from '../../../../db/entity/Project';
+import { Project } from '../../../entity/Project';
 import { CreateSocialTaskDto } from './SocialTaskDto';
 
 export enum ProjectType {

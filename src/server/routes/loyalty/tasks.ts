@@ -11,7 +11,7 @@ import { Logger } from '../../helpers/dataDogLogger';
 import { fileUpload } from '../../middlewares/fileUpload';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
-import { CheckTaskDto } from '../../types/dto/checkTask/checkTask.dto';
+import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
 import { checkTask } from '../../services/checkTask/checkTask.service';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 const dataDogLogger = new Logger();

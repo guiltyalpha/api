@@ -1,4 +1,4 @@
-import { LoyaltyTaskType } from '../../interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../server/types/interfaces/loyalty';
 
 export type CheckTaskDto = CheckTaskAllBridgeTaskBody | CheckTaskDEXLiquidityProviderTaskBody;
 

@@ -1,5 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
-import { Networks, NFTTypes } from '../blockchain.types';
+import { Networks, NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
