@@ -4,7 +4,7 @@ import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKey
 import { logger } from '../logger';
 import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
-import { EmailEntryDto, EmailRegistrationDto, EmailVerificationDto } from '../../types/dto/entry/emailEntryDto';
+import { EmailEntryDto, EmailRegistrationDto, EmailVerificationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
 import { createInvestor } from '../investor';
 import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';

@@ -1,5 +1,5 @@
 import { googleUserModel } from '../../../db/models/googleUserModel';
-import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
+import { GoogleEntryDto } from '../../../db/types/interfaces/entry/googleDto';
 import { googleApiService } from '../apis/googleApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
