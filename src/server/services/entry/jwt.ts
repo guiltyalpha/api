@@ -3,7 +3,7 @@ import { sign, verify } from 'jsonwebtoken';
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
 import { phoneEndHider } from '../../helpers';
-import { EntryFlowEnum } from '../../types/interfaces';
+import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 
 const { APP_SECRET } = getConfig();
 

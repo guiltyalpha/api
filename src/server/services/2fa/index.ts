@@ -1,6 +1,6 @@
 import { BadRequestError, BadRequestErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
 import { phoneHider } from '../../helpers/phoneHider';
-import { EntryFlowEnum } from '../../types/interfaces';
+import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { generateEntryResponse } from '../entry/jwt';
 import {
   confirm2FARecord,

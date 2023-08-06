@@ -12,7 +12,7 @@ const log = logger(__filename);
 import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
 import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
-import { EntryFlowEnum } from '../../types/interfaces';
+import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { phoneHider } from '../../helpers';
 import { validateReferralCode } from '../referral/referralProfile';
 import { taskProgressModel } from '../../../db/models';

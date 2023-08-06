@@ -5,7 +5,7 @@ import { getCurrentLevelByInvestor } from './investor';
 import axios, { AxiosResponse } from 'axios';
 import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../../db/types/interfaces/GamesDto';
 import { updateTokensStorage } from './tokenStorage';
-import { TokensStorageHistoryTypes } from '../types/interfaces';
+import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
 import { v4 as uuidv4 } from 'uuid';
 import { hideWallet } from '../helpers';
 import { UnauthorizedError, UnauthorizedErrorKeys } from '../errors';

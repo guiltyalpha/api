@@ -5,7 +5,7 @@ import { GoogleEntryDto } from '../../db/types/interfaces/entry/googleDto';
 import { PhoneEntryDto, PhoneRegistrationDto } from '../../db/types/interfaces/entry/phoneEntryDto';
 import { TwitterEntryDto } from '../../db/types/interfaces/entry/twitterDto';
 import { WalletEntryDto } from '../../db/types/interfaces/entry/walletEntryDto';
-import { EntryFlowEnum } from '../types/interfaces';
+import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { bodyValidator } from './bodyValidator';
 
 export const entryValidator = (entryType: EntryTypesEnum, body, flow: EntryFlowEnum) => {

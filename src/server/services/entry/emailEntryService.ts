@@ -8,7 +8,7 @@ import { EmailEntryDto, EmailRegistrationDto, EmailVerificationDto } from '../..
 import { createInvestor } from '../investor';
 import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
-import { EntryFlowEnum } from '../../types/interfaces';
+import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 import { validateReferralCode } from '../referral/referralProfile';
 import { taskProgressModel } from '../../../db/models';

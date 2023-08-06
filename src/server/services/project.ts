@@ -19,7 +19,7 @@ import {
   HeroSectionData,
   ProjectStatus,
   WhitelistForProject,
-} from '../types/interfaces';
+} from '../../db/types/interfaces/interface-index';
 
 import { getConfig } from '../config';
 
