@@ -4,8 +4,8 @@ import { confirmLogin, retrySendVerificationCode, sendVerificationCode } from '.
 import { entryLogin, entrySignUp, entryRefreshToken, getEntryUrl } from '../services/entry';
 import { verify2FAAccessToken } from '../services/entry/jwt';
 import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../services/entry/phoneEntryService';
-import { LoginConfirm2FADto } from '../types/dto/2fa/LoginConfirmDto';
-import { Login2FADto } from '../types/dto/2fa/LoginDto';
+import { LoginConfirm2FADto } from '../../db/types/interfaces/2fa/LoginConfirmDto';
+import { Login2FADto } from '../../db/types/interfaces/2fa/LoginDto';
 import { EntryTypesEnum } from '../types/dto/entry';
 import { ConfirmTokenDto, PhoneVerificationDto } from '../types/dto/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../types/dto/entry/refreshDto';

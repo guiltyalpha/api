@@ -11054,20 +11054,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"threshold": {
-														"type": "number",
-														"format": "double"
-													},
-													"tokenAddress": {
-														"type": "string"
-													},
-													"methodAbi": {
-														"items": {},
-														"type": "array"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
 													"description": {
 														"type": "string"
 													},

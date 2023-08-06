@@ -9,8 +9,8 @@ import {
   retrySendVerificationCode,
   sendVerificationCode,
 } from '../services/2fa';
-import { Confirm2FADto } from '../types/dto/2fa/ConfirmDto';
-import { Connect2FADto } from '../types/dto/2fa/Connect2FADto';
+import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
+import { Connect2FADto } from '../../db/types/interfaces/2fa/Connect2FADto';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 
