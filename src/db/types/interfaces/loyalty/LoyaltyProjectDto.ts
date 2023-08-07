@@ -22,8 +22,8 @@ export class CreateLoyaltyProjectDto {
   @IsNumber()
   sortOrder?: number;
 
-  @IsOptional()
   @IsString()
+  @IsOptional()
   claimingStartAt?: Date;
 
   @IsOptional()
@@ -94,24 +94,82 @@ export class CreateLoyaltyProjectDto {
 }
 
 export class UpdateLoyaltyProjectDto {
+  @IsOptional()
+  @IsString()
   projectName?: string | null;
+
+  @IsOptional()
+  @IsString()
   projectDescription?: string | null;
+
+  @IsString()
+  @IsOptional()
   socialDescription?: string;
+
+  @IsOptional()
+  @IsString()
   startAt?: Date | null;
+
+  @IsOptional()
+  @IsString()
   endAt?: Date | null;
+
+  @IsOptional()
+  @IsNumber()
   sortOrder?: number;
+
+  @IsString()
+  @IsOptional()
   claimingStartAt?: Date;
+
+  @IsString()
+  @IsOptional()
   claimingEndAt?: Date;
+
+  @IsOptional()
+  @IsString()
   shortDescription?: string | null;
+
+  @IsOptional()
+  @IsNumber()
   minTokenAmount?: number;
+
+  @IsOptional()
+  @IsString()
   linkTitle?: string | null;
+
+  @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsArray()
   partnerIds?: number[];
+
+  // Assuming QuestType is an enum or a custom type for the projectType property
+  @IsOptional()
   projectType?: QuestType;
+
+  @IsOptional()
+  @IsNumber()
   threshold?: number;
+
+  @IsOptional()
+  @IsNumber()
   eligibleUsersCount?: number;
+
+  @IsOptional()
+  @IsBoolean()
   visible?: boolean;
+
+  @IsOptional()
+  @IsString()
   previewImage?: string;
+
+  @IsOptional()
+  @IsString()
   backgroundImage?: string;
+
+  @IsOptional()
+  @IsString()
   preview_img?: string;
 }
