@@ -1,11 +1,12 @@
 import { LoyaltyTask } from '../../../../db/entity';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { addTaskInQueue, Queues } from '../../../services/apis/aws/sqs';
-import { AdditionalProgram, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { AdditionalProgram, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../db/types/interfaces/loyalty/tasks';
+
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 
 export const getTwitterIdForCompletedTask = async (loyaltyTask: LoyaltyTask, investorId: number) => {

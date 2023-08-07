@@ -10,7 +10,7 @@ import { getLocalization } from '../../localization';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
-import { DailyTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';

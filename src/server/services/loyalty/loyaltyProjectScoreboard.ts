@@ -1,4 +1,4 @@
-import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
+import { LoyaltyProjectsScoreboardResponse } from '../../../db/types/interfaces/loyalty';
 import { IPaginationQuery } from '../../../db/types/interfaces/common/common.types';
 import { taskProgressModel } from '../../../db/models';
 

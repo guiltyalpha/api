@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { MentionTwitterLoyaltyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { MentionTwitterLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { twitterApiService } from '../../../../services/apis/twitterApiService';
 
 export const isMentionTwitterLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {

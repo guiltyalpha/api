@@ -4,9 +4,9 @@ import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
-import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
-import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
-import { InviteTaskBody } from '../../../types/interfaces/loyalty/tasks';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
+import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
 

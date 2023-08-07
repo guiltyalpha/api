@@ -2,7 +2,7 @@ import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { taskProgressModel, twitterTokenModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
-import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 

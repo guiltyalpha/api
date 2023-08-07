@@ -1,12 +1,12 @@
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { taskProgressModel } from '../../../../db/models';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import {
   DailyTaskBody,
   DailyTaskProgressBody,
   InviteTaskBody,
   QuizLoyaltyTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../db/types/interfaces/loyalty/tasks';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 
 export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {

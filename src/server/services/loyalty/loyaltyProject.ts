@@ -18,7 +18,6 @@ import {
 import { getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
-
 import {
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
@@ -33,12 +32,12 @@ import {
   RewardToken,
   StickyMenuInvestorInfo,
   StickyMenuInvestorInfoLuckDraw,
-} from '../../types/interfaces/loyalty';
+} from '../../../db/types/interfaces/loyalty';
 
 import { isClaimed } from './loyaltyProjectClaim';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
 import { taskProgressModel } from '../../../db/models/taskProgressModel';
-import { DailyTaskBody, DailyTaskProgressBody, QuizLoyaltyTaskBody } from '../../types/interfaces/loyalty/tasks';
+import { DailyTaskBody, DailyTaskProgressBody, QuizLoyaltyTaskBody } from '../../../db/types/interfaces/loyalty/tasks';
 import {
   CreateLoyaltyProjectDto,
   UpdateLoyaltyProjectDto,

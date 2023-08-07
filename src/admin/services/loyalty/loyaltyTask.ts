@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
 import { twitterApiService } from '../twitterApiService';
-import { LoyaltyTaskBody, LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';

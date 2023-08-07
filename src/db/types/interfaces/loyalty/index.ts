@@ -1,4 +1,5 @@
 import { LoyaltyReward } from '../../../entity';
+import { IPagination } from '../common/common.types';
 import {
   CheckSpaceTwitterLoyaltyTaskBody,
   EmailLoyaltyTaskBody,
@@ -27,6 +28,8 @@ import {
   CustomWebhookTaskBody,
   ImageUploadTaskBody,
   InviteTaskBody,
+  DEXTaskBody,
+  BridgeTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -65,7 +68,7 @@ export interface LoyaltyProjectUsersScoreboard {
   place?: number;
 }
 
-interface RewardToken {
+export interface RewardToken {
   symbol: string;
   amount: number;
   logo?: string | null;
@@ -141,6 +144,7 @@ export interface StickyMenuInvestorInfo {
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
   luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
+  guaranteed?: { status: string };
 }
 
 export interface GetLoyaltyProject {
@@ -285,6 +289,7 @@ export type LoyaltyTaskBody =
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
   | CompleteOnboardingLoyaltyTaskBody
+  | DEXTaskBody
   | TokenTaskBody
   | NFTTaskBody
   | BlockchainUserTaskBody
@@ -293,6 +298,7 @@ export type LoyaltyTaskBody =
   | DailyTaskBody
   | CustomWebhookTaskBody
   | ImageUploadTaskBody
+  | BridgeTaskBody
   | InviteTaskBody;
 
 export type AdditionalProgram = {
@@ -346,3 +352,58 @@ export type TweetStatsRecord = {
 export type SuggestionProgress = {
   description?: string;
 };
+
+export interface GetLoyaltyProjectShort {
+  // common
+  id: number;
+  partnerProjects: PartnerProject[];
+  status: LoyaltyProjectStatuses;
+  startAt: Date | null;
+  endAt: Date | null;
+  title: string; // or projectName
+  rewards: Rewards;
+  linkTitle: string;
+
+  // admin panel
+  projectType: QuestType;
+  shortDescription: string;
+
+  // homepage
+  preview_img: string | null;
+}
+export interface GetLoyaltyProjectsResponse {
+  loyaltyProjects: GetLoyaltyProjectShort[];
+  projectsTitle: string[];
+  isShowMore: boolean;
+  searchCount: number | null;
+}
+
+export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
+  id: number;
+  place: number;
+  status?: StickyMenuInvestorInfoLuckDrawStatus;
+}
+
+export interface LoyaltyProjectUsersScoreboard {
+  wallet: string;
+  earnedPoints: number;
+  place?: number;
+  // projectTasksCount: number;
+  // completedProjectTasksCount: number;
+}
+
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
+  scoreboard: LoyaltyProjectsScoreboard[];
+  userInfo?: LoyaltyProjectUsersScoreboard | null;
+  page: number;
+  pageSize: number;
+  luckyDrawWinnersCount?: number | null;
+  eligibleUsersCount?: number | null;
+}
+
+export interface GetLoyaltyEvent {
+  title: string | null;
+  shortDescription: string | null;
+  description: string;
+  bucket: string;
+}
