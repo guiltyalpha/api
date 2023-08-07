@@ -1,7 +1,7 @@
 import { LoyaltyTask } from '../../../../db/entity';
-import { LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { taskProgressModel } from '../../../../db/models';
-import { DailyStatus, DailyTaskProgressBody } from '../../../types/interfaces/loyalty/tasks';
+import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 
 export const isTaskAlreadyInDone = async ({

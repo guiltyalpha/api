@@ -1,6 +1,6 @@
 import { In, Raw } from 'typeorm';
 import { discordTokenModel, taskProgressModel } from '../../db/models';
-import { LoyaltyTaskType } from '../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { discordApiService } from './apis/discordApiService';
 
 export const clearDiscordProgresses = async (investorId: number) => {

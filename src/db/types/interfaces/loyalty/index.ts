@@ -27,6 +27,7 @@ import {
   CustomWebhookTaskBody,
   ImageUploadTaskBody,
   InviteTaskBody,
+  DEXTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -65,7 +66,7 @@ export interface LoyaltyProjectUsersScoreboard {
   place?: number;
 }
 
-interface RewardToken {
+export interface RewardToken {
   symbol: string;
   amount: number;
   logo?: string | null;
@@ -141,6 +142,7 @@ export interface StickyMenuInvestorInfo {
   nextPrizePool: NextPrizePool | undefined;
   isClaimed: boolean | undefined;
   luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
+  guaranteed?: { status: string };
 }
 
 export interface GetLoyaltyProject {
@@ -285,6 +287,7 @@ export type LoyaltyTaskBody =
   | SignUpLoyaltyTaskBody
   | WatchVideoLoyaltyTaskBody
   | CompleteOnboardingLoyaltyTaskBody
+  | DEXTaskBody
   | TokenTaskBody
   | NFTTaskBody
   | BlockchainUserTaskBody
@@ -346,3 +349,28 @@ export type TweetStatsRecord = {
 export type SuggestionProgress = {
   description?: string;
 };
+
+export interface GetLoyaltyProjectShort {
+  // common
+  id: number;
+  partnerProjects: PartnerProject[];
+  status: LoyaltyProjectStatuses;
+  startAt: Date | null;
+  endAt: Date | null;
+  title: string; // or projectName
+  rewards: Rewards;
+  linkTitle: string;
+
+  // admin panel
+  projectType: QuestType;
+  shortDescription: string;
+
+  // homepage
+  preview_img: string | null;
+}
+export interface GetLoyaltyProjectsResponse {
+  loyaltyProjects: GetLoyaltyProjectShort[];
+  projectsTitle: string[];
+  isShowMore: boolean;
+  searchCount: number | null;
+}

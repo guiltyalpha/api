@@ -3,7 +3,7 @@ import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
 import { taskProgressModel } from '../../../db/models';
-import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 

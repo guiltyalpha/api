@@ -1,6 +1,6 @@
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { constants } from '../../config/constants';
-import { Rewards, StickyMenuInvestorInfoLuckDraw } from '../../types/interfaces/loyalty';
+import { Rewards, StickyMenuInvestorInfoLuckDraw } from '../../../db/types/interfaces/loyalty';
 import { taskProgressModel, tokensStorageModel } from '../../../db/models';
 import { isClaimed } from './loyaltyProjectClaim';
 import { LoyaltyProjectBody } from '../../../db/types/interfaces/loyalty';

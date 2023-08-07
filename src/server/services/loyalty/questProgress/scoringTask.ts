@@ -9,7 +9,7 @@ import {
   NativeHolderTaskBody,
   TokenTaskBody,
   ValueHolderTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../db/types/interfaces/loyalty/tasks';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
 import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';

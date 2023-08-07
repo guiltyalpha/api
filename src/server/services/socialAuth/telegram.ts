@@ -3,7 +3,7 @@ import { telegramUserModel } from '../../../db/models/telegramUserModel';
 import { telegramAuthService } from '../apis/telegram/telegramAuthService';
 import { taskProgressModel } from '../../../db/models';
 import { In, Raw } from 'typeorm';
-import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 export const telegramLoginService = () => {

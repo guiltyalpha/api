@@ -12,7 +12,7 @@ export const getNetworks = async () => {
   const $log = log.child({ traceId: correlator.getId(), method: 'getNetworks' });
   $log.trace('getNetworks');
 
-  let networks = await getRepository(Network).find();
+  const networks = await getRepository(Network).find();
 
   return networks.map((network) => {
     return {
