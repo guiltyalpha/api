@@ -2219,6 +2219,7 @@ const models: TsoaRoute.Models = {
             "visible": {"dataType":"boolean"},
             "featured": {"dataType":"boolean"},
             "preview_img": {"dataType":"string"},
+            "backgroundImage": {"dataType":"string"},
             "previewImage": {"dataType":"string","required":true},
             "projectType": {"ref":"QuestType"},
             "eligibleUsersCount": {"dataType":"double"},

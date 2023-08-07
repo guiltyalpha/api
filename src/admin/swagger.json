@@ -6217,6 +6217,9 @@
 					"preview_img": {
 						"type": "string"
 					},
+					"backgroundImage": {
+						"type": "string"
+					},
 					"previewImage": {
 						"type": "string"
 					},
