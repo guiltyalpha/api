@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { DailyTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { DailyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../../db/types/interfaces/taskProgress/dailyTask.types';
 
 export const isDailyLoyaltyTask = (loyaltyTask: LoyaltyTask, requestBody: DailyTaskProgressBody) => {

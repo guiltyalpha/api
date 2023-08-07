@@ -1,4 +1,5 @@
 import { LoyaltyReward } from '../../../entity';
+import { IPagination } from '../common/common.types';
 import {
   CheckSpaceTwitterLoyaltyTaskBody,
   EmailLoyaltyTaskBody,
@@ -28,6 +29,7 @@ import {
   ImageUploadTaskBody,
   InviteTaskBody,
   DEXTaskBody,
+  BridgeTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -296,6 +298,7 @@ export type LoyaltyTaskBody =
   | DailyTaskBody
   | CustomWebhookTaskBody
   | ImageUploadTaskBody
+  | BridgeTaskBody
   | InviteTaskBody;
 
 export type AdditionalProgram = {
@@ -373,4 +376,34 @@ export interface GetLoyaltyProjectsResponse {
   projectsTitle: string[];
   isShowMore: boolean;
   searchCount: number | null;
+}
+
+export interface LoyaltyProjectsScoreboard extends LoyaltyProjectUsersScoreboard {
+  id: number;
+  place: number;
+  status?: StickyMenuInvestorInfoLuckDrawStatus;
+}
+
+export interface LoyaltyProjectUsersScoreboard {
+  wallet: string;
+  earnedPoints: number;
+  place?: number;
+  // projectTasksCount: number;
+  // completedProjectTasksCount: number;
+}
+
+export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
+  scoreboard: LoyaltyProjectsScoreboard[];
+  userInfo?: LoyaltyProjectUsersScoreboard | null;
+  page: number;
+  pageSize: number;
+  luckyDrawWinnersCount?: number | null;
+  eligibleUsersCount?: number | null;
+}
+
+export interface GetLoyaltyEvent {
+  title: string | null;
+  shortDescription: string | null;
+  description: string;
+  bucket: string;
 }

@@ -1,7 +1,7 @@
 import { Interface, getAddress, AbiCoder } from 'ethers';
 import { blockchainService } from '../../../blockchain.service';
 import { LoyaltyTask } from '../../../../../db/entity';
-import { BridgeTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { BridgeTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {

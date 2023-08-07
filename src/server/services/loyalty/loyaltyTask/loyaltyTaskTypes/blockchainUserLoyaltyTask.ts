@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import { blockchainService } from '../../../blockchain.service';
-import { BlockchainUserTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { BlockchainUserTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {

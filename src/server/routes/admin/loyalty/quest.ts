@@ -19,7 +19,7 @@ import { ImageDto } from '../../../../db/types/interfaces/ImageDto';
 import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../../services/image';
 import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
-import { CreateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { CreateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { createToken } from '../../../services/loyalty/tokens';
