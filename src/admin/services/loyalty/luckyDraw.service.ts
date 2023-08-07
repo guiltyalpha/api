@@ -1,5 +1,5 @@
 import { loyaltyProjectModel, taskProgressModel } from '../../../db/models';
-import { QuestType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../../db/types/interfaces/loyalty';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 
 export const addWinnersToLuckyDraw = async () => {
