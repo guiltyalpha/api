@@ -26,3 +26,15 @@ export class ImageDto {
   @IsEnum(ImageMimeType, { context: { values: Object.values(ImageMimeType) } })
   mimeType!: ImageMimeType;
 }
+
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    export interface Request {
+      context: Record<string, any> & { formData: Record<string, any> };
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      file: { buffer: Buffer; originalname: any; mimetype: any };
+    }
+  }
+}

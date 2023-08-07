@@ -1407,12 +1407,17 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"maxAnswers": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
 					"description",
 					"answers",
-					"languages"
+					"languages",
+					"maxAnswers"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1800,6 +1805,31 @@
 				],
 				"type": "string"
 			},
+			"DEXTaskBody": {
+				"properties": {
+					"contractAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {},
+						"type": "array"
+					}
+				},
+				"required": [
+					"contractAddress",
+					"description",
+					"chainId",
+					"methodAbi"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"ITokenBaseTaskBody": {
 				"properties": {
 					"chainId": {
@@ -2122,6 +2152,39 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"BridgeTaskBody": {
+				"properties": {
+					"bridgeAddress": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"chainId": {
+						"$ref": "#/components/schemas/Networks"
+					},
+					"methodAbi": {
+						"items": {},
+						"type": "array"
+					},
+					"tokenAddress": {
+						"type": "string"
+					},
+					"threshold": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"bridgeAddress",
+					"description",
+					"chainId",
+					"methodAbi",
+					"tokenAddress"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"InviteTaskBody": {
 				"properties": {
 					"inviteCode": {
@@ -2213,6 +2276,9 @@
 						"$ref": "#/components/schemas/CompleteOnboardingLoyaltyTaskBody"
 					},
 					{
+						"$ref": "#/components/schemas/DEXTaskBody"
+					},
+					{
 						"$ref": "#/components/schemas/TokenTaskBody"
 					},
 					{
@@ -2235,6 +2301,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ImageUploadTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/BridgeTaskBody"
 					},
 					{
 						"$ref": "#/components/schemas/InviteTaskBody"
@@ -2670,6 +2739,10 @@
 					"body": {
 						"$ref": "#/components/schemas/LoyaltyTaskBody"
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
 					"loyaltyProject": {
 						"$ref": "#/components/schemas/LoyaltyProject"
 					},
@@ -2691,6 +2764,7 @@
 					"localizationId",
 					"type",
 					"body",
+					"sortOrder",
 					"loyaltyProject",
 					"loyaltyProjectId"
 				],
@@ -5956,12 +6030,12 @@
 					"tokenAddress": {
 						"type": "string"
 					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
-					},
 					"threshold": {
 						"type": "number",
 						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
 					}
 				},
 				"required": [
@@ -7612,12 +7686,12 @@
 					"tokenAddress": {
 						"type": "string"
 					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
-					},
 					"threshold": {
 						"type": "number",
 						"format": "double"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Bridge"
 					}
 				},
 				"required": [
@@ -11574,6 +11648,58 @@
 														"type": "number",
 														"format": "double"
 													},
+													"methodAbi": {
+														"items": {},
+														"type": "array"
+													},
+													"chainId": {
+														"$ref": "#/components/schemas/Networks"
+													},
+													"description": {
+														"type": "string"
+													},
+													"contractAddress": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"methodAbi",
+													"chainId",
+													"description",
+													"contractAddress"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
 													"minTokenAmount": {
 														"type": "number",
 														"format": "double"
@@ -11826,6 +11952,10 @@
 														"type": "number",
 														"format": "double"
 													},
+													"total": {
+														"type": "number",
+														"format": "double"
+													},
 													"subTasks": {
 														"items": {
 															"$ref": "#/components/schemas/DailyTask"
@@ -11915,102 +12045,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"methodAbi": {
-														"items": {},
-														"type": "array"
-													},
-													"chainId": {
-														"$ref": "#/components/schemas/Networks"
-													},
-													"description": {
-														"type": "string"
-													},
-													"contractAddress": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"methodAbi",
-													"chainId",
-													"description",
-													"contractAddress"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
-													"scorePercentage": {
-														"type": "number",
-														"format": "double"
-													},
-													"description": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"type",
-													"endAt",
-													"startAt",
-													"points",
-													"title",
-													"id",
-													"scorePercentage",
-													"description"
-												],
-												"type": "object"
-											},
-											{
-												"properties": {
-													"type": {
-														"$ref": "#/components/schemas/LoyaltyTaskType"
-													},
-													"endAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"startAt": {
-														"type": "string",
-														"format": "date-time"
-													},
-													"points": {
-														"type": "number",
-														"format": "double"
-													},
-													"title": {
-														"type": "string"
-													},
-													"id": {
-														"type": "number",
-														"format": "double"
-													},
 													"threshold": {
 														"type": "number",
 														"format": "double"
@@ -12044,6 +12078,67 @@
 													"chainId",
 													"description",
 													"bridgeAddress"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"invitedInvestorIds": {
+														"items": {
+															"type": "number",
+															"format": "double"
+														},
+														"type": "array"
+													},
+													"scorePercentage": {
+														"type": "number",
+														"format": "double"
+													},
+													"inviteCount": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													},
+													"inviteCode": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"invitedInvestorIds",
+													"scorePercentage",
+													"inviteCount",
+													"description",
+													"inviteCode"
 												],
 												"type": "object"
 											}
@@ -12970,6 +13065,58 @@
 													"type": "number",
 													"format": "double"
 												},
+												"methodAbi": {
+													"items": {},
+													"type": "array"
+												},
+												"chainId": {
+													"$ref": "#/components/schemas/Networks"
+												},
+												"description": {
+													"type": "string"
+												},
+												"contractAddress": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"methodAbi",
+												"chainId",
+												"description",
+												"contractAddress"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
 												"minTokenAmount": {
 													"type": "number",
 													"format": "double"
@@ -13222,6 +13369,10 @@
 													"type": "number",
 													"format": "double"
 												},
+												"total": {
+													"type": "number",
+													"format": "double"
+												},
 												"subTasks": {
 													"items": {
 														"$ref": "#/components/schemas/DailyTask"
@@ -13311,102 +13462,6 @@
 													"type": "number",
 													"format": "double"
 												},
-												"methodAbi": {
-													"items": {},
-													"type": "array"
-												},
-												"chainId": {
-													"$ref": "#/components/schemas/Networks"
-												},
-												"description": {
-													"type": "string"
-												},
-												"contractAddress": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"methodAbi",
-												"chainId",
-												"description",
-												"contractAddress"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
-												"scorePercentage": {
-													"type": "number",
-													"format": "double"
-												},
-												"description": {
-													"type": "string"
-												}
-											},
-											"required": [
-												"type",
-												"endAt",
-												"startAt",
-												"points",
-												"title",
-												"id",
-												"scorePercentage",
-												"description"
-											],
-											"type": "object"
-										},
-										{
-											"properties": {
-												"type": {
-													"$ref": "#/components/schemas/LoyaltyTaskType"
-												},
-												"endAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"startAt": {
-													"type": "string",
-													"format": "date-time"
-												},
-												"points": {
-													"type": "number",
-													"format": "double"
-												},
-												"title": {
-													"type": "string"
-												},
-												"id": {
-													"type": "number",
-													"format": "double"
-												},
 												"threshold": {
 													"type": "number",
 													"format": "double"
@@ -13440,6 +13495,67 @@
 												"chainId",
 												"description",
 												"bridgeAddress"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"invitedInvestorIds": {
+													"items": {
+														"type": "number",
+														"format": "double"
+													},
+													"type": "array"
+												},
+												"scorePercentage": {
+													"type": "number",
+													"format": "double"
+												},
+												"inviteCount": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												},
+												"inviteCode": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"invitedInvestorIds",
+												"scorePercentage",
+												"inviteCount",
+												"description",
+												"inviteCode"
 											],
 											"type": "object"
 										}
