@@ -360,6 +360,7 @@ export const GET_LOYALTY_PROJECT = `
 				lt."startAt" AS "startAt",
 				lt."endAt" AS "endAt",
 				lt."type" AS "type",
+				lt."sortOrder" AS "sortOrder",
 				COALESCE((lt."body" -> 'isOnboardingTask')::boolean, FALSE) AS "isOnboardingTask",
 				(
 					CASE
@@ -665,6 +666,7 @@ export const GET_LOYALTY_PROJECT = `
 								'startAt', td."startAt",
 								'endAt', td."endAt",
 								'type', td."type",
+								'sortOrder', td."sortOrder",
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
 								'status', td."status"
@@ -917,6 +919,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 			lt."startAt" AS "startAt",
 			lt."endAt" AS "endAt",
 			lt."type" AS "type",
+			lt."sortOrder" AS "sortOrder",
 			COALESCE((lt."body" -> 'isOnboardingTask')::boolean, FALSE) AS "isOnboardingTask",
 			(
 				CASE
@@ -1264,6 +1267,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								'startAt', td."startAt",
 								'endAt', td."endAt",
 								'type', td."type",
+								'sortOrder', td."sortOrder",
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
 								'status', td."status"
