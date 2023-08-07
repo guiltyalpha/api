@@ -2250,6 +2250,8 @@ const models: TsoaRoute.Models = {
             "eligibleUsersCount": {"dataType":"double"},
             "visible": {"dataType":"boolean"},
             "previewImage": {"dataType":"string"},
+            "backgroundImage": {"dataType":"string"},
+            "preview_img": {"dataType":"string"},
         },
         "additionalProperties": false,
     },

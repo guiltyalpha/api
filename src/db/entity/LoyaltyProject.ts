@@ -99,23 +99,7 @@ export class LoyaltyProject {
 
   @Column('jsonb', {
     unique: false,
-    default: {
-      scoreboardRewards: {
-        rewards: [],
-        minTokenAmount: 0,
-      },
-      luckyDrawRewards: {
-        rewards: [],
-        minTokenAmount: 0,
-        eligibleUsersCount: 0,
-        luckyDrawThreshold: 0,
-      },
-      guaranteedRewards: {
-        rewards: [],
-        minTokenAmount: 0,
-        guaranteedThreshold: 0,
-      },
-    } as LoyaltyProjectBody,
+    default: {} as LoyaltyProjectBody,
   })
   body: LoyaltyProjectBody;
 
