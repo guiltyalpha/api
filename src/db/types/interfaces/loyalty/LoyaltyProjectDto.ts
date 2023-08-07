@@ -112,4 +112,6 @@ export class UpdateLoyaltyProjectDto {
   eligibleUsersCount?: number;
   visible?: boolean;
   previewImage?: string;
+  backgroundImage?: string;
+  preview_img?: string;
 }
