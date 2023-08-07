@@ -39,6 +39,9 @@ export class LoyaltyTask {
   })
   body!: LoyaltyTaskBody;
 
+  @Column('int', { default: 0 })
+  sortOrder: number;
+
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
   loyaltyProject!: LoyaltyProject;
