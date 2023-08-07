@@ -8,8 +8,6 @@ import {
   updateLoyaltyProject,
 } from '../../../services/loyalty/loyaltyProject';
 
-import { getLoyaltyProjectRewards } from '../../../services/loyalty/rewards';
-
 import {
   CreateLoyaltyProjectDto,
   UpdateLoyaltyProjectDto,
@@ -19,6 +17,7 @@ import { CreateLocalizationDto } from '../../../../db/types/interfaces/Lozalizat
 import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { bodyValidator } from '../../../helpers/bodyValidator';
+import { loyaltyRewardModel } from '../../../../db/models/loyaltyRewardModel';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -82,8 +81,7 @@ export class LoyaltyProjectController extends Controller {
    */
   @Get('{projectId}/rewards')
   public async getLoyaltyProjectRewards(@Path() projectId: number) {
-    const rewardsResp = await getLoyaltyProjectRewards(projectId);
-
+    const rewardsResp = await loyaltyRewardModel.getAllByProjectId(projectId);
     return rewardsResp;
   }
 }

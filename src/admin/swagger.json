@@ -10444,7 +10444,10 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ScoreboardRewards"
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyReward"
+									},
+									"type": "array"
 								}
 							}
 						}
