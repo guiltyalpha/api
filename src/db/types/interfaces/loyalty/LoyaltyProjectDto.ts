@@ -70,6 +70,10 @@ export class CreateLoyaltyProjectDto {
 
   @IsOptional()
   @IsString()
+  backgroundImage?: string;
+
+  @IsOptional()
+  @IsString()
   previewImage: string;
 
   @IsOptional()
