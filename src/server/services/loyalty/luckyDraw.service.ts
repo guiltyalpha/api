@@ -3,53 +3,6 @@ import { constants } from '../../config/constants';
 import { Rewards, StickyMenuInvestorInfoLuckDraw } from '../../../db/types/interfaces/loyalty';
 import { taskProgressModel, tokensStorageModel } from '../../../db/models';
 import { isClaimed } from './loyaltyProjectClaim';
-import { LoyaltyProjectBody } from '../../../db/types/interfaces/loyalty';
-
-export const getLuckyDrawCurrentPrizePool = async (
-  loyaltyProjectId: number,
-  body: LoyaltyProjectBody,
-  investorId?: number,
-) => {
-  const initRewardPool: Rewards = {
-    tokens: [],
-  };
-
-  if (!investorId) return initRewardPool;
-
-  const luckyDrawProgress = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(
-    investorId,
-    loyaltyProjectId,
-  );
-
-  const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
-  const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProjectId);
-
-  if (!luckyDrawProgress || alreadyClaimed) {
-    return initRewardPool;
-  }
-
-  const rewards = body.luckyDrawRewards.rewards;
-
-  rewards.forEach((reward) => {
-    if (reward.whitelisting) initRewardPool.whitelisting = true;
-
-    reward.tokens.forEach((tokenAmountReward) => {
-      const tokenIndex = initRewardPool.tokens.findIndex((token) => token.symbol === tokenAmountReward.token.symbol);
-      if (tokenIndex != -1) {
-        initRewardPool.tokens[tokenIndex].amount = tokenAmountReward.amount;
-      }
-    });
-  });
-
-  if (body.luckyDrawRewards.minTokenAmount > 0) {
-    initRewardPool.tokens.push({
-      symbol: constants.defaultAQtoken.symbol,
-      amount: body.luckyDrawRewards.minTokenAmount,
-      logo: null,
-    });
-  }
-  return initRewardPool;
-};
 
 export const getUserLuckyDrawInfo = async (
   investorId: number,
