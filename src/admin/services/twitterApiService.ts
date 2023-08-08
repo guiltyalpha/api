@@ -1,7 +1,6 @@
 import { logger } from './logger';
 import axios from 'axios';
 import { getConfig } from '../config';
-import { InternalServerError, InternalServerErrorKeys } from '../../server/errors';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN } = getConfig();
@@ -24,7 +23,7 @@ class TwitterApiService {
       return data.data.id;
     } catch (error) {
       console.error(error);
-      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching Twitter user ID');
+      throw new Error('Error fetching Twitter user ID');
     }
   }
 }
