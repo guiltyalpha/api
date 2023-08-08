@@ -1,7 +1,6 @@
 import { logger } from './logger';
 import axios from 'axios';
 import { getConfig } from '../config';
-import { NotFoundError, NotFoundErrorKeys } from '../../server/errors/NotFoundError';
 import { InternalServerError, InternalServerErrorKeys } from '../../server/errors';
 
 const log = logger(__filename);
@@ -19,7 +18,7 @@ class TwitterApiService {
       const data = response.data;
 
       if (!data.data || !data.data.id) {
-        throw new NotFoundError(NotFoundErrorKeys.NotFound, `Cannot find user ${username} with the Twitter API`);
+        throw new Error(`Cannot find user ${username} with the Twitter API`);
       }
 
       return data.data.id;
