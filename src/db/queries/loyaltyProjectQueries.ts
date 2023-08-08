@@ -12,8 +12,8 @@ export const COMPILE_REWARDS = `
 		FROM "loyalty_reward" AS lr
 			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
-		GROUP BY 
-			lr."loyaltyProjectId", 
+		GROUP BY
+			lr."loyaltyProjectId",
 			lr."tokenId",
 			t."symbol",
 			t."logo",
@@ -37,8 +37,8 @@ export const COMPILE_REWARDS = `
 
 export const GET_LOYALTY_PROJECTS = `
     ,"resultLoyaltyProject" AS (
-    	SELECT 
-    		lp."id" AS "id", 
+    	SELECT
+    		lp."id" AS "id",
     		jsonb_agg(
     			json_build_object(
     				'logo', pp."logo",
@@ -99,8 +99,8 @@ export const GET_LOYALTY_PROJECTS = `
 
 export const GET_LOYALTY_PROJECTS_COUNT = `
 	WITH "resultLoyaltyProject" AS (
-		SELECT 
-			lp."id" AS "id", 
+		SELECT
+			lp."id" AS "id",
 			jsonb_agg(
 				json_build_object(
 					'logo', pp."logo",
@@ -349,14 +349,14 @@ export const GET_LOYALTY_PROJECT = `
 				OR (dst."endAt">=NOW() AND dst."indexByTaskId"=1)
 			GROUP BY dst."loyaltyTaskId", dst."taskDescription", dst."length"
 		),
-		"tasksData" AS (	
+		"tasksData" AS (
 			SELECT
 				lp."id" AS "loyaltyProjectId",
 				lt."id" AS "id",
 				lt."title" AS "title",
 				lt."points" AS "points",
-				lt."startAt" AS "startAt",
-				lt."endAt" AS "endAt",
+        lt."startAt" AT TIME ZONE 'UTC' AS "startAt",
+        lt."endAt" AT TIME ZONE 'UTC'   AS "endAt",
 				lt."type" AS "type",
 				lt."sortOrder" AS "sortOrder",
 				COALESCE((lt."body" -> 'isOnboardingTask')::boolean, FALSE) AS "isOnboardingTask",
@@ -376,7 +376,7 @@ export const GET_LOYALTY_PROJECT = `
 													)
 												ELSE jsonb_build_object('description', lt."body" ->> 'description')
 											END
-										)	
+										)
 									ELSE jsonb_build_object('description', lt."body" ->> 'description')
 								END
 							)
@@ -493,7 +493,7 @@ export const GET_LOYALTY_PROJECT = `
 								END
 							)
 						WHEN (
-							lt."type" = $12 OR 
+							lt."type" = $12 OR
 							lt."type" = $13 OR
 							lt."type" = $14 OR
 							lt."type" = $15 OR
@@ -534,7 +534,7 @@ export const GET_LOYALTY_PROJECT = `
 										'inviteCode', tp."json" ->> 'inviteCode',
 										'inviteCount', (
 											CASE
-												WHEN (NOT (tp."json" -> 'invitedInvestorIds') IS NULL) THEN 
+												WHEN (NOT (tp."json" -> 'invitedInvestorIds') IS NULL) THEN
 													jsonb_array_length(tp."json" -> 'invitedInvestorIds')
 												ELSE 0
 											END
@@ -554,7 +554,7 @@ export const GET_LOYALTY_PROJECT = `
 				) AS "body",
 				(
 					CASE
-						WHEN (lt."type"=$17) THEN 
+						WHEN (lt."type"=$17) THEN
 							(
 								CASE
 									WHEN (NOT tp IS NULL) THEN
@@ -690,8 +690,8 @@ export const GET_LOYALTY_PROJECT = `
 				LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
 				LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
 			WHERE lp."linkTitle"=$1
-			GROUP BY 
-				lr."loyaltyProjectId", 
+			GROUP BY
+				lr."loyaltyProjectId",
 				lr."tokenId",
 				t."symbol",
 				t."logo",
@@ -712,8 +712,8 @@ export const GET_LOYALTY_PROJECT = `
    			GROUP BY "resultTokens"."loyaltyProjectId"
 		),
 		"resultLoyaltyProject" AS (
-		   	SELECT 
-		   		lp."id" AS "id", 
+		   	SELECT
+		   		lp."id" AS "id",
 				lp."completed" AS "completed",
 		   		jsonb_agg(
 		   			json_build_object(
@@ -906,13 +906,13 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$28
 		WHERE lp."linkTitle"=$1
 	),
-	"tasksData" AS (	
+	"tasksData" AS (
 		SELECT
 			lp."id" AS "loyaltyProjectId",
 			lt."id" AS "id",
 			COALESCE(ltd."title", lt."title") AS "title",
-			lt."points" AS "points",
-			lt."startAt" AS "startAt",
+      lt."startAt" AT TIME ZONE 'UTC' AS "startAt",
+      lt."endAt" AT TIME ZONE 'UTC'   AS "endAt",
 			lt."endAt" AS "endAt",
 			lt."type" AS "type",
 			lt."sortOrder" AS "sortOrder",
@@ -933,7 +933,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 												)
 											ELSE jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
 										END
-									)	
+									)
 								ELSE jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
 							END
 						)
@@ -1050,7 +1050,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 							END
 						)
 					WHEN (
-						lt."type" = $12 OR 
+						lt."type" = $12 OR
 						lt."type" = $13 OR
 						lt."type" = $14 OR
 						lt."type" = $15 OR
@@ -1097,7 +1097,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									'inviteCode', tp."json" ->> 'inviteCode',
 									'inviteCount', (
 										CASE
-											WHEN (NOT (tp."json" -> 'invitedInvestorIds') IS NULL) THEN 
+											WHEN (NOT (tp."json" -> 'invitedInvestorIds') IS NULL) THEN
 												jsonb_array_length(tp."json" -> 'invitedInvestorIds')
 											ELSE 0
 										END
@@ -1121,13 +1121,13 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	                                            'onboardingTitle', COALESCE(ltd."onboardingTitle", lt."body" ->> 'onboardingTitle'),
 	                                            'onboardingDescription', COALESCE(ltd."onboardingDescription", lt."body" ->> 'onboardingDescription')
 	                                        )
-	                                    ELSE 
+	                                    ELSE
 	                                        lt."body" || jsonb_build_object('completedAt', COALESCE(tp."completedAt", tp."createdDate")) || jsonb_build_object(
 	                                            'description', COALESCE(ltd."description", lt."body" ->> 'description')
 	                                        )
 	                                END
 	                            )
-							ELSE 
+							ELSE
 	                            (
 	                                CASE
 	                                    WHEN COALESCE((lt."body" -> 'isOnboardingTask')::boolean, FALSE) THEN
@@ -1140,7 +1140,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	                                            'onboardingTitle', COALESCE(ltd."onboardingTitle", lt."body" ->> 'onboardingTitle'),
 	                                            'onboardingDescription', COALESCE(ltd."onboardingDescription", lt."body" ->> 'onboardingDescription')
 	                                        )
-	                                    ELSE 
+	                                    ELSE
 	                                        lt."body" || jsonb_build_object(
 	                                            'description', COALESCE(ltd."description", lt."body" ->> 'description')
 	                                        )
@@ -1152,7 +1152,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 			) AS "body",
 			(
 				CASE
-					WHEN (lt."type"=$17) THEN 
+					WHEN (lt."type"=$17) THEN
 						(
 							CASE
 								WHEN (NOT tp IS NULL) THEN
@@ -1289,8 +1289,8 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
 		WHERE lp."linkTitle"=$1
-		GROUP BY 
-			lr."loyaltyProjectId", 
+		GROUP BY
+			lr."loyaltyProjectId",
 			lr."tokenId",
 			t."symbol",
 			t."logo",
@@ -1311,8 +1311,8 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
    		GROUP BY "resultTokens"."loyaltyProjectId"
 	),
 	"resultLoyaltyProject" AS (
-	   	SELECT 
-	   		lp."id" AS "id", 
+	   	SELECT
+	   		lp."id" AS "id",
 	   		jsonb_agg(
 				jsonb_build_object(
 	   				'logo', pp."logo",
