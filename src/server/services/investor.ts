@@ -20,7 +20,7 @@ import {
   UpdateInvestorDto,
 } from '../../db/types/interfaces/InvestorDto';
 
-import { BadRequestError, BadRequestErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../errors';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { phoneHider } from '../helpers';
 import { confirmingVerificationCode } from './2fa';
 
@@ -30,8 +30,6 @@ import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode
 import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
 import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
-import { verifyMessage } from 'ethers';
-import { constants } from '../config/constants';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -122,7 +120,6 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 
   const walletUser = await updateInvestorWallet({
     wallet: updatedInvestorDto.wallet ? updatedInvestorDto.wallet?.toLocaleLowerCase() : updatedInvestorDto.wallet,
-    signature: updatedInvestorDto.signature,
     investor,
   });
 
@@ -233,21 +230,9 @@ const defineCurrentLevel = (
   return levels[levels.findIndex((level) => level.tokensFrom > tokenAmount) - 1] || levels[levels.length - 1];
 };
 
-const updateInvestorWallet = async ({
-  wallet,
-  signature,
-  investor,
-}: {
-  wallet?: string | null;
-  signature?: string | null;
-  investor: Investor;
-}) => {
+const updateInvestorWallet = async ({ wallet, investor }: { wallet?: string | null; investor: Investor }) => {
   if (wallet) {
-    if (!isAddress(wallet) || !signature) throw new BadRequestError(BadRequestErrorKeys.WrongWallet);
-    const signer = verifyMessage(constants.wallet.signedMessage, signature);
-
-    if (signer.toLocaleLowerCase() !== wallet)
-      throw new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature, wallet);
+    if (!isAddress(wallet)) throw new BadRequestError(BadRequestErrorKeys.WrongWallet);
 
     if (wallet === investor.walletUser?.address) return investor.walletUser;
 

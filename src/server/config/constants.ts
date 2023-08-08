@@ -10,9 +10,6 @@ export const constants = {
   smsRequestsLimit: 10,
   authTokenBufferLength: 24,
   autoTokenActiveTime: 600_000,
-  wallet: {
-    signedMessage: 'Sign this message to authenticate via your wallet',
-  },
   twitter: {
     getApiFriendsList: 'https://api.twitter.com/1.1/friends/list.json',
     getApiFriendsIds: 'https://api.twitter.com/1.1/friends/ids.json',
