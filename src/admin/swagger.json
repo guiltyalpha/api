@@ -1165,172 +1165,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"LoyaltyProjectTokenAmountReward": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"amount": {
-						"type": "number",
-						"format": "double"
-					},
-					"token": {},
-					"tokenId": {
-						"type": "number",
-						"format": "double"
-					},
-					"reward": {},
-					"rewardId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"amount",
-					"token",
-					"reward"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProjectScoreboardReward": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"startPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"endPlace": {
-						"type": "number",
-						"format": "double"
-					},
-					"whitelisting": {
-						"type": "boolean"
-					},
-					"whitelistingName": {
-						"type": "string"
-					},
-					"tokens": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectTokenAmountReward"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"id",
-					"startPlace",
-					"endPlace",
-					"whitelisting",
-					"tokens"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ScoreboardRewards": {
-				"properties": {
-					"rewards": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-						},
-						"type": "array"
-					},
-					"minTokenAmount": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"rewards",
-					"minTokenAmount"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LuckyDrawRewards": {
-				"properties": {
-					"rewards": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-						},
-						"type": "array"
-					},
-					"minTokenAmount": {
-						"type": "number",
-						"format": "double"
-					},
-					"eligibleUsersCount": {
-						"type": "number",
-						"format": "double"
-					},
-					"luckyDrawThreshold": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"rewards",
-					"minTokenAmount",
-					"eligibleUsersCount",
-					"luckyDrawThreshold"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"GuaranteedRewards": {
-				"properties": {
-					"rewards": {
-						"items": {
-							"$ref": "#/components/schemas/LoyaltyProjectScoreboardReward"
-						},
-						"type": "array"
-					},
-					"minTokenAmount": {
-						"type": "number",
-						"format": "double"
-					},
-					"guaranteedThreshold": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"rewards",
-					"minTokenAmount",
-					"guaranteedThreshold"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"LoyaltyProjectBody": {
-				"properties": {
-					"minTokenAmount": {
-						"type": "number",
-						"format": "double"
-					},
-					"scoreboardRewards": {
-						"$ref": "#/components/schemas/ScoreboardRewards"
-					},
-					"luckyDrawRewards": {
-						"$ref": "#/components/schemas/LuckyDrawRewards"
-					},
-					"guaranteedRewards": {
-						"$ref": "#/components/schemas/GuaranteedRewards"
-					}
-				},
-				"required": [
-					"scoreboardRewards",
-					"luckyDrawRewards",
-					"guaranteedRewards"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"QuestType": {
 				"enum": [
 					"scoreboard",
@@ -2384,9 +2218,6 @@
 						"format": "double",
 						"nullable": true
 					},
-					"body": {
-						"$ref": "#/components/schemas/LoyaltyProjectBody"
-					},
 					"projectType": {
 						"$ref": "#/components/schemas/QuestType"
 					},
@@ -2438,7 +2269,6 @@
 					"featured",
 					"preview_img",
 					"visible",
-					"body",
 					"projectType",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
