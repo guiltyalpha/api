@@ -1,7 +1,10 @@
 import { PartnerProject } from '../../../db/entity';
 import { partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
+import {
+  CreatePartnerProjectDto,
+  UpdatePartnerProjectDto,
+} from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { getConfig } from '../../config';
 
 const dataToPartnerProject = (data: CreatePartnerProjectDto) => {

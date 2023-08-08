@@ -32,6 +32,8 @@ import {
   RewardToken,
   StickyMenuInvestorInfo,
   StickyMenuInvestorInfoLuckDraw,
+  QuestType,
+  TokenType,
 } from '../../../db/types/interfaces/loyalty';
 
 import { isClaimed } from './loyaltyProjectClaim';
@@ -44,7 +46,6 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
-import { LoyaltyProjectBody, QuestType, TokenType } from '../../../db/types/interfaces/loyalty';
 import { getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
 import { MoreThan } from 'typeorm';
@@ -114,15 +115,10 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
-  const newBody: LoyaltyProjectBody = {
-    ...loyaltyProject.body,
-  };
-
   const updatedProject = {
     ...loyaltyProject,
     ...data,
     title: data.projectName || loyaltyProject.title || loyaltyProject.projectName,
-    body: newBody,
   } as LoyaltyProject;
 
   updatedProject.preview_img =
@@ -206,7 +202,7 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
     shortDescription: loyaltyProject.shortDescription,
     projectDescription: loyaltyProject.projectDescription,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
-    fullRewards: loyaltyProject.body,
+    // fullRewards: loyaltyProject.body,
   };
 };
 
@@ -682,81 +678,6 @@ export async function getProjectRewards(loyaltyProject: LoyaltyProject, common?:
   }
 
   return rewards;
-}
-
-async function getRewardsTableWithAQ(
-  rewards: LoyaltyProjectScoreboardReward[],
-  loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
-  tokensAmount: number,
-  loyaltyProject?: LoyaltyProject,
-): Promise<RewardTable[]> {
-  if (loyaltyProject?.projectType === QuestType.Guaranteed) {
-    let rewardsString = '';
-    let rewardData: RewardTable[] = [];
-
-    rewards.forEach((reward) => {
-      const { tokens } = reward;
-      if (tokens) {
-        rewardsString = tokens.map((t) => `${t.amount}${t.token.symbol}`).join(' + ');
-      }
-
-      if (reward.whitelisting) {
-        if (rewardsString.length > 0) rewardsString += ' + WL';
-        else rewardsString += 'WL';
-      }
-
-      rewardData = [
-        {
-          place: 'For each',
-          placeRewards:
-            rewardsString +
-            (loyaltyProject?.body?.guaranteedRewards?.minTokenAmount
-              ? ' + ' + loyaltyProject.body.guaranteedRewards.minTokenAmount + `AG`
-              : ''),
-        },
-      ];
-    });
-    if (rewardData.length) {
-      rewardData[0].placeRewards += ' + ' + tokensAmount + `AQ`;
-    } else {
-      rewardData = [
-        {
-          place: 'For each',
-          placeRewards: tokensAmount + `AQ`,
-        },
-      ];
-    }
-
-    return rewardData;
-  }
-
-  const rewardsMap = new Map<number, string>();
-
-  rewards.forEach((reward) => {
-    const { startPlace, endPlace, tokens } = reward;
-    let rewardsString = '';
-    if (tokens) {
-      rewardsString = tokens.map((t) => `${t.amount}${t.token.symbol}`).join(' + ');
-    }
-    if (reward.whitelisting) {
-      if (rewardsString.length > 0) rewardsString += ' + WL';
-      else rewardsString += 'WL';
-    }
-
-    for (let i = startPlace; i <= endPlace; i++) {
-      rewardsMap.set(i, rewardsString);
-    }
-  });
-
-  let rewardData: RewardTable[] = [];
-
-  rewardsMap.forEach((placeRewards, place) => {
-    rewardData.push({ place: place.toString(), placeRewards });
-  });
-
-  rewardData = addAQTokens(rewardData, tokensAmount, loyaltyProjectTokensEarnRules);
-  rewardData = groupRewardByPlace(rewardData);
-  return rewardData;
 }
 
 function addAQTokens(

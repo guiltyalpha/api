@@ -180,32 +180,6 @@ export interface LoyaltyTaskDashboard {
   body: any;
   status: LoyaltyTaskStatus;
 }
-
-export interface LoyaltyProjectBody {
-  minTokenAmount?: number;
-  scoreboardRewards: ScoreboardRewards;
-  luckyDrawRewards: LuckyDrawRewards;
-  guaranteedRewards: GuaranteedRewards;
-}
-
-export interface ScoreboardRewards {
-  rewards: LoyaltyProjectScoreboardReward[];
-  minTokenAmount: number;
-}
-
-export interface LuckyDrawRewards {
-  rewards: LoyaltyProjectScoreboardReward[];
-  minTokenAmount: number;
-  eligibleUsersCount: number;
-  luckyDrawThreshold: number;
-}
-
-export interface GuaranteedRewards {
-  rewards: LoyaltyProjectScoreboardReward[];
-  minTokenAmount: number;
-  guaranteedThreshold: number;
-}
-
 export interface LoyaltyProjectScoreboardReward {
   id: number;
   startPlace: number;

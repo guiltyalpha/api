@@ -3,7 +3,7 @@ import { LoyaltyTask } from './LoyaltyTask';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
-import { LoyaltyProjectBody, QuestType } from '../types/interfaces/loyalty';
+import { QuestType } from '../types/interfaces/loyalty';
 import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 
 @Entity()
@@ -96,28 +96,6 @@ export class LoyaltyProject {
 
   @Column('numeric', { nullable: true, default: null })
   eligibleUsersCount?: number | null;
-
-  @Column('jsonb', {
-    unique: false,
-    default: {
-      scoreboardRewards: {
-        rewards: [],
-        minTokenAmount: 0,
-      },
-      luckyDrawRewards: {
-        rewards: [],
-        minTokenAmount: 0,
-        eligibleUsersCount: 0,
-        luckyDrawThreshold: 0,
-      },
-      guaranteedRewards: {
-        rewards: [],
-        minTokenAmount: 0,
-        guaranteedThreshold: 0,
-      },
-    } as LoyaltyProjectBody,
-  })
-  body: LoyaltyProjectBody;
 
   @Column({
     type: 'enum',

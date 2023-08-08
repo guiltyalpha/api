@@ -75,8 +75,7 @@ export const GET_LOYALTY_PROJECTS = `
     		lp."preview_img" AS "preview_img",
     		lp."sortOrder" AS "sortOrder",
             lp."visible" AS "visible",
-            lp."featured" AS "featured",
-            lp."body" AS "body"
+            lp."featured" AS "featured"
     	FROM "loyalty_project" AS lp
     		INNER JOIN "loyalty_project_partner_projects_partner_project" AS lppp ON lp."id"=lppp."loyaltyProjectId"
     		LEFT JOIN "partner_project" AS pp ON lppp."partnerProjectId"=pp."id"
@@ -132,8 +131,7 @@ export const GET_LOYALTY_PROJECTS_COUNT = `
 			lp."preview_img" AS "preview_img",
 			lp."sortOrder" AS "sortOrder",
 			lp."visible" AS "visible",
-	        lp."featured" AS "featured",
-		    lp."body" AS "body"
+	        lp."featured" AS "featured"
 		FROM "loyalty_project" AS lp
 			INNER JOIN "loyalty_project_partner_projects_partner_project" AS lppp ON lp."id"=lppp."loyaltyProjectId"
 			LEFT JOIN "partner_project" AS pp ON lppp."partnerProjectId"=pp."id"
@@ -758,7 +756,6 @@ export const GET_LOYALTY_PROJECT = `
 		   		lp."sortOrder" AS "sortOrder",
 		        lp."visible" AS "visible",
 				lp."featured" AS "featured",
-				lp."body" AS "body",
 				(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
 				"loyaltyTasks"."loyaltyTasks" AS "loyaltyTasks"
 		    FROM "loyalty_project" AS lp
@@ -787,7 +784,6 @@ export const GET_LOYALTY_PROJECT = `
 		   	rlp."socialDescription",
 		   	rlp."loyaltyTasks",
 			rlp."preview_img",
-			rlp."body" AS "fullRewards",
 			rlp."participants"
 		FROM "resultLoyaltyProject" AS rlp
 `;
@@ -1358,7 +1354,6 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	   		lp."sortOrder" AS "sortOrder",
 	        lp."visible" AS "visible",
 			lp."featured" AS "featured",
-			lp."body" AS "body",
 			(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
 			"loyaltyTasks"."loyaltyTasks" AS "loyaltyTasks"
 	    FROM "loyalty_project" AS lp
@@ -1385,7 +1380,6 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	   	rlp."socialDescription",
 	   	rlp."loyaltyTasks",
 		rlp."preview_img",
-		rlp."body" AS "fullRewards",
 		rlp."participants"
 	FROM "resultLoyaltyProject" AS rlp
 `;

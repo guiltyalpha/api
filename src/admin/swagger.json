@@ -6326,6 +6326,12 @@
 					},
 					"previewImage": {
 						"type": "string"
+					},
+					"backgroundImage": {
+						"type": "string"
+					},
+					"preview_img": {
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -10438,7 +10444,10 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ScoreboardRewards"
+									"items": {
+										"$ref": "#/components/schemas/LoyaltyReward"
+									},
+									"type": "array"
 								}
 							}
 						}
