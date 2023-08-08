@@ -32,6 +32,8 @@ import {
   RewardToken,
   StickyMenuInvestorInfo,
   StickyMenuInvestorInfoLuckDraw,
+  QuestType,
+  TokenType,
 } from '../../../db/types/interfaces/loyalty';
 
 import { isClaimed } from './loyaltyProjectClaim';
@@ -44,7 +46,6 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { getConfig } from '../../config';
 import { checkPartnerProjectOwnership } from './partnerProject';
-import { QuestType, TokenType } from '../../../db/types/interfaces/loyalty';
 import { getUserLuckyDrawInfo } from './luckyDraw.service';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
 import { MoreThan } from 'typeorm';
