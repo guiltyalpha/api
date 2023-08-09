@@ -71,13 +71,8 @@ function isHandledError(err): boolean {
     (err.body && err.body.statusCode == 403) ||
     (err.body && err.body.statusCode == 404) ||
     (err.body && err.body.statusCode == 400) ||
-    err instanceof UnauthorizedError ||
-    err instanceof ForbiddenError ||
-    err instanceof BadRequestError ||
-    err instanceof ConflictError ||
-    err instanceof JsonWebTokenError ||
-    (err.code && err.code === 23505) ||
-    err instanceof RateLimitError
+    err.code ||
+    err.name
   ) {
     return true;
   }

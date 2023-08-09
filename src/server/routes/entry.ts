@@ -35,7 +35,6 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
     dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -50,7 +49,6 @@ entry.post('/entry/verify/email', async (req, res, next) => {
     dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -62,7 +60,6 @@ entry.post('/entry/verify/phone/retry', async (req, res, next) => {
     dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
@@ -74,7 +71,6 @@ entry.post('/entry/verify/phone', async (req, res, next) => {
     dataDogLogger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
-    dataDogLogger.error(req, { error });
     next(error);
   }
 });
