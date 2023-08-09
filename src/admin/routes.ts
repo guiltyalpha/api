@@ -430,73 +430,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyProjectTokenAmountReward": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "amount": {"dataType":"double","required":true},
-            "token": {"dataType":"any","required":true},
-            "tokenId": {"dataType":"double"},
-            "reward": {"dataType":"any","required":true},
-            "rewardId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyProjectScoreboardReward": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "startPlace": {"dataType":"double","required":true},
-            "endPlace": {"dataType":"double","required":true},
-            "whitelisting": {"dataType":"boolean","required":true},
-            "whitelistingName": {"dataType":"string"},
-            "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokenAmountReward"},"required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ScoreboardRewards": {
-        "dataType": "refObject",
-        "properties": {
-            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LuckyDrawRewards": {
-        "dataType": "refObject",
-        "properties": {
-            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-            "eligibleUsersCount": {"dataType":"double","required":true},
-            "luckyDrawThreshold": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "GuaranteedRewards": {
-        "dataType": "refObject",
-        "properties": {
-            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-            "guaranteedThreshold": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyProjectBody": {
-        "dataType": "refObject",
-        "properties": {
-            "minTokenAmount": {"dataType":"double"},
-            "scoreboardRewards": {"ref":"ScoreboardRewards","required":true},
-            "luckyDrawRewards": {"ref":"LuckyDrawRewards","required":true},
-            "guaranteedRewards": {"ref":"GuaranteedRewards","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "QuestType": {
         "dataType": "refEnum",
         "enums": ["scoreboard","luckyDraw","guaranteed"],
@@ -522,6 +455,7 @@ const models: TsoaRoute.Models = {
             "description": {"dataType":"string","required":true},
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
+            "maxAnswers": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -698,6 +632,17 @@ const models: TsoaRoute.Models = {
         "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x42","0x5","0x13881"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DEXTaskBody": {
+        "dataType": "refObject",
+        "properties": {
+            "contractAddress": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "methodAbi": {"dataType":"array","array":{"dataType":"any"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ITokenBaseTaskBody": {
         "dataType": "refObject",
         "properties": {
@@ -807,6 +752,19 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "BridgeTaskBody": {
+        "dataType": "refObject",
+        "properties": {
+            "bridgeAddress": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "chainId": {"ref":"Networks","required":true},
+            "methodAbi": {"dataType":"array","array":{"dataType":"any"},"required":true},
+            "tokenAddress": {"dataType":"string","required":true},
+            "threshold": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "InviteTaskBody": {
         "dataType": "refObject",
         "properties": {
@@ -821,7 +779,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"QuizLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetQuoteTwitterLoyaltyTaskBody"},{"ref":"CheckSpaceTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"},{"ref":"PartnerLoyaltyTaskBody"},{"ref":"JoinTelegramLoyaltyTaskBody"},{"ref":"SignUpLoyaltyTaskBody"},{"ref":"WatchVideoLoyaltyTaskBody"},{"ref":"CompleteOnboardingLoyaltyTaskBody"},{"ref":"TokenTaskBody"},{"ref":"NFTTaskBody"},{"ref":"BlockchainUserTaskBody"},{"ref":"ValueHolderTaskBody"},{"ref":"NativeHolderTaskBody"},{"ref":"DailyTaskBody"},{"ref":"CustomWebhookTaskBody"},{"ref":"ImageUploadTaskBody"},{"ref":"InviteTaskBody"}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"QuizLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetQuoteTwitterLoyaltyTaskBody"},{"ref":"CheckSpaceTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"},{"ref":"PartnerLoyaltyTaskBody"},{"ref":"JoinTelegramLoyaltyTaskBody"},{"ref":"SignUpLoyaltyTaskBody"},{"ref":"WatchVideoLoyaltyTaskBody"},{"ref":"CompleteOnboardingLoyaltyTaskBody"},{"ref":"DEXTaskBody"},{"ref":"TokenTaskBody"},{"ref":"NFTTaskBody"},{"ref":"BlockchainUserTaskBody"},{"ref":"ValueHolderTaskBody"},{"ref":"NativeHolderTaskBody"},{"ref":"DailyTaskBody"},{"ref":"CustomWebhookTaskBody"},{"ref":"ImageUploadTaskBody"},{"ref":"BridgeTaskBody"},{"ref":"InviteTaskBody"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyProject": {
@@ -847,7 +805,6 @@ const models: TsoaRoute.Models = {
             "visible": {"dataType":"boolean","required":true},
             "threshold": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "eligibleUsersCount": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "body": {"ref":"LoyaltyProjectBody","required":true},
             "projectType": {"ref":"QuestType","required":true},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyTask"}},
             "tokensStorageHistories": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
@@ -977,6 +934,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"datetime"},
             "type": {"ref":"LoyaltyTaskType","required":true},
             "body": {"ref":"LoyaltyTaskBody","required":true},
+            "sortOrder": {"dataType":"double","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"double","required":true},
             "taskProgress": {"dataType":"array","array":{"dataType":"refObject","ref":"TaskProgress"}},
@@ -2161,6 +2119,7 @@ const models: TsoaRoute.Models = {
             "chainId": {"ref":"Networks","required":true},
             "methodAbi": {"dataType":"array","array":{"dataType":"any"},"required":true},
             "tokenAddress": {"dataType":"string","required":true},
+            "threshold": {"dataType":"double"},
             "type": {"ref":"LoyaltyTaskType.Bridge","required":true},
         },
         "additionalProperties": false,
@@ -2192,8 +2151,11 @@ const models: TsoaRoute.Models = {
             "visible": {"dataType":"boolean"},
             "featured": {"dataType":"boolean"},
             "preview_img": {"dataType":"string"},
+            "backgroundImage": {"dataType":"string"},
+            "previewImage": {"dataType":"string","required":true},
             "projectType": {"ref":"QuestType"},
             "eligibleUsersCount": {"dataType":"double"},
+            "partnerLinkTitle": {"dataType":"string","required":true},
             "threshold": {"dataType":"double"},
         },
         "additionalProperties": false,
@@ -2218,6 +2180,10 @@ const models: TsoaRoute.Models = {
             "projectType": {"ref":"QuestType"},
             "threshold": {"dataType":"double"},
             "eligibleUsersCount": {"dataType":"double"},
+            "visible": {"dataType":"boolean"},
+            "previewImage": {"dataType":"string"},
+            "backgroundImage": {"dataType":"string"},
+            "preview_img": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -2713,6 +2679,7 @@ const models: TsoaRoute.Models = {
             "chainId": {"ref":"Networks","required":true},
             "methodAbi": {"dataType":"array","array":{"dataType":"any"},"required":true},
             "tokenAddress": {"dataType":"string","required":true},
+            "threshold": {"dataType":"double"},
             "type": {"ref":"LoyaltyTaskType.Bridge","required":true},
         },
         "additionalProperties": false,

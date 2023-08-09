@@ -7,9 +7,9 @@ import {
   updateLoyaltyTask,
 } from '../../../services/loyalty/loyaltyTask';
 
-import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../types/dto/loyalty/LoyaltyTaskDto';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { saveLocalization } from '../../../services/localization';
-import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
+import { CreateLocalizationDto } from '../../../../db/types/interfaces/LozalizationDto';
 import { plainToClass } from 'class-transformer';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')

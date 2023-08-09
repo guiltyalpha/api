@@ -8,7 +8,7 @@ import {
   updatePartnerProject,
 } from '../../../services/loyalty/partnerProject';
 
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../../types/dto/loyalty/PartnerProjectDto';
+import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../../../db/types/interfaces/loyalty/PartnerProjectDto';
 
 @Route('admin/partner-project')
 @Tags('partner-project')

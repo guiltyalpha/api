@@ -4,7 +4,7 @@ import { Project } from '../../../db/entity';
 import { logger } from '../logger';
 import { getDashboardAllocatedSales } from './allocations';
 import { getDashboardApplicationsProjects } from './applications';
-import { UpdateClaimedAllocationDto } from '../../types/dto/UpdateClaimedAllocationDto';
+import { UpdateClaimedAllocationDto } from '../../../db/types/interfaces/UpdateClaimedAllocationDto';
 import { updateClaimedAllocation } from './claimedAllocation';
 import { investorModel } from '../../../db/models/investorModel';
 

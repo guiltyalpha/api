@@ -3,11 +3,12 @@ import { investorModel, tokensStorageHistoryModel } from '../../db/models';
 import { getConfig } from '../config';
 import { getCurrentLevelByInvestor } from './investor';
 import axios, { AxiosResponse } from 'axios';
-import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../types/dto/GamesDto';
+import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../../db/types/interfaces/GamesDto';
 import { updateTokensStorage } from './tokenStorage';
-import { TokensStorageHistoryTypes } from '../types/interfaces';
+import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
 import { v4 as uuidv4 } from 'uuid';
 import { hideWallet } from '../helpers';
+import { UnauthorizedError, UnauthorizedErrorKeys } from '../errors';
 
 const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST, S3_BUCKET } = getConfig();
 
@@ -69,7 +70,8 @@ export const getGameInvestorInfo = async (
 
     const signature = getSignature(infoDto);
 
-    if (signature !== infoDto.sign) throw new Error('session is expired');
+    if (signature !== infoDto.sign)
+      throw new UnauthorizedError(UnauthorizedErrorKeys.SessionExpired, 'session is expired');
 
     return {
       success: true,
@@ -105,7 +107,8 @@ export const postGameBet = async (
 
     const signature = getSignature(betDto);
 
-    if (signature !== betDto.sign) throw new Error('session is expired');
+    if (signature !== betDto.sign)
+      throw new UnauthorizedError(UnauthorizedErrorKeys.SessionExpired, 'session is expired');
 
     const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
       betDto.tx_id,
@@ -168,7 +171,8 @@ export const postGameWin = async (
 
     const signature = getSignature(winDto);
 
-    if (signature !== winDto.sign) throw new Error('session is expired');
+    if (signature !== winDto.sign)
+      throw new UnauthorizedError(UnauthorizedErrorKeys.SessionExpired, 'session is expired');
 
     const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
       winDto.tx_id,
@@ -236,7 +240,8 @@ export const postGameCancel = async (
 
     const signature = getSignature(cancelDto);
 
-    if (signature !== cancelDto.sign) throw new Error('session is expired');
+    if (signature !== cancelDto.sign)
+      throw new UnauthorizedError(UnauthorizedErrorKeys.SessionExpired, 'session is expired');
 
     const oldTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
       cancelDto.tx_id,
@@ -307,7 +312,7 @@ const getInvestorProfileFromSessionId = async ({
   investorId: number;
 }) => {
   const investorBySession = await investorModel.getByInvestorIdAndSessionId(sessionId, investorId);
-  if (!investorBySession) throw new Error('session is expired');
+  if (!investorBySession) throw new UnauthorizedError(UnauthorizedErrorKeys.SessionExpired, 'session is expired');
   const investor = await investorModel.getInvestorProfileInfo(investorBySession.id);
 
   return investor;

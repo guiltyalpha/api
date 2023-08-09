@@ -7,7 +7,7 @@ import {
   discordDisconnectUserService,
   discordLoginService,
 } from '../../services/socialAuth/discord';
-import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
+import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { Logger } from '../../helpers/dataDogLogger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 const dataDogLogger = new Logger();

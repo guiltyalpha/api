@@ -6,7 +6,7 @@ import {
   getSocialTasks,
   updateSocialTask,
 } from '../../services/project/socialTask';
-import { CreateSocialTaskDto, UpdateSocialTaskDto } from '../../types/dto/project/SocialTaskDto';
+import { CreateSocialTaskDto, UpdateSocialTaskDto } from '../../../db/types/interfaces/project/SocialTaskDto';
 
 @Route('admin/project/:projectId/socialtask')
 @Tags('socialtask')

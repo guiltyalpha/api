@@ -2,7 +2,7 @@ import { Investor } from './../../db/entity/Investor';
 import { getRepository } from 'typeorm';
 
 import { Candidate } from '../../db/entity/Candidate';
-import { AddCandidateToWhitelistDto } from '../types/dto/WhitelistDto';
+import { AddCandidateToWhitelistDto } from '../../db/types/interfaces/WhitelistDto';
 import { investorModel } from '../../db/models/investorModel';
 
 export const createCandidate = async (addCandidateToWhitelistDto: AddCandidateToWhitelistDto) => {

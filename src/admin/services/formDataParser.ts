@@ -2,7 +2,7 @@ import Busboy from 'busboy';
 import { RequestHandler } from 'express';
 import { constants } from '../config/constants';
 
-import { ImageDto } from '../types/dto/ImageDto';
+import { ImageDto } from '../../db/types/interfaces/ImageDto';
 
 export const parseFormData: RequestHandler = (req, res, next) => {
   try {

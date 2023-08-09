@@ -12,9 +12,10 @@ import {
   getWhitelistForProject,
   getProjectStatus,
 } from '../services/project';
-import { GenerateTransactionHashDto } from '../types/dto/GenerateTransactionHashDto';
-import { SaveFulfilledAllocationForSaleDto } from '../types/dto/SaveFulfilledAllocationForSaleDto';
+import { GenerateTransactionHashDto } from '../../db/types/interfaces/GenerateTransactionHashDto';
+import { SaveFulfilledAllocationForSaleDto } from '../../db/types/interfaces/SaveFulfilledAllocationForSaleDto';
 import { Logger } from '../helpers/dataDogLogger';
+import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 const dataDogLogger = new Logger();
 
 export const project = express.Router();
@@ -33,7 +34,7 @@ project.get('/project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
 
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const result = await getProject(projectLinkTitle);
     dataDogLogger.info(req, { response: { result } });
@@ -46,7 +47,7 @@ project.get('/project/:link', async (req, res, next) => {
 project.post('/sale/:id/fulfilled-allocation', async (req, res, next) => {
   try {
     const sale = parseInt(req.params.id, 10);
-    if (!sale) throw new Error('no sale');
+    if (!sale) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no sale');
 
     const saveFulfilledAllocationForSaleDto = plainToClass(SaveFulfilledAllocationForSaleDto, req.body, {
       enableImplicitConversion: true,
@@ -72,7 +73,7 @@ project.get('/project/:link/whitelist', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
 
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const result = await getWhitelistForProject(projectLinkTitle);
     dataDogLogger.info(req, { response: { result } });
@@ -86,7 +87,7 @@ project.get('/project/:id/status', async (req, res, next) => {
   try {
     const projectIdParam = req.params.id;
 
-    if (!projectIdParam) throw new Error('no id');
+    if (!projectIdParam) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no id');
 
     const projectId = parseInt(req.params.id, 10);
 

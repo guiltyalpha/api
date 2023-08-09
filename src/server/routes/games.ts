@@ -3,7 +3,8 @@ import { authMiddleware } from '../middlewares/authValidating';
 import { Logger } from '../helpers';
 import { getGameInvestorInfo, getIframeResponse, postGameBet, postGameCancel, postGameWin } from '../services/games';
 import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
-import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../types/dto/GamesDto';
+import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../../db/types/interfaces/GamesDto';
+import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 
 const dataDogLogger = new Logger();
 
@@ -17,7 +18,7 @@ games.get('/games/:bundle', authMiddleware, async (req, res, next) => {
 
     const result = await getIframeResponse(investorId, gameBundle, language);
 
-    if (!result) throw new Error('Failed to get iframe');
+    if (!result) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Failed to get iframe');
 
     dataDogLogger.info(req, { response: { result } });
     res.send(result);

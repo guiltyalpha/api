@@ -1,4 +1,4 @@
-import { DashboardProject } from '../../types/interfaces';
+import { DashboardProject } from '../../../db/types/interfaces/interface-index';
 import { getCandidatesByInvestorId } from '../candidate';
 import { Investor, Participation, Project } from './../../../db/entity';
 import { getProjectStatus, isSaleWithoutVesting } from './helpers';

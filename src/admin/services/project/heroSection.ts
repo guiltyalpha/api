@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { HeroSection } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
-import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../../types/dto/HeroSectionDto';
+import { CreateHeroSectionDto, UpdateHeroSectionDto } from '../../../db/types/interfaces/HeroSectionDto';
 
 const dataToHeroSection = (heroDto: CreateHeroSectionDto) => {
   const hero = new HeroSection();

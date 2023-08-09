@@ -3,7 +3,7 @@ import { validate } from 'class-validator';
 import express from 'express';
 
 import { addCandidateToWhitelist, checkIsCandidateInWhitelist } from '../services/whitelist';
-import { AddCandidateToWhitelistDto, CheckCandidateInWhitelistDto } from '../types/dto/WhitelistDto';
+import { AddCandidateToWhitelistDto, CheckCandidateInWhitelistDto } from '../../db/types/interfaces/WhitelistDto';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 

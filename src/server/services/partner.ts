@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 
-import { GetPartners } from '../types/interfaces';
+import { GetPartners } from '../../db/types/interfaces/interface-index';
 import { Partner } from '../../db/entity/Partner';
 import { generateS3Path } from './generateS3Path';
 

@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import axios from 'axios';
-import { CustomWebhookTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { CustomWebhookTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { Logger } from '../../../../helpers';
 import { taskProgressModel } from '../../../../../db/models';
 import { CustomWebhookTaskProgressBody } from '../../../../../db/types/interfaces/taskProgress/customWebhook.types';

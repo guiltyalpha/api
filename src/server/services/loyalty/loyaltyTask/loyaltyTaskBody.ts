@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { encryptRefLink } from '../../crypto';
 import { getConfig } from '../../../config';
-import { AdditionalProgram, LoyaltyTaskBody, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { AdditionalProgram, LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
   NFTTaskBody,
@@ -12,8 +12,8 @@ import {
   TokenTaskBody,
   DailyTaskBody,
   DailyTask,
-} from '../../../types/interfaces/loyalty/tasks';
-import { NFTTypes } from '../../../types/interfaces/common/blockchain.types';
+} from '../../../../db/types/interfaces/loyalty/tasks';
+import { NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { ImageUploadTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/imageUploadTask.types';
 import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/suggestion.types';

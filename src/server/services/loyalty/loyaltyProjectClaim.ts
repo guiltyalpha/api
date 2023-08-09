@@ -3,9 +3,9 @@ import { loyaltyProjectModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
 import { tokensStorageHistoryModel } from '../../../db/models';
-import { TokensStorageHistoryTypes } from '../../types/interfaces';
+import { TokensStorageHistoryTypes } from '../../../db/types/interfaces/interface-index';
 
-import { QuestType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../../db/types/interfaces/loyalty';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { LoyaltyProject, LoyaltyReward } from '../../../db/entity';
 import { claimGuaranteedRewards } from './guaranteed.service';

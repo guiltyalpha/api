@@ -1,6 +1,7 @@
 import { IsInt, IsNotEmpty, validate, IsString, IsOptional, IsNumber } from 'class-validator';
 import { Expose, plainToClass, Type } from 'class-transformer';
 import 'reflect-metadata';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 
 class ConfigDto {
   @Expose()
@@ -345,7 +346,7 @@ export const getConfig = (): ConfigDto => {
 
   validate(config, { validationError: { target: false, value: false } }).then((validationErrors) => {
     if (validationErrors.length) {
-      throw new Error(JSON.stringify(validationErrors));
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, JSON.stringify(validationErrors));
     }
   });
 

@@ -5,7 +5,7 @@ import { Controller, Post, Route, Tags, Security, Request } from 'tsoa';
 import { WrongParameterError } from '../../errors';
 
 import { saveImage } from '../../services/image';
-import { ImageDto } from '../../types/dto/ImageDto';
+import { ImageDto } from '../../../db/types/interfaces/ImageDto';
 
 @Route('admin/image')
 @Tags('image')

@@ -1,6 +1,6 @@
 import { LoyaltyTask } from '../../../db/entity';
-import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
-import { CheckTaskDto } from '../../types/dto/checkTask/checkTask.dto';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
+import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
 import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
 import { isDEXLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isDEXLoyaltyTaskLiquidityProvider';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';

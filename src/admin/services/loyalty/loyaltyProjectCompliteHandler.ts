@@ -1,5 +1,5 @@
 import { loyaltyProjectModel } from '../../../db/models';
-import { QuestType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../../db/types/interfaces/loyalty';
 
 export const handleCompletedLoyaltyProjects = async () => {
   await makeCompleted();

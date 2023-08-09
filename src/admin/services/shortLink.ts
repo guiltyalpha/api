@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 import { ShortLink } from '../../db/entity/ShortLink';
 import { WrongParameterError } from '../errors';
-import { createShortLinkDto, updateShortLinkDto } from '../types/dto/ShortDto';
+import { createShortLinkDto, updateShortLinkDto } from '../../db/types/interfaces/ShortDto';
 
 export const addShortLink = async (data: createShortLinkDto) => {
   const link = new ShortLink();

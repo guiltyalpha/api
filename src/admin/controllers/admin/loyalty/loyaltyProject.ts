@@ -8,14 +8,16 @@ import {
   updateLoyaltyProject,
 } from '../../../services/loyalty/loyaltyProject';
 
-import { getLoyaltyProjectRewards } from '../../../services/loyalty/rewards';
-
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../../types/dto/loyalty/LoyaltyProjectDto';
+import {
+  CreateLoyaltyProjectDto,
+  UpdateLoyaltyProjectDto,
+} from '../../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { plainToClass } from 'class-transformer';
-import { CreateLocalizationDto } from '../../../types/dto/LozalizationDto';
+import { CreateLocalizationDto } from '../../../../db/types/interfaces/LozalizationDto';
 import { saveLocalization } from '../../../services/localization';
 import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 import { bodyValidator } from '../../../helpers/bodyValidator';
+import { loyaltyRewardModel } from '../../../../db/models/loyaltyRewardModel';
 
 @Route('admin/loyalty-project')
 @Tags('loyalty-project')
@@ -79,8 +81,7 @@ export class LoyaltyProjectController extends Controller {
    */
   @Get('{projectId}/rewards')
   public async getLoyaltyProjectRewards(@Path() projectId: number) {
-    const rewardsResp = await getLoyaltyProjectRewards(projectId);
-
+    const rewardsResp = await loyaltyRewardModel.getAllByProjectId(projectId);
     return rewardsResp;
   }
 }

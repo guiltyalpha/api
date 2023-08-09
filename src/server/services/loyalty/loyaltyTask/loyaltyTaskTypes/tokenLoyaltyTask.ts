@@ -1,6 +1,7 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import { blockchainService } from '../../../blockchain.service';
-import { TokenTaskBody } from '../../../../types/interfaces/loyalty/tasks';
+import { TokenTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, isNft?: boolean) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody;
@@ -13,7 +14,8 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
   });
 
   if (!(tokenBalance >= loyaltyTaskBody.minTokenAmount))
-    throw new Error(
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
       `Not enough tokens balance. Your wallet: ${wallet}, your balance: ${tokenBalance}, minimal amount: ${loyaltyTaskBody.minTokenAmount}`,
     );
   return true;

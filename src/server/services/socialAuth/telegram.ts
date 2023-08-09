@@ -1,16 +1,18 @@
-import { ConflictError, ConflictErrorKeys } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, ConflictError, ConflictErrorKeys } from '../../errors';
 import { telegramUserModel } from '../../../db/models/telegramUserModel';
 import { telegramAuthService } from '../apis/telegram/telegramAuthService';
 import { taskProgressModel } from '../../../db/models';
 import { In, Raw } from 'typeorm';
-import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 export const telegramLoginService = () => {
   return telegramAuthService.getUrl();
 };
 
 export const telegramAccessTokenService = async (telegramData: any, investorId: number) => {
-  if (!telegramAuthService.isValid(telegramData)) throw new Error('parameters is not valid');
+  if (!telegramAuthService.isValid(telegramData))
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'parameters is not valid');
 
   const accountUsed = await telegramUserModel.isAccountUsed(telegramData.id);
   if (accountUsed) throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, getUsername(telegramData));
@@ -24,7 +26,7 @@ export const telegramAccessTokenService = async (telegramData: any, investorId: 
 
 export const telegramDisconnectUserService = async (investorId: number) => {
   const telegramUser = await telegramUserModel.getByInvestorId(investorId);
-  if (!telegramUser) throw new Error('User does not have telegram data');
+  if (!telegramUser) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User does not have telegram data');
 
   const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations(
     {

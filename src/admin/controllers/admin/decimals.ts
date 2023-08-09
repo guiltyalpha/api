@@ -1,6 +1,6 @@
 import { Controller, Body, Post, Route, Tags, Security } from 'tsoa';
 import { calculateDecimalsAndExchangeRate } from '../../services/generateData';
-import { GenerateDataDto } from '../../types/dto/GenerateDataDto';
+import { GenerateDataDto } from '../../../db/types/interfaces/GenerateDataDto';
 
 @Route('admin/generate-decimals')
 @Tags('decimals')
