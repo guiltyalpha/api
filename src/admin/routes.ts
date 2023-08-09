@@ -430,73 +430,6 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyProjectTokenAmountReward": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "amount": {"dataType":"double","required":true},
-            "token": {"dataType":"any","required":true},
-            "tokenId": {"dataType":"double"},
-            "reward": {"dataType":"any","required":true},
-            "rewardId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyProjectScoreboardReward": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "startPlace": {"dataType":"double","required":true},
-            "endPlace": {"dataType":"double","required":true},
-            "whitelisting": {"dataType":"boolean","required":true},
-            "whitelistingName": {"dataType":"string"},
-            "tokens": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectTokenAmountReward"},"required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ScoreboardRewards": {
-        "dataType": "refObject",
-        "properties": {
-            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LuckyDrawRewards": {
-        "dataType": "refObject",
-        "properties": {
-            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-            "eligibleUsersCount": {"dataType":"double","required":true},
-            "luckyDrawThreshold": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "GuaranteedRewards": {
-        "dataType": "refObject",
-        "properties": {
-            "rewards": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProjectScoreboardReward"},"required":true},
-            "minTokenAmount": {"dataType":"double","required":true},
-            "guaranteedThreshold": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyProjectBody": {
-        "dataType": "refObject",
-        "properties": {
-            "minTokenAmount": {"dataType":"double"},
-            "scoreboardRewards": {"ref":"ScoreboardRewards","required":true},
-            "luckyDrawRewards": {"ref":"LuckyDrawRewards","required":true},
-            "guaranteedRewards": {"ref":"GuaranteedRewards","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "QuestType": {
         "dataType": "refEnum",
         "enums": ["scoreboard","luckyDraw","guaranteed"],
@@ -847,7 +780,6 @@ const models: TsoaRoute.Models = {
             "visible": {"dataType":"boolean","required":true},
             "threshold": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "eligibleUsersCount": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "body": {"ref":"LoyaltyProjectBody","required":true},
             "projectType": {"ref":"QuestType","required":true},
             "loyaltyTasks": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyTask"}},
             "tokensStorageHistories": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
