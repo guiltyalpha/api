@@ -26,7 +26,7 @@ export const logger = (name = ''): pino.Logger => {
       if (dataDogType === 'info') {
         dataDogLogger.info({ originalUrl: 'pino-info-log' }, { args });
       } else {
-        dataDogLogger.error({ originalUrl: 'pino-error-log' }, { args });
+        dataDogLogger.warn({ originalUrl: 'pino-error-log' }, { args });
       }
       originalLogMethod.apply(logger, args);
     };
