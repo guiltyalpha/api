@@ -1,10 +1,11 @@
 import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
-import { DiscordEntryDto } from '../../types/dto/entry/discordDto';
+import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
 import { taskProgressModel } from '../../../db/models';
-import { LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
@@ -40,7 +41,7 @@ export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto
 export const refreshDiscordAccessToken = async (investorId: number) => {
   const existedDiscordToken = await discordTokenModel.getByInvestorId(investorId);
 
-  if (!existedDiscordToken) throw new Error('Token does not exist');
+  if (!existedDiscordToken) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token does not exist');
 
   const discordOauthData = await discordApiService.refreshAccessTokenAndUser(
     existedDiscordToken.refreshToken,
@@ -76,7 +77,7 @@ export const clearDiscordProgresses = async (investorId: number) => {
 
 export const discordDisconnectUserService = async (investorId: number) => {
   const discordTokens = await discordTokenModel.getByInvestorId(investorId);
-  if (!discordTokens) throw new Error('User does not have discord data');
+  if (!discordTokens) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User does not have discord data');
 
   await clearDiscordProgresses(investorId);
 

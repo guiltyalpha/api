@@ -7,6 +7,7 @@ import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
 import { Logger } from '../../helpers/dataDogLogger';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 const dataDogLogger = new Logger();
 export const loyaltyProject = Router();
 
@@ -28,7 +29,7 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
 loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
     const language = req.header('language');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
@@ -43,7 +44,7 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
 loyaltyProject.get('/loyalty-project/:link/investor', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyProject = await generateInvestorInfo(projectLinkTitle, investorId);
@@ -59,7 +60,7 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
     const projectLinkTitle = req.params.link;
     const { page, pageSize } = req.query as unknown as { page: number; pageSize: number };
 
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyProjectsScoreboard = await getLoyaltyProjectsScoreboard(
@@ -78,10 +79,10 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
 loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    if (!investorId) throw new Error('no investor');
+    if (!investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no investor');
 
     const claimed = await claimAQTokens(projectLinkTitle, investorId);
     dataDogLogger.info(req, { response: { success: claimed } });

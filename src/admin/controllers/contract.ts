@@ -1,8 +1,8 @@
 import { Controller, Body, Post, Route, Tags, Security } from 'tsoa';
 
 import { mintNfts, setupContract } from '../services/setupContract';
-import { MintContractDto } from '../types/dto/MintContractDto';
-import { SetupContractDto } from '../types/dto/SetupContractDto';
+import { MintContractDto } from '../../db/types/interfaces/MintContractDto';
+import { SetupContractDto } from '../../db/types/interfaces/SetupContractDto';
 
 @Route('cpad')
 @Tags('cpad')

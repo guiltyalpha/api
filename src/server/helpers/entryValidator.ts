@@ -1,10 +1,11 @@
-import { EntryTypesEnum } from '../types/dto/entry';
-import { EmailEntryDto, EmailRegistrationDto } from '../types/dto/entry/emailEntryDto';
-import { GoogleEntryDto } from '../types/dto/entry/googleDto';
-import { PhoneEntryDto, PhoneRegistrationDto } from '../types/dto/entry/phoneEntryDto';
-import { TwitterEntryDto } from '../types/dto/entry/twitterDto';
-import { WalletEntryDto } from '../types/dto/entry/walletEntryDto';
-import { EntryFlowEnum } from '../types/interfaces';
+import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
+import { EntryTypesEnum } from '../../db/types/interfaces/entry';
+import { EmailEntryDto, EmailRegistrationDto } from '../../db/types/interfaces/entry/emailEntryDto';
+import { GoogleEntryDto } from '../../db/types/interfaces/entry/googleDto';
+import { PhoneEntryDto, PhoneRegistrationDto } from '../../db/types/interfaces/entry/phoneEntryDto';
+import { TwitterEntryDto } from '../../db/types/interfaces/entry/twitterDto';
+import { WalletEntryDto } from '../../db/types/interfaces/entry/walletEntryDto';
+import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { bodyValidator } from './bodyValidator';
 
 export const entryValidator = (entryType: EntryTypesEnum, body, flow: EntryFlowEnum) => {
@@ -21,6 +22,6 @@ export const entryValidator = (entryType: EntryTypesEnum, body, flow: EntryFlowE
       return bodyValidator(WalletEntryDto, body);
 
     default:
-      throw new Error(`entryType: ${entryType} is not implemented`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
   }
 };

@@ -1,35 +1,35 @@
-import { getConfig } from "../config";
-import { logger } from "./logger";
-import { isAddress } from "web3-utils";
-import { sign, verify } from "jsonwebtoken";
+import { getConfig } from '../config';
+import { logger } from './logger';
+import { isAddress } from 'web3-utils';
+import { sign, verify } from 'jsonwebtoken';
 
-import { NumberDictionary, starWars, uniqueNamesGenerator } from "unique-names-generator";
+import { NumberDictionary, starWars, uniqueNamesGenerator } from 'unique-names-generator';
 
-import { Investor } from "../../db/entity/";
+import { Investor } from '../../db/entity/';
 import {
   investorLevelsRuleModel,
   investorModel,
   taskProgressModel,
   tokensStorageModel,
-  walletUserModel
-} from "../../db/models/";
+  walletUserModel,
+} from '../../db/models/';
 
 import {
   ResponseInvestorAnalyticsInfoDto,
   ResponseInvestorProfileDto,
-  UpdateInvestorDto
-} from "../types/dto/InvestorDto";
+  UpdateInvestorDto,
+} from '../../db/types/interfaces/InvestorDto';
 
-import { BadRequestError, BadRequestErrorKeys } from "../errors";
-import { phoneHider } from "../helpers";
-import { confirmingVerificationCode } from "./2fa";
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
+import { phoneHider } from '../helpers';
+import { confirmingVerificationCode } from './2fa';
 
-import { TokensStorageHistoryTypes } from "../types/interfaces";
-import { calculateActiveQuests, calculateTotalQuests } from "./loyalty/loyaltyProject";
-import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from "./referral/referralProfile";
-import { inviteTaskSubtractPoints } from "./loyalty/loyaltyTask/loyaltyTask";
-import { In, Raw } from "typeorm";
-import { LoyaltyTaskType } from "../../db/types/interfaces/loyalty";
+import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
+import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
+import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referral/referralProfile';
+import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
+import { In, Raw } from 'typeorm';
+import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 

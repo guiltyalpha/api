@@ -3,6 +3,7 @@ import { URLSearchParams } from 'url';
 
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
+import { UnauthorizedError, UnauthorizedErrorKeys } from '../../errors';
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL } = getConfig();
 
@@ -38,7 +39,7 @@ class GoogleApiService {
       })
       .then((res) => res.data)
       .catch((error) => {
-        throw new Error(error.message);
+        throw new UnauthorizedError(UnauthorizedErrorKeys.OAuthError, error.message);
       });
 
     return googleUser;
@@ -62,7 +63,7 @@ class GoogleApiService {
       })
       .then((res) => res.data)
       .catch((error) => {
-        throw new Error(error.message);
+        throw new UnauthorizedError(UnauthorizedErrorKeys.OAuthError, error.message);
       });
   }
 }

@@ -3,7 +3,7 @@ import {
   LoyaltyProjectRewards,
   LoyaltyProjectStatuses,
   LoyaltyProjectCampaign,
-} from '../types/interfaces/loyalty';
+} from '../../db/types/interfaces/loyalty';
 
 interface IGetFilterOptionsQuery {
   campaign?: string;

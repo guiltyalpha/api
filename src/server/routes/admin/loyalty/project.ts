@@ -1,16 +1,21 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../../middlewares/authValidating';
 import { dtoValidationMiddleware } from '../../../middlewares/dtoValidating';
-import { CreatePartnerProjectDto, UpdatePartnerProjectDto } from '../../../types/dto/loyalty/PartnerProjectDto';
+import {
+  CreatePartnerProjectDto,
+  UpdatePartnerProjectDto,
+} from '../../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { createPartnerProject, updatePartnerProject } from '../../../services/loyalty/partnerProject';
 import { fileUpload } from '../../../middlewares/fileUpload';
 import { plainToClass } from 'class-transformer';
-import { ImageDto } from '../../../types/dto/ImageDto';
+import { ImageDto } from '../../../../db/types/interfaces/ImageDto';
 import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../../services/image';
-import { ImageMimeType } from '../../../types/interfaces/image';
+import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
 import { getConfig } from '../../../config';
 import { Logger } from '../../../helpers/dataDogLogger';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 const dataDogLogger = new Logger();
 
 export const project = Router();
@@ -38,7 +43,7 @@ project.put(
   async (req, res, next) => {
     try {
       const projectLinkTitle = req.params.link;
-      if (!projectLinkTitle) throw new Error('no link');
+      if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
       const investorId = req['investorId'];
 
       const partnerProject = await updatePartnerProject(req.body, investorId, projectLinkTitle);
@@ -57,10 +62,10 @@ project.put(
   async (req, res, next) => {
     try {
       const projectLinkTitle = req.params.link;
-      if (!projectLinkTitle) throw new Error('no link');
+      if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
       const investorId = req['investorId'];
 
-      if (!req.file) throw new Error("File doesn't exist");
+      if (!req.file) throw new NotFoundError(NotFoundErrorKeys.NotFound, "File doesn't exist");
 
       const saveImageDto = plainToClass(
         ImageDto,
@@ -88,7 +93,7 @@ project.put(
         mimeType: ImageMimeType.PNG,
       });
 
-      if (!imageUrl) throw new Error('Image upload failed');
+      if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
 
       const partnerProject = await updatePartnerProject({ logo: imageUrl }, investorId, projectLinkTitle);
       dataDogLogger.info(req, { project: partnerProject });
@@ -102,7 +107,7 @@ project.put(
 project.delete('/admin/loyalty/project/:link/logo', authMiddleware, async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
-    if (!projectLinkTitle) throw new Error('no link');
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
     const investorId = req['investorId'];
 
     const config = getConfig();

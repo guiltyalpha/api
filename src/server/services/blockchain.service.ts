@@ -3,9 +3,8 @@ import { getConfig } from '../config';
 import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
 import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
-import { Networks } from '../types/interfaces/common/blockchain.types';
 import axios from 'axios';
-import { IEtherscanTx } from '../types/interfaces/blockchain.types';
+import { IEtherscanTx, Networks } from '../../db/types/interfaces/blockchain.types';
 
 interface IBaseBlockchainParams {
   wallet: string;

@@ -1,8 +1,8 @@
 import { walletUserModel } from '../../../db/models';
 import { ConflictError, ConflictErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../../errors';
 import { hideWallet } from '../../helpers';
-import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
-import { EntryFlowEnum } from '../../types/interfaces';
+import { WalletEntryDto } from '../../../db/types/interfaces/entry/walletEntryDto';
+import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { createInvestor } from '../investor';
 import { generateEntryResponse } from './jwt';
 import { generate2FAEntryResponse } from './jwt';

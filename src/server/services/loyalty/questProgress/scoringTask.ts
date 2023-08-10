@@ -9,15 +9,16 @@ import {
   NativeHolderTaskBody,
   TokenTaskBody,
   ValueHolderTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../db/types/interfaces/loyalty/tasks';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
-import { ImageMimeType } from '../../../types/interfaces/image';
+import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
 import { saveImage } from '../../image';
 import { customAlphabet } from 'nanoid';
 import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 
 export const scoringTask = async (
   investorId: number,
@@ -293,7 +294,7 @@ const scoringImageUploadTask = async (investorId: number, loyaltyTask: LoyaltyTa
     mimeType: ImageMimeType.PNG,
   });
 
-  if (!imageUrl) throw new Error('Image upload failed');
+  if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
 
   const taskProgress = await taskProgressModel.createImageUploadTaskProgress(investorId, loyaltyTask, imageUrl);
 

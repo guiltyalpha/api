@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { Event } from './../../db/entity/Event';
-import { GetEvent } from '../types/interfaces';
+import { GetEvent } from '../../db/types/interfaces/interface-index';
 import { getConfig } from '../config';
 
 const { S3_BUCKET } = getConfig();

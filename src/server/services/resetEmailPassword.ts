@@ -9,7 +9,7 @@ import {
   ResetPasswordVerificationResendDto,
   ResetPasswordVerificationSendDto,
   ResetPasswordDto,
-} from '../types/dto/entry/resetPasswordDto';
+} from '../../db/types/interfaces/entry/resetPasswordDto';
 import { signResetPasswordToken, verifyResetPasswordToken } from './entry/jwt';
 
 export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerificationSendDto) => {

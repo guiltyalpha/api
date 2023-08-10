@@ -29,7 +29,7 @@ import { getManager } from 'typeorm';
 
 export const createBaseRequest = () => `${COMPILE_REWARDS} ${GET_LOYALTY_PROJECTS}`;
 
-export const createCountQuery = () => GET_LOYALTY_PROJECTS_COUNT;
+export const createCountQuery = () => `${COMPILE_REWARDS} ${GET_LOYALTY_PROJECTS_COUNT}`;
 
 export const filterBySearchTitle = () => `WHERE ${FILTER_BY_SEARCH_TITLE}`;
 
@@ -194,26 +194,16 @@ export const getResult = async ({
         QuestType.LuckyDraw,
       ];
 
-  const countParameters =
-    reward.length > 0
-      ? [
-          LoyaltyProjectStatuses.Soon,
-          LoyaltyProjectStatuses.Expired,
-          LoyaltyProjectStatuses.Participating,
-          LoyaltyProjectStatuses.Active,
-          investorId || null,
-          searchTitle || '',
-          QuestType.Scoreboard,
-          QuestType.LuckyDraw,
-        ]
-      : [
-          LoyaltyProjectStatuses.Soon,
-          LoyaltyProjectStatuses.Expired,
-          LoyaltyProjectStatuses.Participating,
-          LoyaltyProjectStatuses.Active,
-          investorId || null,
-          searchTitle || '',
-        ];
+  const countParameters = [
+    LoyaltyProjectStatuses.Soon,
+    LoyaltyProjectStatuses.Expired,
+    LoyaltyProjectStatuses.Participating,
+    LoyaltyProjectStatuses.Active,
+    investorId || null,
+    searchTitle || '',
+    QuestType.Scoreboard,
+    QuestType.LuckyDraw,
+  ];
 
   const manager = getManager();
 

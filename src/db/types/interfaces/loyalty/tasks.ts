@@ -15,6 +15,7 @@ export interface QuizLoyaltyTaskBody {
   description: string;
   answers: Array<string>;
   languages: Array<string>;
+  maxAnswers: number;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
@@ -143,7 +144,7 @@ export interface DailyTaskBody {
   total?: number;
 }
 
-interface DailyTask {
+export interface DailyTask {
   id: number;
   title: string;
   description: string;
@@ -208,4 +209,20 @@ export interface InviteTaskBody {
   inviteCount: number;
   scorePercentage: number;
   invitedInvestorIds: number[];
+}
+
+export interface DEXTaskBody {
+  contractAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+}
+
+export interface BridgeTaskBody {
+  bridgeAddress: string;
+  description: string;
+  chainId: Networks;
+  methodAbi: any[];
+  tokenAddress: string;
+  threshold?: number;
 }

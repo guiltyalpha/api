@@ -2,9 +2,12 @@ import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
 import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { WrongParameterError } from '../../errors';
 import { createLoyaltyTask } from './loyaltyTask';
-import { CreateLoyaltyProjectDto, UpdateLoyaltyProjectDto } from '../../types/dto/loyalty/LoyaltyProjectDto';
+import {
+  CreateLoyaltyProjectDto,
+  UpdateLoyaltyProjectDto,
+} from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
-import { QuestType } from '../../types/interfaces/loyalty';
+import { QuestType } from '../../../db/types/interfaces/loyalty';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();

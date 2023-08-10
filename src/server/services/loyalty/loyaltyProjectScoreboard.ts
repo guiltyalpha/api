@@ -1,5 +1,5 @@
-import { LoyaltyProjectsScoreboardResponse } from '../../types/interfaces/loyalty';
-import { IPaginationQuery } from '../../types/interfaces/common/common.types';
+import { LoyaltyProjectsScoreboardResponse } from '../../../db/types/interfaces/loyalty';
+import { IPaginationQuery } from '../../../db/types/interfaces/common/common.types';
 import { taskProgressModel } from '../../../db/models';
 
 export const getLoyaltyProjectsScoreboard = async (

@@ -2,7 +2,7 @@ import { Router } from 'express';
 
 import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
-import { AddReferralDto } from '../types/dto/ReferralDto';
+import { AddReferralDto } from '../../db/types/interfaces/ReferralDto';
 import { becomeReferral, getReferralProfile } from '../services/referral/referralProfile';
 import { Logger } from '../helpers/dataDogLogger';
 import { investorModel, loyaltyProjectModel, taskProgressModel } from '../../db/models';

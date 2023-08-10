@@ -13,7 +13,7 @@ import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
-import { LoyaltyTaskType } from '../../../../types/interfaces/loyalty';
+import { LoyaltyTaskType } from '../../../../../db/types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
 import { isBridgeLoyaltyTaskLiquidityProvider } from './isBridgeLoyaltyTaskLiquidityProvider';
 

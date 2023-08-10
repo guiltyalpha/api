@@ -19,12 +19,22 @@ const dataDogLogger = new Logger();
 const log = logger(__filename);
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
-  dataDogLogger.error(req, {
-    err,
-    errorStack: err.stack,
-    errorKeys: Object.keys(err),
-    countErrorKeys: Object.keys(err).length,
-  });
+  if (isHandledError(err)) {
+    dataDogLogger.warn(req, {
+      err,
+      errorStack: err.stack,
+      errorKeys: Object.keys(err),
+      countErrorKeys: Object.keys(err).length,
+      typeofError: typeof err,
+    });
+  } else {
+    dataDogLogger.error(req, {
+      err,
+      errorStack: err.stack,
+      errorKeys: Object.keys(err),
+      countErrorKeys: Object.keys(err).length,
+    });
+  }
 
   if (err instanceof JsonWebTokenError && err.name === 'TokenExpiredError') {
     err = new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature);
@@ -53,3 +63,18 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
   err = new InternalServerError(InternalServerErrorKeys.Default);
   return res.status(err.body.statusCode).send({ success: false, ...err.body });
 };
+
+function isHandledError(err): boolean {
+  if (
+    (err.body && err.body.statusCode == 409) ||
+    (err.body && err.body.statusCode == 401) ||
+    (err.body && err.body.statusCode == 403) ||
+    (err.body && err.body.statusCode == 404) ||
+    (err.body && err.body.statusCode == 400) ||
+    err.code ||
+    err.name
+  ) {
+    return true;
+  }
+  return false;
+}

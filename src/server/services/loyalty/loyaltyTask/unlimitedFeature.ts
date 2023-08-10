@@ -1,11 +1,13 @@
 import { LoyaltyTask } from '../../../../db/entity';
 import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { addTaskInQueue, Queues } from '../../../services/apis/aws/sqs';
-import { AdditionalProgram, LoyaltyTaskType } from '../../../types/interfaces/loyalty';
+import { AdditionalProgram, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import {
   MentionTwitterLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../db/types/interfaces/loyalty/tasks';
+
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 
 export const getTwitterIdForCompletedTask = async (loyaltyTask: LoyaltyTask, investorId: number) => {
   if (loyaltyTask.type === LoyaltyTaskType.MentionTwitter) {
@@ -14,7 +16,11 @@ export const getTwitterIdForCompletedTask = async (loyaltyTask: LoyaltyTask, inv
     const taskMention = mentionList.find((aMention) =>
       aMention.mentionTwitterUserIds.includes(loyaltyTaskBody.mentionUserId),
     );
-    if (!taskMention) throw new Error('started additionalProgram without mention on twitter');
+    if (!taskMention)
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        'started additionalProgram without mention on twitter',
+      );
     return taskMention.tweetId;
   }
   if (loyaltyTask.type === LoyaltyTaskType.ReTweetQuoteTwitter) {
@@ -26,7 +32,7 @@ export const getTwitterIdForCompletedTask = async (loyaltyTask: LoyaltyTask, inv
     return quoteReTweet.tweetId;
   }
 
-  throw new Error('get tweetId gor this task is not implemented');
+  throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'get tweetId gor this task is not implemented');
 };
 
 export const getAdditionalProgramEnd = (loyaltyTask: LoyaltyTask, additionalProgram: AdditionalProgram) => {

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, Request, Route, Security, Tags } from 'tsoa';
 import { ReadableString } from '../../../helpers';
 import { getLoyaltySuggestions, setStatusLoyaltySuggestion } from '../../../services/loyalty/loyaltySuggestion';
-import { ChangeStatusSuggestionDto } from '../../../types/dto/loyalty/LoyaltySuggestionDto';
+import { ChangeStatusSuggestionDto } from '../../../../db/types/interfaces/loyalty/LoyaltySuggestionDto';
 
 @Route('admin/loyalty-suggestion')
 @Tags('loyalty-suggestion')

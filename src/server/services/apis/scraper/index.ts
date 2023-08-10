@@ -8,7 +8,8 @@ import {
   ReTweetQuoteTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
   TweetTwitterLoyaltyTaskBody,
-} from '../../../types/interfaces/loyalty/tasks';
+} from '../../../../db/types/interfaces/loyalty/tasks';
+
 import { twitterTokenModel } from '../../../../db/models';
 
 export async function isMentionTwitterLoyaltyTask(investorId: number, loyaltyTask: LoyaltyTask) {

@@ -2,9 +2,9 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
 import { twitterApiService } from '../twitterApiService';
-import { LoyaltyTaskBody, LoyaltyTaskType } from '../../types/interfaces/loyalty';
+import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
-import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../types/dto/loyalty/LoyaltyTaskDto';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
@@ -200,6 +200,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         chainId: data.chainId,
         methodAbi: data.methodAbi,
         tokenAddress: data.tokenAddress,
+        threshold: data.threshold || 0,
       };
   }
 };

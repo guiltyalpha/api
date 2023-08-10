@@ -1,8 +1,8 @@
-import { Investor, Token } from '../../db/entity';
+import { Token } from '../../db/entity';
 import { investorModel, tokenModel } from '../../db/models';
 import { WrongParameterError } from '../errors';
 import { getConfig } from '../config';
-import { UpdateTokenDto } from '../types/dto/TokenDto';
+import { UpdateTokenDto } from '../../db/types/interfaces/TokenDto';
 import { CreateTokenDto } from '../../db/types/interfaces/token';
 
 const dataToToken = (data: CreateTokenDto) => {

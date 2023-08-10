@@ -38,6 +38,7 @@ import { createNamespace } from 'cls-hooked';
 import { verifyAccessToken } from '../services/entry/jwt';
 import { isExcludedToValidateRoutePath } from '../services/serverRouter.service';
 import { games } from './games';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 const session = createNamespace('cls-session');
 
 const dataDogLogger = new Logger();
@@ -92,7 +93,7 @@ router.get('/:redirect', async (req, res, next) => {
   try {
     const shortName = req.params.redirect;
 
-    if (!shortName) throw new Error('no short param');
+    if (!shortName) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'no short param');
 
     const shortLink = await getRepository(ShortLink).findOne({ where: { shortLink: shortName } });
 

@@ -1,22 +1,22 @@
-import { EntryTypesEnum } from '../../types/dto/entry';
-import { EntryDto } from '../../types/dto/entry/entryDto';
-import { GoogleEntryDto } from '../../types/dto/entry/googleDto';
-import { TwitterEntryDto } from '../../types/dto/entry/twitterDto';
+import { EntryTypesEnum } from '../../../db/types/interfaces/entry';
+import { EntryDto } from '../../../db/types/interfaces/entry/entryDto';
+import { GoogleEntryDto } from '../../../db/types/interfaces/entry/googleDto';
+import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { googleApiService } from '../apis/googleApiService';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { googleEntryService } from './googleEntryService';
 import { twitterEntryService } from './twitterEntryService';
-import { RefreshEntryDto } from '../../types/dto/entry/refreshDto';
+import { RefreshEntryDto } from '../../../db/types/interfaces/entry/refreshDto';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
-import { EmailEntryDto, EmailRegistrationDto } from '../../types/dto/entry/emailEntryDto';
+import { EmailEntryDto, EmailRegistrationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
 import { loginEmailEntryService, registrationEmailEntryService } from './emailEntryService';
 import { loginPhoneEntryService } from './phoneEntryService';
-import { PhoneEntryDto, PhoneRegistrationDto } from '../../types/dto/entry/phoneEntryDto';
+import { PhoneEntryDto, PhoneRegistrationDto } from '../../../db/types/interfaces/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
 import { walletEntryService } from './walletEntryService';
-import { WalletEntryDto } from '../../types/dto/entry/walletEntryDto';
+import { WalletEntryDto } from '../../../db/types/interfaces/entry/walletEntryDto';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {

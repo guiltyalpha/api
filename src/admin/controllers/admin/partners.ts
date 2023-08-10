@@ -1,6 +1,6 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 import { createPartner, deletePartner, getAllPartners, updatePartner } from '../../services/partner';
-import { CreatePartnerDto, UpdatePartnerDto } from '../../types/dto/PartnerDto';
+import { CreatePartnerDto, UpdatePartnerDto } from '../../../db/types/interfaces/PartnerDto';
 
 @Route('admin/partner')
 @Tags('partner')

@@ -1,7 +1,7 @@
 import { Controller, Body, Post, Route, Tags, Security, Delete, Get, Path, Put } from 'tsoa';
 
 import { addShortLink, deleteShortLink, getAllShortLink, updateShortLinkById } from '../../services/shortLink';
-import { createShortLinkDto, updateShortLinkDto } from '../../types/dto/ShortDto';
+import { createShortLinkDto, updateShortLinkDto } from '../../../db/types/interfaces/ShortDto';
 
 @Route('admin/short-link')
 @Tags('short-link')

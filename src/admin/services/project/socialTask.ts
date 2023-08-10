@@ -3,7 +3,7 @@ import { getRepository } from 'typeorm';
 import { Project, SocialTask } from '../../../db/entity';
 import { WrongParameterError } from '../../errors';
 
-import { CreateSocialTaskDto, UpdateSocialTaskDto } from '../../types/dto/project/SocialTaskDto';
+import { CreateSocialTaskDto, UpdateSocialTaskDto } from '../../../db/types/interfaces/project/SocialTaskDto';
 
 const dataToSocialTask = (projectId: Project['id'], data: CreateSocialTaskDto) => {
   const task = new SocialTask();
