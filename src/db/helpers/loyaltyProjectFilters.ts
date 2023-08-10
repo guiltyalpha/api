@@ -194,26 +194,16 @@ export const getResult = async ({
         QuestType.LuckyDraw,
       ];
 
-  const countParameters =
-    reward.length > 0
-      ? [
-          LoyaltyProjectStatuses.Soon,
-          LoyaltyProjectStatuses.Expired,
-          LoyaltyProjectStatuses.Participating,
-          LoyaltyProjectStatuses.Active,
-          investorId || null,
-          searchTitle || '',
-          QuestType.Scoreboard,
-          QuestType.LuckyDraw,
-        ]
-      : [
-          LoyaltyProjectStatuses.Soon,
-          LoyaltyProjectStatuses.Expired,
-          LoyaltyProjectStatuses.Participating,
-          LoyaltyProjectStatuses.Active,
-          investorId || null,
-          searchTitle || '',
-        ];
+  const countParameters = [
+    LoyaltyProjectStatuses.Soon,
+    LoyaltyProjectStatuses.Expired,
+    LoyaltyProjectStatuses.Participating,
+    LoyaltyProjectStatuses.Active,
+    investorId || null,
+    searchTitle || '',
+    QuestType.Scoreboard,
+    QuestType.LuckyDraw,
+  ];
 
   const manager = getManager();
 
