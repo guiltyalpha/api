@@ -26,6 +26,7 @@ export const BadRequestErrorKeys = Object.freeze({
   DiscordRefreshToken: 'DiscordRefreshToken',
   TaskWasNotFound: 'TaskWasNotFound',
   NotValidParameter: 'NotValidParameter',
+  RedundantInvite: 'RedundantInvite',
 });
 
 export const BadRequestErrorData = {
@@ -136,6 +137,10 @@ export const BadRequestErrorData = {
   NotValidParameter: {
     errorCode: 1026,
     message: 'Wrong Parameter',
+  },
+  RedundantInvite: {
+    errorCode: 1027,
+    message: 'Redundant Invite',
   },
 };
 
