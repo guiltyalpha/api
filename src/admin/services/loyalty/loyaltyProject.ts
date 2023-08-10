@@ -11,8 +11,7 @@ import { QuestType } from '../../../db/types/interfaces/loyalty';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
-  project.projectDescription = data.projectDescription;
-  project.shortDescription = data.shortDescription;
+  project.description = data.description;
   project.socialDescription = data.socialDescription;
   project.projectName = data.projectName;
   project.linkTitle = data.linkTitle;

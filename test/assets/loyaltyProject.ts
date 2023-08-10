@@ -14,7 +14,7 @@ export const createLoyaltyProject = (projectType: AssetLoyaltyProjectType, partn
 };
 
 export const updatedLoyaltyProject = {
-  projectDescription: 'updatedTestLoyaltyProjectDescription',
+  description: 'updatedTestLoyaltyProjectDescription',
   backgroundImage: 'updatedTestBackgroundImage',
   avatar: 'updatedTestAvatar',
 };
@@ -54,13 +54,12 @@ export const frontendLoyaltyTask = (
     backgroundImage: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.backgroundImage}`,
     bucket: 'cnlp-public-dev',
     previewImage: `https://cnlp-public-dev.s3.amazonaws.com/${loyaltyProject.previewImage}`,
-    projectDescription: loyaltyProject.projectDescription,
-    shortDescription: loyaltyProject.shortDescription,
+    description: loyaltyProject.description,
   };
 };
 
 export const failedCreateLoyaltyProject = {
-  projectDescription: 124,
+  description: 124,
   backgroundImage: 123 + 'testBackgroundImage',
   avatar: undefined,
 };
@@ -73,10 +72,9 @@ const uniqueCreatingInfo = (type: AssetLoyaltyProjectType) => {
 };
 
 const baseInfo = {
-  projectDescription: 'testLoyaltyProjectDescription',
+  description: 'testLoyaltyProjectDescription',
   socialDescription: 'testSocialDescription',
   partnerIds: [1, 2],
-  shortDescription: 'string',
   rewards: [],
   tokensAmount: 1000,
 };
