@@ -160,8 +160,7 @@ export interface GetLoyaltyProject {
   endAt: Date | null;
   claimingStartAt: Date | null;
   claimingEndAt: Date | null;
-  projectDescription: string;
-  shortDescription: string;
+  description: string;
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   preview_img: string | null;

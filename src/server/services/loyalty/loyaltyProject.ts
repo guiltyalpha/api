@@ -63,8 +63,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
 
   project.projectName = data.projectName;
   project.title = data.projectName;
-  project.projectDescription = data.projectDescription;
-  project.shortDescription = data.shortDescription;
+  project.description = data.description;
   project.socialDescription = data.socialDescription;
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
@@ -98,8 +97,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
 
   return {
     ...(await getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(savedProject.linkTitle))),
-    shortDescription: savedProject.shortDescription,
-    projectDescription: savedProject.projectDescription,
+    description: savedProject.description,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards,
   };
@@ -139,8 +137,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   return {
     ...(await getBaseProjectInfo(savedProject)),
-    shortDescription: savedProject.shortDescription,
-    projectDescription: savedProject.projectDescription,
+    description: savedProject.description,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards,
   };
@@ -199,8 +196,7 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
 
   return {
     ...(await getBaseProjectInfo(loyaltyProject)),
-    shortDescription: loyaltyProject.shortDescription,
-    projectDescription: loyaltyProject.projectDescription,
+    description: loyaltyProject.description,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
     // fullRewards: loyaltyProject.body,
   };

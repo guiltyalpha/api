@@ -7,7 +7,7 @@ export class CreateLoyaltyProjectDto {
   projectName!: string;
 
   @IsString()
-  projectDescription!: string;
+  description!: string;
 
   @IsString()
   socialDescription!: string;
@@ -29,9 +29,6 @@ export class CreateLoyaltyProjectDto {
   @IsOptional()
   @IsString()
   claimingEndAt?: Date;
-
-  @IsString()
-  shortDescription!: string;
 
   @IsString()
   linkTitle!: string;
@@ -100,7 +97,7 @@ export class UpdateLoyaltyProjectDto {
 
   @IsOptional()
   @IsString()
-  projectDescription?: string | null;
+  description?: string | null;
 
   @IsString()
   @IsOptional()
@@ -125,10 +122,6 @@ export class UpdateLoyaltyProjectDto {
   @IsString()
   @IsOptional()
   claimingEndAt?: Date;
-
-  @IsOptional()
-  @IsString()
-  shortDescription?: string | null;
 
   @IsOptional()
   @IsNumber()

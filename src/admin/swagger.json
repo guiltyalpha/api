@@ -2156,9 +2156,6 @@
 					"title": {
 						"type": "string"
 					},
-					"shortDescription": {
-						"type": "string"
-					},
 					"projectName": {
 						"type": "string"
 					},
@@ -2169,7 +2166,7 @@
 					"previewImage": {
 						"type": "string"
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"socialDescription": {
@@ -2256,10 +2253,9 @@
 					"id",
 					"linkTitle",
 					"title",
-					"shortDescription",
 					"projectName",
 					"previewImage",
-					"projectDescription",
+					"description",
 					"socialDescription",
 					"sortOrder",
 					"startAt",
@@ -5980,7 +5976,7 @@
 					"projectName": {
 						"type": "string"
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"socialDescription": {
@@ -6005,9 +6001,6 @@
 					"claimingEndAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"shortDescription": {
-						"type": "string"
 					},
 					"linkTitle": {
 						"type": "string"
@@ -6070,11 +6063,10 @@
 				},
 				"required": [
 					"projectName",
-					"projectDescription",
+					"description",
 					"socialDescription",
 					"startAt",
 					"endAt",
-					"shortDescription",
 					"linkTitle",
 					"partnerIds",
 					"previewImage",
@@ -6089,7 +6081,7 @@
 						"type": "string",
 						"nullable": true
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string",
 						"nullable": true
 					},
@@ -6117,10 +6109,6 @@
 					"claimingEndAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
 					},
 					"minTokenAmount": {
 						"type": "number",
