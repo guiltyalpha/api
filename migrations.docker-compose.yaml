@@ -1,7 +1,7 @@
 version: '3'
 services:
-  backend:
-    container_name: backend
+  migrations:
+    container_name: migrations
     build:
       context: .
       dockerfile: ./migrations.dockerfile
