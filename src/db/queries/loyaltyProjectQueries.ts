@@ -170,40 +170,19 @@ export const filterByNewest = (minDate: string) => `
 
 export const FILTER_BY_WHITELIST = `
     (
-        CASE
-            WHEN (rlp."projectType"=$7) THEN
-				EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='whitelist')
-			WHEN (rlp."projectType"=$8) THEN
-				EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='whitelist')
-            ELSE
-				EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='whitelist')
-        END
+		EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='whitelist')
     )
 `;
 
 export const FILTER_BY_NFT = `
     (
-        CASE
-            WHEN (rlp."projectType"=$7) THEN
-				EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='nft')
-			WHEN (rlp."projectType"=$8) THEN
-				EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='nft')
-            ELSE
-				EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='nft')
-        END
+		EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='nft')
     )
 `;
 
 export const FILTER_BY_TOKEN = `
 	(
-		CASE
-			WHEN (rlp."projectType"=$7) THEN
-				NOT EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND (rt."type"='nft' OR rt."type"='aq' OR rt."type"='whitelist') ) AND EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id")
-			WHEN (rlp."projectType"=$8) THEN
-				NOT EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND (rt."type"='nft' OR rt."type"='aq' OR rt."type"='whitelist') ) AND EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id")
-			ELSE
-				NOT EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND (rt."type"='nft' OR rt."type"='aq' OR rt."type"='whitelist') ) AND EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id")
-		END
+		NOT EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND (rt."type"='nft' OR rt."type"='aq' OR rt."type"='whitelist') ) AND EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id")
 	)
 `;
 
