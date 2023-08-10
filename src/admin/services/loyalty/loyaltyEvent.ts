@@ -8,7 +8,6 @@ const dataToLoyaltyEvent = (eventDto: CreateLoyaltyEventDto) => {
   const event = new LoyaltyEvent();
 
   event.title = eventDto.title;
-  event.shortDescription = eventDto.shortDescription;
   event.description = eventDto.description;
   event.status = eventDto.status || false;
 

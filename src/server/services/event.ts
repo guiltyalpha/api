@@ -25,7 +25,6 @@ export const getEvents = async (): Promise<GetEvent[]> => {
 const responseEvent = (event: Event) => {
   return {
     title: event.title,
-    shortDescription: event.shortDescription,
     description: event.description,
     link: event.link,
     isBanner: event.isBanner,

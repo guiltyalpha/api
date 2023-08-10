@@ -5,11 +5,11 @@ export class LoyaltyProjectRenameProjectDescriptionToDescription1691655493639 im
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`ALTER TABLE "loyalty_project" DROP COLUMN "shortDescription"`);
-    await queryRunner.query('ALTER TABLE "LoyaltyProject" RENAME COLUMN "projectDescripton" TO "description"');
+    await queryRunner.query('ALTER TABLE "loyalty_project" RENAME COLUMN "projectDescription" TO "description"');
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`ALTER TABLE "loyalty_project" ADD "shortDescription" character varying`);
-    await queryRunner.query('ALTER TABLE "LoyaltyProject" RENAME COLUMN "description" TO "projectDescripton"');
+    await queryRunner.query('ALTER TABLE "loyalty_project" RENAME COLUMN "description" TO "projectDescription"');
   }
 }

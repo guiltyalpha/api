@@ -146,10 +146,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
 					"description": {
 						"type": "string"
 					},
@@ -163,7 +159,6 @@
 				},
 				"required": [
 					"title",
-					"shortDescription",
 					"description",
 					"link"
 				],
@@ -173,10 +168,6 @@
 			"UpdateEventDto": {
 				"properties": {
 					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
 						"type": "string",
 						"nullable": true
 					},
@@ -513,7 +504,7 @@
 							}
 						]
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"projectCurrency": {
@@ -611,7 +602,7 @@
 					"subscribeStartAt",
 					"subscribeEndAt",
 					"media",
-					"projectDescription",
+					"description",
 					"projectCurrency",
 					"projectCurrencyAddress",
 					"projectCurrencyIcon",
@@ -3583,7 +3574,7 @@
 					"projectAddress": {
 						"type": "string"
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"projectCurrency": {
@@ -3634,9 +3625,6 @@
 					"avatar": {
 						"type": "string"
 					},
-					"shortDescription": {
-						"type": "string"
-					},
 					"previewImage": {
 						"type": "string"
 					},
@@ -3680,14 +3668,13 @@
 					"projectName",
 					"projectType",
 					"projectAddress",
-					"projectDescription",
+					"description",
 					"projectCurrencyAddress",
 					"projectCurrencyIcon",
 					"network",
 					"tokenSymbol",
 					"backgroundImage",
 					"avatar",
-					"shortDescription",
 					"previewImage",
 					"showStickyMenu",
 					"linkTitle"
@@ -3713,7 +3700,7 @@
 						"type": "string",
 						"nullable": true
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string",
 						"nullable": true
 					},
@@ -3768,10 +3755,6 @@
 						"nullable": true
 					},
 					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
 						"type": "string",
 						"nullable": true
 					},
@@ -4202,10 +4185,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
 					"description": {
 						"type": "string"
 					},
@@ -4216,7 +4195,6 @@
 				},
 				"required": [
 					"title",
-					"shortDescription",
 					"description"
 				],
 				"type": "object",
@@ -4225,10 +4203,6 @@
 			"UpdateLoyaltyEventDto": {
 				"properties": {
 					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
 						"type": "string",
 						"nullable": true
 					},

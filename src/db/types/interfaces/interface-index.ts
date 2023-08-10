@@ -6,7 +6,6 @@ export interface GetProjects {
   subscribeStartAt: Date | null;
   subscribeEndAt: Date | null;
   projectName: string;
-  shortDescription: string;
   projectStartAt: Date | null;
   projectEndAt: Date | null;
   hardcap: number | null;
@@ -41,9 +40,8 @@ export interface GetProject {
   subscribeStartAt: Date | null;
   subscribeEndAt: Date | null;
   projectName: string;
-  shortDescription: string;
   media: Project['media'];
-  projectDescription: Project['projectDescription'];
+  description: Project['description'];
   projectStartAt: Date | null;
   projectEndAt: Date | null;
   participateButton: string | null;
@@ -156,7 +154,6 @@ export interface GetPartners {
 
 export interface GetEvent {
   title: string | null;
-  shortDescription: string | null;
   description: string;
   link: string;
   isBanner: boolean;

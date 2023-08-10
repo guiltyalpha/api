@@ -99,7 +99,7 @@ export class Project {
     unique: false,
     default: '',
   })
-  projectDescription!: string;
+  description!: string;
 
   @Column('varchar', {
     unique: false,
