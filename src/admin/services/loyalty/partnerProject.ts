@@ -14,6 +14,7 @@ const dataToPartnerProject = (data: CreatePartnerProjectDto) => {
   project.name = data.name;
 
   project.linkTitle = data.linkTitle;
+  project.shortDescription = data.shortDescription || '';
   project.projectDescription = data.projectDescription || '';
   project.socialDescription = data.socialDescription || ':abbr[]';
   project.investorId = data.investorId;
