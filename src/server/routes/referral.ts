@@ -6,11 +6,12 @@ import { AddReferralDto } from '../../db/types/interfaces/ReferralDto';
 import { becomeReferral, getReferralProfile } from '../services/referral/referralProfile';
 import { Logger } from '../helpers/dataDogLogger';
 import { investorModel, loyaltyProjectModel, taskProgressModel } from '../../db/models';
-import { Investor } from '../../db/entity';
-import { loyaltyProject } from './loyalty/loyaltyProjects';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { InviteTaskBody } from '../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
+import { getConfig } from '../config';
+const config = getConfig();
+
 const dataDogLogger = new Logger();
 
 export const referral = Router();
@@ -53,7 +54,7 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
     }
 
     const json = taskProgress.json as InviteTaskBody;
-    if (json.invitedInvestorIds.length >= 2) {
+    if (json.invitedInvestorIds.length >= config.INVITE_TASK_LIMIT) {
       throw new BadRequestError(BadRequestErrorKeys.RedundantInvite, `Only 25 users can be invited with invite task`);
     }
 
