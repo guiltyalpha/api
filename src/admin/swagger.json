@@ -2553,11 +2553,13 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -2568,6 +2570,9 @@
 					"sortOrder": {
 						"type": "number",
 						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"loyaltyProject": {
 						"$ref": "#/components/schemas/LoyaltyProject"
@@ -2588,9 +2593,12 @@
 					"title",
 					"points",
 					"localizationId",
+					"startAt",
+					"endAt",
 					"type",
 					"body",
 					"sortOrder",
+					"required",
 					"loyaltyProject",
 					"loyaltyProjectId"
 				],
@@ -4267,6 +4275,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -4323,6 +4338,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
@@ -4373,6 +4395,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
@@ -4429,6 +4458,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
@@ -4475,6 +4511,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
@@ -4530,6 +4573,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
@@ -4590,6 +4640,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
@@ -4646,6 +4703,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
@@ -4701,6 +4765,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
@@ -4751,6 +4822,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
@@ -4815,6 +4893,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -4870,6 +4955,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -4935,6 +5027,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
@@ -4986,6 +5085,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
 					},
@@ -5036,6 +5142,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
@@ -5096,6 +5209,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
@@ -5146,6 +5266,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
@@ -5207,6 +5334,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
 					},
@@ -5266,6 +5400,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
@@ -5312,6 +5453,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -5371,6 +5519,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
 					},
@@ -5421,6 +5576,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -5478,6 +5640,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -5528,6 +5697,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
@@ -5589,6 +5765,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
 					},
@@ -5641,6 +5824,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
 					},
@@ -5691,6 +5881,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"contractAddress": {
 						"type": "string"
@@ -5752,6 +5949,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -5779,6 +5983,33 @@
 					"title": {
 						"type": "string"
 					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -5788,20 +6019,11 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
 					}
 				},
 				"required": [
 					"title",
+					"points",
 					"description",
 					"type",
 					"scorePercentage"
@@ -5839,6 +6061,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"bridgeAddress": {
 						"type": "string"
@@ -6307,6 +6536,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -6353,6 +6589,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
@@ -6386,6 +6629,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
@@ -6427,6 +6677,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
@@ -6457,6 +6714,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
@@ -6496,6 +6760,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
@@ -6542,6 +6813,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
@@ -6580,6 +6858,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
@@ -6617,6 +6902,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
@@ -6650,6 +6942,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
@@ -6702,6 +7001,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -6751,6 +7057,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -6806,6 +7119,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
@@ -6839,6 +7159,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
@@ -6874,6 +7201,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
@@ -6917,6 +7251,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
@@ -6950,6 +7291,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
@@ -6992,6 +7340,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
 					},
@@ -7032,6 +7387,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
@@ -7066,6 +7428,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -7115,6 +7484,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
 					},
@@ -7152,6 +7528,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -7199,6 +7582,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -7232,6 +7622,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
@@ -7280,6 +7677,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
 					},
@@ -7326,6 +7730,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
 					},
@@ -7370,6 +7781,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"contractAddress": {
 						"type": "string"
@@ -7423,6 +7841,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -7442,6 +7867,33 @@
 					"title": {
 						"type": "string"
 					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -7451,20 +7903,11 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
 					}
 				},
 				"required": [
 					"title",
+					"points",
 					"description",
 					"type",
 					"scorePercentage"
@@ -7496,6 +7939,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"bridgeAddress": {
 						"type": "string"

@@ -172,12 +172,14 @@ export interface LoyaltyTaskDashboard {
   id: number;
   title: string;
   points: number;
-  startAt?: Date;
-  endAt?: Date;
+  startAt: Date | null;
+  endAt: Date | null;
   type: LoyaltyTaskType;
   isOnboardingTask: boolean;
   body: any;
   status: LoyaltyTaskStatus;
+  sortOrder: number;
+  required: boolean;
 }
 export interface LoyaltyProjectScoreboardReward {
   id: number;

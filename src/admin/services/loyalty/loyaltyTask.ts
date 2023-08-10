@@ -7,13 +7,15 @@ import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
 
-const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
-  loyaltyTask.title = data.title;
-  loyaltyTask.points = data.points;
-  loyaltyTask.startAt = data.startAt || null;
-  loyaltyTask.endAt = data.endAt || null;
-  loyaltyTask.type = data.type;
-  loyaltyTask.body = bodyMapping(data.type, data);
+const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data: any) => {
+  loyaltyTask.title = data.title || loyaltyTask.title;
+  loyaltyTask.points = data.points || loyaltyTask.points || 0;
+  loyaltyTask.startAt = data.startAt || loyaltyTask.startAt || null;
+  loyaltyTask.endAt = data.endAt || loyaltyTask.endAt || null;
+  loyaltyTask.type = data.type || loyaltyTask.type;
+  loyaltyTask.sortOrder = data.sortOrder || loyaltyTask.sortOrder || 0;
+  loyaltyTask.required = data.required || loyaltyTask.required || false;
+  loyaltyTask.body = bodyMapping(data.type || loyaltyTask.type, data);
 
   return loyaltyTask;
 };
