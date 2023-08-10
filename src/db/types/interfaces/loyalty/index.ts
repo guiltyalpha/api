@@ -179,6 +179,8 @@ export interface LoyaltyTaskDashboard {
   isOnboardingTask: boolean;
   body: any;
   status: LoyaltyTaskStatus;
+  sortOrder: number;
+  required: boolean;
 }
 export interface LoyaltyProjectScoreboardReward {
   id: number;

@@ -391,6 +391,8 @@ export async function mappingLoyaltyTasks({
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
+        sortOrder: aTask.sortOrder,
+        required: aTask.required,
         isOnboardingTask: isOnboardingTask(aTask),
         body: await getTasksBody(aTask, investorId, taskProgress, language),
         status: await getStatus(aTask, taskProgress),
