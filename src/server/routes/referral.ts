@@ -8,6 +8,9 @@ import { Logger } from '../helpers/dataDogLogger';
 import { investorModel, loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { Investor } from '../../db/entity';
 import { loyaltyProject } from './loyalty/loyaltyProjects';
+import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
+import { InviteTaskBody } from '../../db/types/interfaces/loyalty/tasks';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 const dataDogLogger = new Logger();
 
 export const referral = Router();
@@ -35,14 +38,32 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
       throw Error('You are trying to set user created more than 1 hour ago as an invite referral');
     }
 
+    if (!investor) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'investor not does not exist');
+    }
+
     const validatedAddReferralDtoData = await bodyValidator(AddReferralDto, req.body);
+
+    const taskProgress = await taskProgressModel.getByInviteCode(validatedAddReferralDtoData.code);
+    if (!taskProgress) {
+      throw new NotFoundError(
+        NotFoundErrorKeys.NotFound,
+        `taskProgress with code: ${validatedAddReferralDtoData.code} not does not exist`,
+      );
+    }
+
+    const json = taskProgress.json as InviteTaskBody;
+    if (json.invitedInvestorIds.length >= 2) {
+      throw new BadRequestError(BadRequestErrorKeys.RedundantInvite, `Only 25 users can be invited with invite task`);
+    }
+
     const inviterTaskProgress = await taskProgressModel.addInvitedInvestor(
       validatedAddReferralDtoData.code,
       req['investorId'],
     );
 
     if (!inviterTaskProgress) {
-      throw Error('Invite task does not exist');
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Invite task does not exist');
     }
 
     const referralProfile = await getReferralProfile(inviterTaskProgress.investorId);
