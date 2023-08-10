@@ -1,7 +1,5 @@
-import { constants } from '../../config/constants';
 import { LoyaltyProject, LoyaltyReward } from '../../../db/entity';
-import { Rewards } from '../../../db/types/interfaces/loyalty';
-import { taskProgressModel, tokensStorageHistoryModel } from '../../../db/models';
+import { tokensStorageHistoryModel } from '../../../db/models';
 import { updateReferralProfile } from '../referral/referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
 import { TokensStorageHistoryTypes } from '../../../db/types/interfaces/interface-index';
