@@ -241,6 +241,9 @@ export const createLoyaltyTask = async (
     createTaskDto.points = 0;
   }
 
+  createTaskDto.startAt = createTaskDto.startAt ? new Date(createTaskDto.startAt) : null;
+  createTaskDto.endAt = createTaskDto.endAt ? new Date(createTaskDto.endAt) : null;
+
   if (
     createTaskDto.type === LoyaltyTaskType.Invite &&
     createTaskDto.scorePercentage &&

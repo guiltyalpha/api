@@ -270,6 +270,8 @@ export class CreateInviteTaskDTO {
   scorePercentage: number;
   languages?: Array<string>;
   points?: number;
+  endAt?: Date;
+  startAt?: Date;
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}
