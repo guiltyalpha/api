@@ -15,11 +15,10 @@ const dataToProject = (data: CreateProjectDto) => {
   project.projectEndAt = data.projectEndAt || null;
   project.projectStartAt = data.projectStartAt || null;
   project.projectType = data.projectType;
-  project.projectDescription = data.projectDescription;
+  project.description = data.description;
   project.projectName = data.projectName;
   project.tokenAddress = data.tokenAddress || null;
   project.tokenSymbol = data.tokenSymbol;
-  project.shortDescription = data.shortDescription;
   project.previewImage = data.previewImage;
   project.participateButton = data.participateButton || null;
   project.showStickyMenu = data.showStickyMenu;

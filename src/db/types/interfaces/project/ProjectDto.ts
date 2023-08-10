@@ -10,7 +10,7 @@ export class CreateProjectDto {
   projectName!: string;
   projectType!: ProjectType;
   projectAddress!: string;
-  projectDescription!: string;
+  description!: string;
   projectCurrency?: string | null;
   projectStartAt?: Date | null;
   projectEndAt?: Date | null;
@@ -24,7 +24,6 @@ export class CreateProjectDto {
 
   backgroundImage!: string;
   avatar!: string;
-  shortDescription!: string;
   previewImage!: string;
 
   participateButton?: string | null;
@@ -43,7 +42,7 @@ export class UpdateProjectDto {
   projectName?: string | null;
   projectType?: ProjectType | null;
   projectAddress?: string | null;
-  projectDescription?: string | null;
+  description?: string | null;
   projectCurrency?: string | null;
   projectStartAt?: Date | null;
   projectEndAt?: Date | null;
@@ -58,7 +57,6 @@ export class UpdateProjectDto {
   backgroundImage?: string | null;
   avatar?: string | null;
 
-  shortDescription?: string | null;
   previewImage?: string | null;
 
   participateButton?: string | null;

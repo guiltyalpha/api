@@ -113,7 +113,6 @@ export interface QuestShort {
 
   // admin panel
   projectType: QuestType;
-  shortDescription: string;
 
   // homepage
   preview_img: string | null;
@@ -341,7 +340,6 @@ export interface GetLoyaltyProjectShort {
 
   // admin panel
   projectType: QuestType;
-  shortDescription: string;
 
   // homepage
   preview_img: string | null;
@@ -378,7 +376,6 @@ export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
 
 export interface GetLoyaltyEvent {
   title: string | null;
-  shortDescription: string | null;
   description: string;
   bucket: string;
 }

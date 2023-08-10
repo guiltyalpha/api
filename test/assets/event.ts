@@ -1,7 +1,6 @@
 export const createEvent = ({ isBanner = false, link = `testLink-${process.hrtime()}` }) => {
   return {
     title: 'testEvent',
-    shortDescription: 'testShortDescription',
     description: 'testDescription',
     link,
     isBanner,
@@ -16,7 +15,6 @@ export const failedCreateEvent = {
 
 export const updateEvent = {
   title: 'updateTestEvent',
-  shortDescription: 'updateTestShortDescription',
   description: 'updateTestDescription',
   link: 'updateTestLink',
 };
