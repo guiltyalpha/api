@@ -1,0 +1,11 @@
+version: '3'
+services:
+  backend:
+    container_name: backend
+    build:
+      context: .
+      dockerfile: ./admin.dockerfile
+    env_file:
+      - .env
+    ports:
+      - '3040:3040'
