@@ -29,7 +29,7 @@ import { getManager } from 'typeorm';
 
 export const createBaseRequest = () => `${COMPILE_REWARDS} ${GET_LOYALTY_PROJECTS}`;
 
-export const createCountQuery = () => GET_LOYALTY_PROJECTS_COUNT;
+export const createCountQuery = () => `${COMPILE_REWARDS} ${GET_LOYALTY_PROJECTS_COUNT}`;
 
 export const filterBySearchTitle = () => `WHERE ${FILTER_BY_SEARCH_TITLE}`;
 
