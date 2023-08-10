@@ -4,6 +4,7 @@ export const COMPILE_REWARDS = `
 			lr."loyaltyProjectId" AS "loyaltyProjectId",
 			t."symbol" AS "symbol",
 			t."logo" AS "logo",
+			t."type" AS "type",
 			(CASE
 	 			WHEN lp."projectType"=$7 THEN CEIL(SUM(lr."amount" * (lr."endPlace" - lr."startPlace" + 1)))
 				WHEN lp."projectType"=$8 THEN CEIL(SUM(lr."amount" * lp."eligibleUsersCount"))
@@ -17,6 +18,7 @@ export const COMPILE_REWARDS = `
 			lr."tokenId",
 			t."symbol",
 			t."logo",
+			t."type",
 			lp."projectType"
 	),
 	"resultRewards" AS (
@@ -98,7 +100,7 @@ export const GET_LOYALTY_PROJECTS = `
 `;
 
 export const GET_LOYALTY_PROJECTS_COUNT = `
-	WITH "resultLoyaltyProject" AS (
+	,"resultLoyaltyProject" AS (
 		SELECT
 			lp."id" AS "id",
 			jsonb_agg(
@@ -168,53 +170,20 @@ export const filterByNewest = (minDate: string) => `
 
 export const FILTER_BY_WHITELIST = `
     (
-        CASE
-            WHEN (rlp."projectType"=$7) THEN
-                rlp."body"->'scoreboardRewards'->'rewards'@>'[{"whitelisting": true}]'
-			WHEN (rlp."projectType"=$8) THEN
-				rlp."body"->'luckyDrawRewards'->'rewards'@>'[{"whitelisting": true}]'
-            ELSE
-                rlp."body"->'guaranteedRewards'->'rewards'@>'[{"whitelisting": true}]'
-        END
+		EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='whitelist')
     )
 `;
 
 export const FILTER_BY_NFT = `
     (
-        CASE
-            WHEN (rlp."projectType"=$7) THEN
-                (LOWER(rlp."body"->'scoreboardRewards'->>'rewards') LIKE '%nft%')
-			WHEN (rlp."projectType"=$8) THEN
-                (LOWER(rlp."body"->'luckyDrawRewards'->>'rewards') LIKE '%nft%')
-            ELSE
-                (LOWER(rlp."body"->'guaranteedRewards'->>'rewards') LIKE '%nft%')
-        END
+		EXISTS(SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND rt."type"='nft')
     )
 `;
 
 export const FILTER_BY_TOKEN = `
-    (
-        CASE
-            WHEN (rlp."projectType"=$7) THEN
-                (
-                    rlp."body"->'scoreboardRewards'->>'rewards' LIKE '%tokens%'
-                    AND LOWER(rlp."body"->'scoreboardRewards'->>'rewards') NOT LIKE '%nft%'
-                    AND LOWER(rlp.body->'scoreboardRewards'->>'rewards') NOT LIKE '%aq%'
-                )
-			WHEN (rlp."projectType"=$8) THEN
-                (
-                    rlp."body"->'luckyDrawRewards'->>'rewards' LIKE '%tokens%'
-                    AND LOWER(rlp."body"->'luckyDrawRewards'->>'rewards') NOT LIKE '%nft%'
-                    AND LOWER(rlp.body->'luckyDrawRewards'->>'rewards') NOT LIKE '%aq%'
-                )
-            ELSE
-                (
-                    rlp."body"->'guaranteedRewards'->>'rewards' LIKE '%tokens%'
-                    AND LOWER(rlp."body"->'guaranteedRewards'->>'rewards') NOT LIKE '%nft%'
-                    AND LOWER(rlp.body->'guaranteedRewards'->>'rewards') NOT LIKE '%aq%'
-                )
-        END
-    )
+	(
+		NOT EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id" AND (rt."type"='nft' OR rt."type"='aq' OR rt."type"='whitelist') ) AND EXISTS (SELECT 1 FROM "resultTokens" AS rt WHERE rt."loyaltyProjectId"=rlp."id")
+	)
 `;
 
 export const FILTER_BY_ACTIVE = `
