@@ -6,7 +6,7 @@ const dataDogLogger = new Logger();
 import { projectCurrencyABI } from '../config/projectCurrencyABI';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { blockchainService } from '../services/blockchain.service';
-import { Networks } from '../../db/types/interfaces/common/blockchain.types';
+import { Networks } from '../../db/types/interfaces/blockchain.types';
 
 export const abiFunctions = express.Router();
 

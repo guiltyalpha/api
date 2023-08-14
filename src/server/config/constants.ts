@@ -1,5 +1,5 @@
-import { Networks } from '../../db/types/interfaces/common/blockchain.types';
 import { getConfig } from './index';
+import { Networks } from "../../db/types/interfaces/blockchain.types";
 
 export const constants = {
   jwt: {
