@@ -1,3 +1,6 @@
+import { Networks } from '../../db/types/interfaces/common/blockchain.types';
+import { getConfig } from './index';
+
 export const constants = {
   jwt: {
     accessExpiresIn: '1h',
@@ -47,4 +50,12 @@ export const constants = {
     fetchToken: 'https://oauth2.googleapis.com/token',
   },
   allowedImageUploadTaskFormats: ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/svg', 'image/webp'],
+  blockchain: {
+    [Networks.Ethereum]: { scanLink: 'https://api.etherscan.io/', apiKey: getConfig().X1_SCAN_API_KEY },
+    [Networks.Polygon]: { scanLink: 'https://api.polygonscan.com/', apiKey: getConfig().X89_SCAN_API_KEY },
+    [Networks.BNB]: { scanLink: 'https://api.bscscan.com/', apiKey: getConfig().X38_SCAN_API_KEY },
+    [Networks.Avalanche]: { scanLink: 'https://api.explorer.avax.network/', apiKey: getConfig().XA86A_SCAN_API_KEY },
+    [Networks.Arbitrum]: { scanLink: 'https://api.arbiscan.io/', apiKey: getConfig().XA4B1_SCAN_API_KEY },
+    [Networks.Optimism]: { scanLink: 'https://api.optimistic.etherscan.io/', apiKey: getConfig().XA_SCAN_API_KEY },
+  } as Record<Networks, { scanLink: string; apiKey: string }>,
 };

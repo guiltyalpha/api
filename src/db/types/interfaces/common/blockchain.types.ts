@@ -7,8 +7,6 @@ export enum Networks {
   Optimism = '0xa',
   KCC = '0x141',
   OKT = '0x42',
-  Goerli = '0x5',
-  Mumbai = '0x13881',
 }
 
 export type NFTTypes = 'ERC721' | 'ERC1155';
