@@ -12,10 +12,10 @@ export async function dbConnection(database = 'test') {
   if (!connection) {
     connection = await initDBConnection({
       database,
-      host: config.DB_HOST,
-      password: config.DB_PASSWORD,
-      username: config.DB_USER,
-      port: config.DB_PORT,
+      host: process.env.DB_HOST || 'localhost',
+      password: process.env.DB_PASSWORD || 'postgres',
+      username: process.env.DB_USER || 'postgres',
+      port: Number(process.env.DB_PORT) || 5432,
     });
 
     if (database === 'test') await connection.runMigrations();
