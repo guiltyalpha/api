@@ -1,9 +1,11 @@
 import { getRepository } from 'typeorm';
-import { LoyaltyTask } from '../../src/db/entity';
+import { LoyaltyProject, LoyaltyTask } from '../../src/db/entity';
 import { LoyaltyTaskType } from '../../src/db/types/interfaces/loyalty';
 
 export const populateLoyaltyTasks = async () => {
   const loyaltyTaskRepository = getRepository(LoyaltyTask);
+  const loyaltyProjectRepository = getRepository(LoyaltyProject);
+  const loyaltyProjects = await loyaltyProjectRepository.find({});
 
   const tasks = [
     {
@@ -18,7 +20,7 @@ export const populateLoyaltyTasks = async () => {
       },
       sortOrder: 1,
       required: true,
-      loyaltyProjectId: 1, // Reference to the existing LoyaltyProject ID
+      loyaltyProjectId: loyaltyProjects[0].id, // Reference to the existing LoyaltyProject ID
     },
     {
       title: 'Task 2 Title',
@@ -32,7 +34,7 @@ export const populateLoyaltyTasks = async () => {
       },
       sortOrder: 2,
       required: false,
-      loyaltyProjectId: 1,
+      loyaltyProjectId: loyaltyProjects[1].id,
     },
     {
       title: 'Task 3 Title',
@@ -46,7 +48,7 @@ export const populateLoyaltyTasks = async () => {
       },
       sortOrder: 3,
       required: true,
-      loyaltyProjectId: 2, // This task refers to another LoyaltyProject
+      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
     },
   ];
 

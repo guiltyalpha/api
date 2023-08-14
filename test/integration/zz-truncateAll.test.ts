@@ -8,7 +8,7 @@ describe('Truncate Database Tests', () => {
   let connection;
   beforeAll(async () => {
     connection = await dbConnection();
-    dbTruncateAll();
+    // dbTruncateAll();
   });
 
   it('/api/loyalty-projects truncate check', async () => {

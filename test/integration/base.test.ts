@@ -8,7 +8,6 @@ describe('User Endpoint Tests', () => {
   let connection;
   beforeAll(async () => {
     connection = await dbConnection();
-    // populateLoyaltyProject();
   });
 
   it('should get a user by ID', async () => {

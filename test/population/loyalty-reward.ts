@@ -1,8 +1,14 @@
 import { getRepository } from 'typeorm';
-import { LoyaltyReward } from '../../src/db/entity';
+import { LoyaltyProject, LoyaltyReward, Token } from '../../src/db/entity';
 
 export const populateLoyaltyRewards = async () => {
   const loyaltyRewardRepository = getRepository(LoyaltyReward);
+
+  const loyaltyProjectRepository = getRepository(LoyaltyProject);
+  const tokenRepository = getRepository(Token);
+
+  const loyaltyProjects = await loyaltyProjectRepository.find({});
+  const tokens = await tokenRepository.find({});
 
   const rewards = [
     {
@@ -11,8 +17,8 @@ export const populateLoyaltyRewards = async () => {
       description: 'Reward 1 Description',
       startPlace: 1,
       endPlace: 10,
-      loyaltyProjectId: 1, // Reference to the existing LoyaltyProject ID
-      tokenId: 1, // Reference to the existing Token ID
+      loyaltyProjectId: loyaltyProjects[0].id, // Reference to the existing LoyaltyProject ID
+      tokenId: tokens[0].id, // Reference to the existing Token ID
     },
     {
       amount: 50,
@@ -20,8 +26,8 @@ export const populateLoyaltyRewards = async () => {
       description: 'Reward 2 Description',
       startPlace: 11,
       endPlace: 20,
-      loyaltyProjectId: 1,
-      tokenId: 2, // Refers to a different token
+      loyaltyProjectId: loyaltyProjects[1].id,
+      tokenId: tokens[1].id, // Refers to a different token
     },
     {
       amount: 25,
@@ -29,8 +35,8 @@ export const populateLoyaltyRewards = async () => {
       description: 'Reward 3 Description for a special event',
       startPlace: 21,
       endPlace: 21, // This reward is only for the 21st place (e.g., a special prize)
-      loyaltyProjectId: 2, // Refers to another LoyaltyProject
-      tokenId: 3,
+      loyaltyProjectId: loyaltyProjects[2].id, // Refers to another LoyaltyProject
+      tokenId: tokens[2].id,
     },
   ];
 
