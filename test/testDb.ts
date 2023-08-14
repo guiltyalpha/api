@@ -1,4 +1,4 @@
-import { Connection, FindManyOptions, getManager, In } from 'typeorm';
+import { Connection, FindManyOptions, getConnection, getManager, In } from 'typeorm';
 
 import { entities } from '../src/db/entity';
 import { initDBConnection } from '../src/db/initDBConnection';
@@ -38,9 +38,23 @@ export async function dbTruncate(connection, entity: any) {
 
   await connection.query(`TRUNCATE TABLE ${getManager().getRepository(entity.name).metadata.tableName}`);
 }
-export async function dbTruncateAll(connection) {
-  await connection.query(`DROP DATABASE test`);
-  await connection.query(`CREATE DATABASE test`);
+export async function dbTruncateAll() {
+  const connection = getConnection();
+
+  for (const entity of connection.entityMetadatas) {
+    const tableName = entity.tableName;
+
+    const query = `
+      DO $$ 
+      BEGIN
+         IF EXISTS (SELECT FROM pg_tables WHERE schemaname = 'public' AND tablename = '${tableName}') THEN 
+            TRUNCATE "${tableName}" CASCADE; 
+         END IF;
+      END $$;
+    `;
+
+    await connection.query(query);
+  }
 }
 
 export function dbSave(connection, entity, data) {
