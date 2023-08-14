@@ -1,0 +1,57 @@
+import { getRepository } from 'typeorm';
+import { LoyaltyTask } from '../../src/db/entity';
+import { LoyaltyTaskType } from '../../src/db/types/interfaces/loyalty';
+
+export const populateLoyaltyTasks = async () => {
+  const loyaltyTaskRepository = getRepository(LoyaltyTask);
+
+  const tasks = [
+    {
+      title: 'Task 1 Title',
+      points: 100,
+      localizationId: 'localizationId1',
+      startAt: new Date(),
+      endAt: new Date(),
+      type: LoyaltyTaskType.VisitLink, // Update to the correct type
+      body: {
+        /* LoyaltyTaskBody properties */
+      },
+      sortOrder: 1,
+      required: true,
+      loyaltyProjectId: 1, // Reference to the existing LoyaltyProject ID
+    },
+    {
+      title: 'Task 2 Title',
+      points: 200,
+      localizationId: null, // This task doesn't have a localization ID
+      startAt: null, // This task doesn't have a start date
+      endAt: new Date(),
+      type: LoyaltyTaskType.ImageUpload, // Update to the correct type
+      body: {
+        /* Different LoyaltyTaskBody properties */
+      },
+      sortOrder: 2,
+      required: false,
+      loyaltyProjectId: 1,
+    },
+    {
+      title: 'Task 3 Title',
+      points: 50,
+      localizationId: 'localizationId3',
+      startAt: new Date(),
+      endAt: null, // This task doesn't have an end date
+      type: LoyaltyTaskType.TweetTwitter, // Update to the correct type
+      body: {
+        /* Yet another set of LoyaltyTaskBody properties */
+      },
+      sortOrder: 3,
+      required: true,
+      loyaltyProjectId: 2, // This task refers to another LoyaltyProject
+    },
+  ];
+
+  for (const task of tasks) {
+    const loyaltyTasks = loyaltyTaskRepository.create(task as LoyaltyTask);
+    await loyaltyTaskRepository.save(loyaltyTasks);
+  }
+};
