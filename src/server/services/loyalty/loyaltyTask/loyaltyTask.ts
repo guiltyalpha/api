@@ -216,11 +216,6 @@ export const createLoyaltyTask = async (
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
 
-  const oldTask = loyaltyProject.loyaltyTasks?.find((item) => item.type === createTaskDto.type);
-  if (oldTask) {
-    return updateLoyaltyTask(oldTask.id, createTaskDto);
-  }
-
   if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
     createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
   }
@@ -295,6 +290,27 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
 
   return loyaltyTaskModel.update(updatedLoyaltyTask);
+};
+
+export const updateAndReplaceLoyaltyTasks = async (
+  linkTitle: string,
+  dto: Array<CreateLoyaltyTaskDto | UpdateLoyaltyTaskDto>,
+) => {
+  let taskIdsToRemove: number[] = await loyaltyTaskModel
+    .getByLoyaltyLinkTitle(linkTitle)
+    .then((tasks) => tasks.map((item) => item.id));
+
+  await Promise.all(
+    dto.map(async (item) => {
+      if ((item as UpdateLoyaltyTaskDto).id) {
+        taskIdsToRemove = taskIdsToRemove.filter((id) => id !== (item as UpdateLoyaltyTaskDto).id);
+        return await updateLoyaltyTask((item as UpdateLoyaltyTaskDto).id as number, item as UpdateLoyaltyTaskDto);
+      }
+      return await createLoyaltyTask(linkTitle, item as CreateLoyaltyTaskDto);
+    }),
+  );
+  console.log('taskIdsToRemove', taskIdsToRemove);
+  await Promise.all(taskIdsToRemove.map((id) => loyaltyTaskModel.delete(id)));
 };
 
 const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
