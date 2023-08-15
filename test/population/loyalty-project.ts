@@ -8,7 +8,7 @@ export const populateLoyaltyProject = async () => {
   const projects = [
     // Project 1: All properties provided
     {
-      linkTitle: 'Test Link Title 1',
+      linkTitle: 'link-title-1',
       title: 'Test Title 1',
       projectName: 'Test Project Name 1',
       backgroundImage: 'test-bg-image1.jpg',
@@ -30,7 +30,7 @@ export const populateLoyaltyProject = async () => {
     },
     // Project 2: Without backgroundImage and previewImage
     {
-      linkTitle: 'Test Link Title 2',
+      linkTitle: 'link-title-2',
       title: 'Test Title 2',
       projectName: 'Test Project Name 2',
       backgroundImage: null,

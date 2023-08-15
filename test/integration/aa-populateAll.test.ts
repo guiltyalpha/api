@@ -8,6 +8,7 @@ import { populateLoyaltyRewards } from '../population/loyalty-reward';
 import { populateTokens } from '../population/token';
 import { populateInvestor } from '../population/investor';
 import { populateEmailUsers } from '../population/email-user';
+import { populateTokensStorage } from '../population/token-storage';
 
 describe('Populate Database Tests', () => {
   let connection;
@@ -20,6 +21,7 @@ describe('Populate Database Tests', () => {
     await populateTokens();
     await populateLoyaltyRewards();
     await populateEmailUsers();
+    await populateTokensStorage();
   });
 
   it('healthcheck endpoint', async () => {
