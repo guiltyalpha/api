@@ -29,6 +29,23 @@ export class LoyaltyTaskModel {
   async getCount(loyaltyProjectId: number) {
     return getRepository(LoyaltyTask).count({ where: { loyaltyProjectId } });
   }
+
+  async getByLoyaltyProjectId(loyaltyProjectId: number) {
+    return getRepository(LoyaltyTask).find({
+      where: { loyaltyProjectId },
+      relations: ['loyaltyProject'],
+    });
+  }
+  async getByLoyaltyLinkTitle(linkTitle: string) {
+    return getRepository(LoyaltyTask).find({
+      where: {
+        loyaltyProject: {
+          linkTitle,
+        },
+      },
+      relations: ['loyaltyProject'],
+    });
+  }
 }
 
 export const loyaltyTaskModel = new LoyaltyTaskModel();

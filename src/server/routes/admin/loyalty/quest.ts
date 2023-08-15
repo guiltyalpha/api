@@ -19,8 +19,8 @@ import { ImageDto } from '../../../../db/types/interfaces/ImageDto';
 import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../../services/image';
 import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
-import { CreateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
-import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
+import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { createToken } from '../../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
@@ -254,6 +254,30 @@ quest.post('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, 
     for (const taskData of data) {
       await createLoyaltyTask(loyaltyProject.linkTitle, taskData);
     }
+
+    const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
+
+    dataDogLogger.info(req, { newLoyaltyProject });
+    res.send(newLoyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.put('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as Array<CreateLoyaltyTaskDto | UpdateLoyaltyTaskDto>;
+
+    const projectLinkTitle = req.params.link;
+
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    await updateAndReplaceLoyaltyTasks(loyaltyProject.linkTitle, data);
 
     const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
 
