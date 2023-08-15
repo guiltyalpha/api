@@ -75,11 +75,6 @@ export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
 
   if (existedEmailUser && existedEmailUser.investor && existedEmailUser.investorId) {
     const isPasswordMatch = await bcrypt.compare(emailEntryDto.password, existedEmailUser.password);
-    console.log('------------');
-    console.log(emailEntryDto.password);
-    console.log(existedEmailUser.password);
-    console.log('isPasswordMatch', isPasswordMatch);
-    console.log('------------');
     if (isPasswordMatch && existedEmailUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedEmailUser.investorId,
