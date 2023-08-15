@@ -16,7 +16,7 @@
     "admin:dev:start": "npm run admin:docs && ts-node src/admin/index.ts",
     "admin:start": "node dist/admin/index.js",
     "admin:docs": "npx tsoa spec-and-routes -c src/admin/tsoa-admin.json",
-    "test": "jest --runInBand",
+    "test": "jest --runInBand --silent",
     "test:debug": "NO_LOGS=true jest --runInBand",
     "test:endpoints": "NO_LOGS=true jest test/endpoints --runInBand",
     "test:endpoints:companies": "jest test/endpoints/server/loyalty/loyaltyProject.test.ts --runInBand",

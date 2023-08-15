@@ -7,6 +7,7 @@ import { populateLoyaltyTasks } from '../population/loyalty-task';
 import { populateLoyaltyRewards } from '../population/loyalty-reward';
 import { populateTokens } from '../population/token';
 import { populateInvestor } from '../population/investor';
+import { populateEmailUsers } from '../population/email-user';
 
 describe('Populate Database Tests', () => {
   let connection;
@@ -18,10 +19,11 @@ describe('Populate Database Tests', () => {
     await populateLoyaltyTasks();
     await populateTokens();
     await populateLoyaltyRewards();
+    await populateEmailUsers();
   });
 
-  it('/api/loyalty-projects check db populate', async () => {
-    const response = await request(server).get(`/api/loyalty-projects`);
+  it('healthcheck endpoint', async () => {
+    const response = await request(server).get(`/healthcheck`);
     expect(response.status).toBe(200);
   });
 });

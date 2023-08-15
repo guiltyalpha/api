@@ -40,8 +40,5 @@ export const populateLoyaltyRewards = async () => {
     },
   ];
 
-  for (const reward of rewards) {
-    const loyaltyReward = loyaltyRewardRepository.create(reward as LoyaltyReward);
-    await loyaltyRewardRepository.save(loyaltyReward);
-  }
+  await loyaltyRewardRepository.save(rewards);
 };

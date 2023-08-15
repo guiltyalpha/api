@@ -11,8 +11,8 @@ describe('Truncate Database Tests', () => {
     // dbTruncateAll();
   });
 
-  it('/api/loyalty-projects truncate check', async () => {
-    const response = await request(server).get(`/api/loyalty-projects`);
+  it('healthcheck endpoint', async () => {
+    const response = await request(server).get(`/healthcheck`);
     expect(response.status).toBe(200);
   });
 });

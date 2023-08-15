@@ -1,4 +1,3 @@
-// tests/integration/user.test.ts
 import request from 'supertest';
 import { server } from '../../src/server/app';
 import { dbConnection, dbTruncateAll } from '../testDb';
