@@ -337,14 +337,18 @@ export const GET_LOYALTY_PROJECT = `
 											CASE
 												WHEN (jsonb_array_length(tp."json") > 0) THEN
 													jsonb_build_object(
-														'answer', (tp."json" -> -1 ->> 'answer')::varchar,
+														'answers', tp."json",
 														'completedAt', tp."completedAt",
-														'description', lt."body" ->> 'description'
+														'description', lt."body" ->> 'description',
+														'maxAnswers', (lt."body" ->> 'maxAnswers')::int
 													)
 												ELSE jsonb_build_object('description', lt."body" ->> 'description')
 											END
 										)
-									ELSE jsonb_build_object('description', lt."body" ->> 'description')
+									ELSE jsonb_build_object(
+											'description', lt."body" ->> 'description',
+											'maxAnswers', (lt."body" ->> 'maxAnswers')::int
+										)
 								END
 							)
 						WHEN (lt."type" = $6) THEN
@@ -894,14 +898,18 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 										CASE
 											WHEN (jsonb_array_length(tp."json") > 0) THEN
 												jsonb_build_object(
-													'answer', (tp."json" -> -1 ->> 'answer')::varchar,
+													'answers', tp."json",
 													'completedAt', tp."completedAt",
-													'description', COALESCE(ltd."description", lt."body" ->> 'description')
+													'description', COALESCE(ltd."description", lt."body" ->> 'description'),
+													'maxAnswers', (lt."body" ->> 'maxAnswers')::int
 												)
 											ELSE jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
 										END
 									)
-								ELSE jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
+								ELSE jsonb_build_object(
+										'description', COALESCE(ltd."description", lt."body" ->> 'description'),
+										'maxAnswers', (lt."body" ->> 'maxAnswers')::int
+									)
 							END
 						)
 					WHEN (lt."type" = $6) THEN
