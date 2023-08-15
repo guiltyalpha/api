@@ -52,7 +52,7 @@ export const populateLoyaltyProject = async () => {
     },
     // Project 3: Different QuestType
     {
-      linkTitle: 'Test Link Title 3',
+      linkTitle: 'alphaguilty-onboarding',
       title: 'Test Title 3',
       projectName: 'Test Project Name 3',
       backgroundImage: 'test-bg-image3.jpg',

@@ -2,6 +2,8 @@ import request from 'supertest';
 import { server } from '../../src/server/app';
 import { dbConnection, dbTruncateAll } from '../testDb';
 import { populateLoyaltyProject } from '../population/loyalty-project';
+import { getRepository } from 'typeorm';
+import { EmailUser } from '../../src/db/entity';
 
 describe('User Endpoint Tests', () => {
   let connection;
@@ -9,10 +11,13 @@ describe('User Endpoint Tests', () => {
   beforeAll(async () => {
     connection = await dbConnection();
 
+    const emailUserRepository = getRepository(EmailUser);
+    const emailUser = await emailUserRepository.findOne({});
+
     const loginResponse = await request(server)
       .post('/api/entry/login/email')
       .send({
-        email: 'testuser1@example.com',
+        email: emailUser?.email,
         password: 'securepassword1',
       })
       .set('Accept', 'application/json');
@@ -22,9 +27,9 @@ describe('User Endpoint Tests', () => {
 
   it('should get a user by ID', async () => {
     const response = await request(server)
-      .get(`/loyalty-tasks/onboarding`)
+      .get(`/api/loyalty-tasks/onboarding`)
       .set('Authorization', `Bearer ${bearerToken}`);
 
-    expect(response).toBe(200);
+    expect(response.status).toBe(200);
   });
 });

@@ -1,5 +1,6 @@
 import { getRepository } from 'typeorm';
 import { EmailUser, Investor } from '../../src/db/entity';
+import * as bcrypt from 'bcrypt';
 
 export const populateEmailUsers = async () => {
   const emailUserRepository = getRepository(EmailUser);
@@ -9,7 +10,7 @@ export const populateEmailUsers = async () => {
   const users = [
     {
       email: 'testuser1@example.com',
-      password: 'securepassword1',
+      password: await bcrypt.hash('securepassword1', 10),
       confirmed: false,
       isResetPasswordVerified: false,
       createdAt: new Date(),
@@ -17,7 +18,7 @@ export const populateEmailUsers = async () => {
     },
     {
       email: 'testuser2@example.com',
-      password: 'securepassword2',
+      password: await bcrypt.hash('securepassword1', 10),
       confirmed: true,
       isResetPasswordVerified: false,
       createdAt: new Date(),

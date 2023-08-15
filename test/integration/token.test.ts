@@ -2,6 +2,10 @@ import request from 'supertest';
 import { server } from '../../src/server/app';
 import { dbConnection, dbTruncateAll } from '../testDb';
 import { populateLoyaltyProject } from '../population/loyalty-project';
+import * as bcrypt from 'bcrypt';
+import { getRepository } from 'typeorm';
+import { EmailUser } from '../../src/db/entity';
+import { encrypt } from '../../src/db/helpers';
 
 describe('User Endpoint Tests', () => {
   let connection;
@@ -9,10 +13,13 @@ describe('User Endpoint Tests', () => {
   beforeAll(async () => {
     connection = await dbConnection();
 
+    const emailUserRepository = getRepository(EmailUser);
+    const emailUser = await emailUserRepository.findOne({});
+
     const loginResponse = await request(server)
       .post('/api/entry/login/email')
       .send({
-        email: 'testuser1@example.com',
+        email: emailUser?.email,
         password: 'securepassword1',
       })
       .set('Accept', 'application/json');
