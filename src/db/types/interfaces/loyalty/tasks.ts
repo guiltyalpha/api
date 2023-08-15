@@ -61,7 +61,6 @@ export interface EmailLoyaltyTaskBody {
 }
 
 export interface JoinDiscordLoyaltyTaskBody {
-  serverId: string;
   inviteLink: string;
   description: string | null;
 }
