@@ -24,10 +24,6 @@ describe('/admin/partner-project/ Endpoint Tests', () => {
     console.log('bearerToken', bearerToken);
   });
 
-  afterAll(async () => {
-    await dbTruncateAll();
-  });
-
   it('should get a user by ID', async () => {
     const response = await request(admin)
       .post(`/admin/partner-project`)
@@ -53,12 +49,12 @@ describe('/admin/partner-project/ Endpoint Tests', () => {
     expect(response.status).toBe(200);
   });
 
-  // it('get single partner project should get status 200', async () => {
-  //   const partnerProject = await partnerProjectModel.getAll();
-  //   const response = await request(admin)
-  //     .delete(`/admin/partner-project/${partnerProject[0].id}`)
-  //     .set('Authorization', `Bearer ${bearerToken}`);
+  it('get single partner project should get status 200', async () => {
+    const partnerProjects = await partnerProjectModel.getAll();
+    const response = await request(admin)
+      .delete(`/admin/partner-project/${partnerProjects[partnerProjects.length - 1].id}`)
+      .set('Authorization', `Bearer ${bearerToken}`);
 
-  //   expect(response.status).toBe(200);
-  // });
+    expect(response.status).toBe(200);
+  });
 });
