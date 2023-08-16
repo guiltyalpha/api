@@ -11,6 +11,7 @@ import {
   PartnerLoyaltyTaskBody,
   ReferralLinkLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
+  LikeTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
   RoleDiscordLoyaltyTaskBody,
   SuggestionLoyaltyTaskBody,
@@ -223,6 +224,7 @@ export enum LoyaltyTaskType {
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
   ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
+  LikeTweetTwitter = 'likeTweetTwitter',
   CheckSpaceTwitter = 'checkSpaceTwitter',
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
@@ -253,6 +255,7 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | ReTweetQuoteTwitterLoyaltyTaskBody
+  | LikeTwitterLoyaltyTaskBody
   | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
