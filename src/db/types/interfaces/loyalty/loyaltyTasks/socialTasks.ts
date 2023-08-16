@@ -76,6 +76,20 @@ export class UpdateReTweetQuoteTwitterLoyaltyTaskDto extends UpdatingLoyaltyTask
   description?: string;
   additionalProgram?: AdditionalProgram | null;
 }
+
+export class CreateLikeTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.LikeTweetTwitter;
+  tweetId!: string;
+  description!: string;
+  additionalProgram?: AdditionalProgram | null;
+}
+
+export class UpdateLikeTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.LikeTweetTwitter;
+  tweetId?: string;
+  description?: string;
+  additionalProgram?: AdditionalProgram | null;
+}
 // ReTweetQuoteTwitter --------- END
 
 // CheckSpaceTwitter ------- START

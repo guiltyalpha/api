@@ -44,6 +44,7 @@ import {
   CreateMediumLoyaltyTaskDto,
   CreateMentionTwitterLoyaltyTaskDto,
   CreateReTweetQuoteTwitterLoyaltyTaskDto,
+  CreateLikeTwitterLoyaltyTaskDto,
   CreateReTweetTwitterLoyaltyTaskDto,
   CreateRoleDiscordLoyaltyTaskDto,
   CreateTweetTwitterLoyaltyTaskDto,
@@ -54,6 +55,7 @@ import {
   UpdateMediumLoyaltyTaskDto,
   UpdateMentionTwitterLoyaltyTaskDto,
   UpdateReTweetQuoteTwitterLoyaltyTaskDto,
+  UpdateLikeTwitterLoyaltyTaskDto,
   UpdateReTweetTwitterLoyaltyTaskDto,
   UpdateRoleDiscordLoyaltyTaskDto,
   UpdateTweetTwitterLoyaltyTaskDto,
@@ -81,6 +83,7 @@ export type CreateLoyaltyTaskDto =
   | CreatePartnerLoyaltyTaskDto
   | CreateReferralLinkLoyaltyTaskDto
   | CreateReTweetQuoteTwitterLoyaltyTaskDto
+  | CreateLikeTwitterLoyaltyTaskDto
   | CreateReTweetTwitterLoyaltyTaskDto
   | CreateRoleDiscordLoyaltyTaskDto
   | CreateSignUpLoyaltyTaskDto
@@ -120,6 +123,7 @@ export type UpdateLoyaltyTaskDto =
       | UpdateSuggestionLoyaltyTaskDto
       | UpdateTokenLoyaltyTaskDto
       | UpdateTweetTwitterLoyaltyTaskDto
+      | UpdateLikeTwitterLoyaltyTaskDto
       | UpdateValueHolderLoyaltyTaskDto
       | UpdateVisitLinkLoyaltyTaskDto
       | UpdateWatchVideoLoyaltyTaskDto

@@ -47,6 +47,12 @@ export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   additionalProgram: AdditionalProgram | null;
 }
 
+export interface LikeTwitterLoyaltyTaskBody {
+  tweetId: string;
+  description: string | null;
+  additionalProgram: AdditionalProgram | null;
+}
+
 export interface CheckSpaceTwitterLoyaltyTaskBody {
   description: string;
   redirectLink: string;
