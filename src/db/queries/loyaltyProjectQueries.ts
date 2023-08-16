@@ -38,7 +38,24 @@ export const COMPILE_REWARDS = `
 `;
 
 export const GET_LOYALTY_PROJECTS = `
-    ,"resultLoyaltyProject" AS (
+	,"tasksDone" AS (
+		SELECT 
+			lp."id" AS "loyaltyProjectId",
+			COUNT(1) AS "count"
+		FROM "loyalty_project" AS lp
+			LEFT JOIN "task_progress" AS tp ON tp."loyaltyProjectId" = lp."id"
+		WHERE tp."investorId" = $5
+		GROUP BY lp."id"
+	),
+	"totalTasks" AS (
+		SELECT 
+			lp."id" AS "loyaltyProjectId",
+			COUNT(1) AS "count"
+		FROM "loyalty_project" AS lp
+			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId" = lp."id"
+		GROUP BY lp."id"
+	),
+    "resultLoyaltyProject" AS (
     	SELECT
     		lp."id" AS "id",
     		jsonb_agg(
@@ -53,16 +70,15 @@ export const GET_LOYALTY_PROJECTS = `
     		 CASE
     	    	WHEN lp."startAt" IS NULL OR lp."startAt" > NOW() THEN $1
     		    WHEN lp."endAt" <= NOW() THEN $2
-				WHEN $5::integer IS NULL THEN $4
-    		    WHEN EXISTS (
-    			      SELECT 1
-    	    		  FROM "task_progress"
-    			      WHERE "task_progress"."loyaltyProjectId" = lp."id"
-    	    		    AND "task_progress"."investorId" = $5
-    			    ) THEN $3
+				WHEN COALESCE(td."count", 0) = 0 THEN $4
+    		    WHEN COALESCE(td."count", 0) > 0 THEN $3
     	    	ELSE $4
     		  END
     		) AS "status",
+			jsonb_build_object(
+				'tasksDone', COALESCE(td."count", 0),
+				'totalTasks', COALESCE(tt."count", 0)
+			) AS "tasksCount",
     		lp."startAt" AS "startAt",
     		lp."endAt" AS "endAt",
     		COALESCE(lp."title", lp."projectName") AS "title",
@@ -81,11 +97,14 @@ export const GET_LOYALTY_PROJECTS = `
     		INNER JOIN "loyalty_project_partner_projects_partner_project" AS lppp ON lp."id"=lppp."loyaltyProjectId"
     		LEFT JOIN "partner_project" AS pp ON lppp."partnerProjectId"=pp."id"
     		LEFT JOIN "resultRewards" AS rr ON rr."loyaltyProjectId"=lp."id"
-    	GROUP BY lp."id", rr."rewards"
+			LEFT JOIN "tasksDone" AS td ON td."loyaltyProjectId"=lp."id"
+			LEFT JOIN "totalTasks" AS tt ON tt."loyaltyProjectId"=lp."id"
+    	GROUP BY lp."id", rr."rewards", td."count", tt."count"
     )
     SELECT
     	rlp."id",
     	rlp."partnerProjects",
+		rlp."tasksCount",
     	rlp."status",
     	rlp."startAt",
     	rlp."endAt",
