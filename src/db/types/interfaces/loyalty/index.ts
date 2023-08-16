@@ -110,6 +110,10 @@ export interface QuestShort {
   title: string; // or projectName
   rewards: Rewards;
   linkTitle: string;
+  tasksCount: {
+    tasksDone: number;
+    totalTasks: number;
+  };
 
   // admin panel
   projectType: QuestType;
@@ -337,6 +341,10 @@ export interface GetLoyaltyProjectShort {
   title: string; // or projectName
   rewards: Rewards;
   linkTitle: string;
+  tasksCount: {
+    tasksDone: number;
+    totalTasks: number;
+  };
 
   // admin panel
   projectType: QuestType;
