@@ -39,7 +39,7 @@ export const COMPILE_REWARDS = `
 
 export const GET_LOYALTY_PROJECTS = `
 	,"tasksDone" AS (
-		SELECT 
+		SELECT
 			lp."id" AS "loyaltyProjectId",
 			COUNT(1) AS "count"
 		FROM "loyalty_project" AS lp
@@ -48,7 +48,7 @@ export const GET_LOYALTY_PROJECTS = `
 		GROUP BY lp."id"
 	),
 	"totalTasks" AS (
-		SELECT 
+		SELECT
 			lp."id" AS "loyaltyProjectId",
 			COUNT(1) AS "count"
 		FROM "loyalty_project" AS lp
@@ -408,7 +408,7 @@ export const GET_LOYALTY_PROJECT = `
 									)
 								END
 							)
-						WHEN (lt."type" = $9) THEN
+						WHEN (lt."type" = $9 OR lt."type" = $28) THEN
 							(
 								CASE
 									WHEN (tp IS NULL) THEN
@@ -887,12 +887,12 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	        lzod."body" AS "onboardingDescription"
 		FROM "loyalty_project" AS lp
 			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
-			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$28
-	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$28
-	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$28
-	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$28
-	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$28
-	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$28
+			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$29
+	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$29
+	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$29
+	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$29
+	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$29
+	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$29
 		WHERE lp."linkTitle"=$1
 	),
 	"tasksData" AS (
@@ -969,7 +969,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								)
 							END
 						)
-					WHEN (lt."type" = $9) THEN
+					WHEN (lt."type" = $9 OR lt."type" = $28) THEN
 						(
 							CASE
 								WHEN (tp IS NULL) THEN
