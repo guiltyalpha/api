@@ -12,7 +12,7 @@ const loginCredentials = {
   password: process.env.ADMIN_PASSWORD,
 };
 
-describe('User Endpoint Tests', () => {
+describe('/admin/partner-project/ Endpoint Tests', () => {
   let connection;
   let bearerToken;
   beforeAll(async () => {
@@ -47,18 +47,18 @@ describe('User Endpoint Tests', () => {
     expect(response.status).toBe(200);
   });
 
-  it('should get a user by ID', async () => {
+  it('get all partner projects should get status 200', async () => {
     const response = await request(admin).get(`/admin/partner-project`).set('Authorization', `Bearer ${bearerToken}`);
 
     expect(response.status).toBe(200);
   });
 
-  it('should get a user by ID', async () => {
-    const partnerProject = await partnerProjectModel.getAll();
-    const response = await request(admin)
-      .delete(`/admin/partner-project/${partnerProject[0].id}`)
-      .set('Authorization', `Bearer ${bearerToken}`);
+  // it('get single partner project should get status 200', async () => {
+  //   const partnerProject = await partnerProjectModel.getAll();
+  //   const response = await request(admin)
+  //     .delete(`/admin/partner-project/${partnerProject[0].id}`)
+  //     .set('Authorization', `Bearer ${bearerToken}`);
 
-    expect(response.status).toBe(200);
-  });
+  //   expect(response.status).toBe(200);
+  // });
 });

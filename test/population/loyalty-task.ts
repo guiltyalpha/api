@@ -44,7 +44,21 @@ export const populateLoyaltyTasks = async () => {
       endAt: null, // This task doesn't have an end date
       type: LoyaltyTaskType.TweetTwitter, // Update to the correct type
       body: {
-        /* Yet another set of LoyaltyTaskBody properties */
+        isOnboardingTask: true,
+      },
+      sortOrder: 3,
+      required: true,
+      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+    },
+    {
+      title: 'Task 4 Title',
+      points: 50,
+      localizationId: 'localizationId5',
+      startAt: new Date(),
+      endAt: null, // This task doesn't have an end date
+      type: LoyaltyTaskType.TweetTwitter, // Update to the correct type
+      body: {
+        isOnboardingTask: true,
       },
       sortOrder: 3,
       required: true,

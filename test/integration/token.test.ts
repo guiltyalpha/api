@@ -7,7 +7,7 @@ import { getRepository } from 'typeorm';
 import { EmailUser } from '../../src/db/entity';
 import { encrypt } from '../../src/db/helpers';
 
-describe('User Endpoint Tests', () => {
+describe('/token', () => {
   let connection;
   let bearerToken;
   beforeAll(async () => {
@@ -27,7 +27,7 @@ describe('User Endpoint Tests', () => {
     bearerToken = loginResponse['_body'].accessToken;
   });
 
-  it('should get a user by ID', async () => {
+  it('fetch token should get status 200', async () => {
     const response = await request(server).get(`/api/token`).set('Authorization', `Bearer ${bearerToken}`);
     expect(response.status).toBe(200);
   });

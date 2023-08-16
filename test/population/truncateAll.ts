@@ -1,8 +1,7 @@
 // tests/integration/user.test.ts
 import request from 'supertest';
 import { server } from '../../src/server/app';
-import { dbConnection, dbTruncateAll } from '../testDb';
-import { populateLoyaltyProject } from '../population/loyalty-project';
+import { dbConnection } from '../testDb';
 
 describe('Truncate Database Tests', () => {
   let connection;
