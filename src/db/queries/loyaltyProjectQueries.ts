@@ -408,7 +408,7 @@ export const GET_LOYALTY_PROJECT = `
 									)
 								END
 							)
-						WHEN (lt."type" = $9) THEN
+						WHEN (lt."type" = $9 OR lt."type" = $28) THEN
 							(
 								CASE
 									WHEN (tp IS NULL) THEN
@@ -438,36 +438,6 @@ export const GET_LOYALTY_PROJECT = `
 									)
 								END
 							)
-            WHEN (lt."type" = $28) THEN
-              (
-                CASE
-                  WHEN (tp IS NULL) THEN
-                    jsonb_build_object(
-                      'description', lt."body" ->> 'description',
-                      'mentionUserName', lt."body" ->> 'mentionUserName',
-                      'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
-                      )
-                  ELSE jsonb_build_object(
-                    'description', lt."body" ->> 'description',
-                    'mentionUserName', lt."body" ->> 'mentionUserName',
-                    'taskCompletedTweetId', tp."json" ->> 'tweetId',
-                    'additionalProgram', (
-                      CASE
-                        WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
-                          NULL
-                        ELSE jsonb_build_object(
-                          'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
-                          'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
-                          'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
-                          'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
-                          'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
-                          )
-                        END
-                      ),
-                    'completedAt', tp."completedAt"
-                    )
-                  END
-                )
 						WHEN (lt."type" = $10) THEN
 							(
 								CASE
@@ -999,7 +969,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								)
 							END
 						)
-					WHEN (lt."type" = $9) THEN
+					WHEN (lt."type" = $9 OR lt."type" = $28) THEN
 						(
 							CASE
 								WHEN (tp IS NULL) THEN
@@ -1029,36 +999,6 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								)
 							END
 						)
-          WHEN (lt."type" = $28) THEN
-            (
-              CASE
-                WHEN (tp IS NULL) THEN
-                  jsonb_build_object(
-                    'description', COALESCE(ltd."description", lt."body" ->> 'description'),
-                    'mentionUserName', lt."body" ->> 'mentionUserName',
-                    'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
-                    )
-                ELSE jsonb_build_object(
-                  'description', COALESCE(ltd."description", lt."body" ->> 'description'),
-                  'mentionUserName', lt."body" ->> 'mentionUserName',
-                  'taskCompletedTweetId', tp."json" ->> 'tweetId',
-                  'additionalProgram', (
-                    CASE
-                      WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
-                        NULL
-                      ELSE jsonb_build_object(
-                        'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
-                        'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
-                        'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
-                        'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
-                        'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
-                        )
-                      END
-                    ),
-                  'completedAt', tp."completedAt"
-                  )
-                END
-              )
 					WHEN (lt."type" = $10) THEN
 						(
 							CASE
