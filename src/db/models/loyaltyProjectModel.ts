@@ -78,7 +78,6 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.ReferralLink,
             LoyaltyTaskType.MentionTwitter,
             LoyaltyTaskType.ReTweetQuoteTwitter,
-            LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.Partner,
             LoyaltyTaskType.Token,
             LoyaltyTaskType.NFT,
@@ -96,6 +95,7 @@ class LoyaltyProjectModel {
             LoyaltyProjectStatuses.Participating,
             LoyaltyProjectStatuses.Active,
             LoyaltyTaskType.CustomWebhook,
+            LoyaltyTaskType.LikeTweetTwitter,
           ]
         : [
             linkTitle,
@@ -108,7 +108,6 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.ReferralLink,
             LoyaltyTaskType.MentionTwitter,
             LoyaltyTaskType.ReTweetQuoteTwitter,
-            LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.Partner,
             LoyaltyTaskType.Token,
             LoyaltyTaskType.NFT,
@@ -126,6 +125,7 @@ class LoyaltyProjectModel {
             LoyaltyProjectStatuses.Participating,
             LoyaltyProjectStatuses.Active,
             LoyaltyTaskType.CustomWebhook,
+            LoyaltyTaskType.LikeTweetTwitter,
             language,
           ];
 

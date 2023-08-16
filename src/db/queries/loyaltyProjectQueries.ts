@@ -39,7 +39,7 @@ export const COMPILE_REWARDS = `
 
 export const GET_LOYALTY_PROJECTS = `
 	,"tasksDone" AS (
-		SELECT 
+		SELECT
 			lp."id" AS "loyaltyProjectId",
 			COUNT(1) AS "count"
 		FROM "loyalty_project" AS lp
@@ -48,7 +48,7 @@ export const GET_LOYALTY_PROJECTS = `
 		GROUP BY lp."id"
 	),
 	"totalTasks" AS (
-		SELECT 
+		SELECT
 			lp."id" AS "loyaltyProjectId",
 			COUNT(1) AS "count"
 		FROM "loyalty_project" AS lp
@@ -438,6 +438,36 @@ export const GET_LOYALTY_PROJECT = `
 									)
 								END
 							)
+            WHEN (lt."type" = $28) THEN
+              (
+                CASE
+                  WHEN (tp IS NULL) THEN
+                    jsonb_build_object(
+                      'description', lt."body" ->> 'description',
+                      'mentionUserName', lt."body" ->> 'mentionUserName',
+                      'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
+                      )
+                  ELSE jsonb_build_object(
+                    'description', lt."body" ->> 'description',
+                    'mentionUserName', lt."body" ->> 'mentionUserName',
+                    'taskCompletedTweetId', tp."json" ->> 'tweetId',
+                    'additionalProgram', (
+                      CASE
+                        WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
+                          NULL
+                        ELSE jsonb_build_object(
+                          'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
+                          'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
+                          'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
+                          'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
+                          'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
+                          )
+                        END
+                      ),
+                    'completedAt', tp."completedAt"
+                    )
+                  END
+                )
 						WHEN (lt."type" = $10) THEN
 							(
 								CASE
@@ -887,12 +917,12 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	        lzod."body" AS "onboardingDescription"
 		FROM "loyalty_project" AS lp
 			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
-			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$28
-	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$28
-	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$28
-	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$28
-	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$28
-	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$28
+			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$29
+	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$29
+	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$29
+	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$29
+	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$29
+	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$29
 		WHERE lp."linkTitle"=$1
 	),
 	"tasksData" AS (
@@ -999,6 +1029,36 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								)
 							END
 						)
+          WHEN (lt."type" = $28) THEN
+            (
+              CASE
+                WHEN (tp IS NULL) THEN
+                  jsonb_build_object(
+                    'description', COALESCE(ltd."description", lt."body" ->> 'description'),
+                    'mentionUserName', lt."body" ->> 'mentionUserName',
+                    'additionalProgram', (NOT (lt."body" ->> 'additionalProgram') IS NULL)
+                    )
+                ELSE jsonb_build_object(
+                  'description', COALESCE(ltd."description", lt."body" ->> 'description'),
+                  'mentionUserName', lt."body" ->> 'mentionUserName',
+                  'taskCompletedTweetId', tp."json" ->> 'tweetId',
+                  'additionalProgram', (
+                    CASE
+                      WHEN (((lt."body" ->> 'additionalProgram') IS NULL) OR (tp IS NULL)) THEN
+                        NULL
+                      ELSE jsonb_build_object(
+                        'additionalProgramEndAt', (tp."json" ->> 'unlimitedEndAt')::timestamptz,
+                        'likes', (tp."json" ->> 'unlimitedLikesCount')::int,
+                        'reTweets', (tp."json" ->> 'unlimitedReTweetsCount')::int,
+                        'totalEarned', (tp."json" ->> 'unlimitedEarnedPoints')::int,
+                        'individualDuration', (NOT (lt."body" -> 'additionalProgram' ->> 'individualDuration') IS NULL)
+                        )
+                      END
+                    ),
+                  'completedAt', tp."completedAt"
+                  )
+                END
+              )
 					WHEN (lt."type" = $10) THEN
 						(
 							CASE
