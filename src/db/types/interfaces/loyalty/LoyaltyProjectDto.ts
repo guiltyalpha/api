@@ -1,6 +1,7 @@
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
 import { QuestType } from '.';
+import { Type } from 'class-transformer';
 
 export class CreateLoyaltyProjectDto {
   @IsString()
@@ -13,9 +14,11 @@ export class CreateLoyaltyProjectDto {
   socialDescription!: string;
 
   @IsDate()
+  @Type(() => Date)
   startAt!: Date;
 
   @IsDate()
+  @Type(() => Date)
   endAt!: Date;
 
   @IsOptional()
@@ -71,7 +74,7 @@ export class CreateLoyaltyProjectDto {
 
   @IsOptional()
   @IsString()
-  previewImage: string;
+  previewImage?: string;
 
   @IsOptional()
   @IsString()

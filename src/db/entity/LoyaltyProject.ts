@@ -39,7 +39,7 @@ export class LoyaltyProject {
     unique: false,
     nullable: true,
   })
-  previewImage!: string;
+  previewImage?: string;
 
   @Column('varchar', {
     unique: false,
