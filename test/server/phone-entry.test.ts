@@ -42,9 +42,8 @@ const emailUserBody = [
 ];
 
 describe('test phone registration endpoint', () => {
-  let connection;
   beforeAll(async () => {
-    connection = await dbConnection();
+    await dbConnection();
     await phoneUserModel.deleteAll();
   });
 

@@ -9,10 +9,9 @@ const loginCredentials = {
 };
 
 describe('/admin/partner-project/ Endpoint Tests', () => {
-  let connection;
   let bearerToken;
   beforeAll(async () => {
-    connection = await dbConnection();
+    await dbConnection();
 
     const loginResponse = await request(admin).post('/login').send(loginCredentials).set('Accept', 'application/json');
 

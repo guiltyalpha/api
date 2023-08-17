@@ -3,9 +3,8 @@ import { server } from '../../src/server/app';
 import { dbConnection } from '../testDb';
 
 describe('User Endpoint Tests', () => {
-  let connection;
   beforeAll(async () => {
-    connection = await dbConnection();
+    await dbConnection();
   });
 
   it('should get a user by ID', async () => {

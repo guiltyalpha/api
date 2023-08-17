@@ -5,10 +5,9 @@ import { getRepository } from 'typeorm';
 import { EmailUser } from '../../src/db/entity';
 
 describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
-  let connection;
   let bearerToken;
   beforeAll(async () => {
-    connection = await dbConnection();
+    await dbConnection();
 
     const emailUserRepository = getRepository(EmailUser);
     const emailUser = await emailUserRepository.findOne({});

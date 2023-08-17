@@ -44,9 +44,8 @@ const emailUserBody = [
 ];
 
 describe('test email registration endpoint', () => {
-  let connection;
   beforeAll(async () => {
-    connection = await dbConnection();
+    await dbConnection();
     await emailUserModel.deleteAll();
   });
 
