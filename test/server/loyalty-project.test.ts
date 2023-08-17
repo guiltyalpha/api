@@ -1,7 +1,6 @@
 import request from 'supertest';
 import { server } from '../../src/server/app';
-import { dbConnection, dbTruncateAll } from '../testDb';
-import { populateLoyaltyProject } from '../population/loyalty-project';
+import { dbConnection } from '../testDb';
 import { getRepository } from 'typeorm';
 import { EmailUser } from '../../src/db/entity';
 

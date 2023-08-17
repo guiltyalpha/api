@@ -1,12 +1,7 @@
 import request from 'supertest';
-import { server } from '../../src/server/app';
-import { dbConnection, dbTruncateAll } from '../testDb';
-import { populateLoyaltyProject } from '../population/loyalty-project';
-import { getRepository } from 'typeorm';
-import { EmailUser } from '../../src/db/entity';
+import { dbConnection } from '../testDb';
 import { admin } from '../../src/admin/app';
-import { loyaltyProjectModel, partnerProjectModel } from '../../src/db/models';
-import { loyaltyProject } from '../../src/server/routes/loyalty/loyaltyProjects';
+import { loyaltyProjectModel } from '../../src/db/models';
 
 const loginCredentials = {
   login: process.env.ADMIN_LOGIN,

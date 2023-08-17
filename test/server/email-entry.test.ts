@@ -1,10 +1,7 @@
 import 'jest';
 import request from 'supertest';
-import mockAxios from 'jest-mock-axios';
 import { server } from '../../src/server/app';
-import { EmailUser } from '../../src/db/entity/EmailUser';
 import { dbConnection } from '../testDb';
-import axios from 'axios';
 import { emailUserModel } from '../../src/db/models/emailUserModel';
 
 jest.mock('../../src/server/services/apis/sendGridApiService.ts', () => {
