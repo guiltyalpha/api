@@ -9,6 +9,49 @@ import {
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 import { QuestType } from '../../../db/types/interfaces/loyalty';
 
+const addOneMonth = (date: Date) => {
+  const inputDate = new Date(date);
+  const day = inputDate.getDate();
+  const year = inputDate.getFullYear();
+  let month = inputDate.getMonth() + 1;
+  let nextYear = year;
+
+  if (month === 12) {
+    nextYear++;
+    month = 1;
+  } else {
+    month++;
+  }
+
+  const newDate = new Date(nextYear, month - 1, day);
+  return newDate;
+};
+
+const getClaimingDates = ({
+  claimingDates,
+  questEndAt,
+}: {
+  claimingDates: {
+    start?: Date;
+    end?: Date;
+  };
+  questEndAt: Date;
+}) => {
+  const result: {
+    start: Date;
+    end: Date;
+  } = { start: questEndAt, end: addOneMonth(questEndAt) };
+
+  if (claimingDates.start && new Date(claimingDates.start).getTime() >= new Date(questEndAt).getTime()) {
+    result.start = claimingDates.start;
+  }
+  if (claimingDates.end && new Date(claimingDates.end).getTime() > new Date(result.start).getTime()) {
+    result.end = claimingDates.end;
+  }
+
+  return result;
+};
+
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
   project.description = data.description;
@@ -21,24 +64,22 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.visible = !!data.visible;
   project.featured = !!data.featured;
   project.preview_img = data.preview_img || null;
+
+  const claimingDates = getClaimingDates({
+    claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
+    questEndAt: project.endAt,
+  });
+
+  project.claimingStartAt = project.claimingStartAt || claimingDates.start;
+
+  project.claimingEndAt = project.claimingEndAt || claimingDates.end;
+
   if (data.sortOrder) {
     project.sortOrder = data.sortOrder;
   }
 
-  if (data.claimingStartAt) {
-    project.claimingStartAt = data.claimingStartAt;
-  }
-
   if (data.title) {
     project.title = data.title;
-  }
-
-  if (data.claimingStartAt) {
-    project.claimingStartAt = data.claimingStartAt;
-  }
-
-  if (data.claimingEndAt) {
-    project.claimingEndAt = data.claimingEndAt;
   }
 
   if (data.partnerIds.length > 0) {
