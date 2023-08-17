@@ -1177,6 +1177,7 @@
 					"tweetTwitter",
 					"reTweetTwitter",
 					"reTweetQuoteTwitter",
+					"likeTweetTwitter",
 					"checkSpaceTwitter",
 					"joinDiscord",
 					"roleDiscord",
@@ -1392,6 +1393,32 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LikeTwitterLoyaltyTaskBody": {
+				"properties": {
+					"tweetId": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"tweetId",
+					"description",
+					"additionalProgram"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CheckSpaceTwitterLoyaltyTaskBody": {
 				"properties": {
 					"description": {
@@ -1434,9 +1461,6 @@
 			},
 			"JoinDiscordLoyaltyTaskBody": {
 				"properties": {
-					"serverId": {
-						"type": "string"
-					},
 					"inviteLink": {
 						"type": "string"
 					},
@@ -1446,7 +1470,6 @@
 					}
 				},
 				"required": [
-					"serverId",
 					"inviteLink",
 					"description"
 				],
@@ -1624,9 +1647,7 @@
 					"0xa4b1",
 					"0xa",
 					"0x141",
-					"0x42",
-					"0x5",
-					"0x13881"
+					"0x42"
 				],
 				"type": "string"
 			},
@@ -2069,6 +2090,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/ReTweetQuoteTwitterLoyaltyTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/LikeTwitterLoyaltyTaskBody"
 					},
 					{
 						"$ref": "#/components/schemas/CheckSpaceTwitterLoyaltyTaskBody"
@@ -5152,6 +5176,72 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.LikeTweetTwitter": {
+				"enum": [
+					"likeTweetTwitter"
+				],
+				"type": "string"
+			},
+			"CreateLikeTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"tweetId",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskType.ReTweetTwitter": {
 				"enum": [
 					"reTweetTwitter"
@@ -6128,6 +6218,9 @@
 						"$ref": "#/components/schemas/CreateReTweetQuoteTwitterLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateLikeTwitterLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
 					},
 					{
@@ -6272,7 +6365,6 @@
 					"endAt",
 					"linkTitle",
 					"partnerIds",
-					"previewImage",
 					"partnerLinkTitle"
 				],
 				"type": "object",
@@ -7478,6 +7570,55 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateLikeTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateValueHolderLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -7959,96 +8100,112 @@
 				"additionalProperties": false
 			},
 			"UpdateLoyaltyTaskDto": {
-				"anyOf": [
+				"allOf": [
 					{
-						"$ref": "#/components/schemas/UpdateBlockchainUserLoyaltyTaskDto"
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/UpdateBlockchainUserLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCompletedOnboardingLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateEmailLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateQuizLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateNativeHolderLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateNFTLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdatePartnerLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateRoleDiscordLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateSignUpLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateTokenLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateLikeTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateValueHolderLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateDailyTasksDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateInviteTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateBridgeTaskDTO"
+							}
+						]
 					},
 					{
-						"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateCompletedOnboardingLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateEmailLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateQuizLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateNativeHolderLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateNFTLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdatePartnerLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateRoleDiscordLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateSignUpLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateTokenLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateValueHolderLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateDailyTasksDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
-					},
-					{
-						"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateInviteTaskDTO"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateBridgeTaskDTO"
+						"properties": {
+							"id": {
+								"type": "number",
+								"format": "double"
+							}
+						},
+						"type": "object"
 					}
 				]
 			},
@@ -11559,9 +11716,6 @@
 													},
 													"inviteLink": {
 														"type": "string"
-													},
-													"serverId": {
-														"type": "string"
 													}
 												},
 												"required": [
@@ -11572,8 +11726,7 @@
 													"title",
 													"id",
 													"description",
-													"inviteLink",
-													"serverId"
+													"inviteLink"
 												],
 												"type": "object"
 											},
@@ -12976,9 +13129,6 @@
 												},
 												"inviteLink": {
 													"type": "string"
-												},
-												"serverId": {
-													"type": "string"
 												}
 											},
 											"required": [
@@ -12989,8 +13139,7 @@
 												"title",
 												"id",
 												"description",
-												"inviteLink",
-												"serverId"
+												"inviteLink"
 											],
 											"type": "object"
 										},
