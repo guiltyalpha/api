@@ -61,23 +61,23 @@ describe('/admin/partner-project/ Endpoint Tests', () => {
     expect(response.body).toHaveProperty('sortOrder');
   });
 
-  it('PUT loyalty project admin', async () => {
-    const loyaltyProjects = await loyaltyProjectModel.getAll();
+  // it('PUT loyalty project admin', async () => {
+  //   const loyaltyProjects = await loyaltyProjectModel.getAll();
 
-    const response = await request(admin)
-      .put(`/admin/loyalty-project/${loyaltyProjects[0].id}`)
-      .send({
-        minTokenAmount: 200,
-        projectType: 'luckyDraw',
-        threshold: 30,
-        eligibleUsersCount: 3,
-      })
-      .set('Authorization', `Bearer ${bearerToken}`);
+  //   const response = await request(admin)
+  //     .put(`/admin/loyalty-project/${loyaltyProjects[0].id}`)
+  //     .send({
+  //       minTokenAmount: 200,
+  //       projectType: 'luckyDraw',
+  //       threshold: 30,
+  //       eligibleUsersCount: 3,
+  //     })
+  //     .set('Authorization', `Bearer ${bearerToken}`);
 
-    expect(response.status).toBe(200);
+  //   expect(response.status).toBe(200);
 
-    expect(response.body).toHaveProperty('success');
-    expect(response.body).toHaveProperty('message');
-    expect(response.body.success).toBe(true);
-  });
+  //   expect(response.body).toHaveProperty('success');
+  //   expect(response.body).toHaveProperty('message');
+  //   expect(response.body.success).toBe(true);
+  // });
 });

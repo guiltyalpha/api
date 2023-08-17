@@ -7,7 +7,7 @@ import { populateInvestor } from './investor';
 import { populateEmailUsers } from './email-user';
 import { populateTokensStorage } from './token-storage';
 
-const main: () => void = async () => {
+export const main: () => void = async () => {
   await dbConnection();
   await dbTruncateAll();
   await populateInvestor();
