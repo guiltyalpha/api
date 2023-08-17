@@ -797,7 +797,7 @@ const models: TsoaRoute.Models = {
             "title": {"dataType":"string","required":true},
             "projectName": {"dataType":"string","required":true},
             "backgroundImage": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "previewImage": {"dataType":"string","required":true},
+            "previewImage": {"dataType":"string"},
             "description": {"dataType":"string","required":true},
             "socialDescription": {"dataType":"string","required":true},
             "sortOrder": {"dataType":"double","required":true},
