@@ -29,9 +29,14 @@ const addOneMonth = (date: Date) => {
 
 const getClaimingDates = ({
   claimingDates,
+  oldClaimingDates,
   questEndAt,
 }: {
   claimingDates: {
+    start?: Date;
+    end?: Date;
+  };
+  oldClaimingDates?: {
     start?: Date;
     end?: Date;
   };
@@ -47,6 +52,14 @@ const getClaimingDates = ({
   }
   if (claimingDates.end && new Date(claimingDates.end).getTime() > new Date(result.start).getTime()) {
     result.end = claimingDates.end;
+  }
+
+  if (oldClaimingDates?.start && new Date(oldClaimingDates.start).getTime() >= new Date(questEndAt).getTime()) {
+    result.start = oldClaimingDates.start;
+  }
+
+  if (oldClaimingDates?.end && new Date(oldClaimingDates.end).getTime() >= new Date(result.start).getTime()) {
+    result.end = oldClaimingDates.end;
   }
 
   return result;
@@ -70,9 +83,9 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
     questEndAt: project.endAt,
   });
 
-  project.claimingStartAt = project.claimingStartAt || claimingDates.start;
+  project.claimingStartAt = claimingDates.start;
 
-  project.claimingEndAt = project.claimingEndAt || claimingDates.end;
+  project.claimingEndAt = claimingDates.end;
 
   if (data.sortOrder) {
     project.sortOrder = data.sortOrder;
@@ -146,7 +159,18 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
     }
   }
 
-  const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+  const claimingDates = getClaimingDates({
+    claimingDates: { start: dataDto.claimingStartAt, end: dataDto.claimingEndAt },
+    oldClaimingDates: { start: loyaltyProject.claimingStartAt, end: loyaltyProject.claimingEndAt },
+    questEndAt: dataDto.endAt || loyaltyProject.endAt,
+  });
+
+  const updatedProject = {
+    ...loyaltyProject,
+    ...dataDto,
+    claimingStartAt: claimingDates.start,
+    claimingEndAt: claimingDates.end,
+  } as LoyaltyProject;
 
   if (dataDto.threshold === 0) {
     updatedProject.threshold = dataDto.threshold;
