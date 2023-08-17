@@ -399,7 +399,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA_SCAN_API_KEY: string;
-r
 }
 
 export const getConfig = (): ConfigDto => {

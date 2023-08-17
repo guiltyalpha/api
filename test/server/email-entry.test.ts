@@ -3,6 +3,7 @@ import request from 'supertest';
 import { server } from '../../src/server/app';
 import { dbConnection } from '../testDb';
 import { emailUserModel } from '../../src/db/models/emailUserModel';
+import { main } from '../population/populateAll';
 
 jest.mock('../../src/server/services/apis/sendGridApiService.ts', () => {
   return {
@@ -46,7 +47,6 @@ const emailUserBody = [
 describe('test email registration endpoint', () => {
   beforeAll(async () => {
     await dbConnection();
-    await emailUserModel.deleteAll();
   });
 
   it('Create user with email', async () => {
