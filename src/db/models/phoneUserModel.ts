@@ -41,6 +41,10 @@ class PhoneUserModel {
       throw new Error('phoneUser by id not found');
     }
   }
+
+  async deleteAll() {
+    return await getRepository(PhoneUser).delete({});
+  }
 }
 
 export const phoneUserModel = new PhoneUserModel();

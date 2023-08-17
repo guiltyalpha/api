@@ -56,6 +56,10 @@ class EmailUserModel {
   update(emailUser: EmailUser) {
     return getRepository(EmailUser).save(emailUser);
   }
+
+  async deleteAll() {
+    return getRepository(EmailUser).delete({});
+  }
 }
 
 export const emailUserModel = new EmailUserModel();
