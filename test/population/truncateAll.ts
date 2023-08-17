@@ -4,9 +4,8 @@ import { server } from '../../src/server/app';
 import { dbConnection } from '../testDb';
 
 describe('Truncate Database Tests', () => {
-  let connection;
   beforeAll(async () => {
-    connection = await dbConnection();
+    await dbConnection();
     // dbTruncateAll();
   });
 

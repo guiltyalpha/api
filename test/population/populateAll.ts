@@ -8,7 +8,7 @@ import { populateEmailUsers } from './email-user';
 import { populateTokensStorage } from './token-storage';
 
 const main: () => void = async () => {
-  const connection = await dbConnection();
+  await dbConnection();
   await dbTruncateAll();
   await populateInvestor();
   await populateLoyaltyProject();
