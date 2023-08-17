@@ -54,6 +54,7 @@ import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { fixNumber } from '../../helpers/common.utils';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { getClaimingDates } from '../../../db/helpers/claimingDates';
 
 const log = logger(__filename);
 
@@ -69,8 +70,17 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.startAt = data.startAt;
   project.endAt = data.endAt;
   project.visible = false;
+  project.featured = !!data.featured;
   project.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
   project.projectType = data.projectType ?? QuestType.Scoreboard;
+
+  const claimDates = getClaimingDates({
+    claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
+    questEndAt: project.endAt,
+  });
+
+  project.claimingStartAt = claimDates.start;
+  project.claimingEndAt = claimDates.end;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -113,9 +123,17 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
+  const claimingDates = getClaimingDates({
+    claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
+    oldClaimingDates: { start: loyaltyProject.claimingStartAt, end: loyaltyProject.claimingEndAt },
+    questEndAt: data.endAt || loyaltyProject.endAt,
+  });
+
   const updatedProject = {
     ...loyaltyProject,
     ...data,
+    claimingStartAt: claimingDates.start,
+    claimingEndAt: claimingDates.end,
     title: data.projectName || loyaltyProject.title || loyaltyProject.projectName,
   } as LoyaltyProject;
 
