@@ -49,6 +49,11 @@ describe('test email registration endpoint', () => {
     await emailUserModel.deleteAll();
   });
 
+  afterAll(async () => {
+    await emailUserModel.getByEmail('talantbekov123@gmail.com');
+    await emailUserModel.getByEmail('kairatbish@gmail.com');
+  });
+
   it('Create user with email', async () => {
     const res = await request(server)
       .post(`/api/entry/registration/email`)

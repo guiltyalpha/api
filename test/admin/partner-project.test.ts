@@ -44,7 +44,7 @@ describe('/admin/partner-project/ Endpoint Tests', () => {
     expect(response.status).toBe(200);
   });
 
-  it('get single partner project should get status 200', async () => {
+  it('delete single partner project should get status 200', async () => {
     const partnerProjects = await partnerProjectModel.getAll();
     const response = await request(admin)
       .delete(`/admin/partner-project/${partnerProjects[partnerProjects.length - 1].id}`)

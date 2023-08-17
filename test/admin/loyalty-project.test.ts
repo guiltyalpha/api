@@ -19,6 +19,29 @@ describe('/admin/partner-project/ Endpoint Tests', () => {
     console.log('bearerToken', bearerToken);
   });
 
+  it('POST loaylty project', async () => {
+    const response = await request(admin)
+      .post(`/admin/loyalty-project`)
+      .send({
+        projectName: 'Goblins Run',
+        title: 'Goblins-Run-4',
+        previewImage: 'dsdsadsa',
+        partnerLinkTitle: 'dsadsa',
+        linkTitle: 'goblins-run-dsa-4',
+        description:
+          'Goblins Run is an NFT project offering 10,000 unique goblin characters and digital comic books, with proof of ownership stored on the Ethereum blockchain.',
+        socialDescription: 'dsadsa',
+        startAt: '2023-05-12T16:00:00.000Z',
+        endAt: '2023-06-11T16:00:00.000Z',
+        tokensAmount: 0,
+        partnerIds: [50],
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+
+    expect(response.body).toHaveProperty('id');
+    expect(response.status).toBe(200);
+  });
+
   it('GET loyalty project admin', async () => {
     const loyaltyProjects = await loyaltyProjectModel.getAll();
 
