@@ -43,8 +43,10 @@ export const loyaltyTaskBodyMapper = async (
       return mentionTwitterTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress);
-    case LoyaltyTaskType.LikeTweetTwitter:
-      return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress);
+    // case LoyaltyTaskType.LikeTweetTwitter:
+    //   return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress);
+    // case LoyaltyTaskType.CommentTweetTwitter:
+    //   return reTweetQuoteTwitterTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.Partner:
       return partnerTaskBody(loyaltyTask, taskProgress);
     case LoyaltyTaskType.Token:

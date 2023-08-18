@@ -77,6 +77,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description || null,
         additionalProgram: data.additionalProgram || null,
       };
+    case LoyaltyTaskType.CommentTweetTwitter:
+      return {
+        tweetId: data.tweetId,
+        description: data.description || null,
+      };
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return {
         tweetId: data.tweetId,
