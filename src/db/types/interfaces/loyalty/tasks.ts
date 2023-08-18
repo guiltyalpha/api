@@ -38,17 +38,20 @@ export interface TweetTwitterLoyaltyTaskBody {
 
 export interface ReTweetTwitterLoyaltyTaskBody {
   tweetId: string;
+  tweetLink?: string;
   description: string | null;
 }
 
 export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   tweetId: string;
+  tweetLink?: string;
   description: string | null;
   additionalProgram: AdditionalProgram | null;
 }
 
 export interface LikeTwitterLoyaltyTaskBody {
   tweetId: string;
+  tweetLink?: string;
   description: string | null;
   additionalProgram: AdditionalProgram | null;
 }
