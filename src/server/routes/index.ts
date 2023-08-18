@@ -110,7 +110,7 @@ router.get('/:redirect', async (req, res, next) => {
   }
 });
 
-schedule('*/3 * * * *', async () => {
+schedule('*/1 * * * *', async () => {
   try {
     await checkIsCompletedOrResetTelegramAndDiscordTasks();
   } catch (e) {
