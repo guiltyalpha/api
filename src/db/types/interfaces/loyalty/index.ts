@@ -229,6 +229,7 @@ export enum LoyaltyTaskType {
   ReTweetTwitter = 'reTweetTwitter',
   ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
   LikeTweetTwitter = 'likeTweetTwitter',
+  CommentTweetTwitter = 'commentTweetTwitter',
   CheckSpaceTwitter = 'checkSpaceTwitter',
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
