@@ -406,7 +406,13 @@ export class TaskProgressModel {
     conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
     relations?: string[],
   ) {
-    return getRepository(TaskProgress).find({ where: conditions, relations });
+    return getRepository(TaskProgress).find({
+      where: conditions,
+      relations,
+      order: {
+        loyaltyTaskId: 'ASC',
+      },
+    });
   }
 
   getByInvestor(investorId): Promise<TaskProgress[] | undefined> {
