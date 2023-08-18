@@ -125,14 +125,19 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         onboardingTitle: data.onboardingTitle,
         onboardingDescription: data.onboardingDescription,
       };
-    case LoyaltyTaskType.WatchVideo:
+    case LoyaltyTaskType.WatchVideo: {
+      const extractVideoId = () => {
+        const splinted = data.videoId.split('/');
+        return splinted[splinted.length - 1];
+      };
       return {
         description: data.description,
-        videoId: data.videoId,
+        videoId: extractVideoId() || data.videoId,
         onboardingTitle: data.onboardingTitle,
         onboardingDescription: data.onboardingDescription,
         isOnboardingTask: data.isOnboardingTask,
       };
+    }
     case LoyaltyTaskType.CompletedOnboarding:
       return {
         description: data.description,
