@@ -27,6 +27,17 @@ const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
   return loyaltyTaskMapping(new LoyaltyTask(), createTaskDto);
 };
 
+const getTweetId = ({ tweetId, tweetLink }: { tweetId?: string; tweetLink?: string }) => {
+  if (tweetId) return tweetId;
+  if (tweetLink) {
+    const splitted = tweetLink.split('/');
+
+    return splitted[splitted.length - 1];
+  }
+
+  return '';
+};
+
 const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
     case LoyaltyTaskType.VisitLink:
@@ -68,23 +79,27 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       };
     case LoyaltyTaskType.ReTweetTwitter:
       return {
-        tweetId: data.tweetId,
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
         description: data.description || null,
       };
     case LoyaltyTaskType.LikeTweetTwitter:
       return {
-        tweetId: data.tweetId,
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
         description: data.description || null,
         additionalProgram: data.additionalProgram || null,
       };
     case LoyaltyTaskType.CommentTweetTwitter:
       return {
-        tweetId: data.tweetId,
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
         description: data.description || null,
       };
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return {
-        tweetId: data.tweetId,
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
         description: data.description || null,
         additionalProgram: data.additionalProgram || null,
       };
