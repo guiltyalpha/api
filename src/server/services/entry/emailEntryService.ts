@@ -29,7 +29,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
 
-  if (emailEntryDto.reCaptchaToken && !verifyReCaptcha(emailEntryDto.reCaptchaToken)) {
+  if (emailEntryDto.reCaptchaToken && !(await verifyReCaptcha(emailEntryDto.reCaptchaToken))) {
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 

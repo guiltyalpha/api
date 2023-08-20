@@ -25,7 +25,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
     throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
 
-  if (phoneEntryDto.reCaptchaToken && !verifyReCaptcha(phoneEntryDto.reCaptchaToken)) {
+  if (phoneEntryDto.reCaptchaToken && !(await verifyReCaptcha(phoneEntryDto.reCaptchaToken))) {
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
