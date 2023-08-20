@@ -16,6 +16,7 @@ import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 import { validateReferralCode } from '../referral/referralProfile';
 import { taskProgressModel } from '../../../db/models';
+import { verifyReCaptcha } from '../recaptcha';
 
 const { FRONTEND_DOMAIN } = getConfig();
 
@@ -26,6 +27,10 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   if (emailUser && emailUser.confirmed) {
     throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
+  }
+
+  if (emailEntryDto.reCaptchaToken && !verifyReCaptcha(emailEntryDto.reCaptchaToken)) {
+    throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
   const googleUser = await googleUserModel.getByEmail(emailEntryDto.email);
