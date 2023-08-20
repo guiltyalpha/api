@@ -6,8 +6,10 @@ import { logger } from './logger';
 
 const log = logger(__filename);
 const config = getConfig();
+import { Logger } from '../helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
-export const verifyReCaptcha = async (token: string) => {
+export const verifyReCaptcha = async (token: string): Promise<boolean> => {
   const $log = log.child({ traceId: correlator.getId(), method: 'verifyCaptcha' });
   $log.trace('verifyCaptcha');
   try {
@@ -23,6 +25,7 @@ export const verifyReCaptcha = async (token: string) => {
     return !!response.data.success;
   } catch (error) {
     $log.error(error, 'Failed in verifyCaptcha');
+    dataDogLogger.warn('Failed in verifyCaptcha', error);
     return false;
   }
 };
