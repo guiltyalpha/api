@@ -1,10 +1,7 @@
 import { EmailSubscription } from './EmailSubscription';
 import { Investor } from './Investor';
-import { Network } from './Network';
 import { ShortLink } from './ShortLink';
-import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
-import { Event } from './Event';
 import { LoyaltyEvent } from './LoyaltyEvent';
 import { LoyaltyProject } from './LoyaltyProject';
 import { LoyaltyTask } from './LoyaltyTask';
@@ -32,13 +29,10 @@ import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 import { LoyaltyReward } from './LoyaltyReward';
 
 export const entities = [
-  AuthToken,
   EmailSubscription,
   Investor,
-  Network,
   ShortLink,
   Partner,
-  Event,
   LoyaltyEvent,
   LoyaltyProject,
   LoyaltyTask,
@@ -67,10 +61,8 @@ export const entities = [
 ];
 
 export {
-  AuthToken,
   EmailSubscription,
   Investor,
-  Network,
   ShortLink,
   Partner,
   LoyaltyEvent,
@@ -81,7 +73,6 @@ export {
   TwitterToken,
   DiscordUser,
   DiscordToken,
-  Event,
   TelegramUser,
   TokensStorage,
   LoyaltyProjectTokensEarnRule,
