@@ -53,12 +53,14 @@ export class UpdateTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateReTweetTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReTweetTwitter;
   tweetId!: string;
+  tweetLink?: string;
   description!: string;
 }
 
 export class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReTweetTwitter;
   tweetId?: string;
+  tweetLink?: string;
   description?: string;
 }
 // ReTweetTwitter --------- END
@@ -66,6 +68,7 @@ export class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateReTweetQuoteTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReTweetQuoteTwitter;
   tweetId!: string;
+  tweetLink?: string;
   description!: string;
   additionalProgram?: AdditionalProgram | null;
 }
@@ -73,6 +76,7 @@ export class CreateReTweetQuoteTwitterLoyaltyTaskDto extends CreatingLoyaltyTask
 export class UpdateReTweetQuoteTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReTweetQuoteTwitter;
   tweetId?: string;
+  tweetLink?: string;
   description?: string;
   additionalProgram?: AdditionalProgram | null;
 }
@@ -80,6 +84,7 @@ export class UpdateReTweetQuoteTwitterLoyaltyTaskDto extends UpdatingLoyaltyTask
 export class CreateLikeTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.LikeTweetTwitter;
   tweetId!: string;
+  tweetLink?: string;
   description!: string;
   additionalProgram?: AdditionalProgram | null;
 }
@@ -87,6 +92,7 @@ export class CreateLikeTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
 export class UpdateLikeTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.LikeTweetTwitter;
   tweetId?: string;
+  tweetLink?: string;
   description?: string;
   additionalProgram?: AdditionalProgram | null;
 }
@@ -94,12 +100,14 @@ export class UpdateLikeTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateCommentTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.LikeTweetTwitter;
   tweetId!: string;
+  tweetLink?: string;
   description!: string;
 }
 
 export class UpdateCommentTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.LikeTweetTwitter;
   tweetId?: string;
+  tweetLink?: string;
   description?: string;
 }
 // ReTweetQuoteTwitter --------- END
