@@ -89,11 +89,6 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  PRIVATE_KEY_FOR_SIGN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   RECAPTCHA_BASE_URL!: string;
 
   @Expose()

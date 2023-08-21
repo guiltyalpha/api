@@ -46,8 +46,6 @@ class ConfigDto {
 
   ADMIN_LOGIN!: string;
 
-  PRIVATE_KEY_FOR_SIGN!: string;
-
   TWITTER_CONSUMER_KEY!: string;
 
   TWITTER_CONSUMER_SECRET!: string;
@@ -85,12 +83,6 @@ class ConfigDto {
   TWILIO_AUTH_TOKEN!: string;
 
   TWILIO_VERIFY_SERVICE!: string;
-
-  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
-
-  BOTOMETER_KEY!: string;
-
-  BOTOMETER_HEADER_HOST!: string;
 
   TWITTER_MESSAGE_CONSUMPTION_RATE!: string;
 
