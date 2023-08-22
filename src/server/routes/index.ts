@@ -41,6 +41,7 @@ import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { schedule } from 'node-cron';
 import { checkIsCompletedOrResetTelegramAndDiscordTasks } from '../services/loyalty/loyaltyTask';
+import { advertisement } from './advertisement';
 
 const session = createNamespace('cls-session');
 
@@ -145,4 +146,5 @@ api.use(loyaltyPartnerProject);
 api.use(questAdminPanel);
 api.use(task);
 api.use(games);
+api.use(advertisement);
 router.use(errorRequestHandler);
