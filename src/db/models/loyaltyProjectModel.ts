@@ -1,5 +1,5 @@
-import { getManager, getRepository } from "typeorm";
-import { LoyaltyProject } from "../../db/entity";
+import { getManager, getRepository } from 'typeorm';
+import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
   createCountQuery,
@@ -13,17 +13,17 @@ import {
   filterVisible,
   getResult,
   paginate,
-  sort
-} from "../helpers/loyaltyProjectFilters";
+  sort,
+} from '../helpers/loyaltyProjectFilters';
 import {
   GetLoyaltyProject,
   LoyaltyProjectFilterOptions,
   LoyaltyProjectStatuses,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
-  QuestType
-} from "../types/interfaces/loyalty";
-import { GET_LOYALTY_PROJECT, GET_LOYALTY_PROJECT_LOCALIZED } from "../queries/loyaltyProjectQueries";
+  QuestType,
+} from '../types/interfaces/loyalty';
+import { GET_LOYALTY_PROJECT, GET_LOYALTY_PROJECT_LOCALIZED } from '../queries/loyaltyProjectQueries';
 
 class LoyaltyProjectModel {
   getCompleted() {
