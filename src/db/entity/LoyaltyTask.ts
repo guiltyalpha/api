@@ -26,10 +26,10 @@ export class LoyaltyTask {
   localizationId!: string;
 
   @Column({ type: 'timestamp', nullable: true })
-  startAt?: Date;
+  startAt: Date | null;
 
   @Column({ type: 'timestamp', nullable: true })
-  endAt?: Date;
+  endAt: Date | null;
 
   @Column({ type: 'enum', enum: LoyaltyTaskType })
   type!: LoyaltyTaskType;
@@ -41,6 +41,9 @@ export class LoyaltyTask {
 
   @Column('int', { default: 0 })
   sortOrder: number;
+
+  @Column('boolean', { default: false })
+  required: boolean;
 
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()

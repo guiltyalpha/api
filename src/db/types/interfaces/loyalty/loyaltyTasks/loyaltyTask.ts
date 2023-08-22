@@ -16,6 +16,8 @@ export abstract class CreatingLoyaltyTaskDto {
   startAt?: Date | null;
   languages?: Array<string>;
   endAt?: Date | null;
+  sortOrder?: number;
+  required?: boolean;
 }
 
 export abstract class UpdatingLoyaltyTaskDto {
@@ -23,6 +25,8 @@ export abstract class UpdatingLoyaltyTaskDto {
   points?: number | null;
   startAt?: Date | null;
   endAt?: Date | null;
+  sortOrder?: number;
+  required?: boolean;
 }
 
 // VisitLink ---------- START
@@ -263,13 +267,12 @@ export class UploadImageUploadTaskDTO extends UpdatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ImageUpload;
 }
 
-export class CreateInviteTaskDTO {
+export class CreateInviteTaskDTO extends CreatingLoyaltyTaskDto {
   title!: string;
   description: string;
   type!: LoyaltyTaskType.Invite;
   scorePercentage: number;
   languages?: Array<string>;
-  points?: number;
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}

@@ -1,4 +1,4 @@
-require('dotenv').config()
+require('dotenv').config();
 const { SQSClient, CreateQueueCommand } = require('@aws-sdk/client-sqs');
 
 const sqsClient = new SQSClient({

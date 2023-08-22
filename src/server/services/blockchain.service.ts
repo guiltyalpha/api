@@ -5,6 +5,8 @@ import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
 import axios from 'axios';
 import { IEtherscanTx, Networks } from '../../db/types/interfaces/blockchain.types';
+import { constants } from '../config/constants';
+import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -116,18 +118,33 @@ export class BlockchainService {
   async getTransactionsOfContractByMethodABI(
     contractAddress: string,
     functionName: string,
-    chainId: string,
+    chainId: Networks,
   ): Promise<IEtherscanTx[]> {
-    const { scan, apiKey } = BlockchainService.chainsWithScanMapper();
+    const { scanLink, apiKey } = constants.blockchain[chainId];
 
     const response: any = await axios
-      .get(
-        `https://api.${scan}.io/api?module=account&action=txlist&address=${contractAddress}&sort=asc&apikey=${apiKey}`,
-      )
+      .get(`${scanLink}/api?module=account&action=txlist&address=${contractAddress}&sort=asc&apikey=${apiKey}`)
       .then((res) => res.data);
 
     return response.result.filter((tx: IEtherscanTx) => tx.functionName.includes(functionName));
   }
+
+  getABIOfContract(contractAddress: string, chainId: Networks) {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+    const { scanLink, apiKey } = network;
+    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
+    return axios.get(url).then((res) => {
+      if (res.data.result) {
+        const parsed = JSON.parse(res.data.result);
+        return parsed.filter((item) => item.type === 'event');
+      }
+      return res.data.result;
+    });
+  }
+
+  //private methods
 
   @LogErrors(log)
   private async getERC20TokensInWallet({ wallet, chainId }: IBaseBlockchainParams) {
@@ -142,15 +159,6 @@ export class BlockchainService {
   @LogErrors(log)
   private fixNumber(number: string | number, decimals = 18 as number): number {
     return +number / Math.pow(10, decimals);
-  }
-
-  //utils
-  static chainsWithScanMapper() {
-    const { ARBISCAN_API_KEY } = getConfig();
-    return {
-      scan: 'arbiscan',
-      apiKey: ARBISCAN_API_KEY,
-    };
   }
 }
 

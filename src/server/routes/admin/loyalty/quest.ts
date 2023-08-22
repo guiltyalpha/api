@@ -19,8 +19,8 @@ import { ImageDto } from '../../../../db/types/interfaces/ImageDto';
 import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../../services/image';
 import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
-import { CreateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
-import { createLoyaltyTask } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
+import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
 import { Logger } from '../../../helpers/dataDogLogger';
 import { createToken } from '../../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
@@ -40,6 +40,18 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
 
     dataDogLogger.info(req, { response: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE });
     res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.get('/admin/loyalty/quest/getAdminTasksLimit', authMiddleware, async (req, res, next) => {
+  try {
+    const config = getConfig();
+    dataDogLogger.info(req, { response: config.ADMIN_TASK_LIMIT });
+    res.send({
+      limit: config.ADMIN_TASK_LIMIT,
+    });
   } catch (error) {
     next(error);
   }
@@ -238,31 +250,7 @@ quest.delete('/admin/loyalty/quest/:link/preview-image', authMiddleware, async (
   }
 });
 
-quest.post('/admin/loyalty/quest/:link/task', authMiddleware, async (req, res, next) => {
-  try {
-    const investorId = req['investorId'];
-
-    const data = req.body as CreateLoyaltyTaskDto;
-
-    const projectLinkTitle = req.params.link;
-
-    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
-      investorId,
-      loyaltyProjectLinkTitle: projectLinkTitle,
-    });
-
-    await createLoyaltyTask(projectLinkTitle, data);
-
-    const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
-
-    dataDogLogger.info(req, { newLoyaltyProject });
-    res.send(newLoyaltyProject);
-  } catch (error) {
-    next(error);
-  }
-});
-
-quest.post('/admin/loyalty/quest/:link/task/many', authMiddleware, async (req, res, next) => {
+quest.post('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
 
@@ -278,6 +266,30 @@ quest.post('/admin/loyalty/quest/:link/task/many', authMiddleware, async (req, r
     for (const taskData of data) {
       await createLoyaltyTask(loyaltyProject.linkTitle, taskData);
     }
+
+    const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
+
+    dataDogLogger.info(req, { newLoyaltyProject });
+    res.send(newLoyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.put('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const data = req.body as Array<CreateLoyaltyTaskDto | UpdateLoyaltyTaskDto>;
+
+    const projectLinkTitle = req.params.link;
+
+    const { loyaltyProject } = await checkLoyaltyProjectOwnership({
+      investorId,
+      loyaltyProjectLinkTitle: projectLinkTitle,
+    });
+
+    await updateAndReplaceLoyaltyTasks(loyaltyProject.linkTitle, data);
 
     const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
 

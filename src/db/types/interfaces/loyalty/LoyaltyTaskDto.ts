@@ -44,6 +44,8 @@ import {
   CreateMediumLoyaltyTaskDto,
   CreateMentionTwitterLoyaltyTaskDto,
   CreateReTweetQuoteTwitterLoyaltyTaskDto,
+  CreateLikeTwitterLoyaltyTaskDto,
+  CreateCommentTwitterLoyaltyTaskDto,
   CreateReTweetTwitterLoyaltyTaskDto,
   CreateRoleDiscordLoyaltyTaskDto,
   CreateTweetTwitterLoyaltyTaskDto,
@@ -54,6 +56,8 @@ import {
   UpdateMediumLoyaltyTaskDto,
   UpdateMentionTwitterLoyaltyTaskDto,
   UpdateReTweetQuoteTwitterLoyaltyTaskDto,
+  UpdateLikeTwitterLoyaltyTaskDto,
+  UpdateCommentTwitterLoyaltyTaskDto,
   UpdateReTweetTwitterLoyaltyTaskDto,
   UpdateRoleDiscordLoyaltyTaskDto,
   UpdateTweetTwitterLoyaltyTaskDto,
@@ -81,6 +85,8 @@ export type CreateLoyaltyTaskDto =
   | CreatePartnerLoyaltyTaskDto
   | CreateReferralLinkLoyaltyTaskDto
   | CreateReTweetQuoteTwitterLoyaltyTaskDto
+  | CreateLikeTwitterLoyaltyTaskDto
+  | CreateCommentTwitterLoyaltyTaskDto
   | CreateReTweetTwitterLoyaltyTaskDto
   | CreateRoleDiscordLoyaltyTaskDto
   | CreateSignUpLoyaltyTaskDto
@@ -98,33 +104,37 @@ export type CreateLoyaltyTaskDto =
   | CreateBridgeTaskDTO;
 
 export type UpdateLoyaltyTaskDto =
-  | UpdateBlockchainUserLoyaltyTaskDto
-  | UpdateCheckSpaceTwitterLoyaltyTaskDto
-  | UpdateCompletedOnboardingLoyaltyTaskDto
-  | UpdateEmailLoyaltyTaskDto
-  | UpdateFollowTwitterLoyaltyTaskDto
-  | UpdateQuizLoyaltyTaskDto
-  | UpdateJoinDiscordLoyaltyTaskDto
-  | UpdateJoinTelegramLoyaltyTaskDto
-  | UpdateMediumLoyaltyTaskDto
-  | UpdateMentionTwitterLoyaltyTaskDto
-  | UpdateNativeHolderLoyaltyTaskDto
-  | UpdateNFTLoyaltyTaskDto
-  | UpdatePartnerLoyaltyTaskDto
-  | UpdateReferralLinkLoyaltyTaskDto
-  | UpdateReTweetQuoteTwitterLoyaltyTaskDto
-  | UpdateReTweetTwitterLoyaltyTaskDto
-  | UpdateRoleDiscordLoyaltyTaskDto
-  | UpdateSignUpLoyaltyTaskDto
-  | UpdateSuggestionLoyaltyTaskDto
-  | UpdateTokenLoyaltyTaskDto
-  | UpdateTweetTwitterLoyaltyTaskDto
-  | UpdateValueHolderLoyaltyTaskDto
-  | UpdateVisitLinkLoyaltyTaskDto
-  | UpdateWatchVideoLoyaltyTaskDto
-  | UpdateDailyTasksDto
-  | UpdateCustomWebhookTaskDto
-  | UpdateDEXLiquidityProviderTaskDTO
-  | UploadImageUploadTaskDTO
-  | UpdateInviteTaskDTO
-  | UpdateBridgeTaskDTO;
+  | (
+      | UpdateBlockchainUserLoyaltyTaskDto
+      | UpdateCheckSpaceTwitterLoyaltyTaskDto
+      | UpdateCompletedOnboardingLoyaltyTaskDto
+      | UpdateEmailLoyaltyTaskDto
+      | UpdateFollowTwitterLoyaltyTaskDto
+      | UpdateQuizLoyaltyTaskDto
+      | UpdateJoinDiscordLoyaltyTaskDto
+      | UpdateJoinTelegramLoyaltyTaskDto
+      | UpdateMediumLoyaltyTaskDto
+      | UpdateMentionTwitterLoyaltyTaskDto
+      | UpdateNativeHolderLoyaltyTaskDto
+      | UpdateNFTLoyaltyTaskDto
+      | UpdatePartnerLoyaltyTaskDto
+      | UpdateReferralLinkLoyaltyTaskDto
+      | UpdateReTweetQuoteTwitterLoyaltyTaskDto
+      | UpdateReTweetTwitterLoyaltyTaskDto
+      | UpdateRoleDiscordLoyaltyTaskDto
+      | UpdateSignUpLoyaltyTaskDto
+      | UpdateSuggestionLoyaltyTaskDto
+      | UpdateTokenLoyaltyTaskDto
+      | UpdateTweetTwitterLoyaltyTaskDto
+      | UpdateLikeTwitterLoyaltyTaskDto
+      | UpdateCommentTwitterLoyaltyTaskDto
+      | UpdateValueHolderLoyaltyTaskDto
+      | UpdateVisitLinkLoyaltyTaskDto
+      | UpdateWatchVideoLoyaltyTaskDto
+      | UpdateDailyTasksDto
+      | UpdateCustomWebhookTaskDto
+      | UpdateDEXLiquidityProviderTaskDTO
+      | UploadImageUploadTaskDTO
+      | UpdateInviteTaskDTO
+      | UpdateBridgeTaskDTO
+    ) & { id?: number };

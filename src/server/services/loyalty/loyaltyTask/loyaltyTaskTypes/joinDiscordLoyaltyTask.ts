@@ -7,7 +7,18 @@ export const isJoinDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
 
   const usersGuilds = await discordApiService.fetchGuilds(investorId);
 
-  const isUserJoined = !!usersGuilds.find((aGuild) => aGuild.id === loyaltyTaskBody.serverId);
+  if (loyaltyTaskBody.serverId) {
+    return !!usersGuilds.find((aGuild) => aGuild.id === loyaltyTaskBody.serverId);
+  }
+
+  const metaInfo = await discordApiService.getMetaInfoByInviteLink(extractInviteIdFromLink(loyaltyTaskBody.inviteLink));
+
+  const isUserJoined = !!usersGuilds.find((aGuild) => aGuild.id === metaInfo.guild.id);
 
   return isUserJoined;
+};
+
+const extractInviteIdFromLink = (inviteLink: string) => {
+  const splinted = inviteLink.split('/');
+  return splinted[splinted.length - 1];
 };

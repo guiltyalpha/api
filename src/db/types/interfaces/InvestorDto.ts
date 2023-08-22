@@ -10,6 +10,11 @@ export class UpdateInvestorDto {
   @Expose()
   @IsString()
   @IsOptional()
+  signature?: string | null;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
   username?: string;
 }
 export class DeleteInvestorDto {

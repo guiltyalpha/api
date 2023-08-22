@@ -7,6 +7,7 @@ import { decryptData } from '../../helpers/crypto';
 import { taskProgressModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { SuggestionTaskProgressBody } from '../../../db/types/interfaces/taskProgress/suggestion.types';
+import { EmailTaskProgressBody } from '../../../db/types/interfaces/taskProgress/email.types';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   const taskProgresses = await taskProgressModel.getByConditionsWithRelations({ loyaltyProjectId: id }, [
@@ -20,6 +21,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
       username: string | null;
       wallet?: string;
       suggestionTasks: { description: string }[];
+      emailTasks: { email: string }[];
       earnedPoints: number;
       lastCompletedAt: number;
       Twitter?: string | null;
@@ -30,12 +32,21 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   for (const taskProgress of taskProgresses) {
     if (!investors[taskProgress.investorId]) {
       const suggestionTasks: { description: string }[] = [];
+      const emailTasks: { email: string }[] = [];
 
       if (taskProgress.loyaltyTask.type === LoyaltyTaskType.Suggestion) {
         const jsonBody = taskProgress.json as SuggestionTaskProgressBody;
 
         suggestionTasks.push({
           description: jsonBody.description,
+        });
+      }
+
+      if (taskProgress.loyaltyTask.type === LoyaltyTaskType.Email) {
+        const jsonBody = taskProgress.json as EmailTaskProgressBody;
+
+        emailTasks.push({
+          email: jsonBody.email,
         });
       }
 
@@ -57,6 +68,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
           ? decryptData(taskProgress.investor.walletUser?.address)
           : taskProgress.investor.walletUser?.address,
         suggestionTasks,
+        emailTasks,
         earnedPoints: taskProgress.earnedPoints,
         lastCompletedAt: taskProgress.completedAt?.getTime() || taskProgress.createdDate.getTime(),
       };
@@ -76,6 +88,15 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
           description: jsonBody.description,
         });
       }
+
+      if (taskProgress.loyaltyTask.type === LoyaltyTaskType.Email) {
+        const jsonBody = taskProgress.json as EmailTaskProgressBody;
+
+        investors[taskProgress.investorId].emailTasks.push({
+          email: jsonBody.email,
+        });
+      }
+
       if (
         investors[taskProgress.investorId].lastCompletedAt <
         (taskProgress.completedAt?.getTime() || taskProgress.createdDate.getTime())

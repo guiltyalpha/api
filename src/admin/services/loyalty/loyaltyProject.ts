@@ -8,11 +8,11 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { updateEndUnlimitedProgramDate } from './updateProgress/questUnlimitedProgress';
 import { QuestType } from '../../../db/types/interfaces/loyalty';
+import { getClaimingDates } from '../../../db/helpers/claimingDates';
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   const project = new LoyaltyProject();
-  project.projectDescription = data.projectDescription;
-  project.shortDescription = data.shortDescription;
+  project.description = data.description;
   project.socialDescription = data.socialDescription;
   project.projectName = data.projectName;
   project.linkTitle = data.linkTitle;
@@ -22,24 +22,22 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   project.visible = !!data.visible;
   project.featured = !!data.featured;
   project.preview_img = data.preview_img || null;
+
+  const claimingDates = getClaimingDates({
+    claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
+    questEndAt: project.endAt,
+  });
+
+  project.claimingStartAt = claimingDates.start;
+
+  project.claimingEndAt = claimingDates.end;
+
   if (data.sortOrder) {
     project.sortOrder = data.sortOrder;
   }
 
-  if (data.claimingStartAt) {
-    project.claimingStartAt = data.claimingStartAt;
-  }
-
   if (data.title) {
     project.title = data.title;
-  }
-
-  if (data.claimingStartAt) {
-    project.claimingStartAt = data.claimingStartAt;
-  }
-
-  if (data.claimingEndAt) {
-    project.claimingEndAt = data.claimingEndAt;
   }
 
   if (data.partnerIds.length > 0) {
@@ -106,7 +104,18 @@ export const updateLoyaltyProject = async (id: LoyaltyProject['id'], dataDto: Up
     }
   }
 
-  const updatedProject = { ...loyaltyProject, ...dataDto } as LoyaltyProject;
+  const claimingDates = getClaimingDates({
+    claimingDates: { start: dataDto.claimingStartAt, end: dataDto.claimingEndAt },
+    oldClaimingDates: { start: loyaltyProject.claimingStartAt, end: loyaltyProject.claimingEndAt },
+    questEndAt: dataDto.endAt || loyaltyProject.endAt,
+  });
+
+  const updatedProject = {
+    ...loyaltyProject,
+    ...dataDto,
+    claimingStartAt: claimingDates.start,
+    claimingEndAt: claimingDates.end,
+  } as LoyaltyProject;
 
   if (dataDto.threshold === 0) {
     updatedProject.threshold = dataDto.threshold;

@@ -27,6 +27,17 @@ const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
   return loyaltyTaskMapping(new LoyaltyTask(), createTaskDto);
 };
 
+const getTweetId = ({ tweetId, tweetLink }: { tweetId?: string; tweetLink?: string }) => {
+  if (tweetId) return tweetId;
+  if (tweetLink) {
+    const splitted = tweetLink.split('/');
+
+    return splitted[splitted.length - 1];
+  }
+
+  return '';
+};
+
 const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
     case LoyaltyTaskType.VisitLink:
@@ -68,12 +79,27 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       };
     case LoyaltyTaskType.ReTweetTwitter:
       return {
-        tweetId: data.tweetId,
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
+        description: data.description || null,
+      };
+    case LoyaltyTaskType.LikeTweetTwitter:
+      return {
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
+        description: data.description || null,
+        additionalProgram: data.additionalProgram || null,
+      };
+    case LoyaltyTaskType.CommentTweetTwitter:
+      return {
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
         description: data.description || null,
       };
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return {
-        tweetId: data.tweetId,
+        tweetId: getTweetId({ tweetId: data.tweetId, tweetLink: data.tweetLink }),
+        tweetLink: data.tweetLink,
         description: data.description || null,
         additionalProgram: data.additionalProgram || null,
       };
@@ -95,6 +121,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         roleId: data.roleId,
         roleName: data.roleName,
         description: data.description || null,
+        inviteLink: data.inviteLink,
       };
     case LoyaltyTaskType.Partner:
       return {
@@ -114,7 +141,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         onboardingTitle: data.onboardingTitle,
         onboardingDescription: data.onboardingDescription,
       };
-    case LoyaltyTaskType.WatchVideo:
+    case LoyaltyTaskType.WatchVideo: {
       return {
         description: data.description,
         videoId: data.videoId,
@@ -122,6 +149,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         onboardingDescription: data.onboardingDescription,
         isOnboardingTask: data.isOnboardingTask,
       };
+    }
     case LoyaltyTaskType.CompletedOnboarding:
       return {
         description: data.description,
@@ -216,11 +244,6 @@ export const createLoyaltyTask = async (
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
 
-  const oldTask = loyaltyProject.loyaltyTasks?.find((item) => item.type === createTaskDto.type);
-  if (oldTask) {
-    return updateLoyaltyTask(oldTask.id, createTaskDto);
-  }
-
   if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
     createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
   }
@@ -240,6 +263,9 @@ export const createLoyaltyTask = async (
   if (createTaskDto.type === LoyaltyTaskType.Invite) {
     createTaskDto.points = 0;
   }
+
+  createTaskDto.startAt = createTaskDto.startAt ? new Date(createTaskDto.startAt) : null;
+  createTaskDto.endAt = createTaskDto.endAt ? new Date(createTaskDto.endAt) : null;
 
   if (
     createTaskDto.type === LoyaltyTaskType.Invite &&
@@ -292,6 +318,27 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
 
   return loyaltyTaskModel.update(updatedLoyaltyTask);
+};
+
+export const updateAndReplaceLoyaltyTasks = async (
+  linkTitle: string,
+  dto: Array<CreateLoyaltyTaskDto | UpdateLoyaltyTaskDto>,
+) => {
+  let taskIdsToRemove: number[] = await loyaltyTaskModel
+    .getByLoyaltyLinkTitle(linkTitle)
+    .then((tasks) => tasks.map((item) => item.id));
+
+  await Promise.all(
+    dto.map(async (item) => {
+      if ((item as UpdateLoyaltyTaskDto).id) {
+        taskIdsToRemove = taskIdsToRemove.filter((id) => id !== (item as UpdateLoyaltyTaskDto).id);
+        return await updateLoyaltyTask((item as UpdateLoyaltyTaskDto).id as number, item as UpdateLoyaltyTaskDto);
+      }
+      return await createLoyaltyTask(linkTitle, item as CreateLoyaltyTaskDto);
+    }),
+  );
+  console.log('taskIdsToRemove', taskIdsToRemove);
+  await Promise.all(taskIdsToRemove.map((id) => loyaltyTaskModel.delete(id)));
 };
 
 const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {

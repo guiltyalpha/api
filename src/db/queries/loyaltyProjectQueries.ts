@@ -38,7 +38,24 @@ export const COMPILE_REWARDS = `
 `;
 
 export const GET_LOYALTY_PROJECTS = `
-    ,"resultLoyaltyProject" AS (
+	,"tasksDone" AS (
+		SELECT
+			lp."id" AS "loyaltyProjectId",
+			COUNT(1) AS "count"
+		FROM "loyalty_project" AS lp
+			LEFT JOIN "task_progress" AS tp ON tp."loyaltyProjectId" = lp."id"
+		WHERE tp."investorId" = $5
+		GROUP BY lp."id"
+	),
+	"totalTasks" AS (
+		SELECT
+			lp."id" AS "loyaltyProjectId",
+			COUNT(1) AS "count"
+		FROM "loyalty_project" AS lp
+			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId" = lp."id"
+		GROUP BY lp."id"
+	),
+    "resultLoyaltyProject" AS (
     	SELECT
     		lp."id" AS "id",
     		jsonb_agg(
@@ -53,16 +70,15 @@ export const GET_LOYALTY_PROJECTS = `
     		 CASE
     	    	WHEN lp."startAt" IS NULL OR lp."startAt" > NOW() THEN $1
     		    WHEN lp."endAt" <= NOW() THEN $2
-				WHEN $5::integer IS NULL THEN $4
-    		    WHEN EXISTS (
-    			      SELECT 1
-    	    		  FROM "task_progress"
-    			      WHERE "task_progress"."loyaltyProjectId" = lp."id"
-    	    		    AND "task_progress"."investorId" = $5
-    			    ) THEN $3
+				WHEN COALESCE(td."count", 0) = 0 THEN $4
+    		    WHEN COALESCE(td."count", 0) > 0 THEN $3
     	    	ELSE $4
     		  END
     		) AS "status",
+			jsonb_build_object(
+				'tasksDone', COALESCE(td."count", 0),
+				'totalTasks', COALESCE(tt."count", 0)
+			) AS "tasksCount",
     		lp."startAt" AS "startAt",
     		lp."endAt" AS "endAt",
     		COALESCE(lp."title", lp."projectName") AS "title",
@@ -73,7 +89,6 @@ export const GET_LOYALTY_PROJECTS = `
     		) AS "rewards",
     		lp."linkTitle" AS "linkTitle",
     		lp."projectType" AS "projectType",
-    		lp."shortDescription" AS "shortDescription",
     		lp."preview_img" AS "preview_img",
     		lp."sortOrder" AS "sortOrder",
             lp."visible" AS "visible",
@@ -82,11 +97,14 @@ export const GET_LOYALTY_PROJECTS = `
     		INNER JOIN "loyalty_project_partner_projects_partner_project" AS lppp ON lp."id"=lppp."loyaltyProjectId"
     		LEFT JOIN "partner_project" AS pp ON lppp."partnerProjectId"=pp."id"
     		LEFT JOIN "resultRewards" AS rr ON rr."loyaltyProjectId"=lp."id"
-    	GROUP BY lp."id", rr."rewards"
+			LEFT JOIN "tasksDone" AS td ON td."loyaltyProjectId"=lp."id"
+			LEFT JOIN "totalTasks" AS tt ON tt."loyaltyProjectId"=lp."id"
+    	GROUP BY lp."id", rr."rewards", td."count", tt."count"
     )
     SELECT
     	rlp."id",
     	rlp."partnerProjects",
+		rlp."tasksCount",
     	rlp."status",
     	rlp."startAt",
     	rlp."endAt",
@@ -94,7 +112,6 @@ export const GET_LOYALTY_PROJECTS = `
     	rlp."rewards",
     	rlp."linkTitle",
     	rlp."projectType",
-    	rlp."shortDescription",
     	rlp."preview_img"
     FROM "resultLoyaltyProject" AS rlp
 `;
@@ -129,7 +146,6 @@ export const GET_LOYALTY_PROJECTS_COUNT = `
 			COALESCE(lp."title", lp."projectName") AS "title",
 			lp."linkTitle" AS "linkTitle",
 			lp."projectType" AS "projectType",
-			lp."shortDescription" AS "shortDescription",
 			lp."preview_img" AS "preview_img",
 			lp."sortOrder" AS "sortOrder",
 			lp."visible" AS "visible",
@@ -328,6 +344,7 @@ export const GET_LOYALTY_PROJECT = `
         		lt."endAt" AT TIME ZONE 'UTC'   AS "endAt",
 				lt."type" AS "type",
 				lt."sortOrder" AS "sortOrder",
+				lt."required" AS "required",
 				COALESCE((lt."body" -> 'isOnboardingTask')::boolean, FALSE) AS "isOnboardingTask",
 				(
 					CASE
@@ -339,14 +356,19 @@ export const GET_LOYALTY_PROJECT = `
 											CASE
 												WHEN (jsonb_array_length(tp."json") > 0) THEN
 													jsonb_build_object(
-														'answer', (tp."json" -> -1 ->> 'answer')::varchar,
+														'answers', tp."json",
 														'completedAt', tp."completedAt",
-														'description', lt."body" ->> 'description'
+														'description', lt."body" ->> 'description',
+														'maxAnswers', (lt."body" ->> 'maxAnswers')::int
 													)
 												ELSE jsonb_build_object('description', lt."body" ->> 'description')
 											END
 										)
-									ELSE jsonb_build_object('description', lt."body" ->> 'description')
+									ELSE jsonb_build_object(
+											'description', lt."body" ->> 'description',
+                      'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
+                      'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)
+										)
 								END
 							)
 						WHEN (lt."type" = $6) THEN
@@ -417,7 +439,7 @@ export const GET_LOYALTY_PROJECT = `
 									)
 								END
 							)
-						WHEN (lt."type" = $10) THEN
+						WHEN (lt."type" = $10 OR lt."type" = $28 OR lt."type" = $29) THEN
 							(
 								CASE
 									WHEN (tp IS NULL) THEN
@@ -634,6 +656,7 @@ export const GET_LOYALTY_PROJECT = `
 								'endAt', td."endAt",
 								'type', td."type",
 								'sortOrder', td."sortOrder",
+								'required', td."required",
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
 								'status', td."status"
@@ -718,8 +741,7 @@ export const GET_LOYALTY_PROJECT = `
 		   		) AS "rewards",
 		   		lp."linkTitle" AS "linkTitle",
 		   		lp."projectType" AS "projectType",
-				lp."projectDescription" AS "projectDescription",
-		   		lp."shortDescription" AS "shortDescription",
+				lp."description" AS "description",
 				lp."socialDescription" AS "socialDescription",
 		   		lp."preview_img" AS "preview_img",
 		   		lp."sortOrder" AS "sortOrder",
@@ -748,8 +770,7 @@ export const GET_LOYALTY_PROJECT = `
 		   	rlp."endAt",
 			rlp."claimingStartAt",
 		   	rlp."claimingEndAt",
-		   	rlp."projectDescription",
-		   	rlp."shortDescription",
+		   	rlp."description",
 		   	rlp."socialDescription",
 		   	rlp."loyaltyTasks",
 			rlp."preview_img",
@@ -867,12 +888,12 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	        lzod."body" AS "onboardingDescription"
 		FROM "loyalty_project" AS lp
 			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
-			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$28
-	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$28
-	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$28
-	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$28
-	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$28
-	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$28
+			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$29
+	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$29
+	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$29
+	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$29
+	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$29
+	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$29
 		WHERE lp."linkTitle"=$1
 	),
 	"tasksData" AS (
@@ -885,6 +906,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
       		lt."endAt" AT TIME ZONE 'UTC'   AS "endAt",
 			lt."type" AS "type",
 			lt."sortOrder" AS "sortOrder",
+			lt."required" AS "required",
 			COALESCE((lt."body" -> 'isOnboardingTask')::boolean, FALSE) AS "isOnboardingTask",
 			(
 				CASE
@@ -896,14 +918,19 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 										CASE
 											WHEN (jsonb_array_length(tp."json") > 0) THEN
 												jsonb_build_object(
-													'answer', (tp."json" -> -1 ->> 'answer')::varchar,
+													'answers', tp."json",
 													'completedAt', tp."completedAt",
-													'description', COALESCE(ltd."description", lt."body" ->> 'description')
+													'description', COALESCE(ltd."description", lt."body" ->> 'description'),
+													'maxAnswers', (lt."body" ->> 'maxAnswers')::int
 												)
 											ELSE jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
 										END
 									)
-								ELSE jsonb_build_object('description', COALESCE(ltd."description", lt."body" ->> 'description'))
+								ELSE jsonb_build_object(
+										'description', COALESCE(ltd."description", lt."body" ->> 'description'),
+                    'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
+                    'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)
+									)
 							END
 						)
 					WHEN (lt."type" = $6) THEN
@@ -974,7 +1001,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								)
 							END
 						)
-					WHEN (lt."type" = $10) THEN
+					WHEN (lt."type" = $10 OR lt."type" = $28 OR lt."type" = $29) THEN
 						(
 							CASE
 								WHEN (tp IS NULL) THEN
@@ -1233,6 +1260,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								'endAt', td."endAt",
 								'type', td."type",
 								'sortOrder', td."sortOrder",
+								'required', td."required",
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
 								'status', td."status"
@@ -1316,8 +1344,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	   		) AS "rewards",
 	   		lp."linkTitle" AS "linkTitle",
 	   		lp."projectType" AS "projectType",
-			lp."projectDescription" AS "projectDescription",
-	   		lp."shortDescription" AS "shortDescription",
+			lp."description" AS "description",
 			lp."socialDescription" AS "socialDescription",
 	   		lp."preview_img" AS "preview_img",
 	   		lp."sortOrder" AS "sortOrder",
@@ -1344,8 +1371,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	   	rlp."endAt",
 		rlp."claimingStartAt",
 	   	rlp."claimingEndAt",
-	   	rlp."projectDescription",
-	   	rlp."shortDescription",
+	   	rlp."description",
 	   	rlp."socialDescription",
 	   	rlp."loyaltyTasks",
 		rlp."preview_img",

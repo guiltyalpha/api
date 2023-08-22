@@ -336,6 +336,74 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   ARBISCAN_API_KEY!: string;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  INVITE_TASK_LIMIT!: number;
+
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  ADMIN_TASK_LIMIT!: number;
+
+  //ETHERSCAN
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X1_SCAN: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X1_SCAN_API_KEY: string;
+
+  // POLYGONSCAN
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X89_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X89_SCAN_API_KEY: string;
+
+  // BSCSCAN
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X38_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X38_SCAN_API_KEY: string;
+  //AVASCAN
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA86A_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA86A_SCAN_API_KEY: string;
+  // ARBITRUM;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA4B1_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA4B1_SCAN_API_KEY: string;
+  //OPTIMISM;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA_SCAN_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {

@@ -16,6 +16,11 @@ import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskPro
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { scoringTask } from '../questProgress/scoringTask';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { isJoinTelegramLoyaltyTask } from './loyaltyTaskTypes/joinTelegramLoyaltyTask';
+import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+import { Logger } from '../../../helpers';
+import { isJoinDiscordLoyaltyTask } from './loyaltyTaskTypes/joinDiscordLoyaltyTask';
+const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
 
@@ -231,4 +236,32 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
   }
 
   return selectedSubTask;
+};
+
+export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
+  const taskProgresses: TaskProgress[] = await taskProgressModel.findAll();
+
+  for (const taskProgress of taskProgresses) {
+    const currDate = new Date();
+    const endAtDate = new Date(taskProgress.loyaltyProject.endAt);
+    const diffInMillis = Math.abs(endAtDate.getTime() - currDate.getTime());
+
+    if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinTelegram) {
+      const status = await isJoinTelegramLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
+      if (!status) {
+        taskProgress.earnedPoints = 0;
+        taskProgressModel.save([taskProgress]);
+        dataDogLogger.info(`cronjob-telegram-points-set-to-0 taskProgress: ${taskProgress.id}`);
+      }
+    }
+
+    if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinDiscord) {
+      const status = await isJoinDiscordLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
+      if (!status) {
+        taskProgress.earnedPoints = 0;
+        taskProgressModel.save([taskProgress]);
+        dataDogLogger.info(`cronjob-discord-points-set-to-0 taskProgress: ${taskProgress.id}`);
+      }
+    }
+  }
 };

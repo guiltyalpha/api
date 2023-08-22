@@ -95,6 +95,8 @@ class LoyaltyProjectModel {
             LoyaltyProjectStatuses.Participating,
             LoyaltyProjectStatuses.Active,
             LoyaltyTaskType.CustomWebhook,
+            LoyaltyTaskType.LikeTweetTwitter,
+            LoyaltyTaskType.CommentTweetTwitter,
           ]
         : [
             linkTitle,
@@ -124,6 +126,8 @@ class LoyaltyProjectModel {
             LoyaltyProjectStatuses.Participating,
             LoyaltyProjectStatuses.Active,
             LoyaltyTaskType.CustomWebhook,
+            LoyaltyTaskType.LikeTweetTwitter,
+            LoyaltyTaskType.CommentTweetTwitter,
             language,
           ];
 

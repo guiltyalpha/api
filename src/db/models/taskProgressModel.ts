@@ -406,7 +406,13 @@ export class TaskProgressModel {
     conditions?: string | ObjectLiteral | FindConditions<TaskProgress> | FindConditions<TaskProgress>[],
     relations?: string[],
   ) {
-    return getRepository(TaskProgress).find({ where: conditions, relations });
+    return getRepository(TaskProgress).find({
+      where: conditions,
+      relations,
+      order: {
+        loyaltyTaskId: 'ASC',
+      },
+    });
   }
 
   getByInvestor(investorId): Promise<TaskProgress[] | undefined> {
@@ -437,6 +443,16 @@ export class TaskProgressModel {
 
   findById(id: number) {
     return getRepository(TaskProgress).findOne(id);
+  }
+
+  async findAll() {
+    const taskProgresses = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyProject', 'loyaltyProject')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .getMany();
+
+    return taskProgresses;
   }
 
   save(progresses: TaskProgress[]) {
