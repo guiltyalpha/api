@@ -3,8 +3,8 @@ import { CreateAdvertisementDto, UpdateAdvertisementDto } from '../../../db/type
 import { createAdvertisement, deleteAdvertisement, updateAdvertisement } from '../../services/advertisement';
 // @Tags('advertisement')
 @Route('admin/advertisement')
-// @Tags('advertisement')
-// @Security('jwt')
+@Tags('advertisement')
+@Security('jwt')
 export class AdvertisementsController extends Controller {
   /**
    * Create new Advertisement

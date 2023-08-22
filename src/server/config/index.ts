@@ -407,11 +407,11 @@ export const getConfig = (): ConfigDto => {
     excludeExtraneousValues: true,
   });
 
-  // validate(config, { validationError: { target: false, value: false } }).then((validationErrors) => {
-  //   if (validationErrors.length) {
-  //     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, JSON.stringify(validationErrors));
-  //   }
-  // });
+  validate(config, { validationError: { target: false, value: false } }).then((validationErrors) => {
+    if (validationErrors.length) {
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, JSON.stringify(validationErrors));
+    }
+  });
 
   return config;
 };
