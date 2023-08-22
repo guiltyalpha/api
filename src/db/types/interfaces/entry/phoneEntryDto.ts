@@ -22,10 +22,6 @@ export class PhoneRegistrationDto {
 
   @Expose()
   @IsString()
-  referralCode!: string;
-
-  @Expose()
-  @IsString()
   @IsOptional()
   reCaptchaToken?: string;
 }
