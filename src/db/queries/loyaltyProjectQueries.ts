@@ -408,7 +408,7 @@ export const GET_LOYALTY_PROJECT = `
 									)
 								END
 							)
-						WHEN (lt."type" = $9 OR lt."type" = $28 OR lt."type" = $29) THEN
+						WHEN (lt."type" = $9) THEN
 							(
 								CASE
 									WHEN (tp IS NULL) THEN
@@ -438,7 +438,7 @@ export const GET_LOYALTY_PROJECT = `
 									)
 								END
 							)
-						WHEN (lt."type" = $10) THEN
+						WHEN (lt."type" = $10 OR lt."type" = $28 OR lt."type" = $29) THEN
 							(
 								CASE
 									WHEN (tp IS NULL) THEN
@@ -969,7 +969,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								)
 							END
 						)
-					WHEN (lt."type" = $9 OR lt."type" = $28 OR lt."type" = $29) THEN
+					WHEN (lt."type" = $9) THEN
 						(
 							CASE
 								WHEN (tp IS NULL) THEN
@@ -999,7 +999,7 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 								)
 							END
 						)
-					WHEN (lt."type" = $10) THEN
+					WHEN (lt."type" = $10 OR lt."type" = $28 OR lt."type" = $29) THEN
 						(
 							CASE
 								WHEN (tp IS NULL) THEN
