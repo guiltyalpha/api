@@ -366,7 +366,8 @@ export const GET_LOYALTY_PROJECT = `
 										)
 									ELSE jsonb_build_object(
 											'description', lt."body" ->> 'description',
-											'maxAnswers', (lt."body" ->> 'maxAnswers')::int
+                      'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
+                      'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)
 										)
 								END
 							)
@@ -927,7 +928,8 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 									)
 								ELSE jsonb_build_object(
 										'description', COALESCE(ltd."description", lt."body" ->> 'description'),
-										'maxAnswers', (lt."body" ->> 'maxAnswers')::int
+                    'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
+                    'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)
 									)
 							END
 						)
