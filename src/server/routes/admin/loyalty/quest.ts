@@ -45,6 +45,18 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
   }
 });
 
+quest.get('/admin/loyalty/quest/getAdminTasksLimit', authMiddleware, async (req, res, next) => {
+  try {
+    const config = getConfig();
+    dataDogLogger.info(req, { response: config.ADMIN_TASK_LIMIT });
+    res.send({
+      limit: config.ADMIN_TASK_LIMIT,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 quest.put(
   '/admin/loyalty/quest/preview-image',
   authMiddleware,
