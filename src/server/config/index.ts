@@ -342,6 +342,11 @@ class ConfigDto {
   @IsNotEmpty()
   INVITE_TASK_LIMIT!: number;
 
+  @Expose()
+  @IsInt()
+  @IsNotEmpty()
+  ADMIN_TASK_LIMIT!: number;
+
   //ETHERSCAN
   @Expose()
   @IsString()
