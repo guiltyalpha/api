@@ -161,6 +161,7 @@ export class CreateRoleDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   roleId!: string;
   roleName!: string;
   description!: string;
+  inviteLink?: string;
 }
 
 export class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
@@ -173,6 +174,7 @@ export class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   roleId?: string;
   roleName?: string;
   description?: string;
+  inviteLink?: string;
 }
 // RoleDiscord --------- END
 
