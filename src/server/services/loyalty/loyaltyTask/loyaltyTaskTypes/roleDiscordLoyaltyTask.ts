@@ -11,8 +11,15 @@ export const isRoleDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
     return isUserHasRole;
   }
 
-  const getMetaInfoByInviteLink = await discordApiService.getMetaInfoByInviteLink(loyaltyTaskBody.inviteLink as string);
+  const getMetaInfoByInviteLink = await discordApiService.getMetaInfoByInviteLink(
+    extractInviteIdFromLink(loyaltyTaskBody.inviteLink as string),
+  );
   const guildRoles = await discordApiService.fetchGuildRoles(investorId, getMetaInfoByInviteLink.guild_id);
   const isUserHasRole = !!guildRoles.find((aRoleId) => aRoleId === loyaltyTaskBody.roleId);
   return isUserHasRole;
+};
+
+const extractInviteIdFromLink = (inviteLink: string) => {
+  const splinted = inviteLink.split('/');
+  return splinted[splinted.length - 1];
 };
