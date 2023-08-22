@@ -40,6 +40,7 @@ import { TaskProgress } from './TaskProgress';
 import { WalletUser } from './WalletUser';
 import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 import { LoyaltyReward } from './LoyaltyReward';
+import { Advertisement } from './Advertisement';
 
 export const entities = [
   AuthToken,
@@ -84,6 +85,7 @@ export const entities = [
   WalletUser,
   LuckyDrawProgress,
   LoyaltyReward,
+  Advertisement,
 ];
 
 export {
@@ -128,4 +130,5 @@ export {
   WalletUser,
   LuckyDrawProgress,
   LoyaltyReward,
+  Advertisement,
 };
