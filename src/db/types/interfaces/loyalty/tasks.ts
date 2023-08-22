@@ -78,6 +78,7 @@ export interface RoleDiscordLoyaltyTaskBody {
   roleId: string;
   roleName: string;
   description: string | null;
+  inviteLink?: string;
 }
 
 export interface PartnerLoyaltyTaskBody {

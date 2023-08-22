@@ -121,6 +121,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         roleId: data.roleId,
         roleName: data.roleName,
         description: data.description || null,
+        inviteLink: data.inviteLink,
       };
     case LoyaltyTaskType.Partner:
       return {
@@ -141,13 +142,9 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         onboardingDescription: data.onboardingDescription,
       };
     case LoyaltyTaskType.WatchVideo: {
-      const extractVideoId = () => {
-        const splinted = data.videoId.split('/');
-        return splinted[splinted.length - 1];
-      };
       return {
         description: data.description,
-        videoId: extractVideoId() || data.videoId,
+        videoId: data.videoId,
         onboardingTitle: data.onboardingTitle,
         onboardingDescription: data.onboardingDescription,
         isOnboardingTask: data.isOnboardingTask,

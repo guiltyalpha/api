@@ -5,7 +5,14 @@ import { discordApiService } from '../../../apis/discordApiService';
 export const isRoleDiscordLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as RoleDiscordLoyaltyTaskBody;
 
-  const guildRoles = await discordApiService.fetchGuildRoles(investorId, loyaltyTaskBody.serverId);
+  if (loyaltyTaskBody.serverId) {
+    const guildRoles = await discordApiService.fetchGuildRoles(investorId, loyaltyTaskBody.serverId);
+    const isUserHasRole = !!guildRoles.find((aRoleId) => aRoleId === loyaltyTaskBody.roleId);
+    return isUserHasRole;
+  }
+
+  const getMetaInfoByInviteLink = await discordApiService.getMetaInfoByInviteLink(loyaltyTaskBody.inviteLink as string);
+  const guildRoles = await discordApiService.fetchGuildRoles(investorId, getMetaInfoByInviteLink.guild_id);
   const isUserHasRole = !!guildRoles.find((aRoleId) => aRoleId === loyaltyTaskBody.roleId);
   return isUserHasRole;
 };
