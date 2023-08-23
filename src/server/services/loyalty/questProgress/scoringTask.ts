@@ -19,6 +19,8 @@ import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+import { getNFTCount, getNativeTokenBalance, getTokenBalanceOfWallet, getTransactionCount } from '../../blockchainScanerApis';
+import { constants } from '../../../config/constants';
 
 export const scoringTask = async (
   investorId: number,
@@ -153,13 +155,28 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
 
 const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-
-  const amount = await blockchainService.getTokenBalanceOfWallet({
-    chainId: (loyaltyTask.body as TokenTaskBody).chainId,
-    wallet: wallet?.address as string,
-    tokenAddress: (loyaltyTask.body as TokenTaskBody).address,
-    isNft: loyaltyTask.type === LoyaltyTaskType.NFT,
-  });
+  let amount: number | undefined = 0;
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as TokenTaskBody).chainId)) {
+    amount =
+      loyaltyTask.type === LoyaltyTaskType.NFT
+        ? await getNFTCount(
+            (loyaltyTask.body as TokenTaskBody).address,
+            wallet!.address,
+            (loyaltyTask.body as TokenTaskBody).chainId,
+          )
+        : await getTokenBalanceOfWallet(
+            (loyaltyTask.body as TokenTaskBody).address,
+            wallet!.address,
+            (loyaltyTask.body as TokenTaskBody).chainId,
+          );
+  } else {
+    amount = await blockchainService.getTokenBalanceOfWallet({
+      chainId: (loyaltyTask.body as TokenTaskBody).chainId,
+      wallet: wallet?.address as string,
+      tokenAddress: (loyaltyTask.body as TokenTaskBody).address,
+      isNft: loyaltyTask.type === LoyaltyTaskType.NFT,
+    });
+  }
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
@@ -178,10 +195,15 @@ const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: Loyalty
 
 const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-  const amount = await blockchainService.getTransactionCount({
-    chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
-    wallet: wallet?.address as string,
-  });
+  let amount: number | undefined = 0;
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as BlockchainUserTaskBody).chainId)) {
+    amount = await getTransactionCount(wallet?.address as string, (loyaltyTask.body as BlockchainUserTaskBody).chainId);
+  } else {
+    amount = await blockchainService.getTransactionCount({
+      chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
+      wallet: wallet?.address as string,
+    });
+  }
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
@@ -222,10 +244,15 @@ const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyT
 
 const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-  const amount = await blockchainService.getCoinsOfWallet({
-    chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
-    wallet: wallet?.address as string,
-  });
+  let amount: number | undefined = 0;
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as NativeHolderTaskBody).chainId)) {
+    amount = await getNativeTokenBalance(wallet!.address, (loyaltyTask.body as NativeHolderTaskBody).chainId);
+  } else {
+    amount = await blockchainService.getCoinsOfWallet({
+      chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
+      wallet: wallet?.address as string,
+    });
+  }
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;

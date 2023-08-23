@@ -2,18 +2,27 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { blockchainService } from '../../../blockchain.service';
 import { TokenTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
+import { constants } from '../../../../config/constants';
+import { getNFTCount, getTokenBalanceOfWallet } from '../../../blockchainScanerApis';
 
 export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, isNft?: boolean) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody;
+  let tokenBalance: number | undefined = 0;
 
-  const tokenBalance = await blockchainService.getTokenBalanceOfWallet({
-    wallet,
-    chainId: loyaltyTaskBody.chainId,
-    isNft,
-    tokenAddress: loyaltyTaskBody.address,
-  });
+  if (Object.keys(constants.blockchain).includes(loyaltyTaskBody.chainId)) {
+    tokenBalance = isNft
+      ? await getNFTCount(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId)
+      : await getTokenBalanceOfWallet(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId);
+  } else {
+    tokenBalance = await blockchainService.getTokenBalanceOfWallet({
+      wallet,
+      chainId: loyaltyTaskBody.chainId,
+      isNft,
+      tokenAddress: loyaltyTaskBody.address,
+    });
+  }
 
-  if (!(tokenBalance >= loyaltyTaskBody.minTokenAmount))
+  if (tokenBalance && !(tokenBalance >= loyaltyTaskBody.minTokenAmount))
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
       `Not enough tokens balance. Your wallet: ${wallet}, your balance: ${tokenBalance}, minimal amount: ${loyaltyTaskBody.minTokenAmount}`,

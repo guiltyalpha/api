@@ -2,7 +2,6 @@ import axios from 'axios';
 import Web3 from 'web3';
 const web3 = new Web3();
 
-import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
@@ -51,7 +50,6 @@ export const getNativeTokenBalance = async (walletAddress, chainId) => {
   try {
     const response = await axios.get(url);
     if (response.data.status === '1') {
-      // Convert the balance from Wei to Ether
       const balanceInEther = web3.utils.fromWei(response.data.result, 'ether');
       return Number(balanceInEther);
     } else {
@@ -66,10 +64,8 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   const { scanLink, apiKey } = network;
-  // Fetch Contract ABI
   const abi = await getContractABI(tokenContractAddress, chainId);
 
-  // Find the "balanceOf" function from the ABI
   const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
 
   if (!balanceOfFunction) {
@@ -77,18 +73,15 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
     return;
   }
 
-  // Create the data payload for the balanceOf function call
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [walletAddress]);
 
-  // Query the smart contract
   const url = `${scanLink}/api?module=proxy&action=eth_call&to=${tokenContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
     if (response.data.result) {
-      // Decode the result to get the token balance
       const tokenBalance = BigInt(web3.eth.abi.decodeParameter('uint256', response.data.result).toString());
-      const divisor = 10n ** 18n; // 10 to the power of 18 as a BigInt
+      const divisor = 10n ** 18n;
       return Number(tokenBalance / divisor);
     } else {
       console.error('Error fetching token balance:', response.data.message);
@@ -102,10 +95,8 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => 
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   const { scanLink, apiKey } = network;
-  // Fetch Contract ABI
-  const abi = await getContractABI(nftContractAddress, chainId); // Make sure getContractABI can accept an address parameter
+  const abi = await getContractABI(nftContractAddress, chainId);
 
-  // Find the "balanceOf" function from the ABI
   const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
 
   if (!balanceOfFunction) {
@@ -113,16 +104,13 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => 
     return;
   }
 
-  // Create the data payload for the balanceOf function call
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [ownerAddress]);
 
-  // Query the smart contract
   const url = `${scanLink}/api?module=proxy&action=eth_call&to=${nftContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
     if (response.data.result) {
-      // Decode the result to get the count of NFTs
       const nftCount = BigInt(web3.eth.abi.decodeParameter('uint256', response.data.result).toString());
       const divisor = 10n ** 18n;
       return Number(nftCount / divisor);

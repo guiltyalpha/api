@@ -3,7 +3,7 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { blockchainService } from '../../../blockchain.service';
 import { BlockchainUserTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
-import { getTransactionCount } from '../../../blockchainScanerApis/etherScan';
+import { getTransactionCount } from '../../../blockchainScanerApis';
 import { constants } from '../../../../config/constants';
 
 export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
