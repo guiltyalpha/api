@@ -333,11 +333,6 @@ class ConfigDto {
   SCRAPERAPI_KEY!: string;
 
   @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ARBISCAN_API_KEY!: string;
-
-  @Expose()
   @IsInt()
   @IsNotEmpty()
   INVITE_TASK_LIMIT!: number;
