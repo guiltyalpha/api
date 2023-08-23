@@ -1,6 +1,8 @@
+import { logger } from './logger';
 import axios from 'axios';
 import { getConfig } from '../config';
 
+const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN } = getConfig();
 
 class TwitterApiService {
