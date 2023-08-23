@@ -23,7 +23,7 @@ import {
   LoyaltyTaskType,
   QuestType,
 } from '../types/interfaces/loyalty';
-import { GET_LOYALTY_PROJECT, GET_LOYALTY_PROJECT_LOCALIZED } from '../queries/loyaltyProjectQueries';
+import { getLoyaltyProjectLocalizedQuery, getLoyaltyProjectQuery } from '../queries/loyaltyProjectQueries';
 
 class LoyaltyProjectModel {
   getCompleted() {
@@ -60,10 +60,12 @@ class LoyaltyProjectModel {
     linkTitle,
     investorId,
     language,
+    isOwner,
   }: {
     linkTitle: string;
     investorId?: number;
     language?: string;
+    isOwner: boolean;
   }) {
     const params =
       !language || language === 'en'
@@ -131,7 +133,10 @@ class LoyaltyProjectModel {
             language,
           ];
 
-    const query = !language || language === 'en' ? GET_LOYALTY_PROJECT : GET_LOYALTY_PROJECT_LOCALIZED;
+    const query =
+      !language || language === 'en'
+        ? getLoyaltyProjectQuery({ isOwner })
+        : getLoyaltyProjectLocalizedQuery({ isOwner });
 
     const manager = getManager();
     const [loyaltyProject] = await manager.query(query, params);
