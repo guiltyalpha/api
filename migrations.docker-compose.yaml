@@ -7,5 +7,3 @@ services:
       dockerfile: ./migrations.dockerfile
     env_file:
       - .env
-    ports:
-      - '3040:3040'
