@@ -1,2 +1,0 @@
-bucket = "terraform-cnlp"
-
