@@ -39,9 +39,6 @@ import { verifyAccessToken } from '../services/entry/jwt';
 import { isExcludedToValidateRoutePath } from '../services/serverRouter.service';
 import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
-import { schedule } from 'node-cron';
-import { checkIsCompletedOrResetTelegramTasks } from '../services/loyalty/loyaltyTask/loyaltyTaskTypes/joinTelegramLoyaltyTask';
-import { checkIsCompletedOrResetDiscordTasks } from '../services/loyalty/loyaltyTask/loyaltyTaskTypes/joinDiscordLoyaltyTask';
 const session = createNamespace('cls-session');
 
 const dataDogLogger = new Logger();
@@ -107,15 +104,6 @@ router.get('/:redirect', async (req, res, next) => {
     }
   } catch (err) {
     next(err);
-  }
-});
-
-schedule('*/1 * * * *', async () => {
-  try {
-    await checkIsCompletedOrResetDiscordTasks();
-    await checkIsCompletedOrResetTelegramTasks();
-  } catch (e) {
-    throw Error('Error while running cron');
   }
 });
 

@@ -445,16 +445,6 @@ export class TaskProgressModel {
     return getRepository(TaskProgress).findOne(id);
   }
 
-  async findAll() {
-    const taskProgresses = await getRepository(TaskProgress)
-      .createQueryBuilder('taskProgress')
-      .leftJoinAndSelect('taskProgress.loyaltyProject', 'loyaltyProject')
-      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
-      .getMany();
-
-    return taskProgresses;
-  }
-
   save(progresses: TaskProgress[]) {
     return getRepository(TaskProgress).save(progresses);
   }
