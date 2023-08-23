@@ -17,6 +17,8 @@ import { googleUserModel } from '../../../db/models/googleUserModel';
 import { validateReferralCode } from '../referral/referralProfile';
 import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
+import { Logger } from '../../helpers';
+const dataDogLogger = new Logger();
 
 const { FRONTEND_DOMAIN } = getConfig();
 
@@ -49,10 +51,9 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
   const isValidInviteCode = await taskProgressModel.getByInviteCode(emailEntryDto.referralCode);
-  if (emailEntryDto.referralCode) {
-    if (!isValidReferralCode && !isValidInviteCode) {
-      throw new BadRequestError(BadRequestErrorKeys.WrongReferrerCode);
-    }
+
+  if (emailEntryDto.referralCode && !isValidReferralCode && !isValidInviteCode) {
+    dataDogLogger.warn(`Wrong referral code`, emailEntryDto);
   }
 
   const emailSignToken = signEmailToken(emailUser.id);
