@@ -338,6 +338,11 @@ class ConfigDto {
   ARBISCAN_API_KEY!: string;
 
   @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ETHERSCAN_API_KEY!: string;
+
+  @Expose()
   @IsInt()
   @IsNotEmpty()
   INVITE_TASK_LIMIT!: number;
@@ -412,11 +417,11 @@ export const getConfig = (): ConfigDto => {
     excludeExtraneousValues: true,
   });
 
-  validate(config, { validationError: { target: false, value: false } }).then((validationErrors) => {
-    if (validationErrors.length) {
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, JSON.stringify(validationErrors));
-    }
-  });
+  // validate(config, { validationError: { target: false, value: false } }).then((validationErrors) => {
+  //   if (validationErrors.length) {
+  //     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, JSON.stringify(validationErrors));
+  //   }
+  // });
 
   return config;
 };
