@@ -1178,6 +1178,7 @@
 					"reTweetTwitter",
 					"reTweetQuoteTwitter",
 					"likeTweetTwitter",
+					"commentTweetTwitter",
 					"checkSpaceTwitter",
 					"joinDiscord",
 					"roleDiscord",
@@ -1355,6 +1356,9 @@
 					"tweetId": {
 						"type": "string"
 					},
+					"tweetLink": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string",
 						"nullable": true
@@ -1370,6 +1374,9 @@
 			"ReTweetQuoteTwitterLoyaltyTaskBody": {
 				"properties": {
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -1396,6 +1403,9 @@
 			"LikeTwitterLoyaltyTaskBody": {
 				"properties": {
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -1467,6 +1477,9 @@
 					"description": {
 						"type": "string",
 						"nullable": true
+					},
+					"serverId": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -1490,6 +1503,9 @@
 					"description": {
 						"type": "string",
 						"nullable": true
+					},
+					"inviteLink": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -5153,6 +5169,9 @@
 					"tweetId": {
 						"type": "string"
 					},
+					"tweetLink": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -5219,6 +5238,9 @@
 					"tweetId": {
 						"type": "string"
 					},
+					"tweetLink": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -5229,6 +5251,61 @@
 							}
 						],
 						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"tweetId",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateCommentTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -5283,6 +5360,9 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -5351,6 +5431,9 @@
 						"type": "string"
 					},
 					"description": {
+						"type": "string"
+					},
+					"inviteLink": {
 						"type": "string"
 					}
 				},
@@ -6218,6 +6301,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateLikeTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateCommentTwitterLoyaltyTaskDto"
 					},
 					{
 						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
@@ -7280,6 +7366,9 @@
 					"tweetId": {
 						"type": "string"
 					},
+					"tweetLink": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -7327,6 +7416,9 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -7378,6 +7470,9 @@
 						"type": "string"
 					},
 					"description": {
+						"type": "string"
+					},
+					"inviteLink": {
 						"type": "string"
 					}
 				},
@@ -7603,6 +7698,9 @@
 					"tweetId": {
 						"type": "string"
 					},
+					"tweetLink": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -7613,6 +7711,50 @@
 							}
 						],
 						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateCommentTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -8167,6 +8309,9 @@
 							},
 							{
 								"$ref": "#/components/schemas/UpdateLikeTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCommentTwitterLoyaltyTaskDto"
 							},
 							{
 								"$ref": "#/components/schemas/UpdateValueHolderLoyaltyTaskDto"
@@ -11556,6 +11701,9 @@
 													"description": {
 														"type": "string"
 													},
+													"tweetLink": {
+														"type": "string"
+													},
 													"tweetId": {
 														"type": "string"
 													}
@@ -11600,6 +11748,9 @@
 														"$ref": "#/components/schemas/AdditionalProgram"
 													},
 													"description": {
+														"type": "string"
+													},
+													"tweetLink": {
 														"type": "string"
 													},
 													"tweetId": {
@@ -11725,6 +11876,9 @@
 														"type": "number",
 														"format": "double"
 													},
+													"serverId": {
+														"type": "string"
+													},
 													"description": {
 														"type": "string"
 													},
@@ -11767,6 +11921,9 @@
 													"id": {
 														"type": "number",
 														"format": "double"
+													},
+													"inviteLink": {
+														"type": "string"
 													},
 													"description": {
 														"type": "string"
@@ -12969,6 +13126,9 @@
 												"description": {
 													"type": "string"
 												},
+												"tweetLink": {
+													"type": "string"
+												},
 												"tweetId": {
 													"type": "string"
 												}
@@ -13013,6 +13173,9 @@
 													"$ref": "#/components/schemas/AdditionalProgram"
 												},
 												"description": {
+													"type": "string"
+												},
+												"tweetLink": {
 													"type": "string"
 												},
 												"tweetId": {
@@ -13138,6 +13301,9 @@
 													"type": "number",
 													"format": "double"
 												},
+												"serverId": {
+													"type": "string"
+												},
 												"description": {
 													"type": "string"
 												},
@@ -13180,6 +13346,9 @@
 												"id": {
 													"type": "number",
 													"format": "double"
+												},
+												"inviteLink": {
+													"type": "string"
 												},
 												"description": {
 													"type": "string"
