@@ -1,26 +1,13 @@
-import { Candidate } from './Candidate';
-import { Project } from './Project';
 import { EmailSubscription } from './EmailSubscription';
-import { HeroSection } from './HeroSection';
-import { DeployHistory } from './DeployHistory';
-import { Sale } from './Sale';
 import { Investor } from './Investor';
-import { Participation } from './Participation';
-import { Network } from './Network';
-import { SocialTask } from './SocialTask';
 import { ShortLink } from './ShortLink';
-import { AuthToken } from './AuthToken';
 import { Partner } from './Partner';
-import { Event } from './Event';
 import { LoyaltyEvent } from './LoyaltyEvent';
 import { LoyaltyProject } from './LoyaltyProject';
-import { BrowserData } from './BrowserData';
-import { PersonalData } from './PersonalData';
 import { LoyaltyTask } from './LoyaltyTask';
 import { TwitterUser } from './TwitterUser';
 import { DiscordUser } from './DiscordUser';
 import { TelegramUser } from './TelegramUser';
-import { BotometerRequests } from './BotometerRequests';
 import { Localization } from './Localization';
 import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
@@ -42,27 +29,14 @@ import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 import { LoyaltyReward } from './LoyaltyReward';
 
 export const entities = [
-  AuthToken,
-  BotometerRequests,
-  Project,
   EmailSubscription,
-  HeroSection,
-  DeployHistory,
-  Sale,
   Investor,
-  Participation,
-  Network,
-  SocialTask,
-  Candidate,
   ShortLink,
   Partner,
-  Event,
   LoyaltyEvent,
   LoyaltyProject,
   LoyaltyTask,
   Localization,
-  BrowserData,
-  PersonalData,
   TwitterUser,
   TwitterToken,
   DiscordUser,
@@ -87,30 +61,18 @@ export const entities = [
 ];
 
 export {
-  AuthToken,
-  Project,
   EmailSubscription,
-  HeroSection,
-  DeployHistory,
-  Sale,
   Investor,
-  Participation,
-  Network,
-  SocialTask,
-  Candidate,
   ShortLink,
   Partner,
   LoyaltyEvent,
   LoyaltyProject,
   LoyaltyTask,
   Localization,
-  BrowserData,
-  PersonalData,
   TwitterUser,
   TwitterToken,
   DiscordUser,
   DiscordToken,
-  Event,
   TelegramUser,
   TokensStorage,
   LoyaltyProjectTokensEarnRule,

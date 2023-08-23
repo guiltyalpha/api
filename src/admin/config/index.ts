@@ -124,11 +124,6 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  PRIVATE_KEY_FOR_SIGN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   TWITTER_CONSUMER_KEY!: string;
 
   @Expose()
@@ -220,21 +215,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TWILIO_VERIFY_SERVICE!: string;
-
-  @Expose()
-  @IsInt()
-  @IsNotEmpty()
-  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  BOTOMETER_KEY!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  BOTOMETER_HEADER_HOST!: string;
 
   @Expose()
   @IsString()
