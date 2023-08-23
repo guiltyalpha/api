@@ -3,10 +3,15 @@ import Web3 from 'web3';
 const web3 = new Web3();
 
 import { getConfig } from '../../config';
-const { ETHERSCAN_API_KEY } = getConfig();
+import { constants } from '../../config/constants';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
-export const getContractABI = async (contractAddress: string) => {
-  const url = `https://api.etherscan.io/api?module=contract&action=getabi&address=${contractAddress}&apikey=${ETHERSCAN_API_KEY}`;
+export const getContractABI = async (contractAddress: string, chainId) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  const { scanLink, apiKey } = network;
+
+  const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
   try {
     const response = await axios.get(url);
     if (response.data.status === '1') {
@@ -19,8 +24,11 @@ export const getContractABI = async (contractAddress: string) => {
   }
 };
 
-export const getTransactionCount = async (walletAddress) => {
-  const url = `https://api.etherscan.io/api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${ETHERSCAN_API_KEY}`;
+export const getTransactionCount = async (walletAddress, chainId) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  const { scanLink, apiKey } = network;
+  const url = `${scanLink}/api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
@@ -34,15 +42,18 @@ export const getTransactionCount = async (walletAddress) => {
   }
 };
 
-export const getEtherBalance = async (walletAddress) => {
-  const url = `https://api.etherscan.io/api?module=account&action=balance&address=${walletAddress}&tag=latest&apikey=${ETHERSCAN_API_KEY}`;
+export const getNativeTokenBalance = async (walletAddress, chainId) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  const { scanLink, apiKey } = network;
+  const url = `${scanLink}/api?module=account&action=balance&address=${walletAddress}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
     if (response.data.status === '1') {
       // Convert the balance from Wei to Ether
       const balanceInEther = web3.utils.fromWei(response.data.result, 'ether');
-      return balanceInEther;
+      return Number(balanceInEther);
     } else {
       throw new Error(response.data.message);
     }
@@ -51,9 +62,12 @@ export const getEtherBalance = async (walletAddress) => {
   }
 };
 
-export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddress) => {
+export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddress, chainId) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  const { scanLink, apiKey } = network;
   // Fetch Contract ABI
-  const abi = await getContractABI(tokenContractAddress);
+  const abi = await getContractABI(tokenContractAddress, chainId);
 
   // Find the "balanceOf" function from the ABI
   const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
@@ -67,7 +81,7 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [walletAddress]);
 
   // Query the smart contract
-  const url = `https://api.etherscan.io/api?module=proxy&action=eth_call&to=${tokenContractAddress}&data=${data}&tag=latest&apikey=${ETHERSCAN_API_KEY}`;
+  const url = `${scanLink}/api?module=proxy&action=eth_call&to=${tokenContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
@@ -84,9 +98,12 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
   }
 };
 
-export const getNFTCount = async (nftContractAddress, ownerAddress) => {
+export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  const { scanLink, apiKey } = network;
   // Fetch Contract ABI
-  const abi = await getContractABI(nftContractAddress); // Make sure getContractABI can accept an address parameter
+  const abi = await getContractABI(nftContractAddress, chainId); // Make sure getContractABI can accept an address parameter
 
   // Find the "balanceOf" function from the ABI
   const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
@@ -100,7 +117,7 @@ export const getNFTCount = async (nftContractAddress, ownerAddress) => {
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [ownerAddress]);
 
   // Query the smart contract
-  const url = `https://api.etherscan.io/api?module=proxy&action=eth_call&to=${nftContractAddress}&data=${data}&tag=latest&apikey=${ETHERSCAN_API_KEY}`;
+  const url = `${scanLink}/api?module=proxy&action=eth_call&to=${nftContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
