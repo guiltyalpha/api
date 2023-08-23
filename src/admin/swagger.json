@@ -146,10 +146,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
 					"description": {
 						"type": "string"
 					},
@@ -163,7 +159,6 @@
 				},
 				"required": [
 					"title",
-					"shortDescription",
 					"description",
 					"link"
 				],
@@ -173,10 +168,6 @@
 			"UpdateEventDto": {
 				"properties": {
 					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
 						"type": "string",
 						"nullable": true
 					},
@@ -513,7 +504,7 @@
 							}
 						]
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"projectCurrency": {
@@ -611,7 +602,7 @@
 					"subscribeStartAt",
 					"subscribeEndAt",
 					"media",
-					"projectDescription",
+					"description",
 					"projectCurrency",
 					"projectCurrencyAddress",
 					"projectCurrencyIcon",
@@ -1186,6 +1177,8 @@
 					"tweetTwitter",
 					"reTweetTwitter",
 					"reTweetQuoteTwitter",
+					"likeTweetTwitter",
+					"commentTweetTwitter",
 					"checkSpaceTwitter",
 					"joinDiscord",
 					"roleDiscord",
@@ -1363,6 +1356,9 @@
 					"tweetId": {
 						"type": "string"
 					},
+					"tweetLink": {
+						"type": "string"
+					},
 					"description": {
 						"type": "string",
 						"nullable": true
@@ -1378,6 +1374,38 @@
 			"ReTweetQuoteTwitterLoyaltyTaskBody": {
 				"properties": {
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"tweetId",
+					"description",
+					"additionalProgram"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LikeTwitterLoyaltyTaskBody": {
+				"properties": {
+					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -1443,19 +1471,18 @@
 			},
 			"JoinDiscordLoyaltyTaskBody": {
 				"properties": {
-					"serverId": {
-						"type": "string"
-					},
 					"inviteLink": {
 						"type": "string"
 					},
 					"description": {
 						"type": "string",
 						"nullable": true
+					},
+					"serverId": {
+						"type": "string"
 					}
 				},
 				"required": [
-					"serverId",
 					"inviteLink",
 					"description"
 				],
@@ -1476,6 +1503,9 @@
 					"description": {
 						"type": "string",
 						"nullable": true
+					},
+					"inviteLink": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -1633,9 +1663,7 @@
 					"0xa4b1",
 					"0xa",
 					"0x141",
-					"0x42",
-					"0x5",
-					"0x13881"
+					"0x42"
 				],
 				"type": "string"
 			},
@@ -2080,6 +2108,9 @@
 						"$ref": "#/components/schemas/ReTweetQuoteTwitterLoyaltyTaskBody"
 					},
 					{
+						"$ref": "#/components/schemas/LikeTwitterLoyaltyTaskBody"
+					},
+					{
 						"$ref": "#/components/schemas/CheckSpaceTwitterLoyaltyTaskBody"
 					},
 					{
@@ -2156,9 +2187,6 @@
 					"title": {
 						"type": "string"
 					},
-					"shortDescription": {
-						"type": "string"
-					},
 					"projectName": {
 						"type": "string"
 					},
@@ -2169,7 +2197,7 @@
 					"previewImage": {
 						"type": "string"
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"socialDescription": {
@@ -2256,10 +2284,8 @@
 					"id",
 					"linkTitle",
 					"title",
-					"shortDescription",
 					"projectName",
-					"previewImage",
-					"projectDescription",
+					"description",
 					"socialDescription",
 					"sortOrder",
 					"startAt",
@@ -2557,11 +2583,13 @@
 					},
 					"startAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"endAt": {
 						"type": "string",
-						"format": "date-time"
+						"format": "date-time",
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType"
@@ -2572,6 +2600,9 @@
 					"sortOrder": {
 						"type": "number",
 						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"loyaltyProject": {
 						"$ref": "#/components/schemas/LoyaltyProject"
@@ -2592,9 +2623,12 @@
 					"title",
 					"points",
 					"localizationId",
+					"startAt",
+					"endAt",
 					"type",
 					"body",
 					"sortOrder",
+					"required",
 					"loyaltyProject",
 					"loyaltyProjectId"
 				],
@@ -3579,7 +3613,7 @@
 					"projectAddress": {
 						"type": "string"
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"projectCurrency": {
@@ -3630,9 +3664,6 @@
 					"avatar": {
 						"type": "string"
 					},
-					"shortDescription": {
-						"type": "string"
-					},
 					"previewImage": {
 						"type": "string"
 					},
@@ -3676,14 +3707,13 @@
 					"projectName",
 					"projectType",
 					"projectAddress",
-					"projectDescription",
+					"description",
 					"projectCurrencyAddress",
 					"projectCurrencyIcon",
 					"network",
 					"tokenSymbol",
 					"backgroundImage",
 					"avatar",
-					"shortDescription",
 					"previewImage",
 					"showStickyMenu",
 					"linkTitle"
@@ -3709,7 +3739,7 @@
 						"type": "string",
 						"nullable": true
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string",
 						"nullable": true
 					},
@@ -3764,10 +3794,6 @@
 						"nullable": true
 					},
 					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
 						"type": "string",
 						"nullable": true
 					},
@@ -4198,10 +4224,6 @@
 						"type": "string",
 						"nullable": true
 					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
-					},
 					"description": {
 						"type": "string"
 					},
@@ -4212,7 +4234,6 @@
 				},
 				"required": [
 					"title",
-					"shortDescription",
 					"description"
 				],
 				"type": "object",
@@ -4221,10 +4242,6 @@
 			"UpdateLoyaltyEventDto": {
 				"properties": {
 					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"shortDescription": {
 						"type": "string",
 						"nullable": true
 					},
@@ -4270,6 +4287,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -4327,6 +4351,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
@@ -4377,6 +4408,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
@@ -4433,6 +4471,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
@@ -4479,6 +4524,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
@@ -4534,6 +4586,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
@@ -4594,6 +4653,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
@@ -4650,6 +4716,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
@@ -4705,6 +4778,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
@@ -4755,6 +4835,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
@@ -4819,6 +4906,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -4874,6 +4968,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -4939,6 +5040,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
@@ -4989,6 +5097,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
@@ -5041,10 +5156,20 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
 					},
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -5057,6 +5182,130 @@
 							}
 						],
 						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"tweetId",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"LoyaltyTaskType.LikeTweetTwitter": {
+				"enum": [
+					"likeTweetTwitter"
+				],
+				"type": "string"
+			},
+			"CreateLikeTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"tweetId",
+					"description"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateCommentTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -5100,10 +5349,20 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -5151,6 +5410,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
 					},
@@ -5165,6 +5431,9 @@
 						"type": "string"
 					},
 					"description": {
+						"type": "string"
+					},
+					"inviteLink": {
 						"type": "string"
 					}
 				},
@@ -5210,6 +5479,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
@@ -5270,6 +5546,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
@@ -5316,6 +5599,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -5375,6 +5665,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
 					},
@@ -5425,6 +5722,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -5482,6 +5786,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -5532,6 +5843,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
@@ -5593,6 +5911,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
 					},
@@ -5645,6 +5970,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
 					},
@@ -5695,6 +6027,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"contractAddress": {
 						"type": "string"
@@ -5756,6 +6095,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -5783,6 +6129,33 @@
 					"title": {
 						"type": "string"
 					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -5792,20 +6165,11 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
 					}
 				},
 				"required": [
 					"title",
+					"points",
 					"description",
 					"type",
 					"scorePercentage"
@@ -5843,6 +6207,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"bridgeAddress": {
 						"type": "string"
@@ -5929,6 +6300,12 @@
 						"$ref": "#/components/schemas/CreateReTweetQuoteTwitterLoyaltyTaskDto"
 					},
 					{
+						"$ref": "#/components/schemas/CreateLikeTwitterLoyaltyTaskDto"
+					},
+					{
+						"$ref": "#/components/schemas/CreateCommentTwitterLoyaltyTaskDto"
+					},
+					{
 						"$ref": "#/components/schemas/CreateReTweetTwitterLoyaltyTaskDto"
 					},
 					{
@@ -5980,7 +6357,7 @@
 					"projectName": {
 						"type": "string"
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string"
 					},
 					"socialDescription": {
@@ -6005,9 +6382,6 @@
 					"claimingEndAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"shortDescription": {
-						"type": "string"
 					},
 					"linkTitle": {
 						"type": "string"
@@ -6070,14 +6444,12 @@
 				},
 				"required": [
 					"projectName",
-					"projectDescription",
+					"description",
 					"socialDescription",
 					"startAt",
 					"endAt",
-					"shortDescription",
 					"linkTitle",
 					"partnerIds",
-					"previewImage",
 					"partnerLinkTitle"
 				],
 				"type": "object",
@@ -6089,7 +6461,7 @@
 						"type": "string",
 						"nullable": true
 					},
-					"projectDescription": {
+					"description": {
 						"type": "string",
 						"nullable": true
 					},
@@ -6117,10 +6489,6 @@
 					"claimingEndAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
 					},
 					"minTokenAmount": {
 						"type": "number",
@@ -6319,6 +6687,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -6365,6 +6740,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
@@ -6398,6 +6780,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
@@ -6439,6 +6828,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
@@ -6469,6 +6865,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
@@ -6508,6 +6911,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
@@ -6554,6 +6964,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
@@ -6592,6 +7009,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
@@ -6629,6 +7053,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
@@ -6662,6 +7093,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
@@ -6714,6 +7152,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -6763,6 +7208,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -6818,6 +7270,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
@@ -6851,6 +7310,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
@@ -6887,10 +7353,20 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
 					},
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -6929,10 +7405,20 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
 					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -6963,6 +7449,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
 					},
@@ -6977,6 +7470,9 @@
 						"type": "string"
 					},
 					"description": {
+						"type": "string"
+					},
+					"inviteLink": {
 						"type": "string"
 					}
 				},
@@ -7003,6 +7499,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
@@ -7044,6 +7547,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
@@ -7078,6 +7588,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -7127,10 +7644,113 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
 					},
 					"tweetText": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateLikeTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"additionalProgram": {
+						"allOf": [
+							{
+								"$ref": "#/components/schemas/AdditionalProgram"
+							}
+						],
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateCommentTwitterLoyaltyTaskDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"points": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+					},
+					"tweetId": {
+						"type": "string"
+					},
+					"tweetLink": {
 						"type": "string"
 					},
 					"description": {
@@ -7164,6 +7784,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"description": {
 						"type": "string"
@@ -7211,6 +7838,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -7244,6 +7878,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
@@ -7292,6 +7933,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
 					},
@@ -7338,6 +7986,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
 					},
@@ -7382,6 +8037,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"contractAddress": {
 						"type": "string"
@@ -7435,6 +8097,13 @@
 						"format": "date-time",
 						"nullable": true
 					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -7454,6 +8123,33 @@
 					"title": {
 						"type": "string"
 					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -7463,20 +8159,11 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
-					},
-					"languages": {
-						"items": {
-							"type": "string"
-						},
-						"type": "array"
-					},
-					"points": {
-						"type": "number",
-						"format": "double"
 					}
 				},
 				"required": [
 					"title",
+					"points",
 					"description",
 					"type",
 					"scorePercentage"
@@ -7508,6 +8195,13 @@
 						"type": "string",
 						"format": "date-time",
 						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
 					},
 					"bridgeAddress": {
 						"type": "string"
@@ -7547,96 +8241,115 @@
 				"additionalProperties": false
 			},
 			"UpdateLoyaltyTaskDto": {
-				"anyOf": [
+				"allOf": [
 					{
-						"$ref": "#/components/schemas/UpdateBlockchainUserLoyaltyTaskDto"
+						"anyOf": [
+							{
+								"$ref": "#/components/schemas/UpdateBlockchainUserLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCompletedOnboardingLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateEmailLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateQuizLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateNativeHolderLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateNFTLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdatePartnerLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateRoleDiscordLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateSignUpLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateTokenLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateLikeTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCommentTwitterLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateValueHolderLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateDailyTasksDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateInviteTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateBridgeTaskDTO"
+							}
+						]
 					},
 					{
-						"$ref": "#/components/schemas/UpdateCheckSpaceTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateCompletedOnboardingLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateEmailLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateFollowTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateQuizLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateJoinDiscordLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateJoinTelegramLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMediumLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateMentionTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateNativeHolderLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateNFTLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdatePartnerLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReferralLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReTweetQuoteTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateReTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateRoleDiscordLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateSignUpLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateSuggestionLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateTokenLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateTweetTwitterLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateValueHolderLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateVisitLinkLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateWatchVideoLoyaltyTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateDailyTasksDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateCustomWebhookTaskDto"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateDEXLiquidityProviderTaskDTO"
-					},
-					{
-						"$ref": "#/components/schemas/UploadImageUploadTaskDTO"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateInviteTaskDTO"
-					},
-					{
-						"$ref": "#/components/schemas/UpdateBridgeTaskDTO"
+						"properties": {
+							"id": {
+								"type": "number",
+								"format": "double"
+							}
+						},
+						"type": "object"
 					}
 				]
 			},
@@ -10354,6 +11067,20 @@
 												"type": "number",
 												"format": "double"
 											},
+											"emailTasks": {
+												"items": {
+													"properties": {
+														"email": {
+															"type": "string"
+														}
+													},
+													"required": [
+														"email"
+													],
+													"type": "object"
+												},
+												"type": "array"
+											},
 											"suggestionTasks": {
 												"items": {
 													"properties": {
@@ -10379,6 +11106,7 @@
 											"Scoreboard place",
 											"lastCompletedAt",
 											"earnedPoints",
+											"emailTasks",
 											"suggestionTasks",
 											"username"
 										],
@@ -10973,6 +11701,9 @@
 													"description": {
 														"type": "string"
 													},
+													"tweetLink": {
+														"type": "string"
+													},
 													"tweetId": {
 														"type": "string"
 													}
@@ -11017,6 +11748,9 @@
 														"$ref": "#/components/schemas/AdditionalProgram"
 													},
 													"description": {
+														"type": "string"
+													},
+													"tweetLink": {
 														"type": "string"
 													},
 													"tweetId": {
@@ -11142,13 +11876,13 @@
 														"type": "number",
 														"format": "double"
 													},
+													"serverId": {
+														"type": "string"
+													},
 													"description": {
 														"type": "string"
 													},
 													"inviteLink": {
-														"type": "string"
-													},
-													"serverId": {
 														"type": "string"
 													}
 												},
@@ -11160,8 +11894,7 @@
 													"title",
 													"id",
 													"description",
-													"inviteLink",
-													"serverId"
+													"inviteLink"
 												],
 												"type": "object"
 											},
@@ -11188,6 +11921,9 @@
 													"id": {
 														"type": "number",
 														"format": "double"
+													},
+													"inviteLink": {
+														"type": "string"
 													},
 													"description": {
 														"type": "string"
@@ -12390,6 +13126,9 @@
 												"description": {
 													"type": "string"
 												},
+												"tweetLink": {
+													"type": "string"
+												},
 												"tweetId": {
 													"type": "string"
 												}
@@ -12434,6 +13173,9 @@
 													"$ref": "#/components/schemas/AdditionalProgram"
 												},
 												"description": {
+													"type": "string"
+												},
+												"tweetLink": {
 													"type": "string"
 												},
 												"tweetId": {
@@ -12559,13 +13301,13 @@
 													"type": "number",
 													"format": "double"
 												},
+												"serverId": {
+													"type": "string"
+												},
 												"description": {
 													"type": "string"
 												},
 												"inviteLink": {
-													"type": "string"
-												},
-												"serverId": {
 													"type": "string"
 												}
 											},
@@ -12577,8 +13319,7 @@
 												"title",
 												"id",
 												"description",
-												"inviteLink",
-												"serverId"
+												"inviteLink"
 											],
 											"type": "object"
 										},
@@ -12605,6 +13346,9 @@
 												"id": {
 													"type": "number",
 													"format": "double"
+												},
+												"inviteLink": {
+													"type": "string"
 												},
 												"description": {
 													"type": "string"

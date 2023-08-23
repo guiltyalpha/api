@@ -18,5 +18,5 @@
     "strictPropertyInitialization": false
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "data_volumes"]
+  "exclude": ["node_modules", "data_volumes", "src/client/*"]
 }

@@ -19,6 +19,45 @@ interface DiscordGuilds {
   name: string;
 }
 
+interface DiscordInviteMetaInfo {
+  type: number;
+  code: string;
+  inviter: {
+    id: string;
+    username: string;
+    avatar: string;
+    discriminator: string;
+    public_flags: number;
+    flags: number;
+    banner: null;
+    accent_color: null;
+    global_name: string;
+    avatar_decoration: null;
+    banner_color: null;
+  };
+  expires_at: string;
+  guild: {
+    id: string;
+    name: string;
+    splash: null;
+    banner: null;
+    description: null;
+    icon: null;
+    features: [];
+    verification_level: number;
+    vanity_url_code: null;
+    nsfw_level: number;
+    nsfw: false;
+    premium_subscription_count: number;
+  };
+  guild_id: string;
+  channel: {
+    id: string;
+    type: number;
+    name: string;
+  };
+}
+
 class DiscordApiService {
   async fetchUserInfo(token: string, investorId?: number) {
     try {
@@ -144,6 +183,16 @@ class DiscordApiService {
       }
       log.error(error.response?.data, 'Error discord api get guild member info');
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guild member info');
+    }
+  }
+
+  async getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
+    try {
+      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
+      return data;
+    } catch (error) {
+      console.log('error');
+      throw new Error(error);
     }
   }
 }

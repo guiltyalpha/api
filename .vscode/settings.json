@@ -1,0 +1,27 @@
+{
+  "cSpell.words": [
+    "avalaibale",
+    "Botometer",
+    "bullmq",
+    "correlator",
+    "hardcap",
+    "healthcheck",
+    "middlewares",
+    "phonenumber",
+    "pino",
+    "tsoa",
+    "typeorm"
+  ],
+  "sqltools.connections": [
+    {
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 5432,
+      "driver": "PostgreSQL",
+      "name": "CNLP",
+      "database": "cnlp",
+      "username": "andrii",
+      "password": "192143120"
+    }
+  ]
+}

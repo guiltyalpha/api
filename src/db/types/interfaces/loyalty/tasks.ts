@@ -1,5 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
-import { Networks, NFTTypes } from '../common/blockchain.types';
+import { Networks, NFTTypes } from '../blockchain.types';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -38,11 +38,20 @@ export interface TweetTwitterLoyaltyTaskBody {
 
 export interface ReTweetTwitterLoyaltyTaskBody {
   tweetId: string;
+  tweetLink?: string;
   description: string | null;
 }
 
 export interface ReTweetQuoteTwitterLoyaltyTaskBody {
   tweetId: string;
+  tweetLink?: string;
+  description: string | null;
+  additionalProgram: AdditionalProgram | null;
+}
+
+export interface LikeTwitterLoyaltyTaskBody {
+  tweetId: string;
+  tweetLink?: string;
   description: string | null;
   additionalProgram: AdditionalProgram | null;
 }
@@ -61,15 +70,17 @@ export interface EmailLoyaltyTaskBody {
 }
 
 export interface JoinDiscordLoyaltyTaskBody {
-  serverId: string;
   inviteLink: string;
   description: string | null;
+  serverId?: string;
 }
+
 export interface RoleDiscordLoyaltyTaskBody {
   serverId: string;
   roleId: string;
   roleName: string;
   description: string | null;
+  inviteLink?: string;
 }
 
 export interface PartnerLoyaltyTaskBody {

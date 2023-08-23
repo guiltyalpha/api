@@ -54,6 +54,7 @@ import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { fixNumber } from '../../helpers/common.utils';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { getClaimingDates } from '../../../db/helpers/claimingDates';
 
 const log = logger(__filename);
 
@@ -63,15 +64,23 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
 
   project.projectName = data.projectName;
   project.title = data.projectName;
-  project.projectDescription = data.projectDescription;
-  project.shortDescription = data.shortDescription;
+  project.description = data.description;
   project.socialDescription = data.socialDescription;
   project.linkTitle = data.linkTitle;
   project.startAt = data.startAt;
   project.endAt = data.endAt;
   project.visible = false;
+  project.featured = !!data.featured;
   project.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
   project.projectType = data.projectType ?? QuestType.Scoreboard;
+
+  const claimDates = getClaimingDates({
+    claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
+    questEndAt: project.endAt,
+  });
+
+  project.claimingStartAt = claimDates.start;
+  project.claimingEndAt = claimDates.end;
 
   if (partnerProjectId) {
     project.partnerProjects = await partnerProjectModel.getByIds([partnerProjectId]);
@@ -98,8 +107,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
 
   return {
     ...(await getBaseProjectInfo(await loyaltyProjectModel.getByLinkTitle(savedProject.linkTitle))),
-    shortDescription: savedProject.shortDescription,
-    projectDescription: savedProject.projectDescription,
+    description: savedProject.description,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards,
   };
@@ -115,9 +123,17 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
+  const claimingDates = getClaimingDates({
+    claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
+    oldClaimingDates: { start: loyaltyProject.claimingStartAt, end: loyaltyProject.claimingEndAt },
+    questEndAt: data.endAt || loyaltyProject.endAt,
+  });
+
   const updatedProject = {
     ...loyaltyProject,
     ...data,
+    claimingStartAt: claimingDates.start,
+    claimingEndAt: claimingDates.end,
     title: data.projectName || loyaltyProject.title || loyaltyProject.projectName,
   } as LoyaltyProject;
 
@@ -139,8 +155,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   return {
     ...(await getBaseProjectInfo(savedProject)),
-    shortDescription: savedProject.shortDescription,
-    projectDescription: savedProject.projectDescription,
+    description: savedProject.description,
     loyaltyTasks: savedProject.loyaltyTasks,
     fullRewards,
   };
@@ -199,8 +214,7 @@ export const getFullByLinkTitle = async (linkTitle: string) => {
 
   return {
     ...(await getBaseProjectInfo(loyaltyProject)),
-    shortDescription: loyaltyProject.shortDescription,
-    projectDescription: loyaltyProject.projectDescription,
+    description: loyaltyProject.description,
     loyaltyTasks: loyaltyProject.loyaltyTasks,
     // fullRewards: loyaltyProject.body,
   };
@@ -239,8 +253,19 @@ export const getLoyaltyProject = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
+  let isOwner = false;
+
+  if (investorId) {
+    try {
+      await checkLoyaltyProjectOwnership({ investorId, loyaltyProjectLinkTitle: linkTitle });
+      isOwner = true;
+    } catch (error) {
+      isOwner = false;
+    }
+  }
+
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull({ linkTitle, investorId, language });
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull({ linkTitle, investorId, language, isOwner });
     if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `project doesn't exist`);
     const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
     const fullRewards: Array<LoyaltyReward & { tokenType?: TokenType }> = [];
@@ -391,6 +416,8 @@ export async function mappingLoyaltyTasks({
         startAt: aTask.startAt,
         endAt: aTask.endAt,
         type: aTask.type,
+        sortOrder: aTask.sortOrder,
+        required: aTask.required,
         isOnboardingTask: isOnboardingTask(aTask),
         body: await getTasksBody(aTask, investorId, taskProgress, language),
         status: await getStatus(aTask, taskProgress),

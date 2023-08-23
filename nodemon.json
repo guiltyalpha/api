@@ -1,0 +1,8 @@
+{
+  "restartable": "rs",
+  "ext": "*",
+  "watch": ["src/server/"],
+   "ignore": [
+    "application_default_credentials.json"
+  ]
+}

@@ -11,6 +11,7 @@ import {
   PartnerLoyaltyTaskBody,
   ReferralLinkLoyaltyTaskBody,
   ReTweetQuoteTwitterLoyaltyTaskBody,
+  LikeTwitterLoyaltyTaskBody,
   ReTweetTwitterLoyaltyTaskBody,
   RoleDiscordLoyaltyTaskBody,
   SuggestionLoyaltyTaskBody,
@@ -110,10 +111,13 @@ export interface QuestShort {
   title: string; // or projectName
   rewards: Rewards;
   linkTitle: string;
+  tasksCount: {
+    tasksDone: number;
+    totalTasks: number;
+  };
 
   // admin panel
   projectType: QuestType;
-  shortDescription: string;
 
   // homepage
   preview_img: string | null;
@@ -160,8 +164,7 @@ export interface GetLoyaltyProject {
   endAt: Date | null;
   claimingStartAt: Date | null;
   claimingEndAt: Date | null;
-  projectDescription: string;
-  shortDescription: string;
+  description: string;
   socialDescription: string;
   loyaltyTasks?: LoyaltyTaskDashboard[];
   preview_img: string | null;
@@ -173,12 +176,14 @@ export interface LoyaltyTaskDashboard {
   id: number;
   title: string;
   points: number;
-  startAt?: Date;
-  endAt?: Date;
+  startAt: Date | null;
+  endAt: Date | null;
   type: LoyaltyTaskType;
   isOnboardingTask: boolean;
   body: any;
   status: LoyaltyTaskStatus;
+  sortOrder: number;
+  required: boolean;
 }
 export interface LoyaltyProjectScoreboardReward {
   id: number;
@@ -223,6 +228,8 @@ export enum LoyaltyTaskType {
   TweetTwitter = 'tweetTwitter',
   ReTweetTwitter = 'reTweetTwitter',
   ReTweetQuoteTwitter = 'reTweetQuoteTwitter',
+  LikeTweetTwitter = 'likeTweetTwitter',
+  CommentTweetTwitter = 'commentTweetTwitter',
   CheckSpaceTwitter = 'checkSpaceTwitter',
   JoinDiscord = 'joinDiscord',
   RoleDiscord = 'roleDiscord',
@@ -253,6 +260,7 @@ export type LoyaltyTaskBody =
   | TweetTwitterLoyaltyTaskBody
   | ReTweetTwitterLoyaltyTaskBody
   | ReTweetQuoteTwitterLoyaltyTaskBody
+  | LikeTwitterLoyaltyTaskBody
   | CheckSpaceTwitterLoyaltyTaskBody
   | SuggestionLoyaltyTaskBody
   | EmailLoyaltyTaskBody
@@ -337,10 +345,13 @@ export interface GetLoyaltyProjectShort {
   title: string; // or projectName
   rewards: Rewards;
   linkTitle: string;
+  tasksCount: {
+    tasksDone: number;
+    totalTasks: number;
+  };
 
   // admin panel
   projectType: QuestType;
-  shortDescription: string;
 
   // homepage
   preview_img: string | null;
@@ -377,7 +388,6 @@ export interface LoyaltyProjectsScoreboardResponse extends IPagination<any> {
 
 export interface GetLoyaltyEvent {
   title: string | null;
-  shortDescription: string | null;
   description: string;
   bucket: string;
 }

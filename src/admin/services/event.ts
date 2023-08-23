@@ -8,7 +8,6 @@ const dataToEvent = (eventDto: CreateEventDto) => {
   const event = new Event();
 
   event.title = eventDto.title;
-  event.shortDescription = eventDto.shortDescription;
   event.description = eventDto.description;
   event.link = eventDto.link;
   event.isBanner = eventDto.isBanner || false;

@@ -23,13 +23,6 @@ export class LoyaltyProject {
   title!: string;
 
   @Column('varchar', {
-    // TODO: Remove after rewards feature relise
-    unique: false,
-    nullable: true,
-  })
-  shortDescription!: string;
-
-  @Column('varchar', {
     unique: false,
   })
   projectName!: string;
@@ -46,13 +39,13 @@ export class LoyaltyProject {
     unique: false,
     nullable: true,
   })
-  previewImage!: string;
+  previewImage?: string;
 
   @Column('varchar', {
     unique: false,
     default: '',
   })
-  projectDescription!: string;
+  description!: string;
 
   @Column('varchar', {
     unique: false,

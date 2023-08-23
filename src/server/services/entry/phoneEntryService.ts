@@ -16,12 +16,17 @@ import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { phoneHider } from '../../helpers';
 import { validateReferralCode } from '../referral/referralProfile';
 import { taskProgressModel } from '../../../db/models';
+import { verifyReCaptcha } from '../recaptcha';
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
 
   if (phoneUser && phoneUser.confirmed) {
     throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
+  }
+
+  if (phoneEntryDto.reCaptchaToken && !(await verifyReCaptcha(phoneEntryDto.reCaptchaToken))) {
+    throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
   if (!phoneUser) {

@@ -53,12 +53,14 @@ export class UpdateTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateReTweetTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReTweetTwitter;
   tweetId!: string;
+  tweetLink?: string;
   description!: string;
 }
 
 export class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReTweetTwitter;
   tweetId?: string;
+  tweetLink?: string;
   description?: string;
 }
 // ReTweetTwitter --------- END
@@ -66,6 +68,7 @@ export class UpdateReTweetTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 export class CreateReTweetQuoteTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.ReTweetQuoteTwitter;
   tweetId!: string;
+  tweetLink?: string;
   description!: string;
   additionalProgram?: AdditionalProgram | null;
 }
@@ -73,8 +76,39 @@ export class CreateReTweetQuoteTwitterLoyaltyTaskDto extends CreatingLoyaltyTask
 export class UpdateReTweetQuoteTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.ReTweetQuoteTwitter;
   tweetId?: string;
+  tweetLink?: string;
   description?: string;
   additionalProgram?: AdditionalProgram | null;
+}
+
+export class CreateLikeTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.LikeTweetTwitter;
+  tweetId!: string;
+  tweetLink?: string;
+  description!: string;
+  additionalProgram?: AdditionalProgram | null;
+}
+
+export class UpdateLikeTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.LikeTweetTwitter;
+  tweetId?: string;
+  tweetLink?: string;
+  description?: string;
+  additionalProgram?: AdditionalProgram | null;
+}
+
+export class CreateCommentTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.LikeTweetTwitter;
+  tweetId!: string;
+  tweetLink?: string;
+  description!: string;
+}
+
+export class UpdateCommentTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.LikeTweetTwitter;
+  tweetId?: string;
+  tweetLink?: string;
+  description?: string;
 }
 // ReTweetQuoteTwitter --------- END
 
@@ -127,6 +161,7 @@ export class CreateRoleDiscordLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   roleId!: string;
   roleName!: string;
   description!: string;
+  inviteLink?: string;
 }
 
 export class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
@@ -139,6 +174,7 @@ export class UpdateRoleDiscordLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   roleId?: string;
   roleName?: string;
   description?: string;
+  inviteLink?: string;
 }
 // RoleDiscord --------- END
 
