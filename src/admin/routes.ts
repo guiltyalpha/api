@@ -457,6 +457,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "inviteLink": {"dataType":"string","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "serverId": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -468,6 +469,7 @@ const models: TsoaRoute.Models = {
             "roleId": {"dataType":"string","required":true},
             "roleName": {"dataType":"string","required":true},
             "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "inviteLink": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -1440,6 +1442,11 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.CommentTweetTwitter": {
+        "dataType": "refEnum",
+        "enums": ["commentTweetTwitter"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateCommentTwitterLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
@@ -1450,7 +1457,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "sortOrder": {"dataType":"double"},
             "required": {"dataType":"boolean"},
-            "type": {"ref":"LoyaltyTaskType.LikeTweetTwitter","required":true},
+            "type": {"ref":"LoyaltyTaskType.CommentTweetTwitter","required":true},
             "tweetId": {"dataType":"string","required":true},
             "tweetLink": {"dataType":"string"},
             "description": {"dataType":"string","required":true},
@@ -1501,6 +1508,7 @@ const models: TsoaRoute.Models = {
             "roleId": {"dataType":"string","required":true},
             "roleName": {"dataType":"string","required":true},
             "description": {"dataType":"string","required":true},
+            "inviteLink": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -2194,6 +2202,7 @@ const models: TsoaRoute.Models = {
             "roleId": {"dataType":"string"},
             "roleName": {"dataType":"string"},
             "description": {"dataType":"string"},
+            "inviteLink": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -2293,7 +2302,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "sortOrder": {"dataType":"double"},
             "required": {"dataType":"boolean"},
-            "type": {"ref":"LoyaltyTaskType.LikeTweetTwitter"},
+            "type": {"ref":"LoyaltyTaskType.CommentTweetTwitter"},
             "tweetId": {"dataType":"string"},
             "tweetLink": {"dataType":"string"},
             "description": {"dataType":"string"},
@@ -2557,6 +2566,7 @@ export function RegisterRoutes(app: express.Router) {
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.post('/admin/advertisement',
+            authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(AdvertisementsController)),
             ...(fetchMiddlewares<RequestHandler>(AdvertisementsController.prototype.createAdvertisement)),
 
@@ -2582,6 +2592,7 @@ export function RegisterRoutes(app: express.Router) {
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.put('/admin/advertisement/:advertisementId',
+            authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(AdvertisementsController)),
             ...(fetchMiddlewares<RequestHandler>(AdvertisementsController.prototype.updateAdvertisement)),
 
@@ -2608,6 +2619,7 @@ export function RegisterRoutes(app: express.Router) {
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         app.delete('/admin/advertisement/:advertisementId',
+            authenticateMiddleware([{"jwt":[]}]),
             ...(fetchMiddlewares<RequestHandler>(AdvertisementsController)),
             ...(fetchMiddlewares<RequestHandler>(AdvertisementsController.prototype.deleteAdvertisement)),
 
