@@ -130,13 +130,12 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.CustomWebhook,
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
-            language,
           ];
 
     const query =
       !language || language === 'en'
         ? getLoyaltyProjectQuery({ isOwner })
-        : getLoyaltyProjectLocalizedQuery({ isOwner });
+        : getLoyaltyProjectLocalizedQuery({ isOwner, language });
 
     const manager = getManager();
     const [loyaltyProject] = await manager.query(query, params);
