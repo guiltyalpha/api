@@ -229,6 +229,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  CHECK_TG_DS_TASKS_PERIOD!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   IV!: string;
 
   @Expose()
