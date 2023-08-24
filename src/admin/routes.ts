@@ -1876,6 +1876,11 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTaskType.CommentTweetTwitter": {
+        "dataType": "refEnum",
+        "enums": ["commentTweetTwitter"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "CreateCommentTwitterLoyaltyTaskDto": {
         "dataType": "refObject",
         "properties": {
@@ -1886,7 +1891,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "sortOrder": {"dataType":"double"},
             "required": {"dataType":"boolean"},
-            "type": {"ref":"LoyaltyTaskType.LikeTweetTwitter","required":true},
+            "type": {"ref":"LoyaltyTaskType.CommentTweetTwitter","required":true},
             "tweetId": {"dataType":"string","required":true},
             "tweetLink": {"dataType":"string"},
             "description": {"dataType":"string","required":true},
@@ -2731,7 +2736,7 @@ const models: TsoaRoute.Models = {
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}]},
             "sortOrder": {"dataType":"double"},
             "required": {"dataType":"boolean"},
-            "type": {"ref":"LoyaltyTaskType.LikeTweetTwitter"},
+            "type": {"ref":"LoyaltyTaskType.CommentTweetTwitter"},
             "tweetId": {"dataType":"string"},
             "tweetLink": {"dataType":"string"},
             "description": {"dataType":"string"},

@@ -5263,6 +5263,12 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.CommentTweetTwitter": {
+				"enum": [
+					"commentTweetTwitter"
+				],
+				"type": "string"
+			},
 			"CreateCommentTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -5296,7 +5302,7 @@
 						"type": "boolean"
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.CommentTweetTwitter"
 					},
 					"tweetId": {
 						"type": "string"
@@ -7745,7 +7751,7 @@
 						"type": "boolean"
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.CommentTweetTwitter"
 					},
 					"tweetId": {
 						"type": "string"
