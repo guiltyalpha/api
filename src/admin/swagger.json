@@ -1071,6 +1071,9 @@
 					"description": {
 						"type": "string",
 						"nullable": true
+					},
+					"serverId": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -1094,6 +1097,9 @@
 					"description": {
 						"type": "string",
 						"nullable": true
+					},
+					"inviteLink": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -3834,6 +3840,12 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.CommentTweetTwitter": {
+				"enum": [
+					"commentTweetTwitter"
+				],
+				"type": "string"
+			},
 			"CreateCommentTwitterLoyaltyTaskDto": {
 				"properties": {
 					"title": {
@@ -3867,7 +3879,7 @@
 						"type": "boolean"
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.CommentTweetTwitter"
 					},
 					"tweetId": {
 						"type": "string"
@@ -4002,6 +4014,9 @@
 						"type": "string"
 					},
 					"description": {
+						"type": "string"
+					},
+					"inviteLink": {
 						"type": "string"
 					}
 				},
@@ -6039,6 +6054,9 @@
 					},
 					"description": {
 						"type": "string"
+					},
+					"inviteLink": {
+						"type": "string"
 					}
 				},
 				"type": "object",
@@ -6310,7 +6328,7 @@
 						"type": "boolean"
 					},
 					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
+						"$ref": "#/components/schemas/LoyaltyTaskType.CommentTweetTwitter"
 					},
 					"tweetId": {
 						"type": "string"
@@ -7098,7 +7116,14 @@
 					}
 				},
 				"description": "Create new Advertisement",
-				"security": [],
+				"tags": [
+					"advertisement"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
 				"parameters": [],
 				"requestBody": {
 					"required": true,
@@ -7128,7 +7153,14 @@
 					}
 				},
 				"description": "Update Advertisement by AdvertisementId",
-				"security": [],
+				"tags": [
+					"advertisement"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
 				"parameters": [
 					{
 						"in": "path",
@@ -7174,7 +7206,14 @@
 					}
 				},
 				"description": "Delete event by eventId",
-				"security": [],
+				"tags": [
+					"advertisement"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
 				"parameters": [
 					{
 						"in": "path",
@@ -9344,6 +9383,9 @@
 														"type": "number",
 														"format": "double"
 													},
+													"serverId": {
+														"type": "string"
+													},
 													"description": {
 														"type": "string"
 													},
@@ -9386,6 +9428,9 @@
 													"id": {
 														"type": "number",
 														"format": "double"
+													},
+													"inviteLink": {
+														"type": "string"
 													},
 													"description": {
 														"type": "string"
@@ -10763,6 +10808,9 @@
 													"type": "number",
 													"format": "double"
 												},
+												"serverId": {
+													"type": "string"
+												},
 												"description": {
 													"type": "string"
 												},
@@ -10805,6 +10853,9 @@
 												"id": {
 													"type": "number",
 													"format": "double"
+												},
+												"inviteLink": {
+													"type": "string"
 												},
 												"description": {
 													"type": "string"
