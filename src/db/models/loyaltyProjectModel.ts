@@ -130,7 +130,6 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.CustomWebhook,
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
-            language,
           ];
 
     const query =
