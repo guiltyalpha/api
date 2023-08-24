@@ -3,56 +3,11 @@ import axios from 'axios';
 import { getConfig } from '../../config';
 import { logger } from '../logger';
 import { constants } from '../../config/constants';
-import { discordDisconnectUserService, refreshDiscordAccessToken } from '../discord';
-import { discordTokenModel } from '../../../db/models';
+import { discordDisconnectUserService } from '../discord';
 
 const { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET } = getConfig();
 
 const log = logger(__filename);
-
-interface DiscordGuilds {
-  id: string;
-  name: string;
-}
-
-interface DiscordInviteMetaInfo {
-  type: number;
-  code: string;
-  inviter: {
-    id: string;
-    username: string;
-    avatar: string;
-    discriminator: string;
-    public_flags: number;
-    flags: number;
-    banner: null;
-    accent_color: null;
-    global_name: string;
-    avatar_decoration: null;
-    banner_color: null;
-  };
-  expires_at: string;
-  guild: {
-    id: string;
-    name: string;
-    splash: null;
-    banner: null;
-    description: null;
-    icon: null;
-    features: [];
-    verification_level: number;
-    vanity_url_code: null;
-    nsfw_level: number;
-    nsfw: false;
-    premium_subscription_count: number;
-  };
-  guild_id: string;
-  channel: {
-    id: string;
-    type: number;
-    name: string;
-  };
-}
 
 class DiscordApiService {
   async fetchUserInfo(token: string) {
@@ -97,38 +52,6 @@ class DiscordApiService {
       await discordDisconnectUserService(investorId);
       log.error(error.response?.data, 'Error discord api get oauth token');
       throw new Error('Error discord api get oauth token');
-    }
-  }
-
-  async fetchGuilds(investorId: number, token?: string): Promise<DiscordGuilds[]> {
-    try {
-      const bearer = await discordTokenModel.getBearerToken(investorId);
-
-      const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me/guilds', {
-        headers: {
-          Authorization: token ? `Bearer ${token}` : bearer,
-        },
-      });
-
-      return data;
-    } catch (error) {
-      log.error(error.response?.data, 'Error discord api get guilds');
-      if (error.response?.status === 401 && !token) {
-        const { accessToken } = await refreshDiscordAccessToken(investorId);
-        return this.fetchGuilds(investorId, accessToken);
-      }
-
-      throw new Error('Error discord api get guilds');
-    }
-  }
-
-  async getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
-    try {
-      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
-      return data;
-    } catch (error) {
-      console.log('error');
-      throw new Error(error);
     }
   }
 }
