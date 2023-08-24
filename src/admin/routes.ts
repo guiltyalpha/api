@@ -7,6 +7,8 @@ import { healthcheckController } from './controllers/healthcheck';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoginController } from './controllers/login';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { AdvertisementsController } from './controllers/admin/advertisement';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { DecimalsController } from './controllers/admin/decimals';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { EmailController } from './controllers/admin/email';
@@ -52,6 +54,40 @@ const models: TsoaRoute.Models = {
         "properties": {
             "login": {"dataType":"string","required":true},
             "password": {"dataType":"string","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Advertisement": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "title": {"dataType":"string","required":true},
+            "icon": {"dataType":"boolean"},
+            "tooltip": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "items": {"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"highlighted":{"dataType":"boolean"},"url":{"dataType":"string"},"text":{"dataType":"string","required":true}}},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "CreateAdvertisementDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "icon": {"dataType":"boolean"},
+            "tooltip": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "items": {"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"highlighted":{"dataType":"boolean"},"url":{"dataType":"string"},"text":{"dataType":"string","required":true}}}},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UpdateAdvertisementDto": {
+        "dataType": "refObject",
+        "properties": {
+            "title": {"dataType":"string","required":true},
+            "icon": {"dataType":"boolean"},
+            "tooltip": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "items": {"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"highlighted":{"dataType":"boolean"},"url":{"dataType":"string"},"text":{"dataType":"string","required":true}}}},
         },
         "additionalProperties": false,
     },
@@ -2514,6 +2550,82 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.login.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/advertisement',
+            ...(fetchMiddlewares<RequestHandler>(AdvertisementsController)),
+            ...(fetchMiddlewares<RequestHandler>(AdvertisementsController.prototype.createAdvertisement)),
+
+            function AdvertisementsController_createAdvertisement(request: any, response: any, next: any) {
+            const args = {
+                    createAdvertisementDto: {"in":"body","name":"createAdvertisementDto","required":true,"ref":"CreateAdvertisementDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new AdvertisementsController();
+
+
+              const promise = controller.createAdvertisement.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.put('/admin/advertisement/:advertisementId',
+            ...(fetchMiddlewares<RequestHandler>(AdvertisementsController)),
+            ...(fetchMiddlewares<RequestHandler>(AdvertisementsController.prototype.updateAdvertisement)),
+
+            function AdvertisementsController_updateAdvertisement(request: any, response: any, next: any) {
+            const args = {
+                    advertisementId: {"in":"path","name":"advertisementId","required":true,"dataType":"double"},
+                    updateAdvertisementDto: {"in":"body","name":"updateAdvertisementDto","required":true,"ref":"UpdateAdvertisementDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new AdvertisementsController();
+
+
+              const promise = controller.updateAdvertisement.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.delete('/admin/advertisement/:advertisementId',
+            ...(fetchMiddlewares<RequestHandler>(AdvertisementsController)),
+            ...(fetchMiddlewares<RequestHandler>(AdvertisementsController.prototype.deleteAdvertisement)),
+
+            function AdvertisementsController_deleteAdvertisement(request: any, response: any, next: any) {
+            const args = {
+                    advertisementId: {"in":"path","name":"advertisementId","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new AdvertisementsController();
+
+
+              const promise = controller.deleteAdvertisement.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

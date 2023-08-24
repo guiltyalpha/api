@@ -24,6 +24,129 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Advertisement": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"icon": {
+						"type": "boolean"
+					},
+					"tooltip": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"items": {
+							"properties": {
+								"highlighted": {
+									"type": "boolean"
+								},
+								"url": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"text"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"items"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateAdvertisementDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"icon": {
+						"type": "boolean"
+					},
+					"tooltip": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"items": {
+							"properties": {
+								"highlighted": {
+									"type": "boolean"
+								},
+								"url": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"text"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateAdvertisementDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"icon": {
+						"type": "boolean"
+					},
+					"tooltip": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"items": {
+							"properties": {
+								"highlighted": {
+									"type": "boolean"
+								},
+								"url": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"text"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"GenerateDataDto": {
 				"properties": {
 					"tokenDecimals": {
@@ -6957,6 +7080,112 @@
 						}
 					}
 				}
+			}
+		},
+		"/admin/advertisement": {
+			"post": {
+				"operationId": "CreateAdvertisement",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Advertisement"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new Advertisement",
+				"security": [],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateAdvertisementDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/advertisement/{advertisementId}": {
+			"put": {
+				"operationId": "UpdateAdvertisement",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Advertisement"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update Advertisement by AdvertisementId",
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "advertisementId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateAdvertisementDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteAdvertisement",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete event by eventId",
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "advertisementId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
 			}
 		},
 		"/admin/generate-decimals": {
