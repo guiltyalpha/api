@@ -1,4 +1,11 @@
-import { BadRequestError, BadRequestErrorKeys, ConflictError, ConflictErrorKeys } from '../../errors';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  ConflictError,
+  ConflictErrorKeys,
+  InternalServerError,
+  InternalServerErrorKeys,
+} from '../../errors';
 import { telegramUserModel } from '../../../db/models/telegramUserModel';
 import { telegramAuthService } from '../apis/telegram/telegramAuthService';
 import { taskProgressModel } from '../../../db/models';
@@ -42,6 +49,15 @@ export const telegramDisconnectUserService = async (investorId: number) => {
   await taskProgressModel.removeTaskProgresses(questTwitterTasks);
 
   await telegramUserModel.delete(telegramUser);
+};
+
+export const isTelegramBotInvited = (group: string) => {
+  if (!group) throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'group is not valid');
+  try {
+    return telegramAuthService.isBotInvited(group);
+  } catch (e) {
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Internal server error');
+  }
 };
 
 const getUsername = (telegramData) => {
