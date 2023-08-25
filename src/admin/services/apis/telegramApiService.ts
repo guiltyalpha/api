@@ -16,8 +16,8 @@ class TelegramApiService {
   private async checkMembership(user_id: string, group: string): Promise<{ ok: boolean }> {
     try {
       const { data } = await axios.post(constants.telegram.getApiGetMembership, {
-        api_key: TELEGRAM_API_KEY,
-        group,
+        access_token: TELEGRAM_API_KEY,
+        chat_handle: group,
         user_id,
       } as any);
       return data;

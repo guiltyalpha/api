@@ -30,6 +30,7 @@ import { investorModel } from '../../../../db/models';
 import { Investor } from '../../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { isTelegramBotInvited } from '../../../services/socialAuth/telegram';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
@@ -45,13 +46,15 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
   }
 });
 
-quest.get('/admin/loyalty/quest/getAdminTasksLimit', authMiddleware, async (req, res, next) => {
+quest.get('/admin/loyalty/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
   try {
-    const config = getConfig();
-    dataDogLogger.info(req, { response: config.ADMIN_TASK_LIMIT });
-    res.send({
-      limit: config.ADMIN_TASK_LIMIT,
-    });
+    const { ADMIN_TASK_LIMIT, TELEGRAM_BOT_NAME } = getConfig();
+    const response = {
+      limit: ADMIN_TASK_LIMIT,
+      tgBotLink: `https://t.me/${TELEGRAM_BOT_NAME}`,
+    };
+    dataDogLogger.info(req, { response });
+    res.send(response);
   } catch (error) {
     next(error);
   }
@@ -354,6 +357,15 @@ quest.put('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res,
 
     dataDogLogger.info(req, { loyaltyProject });
     res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+quest.get('/admin/loyalty/quest/checkIsBotInvited', authMiddleware, async (req, res, next) => {
+  try {
+    const inviteLink = req.query.inviteLink;
+    res.send({ success: true, isBotInvited: await isTelegramBotInvited(inviteLink as string) });
   } catch (error) {
     next(error);
   }

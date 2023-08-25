@@ -1,10 +1,20 @@
 import { HmacSHA256, SHA256 } from 'crypto-js';
 
 import { getConfig } from '../../../config';
+import axios from 'axios';
+import { constants } from '../../../../admin/config/constants';
 
 const { TELEGRAM_BOT_NAME, TELEGRAM_BOT_ID, TELEGRAM_BOT_TOKEN } = getConfig();
 
 class TelegramAuthService {
+  async isBotInvited(group: string) {
+    const { data } = await axios.post(`${constants.telegram.baseUrl}/getChat`, {
+      access_token: TELEGRAM_BOT_TOKEN,
+      chat_handle: group,
+    });
+    return data;
+  }
+
   getUrl() {
     return {
       botName: TELEGRAM_BOT_NAME,
