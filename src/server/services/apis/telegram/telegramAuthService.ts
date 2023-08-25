@@ -2,7 +2,7 @@ import { HmacSHA256, SHA256 } from 'crypto-js';
 
 import { getConfig } from '../../../config';
 import axios from 'axios';
-import { constants } from '../../../../admin/config/constants';
+import { constants } from '../../../config/constants';
 
 const { TELEGRAM_BOT_NAME, TELEGRAM_BOT_ID, TELEGRAM_BOT_TOKEN } = getConfig();
 

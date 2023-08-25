@@ -41,6 +41,7 @@ export const constants = {
   },
   telegram: {
     getApiGetMembership: 'https://tg.pultik.xyz/getMembership',
+    baseUrl: 'https://tg.alphaguilty.io',
   },
   defaultAQtoken: { symbol: 'AQ', name: 'AlphaQuest' },
   google: {
