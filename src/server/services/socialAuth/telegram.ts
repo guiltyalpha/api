@@ -54,11 +54,7 @@ export const telegramDisconnectUserService = async (investorId: number) => {
 export const isTelegramBotInvited = (group: string) => {
   if (!group) throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'group is not valid');
   try {
-    const computeId = () => {
-      const splinted = group.split('/');
-      return splinted[splinted.length - 1];
-    };
-    return telegramAuthService.isBotInvited(computeId());
+    return telegramAuthService.isBotInvited(group);
   } catch (e) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Internal server error');
   }

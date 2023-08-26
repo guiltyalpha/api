@@ -364,7 +364,7 @@ quest.put('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res,
 
 quest.get('/admin/loyalty/quest/checkIsBotInvited', authMiddleware, async (req, res, next) => {
   try {
-    const inviteLink = req.query.inviteLink;
+    const inviteLink = req.query.groupId;
     res.send({ success: true, isBotInvited: await isTelegramBotInvited(inviteLink as string) });
   } catch (error) {
     next(error);

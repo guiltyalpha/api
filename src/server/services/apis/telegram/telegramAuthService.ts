@@ -4,12 +4,12 @@ import { getConfig } from '../../../config';
 import axios from 'axios';
 import { constants } from '../../../config/constants';
 
-const { TELEGRAM_BOT_NAME, TELEGRAM_BOT_ID, TELEGRAM_BOT_TOKEN } = getConfig();
+const { TELEGRAM_BOT_NAME, TELEGRAM_BOT_ID, TELEGRAM_API_KEY, TELEGRAM_BOT_TOKEN } = getConfig();
 
 class TelegramAuthService {
   async isBotInvited(group: string) {
     const { data } = await axios.post(`${constants.telegram.baseUrl}/getChat`, {
-      access_token: TELEGRAM_BOT_TOKEN,
+      access_token: TELEGRAM_API_KEY,
       chat_handle: group,
     });
     return data;
