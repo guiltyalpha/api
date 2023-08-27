@@ -48,10 +48,10 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
 
 quest.get('/admin/loyalty/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
   try {
-    const { ADMIN_TASK_LIMIT, TELEGRAM_BOT_NAME } = getConfig();
+    const { ADMIN_TASK_LIMIT, TELEGRAM_BOT_TRACKER } = getConfig();
     const response = {
       limit: ADMIN_TASK_LIMIT,
-      tgBotLink: `https://t.me/${TELEGRAM_BOT_NAME}`,
+      tgBotLink: TELEGRAM_BOT_TRACKER,
     };
     dataDogLogger.info(req, { response });
     res.send(response);

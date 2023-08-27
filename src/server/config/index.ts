@@ -394,6 +394,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA_SCAN_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_TRACKER: string;
 }
 
 export const getConfig = (): ConfigDto => {

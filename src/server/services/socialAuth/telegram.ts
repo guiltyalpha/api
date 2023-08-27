@@ -12,6 +12,8 @@ import { taskProgressModel } from '../../../db/models';
 import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { logger } from '../logger';
+const log = logger(__filename);
 
 export const telegramLoginService = () => {
   return telegramAuthService.getUrl();
@@ -56,6 +58,7 @@ export const isTelegramBotInvited = (group: string) => {
   try {
     return telegramAuthService.isBotInvited(group);
   } catch (e) {
+    log.error(e, 'Error telegram custom api get membership');
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Internal server error');
   }
 };
