@@ -328,19 +328,6 @@ class ConfigDto {
   SCRAPERAPI_KEY!: string;
 
   @Expose()
-<<<<<<< HEAD
-  @IsString()
-  @IsNotEmpty()
-  ARBISCAN_API_KEY!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  ETHERSCAN_API_KEY!: string;
-
-  @Expose()
-=======
->>>>>>> dev
   @IsInt()
   @IsNotEmpty()
   INVITE_TASK_LIMIT!: number;
