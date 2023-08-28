@@ -418,6 +418,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X141_SCAN_API_KEY: string;
+  //OKT EXPLORER;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X42_SCAN_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {

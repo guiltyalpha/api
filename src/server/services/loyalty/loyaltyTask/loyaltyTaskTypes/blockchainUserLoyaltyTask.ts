@@ -5,26 +5,32 @@ import { BlockchainUserTaskBody } from '../../../../../db/types/interfaces/loyal
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { getTransactionCount } from '../../../blockchainScanerApis';
 import { constants } from '../../../../config/constants';
+import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
+import { OktChainService } from '../../../blockchainScanerApis/okt-scan';
+const OktChain = new OktChainService();
 
 export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as BlockchainUserTaskBody;
+  let walletTransactions = 0;
   if (Object.keys(constants.blockchain).includes(loyaltyTaskBody.chainId)) {
-    const transactionCount = await getTransactionCount(wallet, loyaltyTaskBody.chainId);
-    if (transactionCount < loyaltyTaskBody.minTransactions) {
+    walletTransactions = await getTransactionCount(wallet, loyaltyTaskBody.chainId);
+    if (walletTransactions < loyaltyTaskBody.minTransactions) {
       return false;
     }
     return true;
+  } else if (loyaltyTaskBody.chainId == Networks.OKT) {
+    walletTransactions = await OktChain.getTransactionCount(wallet);
   } else {
-    const walletTransactions = await blockchainService.getTransactionCount({
+    walletTransactions = await blockchainService.getTransactionCount({
       wallet,
       chainId: loyaltyTaskBody.chainId,
     });
-
-    if (!(walletTransactions >= loyaltyTaskBody.minTransactions))
-      throw new BadRequestError(
-        BadRequestErrorKeys.NotValidDataProvided,
-        `Not enough blockchain transactions. Your wallet: ${wallet}, your transactions: ${walletTransactions}`,
-      );
-    return true;
   }
+
+  if (!(walletTransactions >= loyaltyTaskBody.minTransactions))
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `Not enough blockchain transactions. Your wallet: ${wallet}, your transactions: ${walletTransactions}`,
+    );
+  return true;
 };
