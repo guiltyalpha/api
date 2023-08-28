@@ -2,7 +2,6 @@ import { initDBConnection } from '../db/initDBConnection';
 import { getConfig } from './config';
 import { logger } from './services/logger';
 import { validateABI } from './helpers/validateABI';
-import { presaleEndHandler } from './presaleEndHandler';
 import { admin } from './app';
 import { runCronJobs } from './cronJobs';
 
@@ -26,8 +25,6 @@ const initAdmin = async () => {
   const httpServer = admin.listen(config.ADMIN_PORT); //for websocket connection
 
   log.info(`Admin Server is running on port: ${config.ADMIN_PORT}`);
-
-  presaleEndHandler();
 
   const gracefulShutdown = async () => {
     try {

@@ -98,14 +98,14 @@ export class UpdateLikeTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
 }
 
 export class CreateCommentTwitterLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
-  type!: LoyaltyTaskType.LikeTweetTwitter;
+  type!: LoyaltyTaskType.CommentTweetTwitter;
   tweetId!: string;
   tweetLink?: string;
   description!: string;
 }
 
 export class UpdateCommentTwitterLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.LikeTweetTwitter;
+  type?: LoyaltyTaskType.CommentTweetTwitter;
   tweetId?: string;
   tweetLink?: string;
   description?: string;

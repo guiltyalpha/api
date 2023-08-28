@@ -8,6 +8,7 @@ import { getTweetIdsAndEnqueue, handleMessageFromTwitterService } from './servic
 import { addWinnersToLuckyDraw } from './services/loyalty/luckyDraw.service';
 import { cleanInvestorsGamesSessions } from './services/investor';
 import { refreshDiscordTokens } from './services/discord';
+import { checkIsCompletedOrResetTelegramAndDiscordTasks } from './services/loyalty/loyaltyTask';
 
 const log = logger(__filename);
 
@@ -19,6 +20,7 @@ const {
   UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD,
   TWITTER_MESSAGE_CONSUMPTION_RATE,
   UPDATE_TWEET_IDS_PERIOD,
+  CHECK_TG_DS_TASKS_PERIOD,
 } = getConfig();
 
 export const runCronJobs = () => {
@@ -72,6 +74,14 @@ export const runCronJobs = () => {
       await refreshDiscordTokens();
     } catch (error) {
       log.error(error, 'happen error: refreshDiscordTokens');
+    }
+  });
+
+  schedule(CHECK_TG_DS_TASKS_PERIOD, async () => {
+    try {
+      await checkIsCompletedOrResetTelegramAndDiscordTasks();
+    } catch (e) {
+      throw Error('Error while running cron');
     }
   });
 };

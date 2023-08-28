@@ -253,8 +253,19 @@ export const getLoyaltyProject = async (
   const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
   $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
 
+  let isOwner = false;
+
+  if (investorId) {
+    try {
+      await checkLoyaltyProjectOwnership({ investorId, loyaltyProjectLinkTitle: linkTitle });
+      isOwner = true;
+    } catch (error) {
+      isOwner = false;
+    }
+  }
+
   try {
-    const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull({ linkTitle, investorId, language });
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitleFull({ linkTitle, investorId, language, isOwner });
     if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `project doesn't exist`);
     const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
     const fullRewards: Array<LoyaltyReward & { tokenType?: TokenType }> = [];

@@ -89,11 +89,6 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  PRIVATE_KEY_FOR_SIGN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   RECAPTCHA_BASE_URL!: string;
 
   @Expose()
@@ -333,6 +328,7 @@ class ConfigDto {
   SCRAPERAPI_KEY!: string;
 
   @Expose()
+<<<<<<< HEAD
   @IsString()
   @IsNotEmpty()
   ARBISCAN_API_KEY!: string;
@@ -343,6 +339,8 @@ class ConfigDto {
   ETHERSCAN_API_KEY!: string;
 
   @Expose()
+=======
+>>>>>>> dev
   @IsInt()
   @IsNotEmpty()
   INVITE_TASK_LIMIT!: number;
@@ -423,6 +421,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X42_SCAN_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TELEGRAM_BOT_TRACKER: string;
 }
 
 export const getConfig = (): ConfigDto => {

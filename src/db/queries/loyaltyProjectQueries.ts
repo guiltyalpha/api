@@ -235,7 +235,7 @@ export const PAGINATE = `
     LIMIT $9 OFFSET $10
 `;
 
-export const GET_LOYALTY_PROJECT = `
+export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		WITH "dailySubTasks" AS (
 			SELECT
 				lt."id" AS "loyaltyTaskId",
@@ -365,9 +365,13 @@ export const GET_LOYALTY_PROJECT = `
 											END
 										)
 									ELSE jsonb_build_object(
-											'description', lt."body" ->> 'description',
-                      'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
-                      'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)
+											'description', lt."body" ->> 'description'${
+                        isOwner
+                          ? `,
+                      						'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
+                      						'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)`
+                          : ''
+                      }
 										)
 								END
 							)
@@ -778,7 +782,7 @@ export const GET_LOYALTY_PROJECT = `
 		FROM "resultLoyaltyProject" AS rlp
 `;
 
-export const GET_LOYALTY_PROJECT_LOCALIZED = `
+export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner: boolean; language: string }) => `
 	WITH "dailySubTasks" AS (
 		SELECT
 			lt."id" AS "loyaltyTaskId",
@@ -888,12 +892,12 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 	        lzod."body" AS "onboardingDescription"
 		FROM "loyalty_project" AS lp
 			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
-			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"=$29
-	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"=$29
-	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"=$29
-	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"=$29
-	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"=$29
-	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"=$29
+			LEFT JOIN "localization" AS lzt ON lzt."objId" = lt."localizationId" AND lzt."fieldType"='title' AND lzt."lang"='${language}'
+	        LEFT JOIN "localization" AS lzd ON lzd."objId" = lt."localizationId" AND lzd."fieldType"='description' AND lzd."lang"='${language}'
+	        LEFT JOIN "localization" AS lzv ON lzv."objId" = lt."localizationId" AND lzv."fieldType"='videoId' AND lzv."lang"='${language}'
+	        LEFT JOIN "localization" AS lzb ON lzb."objId" = lt."localizationId" AND lzb."fieldType"='buttonText' AND lzb."lang"='${language}'
+	        LEFT JOIN "localization" AS lzot ON lzot."objId" = lt."localizationId" AND lzot."fieldType"='onboardingTitle' AND lzot."lang"='${language}'
+	        LEFT JOIN "localization" AS lzod ON lzod."objId" = lt."localizationId" AND lzod."fieldType"='onboardingDescription' AND lzod."lang"='${language}'
 		WHERE lp."linkTitle"=$1
 	),
 	"tasksData" AS (
@@ -927,9 +931,13 @@ export const GET_LOYALTY_PROJECT_LOCALIZED = `
 										END
 									)
 								ELSE jsonb_build_object(
-										'description', COALESCE(ltd."description", lt."body" ->> 'description'),
-                    'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
-                    'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)
+										'description', COALESCE(ltd."description", lt."body" ->> 'description')${
+                      isOwner
+                        ? `,
+                    					'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
+                    					'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)`
+                        : ''
+                    }
 									)
 							END
 						)
