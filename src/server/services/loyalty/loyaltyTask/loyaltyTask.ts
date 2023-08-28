@@ -9,6 +9,7 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interface
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
+import { NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 
 const log = logger(__filename);
 
@@ -170,7 +171,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         address: data.address,
         minTokenAmount: data.minTokenAmount,
         chainId: data.chainId,
-        standard: data.standard,
+        standard: data.standard || 'ERC721',
       };
     case LoyaltyTaskType.BlockchainUser:
       return {
