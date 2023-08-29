@@ -4,9 +4,10 @@ import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
 import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
 import axios from 'axios';
-import { IEtherscanTx, Networks } from '../../db/types/interfaces/blockchain.types';
+import { IEtherscanTx, Networks, NFTTypes } from '../../db/types/interfaces/blockchain.types';
 import { constants } from '../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
+import { TokenType } from '../../db/types/interfaces/loyalty';
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -20,6 +21,18 @@ interface IGetTokenBalanceOfWallet extends IBaseBlockchainParams {
 
 interface IGetTransactionsOfWalletByContractAddressAndFilter extends IBaseBlockchainParams {
   contractAddress: string;
+}
+
+interface IAbiItem {
+  anonymous: boolean;
+  inputs: string[];
+  name: string;
+  type: string;
+}
+
+interface IGetTokenInfo {
+  name: string;
+  tokenType?: NFTTypes | null;
 }
 
 const log = logger(__filename);
@@ -142,6 +155,45 @@ export class BlockchainService {
       }
       return res.data.result;
     });
+  }
+
+  async getTokenInfo(
+    contractAddress: string,
+    chainId: Networks,
+    tokenType: TokenType.Token | TokenType.Nft,
+  ): Promise<IGetTokenInfo> {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+    const { scanLink, apiKey } = network;
+    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
+    const abi = await (axios.get(url).then((res) => {
+      if (res.data.result) return JSON.parse(res.data.result);
+      return null;
+    }) as Promise<IAbiItem[]>);
+
+    if (!abi)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Contract ABI with address ${contractAddress} not found`);
+
+    const computeTokenType = (): NFTTypes => {
+      const ERC1155TokenMethodName = 'balanceOfBatch';
+      if (abi.some((item) => item.name === ERC1155TokenMethodName)) return 'ERC1155';
+      return 'ERC721';
+    };
+
+    const computeTokenName = async () => {
+      const tokens = await Moralis.EvmApi.token.getTokenMetadata({
+        addresses: [contractAddress],
+        chain: chainId,
+      });
+      if (!tokens.toJSON().length) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
+      return tokens.toJSON()[0].symbol;
+    };
+
+    return {
+      name: await computeTokenName(),
+      tokenType: tokenType === TokenType.Token ? null : computeTokenType(),
+    };
   }
 
   //private methods
