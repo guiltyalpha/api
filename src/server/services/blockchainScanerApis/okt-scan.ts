@@ -40,6 +40,14 @@ export class OktChainService {
     return data.totalPage;
   }
 
+  async getUsdBalance(walletAddress) {
+    const nativeTokenBalance = await this.getNativeTokenBalance(walletAddress);
+    const response = await axios.get(`https://api.coingecko.com/api/v3/simple/price?ids=oec-token&vs_currencies=usd`);
+    const pricePerCoin = response.data['oec-token'].usd;
+
+    return pricePerCoin * nativeTokenBalance;
+  }
+
   async getTokenBalanceOfWallet(tokenContractAddress, walletAddress) {
     const data = await this._makeRequest('/api/v5/explorer/address/address-balance-fills', {
       address: walletAddress,

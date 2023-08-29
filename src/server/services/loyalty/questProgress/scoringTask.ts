@@ -24,6 +24,7 @@ import {
   getNativeTokenBalance,
   getTokenBalanceOfWallet,
   getTransactionCount,
+  getUsdBalance,
 } from '../../blockchainScanerApis';
 import { constants } from '../../../config/constants';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
@@ -237,11 +238,19 @@ const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTa
 
 const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
+  let amount = 0;
 
-  const amount = await blockchainService.getValuesInUsd({
-    chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
-    wallet: wallet?.address as string,
-  });
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as ValueHolderTaskBody).chainId)) {
+    amount = await getUsdBalance(wallet, (loyaltyTask.body as ValueHolderTaskBody).chainId);
+  } else if ((loyaltyTask.body as ValueHolderTaskBody).chainId == Networks.OKT) {
+    amount = await OktChain.getUsdBalance(wallet);
+  } else {
+    amount = await blockchainService.getValuesInUsd({
+      chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
+      wallet: wallet?.address as string,
+    });
+  }
+
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
   onChainTask.investorId = investorId;
