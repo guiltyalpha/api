@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
+import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 const { X42_SCAN_API_KEY } = getConfig();
 export class OktChainService {
   private API_KEY;
@@ -22,7 +23,7 @@ export class OktChainService {
       });
       return response.data.data[0];
     } catch (error) {
-      console.log(error);
+      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error while axios call to okt-scan');
     }
   }
 

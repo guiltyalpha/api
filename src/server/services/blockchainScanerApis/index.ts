@@ -4,6 +4,7 @@ const web3 = new Web3();
 
 import { constants } from '../../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 
 export const getContractABI = async (contractAddress: string, chainId) => {
   const network = constants.blockchain[chainId];
@@ -19,7 +20,7 @@ export const getContractABI = async (contractAddress: string, chainId) => {
       throw new Error(response.data.message);
     }
   } catch (error) {
-    console.error('Error fetching contract ABI:', error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching contract ABI');
   }
 };
 
@@ -37,7 +38,7 @@ export const getTransactionCount = async (walletAddress, chainId) => {
       throw new Error(response.data.message);
     }
   } catch (error) {
-    console.error('Error fetching transaction count:', error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching transaction count');
   }
 };
 
@@ -56,7 +57,7 @@ export const getNativeTokenBalance = async (walletAddress, chainId) => {
       throw new Error(response.data.message);
     }
   } catch (error) {
-    console.error('Error fetching Ether balance:', error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching native token balance');
   }
 };
 
@@ -69,8 +70,7 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
   const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
 
   if (!balanceOfFunction) {
-    console.error('balanceOf function not found in ABI');
-    return;
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error fetching getTokenBalanceOfWallet');
   }
 
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [walletAddress]);
@@ -84,10 +84,10 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
       const divisor = 10n ** 18n;
       return Number(tokenBalance / divisor);
     } else {
-      console.error('Error fetching token balance:', response.data.message);
+      throw new Error(response.data.message);
     }
   } catch (error) {
-    console.error('Error during eth_call:', error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTokenBalanceOfWallet');
   }
 };
 
@@ -100,8 +100,7 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => 
   const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
 
   if (!balanceOfFunction) {
-    console.error('balanceOf function not found in ABI');
-    return;
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'balanceOf function not found in ABI');
   }
 
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [ownerAddress]);
@@ -115,9 +114,9 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => 
       const divisor = 10n ** 18n;
       return Number(nftCount / divisor);
     } else {
-      console.error('Error fetching NFT count:', response.data.message);
+      throw new Error(response.data.message);
     }
   } catch (error) {
-    console.error('Error during eth_call:', error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNFTCount');
   }
 };
