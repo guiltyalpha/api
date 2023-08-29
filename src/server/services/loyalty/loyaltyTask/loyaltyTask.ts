@@ -9,7 +9,6 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interface
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
-import { NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 
 const log = logger(__filename);
 
