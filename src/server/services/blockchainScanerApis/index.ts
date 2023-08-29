@@ -149,3 +149,33 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => 
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNFTCount');
   }
 };
+
+export const getUsdBalance = async (walletAddress, chainId) => {
+  const nativeTokenBalance = await getNativeTokenBalance(walletAddress, chainId);
+  const pricePerToken = await getNativeTokenPriceInUSD(chainId);
+  return pricePerToken * nativeTokenBalance;
+};
+
+export const getNativeTokenPriceInUSD = async (chainId) => {
+  const coinIds = {
+    '0x1': 'ethereum',
+    '0x89': 'polygon-pos',
+    '0x38': 'binancecoin',
+    '0xa86a': 'avalanche-2',
+    '0xa4b1': 'arbitrum',
+    '0xa': 'optimism',
+    '0x141': 'kucoin-shares',
+    '0x42': 'okexchain',
+    '0x5': 'ethereum',
+  };
+
+  const coinId = coinIds[chainId];
+  if (!coinId) throw new Error(`CoinId not found for chainId ${chainId}`);
+
+  try {
+    const response = await axios.get(`https://api.coingecko.com/api/v3/simple/price?ids=${coinId}&vs_currencies=usd`);
+    return response.data[coinId].usd;
+  } catch (error) {
+    throw new Error('Error fetching token price in USD');
+  }
+};
