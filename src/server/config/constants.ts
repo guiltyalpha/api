@@ -59,5 +59,6 @@ export const constants = {
     [Networks.Arbitrum]: { scanLink: 'https://api.arbiscan.io/', apiKey: getConfig().XA4B1_SCAN_API_KEY },
     [Networks.Optimism]: { scanLink: 'https://api.optimistic.etherscan.io/', apiKey: getConfig().XA_SCAN_API_KEY },
     [Networks.KCC]: { scanLink: 'https://scan.kcc.io', apiKey: getConfig().X141_SCAN_API_KEY },
+    [Networks.Goerli]: { scanLink: 'https://api-goerli.etherscan.io/', apiKey: getConfig().X1_SCAN_API_KEY },
   } as Record<Networks, { scanLink: string; apiKey: string }>,
 };
