@@ -394,6 +394,20 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA_SCAN_API_KEY: string;
+  //KCC EXPLORER;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X141_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X141_SCAN_API_KEY: string;
+  //OKT EXPLORER;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X42_SCAN_API_KEY: string;
 
   @Expose()
   @IsString()

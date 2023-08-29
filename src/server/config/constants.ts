@@ -58,5 +58,6 @@ export const constants = {
     [Networks.Avalanche]: { scanLink: 'https://api.explorer.avax.network/', apiKey: getConfig().XA86A_SCAN_API_KEY },
     [Networks.Arbitrum]: { scanLink: 'https://api.arbiscan.io/', apiKey: getConfig().XA4B1_SCAN_API_KEY },
     [Networks.Optimism]: { scanLink: 'https://api.optimistic.etherscan.io/', apiKey: getConfig().XA_SCAN_API_KEY },
+    [Networks.KCC]: { scanLink: 'https://scan.kcc.io', apiKey: getConfig().X141_SCAN_API_KEY },
   } as Record<Networks, { scanLink: string; apiKey: string }>,
 };
