@@ -20,7 +20,7 @@ const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data: any) => {
   loyaltyTask.endAt = data.endAt || loyaltyTask.endAt || null;
   loyaltyTask.type = data.type || loyaltyTask.type;
   loyaltyTask.sortOrder = data.sortOrder || loyaltyTask.sortOrder || 0;
-  loyaltyTask.required = data.required || loyaltyTask.required || false;
+  loyaltyTask.required = data.required ?? (loyaltyTask.required || false);
   loyaltyTask.body = bodyMapping(data.type || loyaltyTask.type, data);
 
   return loyaltyTask;
