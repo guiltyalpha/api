@@ -61,6 +61,33 @@ export const getNativeTokenBalance = async (walletAddress, chainId) => {
   }
 };
 
+export const getDecimals = async (contractAddress, chainId) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+  const { scanLink, apiKey } = network;
+  const abi = await getContractABI(contractAddress, chainId);
+
+  const decimalsFunction = abi.find((method) => method.name === 'decimals');
+  if (!decimalsFunction) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Decimals function not found in ABI');
+  }
+
+  const data = web3.eth.abi.encodeFunctionCall(decimalsFunction, []);
+  const url = `${scanLink}/api?module=proxy&action=eth_call&to=${contractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
+
+  try {
+    const response = await axios.get(url);
+    if (response.data.result) {
+      return web3.eth.abi.decodeParameter('uint8', response.data.result);
+    } else {
+      throw new Error(response.data.message);
+    }
+  } catch (error) {
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching token decimals');
+  }
+};
+
 export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
@@ -81,7 +108,8 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
     const response = await axios.get(url);
     if (response.data.result) {
       const tokenBalance = BigInt(web3.eth.abi.decodeParameter('uint256', response.data.result).toString());
-      const divisor = 10n ** 18n;
+      const decimals = await getDecimals(tokenContractAddress, chainId);
+      const divisor = 10n ** BigInt(Number(decimals));
       return Number(tokenBalance / divisor);
     } else {
       throw new Error(response.data.message);
@@ -111,7 +139,8 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => 
     const response = await axios.get(url);
     if (response.data.result) {
       const nftCount = BigInt(web3.eth.abi.decodeParameter('uint256', response.data.result).toString());
-      const divisor = 10n ** 18n;
+      const decimals = await getDecimals(nftContractAddress, chainId);
+      const divisor = 10n ** BigInt(Number(decimals));
       return Number(nftCount / divisor);
     } else {
       throw new Error(response.data.message);

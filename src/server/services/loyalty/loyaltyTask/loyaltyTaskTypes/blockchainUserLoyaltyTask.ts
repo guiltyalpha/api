@@ -17,7 +17,6 @@ export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: L
     if (walletTransactions < loyaltyTaskBody.minTransactions) {
       return false;
     }
-    return true;
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {
     walletTransactions = await OktChain.getTransactionCount(wallet);
   } else {
