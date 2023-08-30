@@ -163,6 +163,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         address: data.address,
         minTokenAmount: data.minTokenAmount,
         chainId: data.chainId,
+        decimals: data.decimals,
       };
     case LoyaltyTaskType.NFT:
       return {
@@ -171,6 +172,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         minTokenAmount: data.minTokenAmount,
         chainId: data.chainId,
         standard: data.standard || 'ERC721',
+        decimals: data.decimals,
       };
     case LoyaltyTaskType.BlockchainUser:
       return {
