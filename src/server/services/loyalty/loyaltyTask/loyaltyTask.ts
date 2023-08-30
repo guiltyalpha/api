@@ -9,6 +9,7 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interface
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
+import { getDecimals } from '../../blockchainScanerApis';
 
 const log = logger(__filename);
 
@@ -275,6 +276,10 @@ export const createLoyaltyTask = async (
     createTaskDto.scorePercentage > 100
   ) {
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+  }
+
+  if (createTaskDto.type === LoyaltyTaskType.NFT || createTaskDto.type === LoyaltyTaskType.Token) {
+    createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
