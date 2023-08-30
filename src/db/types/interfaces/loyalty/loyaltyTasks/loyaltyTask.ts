@@ -152,22 +152,19 @@ abstract class BaseTokenTask extends CreatingLoyaltyTaskDto {
 
 export class CreateTokenLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   description!: string;
-
   address?: string;
-
   minTokenAmount!: number;
-
   chainId?: Networks;
-
   type!: LoyaltyTaskType.Token;
+  decimals!: number;
 }
 
 export class UpdateTokenLoyaltyTaskDto extends CreateTokenLoyaltyTaskDto {}
 
 export class CreateNFTLoyaltyTaskDto extends BaseTokenTask implements NFTTaskBody {
   standard!: NFTTypes;
-
   type!: LoyaltyTaskType.NFT;
+  decimals!: number;
 }
 
 export class UpdateNFTLoyaltyTaskDto extends CreateNFTLoyaltyTaskDto {}
