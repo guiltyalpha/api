@@ -27,7 +27,7 @@ export const completeLoyaltyTask = async (
   loyaltyTaskId: number,
   requestBody,
   language,
-  recaptchaToken: string | null,
+  recaptchaToken?: string | null,
 ) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
 
@@ -42,7 +42,11 @@ export const completeLoyaltyTask = async (
     return result;
   }
 
-  if (loyaltyTask.type !== LoyaltyTaskType.SignUp && (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))) {
+  if (
+    loyaltyTask.type !== LoyaltyTaskType.SignUp &&
+    typeof recaptchaToken !== 'undefined' &&
+    (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))
+  ) {
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
