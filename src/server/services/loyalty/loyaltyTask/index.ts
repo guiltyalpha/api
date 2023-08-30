@@ -16,10 +16,19 @@ import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskPro
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
 import { scoringTask } from '../questProgress/scoringTask';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { verifyReCaptcha } from '../../recaptcha';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 
 const $log = logger(__filename);
 
-export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: number, requestBody, language) => {
+export const completeLoyaltyTask = async (
+  investorId: number,
+  loyaltyTaskId: number,
+  requestBody,
+  language,
+  recaptchaToken: string | null,
+) => {
   const investor = await getRepository(Investor).findOneOrFail(investorId);
 
   const result = {
@@ -31,6 +40,10 @@ export const completeLoyaltyTask = async (investorId: number, loyaltyTaskId: num
   if (!loyaltyTask) {
     $log.error(`can't find loyaltyTask ${loyaltyTaskId}`);
     return result;
+  }
+
+  if (loyaltyTask.type !== LoyaltyTaskType.SignUp && (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))) {
+    throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
   const taskActive = await isTaskActive(loyaltyTask);
