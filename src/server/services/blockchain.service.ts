@@ -11,6 +11,7 @@ import { TokenType } from '../../db/types/interfaces/loyalty';
 import { getTransactions } from './blockchainScanerApis';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { ethers } from 'ethers';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -170,33 +171,39 @@ export class BlockchainService {
 
     const { scanLink, apiKey } = network;
     const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
-    const abi = await (axios.get(url).then((res) => {
-      if (res.data.result) return JSON.parse(res.data.result);
-      return null;
-    }) as Promise<IAbiItem[]>);
+    try {
+      const abi = await (axios.get(url).then((res) => {
+        if (res.data.status === '0')
+          throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
+        if (res.data.result) return JSON.parse(res.data.result);
+        return null;
+      }) as Promise<IAbiItem[]>);
 
-    if (!abi)
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Contract ABI with address ${contractAddress} not found`);
+      if (!abi)
+        throw new NotFoundError(NotFoundErrorKeys.NotFound, `Contract ABI with address ${contractAddress} not found`);
 
-    const computeTokenType = (): NFTTypes => {
-      const ERC1155TokenMethodName = 'balanceOfBatch';
-      if (abi.some((item) => item.name === ERC1155TokenMethodName)) return 'ERC1155';
-      return 'ERC721';
-    };
+      const computeTokenType = (): NFTTypes => {
+        const ERC1155TokenMethodName = 'balanceOfBatch';
+        if (abi.some((item) => item.name === ERC1155TokenMethodName)) return 'ERC1155';
+        return 'ERC721';
+      };
 
-    const computeTokenName = async () => {
-      const tokens = await Moralis.EvmApi.token.getTokenMetadata({
-        addresses: [contractAddress],
-        chain: chainId,
-      });
-      if (!tokens.toJSON().length) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
-      return tokens.toJSON()[0].symbol;
-    };
+      const computeTokenName = async () => {
+        const tokens = await Moralis.EvmApi.token.getTokenMetadata({
+          addresses: [contractAddress],
+          chain: chainId,
+        });
+        if (!tokens.toJSON().length) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
+        return tokens.toJSON()[0].symbol;
+      };
 
-    return {
-      name: await computeTokenName(),
-      tokenType: tokenType === TokenType.Token ? null : computeTokenType(),
-    };
+      return {
+        name: await computeTokenName(),
+        tokenType: tokenType === TokenType.Token ? null : computeTokenType(),
+      };
+    } catch (e) {
+      throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, e.message);
+    }
   }
 
   //private methods
