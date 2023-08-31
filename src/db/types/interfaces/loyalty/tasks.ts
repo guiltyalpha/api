@@ -129,7 +129,6 @@ export interface TokenTaskBody extends ITokenBaseTaskBody {
 
 export interface NFTTaskBody extends ITokenBaseTaskBody {
   standard: NFTTypes;
-  decimals: number;
 }
 
 export interface BlockchainUserTaskBody {

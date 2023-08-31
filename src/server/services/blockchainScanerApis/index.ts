@@ -157,8 +157,7 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId, dec
     const response = await axios.get(url);
     if (response.data.result) {
       const nftCount = BigInt(web3.eth.abi.decodeParameter('uint256', response.data.result).toString());
-      const divisor = 10n ** BigInt(Number(decimals));
-      return Number(nftCount / divisor);
+      return Number(nftCount);
     } else {
       throw new Error(response.data.message);
     }
