@@ -33,11 +33,9 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
       tokenAddress: loyaltyTaskBody.address,
     });
   }
-
-  if (tokenBalance && tokenBalance >= loyaltyTaskBody.minTokenAmount)
-    throw new BadRequestError(
-      BadRequestErrorKeys.NotValidDataProvided,
-      `Not enough tokens balance. Your wallet: ${wallet}, your balance: ${tokenBalance}, minimal amount: ${loyaltyTaskBody.minTokenAmount}`,
-    );
-  return true;
+  if (tokenBalance && tokenBalance >= loyaltyTaskBody.minTokenAmount) {
+    return true;
+  } else {
+    return false;
+  }
 };
