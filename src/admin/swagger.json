@@ -1311,8 +1311,7 @@
 					"chainId",
 					"description",
 					"address",
-					"minTokenAmount",
-					"decimals"
+					"minTokenAmount"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1341,10 +1340,6 @@
 					},
 					"standard": {
 						"$ref": "#/components/schemas/NFTTypes"
-					},
-					"decimals": {
-						"type": "number",
-						"format": "double"
 					}
 				},
 				"required": [
@@ -1352,8 +1347,7 @@
 					"description",
 					"address",
 					"minTokenAmount",
-					"standard",
-					"decimals"
+					"standard"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -3577,12 +3571,12 @@
 					"standard": {
 						"$ref": "#/components/schemas/NFTTypes"
 					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
+					},
 					"decimals": {
 						"type": "number",
 						"format": "double"
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
 					}
 				},
 				"required": [
@@ -3593,8 +3587,8 @@
 					"minTokenAmount",
 					"chainId",
 					"standard",
-					"decimals",
-					"type"
+					"type",
+					"decimals"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5833,12 +5827,12 @@
 					"standard": {
 						"$ref": "#/components/schemas/NFTTypes"
 					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
+					},
 					"decimals": {
 						"type": "number",
 						"format": "double"
-					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
 					}
 				},
 				"required": [
@@ -5849,8 +5843,8 @@
 					"minTokenAmount",
 					"chainId",
 					"standard",
-					"decimals",
-					"type"
+					"type",
+					"decimals"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7253,6 +7247,39 @@
 						}
 					}
 				]
+			}
+		},
+		"/admin/blockchain": {
+			"get": {
+				"operationId": "UpdateTaskBody",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"errors": {}
+									},
+									"required": [
+										"errors"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete event by eventId",
+				"tags": [
+					"blockchain"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
 			}
 		},
 		"/admin/generate-decimals": {
@@ -9841,8 +9868,7 @@
 													"minTokenAmount",
 													"address",
 													"description",
-													"chainId",
-													"decimals"
+													"chainId"
 												],
 												"type": "object"
 											},
@@ -9883,10 +9909,6 @@
 													"chainId": {
 														"$ref": "#/components/schemas/Networks"
 													},
-													"decimals": {
-														"type": "number",
-														"format": "double"
-													},
 													"standard": {
 														"$ref": "#/components/schemas/NFTTypes"
 													}
@@ -9902,7 +9924,6 @@
 													"address",
 													"description",
 													"chainId",
-													"decimals",
 													"standard"
 												],
 												"type": "object"
@@ -11276,8 +11297,7 @@
 												"minTokenAmount",
 												"address",
 												"description",
-												"chainId",
-												"decimals"
+												"chainId"
 											],
 											"type": "object"
 										},
@@ -11318,10 +11338,6 @@
 												"chainId": {
 													"$ref": "#/components/schemas/Networks"
 												},
-												"decimals": {
-													"type": "number",
-													"format": "double"
-												},
 												"standard": {
 													"$ref": "#/components/schemas/NFTTypes"
 												}
@@ -11337,7 +11353,6 @@
 												"address",
 												"description",
 												"chainId",
-												"decimals",
 												"standard"
 											],
 											"type": "object"
