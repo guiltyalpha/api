@@ -5,8 +5,9 @@ import { DEXTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { NotFoundError, NotFoundErrorKeys } from '../../../../errors/NotFoundError';
 
 export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {
-  const { contractAddress, chainId, methodAbi } = loyaltyTask.body as DEXTaskBody;
+  const body = loyaltyTask.body as DEXTaskBody;
 
+  const { contractAddress, methodAbi, chainId } = body;
   const transaction = await blockchainService.getTransactionOfWalletByContractAddressAndFilter({
     wallet,
     chainId: chainId,
@@ -14,7 +15,7 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
   });
   const contractInterface = new Interface(methodAbi);
 
-  const result = transaction?.result.logs.some((log) =>
+  const result = transaction.logs.some((log) =>
     contractInterface.parseLog({ data: log.data, topics: log.topics.filter((log) => !!log) as string[] }),
   );
 

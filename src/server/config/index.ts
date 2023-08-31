@@ -347,7 +347,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X1_SCAN_API_KEY: string;
-
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X1_RPC_URL: string;
   // POLYGONSCAN
   @Expose()
   @IsString()
@@ -357,7 +360,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X89_SCAN_API_KEY: string;
-
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X89_RPC_URL: string;
   // BSCSCAN
   @Expose()
   @IsString()
@@ -367,6 +373,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X38_SCAN_API_KEY: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X38_RPC_URL: string;
   //AVASCAN
   @Expose()
   @IsString()
@@ -376,6 +386,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA86A_SCAN_API_KEY: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA86A_RPC_URL: string;
   // ARBITRUM;
   @Expose()
   @IsString()
@@ -385,6 +399,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA4B1_SCAN_API_KEY: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA4B1_RPC_URL: string;
   //OPTIMISM;
   @Expose()
   @IsString()
@@ -394,6 +412,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA_SCAN_API_KEY: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA_RPC_URL: string;
   //KCC EXPLORER;
   @Expose()
   @IsString()
@@ -403,11 +425,19 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X141_SCAN_API_KEY: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X141_RPC_URL: string;
   //OKT EXPLORER;
   @Expose()
   @IsString()
   @IsNotEmpty()
   X42_SCAN_API_KEY: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X42_RPC_URL: string;
 
   @Expose()
   @IsString()

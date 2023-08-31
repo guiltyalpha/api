@@ -42,6 +42,25 @@ export const getTransactionCount = async (walletAddress, chainId) => {
   }
 };
 
+export const getTransactions = async (walletAddress, chainId) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  const { scanLink, apiKey } = network;
+  const url = `${scanLink}/api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
+
+  try {
+    const response = await axios.get(url);
+    if (response.data.status === '1') {
+      return response.data.result;
+    } else {
+      throw new Error(response.data.message);
+    }
+  } catch (error) {
+    console.log('errorQ', error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching transaction count');
+  }
+};
+
 export const getNativeTokenBalance = async (walletAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);

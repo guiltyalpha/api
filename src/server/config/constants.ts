@@ -52,13 +52,45 @@ export const constants = {
   },
   allowedImageUploadTaskFormats: ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/svg', 'image/webp'],
   blockchain: {
-    [Networks.Ethereum]: { scanLink: 'https://api.etherscan.io/', apiKey: getConfig().X1_SCAN_API_KEY },
-    [Networks.Polygon]: { scanLink: 'https://api.polygonscan.com/', apiKey: getConfig().X89_SCAN_API_KEY },
-    [Networks.BNB]: { scanLink: 'https://api.bscscan.com/', apiKey: getConfig().X38_SCAN_API_KEY },
-    [Networks.Avalanche]: { scanLink: 'https://api.explorer.avax.network/', apiKey: getConfig().XA86A_SCAN_API_KEY },
-    [Networks.Arbitrum]: { scanLink: 'https://api.arbiscan.io/', apiKey: getConfig().XA4B1_SCAN_API_KEY },
-    [Networks.Optimism]: { scanLink: 'https://api.optimistic.etherscan.io/', apiKey: getConfig().XA_SCAN_API_KEY },
-    [Networks.KCC]: { scanLink: 'https://scan.kcc.io/', apiKey: getConfig().X141_SCAN_API_KEY },
-    [Networks.Goerli]: { scanLink: 'https://api-goerli.etherscan.io/', apiKey: getConfig().X1_SCAN_API_KEY },
-  } as Record<Networks, { scanLink: string; apiKey: string }>,
+    [Networks.Ethereum]: {
+      scanLink: 'https://api.etherscan.io/',
+      apiKey: getConfig().X1_SCAN_API_KEY,
+      rpcUrl: getConfig().X1_RPC_URL,
+    },
+    [Networks.Polygon]: {
+      scanLink: 'https://api.polygonscan.com/',
+      apiKey: getConfig().X89_SCAN_API_KEY,
+      rpcUrl: getConfig().X89_RPC_URL,
+    },
+    [Networks.BNB]: {
+      scanLink: 'https://api.bscscan.com/',
+      apiKey: getConfig().X38_SCAN_API_KEY,
+      rpcUrl: getConfig().X38_RPC_URL,
+    },
+    [Networks.Avalanche]: {
+      scanLink: 'https://api.explorer.avax.network/',
+      apiKey: getConfig().XA86A_SCAN_API_KEY,
+      rpcUrl: getConfig().XA86A_RPC_URL,
+    },
+    [Networks.Arbitrum]: {
+      scanLink: 'https://api.arbiscan.io/',
+      apiKey: getConfig().XA4B1_SCAN_API_KEY,
+      rpcUrl: getConfig().XA4B1_RPC_URL,
+    },
+    [Networks.Optimism]: {
+      scanLink: 'https://api-optimistic.etherscan.io/',
+      apiKey: getConfig().XA_SCAN_API_KEY,
+      rpcUrl: getConfig().XA_RPC_URL,
+    },
+    [Networks.KCC]: {
+      scanLink: 'https://scan.kcc.io/',
+      apiKey: getConfig().X141_SCAN_API_KEY,
+      rpcUrl: getConfig().X141_RPC_URL,
+    },
+    [Networks.Goerli]: {
+      scanLink: 'https://api-goerli.etherscan.io/',
+      apiKey: getConfig().X1_SCAN_API_KEY,
+      rpcUrl: getConfig().X1_RPC_URL,
+    },
+  } as Record<Networks, { scanLink: string; apiKey: string; rpcUrl: string }>,
 };

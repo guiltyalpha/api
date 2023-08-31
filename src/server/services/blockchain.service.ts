@@ -8,6 +8,9 @@ import { IEtherscanTx, Networks, NFTTypes } from '../../db/types/interfaces/bloc
 import { constants } from '../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { TokenType } from '../../db/types/interfaces/loyalty';
+import { getTransactions } from './blockchainScanerApis';
+import { TransactionReceipt } from '@ethersproject/abstract-provider';
+import { ethers } from 'ethers';
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -115,18 +118,18 @@ export class BlockchainService {
     contractAddress,
     chainId,
   }: IGetTransactionsOfWalletByContractAddressAndFilter) {
-    const rawTransaction = await Moralis.EvmApi.transaction
-      .getWalletTransactions({
-        chain: chainId,
-        address: wallet,
-      })
-      .then(({ result }) => result.find((transaction) => transaction.to?.lowercase === contractAddress.toLowerCase()));
-    if (rawTransaction) {
-      return await Moralis.EvmApi.transaction.getTransaction({
-        transactionHash: rawTransaction.hash,
-        chain: chainId,
-      });
-    }
+    const transactions: TransactionReceipt = await getTransactions(wallet, chainId)
+      .then((res) => res.filter((item) => item.to.toLowerCase() === contractAddress.toLowerCase()))
+      .then((res) =>
+        Promise.all(
+          res.map(async (item) => {
+            return await this.getTransactionsReceipts(item.hash, chainId);
+          }),
+        ),
+      )
+      .then((res) => res.find((transaction) => transaction.to?.toLowerCase() === contractAddress.toLowerCase()));
+
+    return transactions;
   }
   async getTransactionsOfContractByMethodABI(
     contractAddress: string,
@@ -197,6 +200,14 @@ export class BlockchainService {
   }
 
   //private methods
+
+  private getTransactionsReceipts(txHash: string, chainId: string) {
+    const network = constants.blockchain[chainId];
+    if (!network || !network.rpcUrl)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    return provider.getTransactionReceipt(txHash);
+  }
 
   @LogErrors(log)
   private async getERC20TokensInWallet({ wallet, chainId }: IBaseBlockchainParams) {
