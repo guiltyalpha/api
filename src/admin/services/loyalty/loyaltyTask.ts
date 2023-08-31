@@ -10,6 +10,7 @@ import { taskProgressModel } from '../../../db/models';
 import { Logger } from '../../helpers/dataDogLogger';
 import { isJoinDiscordLoyaltyTask } from './checkTasks/checkJoinDiscordLoyaltyTask';
 import { isJoinTelegramLoyaltyTask } from './checkTasks/checkJoinTelegramLoyaltyTask';
+import { error } from 'console';
 
 const dataDogLogger = new Logger();
 
@@ -377,47 +378,47 @@ export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
   const taskProgresses: TaskProgress[] = await taskProgressModel.findAll();
 
   for (const taskProgress of taskProgresses) {
-    try {
-      const currDate = new Date();
-      const endAtDate = new Date(taskProgress.loyaltyProject.endAt);
-      const diffInMillis = Math.abs(endAtDate.getTime() - currDate.getTime());
-
-      if (diffInMillis <= 3600000 && diffInMillis >= 0) {
-        dataDogLogger.info(
-          { originalUrl: `cronjob-task-progresses` },
-          { taskProgress, currDate, endAtDate, diffInMillis },
-        );
-      }
-
-      if (
-        diffInMillis <= 3600000 &&
-        diffInMillis >= 0 &&
-        taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinTelegram
-      ) {
-        const status = await isJoinTelegramLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
-        if (!status) {
-          taskProgress.earnedPoints = 0;
-          await taskProgressModel.save([taskProgress]);
-          await dataDogLogger.info({
-            originalUrl: `cronjob-telegram-points-set-to-0 taskProgress: ${taskProgress.id}`,
-          });
-        }
-      }
-
-      if (
-        diffInMillis <= 3600000 &&
-        diffInMillis >= 0 &&
-        taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinDiscord
-      ) {
-        const status = await isJoinDiscordLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
-        if (!status) {
-          taskProgress.earnedPoints = 0;
-          await taskProgressModel.save([taskProgress]);
-          await dataDogLogger.info({ originalUrl: `cronjob-discord-points-set-to-0 taskProgress: ${taskProgress.id}` });
-        }
-      }
-    } catch (err) {
-      dataDogLogger.error({ originalUrl: `cronjob-checkIsCompletedOrResetTelegramAndDiscordTasks, ${err}` });
+    if (
+      taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinDiscord ||
+      taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinTelegram
+    ) {
+      await new Promise<void>((resolve) => {
+        setTimeout(async () => {
+          await processTask(taskProgress);
+          resolve();
+        }, 60000); // 1 minute in milliseconds
+      });
     }
+  }
+};
+
+const processTask = async (taskProgress: TaskProgress) => {
+  try {
+    const currDate = new Date();
+    const endAtDate = new Date(taskProgress.loyaltyProject.endAt);
+    const diffInMillis = Math.abs(endAtDate.getTime() - currDate.getTime());
+
+    if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinTelegram) {
+      const status = await isJoinTelegramLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
+      if (!status) {
+        taskProgress.earnedPoints = 0;
+        await taskProgressModel.save([taskProgress]);
+        await dataDogLogger.info({
+          originalUrl: `cronjob-telegram-points-set-to-0 taskProgress: ${taskProgress.id}`,
+        });
+      }
+    }
+
+    if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinDiscord) {
+      console.log('xxx');
+      const status = await isJoinDiscordLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
+      if (!status) {
+        taskProgress.earnedPoints = 0;
+        await taskProgressModel.save([taskProgress]);
+        await dataDogLogger.info({ originalUrl: `cronjob-discord-points-set-to-0 taskProgress: ${taskProgress.id}` });
+      }
+    }
+  } catch (err) {
+    dataDogLogger.error({ originalUrl: `cronjob-checkIsCompletedOrResetTelegramAndDiscordTasks, ${err}` });
   }
 };
