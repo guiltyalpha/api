@@ -86,4 +86,29 @@ export class Logger {
     console.log(message);
     this.logger.error(`error: ${req.originalUrl}`, message);
   }
+
+  warn(req, additionalData?): void {
+    if (additionalData) {
+      additionalData = this.maskObjectValues(additionalData);
+    }
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
+    const message = {
+      logTraceId,
+      request: {
+        method: req.method,
+        url: req.originalUrl,
+        query: JSON.stringify(req.query, null, 2),
+        body: JSON.stringify(req.body, null, 2),
+        params: JSON.stringify(req.params, null, 2),
+        userAgent: req.headers ? req.headers['user-agent'] : undefined,
+        remoteAddress: req.ip,
+      },
+      investorId: req.investorId,
+      ...additionalData,
+    };
+
+    console.log(message);
+    this.logger.warn(`error: ${req.originalUrl}`, message);
+  }
 }

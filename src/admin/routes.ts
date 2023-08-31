@@ -534,7 +534,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Networks": {
         "dataType": "refEnum",
-        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x42"],
+        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x42","0x5"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DEXTaskBody": {
@@ -548,20 +548,16 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "ITokenBaseTaskBody": {
+    "TokenTaskBody": {
         "dataType": "refObject",
         "properties": {
             "chainId": {"ref":"Networks","required":true},
             "description": {"dataType":"string","required":true},
             "address": {"dataType":"string","required":true},
             "minTokenAmount": {"dataType":"double","required":true},
+            "decimals": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TokenTaskBody": {
-        "dataType": "refAlias",
-        "type": {"ref":"ITokenBaseTaskBody","validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "NFTTypes": {
@@ -577,6 +573,7 @@ const models: TsoaRoute.Models = {
             "address": {"dataType":"string","required":true},
             "minTokenAmount": {"dataType":"double","required":true},
             "standard": {"ref":"NFTTypes","required":true},
+            "decimals": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -1345,6 +1342,7 @@ const models: TsoaRoute.Models = {
             "minTokenAmount": {"dataType":"double","required":true},
             "chainId": {"ref":"Networks","required":true},
             "standard": {"ref":"NFTTypes","required":true},
+            "decimals": {"dataType":"double","required":true},
             "type": {"ref":"LoyaltyTaskType.NFT","required":true},
         },
         "additionalProperties": false,
@@ -1578,6 +1576,7 @@ const models: TsoaRoute.Models = {
             "minTokenAmount": {"dataType":"double","required":true},
             "chainId": {"ref":"Networks"},
             "type": {"ref":"LoyaltyTaskType.Token","required":true},
+            "decimals": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
@@ -2116,6 +2115,7 @@ const models: TsoaRoute.Models = {
             "minTokenAmount": {"dataType":"double","required":true},
             "chainId": {"ref":"Networks","required":true},
             "standard": {"ref":"NFTTypes","required":true},
+            "decimals": {"dataType":"double","required":true},
             "type": {"ref":"LoyaltyTaskType.NFT","required":true},
         },
         "additionalProperties": false,
@@ -2255,6 +2255,7 @@ const models: TsoaRoute.Models = {
             "minTokenAmount": {"dataType":"double","required":true},
             "chainId": {"ref":"Networks"},
             "type": {"ref":"LoyaltyTaskType.Token","required":true},
+            "decimals": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
