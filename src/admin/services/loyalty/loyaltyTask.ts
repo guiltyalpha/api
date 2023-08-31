@@ -408,7 +408,7 @@ export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
         }
       }
     } catch (err) {
-      dataDogLogger.error({ originalUrl: `cronjob-checkIsCompletedOrResetTelegramAndDiscordTasks` }, { err });
+      dataDogLogger.error({ originalUrl: `cronjob-checkIsCompletedOrResetTelegramAndDiscordTasks, ${err}` });
     }
   }
 };
