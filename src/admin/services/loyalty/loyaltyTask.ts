@@ -375,6 +375,7 @@ const getPartnerLinkTitle = async (partnerId: number) => {
 
 export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
   const taskProgresses: TaskProgress[] = await taskProgressModel.findAll();
+  dataDogLogger.info({ originalUrl: `cronjob-task-progresses` }, { taskProgresses });
 
   for (const taskProgress of taskProgresses) {
     try {
