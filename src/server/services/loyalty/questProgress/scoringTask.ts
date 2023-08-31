@@ -243,9 +243,9 @@ const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyT
   let amount = 0;
 
   if (Object.keys(constants.blockchain).includes((loyaltyTask.body as ValueHolderTaskBody).chainId)) {
-    amount = await getUsdBalance(wallet, (loyaltyTask.body as ValueHolderTaskBody).chainId);
+    amount = await getUsdBalance(wallet?.address, (loyaltyTask.body as ValueHolderTaskBody).chainId);
   } else if ((loyaltyTask.body as ValueHolderTaskBody).chainId == Networks.OKT) {
-    amount = await OktChain.getUsdBalance(wallet);
+    amount = await OktChain.getUsdBalance(wallet?.address);
   } else {
     amount = await blockchainService.getValuesInUsd({
       chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
@@ -272,7 +272,7 @@ const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: Loyalty
   const wallet = await walletUserModel.getByInvestorId(investorId);
   let amount: number | undefined = 0;
   if (Object.keys(constants.blockchain).includes((loyaltyTask.body as NativeHolderTaskBody).chainId)) {
-    amount = await getNativeTokenBalance(wallet!.address, (loyaltyTask.body as NativeHolderTaskBody).chainId);
+    amount = await getNativeTokenBalance(wallet?.address, (loyaltyTask.body as NativeHolderTaskBody).chainId);
   } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
     amount = await OktChain.getNativeTokenBalance(wallet?.address as string);
   } else {
