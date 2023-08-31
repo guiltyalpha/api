@@ -124,7 +124,7 @@ export interface ITokenBaseTaskBody {
 }
 
 export interface TokenTaskBody extends ITokenBaseTaskBody {
-  decimals: number;
+  decimals?: number;
 }
 
 export interface NFTTaskBody extends ITokenBaseTaskBody {
