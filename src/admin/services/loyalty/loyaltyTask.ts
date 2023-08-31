@@ -375,13 +375,18 @@ const getPartnerLinkTitle = async (partnerId: number) => {
 
 export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
   const taskProgresses: TaskProgress[] = await taskProgressModel.findAll();
-  dataDogLogger.info({ originalUrl: `cronjob-task-progresses` }, { taskProgresses });
 
   for (const taskProgress of taskProgresses) {
     try {
       const currDate = new Date();
       const endAtDate = new Date(taskProgress.loyaltyProject.endAt);
       const diffInMillis = Math.abs(endAtDate.getTime() - currDate.getTime());
+      if (diffInMillis <= 3600000 && diffInMillis >= 0) {
+        dataDogLogger.info(
+          { originalUrl: `cronjob-task-progresses` },
+          { taskProgress, currDate, endAtDate, diffInMillis },
+        );
+      }
 
       if (
         diffInMillis <= 3600000 &&
