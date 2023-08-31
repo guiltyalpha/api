@@ -304,8 +304,7 @@ const scoringDexLiquidityProviderTasks = async (investorId: number, loyaltyTask:
     chainId: (loyaltyTask.body as DEXTaskBody).chainId,
     contractAddress: (loyaltyTask.body as DEXTaskBody).contractAddress,
   });
-
-  const amount = (transaction?.result?.logs || []).length;
+  const amount = (transaction.logs || []).length;
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
@@ -315,7 +314,7 @@ const scoringDexLiquidityProviderTasks = async (investorId: number, loyaltyTask:
   onChainTask.json = {
     wallet: wallet?.address as string,
     amount,
-    transaction: transaction?.result?.hash,
+    transaction: transaction.transactionHash,
   } as OnChainTaskProgressBody;
   onChainTask.completedAt = new Date();
 
