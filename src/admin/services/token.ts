@@ -1,4 +1,4 @@
-import { Investor, Token } from '../../db/entity';
+import { Token } from '../../db/entity';
 import { investorModel, tokenModel } from '../../db/models';
 import { WrongParameterError } from '../errors';
 import { getConfig } from '../config';

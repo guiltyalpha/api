@@ -1,8 +1,6 @@
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
-import { constants } from '../../config/constants';
-import { Rewards, StickyMenuInvestorInfoLuckDraw } from '../../../db/types/interfaces/loyalty';
-import { taskProgressModel, tokensStorageModel } from '../../../db/models';
-import { isClaimed } from './loyaltyProjectClaim';
+import { StickyMenuInvestorInfoLuckDraw } from '../../../db/types/interfaces/loyalty';
+import { taskProgressModel } from '../../../db/models';
 
 export const getUserLuckyDrawInfo = async (
   investorId: number,

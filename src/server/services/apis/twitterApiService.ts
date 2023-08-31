@@ -4,8 +4,8 @@ import { twitterApiRequests } from '../apis/twitterApiRequests';
 import { logger } from '../../services/logger';
 import axios from 'axios';
 import { getConfig } from '../../config';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const log = logger(__filename);
 const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();

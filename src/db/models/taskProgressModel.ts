@@ -441,10 +441,6 @@ export class TaskProgressModel {
     });
   }
 
-  findById(id: number) {
-    return getRepository(TaskProgress).findOne(id);
-  }
-
   async findAll() {
     const taskProgresses = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
@@ -453,6 +449,10 @@ export class TaskProgressModel {
       .getMany();
 
     return taskProgresses;
+  }
+
+  findById(id: number) {
+    return getRepository(TaskProgress).findOne(id);
   }
 
   save(progresses: TaskProgress[]) {
