@@ -173,7 +173,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         minTokenAmount: data.minTokenAmount,
         chainId: data.chainId,
         standard: data.standard || 'ERC721',
-        decimals: data.decimals,
       };
     case LoyaltyTaskType.BlockchainUser:
       return {
@@ -278,7 +277,7 @@ export const createLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
-  if (createTaskDto.type === LoyaltyTaskType.NFT || createTaskDto.type === LoyaltyTaskType.Token) {
+  if (createTaskDto.type === LoyaltyTaskType.Token) {
     createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
   }
 
