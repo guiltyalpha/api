@@ -11,7 +11,9 @@ import { TokenType } from '../../db/types/interfaces/loyalty';
 import { getTransactions } from './blockchainScanerApis';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { ethers } from 'ethers';
-import { BadRequestError, BadRequestErrorKeys } from '../errors';
+import { BadRequestError, BadRequestErrorKeys, RateLimitError, RateLimitErrorKeys } from '../errors';
+
+const $logger = logger(__filename);
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -113,7 +115,6 @@ export class BlockchainService {
       .then((res) => this.fixNumber(res.raw.balance));
   }
 
-  @LogErrors(log)
   async getTransactionOfWalletByContractAddressAndFilter({
     wallet,
     contractAddress,
@@ -214,6 +215,11 @@ export class BlockchainService {
       throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     return provider.getTransactionReceipt(txHash);
+    try {
+    } catch (error) {
+      $logger.error(error, `BlockchainService => getTransactionsReceipts(${txHash}, ${chainId})`);
+      throw new RateLimitError(RateLimitErrorKeys.RpcNodeLimitIsUsed, 'Rate limit is used, try again later');
+    }
   }
 
   @LogErrors(log)
