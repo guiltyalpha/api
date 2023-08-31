@@ -1,6 +1,5 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
-import { constants } from '../../../server/config/constants';
 import { Networks } from '../../../db/types/interfaces/blockchain.types';
 import Web3 from 'web3';
 const web3 = new Web3();
@@ -36,7 +35,7 @@ export class BlockchainController extends Controller {
 }
 
 const getDecimals = async (contractAddress, chainId) => {
-  const network = constants.blockchain[chainId];
+  const network = blockchain[chainId];
 
   const { scanLink, apiKey } = network;
   const abi = await getContractABI(contractAddress, chainId);
@@ -58,7 +57,7 @@ const getDecimals = async (contractAddress, chainId) => {
   }
 };
 const getContractABI = async (contractAddress: string, chainId) => {
-  const network = constants.blockchain[chainId];
+  const network = blockchain[chainId];
   const { scanLink, apiKey } = network;
 
   const url = `${scanLink}api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
