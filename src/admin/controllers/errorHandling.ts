@@ -13,7 +13,23 @@ const log = logger(__filename);
 const { ADMIN_NODE_ENV } = getConfig();
 
 export function errorHandler(err, _req: Request, res: Response, next: NextFunction): Response | void {
-  dataDogLogger.error(_req, { err, errorStack: err.stack });
+  if (isHandledError(err)) {
+    dataDogLogger.warn(_req, {
+      err,
+      errorStack: err.stack,
+      errorKeys: Object.keys(err),
+      countErrorKeys: Object.keys(err).length,
+      typeofError: typeof err,
+    });
+  } else {
+    dataDogLogger.error(_req, {
+      err,
+      errorStack: err.stack,
+      errorKeys: Object.keys(err),
+      countErrorKeys: Object.keys(err).length,
+    });
+  }
+
   let statusCode;
   let response;
   switch (true) {
@@ -66,4 +82,19 @@ function responseHandler(message: string, details: string) {
     message,
     details,
   };
+}
+
+function isHandledError(err): boolean {
+  if (
+    (err.body && err.body.statusCode == 409) ||
+    (err.body && err.body.statusCode == 401) ||
+    (err.body && err.body.statusCode == 403) ||
+    (err.body && err.body.statusCode == 404) ||
+    (err.body && err.body.statusCode == 400) ||
+    err.code ||
+    err.name
+  ) {
+    return true;
+  }
+  return false;
 }
