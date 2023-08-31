@@ -9,6 +9,8 @@ import { addWinnersToLuckyDraw } from './services/loyalty/luckyDraw.service';
 import { cleanInvestorsGamesSessions } from './services/investor';
 import { refreshDiscordTokens } from './services/discord';
 import { checkIsCompletedOrResetTelegramAndDiscordTasks } from './services/loyalty/loyaltyTask';
+import { Logger } from './helpers/dataDogLogger';
+const dataDogLogger = new Logger();
 
 const log = logger(__filename);
 
@@ -79,8 +81,10 @@ export const runCronJobs = () => {
 
   schedule(CHECK_TG_DS_TASKS_PERIOD, async () => {
     try {
+      dataDogLogger.info({ originalUrl: 'start checkIsCompletedOrResetTelegramAndDiscordTasks' });
       await checkIsCompletedOrResetTelegramAndDiscordTasks();
     } catch (e) {
+      dataDogLogger.info({ originalUrl: 'eror checkIsCompletedOrResetTelegramAndDiscordTasks' }, { e });
       throw Error('Error while running cron');
     }
   });

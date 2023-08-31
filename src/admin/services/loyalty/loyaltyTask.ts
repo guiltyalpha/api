@@ -386,7 +386,7 @@ export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
       if (!status) {
         taskProgress.earnedPoints = 0;
         taskProgressModel.save([taskProgress]);
-        dataDogLogger.info(`cronjob-telegram-points-set-to-0 taskProgress: ${taskProgress.id}`);
+        dataDogLogger.info({ originalUrl: `cronjob-telegram-points-set-to-0 taskProgress: ${taskProgress.id}` });
       }
     }
 
@@ -395,7 +395,7 @@ export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
       if (!status) {
         taskProgress.earnedPoints = 0;
         taskProgressModel.save([taskProgress]);
-        dataDogLogger.info(`cronjob-discord-points-set-to-0 taskProgress: ${taskProgress.id}`);
+        dataDogLogger.info({ originalUrl: `cronjob-discord-points-set-to-0 taskProgress: ${taskProgress.id}` });
       }
     }
   }
