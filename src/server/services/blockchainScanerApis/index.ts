@@ -11,7 +11,7 @@ export const getContractABI = async (contractAddress: string, chainId) => {
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   const { scanLink, apiKey } = network;
 
-  const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
   try {
     const response = await axios.get(url);
     if (response.data.status === '1') {
@@ -28,7 +28,7 @@ export const getTransactionCount = async (walletAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   const { scanLink, apiKey } = network;
-  const url = `${scanLink}/api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
@@ -46,7 +46,7 @@ export const getNativeTokenBalance = async (walletAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   const { scanLink, apiKey } = network;
-  const url = `${scanLink}/api?module=account&action=balance&address=${walletAddress}&tag=latest&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=account&action=balance&address=${walletAddress}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
@@ -74,7 +74,7 @@ export const getDecimals = async (contractAddress, chainId) => {
   }
 
   const data = web3.eth.abi.encodeFunctionCall(decimalsFunction, []);
-  const url = `${scanLink}/api?module=proxy&action=eth_call&to=${contractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=proxy&action=eth_call&to=${contractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
@@ -102,7 +102,7 @@ export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddres
 
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [walletAddress]);
 
-  const url = `${scanLink}/api?module=proxy&action=eth_call&to=${tokenContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=proxy&action=eth_call&to=${tokenContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
@@ -132,7 +132,7 @@ export const getNFTCount = async (nftContractAddress, ownerAddress, chainId, dec
 
   const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [ownerAddress]);
 
-  const url = `${scanLink}/api?module=proxy&action=eth_call&to=${nftContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=proxy&action=eth_call&to=${nftContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
